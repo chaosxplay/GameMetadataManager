@@ -8,6 +8,7 @@ public sealed class MainForm : Form
     private readonly RomScanner _scanner = new();
     private readonly MetadataJsonStore _jsonStore = new();
     private readonly SettingsStore _settingsStore = new();
+    private readonly GamelistXmlStore _xmlStore = new();
     private readonly ListView _gamesList = new()
     {
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
@@ -40,6 +41,8 @@ public sealed class MainForm : Form
         var fileMenu = new ToolStripMenuItem("文件");
         fileMenu.DropDownItems.Add("打开 ROM 目录…", null, async (_, _) => await ChooseFolderAndScanAsync());
         fileMenu.DropDownItems.Add("保存游戏列表…", null, async (_, _) => await SaveGamesAsync());
+        fileMenu.DropDownItems.Add("导入 ES-DE gamelist.xml…", null, async (_, _) => await ImportGamelistAsync());
+        fileMenu.DropDownItems.Add("导出 ES-DE gamelist.xml…", null, async (_, _) => await ExportGamelistAsync());
         fileMenu.DropDownItems.Add(new ToolStripSeparator());
         fileMenu.DropDownItems.Add("退出", null, (_, _) => Close());
         var sourceMenu = new ToolStripMenuItem("资料来源");
@@ -196,6 +199,46 @@ public sealed class MainForm : Form
             _statusLabel.Text = $"已保存 {_games.Count} 条游戏记录";
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "保存失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    }
+
+    private async Task ImportGamelistAsync()
+    {
+        if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
+        using var dialog = new OpenFileDialog { Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml;*.xml|XML 文件 (*.xml)|*.xml" };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            var count = await _xmlStore.ImportAsync(dialog.FileName, _games);
+            RefreshGameRows();
+            _statusLabel.Text = $"已从 gamelist.xml 导入 {count} 条记录";
+            MessageBox.Show(this, $"成功匹配并导入 {count} 条游戏资料。", "导入完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "导入失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    }
+
+    private async Task ExportGamelistAsync()
+    {
+        if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
+        using var dialog = new SaveFileDialog { Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml|XML 文件 (*.xml)|*.xml", FileName = "gamelist.xml", InitialDirectory = _currentFolder };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            await _xmlStore.ExportAsync(dialog.FileName, _games, _currentFolder);
+            _statusLabel.Text = $"已导出 {_games.Count} 条游戏资料";
+            MessageBox.Show(this, $"已导出 {_games.Count} 条记录。", "导出完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "导出失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    }
+
+    private void RefreshGameRows()
+    {
+        foreach (ListViewItem item in _gamesList.Items)
+        {
+            if (item.Tag is not GameMetadata game) continue;
+            item.Text = game.Name;
+            if (item.SubItems.Count > 4) item.SubItems[4].Text = game.Source;
+        }
+        ShowSelectedGame();
     }
 
     private async Task ComputeSelectedHashAsync()
