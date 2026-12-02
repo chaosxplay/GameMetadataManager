@@ -1,0 +1,102 @@
+using System.Globalization;
+using System.Xml;
+using System.Xml.Linq;
+using GameMetadataManager.Domain;
+
+namespace GameMetadataManager.Services;
+
+public sealed class GamelistXmlStore
+{
+    private static readonly string[] MediaFields =
+        ["image", "thumbnail", "video", "marquee", "fanart", "screenshot", "manual", "mix"];
+
+    public async Task<int> ImportAsync(string xmlPath, IList<GameMetadata> games, CancellationToken token = default)
+    {
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
+        await using var stream = File.OpenRead(xmlPath);
+        using var reader = XmlReader.Create(stream, settings);
+        var document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
+        var root = document.Root;
+        if (root is null || root.Name != "gameList")
+            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+
+        var byPath = games.ToDictionary(g => NormalizeKey(g.FileName), StringComparer.OrdinalIgnoreCase);
+        var imported = 0;
+        foreach (var element in root.Elements("game"))
+        {
+            token.ThrowIfCancellationRequested();
+            var rom = Value(element, "path");
+            if (string.IsNullOrWhiteSpace(rom)) continue;
+            var key = NormalizeKey(Path.GetFileName(rom));
+            if (!byPath.TryGetValue(key, out var game)) continue;
+
+            game.Name = OrCurrent(Value(element, "name"), game.Name);
+            game.Description = OrCurrent(Value(element, "desc"), game.Description);
+            game.Developer = OrCurrent(Value(element, "developer"), game.Developer);
+            game.Publisher = OrCurrent(Value(element, "publisher"), game.Publisher);
+            game.ReleaseDate = OrCurrent(Value(element, "releasedate"), game.ReleaseDate);
+            game.Genre = OrCurrent(Value(element, "genre"), game.Genre);
+            game.Players = OrCurrent(Value(element, "players"), game.Players);
+            game.Rating = OrCurrent(Value(element, "rating"), game.Rating);
+            foreach (var field in MediaFields)
+            {
+                var media = Value(element, field);
+                if (!string.IsNullOrWhiteSpace(media)) game.Media[field] = media;
+            }
+            imported++;
+        }
+        return imported;
+    }
+
+    public async Task ExportAsync(string xmlPath, IEnumerable<GameMetadata> games, string romRoot,
+        CancellationToken token = default)
+    {
+        var root = new XElement("gameList");
+        foreach (var game in games)
+        {
+            token.ThrowIfCancellationRequested();
+            var relative = Path.GetRelativePath(romRoot, game.RomPath).Replace('\\', '/');
+            var element = new XElement("game",
+                new XElement("path", "./" + relative),
+                new XElement("name", game.Name),
+                new XElement("desc", game.Description),
+                new XElement("developer", game.Developer),
+                new XElement("publisher", game.Publisher),
+                new XElement("releasedate", game.ReleaseDate),
+                new XElement("genre", game.Genre),
+                new XElement("players", game.Players),
+                new XElement("rating", NormalizeRating(game.Rating)));
+            foreach (var field in MediaFields)
+                if (game.Media.TryGetValue(field, out var path) && !string.IsNullOrWhiteSpace(path))
+                    element.Add(new XElement(field, path));
+            root.Add(element);
+        }
+
+        var document = new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root);
+        var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        Directory.CreateDirectory(directory);
+        var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var writerSettings = new XmlWriterSettings { Async = true, Indent = true, Encoding = new System.Text.UTF8Encoding(false) };
+            await using (var writer = XmlWriter.Create(temp, writerSettings))
+                await document.SaveAsync(writer, SaveOptions.None, token);
+            File.Move(temp, xmlPath, true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+    }
+
+    private static string? Value(XElement element, string name) => (string?)element.Element(name);
+    private static string OrCurrent(string? value, string current) =>
+        string.IsNullOrWhiteSpace(value) ? current : value.Trim();
+    private static string NormalizeKey(string value) => Path.GetFileName(value.Replace('\\', '/')).Trim();
+    private static string NormalizeRating(string value)
+    {
+        if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating)) return value;
+        // ES-DE convention is 0.0–1.0; retain values already in that range.
+        return Math.Clamp(rating, 0, 1).ToString("0.##", CultureInfo.InvariantCulture);
+    }
+}
