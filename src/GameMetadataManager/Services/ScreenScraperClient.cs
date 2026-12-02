@@ -34,9 +34,10 @@ public sealed class ScreenScraperClient : IDisposable
             };
 
             var host = proxyAddress;
-            if (Uri.TryCreate(proxyAddress, UriKind.Absolute, out var suppliedUri))
+            if (proxyAddress.Contains("://", StringComparison.Ordinal))
             {
-                if (string.IsNullOrWhiteSpace(suppliedUri.Host) ||
+                if (!Uri.TryCreate(proxyAddress, UriKind.Absolute, out var suppliedUri) ||
+                    string.IsNullOrWhiteSpace(suppliedUri.Host) ||
                     !string.IsNullOrEmpty(suppliedUri.UserInfo) ||
                     suppliedUri.AbsolutePath != "/" ||
                     !string.IsNullOrEmpty(suppliedUri.Query) ||
