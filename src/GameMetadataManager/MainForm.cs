@@ -616,6 +616,7 @@ public sealed class MainForm : Form
         var stoppedByQuota = false;
 
         SetBusy(true, "正在准备 ScreenScraper 批量查询…");
+        if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = pending.Count;
@@ -859,6 +860,7 @@ public sealed class MainForm : Form
         var delayMilliseconds = 6000;
 
         SetBusy(true, "正在准备批量媒体下载…");
+        if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = Math.Max(1, totalOperations);
@@ -1091,6 +1093,9 @@ public sealed class MainForm : Form
     private void SetBusy(bool busy, string? message = null)
     {
         UseWaitCursor = busy;
+        foreach (Control control in Controls)
+            if (control is ToolStrip strip && strip is not StatusStrip)
+                strip.Enabled = !busy;
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
         if (message is not null) _statusLabel.Text = message;
