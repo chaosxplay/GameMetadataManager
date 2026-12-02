@@ -41,7 +41,7 @@ public sealed class GamelistXmlStore
                 Genre = Value(element, "genre") ?? "",
                 Players = Value(element, "players") ?? "",
                 Rating = Value(element, "rating") ?? "",
-                PlatformId = "unknown"
+                PlatformId = ResolvePlatformId(xmlDirectory)
             };
             foreach (var field in MediaFields)
             {
@@ -162,6 +162,16 @@ public sealed class GamelistXmlStore
         {
             if (File.Exists(temp)) File.Delete(temp);
         }
+    }
+
+    private static string ResolvePlatformId(string directory)
+    {
+        var folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(directory));
+        var normalized = new string(folderName.Where(char.IsLetterOrDigit).ToArray());
+        return PlatformDefinition.All.FirstOrDefault(platform =>
+            platform.Id.Equals(folderName, StringComparison.OrdinalIgnoreCase) ||
+            new string(platform.DisplayName.Where(char.IsLetterOrDigit).ToArray())
+                .Equals(normalized, StringComparison.OrdinalIgnoreCase))?.Id ?? "unknown";
     }
 
     private static string? Value(XElement element, string name) => (string?)element.Element(name);
