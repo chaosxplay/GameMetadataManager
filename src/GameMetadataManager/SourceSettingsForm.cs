@@ -59,7 +59,7 @@ internal sealed class SourceSettingsForm : Form
         outputLayout.Controls.Add(browse, 2, 0);
         output.Controls.Add(outputLayout);
 
-        var credentials = new GroupBox { Text = "API 凭据（仅保存在本机并加密）", Dock = DockStyle.Fill, Padding = new Padding(10) };
+        var credentials = new GroupBox { Text = "API 凭据（个人凭据仅保存在本机并加密）", Dock = DockStyle.Fill, Padding = new Padding(10) };
         var credentialLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -125,8 +125,17 @@ internal sealed class SourceSettingsForm : Form
         var keyName = _credentialName.Text.Trim();
         if (string.IsNullOrWhiteSpace(keyName))
         {
-            MessageBox.Show(this, "请填写凭据字段名称，例如 UserName、UserPassword、DeveloperId 或 DeveloperPassword。",
+            MessageBox.Show(this, "请填写凭据字段名称，例如 UserName 或 UserPassword。",
                 "缺少字段名称", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (provider == "ScreenScraper" &&
+            (keyName.Equals("DeveloperId", StringComparison.OrdinalIgnoreCase) ||
+             keyName.Equals("DeveloperPassword", StringComparison.OrdinalIgnoreCase)))
+        {
+            MessageBox.Show(this,
+                "ScreenScraper 开发者凭据由 GMM 发布版本统一提供，无需个人申请或填写。这里仅配置个人账号的 UserName / UserPassword。",
+                "无需填写开发者凭据", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         _settings.ApiCredentials[provider + "." + keyName] = secret;
@@ -149,7 +158,10 @@ internal sealed class SourceSettingsForm : Form
         try
         {
             _credentialList.Items.Clear();
-            foreach (var credentialKey in _settings.ApiCredentials.Keys.OrderBy(key => key))
+            foreach (var credentialKey in _settings.ApiCredentials.Keys
+                .Where(key => !key.Equals("ScreenScraper.DeveloperId", StringComparison.OrdinalIgnoreCase) &&
+                              !key.Equals("ScreenScraper.DeveloperPassword", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(key => key))
             {
                 var separator = credentialKey.IndexOf('.');
                 var provider = separator > 0 ? credentialKey[..separator] : credentialKey;

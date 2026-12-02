@@ -9,5 +9,7 @@
     <RootNamespace>GameMetadataManager</RootNamespace>
     <AssemblyName>GameMetadataManager</AssemblyName>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyMetadata Include="GMM.ScreenScraper.DeveloperId" Value="$(ScreenScraperDeveloperId)" />
+    <AssemblyMetadata Include="GMM.ScreenScraper.DeveloperPassword" Value="$(ScreenScraperDeveloperPassword)" />
   </PropertyGroup>
 </Project>

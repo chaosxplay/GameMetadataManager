@@ -38,20 +38,22 @@ The application currently includes ROM scanning, editable game metadata, JSON an
 
 ScreenScraper's official WebAPI documentation states that its API may be integrated into applications that are free and distributed; other distribution models require prior authorization from ScreenScraper. Developers must contact ScreenScraper through its forum to obtain application developer credentials. API requests use HTTPS GET endpoints and support JSON or XML responses. The service enforces per-user request quotas and concurrency limits, so GMM will throttle requests and handle quota responses rather than launching unrestricted parallel scraping.
 
-Configure the following credential fields in **资料来源 → 来源与网络设置**:
+Configure only your personal account in **资料来源 → 来源与网络设置**:
 
 - `ScreenScraper.UserName`
 - `ScreenScraper.UserPassword`
-- `ScreenScraper.DeveloperId`
-- `ScreenScraper.DeveloperPassword`
 
-Credentials are protected with Windows DPAPI in the current Windows user profile. Do not share the generated settings file as a way to transfer credentials to another Windows account.
+The application developer ID and password identify GMM itself, not the individual user. Official release builds can receive these values from the repository's GitHub Actions Secrets named `GMM_SCREENSCRAPER_DEVELOPER_ID` and `GMM_SCREENSCRAPER_DEVELOPER_PASSWORD`; ordinary users do not need to apply for or enter them. Repository maintainers should add the two values under **Settings → Secrets and variables → Actions**. Never commit them to source code.
+
+For security, note that any credential embedded in a distributed desktop executable can potentially be extracted by a determined user. Build-time secrets keep the values out of the public source repository and build logs, but they are not equivalent to a server-side credential relay. A relay service would be required if the developer pair must remain confidential after distribution.
+
+Personal account credentials are protected with Windows DPAPI in the current Windows user profile. Do not share the generated settings file as a way to transfer credentials to another Windows account.
 
 ## Network proxy
 
 The network settings support direct connections, HTTP proxies, HTTPS proxies, and SOCKS5 proxies. Enter the proxy server IP/URL and port in two separate fields, followed by the optional username and password (for example, server `127.0.0.1`, port `7890` for an HTTP proxy, or port `1080` for SOCKS5). Proxy credentials are kept separate from the address; the password is protected with Windows DPAPI and is not written to the settings JSON in plaintext. The same proxy configuration is used by ScreenScraper account tests, system catalogue downloads, metadata lookups, and media downloads. SOCKS5 authentication is passed through the proxy credential interface rather than embedded in the proxy URL.
 
-Before looking up a ROM, use **平台系统映射…** to retrieve ScreenScraper's catalogue and assign the correct ScreenScraper system ID to each GMM platform. GMM does not assume that ES-DE platform IDs and ScreenScraper system IDs are interchangeable. Select a game and use **ScreenScraper 查询所选**; the lookup sends CRC32, MD5, SHA-1, ROM filename, platform system ID, and exact byte size. The API integration has not yet been validated against a live account with real developer credentials.
+Before looking up a ROM, GMM retrieves ScreenScraper's system catalogue and resolves the matching system ID automatically. Users do not need to maintain a platform-ID mapping table. GMM does not assume that ES-DE platform IDs and ScreenScraper system IDs are interchangeable. Select a game and use **ScreenScraper 查询所选**; the lookup sends CRC32, MD5, SHA-1, ROM filename, platform system ID, and exact byte size. The API integration has not yet been validated against a live account with real developer credentials.
 
 After a successful match, select **下载所选游戏媒体** to download cover art, screenshots, title screens, wheel logos, marquees, fan art, preview videos, and PDF manuals. Downloads are stored under the configured media output folder, grouped by GMM platform; if no output folder is configured, GMM creates a `media` folder beneath the scanned ROM root. The resulting local paths are written to the game's media metadata and can be included when exporting an ES-DE gamelist. Media download requests are currently performed sequentially. The initial media set uses the EU manual variant and the standard ScreenScraper media identifiers.
 

@@ -29,7 +29,17 @@ jobs:
         run: dotnet build GameMetadataManager.sln --configuration Release --no-restore
 
       - name: Publish Windows x64
-        run: dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -o publish/App
+        shell: pwsh
+        env:
+          GMM_SCREENSCRAPER_DEVELOPER_ID: ${{ secrets.GMM_SCREENSCRAPER_DEVELOPER_ID }}
+          GMM_SCREENSCRAPER_DEVELOPER_PASSWORD: ${{ secrets.GMM_SCREENSCRAPER_DEVELOPER_PASSWORD }}
+        run: |
+          $id = $env:GMM_SCREENSCRAPER_DEVELOPER_ID
+          $password = $env:GMM_SCREENSCRAPER_DEVELOPER_PASSWORD
+          if ([string]::IsNullOrWhiteSpace($id) -or [string]::IsNullOrWhiteSpace($password)) {
+            Write-Warning "ScreenScraper application credentials are not configured; this build will require legacy local developer credentials."
+          }
+          dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false "-p:ScreenScraperDeveloperId=$id" "-p:ScreenScraperDeveloperPassword=$password" -o publish/App
 
       - name: Remove unused satellite language resources
         shell: pwsh

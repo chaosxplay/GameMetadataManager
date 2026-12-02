@@ -420,13 +420,35 @@ public sealed class ScreenScraperClient : IDisposable
         return new HttpRequestException(message, null, statusCode);
     }
 
+    private static string ResolveDeveloperCredential(
+        IReadOnlyDictionary<string, string> credentials, string fieldName)
+    {
+        var metadataKey = "GMM.ScreenScraper." + fieldName;
+        var packagedValue = typeof(ScreenScraperClient).Assembly
+            .GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>()
+            .FirstOrDefault(attribute => attribute.Key == metadataKey)?.Value;
+        if (!string.IsNullOrWhiteSpace(packagedValue))
+            return packagedValue;
+
+        // Backward compatibility for existing local installations that already stored
+        // their own developer pair. New users are not asked to enter these values.
+        if (credentials.TryGetValue("ScreenScraper." + fieldName, out var legacyValue) &&
+            !string.IsNullOrWhiteSpace(legacyValue))
+            return legacyValue.Trim();
+
+        throw new InvalidOperationException(
+            "当前 GMM 构建尚未配置 ScreenScraper 应用开发者凭据。请使用官方发布版本，" +
+            "或由构建维护者在 GitHub Actions Secrets 中配置 GMM_SCREENSCRAPER_DEVELOPER_ID " +
+            "和 GMM_SCREENSCRAPER_DEVELOPER_PASSWORD 后重新构建。");
+    }
+
     private static Dictionary<string, string> BuildQuery(
         IReadOnlyDictionary<string, string> credentials, bool includeUser)
     {
         var query = new Dictionary<string, string>
         {
-            ["devid"] = Required(credentials, "ScreenScraper.DeveloperId"),
-            ["devpassword"] = Required(credentials, "ScreenScraper.DeveloperPassword"),
+            ["devid"] = ResolveDeveloperCredential(credentials, "DeveloperId"),
+            ["devpassword"] = ResolveDeveloperCredential(credentials, "DeveloperPassword"),
             ["softname"] = "GameMetadataManager"
         };
         if (includeUser)
