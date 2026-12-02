@@ -25,7 +25,7 @@ internal sealed class MediaSelectionForm : Form
     public IReadOnlyList<ScreenScraperMediaDefinition> SelectedMedia =>
         _mediaList.CheckedItems.Cast<ScreenScraperMediaDefinition>().ToArray();
 
-    public MediaSelectionForm()
+    public MediaSelectionForm(IEnumerable<string>? selectedKeys = null)
     {
         Text = "选择要下载的游戏媒体";
         StartPosition = FormStartPosition.CenterParent;
@@ -47,8 +47,11 @@ internal sealed class MediaSelectionForm : Form
             ["video"] = "游戏预览视频（MP4）",
             ["manual"] = "游戏说明书（PDF）"
         };
+        var selected = selectedKeys?.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var media in ScreenScraperMediaDefinition.All)
-            _mediaList.Items.Add(media, media.Key is "cover" or "screenshot" or "titlescreen");
+            _mediaList.Items.Add(media, selected is null
+                ? media.Key is "cover" or "screenshot" or "titlescreen"
+                : selected.Contains(media.Key));
 
         _mediaList.Format += (_, e) =>
         {
