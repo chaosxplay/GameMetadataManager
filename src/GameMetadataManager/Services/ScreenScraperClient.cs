@@ -14,12 +14,17 @@ public sealed class ScreenScraperClient : IDisposable
         ArgumentNullException.ThrowIfNull(settings);
         var handler = new SocketsHttpHandler { UseProxy = false };
         var proxyType = string.IsNullOrWhiteSpace(settings.ProxyType)
-            ? "HTTP"
+            ? "NONE"
             : settings.ProxyType.Trim().ToUpperInvariant();
         var proxyAddress = settings.ProxyAddress?.Trim() ?? "";
 
-        if (proxyType is not ("NONE" or "DIRECT") && !string.IsNullOrWhiteSpace(proxyAddress))
+        if (proxyType is not ("NONE" or "DIRECT"))
         {
+            if (string.IsNullOrWhiteSpace(proxyAddress))
+                throw new ArgumentException("已启用代理，请填写代理服务器 IP / URL。", nameof(settings));
+            if (settings.ProxyPort is < 1 or > 65535)
+                throw new ArgumentException("代理端口必须是 1 到 65535 之间的整数。", nameof(settings));
+
             var scheme = proxyType switch
             {
                 "HTTP" => "http",
@@ -27,16 +32,26 @@ public sealed class ScreenScraperClient : IDisposable
                 "SOCKS5" => "socks5",
                 _ => throw new ArgumentException("代理类型仅支持 HTTP、HTTPS、SOCKS5 或不使用代理。", nameof(settings))
             };
-            var addressWithScheme = proxyAddress.Contains("://", StringComparison.Ordinal)
-                ? proxyAddress
-                : $"{scheme}://{proxyAddress}";
-            if (!Uri.TryCreate(addressWithScheme, UriKind.Absolute, out var proxyUri) ||
-                !string.Equals(proxyUri.Scheme, scheme, StringComparison.OrdinalIgnoreCase) ||
-                string.IsNullOrWhiteSpace(proxyUri.Host) || proxyUri.Port is < 1 or > 65535 ||
-                !string.IsNullOrEmpty(proxyUri.UserInfo) || proxyUri.AbsolutePath != "/" ||
-                !string.IsNullOrEmpty(proxyUri.Query) || !string.IsNullOrEmpty(proxyUri.Fragment))
-                throw new ArgumentException($"代理地址无效。请填写主机名或 IP:端口，不要在地址中嵌入账号密码。当前类型：{proxyType}。", nameof(settings));
 
+            var host = proxyAddress;
+            if (Uri.TryCreate(proxyAddress, UriKind.Absolute, out var suppliedUri))
+            {
+                if (string.IsNullOrWhiteSpace(suppliedUri.Host) ||
+                    !string.IsNullOrEmpty(suppliedUri.UserInfo) ||
+                    suppliedUri.AbsolutePath != "/" ||
+                    !string.IsNullOrEmpty(suppliedUri.Query) ||
+                    !string.IsNullOrEmpty(suppliedUri.Fragment))
+                    throw new ArgumentException("代理 URL 只能包含协议和服务器主机，不可包含路径、账号或参数。", nameof(settings));
+                host = suppliedUri.Host;
+            }
+
+            if (host.Contains('/') || host.Contains('@') || host.Contains(' ') ||
+                !Uri.CheckHostName(host.Trim('[', ']')).Equals(UriHostNameType.Dns) &&
+                !Uri.CheckHostName(host.Trim('[', ']')).Equals(UriHostNameType.IPv4) &&
+                !Uri.CheckHostName(host.Trim('[', ']')).Equals(UriHostNameType.IPv6))
+                throw new ArgumentException("代理服务器 IP / URL 格式无效。", nameof(settings));
+
+            var proxyUri = new UriBuilder(scheme, host.Trim('[', ']'), settings.ProxyPort).Uri;
             var proxy = new WebProxy(proxyUri);
             if (!string.IsNullOrWhiteSpace(settings.ProxyUsername))
                 proxy.Credentials = new NetworkCredential(settings.ProxyUsername, settings.ProxyPassword ?? "");
