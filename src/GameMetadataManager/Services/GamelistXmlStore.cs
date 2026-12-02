@@ -10,6 +10,50 @@ public sealed class GamelistXmlStore
     private static readonly string[] MediaFields =
         ["image", "thumbnail", "video", "marquee", "fanart", "screenshot", "titlescreen", "wheel", "manual", "mix"];
 
+    public async Task<IReadOnlyList<GameMetadata>> LoadAsync(string xmlPath, CancellationToken token = default)
+    {
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
+        await using var stream = File.OpenRead(xmlPath);
+        using var reader = XmlReader.Create(stream, settings);
+        var document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
+        var root = document.Root;
+        if (root is null || root.Name != "gameList")
+            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+
+        var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var games = new List<GameMetadata>();
+        foreach (var element in root.Elements("game"))
+        {
+            token.ThrowIfCancellationRequested();
+            var rom = Value(element, "path") ?? "";
+            var normalizedRom = rom.Replace('/', Path.DirectorySeparatorChar);
+            var romPath = string.IsNullOrWhiteSpace(rom) ? "" : Path.GetFullPath(
+                Path.IsPathRooted(normalizedRom) ? normalizedRom : Path.Combine(xmlDirectory, normalizedRom));
+            var game = new GameMetadata
+            {
+                RomPath = romPath,
+                FileName = string.IsNullOrWhiteSpace(rom) ? "" : Path.GetFileName(rom),
+                Name = Value(element, "name") ?? Path.GetFileNameWithoutExtension(rom),
+                Description = Value(element, "desc") ?? "",
+                Developer = Value(element, "developer") ?? "",
+                Publisher = Value(element, "publisher") ?? "",
+                ReleaseDate = Value(element, "releasedate") ?? "",
+                Genre = Value(element, "genre") ?? "",
+                Players = Value(element, "players") ?? "",
+                Rating = Value(element, "rating") ?? "",
+                PlatformId = "unknown"
+            };
+            foreach (var field in MediaFields)
+            {
+                var media = Value(element, field);
+                if (!string.IsNullOrWhiteSpace(media))
+                    game.Media[field] = ResolveMediaPath(media, xmlDirectory);
+            }
+            games.Add(game);
+        }
+        return games;
+    }
+
     public async Task<int> ImportAsync(string xmlPath, IList<GameMetadata> games, CancellationToken token = default)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
