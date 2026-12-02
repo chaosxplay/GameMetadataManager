@@ -204,7 +204,6 @@ public sealed class MainForm : Form
             BackColor = Color.Transparent
         };
         listTools.Controls.Add(CreateActionButton("导入 gamelist.xml", async () => await ImportGamelistAsync()));
-        listTools.Controls.Add(CreateActionButton("保存 gamelist.xml", async () => await ExportGamelistAsync()));
         listTools.Controls.Add(CreateActionButton("计算所选 ROM 哈希", async () => await ComputeSelectedHashAsync()));
         listTools.Controls.Add(CreateActionButton("计算全部 ROM 哈希", async () => await ComputeAllHashesAsync()));
         var listInfo = new GroupBox
@@ -224,12 +223,18 @@ public sealed class MainForm : Form
             Dock = DockStyle.Top, Height = 54, Padding = new Padding(12), Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold),
             ForeColor = Color.FromArgb(51, 65, 85), Text = "尚未载入游戏记录"
         };
+        var listSaveBar = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(8, 8, 8, 4), BackColor = Color.White };
+        var saveGamelistButton = CreateActionButton("保存 gamelist.xml", async () => await ExportGamelistAsync());
+        saveGamelistButton.Dock = DockStyle.Right;
+        saveGamelistButton.Width = 170;
+        listSaveBar.Controls.Add(saveGamelistButton);
         listPageBody.Controls.Add(gameSplit);
+        listPageBody.Controls.Add(listSaveBar);
         listPageBody.Controls.Add(listSummary);
         listPage.Controls.Add(listPageBody);
         listPage.Controls.Add(listTools);
         _gamesList.SelectedIndexChanged += (_, _) =>
-            listSummary.Text = $"当前游戏记录：{_games.Count} 条    |    已选择：{(GetSelectedGame()?.Name ?? "无")}";
+            listSummary.Text = $"游戏记录：{_games.Count} 条    |    已选择：{(GetSelectedGame()?.Name ?? "无")}    |    文件：{_currentGamelistPath}";
 
         var localizationPage = CreatePage("localization", "中文化", "使用 Gemini API 翻译游戏简介，并通过 RomNameCN 匹配中文游戏名称。");
         var localizationCard = new GroupBox
@@ -794,7 +799,10 @@ public sealed class MainForm : Form
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            var previous = _games.ToDictionary(game => game.RomPath, StringComparer.OrdinalIgnoreCase);
+            var previous = _games.Where(game => !string.IsNullOrWhiteSpace(game.RomPath))
+                .GroupBy(game => game.RomPath, StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() == 1)
+                .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
             var loaded = await _xmlStore.LoadAsync(dialog.FileName);
             foreach (var game in loaded)
             {
