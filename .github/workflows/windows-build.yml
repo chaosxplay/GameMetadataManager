@@ -31,12 +31,11 @@ jobs:
       - name: Publish Windows x64
         run: dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -o publish/App
 
-      - name: Keep English and Chinese resources only
+      - name: Remove unused satellite language resources
         shell: pwsh
         run: |
           $app = Resolve-Path "publish\\App"
-          $keepCultures = @("zh-Hans", "zh-Hant")
-          $removeCultures = @("cs", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr")
+          $removeCultures = @("cs", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant")
           foreach ($culture in $removeCultures) {
             $folder = Join-Path $app $culture
             if (Test-Path $folder) {
@@ -44,14 +43,7 @@ jobs:
               Write-Host "Removed unused satellite resources: $culture"
             }
           }
-          foreach ($culture in $keepCultures) {
-            $folder = Join-Path $app $culture
-            if (Test-Path $folder) {
-              Write-Host "Kept Chinese satellite resources: $culture"
-            } else {
-              Write-Host "Chinese satellite resources not emitted by this build: $culture"
-            }
-          }
+
 
       - name: Build launcher
         shell: pwsh
