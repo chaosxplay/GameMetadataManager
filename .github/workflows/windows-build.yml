@@ -40,6 +40,7 @@ jobs:
 
           $requiredFiles = @(
             "GameMetadataManager.dll",
+            "System.Private.CoreLib.dll",
             "hostfxr.dll",
             "hostpolicy.dll",
             "coreclr.dll",
