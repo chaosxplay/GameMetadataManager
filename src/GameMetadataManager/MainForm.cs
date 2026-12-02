@@ -474,6 +474,17 @@ public sealed class MainForm : Form
         await ScanAsync();
     }
 
+    private static string? InferPlatformIdFromFolderName(string folder)
+    {
+        var folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        var normalized = new string(folderName.Where(char.IsLetterOrDigit).ToArray());
+        var match = PlatformDefinition.All.FirstOrDefault(platform =>
+            platform.Id.Equals(folderName, StringComparison.OrdinalIgnoreCase) ||
+            new string(platform.DisplayName.Where(char.IsLetterOrDigit).ToArray())
+                .Equals(normalized, StringComparison.OrdinalIgnoreCase));
+        return match?.Id;
+    }
+
     private async Task ScanAsync()
     {
         if (string.IsNullOrWhiteSpace(_currentFolder)) return;
@@ -483,7 +494,9 @@ public sealed class MainForm : Form
         try
         {
             var selected = _platformBox.SelectedItem as PlatformChoice;
-            var platformId = selected is not null ? selected.Id : _platformBox.Text.Trim();
+            var platformId = _platformBox.SelectedIndex > 0 && selected is not null ? selected.Id : _platformBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(platformId) || platformId == "自动识别")
+                platformId = InferPlatformIdFromFolderName(_currentFolder) ?? "";
             var progress = new Progress<int>(value => _progressBar.Value = Math.Clamp(value, 0, 100));
             var found = await _scanner.ScanAsync(_currentFolder, string.IsNullOrWhiteSpace(platformId) || platformId == "自动识别" ? null : platformId, progress);
             _games.AddRange(found);
@@ -719,17 +732,34 @@ public sealed class MainForm : Form
 
     private async Task ImportGamelistAsync()
     {
-        if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
         using var dialog = new OpenFileDialog { Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml;*.xml|XML 文件 (*.xml)|*.xml", InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            var count = await _xmlStore.ImportAsync(dialog.FileName, _games);
+            var previous = _games.ToDictionary(game => game.RomPath, StringComparer.OrdinalIgnoreCase);
+            var loaded = await _xmlStore.LoadAsync(dialog.FileName);
+            foreach (var game in loaded)
+            {
+                if (previous.TryGetValue(game.RomPath, out var existing))
+                {
+                    game.PlatformId = existing.PlatformId;
+                    game.Crc32 = existing.Crc32;
+                    game.Md5 = existing.Md5;
+                    game.Sha1 = existing.Sha1;
+                    game.ScreenScraperGameId = existing.ScreenScraperGameId;
+                    game.ScreenScraperSystemId = existing.ScreenScraperSystemId;
+                    game.Source = existing.Source;
+                }
+            }
+            _games.Clear();
+            _games.AddRange(loaded);
             _currentGamelistPath = dialog.FileName;
+            _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
+            _folderLabel.Text = _currentFolder;
             RefreshGameRows();
-            Log($"载入 gamelist.xml：{dialog.FileName}（导入 {count} 条）");
-            _statusLabel.Text = $"已从 gamelist.xml 导入 {count} 条记录";
-            MessageBox.Show(this, $"成功匹配并导入 {count} 条游戏资料。", "导入完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Log($"直接载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
+            _statusLabel.Text = $"已载入 gamelist.xml：{loaded.Count} 条记录";
+            MessageBox.Show(this, $"成功载入 {loaded.Count} 条游戏资料，可在右侧编辑并保存。", "载入完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "导入失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
