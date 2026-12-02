@@ -44,7 +44,11 @@ public sealed class GamelistXmlStore
             foreach (var field in MediaFields)
             {
                 var media = Value(element, field);
-                if (!string.IsNullOrWhiteSpace(media))\n                {\n                    game.Media ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);\n                    game.Media[field] = media;\n                }
+                if (!string.IsNullOrWhiteSpace(media))
+                {
+                    game.Media ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    game.Media[field] = media;
+                }
             }
             imported++;
         }
@@ -100,6 +104,8 @@ public sealed class GamelistXmlStore
     {
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating)) return value;
         // ES-DE convention is 0.0–1.0; retain values already in that range.
-        if (rating > 1 && rating <= 5) rating /= 5.0;\n        else if (rating > 5 && rating <= 100) rating /= 100.0;\n        return Math.Clamp(rating, 0, 1).ToString("0.##", CultureInfo.InvariantCulture);
+        if (rating > 1 && rating <= 5) rating /= 5.0;
+        else if (rating > 5 && rating <= 100) rating /= 100.0;
+        return Math.Clamp(rating, 0, 1).ToString("0.##", CultureInfo.InvariantCulture);
     }
 }
