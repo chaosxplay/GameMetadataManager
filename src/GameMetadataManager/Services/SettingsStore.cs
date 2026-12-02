@@ -23,7 +23,9 @@ public sealed class SettingsStore
         try
         {
             await using var stream = File.OpenRead(_path);
-            return await JsonSerializer.DeserializeAsync<AppSettings>(stream) ?? new AppSettings();
+            var settings = await JsonSerializer.DeserializeAsync<AppSettings>(stream) ?? new AppSettings();
+            settings.ApiCredentials ??= new Dictionary<string, string>();
+            return settings;
         }
         catch (JsonException) { return new AppSettings(); }
         catch (IOException) { return new AppSettings(); }
@@ -31,9 +33,23 @@ public sealed class SettingsStore
 
     public async Task SaveAsync(AppSettings settings)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        await using var stream = File.Create(_path);
-        await JsonSerializer.SerializeAsync(stream, settings,
-            new JsonSerializerOptions { WriteIndented = true });
+        var directory = Path.GetDirectoryName(_path)!;
+        Directory.CreateDirectory(directory);
+        var tempPath = Path.Combine(directory, $".settings.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            await using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                16 * 1024, FileOptions.Asynchronous | FileOptions.WriteThrough))
+            {
+                await JsonSerializer.SerializeAsync(stream, settings,
+                    new JsonSerializerOptions { WriteIndented = true });
+                await stream.FlushAsync();
+            }
+            File.Move(tempPath, _path, true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
     }
 }
