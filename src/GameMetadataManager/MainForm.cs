@@ -185,7 +185,6 @@ public sealed class MainForm : Form
         editorSplit.Panel1.Controls.Add(_details);
         editorSplit.Panel2.Controls.Add(_metadataEditor);
         gameSplit.Panel2.Controls.Add(editorSplit);
-        gamePage.Controls.Add(gameSplit);
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
 
@@ -217,7 +216,7 @@ public sealed class MainForm : Form
             Dock = DockStyle.Top, Height = 54, Padding = new Padding(12), Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold),
             ForeColor = Color.FromArgb(51, 65, 85), Text = "尚未载入游戏记录"
         };
-        listPageBody.Controls.Add(listInfo);
+        listPageBody.Controls.Add(gameSplit);
         listPageBody.Controls.Add(listSummary);
         listPage.Controls.Add(listPageBody);
         listPage.Controls.Add(listTools);
@@ -288,7 +287,7 @@ public sealed class MainForm : Form
         _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
         sourceBottom.Controls.Add(_cancelBatchLookupButton);
         sourcePage.Controls.Add(sourceBottom);
-        sourcePage.Controls.Add(sourceCards);
+        gamePage.Controls.Add(sourceCards);
 
         var networkPage = CreatePage("network", "网络设置", "配置代理服务器，确保资料查询与媒体下载能够正常连接。");
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0) };
