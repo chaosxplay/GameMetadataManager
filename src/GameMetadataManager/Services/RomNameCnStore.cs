@@ -9,7 +9,7 @@ public sealed class RomNameCnStore
     {
         var applied = 0;
         var loaded = 0;
-        var missing = 0;
+        var missingPlatforms = new List<string>();
         var ambiguous = 0;
 
         foreach (var group in games
@@ -20,7 +20,7 @@ public sealed class RomNameCnStore
             var path = Path.Combine(AppPaths.RomNameCnDirectory, group.Key + ".csv");
             if (!File.Exists(path))
             {
-                missing++;
+                missingPlatforms.Add(group.Key);
                 continue;
             }
 
@@ -45,7 +45,7 @@ public sealed class RomNameCnStore
             }
         }
 
-        return new RomNameCnResult(applied, loaded, missing, ambiguous);
+        return new RomNameCnResult(applied, loaded, missingPlatforms, ambiguous);
     }
 
     private static CsvNameTable ReadCsv(string path)
@@ -141,4 +141,11 @@ public sealed class RomNameCnStore
         int AmbiguousRows);
 }
 
-public sealed record RomNameCnResult(int Applied, int TablesLoaded, int TablesMissing, int AmbiguousRows);
+public sealed record RomNameCnResult(
+    int Applied,
+    int TablesLoaded,
+    IReadOnlyList<string> MissingPlatforms,
+    int AmbiguousRows)
+{
+    public int TablesMissing => MissingPlatforms.Count;
+}
