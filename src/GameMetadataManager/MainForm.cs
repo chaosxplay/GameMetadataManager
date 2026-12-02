@@ -251,12 +251,13 @@ public sealed class MainForm : Form
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = true, Padding = new Padding(0, 12, 0, 8)
         };
-        localizationActions.Controls.Add(CreateActionButton("应用中文名称到当前游戏列表", async () => await ApplyRomNameCnAsync()));
+        localizationActions.Controls.Add(CreateActionButton("匹配中文游戏名称", async () => await ApplyRomNameCnAsync()));
+        localizationActions.Controls.Add(CreateActionButton("更新 RomNameCN 数据", async () => await UpdateRomNameCnAsync()));
         var localizationHint = new Label
         {
             Dock = DockStyle.Top, Height = 58, Padding = new Padding(4, 10, 4, 4),
             ForeColor = Color.FromArgb(100, 116, 139),
-            Text = "应用后会刷新游戏名称。此操作不会修改 ROM 文件；完成后请前往“游戏列表”保存 gamelist.xml。"
+            Text = "先使用本地 CSV 精确匹配中文游戏名称；未匹配到的游戏名称保持原样。完成后请在“游戏列表”保存 gamelist.xml。"
         };
         localizationPage.Controls.Add(localizationHint);
         localizationPage.Controls.Add(localizationActions);
@@ -493,9 +494,11 @@ public sealed class MainForm : Form
             return;
         }
 
-        SetBusy(true, "正在读取 RomNameCN 中文名称表…");
+        SetBusy(true, "正在检查 RomNameCN 数据…");
         try
         {
+            var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId));
+            if (downloaded > 0) Log($"首次自动下载 RomNameCN 平台表：{downloaded} 个");
             var result = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             RefreshGameRows();
             _statusLabel.Text = $"RomNameCN 已应用 {result.Applied} 个中文名称（请保存 gamelist.xml）";
@@ -518,6 +521,32 @@ public sealed class MainForm : Form
             _statusLabel.Text = "RomNameCN 中文名称应用失败";
             MessageBox.Show(this, ex.Message, "中文名称应用失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally { SetBusy(false); }
+    }
+
+    private async Task UpdateRomNameCnAsync()
+    {
+        var platformIds = _games.Select(game => game.PlatformId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (platformIds.Length == 0)
+        {
+            MessageBox.Show(this, "请先在“游戏选择”中扫描 ROM 目录，以确定需要更新的平台。", "没有平台信息",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        SetBusy(true, "正在更新 RomNameCN CSV 数据…");
+        try
+        {
+            var count = await _romNameCnStore.UpdateTablesAsync(platformIds);
+            Log($"RomNameCN 更新完成：下载/覆盖 {count} 个平台表");
+            MessageBox.Show(this, $"RomNameCN 数据更新完成。\r\n更新文件：{count} 个\r\n本地目录：{AppPaths.RomNameCnDirectory}",
+                "更新完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log("RomNameCN 更新失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "RomNameCN 更新失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
     }
