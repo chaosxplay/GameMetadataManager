@@ -151,7 +151,7 @@ public sealed class MainForm : Form
             button.BringToFront();
         }
 
-        var gamePage = CreatePage("games", "游戏", "扫描 ROM、选择平台，并查看或编辑当前游戏资料。");
+        var gamePage = CreatePage("game-select", "游戏选择页", "扫描 ROM 目录、筛选游戏，并查看或编辑当前选中游戏的资料。");
         var gameActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -188,7 +188,7 @@ public sealed class MainForm : Form
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
 
-        var listPage = CreatePage("list", "游戏列表", "管理 ES-DE gamelist.xml、批量中文化与 ROM 信息处理。");
+        var listPage = CreatePage("list", "游戏列表页", "导入、编辑并保存 ES-DE gamelist.xml，管理游戏记录与 ROM 信息。");
         var listTools = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -197,7 +197,6 @@ public sealed class MainForm : Form
         };
         listTools.Controls.Add(CreateActionButton("导入 gamelist.xml", async () => await ImportGamelistAsync()));
         listTools.Controls.Add(CreateActionButton("保存 / 导出 gamelist.xml", async () => await ExportGamelistAsync()));
-        listTools.Controls.Add(CreateActionButton("应用 RomNameCN 中文名称", async () => await ApplyRomNameCnAsync()));
         listTools.Controls.Add(CreateActionButton("计算所选 ROM 哈希", async () => await ComputeSelectedHashAsync()));
         listTools.Controls.Add(CreateActionButton("计算全部 ROM 哈希", async () => await ComputeAllHashesAsync()));
         var listInfo = new GroupBox
@@ -224,7 +223,46 @@ public sealed class MainForm : Form
         _gamesList.SelectedIndexChanged += (_, _) =>
             listSummary.Text = $"当前游戏记录：{_games.Count} 条    |    已选择：{(GetSelectedGame()?.Name ?? "无")}";
 
-        var sourcePage = CreatePage("source", "资料源", "从在线资料库查询游戏信息，并按需下载封面、截图和其他媒体。");
+        var localizationPage = CreatePage("localization", "中文化页", "通过 RomNameCN 对照表，将 ROM 文件名批量转换为中文游戏名称。");
+        var localizationCard = new GroupBox
+        {
+            Text = "RomNameCN 中文名称表", Dock = DockStyle.Top, Height = 220,
+            Padding = new Padding(16), Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold)
+        };
+        var localizationInfo = new Label
+        {
+            Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 9.5F),
+            ForeColor = Color.FromArgb(71, 85, 105),
+            Text = "将各平台的中文名称对照表放入 RomNameCN 文件夹。文件名必须与平台 ID 一致，例如 3ds.csv。\\r\\n\\r\\n" +
+                   "CSV 格式：rom,chinese_name\\r\\n" +
+                   "第一列为 ROM 文件名（可带扩展名，也可只写文件名主体），第二列为中文名称。\\r\\n\\r\\n" +
+                   "示例：\\r\\nThe Legend of Zelda - Ocarina of Time 3D (USA).3ds,塞尔达传说：时之笛 3D"
+        };
+        localizationCard.Controls.Add(localizationInfo);
+        var localizationPath = new Label
+        {
+            Dock = DockStyle.Top, Height = 38, Padding = new Padding(4, 8, 4, 4),
+            Font = new Font("Microsoft YaHei UI", 9F), ForeColor = Color.FromArgb(51, 65, 85),
+            Text = "对照表目录：" + AppPaths.RomNameCnDirectory, AutoEllipsis = true
+        };
+        var localizationActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true, Padding = new Padding(0, 12, 0, 8)
+        };
+        localizationActions.Controls.Add(CreateActionButton("应用中文名称到当前游戏列表", async () => await ApplyRomNameCnAsync()));
+        var localizationHint = new Label
+        {
+            Dock = DockStyle.Top, Height = 58, Padding = new Padding(4, 10, 4, 4),
+            ForeColor = Color.FromArgb(100, 116, 139),
+            Text = "应用后会刷新游戏名称。此操作不会修改 ROM 文件；完成后请前往“游戏列表页”保存 gamelist.xml。"
+        };
+        localizationPage.Controls.Add(localizationHint);
+        localizationPage.Controls.Add(localizationActions);
+        localizationPage.Controls.Add(localizationPath);
+        localizationPage.Controls.Add(localizationCard);
+
+                var sourcePage = CreatePage("source", "资料来源页", "配置资料来源账号，查询游戏资料，并下载封面、截图、视频等媒体。");
         var sourceCards = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Padding = new Padding(0, 12, 0, 0),
@@ -251,7 +289,7 @@ public sealed class MainForm : Form
         sourcePage.Controls.Add(sourceBottom);
         sourcePage.Controls.Add(sourceCards);
 
-        var networkPage = CreatePage("network", "网络设置", "配置代理服务器，确保资料查询与媒体下载能够正常连接。");
+        var networkPage = CreatePage("network", "网络设置页", "配置代理服务器，确保资料查询与媒体下载能够正常连接。");
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0) };
         var networkCard = new GroupBox
         {
@@ -271,10 +309,11 @@ public sealed class MainForm : Form
         networkPanel.Controls.Add(networkCard);
         networkPage.Controls.Add(networkPanel);
 
-        AddNavigation("games", "  游戏", 112);
-        AddNavigation("source", "  资料源", 164);
-        AddNavigation("list", "  游戏列表", 216);
-        AddNavigation("network", "  网络设置", 268);
+        AddNavigation("game-select", "  游戏选择页", 112);
+        AddNavigation("source", "  资料来源页", 164);
+        AddNavigation("list", "  游戏列表页", 216);
+        AddNavigation("localization", "  中文化页", 268);
+        AddNavigation("network", "  网络设置页", 320);
         var about = new Label
         {
             Text = "独立的游戏资料与媒体管理工具", Dock = DockStyle.Bottom, Height = 52, Padding = new Padding(8, 0, 0, 0),
@@ -299,7 +338,7 @@ public sealed class MainForm : Form
         root.Controls.Add(navigation);
         Controls.Add(root);
         Controls.Add(status);
-        ShowPage("games");
+        ShowPage("game-select");
     }
 
     private static Button CreateActionButton(string text, Func<Task> action)
