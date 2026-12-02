@@ -309,6 +309,18 @@ public sealed class MainForm : Form
         };
         _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
         sourceBottom.Controls.Add(_cancelBatchLookupButton);
+        var sourceInfo = new GroupBox { Text = "资料来源与资源类别", Dock = DockStyle.Fill, Padding = new Padding(16), Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold) };
+        var sourceInfoText = new Label
+        {
+            Dock = DockStyle.Fill,
+            ForeColor = Color.FromArgb(71, 85, 105),
+            Font = new Font("Microsoft YaHei UI", 9.5F),
+            Text = "在“资料源账号与凭据设置”中选择资料来源并编辑对应凭据。\\r\\n\\r\\n" +
+                   "ScreenScraper：已接入游戏资料查询、批量查询和媒体下载。封面、截图、标题画面、Wheel、Marquee、Fan Art、视频和说明书类别可在下载前选择；每次选择会按资料来源记住。\\r\\n\\r\\n" +
+                   "IGDB、MobyGames、TheGamesDB、ArcadeDB、HFSDB：目前提供凭据配置入口，后续逐一接入对应查询 API。"
+        };
+        sourceInfo.Controls.Add(sourceInfoText);
+        sourcePage.Controls.Add(sourceInfo);
         sourcePage.Controls.Add(sourceBottom);
         gamePage.Controls.Add(sourceCards);
 
