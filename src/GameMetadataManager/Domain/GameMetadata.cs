@@ -10,6 +10,14 @@ public sealed class GameMetadata
     public string RomPath { get; set; } = "";
     [Browsable(false)]
     public string FileName { get; set; } = "";
+    [Browsable(false)]
+    public long FileSizeBytes { get; set; }
+    [Browsable(false)]
+    public string Crc32 { get; set; } = "";
+    [Browsable(false)]
+    public string Md5 { get; set; } = "";
+    [Browsable(false)]
+    public string Sha1 { get; set; } = "";
     [Category("基本资料"), DisplayName("平台 ID")]
     public string PlatformId { get; set; } = "";
     [Category("基本资料"), DisplayName("游戏名称")]
