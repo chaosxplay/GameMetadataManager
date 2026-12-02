@@ -29,7 +29,7 @@ internal sealed class SourceSettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(760, 640);
+        ClientSize = new Size(760, 690);
         Font = new Font("Microsoft YaHei UI", 9F);
 
         _outputFolder.Text = settings.OutputFolder;
@@ -54,7 +54,7 @@ internal sealed class SourceSettingsForm : Form
             Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1,
             RowCount = 3
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 280));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 330));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
 
