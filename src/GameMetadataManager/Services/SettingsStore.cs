@@ -35,7 +35,6 @@ public sealed class SettingsStore
             var json = await File.ReadAllTextAsync(_path);
             var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             settings.ApiCredentials ??= new Dictionary<string, string>();
-        settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.ProxyType = string.IsNullOrWhiteSpace(settings.ProxyType) ? "NONE" : settings.ProxyType;
             // Migrate the previous combined host:port setting to separate fields.
@@ -111,6 +110,7 @@ public sealed class SettingsStore
     public async Task SaveAsync(AppSettings settings)
     {
         settings.ApiCredentials ??= new Dictionary<string, string>();
+        settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         if (settings.ApiCredentials.Count == 0)
             settings.EncryptedApiCredentials = "";
         else
