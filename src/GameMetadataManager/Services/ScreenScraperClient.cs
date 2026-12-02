@@ -1,10 +1,12 @@
 using System.Net;
 using System.Text.Json;
+using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
 
 public sealed class ScreenScraperClient : IDisposable
 {
+    private const string ApiBase = "https://api.screenscraper.fr/api2/";
     private readonly HttpClient _httpClient;
 
     public ScreenScraperClient(string proxyAddress = "")
@@ -19,31 +21,126 @@ public sealed class ScreenScraperClient : IDisposable
             handler.UseProxy = true;
         }
 
-        _httpClient = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
+        _httpClient = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(45) };
     }
 
     public async Task<string> TestAccountAsync(
         IReadOnlyDictionary<string, string> credentials,
         CancellationToken cancellationToken = default)
     {
-        var developerId = Required(credentials, "ScreenScraper.DeveloperId");
-        var developerPassword = Required(credentials, "ScreenScraper.DeveloperPassword");
-        var userName = Required(credentials, "ScreenScraper.UserName");
-        var userPassword = Required(credentials, "ScreenScraper.UserPassword");
+        var query = BuildQuery(credentials, includeUser: true);
+        var body = await GetJsonAsync("ssuserInfos.php", query, cancellationToken);
+        using var document = JsonDocument.Parse(body);
+        if (!ContainsProperty(document.RootElement, "ssuser"))
+            throw new InvalidOperationException("API 已响应，但未返回 ssuser 用户资料。请检查账号凭据及 API 响应。");
+        return "ScreenScraper 连接成功，账号凭据已通过 API 验证。";
+    }
 
-        var query = new Dictionary<string, string>
+    /// <summary>Downloads ScreenScraper's system catalogue; it does not assume ES-DE IDs match ScreenScraper IDs.</summary>
+    public async Task<IReadOnlyList<ScreenScraperSystem>> GetSystemsAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        CancellationToken cancellationToken = default)
+    {
+        var body = await GetJsonAsync("systemesListe.php", BuildQuery(credentials, includeUser: false), cancellationToken);
+        using var document = JsonDocument.Parse(body);
+        var systemsElement = FindProperty(document.RootElement, "systemes");
+        if (systemsElement is JsonValueKind.Undefined or JsonValueKind.Null)
+            throw new InvalidOperationException("ScreenScraper 系统列表响应中缺少 systemes 字段。");
+
+        var results = new List<ScreenScraperSystem>();
+        var entries = systemsElement.ValueKind == JsonValueKind.Array
+            ? systemsElement.EnumerateArray().ToArray()
+            : systemsElement.ValueKind == JsonValueKind.Object
+                ? [systemsElement]
+                : [];
+        foreach (var entry in entries)
         {
-            ["devid"] = developerId,
-            ["devpassword"] = developerPassword,
-            ["softname"] = "GameMetadataManager",
-            ["output"] = "json",
-            ["ssid"] = userName,
-            ["sspassword"] = userPassword
-        };
+            var id = ReadText(entry, "id");
+            if (string.IsNullOrWhiteSpace(id)) continue;
+            var name = ReadPreferredName(entry);
+            if (string.IsNullOrWhiteSpace(name)) name = ReadText(entry, "nom");
+            results.Add(new ScreenScraperSystem(id, name, ReadText(entry, "parentid")));
+        }
+
+        if (results.Count == 0)
+            throw new InvalidOperationException("ScreenScraper 系统列表为空，或响应格式与预期不符。");
+        return results.OrderBy(system => system.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+    }
+
+    /// <summary>Looks up a ROM using its hashes and exact byte size, as required by ScreenScraper.</summary>
+    public async Task<ScreenScraperGame?> LookupGameAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        GameMetadata game,
+        string systemId,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(systemId))
+            throw new ArgumentException("必须先为平台配置 ScreenScraper 系统 ID。", nameof(systemId));
+        if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
+            throw new FileNotFoundException("找不到要查询的 ROM 文件。", game.RomPath);
+
+        if (game.FileSizeBytes <= 0 || string.IsNullOrWhiteSpace(game.Crc32) ||
+            string.IsNullOrWhiteSpace(game.Md5) || string.IsNullOrWhiteSpace(game.Sha1))
+        {
+            var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken);
+            game.FileSizeBytes = hashes.SizeBytes;
+            game.Crc32 = hashes.Crc32;
+            game.Md5 = hashes.Md5;
+            game.Sha1 = hashes.Sha1;
+        }
+
+        var query = BuildQuery(credentials, includeUser: true);
+        query["crc"] = game.Crc32;
+        query["md5"] = game.Md5;
+        query["sha1"] = game.Sha1;
+        query["systemeid"] = systemId.Trim();
+        query["romtype"] = IsDiscImage(game.RomPath) ? "iso" : "rom";
+        query["romnom"] = Path.GetFileName(game.RomPath);
+        query["romtaille"] = game.FileSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        var body = await GetJsonAsync("jeuInfos.php", query, cancellationToken);
+        using var document = JsonDocument.Parse(body);
+        var gameElement = FindObjectProperty(document.RootElement, "jeu");
+        if (gameElement.ValueKind == JsonValueKind.Undefined)
+        {
+            if (ContainsProperty(document.RootElement, "nom") || ContainsProperty(document.RootElement, "noms"))
+                gameElement = FindProperty(document.RootElement, "response");
+        }
+        if (gameElement.ValueKind != JsonValueKind.Object ||
+            string.IsNullOrWhiteSpace(ReadPreferredName(gameElement)) &&
+            string.IsNullOrWhiteSpace(ReadText(gameElement, "nom")))
+            return null;
+
+        return ParseGame(gameElement);
+    }
+
+    private static ScreenScraperGame ParseGame(JsonElement element)
+    {
+        var names = FindProperty(element, "noms");
+        var name = ReadPreferredName(element);
+        if (string.IsNullOrWhiteSpace(name)) name = ReadText(element, "nom");
+        return new ScreenScraperGame(
+            ReadText(element, "id"),
+            name,
+            ReadText(element, "developpeur"),
+            ReadText(element, "editeur"),
+            ReadText(element, "joueurs"),
+            ReadText(element, "note"),
+            ReadText(element, "synopsis"),
+            ReadText(element, " даты"),
+            ReadText(element, "datesortie"),
+            ReadText(element, "genre"));
+    }
+
+    private async Task<string> GetJsonAsync(
+        string endpoint,
+        Dictionary<string, string> query,
+        CancellationToken cancellationToken)
+    {
+        query["output"] = "json";
         var queryString = string.Join("&", query.Select(pair =>
             Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
-        var uri = new Uri("https://api.screenscraper.fr/api2/ssuserInfos.php?" + queryString);
-
+        var uri = new Uri(ApiBase + endpoint + "?" + queryString);
         using var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
         if (!response.IsSuccessStatusCode)
@@ -51,6 +148,7 @@ public sealed class ScreenScraperClient : IDisposable
             var message = (int)response.StatusCode switch
             {
                 403 => "ScreenScraper 拒绝了开发者凭据（HTTP 403）。请检查 DeveloperId / DeveloperPassword。",
+                404 => "ScreenScraper 未找到匹配的游戏或 ROM（HTTP 404）。",
                 426 => "当前软件版本被 ScreenScraper API 拒绝（HTTP 426）。",
                 429 => "ScreenScraper 请求频率或并发额度已达到限制（HTTP 429）。请稍后重试。",
                 430 => "ScreenScraper 今日抓取额度已用完（HTTP 430）。",
@@ -59,43 +157,117 @@ public sealed class ScreenScraperClient : IDisposable
             };
             throw new HttpRequestException(message, null, response.StatusCode);
         }
-
         if (string.IsNullOrWhiteSpace(body))
             throw new InvalidOperationException("ScreenScraper API 返回了空响应。");
-
-        try
-        {
-            using var document = JsonDocument.Parse(body);
-            if (!ContainsProperty(document.RootElement, "ssuser"))
-                throw new InvalidOperationException("API 已响应，但未返回 ssuser 用户资料。请检查账号凭据及 API 响应。");
-        }
-        catch (JsonException ex)
-        {
-            throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex);
-        }
-
-        return "ScreenScraper 连接成功，账号凭据已通过 API 验证。";
+        try { using var _ = JsonDocument.Parse(body); }
+        catch (JsonException ex) { throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex); }
+        return body;
     }
 
-    private static bool ContainsProperty(JsonElement element, string propertyName)
+    private static Dictionary<string, string> BuildQuery(
+        IReadOnlyDictionary<string, string> credentials, bool includeUser)
+    {
+        var query = new Dictionary<string, string>
+        {
+            ["devid"] = Required(credentials, "ScreenScraper.DeveloperId"),
+            ["devpassword"] = Required(credentials, "ScreenScraper.DeveloperPassword"),
+            ["softname"] = "GameMetadataManager"
+        };
+        if (includeUser)
+        {
+            if (credentials.TryGetValue("ScreenScraper.UserName", out var userName) &&
+                !string.IsNullOrWhiteSpace(userName))
+                query["ssid"] = userName.Trim();
+            if (credentials.TryGetValue("ScreenScraper.UserPassword", out var userPassword) &&
+                !string.IsNullOrWhiteSpace(userPassword))
+                query["sspassword"] = userPassword.Trim();
+        }
+        return query;
+    }
+
+    private static bool IsDiscImage(string path) =>
+        new[] { ".iso", ".chd", ".cso", ".pbp", ".rvz", ".wbfs", ".ciso", ".cue" }
+            .Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+    private static string ReadPreferredName(JsonElement element)
+    {
+        var names = FindProperty(element, "noms");
+        if (names.ValueKind != JsonValueKind.Object) return "";
+        foreach (var key in new[] { "nom_eu", "nom_us", "nom_jp", "nom_fr", "nom_ss" })
+        {
+            var value = ReadText(names, key);
+            if (!string.IsNullOrWhiteSpace(value)) return value;
+        }
+        foreach (var property in names.EnumerateObject())
+        {
+            var value = property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString() : "";
+            if (!string.IsNullOrWhiteSpace(value)) return value;
+        }
+        return "";
+    }
+
+    private static string ReadText(JsonElement element, string propertyName)
+    {
+        var value = FindProperty(element, propertyName);
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString() ?? "",
+            JsonValueKind.Number => value.ToString(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            _ => ""
+        };
+    }
+
+    private static JsonElement FindProperty(JsonElement element, string propertyName)
     {
         if (element.ValueKind == JsonValueKind.Object)
         {
             foreach (var property in element.EnumerateObject())
             {
                 if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase))
-                    return true;
-                if (ContainsProperty(property.Value, propertyName))
-                    return true;
+                    return property.Value;
+                var nested = FindProperty(property.Value, propertyName);
+                if (nested.ValueKind != JsonValueKind.Undefined) return nested;
             }
         }
         else if (element.ValueKind == JsonValueKind.Array)
         {
             foreach (var item in element.EnumerateArray())
-                if (ContainsProperty(item, propertyName)) return true;
+            {
+                var nested = FindProperty(item, propertyName);
+                if (nested.ValueKind != JsonValueKind.Undefined) return nested;
+            }
         }
-        return false;
+        return default;
     }
+
+    private static JsonElement FindObjectProperty(JsonElement element, string propertyName)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase) &&
+                    property.Value.ValueKind == JsonValueKind.Object)
+                    return property.Value;
+                var nested = FindObjectProperty(property.Value, propertyName);
+                if (nested.ValueKind != JsonValueKind.Undefined) return nested;
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+            {
+                var nested = FindObjectProperty(item, propertyName);
+                if (nested.ValueKind != JsonValueKind.Undefined) return nested;
+            }
+        }
+        return default;
+    }
+
+    private static bool ContainsProperty(JsonElement element, string propertyName) =>
+        FindProperty(element, propertyName).ValueKind != JsonValueKind.Undefined;
 
     private static string Required(IReadOnlyDictionary<string, string> credentials, string key)
     {
@@ -106,3 +278,8 @@ public sealed class ScreenScraperClient : IDisposable
 
     public void Dispose() => _httpClient.Dispose();
 }
+
+public sealed record ScreenScraperSystem(string Id, string Name, string ParentId);
+public sealed record ScreenScraperGame(
+    string Id, string Name, string Developer, string Publisher, string Players,
+    string Rating, string Synopsis, string ReleaseDateRaw, string ReleaseDate, string Genre);
