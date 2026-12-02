@@ -120,11 +120,23 @@ public sealed class ScreenScraperClient : IDisposable
         if (platform is null)
             throw new InvalidOperationException($"GMM 平台“{platformId}”尚无 ScreenScraper 平台识别规则。");
 
+        var systems = await GetCachedSystemsAsync(credentials, cancellationToken);
+        var exactName = NormalizeSystemName(platform.DisplayName);
+        var exactMatches = systems
+            .Where(system => NormalizeSystemName(system.Name) == exactName)
+            .GroupBy(system => system.Id, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .ToArray();
+        if (exactMatches.Length == 1)
+            return exactMatches[0].Id;
+        if (exactMatches.Length > 1)
+            throw new InvalidOperationException(
+                $"ScreenScraper 系统目录中“{platform.DisplayName}”存在多个同名系统，GMM 暂不能安全地自动选择。");
+
         var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
             .Select(NormalizeSystemName)
             .Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
-        var systems = await GetCachedSystemsAsync(credentials, cancellationToken);
         var matches = systems
             .Where(system => aliases.Contains(NormalizeSystemName(system.Name)))
             .GroupBy(system => system.Id, StringComparer.Ordinal)
@@ -135,7 +147,7 @@ public sealed class ScreenScraperClient : IDisposable
             return matches[0].Id;
         if (matches.Length > 1)
             throw new InvalidOperationException(
-                $"ScreenScraper 系统目录中存在多个与“{platform.DisplayName}”匹配的系统，GMM 暂不能安全地自动选择。");
+                $"ScreenScraper 系统目录中存在多个与“{platform.DisplayName}”匹配的系统，GMM 暂不能安全地选择。");
         throw new InvalidOperationException(
             $"ScreenScraper 系统目录中暂未找到“{platform.DisplayName}”的唯一对应项。为避免查询错误，GMM 已停止本次请求；该平台映射规则需要在后续版本中补充。");
     }
