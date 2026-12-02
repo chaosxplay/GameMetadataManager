@@ -6,7 +6,6 @@ namespace GameMetadataManager;
 internal sealed class ScreenScraperMappingForm : Form
 {
     private readonly AppSettings _settings;
-    private readonly string _proxyAddress;
     private readonly DataGridView _grid = new()
     {
         Dock = DockStyle.Fill,
@@ -29,10 +28,9 @@ internal sealed class ScreenScraperMappingForm : Form
     private readonly Label _status = new() { AutoSize = true, ForeColor = SystemColors.GrayText };
     private List<ScreenScraperSystem> _systems = [];
 
-    public ScreenScraperMappingForm(AppSettings settings, string proxyAddress)
+    public ScreenScraperMappingForm(AppSettings settings)
     {
         _settings = settings;
-        _proxyAddress = proxyAddress;
         Text = "ScreenScraper 平台系统映射";
         StartPosition = FormStartPosition.CenterParent;
         MinimumSize = new Size(760, 560);
@@ -105,7 +103,7 @@ internal sealed class ScreenScraperMappingForm : Form
         _status.Text = "正在获取 ScreenScraper 系统列表…";
         try
         {
-            using var client = new ScreenScraperClient(_proxyAddress);
+            using var client = new ScreenScraperClient(_settings);
             var fetched = await client.GetSystemsAsync(_settings.ApiCredentials);
             var selected = _grid.Rows.Cast<DataGridViewRow>()
                 .ToDictionary(row => row.Cells[0].Value?.ToString() ?? "",
