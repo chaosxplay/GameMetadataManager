@@ -116,7 +116,6 @@ public sealed class ScreenScraperClient : IDisposable
 
     private static ScreenScraperGame ParseGame(JsonElement element)
     {
-        var names = FindProperty(element, "noms");
         var name = ReadPreferredName(element);
         if (string.IsNullOrWhiteSpace(name)) name = ReadText(element, "nom");
         return new ScreenScraperGame(
@@ -127,7 +126,6 @@ public sealed class ScreenScraperClient : IDisposable
             ReadText(element, "joueurs"),
             ReadText(element, "note"),
             ReadText(element, "synopsis"),
-            ReadText(element, " даты"),
             ReadText(element, "datesortie"),
             ReadText(element, "genre"));
     }
@@ -282,4 +280,4 @@ public sealed class ScreenScraperClient : IDisposable
 public sealed record ScreenScraperSystem(string Id, string Name, string ParentId);
 public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
-    string Rating, string Synopsis, string ReleaseDateRaw, string ReleaseDate, string Genre);
+    string Rating, string Synopsis, string ReleaseDate, string Genre);
