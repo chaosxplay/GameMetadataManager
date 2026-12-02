@@ -36,7 +36,7 @@ jobs:
         run: |
           $app = Resolve-Path "publish\\App"
           $keepCultures = @("zh-Hans", "zh-Hant")
-          $removeCultures = @("cs", "de", "es", "fr")
+          $removeCultures = @("cs", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr")
           foreach ($culture in $removeCultures) {
             $folder = Join-Path $app $culture
             if (Test-Path $folder) {
