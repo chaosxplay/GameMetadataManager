@@ -44,7 +44,7 @@ public sealed class ScreenScraperClient : IDisposable
         var body = await GetJsonAsync("systemesListe.php", BuildQuery(credentials, includeUser: false), cancellationToken);
         using var document = JsonDocument.Parse(body);
         var systemsElement = FindProperty(document.RootElement, "systemes");
-        if (systemsElement is JsonValueKind.Undefined or JsonValueKind.Null)
+        if (systemsElement.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
             throw new InvalidOperationException("ScreenScraper 系统列表响应中缺少 systemes 字段。");
 
         var results = new List<ScreenScraperSystem>();
