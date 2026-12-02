@@ -108,7 +108,7 @@ internal sealed class SourceSettingsForm : Form
         foreach (var category in new[]
         {
             new SourceCategory("metadata", "游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）"),
-            new SourceCategory("cover", "游戏封面"),
+            new SourceCategory("image", "游戏封面"),
             new SourceCategory("screenshot", "游戏截图"),
             new SourceCategory("titlescreen", "标题画面"),
             new SourceCategory("wheel", "Wheel 标志"),
