@@ -6,7 +6,10 @@ internal sealed class SourceSettingsForm : Form
 {
     private readonly AppSettings _settings;
     private readonly TextBox _outputFolder = new() { Dock = DockStyle.Fill };
-    private readonly TextBox _proxyAddress = new() { Dock = DockStyle.Fill, PlaceholderText = "例如：http://127.0.0.1:7890" };
+    private readonly ComboBox _proxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
+    private readonly TextBox _proxyAddress = new() { Dock = DockStyle.Fill, PlaceholderText = "例如：127.0.0.1:7890" };
+    private readonly TextBox _proxyUsername = new() { Dock = DockStyle.Fill, PlaceholderText = "可选" };
+    private readonly TextBox _proxyPassword = new() { Dock = DockStyle.Fill, UseSystemPasswordChar = true, PlaceholderText = "可选，保存时加密" };
     private readonly ComboBox _provider = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly TextBox _credentialName = new() { Width = 145, PlaceholderText = "字段名称，如 UserName" };
     private readonly TextBox _credential = new() { Width = 245, UseSystemPasswordChar = true, PlaceholderText = "密钥 / 密码" };
@@ -25,11 +28,21 @@ internal sealed class SourceSettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(760, 570);
+        ClientSize = new Size(760, 640);
         Font = new Font("Microsoft YaHei UI", 9F);
 
         _outputFolder.Text = settings.OutputFolder;
+        _proxyType.Items.AddRange(new object[] { "不使用代理", "HTTP", "HTTPS", "SOCKS5" });
+        _proxyType.SelectedItem = settings.ProxyType.ToUpperInvariant() switch
+        {
+            "NONE" or "DIRECT" => "不使用代理",
+            "HTTPS" => "HTTPS",
+            "SOCKS5" => "SOCKS5",
+            _ => "HTTP"
+        };
         _proxyAddress.Text = settings.ProxyAddress;
+        _proxyUsername.Text = settings.ProxyUsername;
+        _proxyPassword.Text = settings.ProxyPassword;
         foreach (var name in new[] { "ScreenScraper", "IGDB", "MobyGames", "TheGamesDB", "ArcadeDB", "HFSDB" })
             _provider.Items.Add(name);
         _provider.SelectedIndex = 0;
@@ -39,15 +52,18 @@ internal sealed class SourceSettingsForm : Form
             Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1,
             RowCount = 3
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 158));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 235));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
 
         var general = new GroupBox { Text = "常规与网络", Dock = DockStyle.Fill, Padding = new Padding(10) };
-        var fields = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2 };
+        var fields = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 5 };
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105));
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
+        fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         fields.Controls.Add(new Label { Text = "媒体输出目录：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
@@ -60,9 +76,16 @@ internal sealed class SourceSettingsForm : Form
             if (dialog.ShowDialog(this) == DialogResult.OK) _outputFolder.Text = dialog.SelectedPath;
         };
         fields.Controls.Add(browse, 2, 0);
-        fields.Controls.Add(new Label { Text = "HTTP 代理：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-        fields.Controls.Add(_proxyAddress, 1, 1);
-        fields.Controls.Add(new Label { Text = "留空表示不使用代理", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 1);
+        fields.Controls.Add(new Label { Text = "代理类型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+        fields.Controls.Add(_proxyType, 1, 1);
+        fields.Controls.Add(new Label { Text = "支持 HTTP / HTTPS / SOCKS5", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 1);
+        fields.Controls.Add(new Label { Text = "服务器地址：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+        fields.Controls.Add(_proxyAddress, 1, 2);
+        fields.Controls.Add(new Label { Text = "主机名或 IP:端口", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 2);
+        fields.Controls.Add(new Label { Text = "代理用户名：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
+        fields.Controls.Add(_proxyUsername, 1, 3);
+        fields.Controls.Add(new Label { Text = "代理密码：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
+        fields.Controls.Add(_proxyPassword, 1, 4);
         general.Controls.Add(fields);
 
         var credentials = new GroupBox { Text = "API 凭据（仅保存在本机）", Dock = DockStyle.Fill, Padding = new Padding(10) };
