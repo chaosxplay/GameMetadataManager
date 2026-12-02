@@ -52,6 +52,7 @@ ScreenScraper remains the primary source regardless of the order in which source
 - **Matching**: ROM identification, hash lookup, name normalization, and candidate scoring. CRC32, MD5, and SHA-1 are computed together in one sequential read; exact file size is retained for ScreenScraper requests.
 - **Platform mapping**: GMM platform IDs are independent from ScreenScraper system IDs. The system catalogue is fetched from `systemesListe.php`, and explicit per-platform mappings are stored in local settings.
 - **ScreenScraper lookup**: `jeuInfos.php` receives system ID, CRC32, MD5, SHA-1, ROM filename, ROM type, and byte size. API quotas must be respected; batch concurrency and retry policy are implemented separately from the initial selected-game lookup.
+- **Media retrieval**: `mediaJeu.php`, `mediaVideoJeu.php`, and `mediaManuelJeu.php` retrieve image, MP4, and PDF assets for a matched ScreenScraper game. Downloads use temporary files and are moved into a platform-specific output directory only after the response is checked for `NOMEDIA` and unchanged-media markers. Local paths are stored in `GameMetadata.Media` and exported as ES-DE gamelist media fields.
 - **Sources**: independent API clients and source-specific mapping.
 - **Media**: category-aware incremental download and file naming.
 - **Storage**: output layout, settings, and temporary batch workspace.
