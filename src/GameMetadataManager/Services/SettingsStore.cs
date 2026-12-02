@@ -13,7 +13,7 @@ public sealed class AppSettings
     [JsonIgnore]
     public Dictionary<string, string> ApiCredentials { get; set; } = new();
     public string EncryptedApiCredentials { get; set; } = "";
-    public string ProxyType { get; set; } = "HTTP";
+    public string ProxyType { get; set; } = "NONE";
     public string ProxyAddress { get; set; } = "";
     public string ProxyUsername { get; set; } = "";
     [JsonIgnore]
@@ -36,7 +36,7 @@ public sealed class SettingsStore
             var json = await File.ReadAllTextAsync(_path);
             var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             settings.ApiCredentials ??= new Dictionary<string, string>();
-            settings.ProxyType = string.IsNullOrWhiteSpace(settings.ProxyType) ? "HTTP" : settings.ProxyType;
+            settings.ProxyType = string.IsNullOrWhiteSpace(settings.ProxyType) ? "NONE" : settings.ProxyType;
             if (!string.IsNullOrWhiteSpace(settings.EncryptedProxyPassword))
             {
                 try
