@@ -71,6 +71,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
         toolbar.Items.Add(new ToolStripButton("ScreenScraper 查询所选", null, async (_, _) => await LookupSelectedWithScreenScraperAsync()));
+        toolbar.Items.Add(new ToolStripButton("下载所选游戏媒体", null, async (_, _) => await DownloadSelectedMediaAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripLabel("筛选："));
         _searchBox.TextChanged += (_, _) => RefreshGameRows();
@@ -446,6 +447,8 @@ public sealed class MainForm : Form
             if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
             if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
             if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
+            game.ScreenScraperGameId = result.Id;
+            game.ScreenScraperSystemId = systemId;
             game.Source = "ScreenScraper";
             RefreshGameRows();
             _statusLabel.Text = "ScreenScraper 资料匹配成功（请保存游戏列表）";
@@ -456,6 +459,79 @@ public sealed class MainForm : Form
         {
             _statusLabel.Text = "ScreenScraper 查询失败";
             MessageBox.Show(this, ex.Message, "ScreenScraper 查询失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally { SetBusy(false); }
+    }
+
+    private async Task DownloadSelectedMediaAsync()
+    {
+        var game = GetSelectedGame();
+        if (game is null) return;
+
+        using var selection = new MediaSelectionForm();
+        if (selection.ShowDialog(this) != DialogResult.OK) return;
+        var selectedMedia = selection.SelectedMedia;
+        if (selectedMedia.Count == 0)
+        {
+            MessageBox.Show(this, "请至少选择一种媒体类型。", "没有选择媒体",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        SetBusy(true, "正在准备媒体下载…");
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            if (string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
+                string.IsNullOrWhiteSpace(game.ScreenScraperSystemId))
+                throw new InvalidOperationException("该游戏尚未完成 ScreenScraper 精确匹配。请先使用“ScreenScraper 查询所选”获取游戏 ID。");
+
+            if (string.IsNullOrWhiteSpace(settings.OutputFolder))
+            {
+                if (string.IsNullOrWhiteSpace(_currentFolder))
+                    throw new InvalidOperationException("请先设置媒体输出目录，或先扫描一个 ROM 目录。");
+                settings.OutputFolder = Path.Combine(_currentFolder, "media");
+                await _settingsStore.SaveAsync(settings);
+            }
+
+            var platformFolder = Path.Combine(settings.OutputFolder, game.PlatformId);
+            var fileBaseName = Path.GetFileNameWithoutExtension(
+                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+            using var client = new ScreenScraperClient(settings.ProxyAddress);
+            var results = new List<ScreenScraperMediaResult>();
+            var completed = 0;
+
+            foreach (var media in selectedMedia)
+            {
+                completed++;
+                _statusLabel.Text = $"正在下载媒体 ({completed}/{selectedMedia.Count})：{media.Key}";
+                var result = await client.DownloadMediaAsync(
+                    settings.ApiCredentials,
+                    game.ScreenScraperSystemId,
+                    game.ScreenScraperGameId,
+                    media,
+                    platformFolder,
+                    fileBaseName);
+                results.Add(result);
+                if (result.Downloaded)
+                    game.Media[media.Key] = result.FilePath;
+            }
+
+            RefreshGameRows();
+            var downloaded = results.Count(result => result.Downloaded);
+            var report = string.Join(Environment.NewLine,
+                results.Select(result => $"{result.Key}：{result.Message}"));
+            _statusLabel.Text = $"媒体下载完成：成功 {downloaded} / {results.Count}（请保存游戏列表）";
+            MessageBox.Show(this,
+                $"媒体下载完成。成功 {downloaded} 项，未下载 {results.Count - downloaded} 项。\r\n\r\n{report}\r\n\r\n媒体目录：{platformFolder}\r\n请保存游戏列表以保留媒体路径。",
+                "媒体下载结果", MessageBoxButtons.OK,
+                downloaded > 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        }
+        catch (Exception ex)
+        {
+            _statusLabel.Text = "媒体下载失败";
+            MessageBox.Show(this, ex.Message, "媒体下载失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
