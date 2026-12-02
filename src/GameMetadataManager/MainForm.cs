@@ -49,7 +49,8 @@ public sealed class MainForm : Form
         sourceMenu.DropDownItems.Add("来源设置（开发中）", null, (_, _) => ShowNotReady("资料来源与 API 凭据设置"));
         var helpMenu = new ToolStripMenuItem("帮助");
         helpMenu.DropDownItems.Add("关于", null, (_, _) => MessageBox.Show(
-            "游戏资料管理器 (Game Metadata Manager)\n独立的多来源游戏资料与媒体管理工具。",
+            "游戏资料管理器 (Game Metadata Manager)
+独立的多来源游戏资料与媒体管理工具。",
             "关于", MessageBoxButtons.OK, MessageBoxIcon.Information));
         menu.Items.AddRange([fileMenu, sourceMenu, helpMenu]);
         MainMenuStrip = menu;
@@ -250,7 +251,11 @@ public sealed class MainForm : Form
         {
             var md5 = await HashService.ComputeMd5Async(game.RomPath);
             var sha1 = await HashService.ComputeSha1Async(game.RomPath);
-            _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM：{game.RomPath}\r\nMD5：{md5}\r\nSHA-1：{sha1}";
+            _details.Text = $"游戏名称：{game.Name}\r
+平台：{game.PlatformId}\r
+ROM：{game.RomPath}\r
+MD5：{md5}\r
+SHA-1：{sha1}";
             _statusLabel.Text = "哈希计算完成";
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "哈希计算失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -260,7 +265,11 @@ public sealed class MainForm : Form
     private void ShowSelectedGame()
     {
         if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
-        _metadataEditor.SelectedObject = game;\n        _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM 文件：{game.FileName}\r\n完整路径：{game.RomPath}";
+        _metadataEditor.SelectedObject = game;
+        _details.Text = $"游戏名称：{game.Name}\r
+平台：{game.PlatformId}\r
+ROM 文件：{game.FileName}\r
+完整路径：{game.RomPath}";
     }
 
     private void SetBusy(bool busy, string? message = null)
