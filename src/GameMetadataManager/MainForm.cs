@@ -31,7 +31,7 @@ public sealed class MainForm : Form
     {
         AppPaths.EnsureDirectories();
         Text = "游戏资料管理器 - Game Metadata Manager";
-        MinimumSize = new Size(1120, 740);
+        MinimumSize = new Size(1000, 680);
         Size = new Size(1320, 820);
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
