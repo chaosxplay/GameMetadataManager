@@ -29,7 +29,23 @@ jobs:
         run: dotnet build GameMetadataManager.sln --configuration Release --no-restore
 
       - name: Publish Windows x64
-        run: dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -o publish
+        run: dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -o publish/App
+
+      - name: Create clean package layout
+        shell: pwsh
+        run: |
+          @'
+          @echo off
+          setlocal
+          cd /d "%~dp0"
+          start "" "%~dp0App\GameMetadataManager.exe"
+          '@ | Set-Content -Path "publish\启动游戏资料管理器.cmd" -Encoding ASCII
+          @'
+          Game Metadata Manager
+          Windows x64 self-contained build.
+          Launch using 启动游戏资料管理器.cmd.
+          The complete App folder is required; do not move files out of it.
+          '@ | Set-Content -Path "publish\使用说明.txt" -Encoding UTF8
 
       - name: Upload application
         uses: actions/upload-artifact@v4
