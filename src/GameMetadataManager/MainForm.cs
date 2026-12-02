@@ -575,6 +575,7 @@ public sealed class MainForm : Form
         if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
 
         var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var platformResolutionErrors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var delayMilliseconds = 6000;
         var succeeded = 0;
         var notFound = 0;
@@ -614,8 +615,20 @@ public sealed class MainForm : Form
 
                     if (!systemIds.TryGetValue(game.PlatformId, out var systemId))
                     {
-                        systemId = await client.ResolveSystemIdAsync(game.PlatformId, settings.ApiCredentials, batchCancellation.Token);
-                        systemIds.Add(game.PlatformId, systemId);
+                        if (platformResolutionErrors.TryGetValue(game.PlatformId, out var previousError))
+                            throw new InvalidOperationException(previousError);
+
+                        try
+                        {
+                            systemId = await client.ResolveSystemIdAsync(
+                                game.PlatformId, settings.ApiCredentials, batchCancellation.Token);
+                            systemIds.Add(game.PlatformId, systemId);
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            platformResolutionErrors[game.PlatformId] = ex.Message;
+                            throw;
+                        }
                     }
 
                     if (game.FileSizeBytes <= 0 || string.IsNullOrWhiteSpace(game.Crc32) ||
