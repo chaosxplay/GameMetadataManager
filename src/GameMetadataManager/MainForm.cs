@@ -827,6 +827,16 @@ public sealed class MainForm : Form
                 _statusLabel.Text = $"正在下载媒体 ({completed}/{selectedMedia.Count})：{media.Key}";
                 var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
                 Directory.CreateDirectory(mediaFolder);
+                if (!selection.OverwriteExisting &&
+                    game.Media.TryGetValue(media.Key, out var existingMediaPath) &&
+                    File.Exists(existingMediaPath) &&
+                    new FileInfo(existingMediaPath).Length > 0)
+                {
+                    results.Add(new ScreenScraperMediaResult(
+                        media.Key, false, "本地媒体已存在，已跳过。", existingMediaPath));
+                    continue;
+                }
+
                 var result = await client.DownloadMediaAsync(
                     settings.ApiCredentials,
                     game.ScreenScraperSystemId,
