@@ -27,17 +27,8 @@ public sealed class SettingsStore
 {
     private readonly string _path = AppPaths.SettingsFilePath;
 
-    private static string LegacySettingsFilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "GameMetadataManager", "settings.json");
-
     public async Task<AppSettings> LoadAsync()
     {
-        // Import settings from versions that stored them under LocalAppData.
-        // Keep the original file untouched as a recovery copy.
-        if (!File.Exists(_path))
-            await TryMigrateLegacySettingsAsync();
-
         if (!File.Exists(_path)) return new AppSettings();
         try
         {
@@ -113,50 +104,6 @@ public sealed class SettingsStore
         }
         catch (JsonException) { return new AppSettings(); }
         catch (IOException) { return new AppSettings(); }
-    }
-
-    private async Task TryMigrateLegacySettingsAsync()
-    {
-        var legacyPath = LegacySettingsFilePath;
-        if (string.Equals(Path.GetFullPath(legacyPath), Path.GetFullPath(_path),
-                StringComparison.OrdinalIgnoreCase) ||
-            !File.Exists(legacyPath))
-            return;
-
-        try
-        {
-            var legacyJson = await File.ReadAllTextAsync(legacyPath);
-            var migratedSettings = JsonSerializer.Deserialize<AppSettings>(legacyJson);
-            if (migratedSettings is null)
-                return;
-
-            migratedSettings.ApiCredentials ??= new Dictionary<string, string>();
-            migratedSettings.ScreenScraperSystemIds ??=
-                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-            // ApiCredentials was serialized as plaintext in older versions,
-            // but is JsonIgnore in the current model. Read it explicitly.
-            using (var document = JsonDocument.Parse(legacyJson))
-            {
-                if (document.RootElement.TryGetProperty("ApiCredentials", out var credentials) &&
-                    credentials.ValueKind == JsonValueKind.Object)
-                {
-                    migratedSettings.ApiCredentials =
-                        JsonSerializer.Deserialize<Dictionary<string, string>>(credentials.GetRawText())
-                        ?? new Dictionary<string, string>();
-                }
-            }
-
-            // SaveAsync encrypts imported API credentials with DPAPI before
-            // writing the new package-local file.
-            await SaveAsync(migratedSettings);
-        }
-        catch (Exception ex) when (ex is JsonException or IOException or
-                                   UnauthorizedAccessException or CryptographicException or
-                                   FormatException)
-        {
-            // Do not block startup or alter the legacy file if migration fails.
-        }
     }
 
     public async Task SaveAsync(AppSettings settings)
