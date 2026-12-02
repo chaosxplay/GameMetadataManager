@@ -9,16 +9,43 @@ public sealed class ScreenScraperClient : IDisposable
     private const string ApiBase = "https://api.screenscraper.fr/api2/";
     private readonly HttpClient _httpClient;
 
-    public ScreenScraperClient(string proxyAddress = "")
+    public ScreenScraperClient(AppSettings settings)
     {
-        var handler = new HttpClientHandler();
-        if (!string.IsNullOrWhiteSpace(proxyAddress))
+        ArgumentNullException.ThrowIfNull(settings);
+        var handler = new SocketsHttpHandler();
+        var proxyType = string.IsNullOrWhiteSpace(settings.ProxyType)
+            ? "HTTP"
+            : settings.ProxyType.Trim().ToUpperInvariant();
+        var proxyAddress = settings.ProxyAddress?.Trim() ?? "";
+
+        if (proxyType is not ("NONE" or "DIRECT") && !string.IsNullOrWhiteSpace(proxyAddress))
         {
-            if (!Uri.TryCreate(proxyAddress.Trim(), UriKind.Absolute, out var proxyUri) ||
-                (proxyUri.Scheme != Uri.UriSchemeHttp && proxyUri.Scheme != Uri.UriSchemeHttps))
-                throw new ArgumentException("代理地址必须是有效的 HTTP 或 HTTPS URL。", nameof(proxyAddress));
-            handler.Proxy = new WebProxy(proxyUri);
+            var scheme = proxyType switch
+            {
+                "HTTP" => "http",
+                "HTTPS" => "https",
+                "SOCKS5" => "socks5",
+                _ => throw new ArgumentException("代理类型仅支持 HTTP、HTTPS、SOCKS5 或不使用代理。", nameof(settings))
+            };
+            var addressWithScheme = proxyAddress.Contains("://", StringComparison.Ordinal)
+                ? proxyAddress
+                : $"{scheme}://{proxyAddress}";
+            if (!Uri.TryCreate(addressWithScheme, UriKind.Absolute, out var proxyUri) ||
+                !string.Equals(proxyUri.Scheme, scheme, StringComparison.OrdinalIgnoreCase) ||
+                string.IsNullOrWhiteSpace(proxyUri.Host) || proxyUri.Port is < 1 or > 65535 ||
+                !string.IsNullOrEmpty(proxyUri.UserInfo) || proxyUri.AbsolutePath != "/" ||
+                !string.IsNullOrEmpty(proxyUri.Query) || !string.IsNullOrEmpty(proxyUri.Fragment))
+                throw new ArgumentException($"代理地址无效。请填写主机名或 IP:端口，不要在地址中嵌入账号密码。当前类型：{proxyType}。", nameof(settings));
+
+            var proxy = new WebProxy(proxyUri);
+            if (!string.IsNullOrWhiteSpace(settings.ProxyUsername))
+                proxy.Credentials = new NetworkCredential(settings.ProxyUsername, settings.ProxyPassword ?? "");
+            handler.Proxy = proxy;
             handler.UseProxy = true;
+        }
+        else if (proxyType is not ("NONE" or "DIRECT") && string.IsNullOrWhiteSpace(proxyAddress))
+        {
+            throw new ArgumentException("已选择代理类型，但代理服务器地址为空。", nameof(settings));
         }
 
         _httpClient = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) };
