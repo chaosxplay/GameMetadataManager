@@ -12,7 +12,7 @@ public sealed class ScreenScraperClient : IDisposable
     public ScreenScraperClient(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        var handler = new SocketsHttpHandler();
+        var handler = new SocketsHttpHandler { UseProxy = false };
         var proxyType = string.IsNullOrWhiteSpace(settings.ProxyType)
             ? "HTTP"
             : settings.ProxyType.Trim().ToUpperInvariant();
@@ -43,11 +43,6 @@ public sealed class ScreenScraperClient : IDisposable
             handler.Proxy = proxy;
             handler.UseProxy = true;
         }
-        else if (proxyType is not ("NONE" or "DIRECT") && string.IsNullOrWhiteSpace(proxyAddress))
-        {
-            throw new ArgumentException("已选择代理类型，但代理服务器地址为空。", nameof(settings));
-        }
-
         _httpClient = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) };
     }
 
