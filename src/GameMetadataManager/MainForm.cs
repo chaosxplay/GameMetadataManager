@@ -14,6 +14,11 @@ public sealed class MainForm : Form
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
         GridLines = true, MultiSelect = true
     };
+    private readonly ListView _romFilesList = new()
+    {
+        Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
+        GridLines = true, MultiSelect = true, CheckBoxes = true
+    };
     private readonly Label _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
     private readonly TextBox _searchBox = new() { Width = 250, PlaceholderText = "搜索名称、文件名、开发商、类型…" };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
@@ -64,6 +69,24 @@ public sealed class MainForm : Form
         _gamesList.Columns.Add("文件大小", 90);
         _gamesList.Columns.Add("资料来源", 100);
         _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
+        _romFilesList.Columns.Add("ROM 文件路径", 900);
+        _romFilesList.ItemChecked += (_, e) =>
+        {
+            if (e.Item.Tag is not GameMetadata game) return;
+            var row = _gamesList.Items.Cast<ListViewItem>()
+                .FirstOrDefault(item => ReferenceEquals(item.Tag, game));
+            if (row is not null) row.Selected = e.Item.Checked;
+        };
+        _romFilesList.SelectedIndexChanged += (_, _) =>
+        {
+            if (_romFilesList.SelectedItems.Count > 0 &&
+                _romFilesList.SelectedItems[0].Tag is GameMetadata game)
+            {
+                var row = _gamesList.Items.Cast<ListViewItem>()
+                    .FirstOrDefault(item => ReferenceEquals(item.Tag, game));
+                if (row is not null) row.Selected = true;
+            }
+        };
         var gameContextMenu = new ContextMenuStrip();
         gameContextMenu.Items.Add("在资源管理器中显示 ROM", null, (_, _) => RevealSelectedRom());
         gameContextMenu.Items.Add("打开 ROM 所在文件夹", null, (_, _) => OpenSelectedRomFolder());
@@ -153,6 +176,15 @@ public sealed class MainForm : Form
         gameActions.Controls.Add(new Label { Text = "平台 ID 可手工填写", AutoSize = true, Padding = new Padding(8, 8, 0, 0), ForeColor = Color.FromArgb(100, 116, 139) });
         gameActions.Controls.Add(new Label { Text = "筛选：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         gameActions.Controls.Add(_searchBox);
+        gameActions.Controls.Add(CreateActionButton("全选", () =>
+        {
+            foreach (ListViewItem item in _romFilesList.Items) item.Checked = true;
+        }));
+        gameActions.Controls.Add(CreateActionButton("清空选择", () =>
+        {
+            foreach (ListViewItem item in _romFilesList.Items) item.Checked = false;
+            _gamesList.SelectedItems.Clear();
+        }));
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 30, Padding = new Padding(2, 5, 2, 2) };
         _folderLabel.AutoEllipsis = true;
         _folderLabel.Dock = DockStyle.Fill;
@@ -172,6 +204,7 @@ public sealed class MainForm : Form
         editorSplit.Panel1.Controls.Add(_details);
         editorSplit.Panel2.Controls.Add(_metadataEditor);
         gameSplit.Panel2.Controls.Add(editorSplit);
+        gamePage.Controls.Add(_romFilesList);
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
 
@@ -538,6 +571,7 @@ public sealed class MainForm : Form
         SetBusy(true, "正在扫描 ROM…");
         _games.Clear();
         _gamesList.Items.Clear();
+        _romFilesList.Items.Clear();
         try
         {
             var selected = _platformBox.SelectedItem as PlatformChoice;
@@ -555,6 +589,11 @@ public sealed class MainForm : Form
                 Log($"自动载入现有 gamelist.xml：导入 {imported} 条游戏资料");
             }
             RefreshGameRows();
+            foreach (var game in _games)
+            {
+                var item = new ListViewItem(game.RomPath) { Tag = game, Checked = true };
+                _romFilesList.Items.Add(item);
+            }
             Log($"ROM 扫描完成：{_games.Count} 个游戏；默认 gamelist：{_currentGamelistPath}");
             _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
             var settings = await _settingsStore.LoadAsync();
