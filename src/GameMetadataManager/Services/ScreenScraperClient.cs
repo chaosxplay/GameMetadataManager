@@ -267,41 +267,6 @@ public sealed class ScreenScraperClient : IDisposable
         return new HttpRequestException(message, null, statusCode);
     }
 
-    private async Task<string> GetJsonAsync(
-        string endpoint,
-        Dictionary<string, string> query,
-        CancellationToken cancellationToken)
-    {
-        query["output"] = "json";
-        var queryString = string.Join("&", query.Select(pair =>
-            Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
-        var uri = new Uri(ApiBase + endpoint + "?" + queryString);
-        using var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        var body = await response.Content.ReadAsStringAsync(cancellationToken);
-        if (!response.IsSuccessStatusCode)
-            throw CreateApiException(response.StatusCode);
-        if (string.IsNullOrWhiteSpace(body))
-            throw new InvalidOperationException("ScreenScraper API 返回了空响应。");
-        try { using var _ = JsonDocument.Parse(body); }
-        catch (JsonException ex) { throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex); }
-        return body;
-    }
-
-    private static HttpRequestException CreateApiException(HttpStatusCode statusCode)
-    {
-        var message = (int)statusCode switch
-        {
-            403 => "ScreenScraper 拒绝了开发者凭据（HTTP 403）。请检查 DeveloperId / DeveloperPassword。",
-            404 => "ScreenScraper 未找到匹配的游戏或 ROM（HTTP 404）。",
-            426 => "当前软件版本被 ScreenScraper API 拒绝（HTTP 426）。",
-            429 => "ScreenScraper 请求频率或并发额度已达到限制（HTTP 429）。请稍后重试。",
-            430 => "ScreenScraper 今日抓取额度已用完（HTTP 430）。",
-            431 => "ScreenScraper 今日未匹配 ROM 的额度已用完（HTTP 431）。",
-            _ => "ScreenScraper API 返回 HTTP " + (int)statusCode + "。"
-        };
-        return new HttpRequestException(message, null, statusCode);
-    }
-
     private static Dictionary<string, string> BuildQuery(
         IReadOnlyDictionary<string, string> credentials, bool includeUser)
     {
