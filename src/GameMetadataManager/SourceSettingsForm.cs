@@ -52,7 +52,7 @@ internal sealed class SourceSettingsForm : Form
             Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1,
             RowCount = 3
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 235));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 265));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
 
