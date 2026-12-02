@@ -44,6 +44,7 @@ public sealed class MainForm : Form
         fileMenu.DropDownItems.Add("打开 ROM 目录…", null, async (_, _) => await ChooseFolderAndScanAsync());
         fileMenu.DropDownItems.Add("打开游戏列表 JSON…", null, async (_, _) => await LoadGamesAsync());
         fileMenu.DropDownItems.Add("保存游戏列表…", null, async (_, _) => await SaveGamesAsync());
+        fileMenu.DropDownItems.Add("统一修改当前列表平台…", null, async (_, _) => await ApplyPlatformToAllGamesAsync());
         fileMenu.DropDownItems.Add("导入 ES-DE gamelist.xml…", null, async (_, _) => await ImportGamelistAsync());
         fileMenu.DropDownItems.Add("导出 ES-DE gamelist.xml…", null, async (_, _) => await ExportGamelistAsync());
         fileMenu.DropDownItems.Add(new ToolStripSeparator());
@@ -66,6 +67,12 @@ public sealed class MainForm : Form
         _platformBox.SelectedIndex = 0;
         var host = new ToolStripControlHost(_platformBox);
         toolbar.Items.Add(host);
+        var applyPlatformButton = new ToolStripButton("统一修改全部游戏", null,
+            async (_, _) => await ApplyPlatformToAllGamesAsync())
+        {
+            ToolTipText = "将当前平台选择应用到扫描列表中的全部游戏；选择“自动识别”时不可用"
+        };
+        toolbar.Items.Add(applyPlatformButton);
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("选择目录并扫描", null, async (_, _) => await ChooseFolderAndScanAsync()));
         toolbar.Items.Add(new ToolStripButton("保存列表", null, async (_, _) => await SaveGamesAsync()));
@@ -219,6 +226,67 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "扫描失败", MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = "扫描失败"; }
         finally { SetBusy(false); }
+    }
+
+    private async Task ApplyPlatformToAllGamesAsync()
+    {
+        if (_games.Count == 0)
+        {
+            MessageBox.Show(this, "请先选择 ROM 目录并扫描，或载入游戏列表。", "没有游戏记录",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        if (_platformBox.SelectedItem is not PlatformChoice selected ||
+            string.IsNullOrWhiteSpace(selected.Id))
+        {
+            MessageBox.Show(this, "请先在顶部“平台”列表中选择一个明确的平台，不能选择“自动识别”。",
+                "尚未选择目标平台", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _platformBox.Focus();
+            return;
+        }
+
+        var changed = _games.Count(game =>
+            !string.Equals(game.PlatformId, selected.Id, StringComparison.OrdinalIgnoreCase));
+        if (changed == 0)
+        {
+            MessageBox.Show(this, $"当前列表中的 { _games.Count } 个游戏已经全部属于“{selected.Name}”，无需修改。",
+                "平台一致", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var matchedRecords = _games.Count(game =>
+            !string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
+            !string.IsNullOrWhiteSpace(game.ScreenScraperSystemId));
+        var prompt = $"确定将当前列表中的全部 {_games.Count} 个游戏统一设置为：\r\n\r\n{selected.Name} ({selected.Id})？\r\n\r\n" +
+            $"其中 {changed} 个游戏的平台将发生变化。";
+        if (matchedRecords > 0)
+            prompt += $"\r\n\r\n有 {matchedRecords} 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新查询。";
+        prompt += "\r\n\r\nROM 文件和哈希值不会改变。";
+
+        if (MessageBox.Show(this, prompt, "统一修改平台", MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            return;
+
+        foreach (var game in _games)
+        {
+            if (!string.Equals(game.PlatformId, selected.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                game.PlatformId = selected.Id;
+                game.ScreenScraperGameId = "";
+                game.ScreenScraperSystemId = "";
+            }
+        }
+
+        var settings = await _settingsStore.LoadAsync();
+        settings.LastPlatformId = selected.Id;
+        await _settingsStore.SaveAsync(settings);
+
+        RefreshGameRows();
+        _statusLabel.Text = $"已将 {_games.Count} 个游戏统一设置为 {selected.Name}（请保存游戏列表）";
+        MessageBox.Show(this,
+            $"已完成平台统一修改：{_games.Count} 个游戏。\r\n平台：{selected.Name} ({selected.Id})\r\n\r\n请保存游戏列表以保留修改。",
+            "修改完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private async Task LoadGamesAsync()
