@@ -11,6 +11,16 @@ internal sealed class MediaSelectionForm : Form
         IntegralHeight = false,
         FormattingEnabled = true
     };
+    private readonly CheckBox _overwriteExisting = new()
+    {
+        Text = "覆盖已存在的本地媒体文件",
+        AutoSize = true,
+        Checked = false,
+        Left = 10,
+        Top = 8
+    };
+
+    public bool OverwriteExisting => _overwriteExisting.Checked;
 
     public IReadOnlyList<ScreenScraperMediaDefinition> SelectedMedia =>
         _mediaList.CheckedItems.Cast<ScreenScraperMediaDefinition>().ToArray();
@@ -23,7 +33,7 @@ internal sealed class MediaSelectionForm : Form
         MinimizeBox = false;
         MaximizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(440, 390);
+        ClientSize = new Size(440, 420);
         Font = new Font("Microsoft YaHei UI", 9F);
 
         var labels = new Dictionary<string, string>
@@ -68,8 +78,11 @@ internal sealed class MediaSelectionForm : Form
         actions.Controls.Add(all);
         actions.Controls.Add(none);
 
+        var options = new Panel { Dock = DockStyle.Top, Height = 34 };
+        options.Controls.Add(_overwriteExisting);
         Controls.Add(_mediaList);
         Controls.Add(actions);
+        Controls.Add(options);
         AcceptButton = download;
         CancelButton = cancel;
     }
