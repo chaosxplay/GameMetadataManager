@@ -125,9 +125,12 @@ public sealed class ScreenScraperClient : IDisposable
             ReadText(element, "editeur"),
             ReadText(element, "joueurs"),
             ReadText(element, "note"),
-            ReadText(element, "synopsis"),
-            ReadText(element, "datesortie"),
-            ReadText(element, "genre"));
+            ReadLocalizedText(element, "synopsis",
+                ["synopsis_zh", "synopsis_en", "synopsis_us", "synopsis_eu", "synopsis_fr"], "synopsis_"),
+            ReadLocalizedText(element, "dates",
+                ["date_eu", "date_us", "date_jp", "date_fr"], "date_"),
+            ReadLocalizedText(element, "genres",
+                ["genres_en", "genres_fr", "genres_eu"], "genre_"));
     }
 
     private async Task<string> GetJsonAsync(
@@ -201,6 +204,84 @@ public sealed class ScreenScraperClient : IDisposable
             var value = property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString() : "";
             if (!string.IsNullOrWhiteSpace(value)) return value;
         }
+        return "";
+    }
+
+    private static string ReadLocalizedText(
+        JsonElement element, string containerName, IReadOnlyList<string> preferredKeys, string keyPrefix)
+    {
+        var container = FindProperty(element, containerName);
+        if (container.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var key in preferredKeys)
+            {
+                var value = FindProperty(container, key);
+                var text = FirstString(value);
+                if (!string.IsNullOrWhiteSpace(text)) return text;
+            }
+            var matching = FindFirstStringByKeyPrefix(container, keyPrefix);
+            if (!string.IsNullOrWhiteSpace(matching)) return matching;
+        }
+        else if (container.ValueKind == JsonValueKind.Array)
+        {
+            var values = CollectStrings(container);
+            if (values.Count > 0) return string.Join(", ", values.Distinct(StringComparer.OrdinalIgnoreCase));
+        }
+        return "";
+    }
+
+    private static string FindFirstStringByKeyPrefix(JsonElement element, string prefix)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                if (property.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    var value = FirstString(property.Value);
+                    if (!string.IsNullOrWhiteSpace(value)) return value;
+                }
+                var nested = FindFirstStringByKeyPrefix(property.Value, prefix);
+                if (!string.IsNullOrWhiteSpace(nested)) return nested;
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+            {
+                var nested = FindFirstStringByKeyPrefix(item, prefix);
+                if (!string.IsNullOrWhiteSpace(nested)) return nested;
+            }
+        }
+        return "";
+    }
+
+    private static List<string> CollectStrings(JsonElement element)
+    {
+        var values = new List<string>();
+        if (element.ValueKind == JsonValueKind.String)
+        {
+            var value = element.GetString();
+            if (!string.IsNullOrWhiteSpace(value)) values.Add(value);
+        }
+        else if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+                values.AddRange(CollectStrings(property.Value));
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+                values.AddRange(CollectStrings(item));
+        }
+        return values;
+    }
+
+    private static string FirstString(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.String) return element.GetString() ?? "";
+        if (element.ValueKind == JsonValueKind.Array || element.ValueKind == JsonValueKind.Object)
+            return string.Join(", ", CollectStrings(element).Distinct(StringComparer.OrdinalIgnoreCase));
         return "";
     }
 
