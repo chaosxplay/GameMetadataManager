@@ -74,6 +74,36 @@ public sealed class ScreenScraperClient : IDisposable
         return "ScreenScraper 连接成功，账号凭据已通过 API 验证。";
     }
 
+    /// <summary>Reads the authenticated user's current API quota counters.</summary>
+    public async Task<ScreenScraperQuota> GetUserQuotaAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        CancellationToken cancellationToken = default)
+    {
+        if (!credentials.TryGetValue("ScreenScraper.UserName", out var userName) ||
+            string.IsNullOrWhiteSpace(userName) ||
+            !credentials.TryGetValue("ScreenScraper.UserPassword", out var userPassword) ||
+            string.IsNullOrWhiteSpace(userPassword))
+            throw new InvalidOperationException("请先在“资料来源设置”中填写 ScreenScraper 个人账号和密码，再读取 API 配额。");
+
+        var body = await GetJsonAsync("ssuserInfos.php", BuildQuery(credentials, includeUser: true), cancellationToken);
+        using var document = JsonDocument.Parse(body);
+        var user = FindObjectProperty(document.RootElement, "ssuser");
+        if (user.ValueKind != JsonValueKind.Object)
+            throw new InvalidOperationException("ScreenScraper 未返回个人账号配额信息，请检查账号凭据。");
+
+        return new ScreenScraperQuota(
+            ReadInt(user, "maxrequestsperdmin"),
+            ReadInt(user, "maxrequestsperday"),
+            ReadInt(user, "maxrequestskoperday"),
+            ReadInt(user, "requeststoday"),
+            ReadInt(user, "requestskotoday"),
+            ReadInt(user, "maxthreads"));
+    }
+
+    private static int ReadInt(JsonElement element, string propertyName) =>
+        int.TryParse(ReadText(element, propertyName), System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out var value) ? Math.Max(0, value) : 0;
+
     /// <summary>Downloads ScreenScraper's system catalogue; it does not assume ES-DE IDs match ScreenScraper IDs.</summary>
     public async Task<IReadOnlyList<ScreenScraperSystem>> GetSystemsAsync(
         IReadOnlyDictionary<string, string> credentials,
@@ -668,6 +698,9 @@ public sealed class ScreenScraperClient : IDisposable
     public void Dispose() => _httpClient.Dispose();
 }
 
+public sealed record ScreenScraperQuota(
+    int MaxRequestsPerMinute, int MaxRequestsPerDay, int MaxFailedRequestsPerDay,
+    int RequestsToday, int FailedRequestsToday, int MaxThreads);
 public sealed record ScreenScraperSystem(string Id, string Name, string ParentId);
 public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
