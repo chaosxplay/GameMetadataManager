@@ -76,6 +76,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripButton("保存 gamelist.xml", null, async (_, _) => await ExportGamelistAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
+        toolbar.Items.Add(new ToolStripButton("计算全部 ROM 哈希", null, async (_, _) => await ComputeAllHashesAsync()));
         toolbar.Items.Add(new ToolStripButton("ScreenScraper 查询所选", null, async (_, _) => await LookupSelectedWithScreenScraperAsync()));
         toolbar.Items.Add(new ToolStripButton("下载所选游戏媒体", null, async (_, _) => await DownloadSelectedMediaAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
@@ -450,6 +451,73 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "哈希计算失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         finally { SetBusy(false); }
+    }
+
+    private async Task ComputeAllHashesAsync()
+    {
+        if (_games.Count == 0)
+        {
+            MessageBox.Show(this, "请先扫描 ROM 目录或导入 gamelist.xml。", "没有游戏记录",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var result = MessageBox.Show(this,
+            $"将依次为当前列表中的 {_games.Count} 个 ROM 计算 CRC32、MD5 和 SHA-1。\\r\\n\\r\\n" +
+            "大型文件和大量游戏可能需要较长时间。是否继续？",
+            "批量计算 ROM 哈希", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (result != DialogResult.Yes) return;
+
+        var completed = 0;
+        var failed = new List<string>();
+        SetBusy(true, "准备批量计算哈希…");
+        _progressBar.Style = ProgressBarStyle.Blocks;
+        _progressBar.Minimum = 0;
+        _progressBar.Maximum = _games.Count;
+        _progressBar.Value = 0;
+
+        try
+        {
+            foreach (var game in _games)
+            {
+                try
+                {
+                    if (!File.Exists(game.RomPath))
+                        throw new FileNotFoundException("ROM 文件不存在", game.RomPath);
+
+                    var hashes = await HashService.ComputeAllAsync(game.RomPath);
+                    game.FileSizeBytes = hashes.SizeBytes;
+                    game.Crc32 = hashes.Crc32;
+                    game.Md5 = hashes.Md5;
+                    game.Sha1 = hashes.Sha1;
+                    completed++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
+                                           System.Security.Cryptography.CryptographicException)
+                {
+                    failed.Add($"{game.Name}：{ex.Message}");
+                }
+
+                _progressBar.Value = Math.Min(_progressBar.Maximum, _progressBar.Value + 1);
+                _statusLabel.Text = $"正在计算 ROM 哈希：{_progressBar.Value}/{_games.Count}（成功 {completed}，失败 {failed.Count}）";
+                await Task.Yield();
+            }
+
+            RefreshGameRows();
+            var summary = $"批量哈希计算完成。\\r\\n成功：{completed}\\r\\n失败：{failed.Count}";
+            if (failed.Count > 0)
+                summary += "\\r\\n\\r\\n失败项目：\\r\\n" + string.Join("\\r\\n", failed.Take(30)) +
+                    (failed.Count > 30 ? $"\\r\\n……另有 {failed.Count - 30} 项未显示。" : "");
+            summary += "\\r\\n\\r\\n请保存 gamelist.xml 以导出哈希及文件大小。";
+
+            _statusLabel.Text = $"批量哈希完成：成功 {completed} / {_games.Count}";
+            MessageBox.Show(this, summary, "批量哈希结果", MessageBoxButtons.OK,
+                failed.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
     }
 
     private async Task LookupSelectedWithScreenScraperAsync()
