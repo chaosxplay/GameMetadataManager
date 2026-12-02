@@ -83,6 +83,7 @@ internal sealed class MediaSelectionForm : Form
         Controls.Add(_mediaList);
         Controls.Add(actions);
         Controls.Add(options);
+        GmmTheme.Apply(this);
         AcceptButton = download;
         CancelButton = cancel;
     }
