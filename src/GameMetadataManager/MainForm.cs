@@ -463,7 +463,7 @@ public sealed class MainForm : Form
         }
 
         var result = MessageBox.Show(this,
-            $"将依次为当前列表中的 {_games.Count} 个 ROM 计算 CRC32、MD5 和 SHA-1。\\r\\n\\r\\n" +
+            $"将依次为当前列表中的 {_games.Count} 个 ROM 计算 CRC32、MD5 和 SHA-1。\r\n\r\n" +
             "大型文件和大量游戏可能需要较长时间。是否继续？",
             "批量计算 ROM 哈希", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (result != DialogResult.Yes) return;
@@ -492,8 +492,7 @@ public sealed class MainForm : Form
                     game.Sha1 = hashes.Sha1;
                     completed++;
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
-                                           System.Security.Cryptography.CryptographicException)
+                catch (Exception ex)
                 {
                     failed.Add($"{game.Name}：{ex.Message}");
                 }
@@ -504,11 +503,11 @@ public sealed class MainForm : Form
             }
 
             RefreshGameRows();
-            var summary = $"批量哈希计算完成。\\r\\n成功：{completed}\\r\\n失败：{failed.Count}";
+            var summary = $"批量哈希计算完成。\r\n成功：{completed}\r\n失败：{failed.Count}";
             if (failed.Count > 0)
-                summary += "\\r\\n\\r\\n失败项目：\\r\\n" + string.Join("\\r\\n", failed.Take(30)) +
-                    (failed.Count > 30 ? $"\\r\\n……另有 {failed.Count - 30} 项未显示。" : "");
-            summary += "\\r\\n\\r\\n请保存 gamelist.xml 以导出哈希及文件大小。";
+                summary += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(30)) +
+                    (failed.Count > 30 ? $"\r\n……另有 {failed.Count - 30} 项未显示。" : "");
+            summary += "\r\n\r\n请保存 gamelist.xml 以导出哈希及文件大小。";
 
             _statusLabel.Text = $"批量哈希完成：成功 {completed} / {_games.Count}";
             MessageBox.Show(this, summary, "批量哈希结果", MessageBoxButtons.OK,
