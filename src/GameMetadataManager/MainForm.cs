@@ -40,6 +40,7 @@ public sealed class MainForm : Form
         var menu = new MenuStrip();
         var fileMenu = new ToolStripMenuItem("文件");
         fileMenu.DropDownItems.Add("打开 ROM 目录…", null, async (_, _) => await ChooseFolderAndScanAsync());
+        fileMenu.DropDownItems.Add("打开游戏列表 JSON…", null, async (_, _) => await LoadGamesAsync());
         fileMenu.DropDownItems.Add("保存游戏列表…", null, async (_, _) => await SaveGamesAsync());
         fileMenu.DropDownItems.Add("导入 ES-DE gamelist.xml…", null, async (_, _) => await ImportGamelistAsync());
         fileMenu.DropDownItems.Add("导出 ES-DE gamelist.xml…", null, async (_, _) => await ExportGamelistAsync());
@@ -186,6 +187,58 @@ public sealed class MainForm : Form
             await _settingsStore.SaveAsync(settings);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "扫描失败", MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = "扫描失败"; }
+        finally { SetBusy(false); }
+    }
+
+    private async Task LoadGamesAsync()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Filter = "游戏资料 JSON (*.json)|*.json|所有文件 (*.*)|*.*",
+            Title = "打开已保存的游戏资料"
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        SetBusy(true, "正在载入游戏资料…");
+        try
+        {
+            var loaded = await _jsonStore.LoadAsync(dialog.FileName);
+            _games.Clear();
+            _games.AddRange(loaded);
+            _gamesList.BeginUpdate();
+            try
+            {
+                _gamesList.Items.Clear();
+                foreach (var game in _games)
+                {
+                    var size = File.Exists(game.RomPath) ? FormatSize(new FileInfo(game.RomPath).Length) : "—";
+                    var item = new ListViewItem(game.Name) { Tag = game };
+                    item.SubItems.Add(game.PlatformId);
+                    item.SubItems.Add(game.FileName);
+                    item.SubItems.Add(size);
+                    item.SubItems.Add(game.Source);
+                    _gamesList.Items.Add(item);
+                }
+            }
+            finally { _gamesList.EndUpdate(); }
+
+            if (_games.Count > 0)
+            {
+                var firstExisting = _games.FirstOrDefault(game => File.Exists(game.RomPath));
+                if (firstExisting is not null)
+                {
+                    _currentFolder = Path.GetDirectoryName(firstExisting.RomPath) ?? _currentFolder;
+                    _folderLabel.Text = _currentFolder;
+                }
+                _gamesList.Items[0].Selected = true;
+            }
+            _statusLabel.Text = $"已载入 {_games.Count} 条游戏资料";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "载入游戏资料失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _statusLabel.Text = "载入失败";
+        }
         finally { SetBusy(false); }
     }
 
