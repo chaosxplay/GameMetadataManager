@@ -388,7 +388,8 @@ public sealed class ScreenScraperClient : IDisposable
         ScreenScraperMediaDefinition media,
         string destinationDirectory,
         string fileBaseName,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? existingMediaPath = null)
     {
         if (string.IsNullOrWhiteSpace(systemId) || string.IsNullOrWhiteSpace(gameId))
             throw new ArgumentException("下载媒体需要有效的 ScreenScraper 系统 ID 和游戏 ID。");
@@ -400,6 +401,13 @@ public sealed class ScreenScraperClient : IDisposable
         query["jeuid"] = gameId.Trim();
         query["media"] = media.ApiName;
         query["mediaformat"] = media.Format;
+        if (!string.IsNullOrWhiteSpace(existingMediaPath) && File.Exists(existingMediaPath))
+        {
+            var existingHashes = await HashService.ComputeAllAsync(existingMediaPath, cancellationToken);
+            query["crc"] = existingHashes.Crc32;
+            query["md5"] = existingHashes.Md5;
+            query["sha1"] = existingHashes.Sha1;
+        }
         if (media.Kind == ScreenScraperMediaKind.Image)
         {
             query["outputformat"] = media.Format.Equals("jpg", StringComparison.OrdinalIgnoreCase) ? "jpg" : "png";
