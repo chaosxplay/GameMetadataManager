@@ -130,7 +130,7 @@ public sealed class ScreenScraperClient : IDisposable
             ReadLocalizedText(element, "dates",
                 ["date_eu", "date_us", "date_jp", "date_fr"], "date_"),
             ReadLocalizedText(element, "genres",
-                ["genres_en", "genres_fr", "genres_eu"], "genre_"));
+                Array.Empty<string>(), "genre_"));
     }
 
     private async Task<string> GetJsonAsync(
