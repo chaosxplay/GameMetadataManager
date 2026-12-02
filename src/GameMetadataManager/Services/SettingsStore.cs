@@ -25,9 +25,7 @@ public sealed class AppSettings
 
 public sealed class SettingsStore
 {
-    private readonly string _path = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "GameMetadataManager", "settings.json");
+    private readonly string _path = AppPaths.SettingsFilePath;
 
     public async Task<AppSettings> LoadAsync()
     {

@@ -32,7 +32,9 @@ internal sealed class SourceSettingsForm : Form
         ClientSize = new Size(760, 690);
         Font = new Font("Microsoft YaHei UI", 9F);
 
-        _outputFolder.Text = settings.OutputFolder;
+        _outputFolder.Text = string.IsNullOrWhiteSpace(settings.OutputFolder)
+            ? AppPaths.GameDataDirectory
+            : settings.OutputFolder;
         _proxyType.Items.AddRange(new object[] { "不使用代理", "HTTP", "HTTPS", "SOCKS5" });
         _proxyType.SelectedItem = settings.ProxyType.ToUpperInvariant() switch
         {
@@ -74,7 +76,12 @@ internal sealed class SourceSettingsForm : Form
         var browse = new Button { Text = "浏览…", Dock = DockStyle.Fill };
         browse.Click += (_, _) =>
         {
-            using var dialog = new FolderBrowserDialog { Description = "选择游戏媒体文件的输出目录", UseDescriptionForTitle = true };
+            using var dialog = new FolderBrowserDialog
+            {
+                Description = "选择 GameData 媒体输出根目录",
+                UseDescriptionForTitle = true,
+                SelectedPath = Directory.Exists(_outputFolder.Text) ? _outputFolder.Text : AppPaths.GameDataDirectory
+            };
             if (Directory.Exists(_outputFolder.Text)) dialog.SelectedPath = _outputFolder.Text;
             if (dialog.ShowDialog(this) == DialogResult.OK) _outputFolder.Text = dialog.SelectedPath;
         };

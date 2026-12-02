@@ -27,6 +27,7 @@ public sealed class MainForm : Form
 
     public MainForm()
     {
+        AppPaths.EnsureDirectories();
         Text = "游戏资料管理器 - Game Metadata Manager";
         MinimumSize = new Size(1000, 680);
         Size = new Size(1320, 820);
@@ -489,13 +490,12 @@ public sealed class MainForm : Form
 
             if (string.IsNullOrWhiteSpace(settings.OutputFolder))
             {
-                if (string.IsNullOrWhiteSpace(_currentFolder))
-                    throw new InvalidOperationException("请先设置媒体输出目录，或先扫描一个 ROM 目录。");
-                settings.OutputFolder = Path.Combine(_currentFolder, "media");
+                settings.OutputFolder = AppPaths.GameDataDirectory;
                 await _settingsStore.SaveAsync(settings);
             }
 
             var platformFolder = Path.Combine(settings.OutputFolder, game.PlatformId);
+            Directory.CreateDirectory(platformFolder);
             var fileBaseName = Path.GetFileNameWithoutExtension(
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
             using var client = new ScreenScraperClient(settings);
@@ -506,12 +506,14 @@ public sealed class MainForm : Form
             {
                 completed++;
                 _statusLabel.Text = $"正在下载媒体 ({completed}/{selectedMedia.Count})：{media.Key}";
+                var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+                Directory.CreateDirectory(mediaFolder);
                 var result = await client.DownloadMediaAsync(
                     settings.ApiCredentials,
                     game.ScreenScraperSystemId,
                     game.ScreenScraperGameId,
                     media,
-                    platformFolder,
+                    mediaFolder,
                     fileBaseName);
                 results.Add(result);
                 if (result.Downloaded)

@@ -63,3 +63,36 @@ Open `GameMetadataManager.sln` with Visual Studio 2022 (with the .NET desktop de
 dotnet build GameMetadataManager.sln -c Release
 ```
 
+
+
+## Runtime directory layout
+
+GMM keeps its working data beside the top-level `GMM.exe`, following the directory convention used by SkyscraperGUI. The launcher starts the application from the sibling `App` directory, while the application resolves the parent package directory as its data root.
+
+```text
+GMM/
+├── GMM.exe
+├── App/
+│   └── GameMetadataManager.exe
+├── conf/
+│   └── gui-settings.json
+├── GameData/
+│   └── <platform>/
+│       ├── covers/
+│       ├── screenshots/
+│       ├── titlescreens/
+│       ├── wheels/
+│       ├── marquees/
+│       ├── fanart/
+│       ├── videos/
+│       ├── manuals/
+│       └── gamelist.xml
+└── RomNameCN/
+    └── <platform>.csv
+```
+
+- `conf/gui-settings.json` stores persistent settings, platform mappings, and DPAPI-protected credentials. Runtime logs are written to `conf/Logs/`. No API secret is committed to the repository.
+- `GameData/` is the default media output root. ScreenScraper uses `GameData/<platform>/`; secondary metadata providers will use their own source-named subdirectories so their media and gamelists remain independent.
+- Media categories are stored in separate subfolders under each platform.
+- `RomNameCN/` is reserved for platform ROM-name translation CSV files. CSV acquisition and the manual update workflow will be wired into the localization feature.
+- These directories are resolved relative to the package root, not the current working directory or the ROM scan folder.

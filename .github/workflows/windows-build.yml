@@ -48,6 +48,8 @@ jobs:
           Double-click GMM.exe to launch.
           Keep the complete App folder next to the launcher.
           '@ | Set-Content -Path "publish\\使用说明.txt" -Encoding UTF8
+          New-Item -ItemType Directory -Force -Path "publish\\conf", "publish\\GameData", "publish\\RomNameCN" | Out-Null
+          New-Item -ItemType File -Force -Path "publish\\conf\\.keep", "publish\\GameData\\.keep", "publish\\RomNameCN\\.keep" | Out-Null
 
       - name: Upload application
         uses: actions/upload-artifact@v4

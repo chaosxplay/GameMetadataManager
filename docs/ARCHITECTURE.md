@@ -8,6 +8,17 @@
 4. Other sources write to separate source-named subdirectories and must not overwrite ScreenScraper or one another.
 5. Text metadata is refreshed on each source run. Media is checked incrementally by source, game, and selected media category.
 
+## Runtime paths
+
+The package root is the directory containing `GMM.exe`. The application executable lives in `App/GameMetadataManager.exe`, but persistent data is resolved relative to the package root:
+
+- `conf/gui-settings.json` — persistent settings, mappings, and DPAPI-protected credentials.
+- `conf/Logs/` — startup and runtime diagnostics.
+- `GameData/` — default platform metadata and media output.
+- `RomNameCN/` — platform ROM-name Chinese translation CSV files.
+
+No runtime data path depends on the process current working directory or the scanned ROM directory.
+
 ## Data layout
 
 Example for GBA:
@@ -17,8 +28,10 @@ GameData/
 └── gba/
     ├── covers/
     ├── screenshots/
+    ├── titlescreens/
     ├── wheels/
     ├── marquees/
+    ├── fanart/
     ├── videos/
     ├── manuals/
     ├── gamelist.xml
@@ -31,7 +44,7 @@ GameData/
         └── gamelist.xml
 ```
 
-The platform-level `gamelist.xml` and media folders represent ScreenScraper. Each secondary source owns its own subdirectory and `gamelist.xml`.
+The platform-level `gamelist.xml` and media folders represent ScreenScraper. Media categories are stored in their own subfolders. Each secondary source owns its own subdirectory and `gamelist.xml`.
 
 ## Source batch workflow
 

@@ -27,9 +27,7 @@ internal static class Program
     {
         try
         {
-            var folder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "GameMetadataManager", "Logs");
+            var folder = Path.Combine(AppPaths.ConfDirectory, "Logs");
             Directory.CreateDirectory(folder);
             var path = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
             File.AppendAllText(path,
