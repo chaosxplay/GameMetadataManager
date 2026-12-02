@@ -843,7 +843,11 @@ public sealed class MainForm : Form
                     game.ScreenScraperGameId,
                     media,
                     mediaFolder,
-                    fileBaseName);
+                    fileBaseName,
+                    existingMediaPath: selection.OverwriteExisting &&
+                        game.Media.TryGetValue(media.Key, out var mediaToRefresh)
+                            ? mediaToRefresh
+                            : null);
                 results.Add(result);
                 if (result.Downloaded)
                     game.Media[media.Key] = result.FilePath;
