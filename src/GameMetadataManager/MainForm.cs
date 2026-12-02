@@ -699,10 +699,32 @@ public sealed class MainForm : Form
             var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
             if (result is null)
             {
-                _statusLabel.Text = "ScreenScraper 未找到匹配游戏";
-                MessageBox.Show(this, "ScreenScraper 没有找到匹配的游戏记录。请确认 ROM 文件及其哈希信息正确；后续可增加按名称搜索作为补充。",
-                    "没有匹配结果", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
+                var rawName = Path.GetFileNameWithoutExtension(
+                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+                var searchTerm = System.Text.RegularExpressions.Regex.Replace(
+                    rawName, @"\\[[^\\]]*\\]|\\([^)]*\\)", " ");
+                searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"[_\\.]+", " ");
+                searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"\\s+", " ").Trim();
+                if (searchTerm.Length == 0) searchTerm = rawName.Trim();
+
+                _statusLabel.Text = $"哈希未匹配，正在按名称搜索：{searchTerm}";
+                var candidates = await client.SearchGamesAsync(settings.ApiCredentials, searchTerm, systemId);
+                if (candidates.Count == 0)
+                {
+                    _statusLabel.Text = "ScreenScraper 未找到匹配游戏";
+                    MessageBox.Show(this,
+                        $"哈希查询和名称搜索均未找到结果。\r\n搜索名称：{searchTerm}\r\n\r\n请确认平台及 ROM 文件名。",
+                        "没有匹配结果", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                using var picker = new GameMatchSelectionForm(candidates, searchTerm);
+                if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null)
+                {
+                    _statusLabel.Text = "已取消名称匹配选择";
+                    return;
+                }
+                result = picker.SelectedGame;
             }
 
             if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
