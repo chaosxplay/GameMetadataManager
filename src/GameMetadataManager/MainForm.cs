@@ -24,7 +24,7 @@ public sealed class MainForm : Form
     private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = true, ToolbarVisible = true };
     private readonly List<GameMetadata> _games = [];
     private CancellationTokenSource? _batchLookupCancellation;
-    private ToolStripButton? _cancelBatchLookupButton;
+    private Button? _cancelBatchLookupButton;
     private string _currentFolder = "";
 
     public MainForm()
@@ -41,63 +41,19 @@ public sealed class MainForm : Form
 
     private void BuildInterface()
     {
-        var menu = new MenuStrip();
-        var fileMenu = new ToolStripMenuItem("文件");
-        fileMenu.DropDownItems.Add("打开 ROM 目录…", null, async (_, _) => await ChooseFolderAndScanAsync());
-        fileMenu.DropDownItems.Add("统一修改当前列表平台…", null, async (_, _) => await ApplyPlatformToAllGamesAsync());
-        fileMenu.DropDownItems.Add("导入 ES-DE gamelist.xml…", null, async (_, _) => await ImportGamelistAsync());
-        fileMenu.DropDownItems.Add("保存 ES-DE gamelist.xml…", null, async (_, _) => await ExportGamelistAsync());
-        fileMenu.DropDownItems.Add(new ToolStripSeparator());
-        fileMenu.DropDownItems.Add("退出", null, (_, _) => Close());
-        var sourceMenu = new ToolStripMenuItem("资料来源");
-        sourceMenu.DropDownItems.Add("资料来源设置…", null, async (_, _) => await OpenSourceSettingsAsync());
-        sourceMenu.DropDownItems.Add("网络设置…", null, async (_, _) => await OpenNetworkSettingsAsync());
-        var helpMenu = new ToolStripMenuItem("帮助");
-        helpMenu.DropDownItems.Add("关于", null, (_, _) => MessageBox.Show(
-            "游戏资料管理器 (Game Metadata Manager)" + Environment.NewLine +
-            "独立的多来源游戏资料与媒体管理工具。",
-            "关于", MessageBoxButtons.OK, MessageBoxIcon.Information));
-        menu.Items.AddRange([fileMenu, sourceMenu, helpMenu]);
-        MainMenuStrip = menu;
-
-        var toolbar = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 4, 6, 4) };
-        toolbar.Items.Add(new ToolStripLabel("平台："));
         foreach (var platform in PlatformDefinition.All)
             _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
         _platformBox.Items.Insert(0, new PlatformChoice("", "自动识别"));
         _platformBox.SelectedIndex = 0;
-        var host = new ToolStripControlHost(_platformBox);
-        toolbar.Items.Add(host);
-        var applyPlatformButton = new ToolStripButton("统一修改全部游戏", null,
-            async (_, _) => await ApplyPlatformToAllGamesAsync())
-        {
-            ToolTipText = "将当前平台选择应用到扫描列表中的全部游戏；选择“自动识别”时不可用"
-        };
-        toolbar.Items.Add(applyPlatformButton);
-        toolbar.Items.Add(new ToolStripSeparator());
-        toolbar.Items.Add(new ToolStripButton("选择目录并扫描", null, async (_, _) => await ChooseFolderAndScanAsync()));
-        toolbar.Items.Add(new ToolStripButton("保存 gamelist.xml", null, async (_, _) => await ExportGamelistAsync()));
-        toolbar.Items.Add(new ToolStripButton("应用 RomNameCN 中文名称", null, async (_, _) => await ApplyRomNameCnAsync()));
-        toolbar.Items.Add(new ToolStripSeparator());
-        toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
-        toolbar.Items.Add(new ToolStripButton("计算全部 ROM 哈希", null, async (_, _) => await ComputeAllHashesAsync()));
-        toolbar.Items.Add(new ToolStripButton("ScreenScraper 查询所选", null, async (_, _) => await LookupSelectedWithScreenScraperAsync()));
-        toolbar.Items.Add(new ToolStripButton("ScreenScraper 批量查询", null, async (_, _) => await LookupAllWithScreenScraperAsync()));
-        _cancelBatchLookupButton = new ToolStripButton("停止批量任务") { Enabled = false, ToolTipText = "停止当前批量查询或媒体下载；已完成的结果会保留" };
-        _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
-        toolbar.Items.Add(_cancelBatchLookupButton);
-        toolbar.Items.Add(new ToolStripButton("下载所选游戏媒体", null, async (_, _) => await DownloadSelectedMediaAsync()));
-        toolbar.Items.Add(new ToolStripButton("批量下载游戏媒体", null, async (_, _) => await DownloadAllMatchedMediaAsync()));
-        toolbar.Items.Add(new ToolStripSeparator());
-        toolbar.Items.Add(new ToolStripLabel("筛选："));
+        _searchBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        _searchBox.Width = 300;
         _searchBox.TextChanged += (_, _) => RefreshGameRows();
-        toolbar.Items.Add(new ToolStripControlHost(_searchBox));
 
-        _gamesList.Columns.Add("游戏名称", 270);
-        _gamesList.Columns.Add("平台", 145);
-        _gamesList.Columns.Add("ROM 文件", 330);
-        _gamesList.Columns.Add("文件大小", 100);
-        _gamesList.Columns.Add("资料来源", 110);
+        _gamesList.Columns.Add("游戏名称", 250);
+        _gamesList.Columns.Add("平台", 125);
+        _gamesList.Columns.Add("ROM 文件", 300);
+        _gamesList.Columns.Add("文件大小", 90);
+        _gamesList.Columns.Add("资料来源", 100);
         _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
         var gameContextMenu = new ContextMenuStrip();
         gameContextMenu.Items.Add("在资源管理器中显示 ROM", null, (_, _) => RevealSelectedRom());
@@ -108,67 +64,271 @@ public sealed class MainForm : Form
         gameContextMenu.Opening += (_, _) =>
         {
             var hasSelection = _gamesList.SelectedItems.Count > 0;
-            foreach (ToolStripItem menuItem in gameContextMenu.Items)
-                if (menuItem is not ToolStripSeparator) menuItem.Enabled = hasSelection;
+            foreach (ToolStripItem item in gameContextMenu.Items)
+                if (item is not ToolStripSeparator) item.Enabled = hasSelection;
         };
         _gamesList.ContextMenuStrip = gameContextMenu;
         _gamesList.MouseDown += (_, e) =>
         {
             if (e.Button != MouseButtons.Right) return;
             var hit = _gamesList.GetItemAt(e.X, e.Y);
-            if (hit is not null)
-            {
-                _gamesList.SelectedItems.Clear();
-                hit.Selected = true;
-                hit.Focused = true;
-            }
+            if (hit is null) return;
+            _gamesList.SelectedItems.Clear();
+            hit.Selected = true;
+            hit.Focused = true;
         };
-
-        _tabs.TabPages.Add(new TabPage("基本资料") { Controls = { _details } });
-        var editorPage = new TabPage("资料编辑");
-        editorPage.Controls.Add(_metadataEditor);
-        _tabs.TabPages.Add(editorPage);
         _metadataEditor.PropertyValueChanged += (_, _) =>
         {
             RefreshGameRows();
             _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
         };
-        _tabs.TabPages.Add(CreatePlaceholderTab("媒体", "封面、截图、标题画面、视频、说明书等媒体管理将在资料来源与媒体模块中实现。"));
-        _tabs.TabPages.Add(CreatePlaceholderTab("资料来源", "ScreenScraper、IGDB、MobyGames、TheGamesDB、ArcadeDB。"));
-        // Give the control a valid initial width before assigning SplitterDistance.
-        // Otherwise WinForms may throw during startup while the default width is only 150 px.
-        var split = new SplitContainer
-        {
-            Dock = DockStyle.Fill,
-            Size = new Size(1200, 700),
-            FixedPanel = FixedPanel.Panel1,
-            SplitterDistance = 490,
-            Panel1MinSize = 300,
-            Panel2MinSize = 400
-        };
-        split.Panel1.Controls.Add(_gamesList);
-        split.Panel2.Controls.Add(_tabs);
 
-        var top = new Panel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(10, 8, 4, 4) };
-        top.Controls.Add(_folderLabel);
+        var root = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(245, 247, 250) };
+        var navigation = new Panel
+        {
+            Dock = DockStyle.Left, Width = 218, BackColor = Color.FromArgb(31, 41, 55),
+            Padding = new Padding(12, 18, 12, 12)
+        };
+        var brand = new Label
+        {
+            Text = "GMM\r\nGame Metadata Manager", Dock = DockStyle.Top, Height = 76,
+            ForeColor = Color.White, Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(8, 0, 0, 0)
+        };
+        navigation.Controls.Add(brand);
+
+        var pageHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(22), BackColor = Color.FromArgb(245, 247, 250) };
+        var pages = new Dictionary<string, Panel>();
+        var navButtons = new Dictionary<string, Button>();
+
+        Panel CreatePage(string key, string title, string description)
+        {
+            var page = new Panel { Dock = DockStyle.Fill, Visible = false, BackColor = Color.FromArgb(245, 247, 250), Tag = key };
+            var heading = new Label
+            {
+                Text = title, Dock = DockStyle.Top, Height = 38,
+                Font = new Font("Microsoft YaHei UI", 17F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(31, 41, 55), TextAlign = ContentAlignment.MiddleLeft
+            };
+            var subtitle = new Label
+            {
+                Text = description, Dock = DockStyle.Top, Height = 34,
+                ForeColor = Color.FromArgb(100, 116, 139), TextAlign = ContentAlignment.MiddleLeft
+            };
+            page.Controls.Add(heading);
+            page.Controls.Add(subtitle);
+            pages.Add(key, page);
+            pageHost.Controls.Add(page);
+            return page;
+        }
+
+        void ShowPage(string key)
+        {
+            foreach (var pair in pages) pair.Value.Visible = pair.Key == key;
+            foreach (var pair in navButtons)
+            {
+                var selected = pair.Key == key;
+                pair.Value.BackColor = selected ? Color.FromArgb(55, 75, 101) : Color.FromArgb(31, 41, 55);
+                pair.Value.ForeColor = Color.White;
+                pair.Value.Font = new Font("Microsoft YaHei UI", 9.5F, selected ? FontStyle.Bold : FontStyle.Regular);
+            }
+            pages[key].BringToFront();
+        }
+
+        void AddNavigation(string key, string caption, int top)
+        {
+            var button = new Button
+            {
+                Text = caption, Tag = key, Left = 0, Top = top, Width = 192, Height = 46,
+                FlatStyle = FlatStyle.Flat, FlatAppearance = { BorderSize = 0 },
+                BackColor = Color.FromArgb(31, 41, 55), ForeColor = Color.White,
+                TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0),
+                Font = new Font("Microsoft YaHei UI", 9.5F)
+            };
+            button.Click += (_, _) => ShowPage(key);
+            navButtons.Add(key, button);
+            navigation.Controls.Add(button);
+            button.BringToFront();
+        }
+
+        var gamePage = CreatePage("games", "游戏", "扫描 ROM、选择平台，并查看或编辑当前游戏资料。");
+        var gameActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top, Height = 48, WrapContents = false, AutoScroll = true,
+            Padding = new Padding(0, 5, 0, 4), BackColor = Color.Transparent
+        };
+        gameActions.Controls.Add(new Label { Text = "平台：", AutoSize = true, Padding = new Padding(0, 8, 0, 0) });
+        _platformBox.Width = 205;
+        gameActions.Controls.Add(_platformBox);
+        gameActions.Controls.Add(CreateActionButton("选择目录并扫描", async () => await ChooseFolderAndScanAsync()));
+        gameActions.Controls.Add(CreateActionButton("统一修改平台", async () => await ApplyPlatformToAllGamesAsync()));
+        gameActions.Controls.Add(new Label { Text = "筛选：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
+        gameActions.Controls.Add(_searchBox);
+        var folderBar = new Panel { Dock = DockStyle.Top, Height = 30, Padding = new Padding(2, 5, 2, 2) };
+        _folderLabel.AutoEllipsis = true;
+        _folderLabel.Dock = DockStyle.Fill;
+        folderBar.Controls.Add(_folderLabel);
+
+        var gameSplit = new SplitContainer
+        {
+            Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 570,
+            Panel1MinSize = 300, Panel2MinSize = 360
+        };
+        gameSplit.Panel1.Controls.Add(_gamesList);
+        var editorSplit = new SplitContainer
+        {
+            Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 190,
+            Panel1MinSize = 100, Panel2MinSize = 150
+        };
+        editorSplit.Panel1.Controls.Add(_details);
+        editorSplit.Panel2.Controls.Add(_metadataEditor);
+        gameSplit.Panel2.Controls.Add(editorSplit);
+        gamePage.Controls.Add(gameSplit);
+        gamePage.Controls.Add(folderBar);
+        gamePage.Controls.Add(gameActions);
+
+        var listPage = CreatePage("list", "游戏列表", "管理 ES-DE gamelist.xml、批量中文化与 ROM 信息处理。");
+        var listTools = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top, Height = 116, WrapContents = true, Padding = new Padding(0, 12, 0, 8),
+            BackColor = Color.White
+        };
+        listTools.Controls.Add(CreateActionButton("导入 gamelist.xml", async () => await ImportGamelistAsync()));
+        listTools.Controls.Add(CreateActionButton("保存 / 导出 gamelist.xml", async () => await ExportGamelistAsync()));
+        listTools.Controls.Add(CreateActionButton("应用 RomNameCN 中文名称", async () => await ApplyRomNameCnAsync()));
+        listTools.Controls.Add(CreateActionButton("计算所选 ROM 哈希", async () => await ComputeSelectedHashAsync()));
+        listTools.Controls.Add(CreateActionButton("计算全部 ROM 哈希", async () => await ComputeAllHashesAsync()));
+        var listInfo = new GroupBox
+        {
+            Text = "当前工作集", Dock = DockStyle.Top, Height = 145,
+            Font = new Font("Microsoft YaHei UI", 9F), Padding = new Padding(14)
+        };
+        var listInfoText = new Label
+        {
+            Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 10F),
+            Text = "游戏记录：扫描 ROM 目录后显示\r\n中文名称表：RomNameCN\\<平台 ID>.csv（例如 3ds.csv）\r\n导入和导出：以当前 ROM 目录作为相对路径基准\r\n提示：修改后请保存 gamelist.xml，才能写回 ES-DE 数据。"
+        };
+        listInfo.Controls.Add(listInfoText);
+        var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0) };
+        var listSummary = new Label
+        {
+            Dock = DockStyle.Top, Height = 54, Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold),
+            ForeColor = Color.FromArgb(51, 65, 85), Text = "尚未载入游戏记录"
+        };
+        listPageBody.Controls.Add(listInfo);
+        listPageBody.Controls.Add(listSummary);
+        listPage.Controls.Add(listPageBody);
+        listPage.Controls.Add(listTools);
+        _gamesList.SelectedIndexChanged += (_, _) =>
+            listSummary.Text = $"当前游戏记录：{_games.Count} 条    |    已选择：{(GetSelectedGame()?.Name ?? "无")}";
+
+        var sourcePage = CreatePage("source", "资料源", "从在线资料库查询游戏信息，并按需下载封面、截图和其他媒体。");
+        var sourceCards = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top, Height = 250, ColumnCount = 2, RowCount = 2, Padding = new Padding(0, 14, 0, 0)
+        };
+        sourceCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        sourceCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        sourceCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        sourceCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        sourceCards.Controls.Add(CreateFeatureCard("单游戏查询", "对当前选中的游戏执行 ScreenScraper 匹配。", "查询所选游戏", async () => await LookupSelectedWithScreenScraperAsync()), 0, 0);
+        sourceCards.Controls.Add(CreateFeatureCard("批量查询", "跳过已匹配项目，依次查询未匹配游戏。", "开始批量查询", async () => await LookupAllWithScreenScraperAsync()), 1, 0);
+        sourceCards.Controls.Add(CreateFeatureCard("单游戏媒体", "下载当前选中游戏的封面、截图、视频等。", "下载所选媒体", async () => await DownloadSelectedMediaAsync()), 0, 1);
+        sourceCards.Controls.Add(CreateFeatureCard("批量媒体下载", "为已匹配游戏批量下载所需媒体文件。", "批量下载媒体", async () => await DownloadAllMatchedMediaAsync()), 1, 1);
+        var sourceBottom = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 52, Padding = new Padding(0, 12, 0, 0) };
+        sourceBottom.Controls.Add(CreateActionButton("资料源账号与凭据设置", async () => await OpenSourceSettingsAsync()));
+        _cancelBatchLookupButton = new Button
+        {
+            Text = "停止批量任务", Width = 130, Height = 34, Enabled = false,
+            BackColor = Color.FromArgb(254, 226, 226), ForeColor = Color.FromArgb(153, 27, 27),
+            FlatStyle = FlatStyle.Flat
+        };
+        _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
+        sourceBottom.Controls.Add(_cancelBatchLookupButton);
+        sourcePage.Controls.Add(sourceBottom);
+        sourcePage.Controls.Add(sourceCards);
+
+        var networkPage = CreatePage("network", "网络设置", "配置代理服务器，确保资料查询与媒体下载能够正常连接。");
+        var networkPanel = new Panel { Dock = DockStyle.Top, Height = 210, Padding = new Padding(0, 18, 0, 0) };
+        var networkCard = new GroupBox
+        {
+            Text = "代理与连接", Dock = DockStyle.Top, Height = 155, Padding = new Padding(16),
+            Font = new Font("Microsoft YaHei UI", 10F)
+        };
+        var networkDescription = new Label
+        {
+            Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 9.5F),
+            Text = "支持直连、HTTP、HTTPS 和 SOCKS5 代理。代理账号密码在本机加密保存。\r\n\r\n资料源的个人 API 凭据请在“资料源”页面管理。"
+        };
+        var networkButton = CreateActionButton("打开网络设置", async () => await OpenNetworkSettingsAsync());
+        networkButton.Dock = DockStyle.Bottom;
+        networkButton.Width = 160;
+        networkCard.Controls.Add(networkDescription);
+        networkCard.Controls.Add(networkButton);
+        networkPanel.Controls.Add(networkCard);
+        networkPage.Controls.Add(networkPanel);
+
+        AddNavigation("games", "  游戏", 112);
+        AddNavigation("source", "  资料源", 164);
+        AddNavigation("list", "  游戏列表", 216);
+        AddNavigation("network", "  网络设置", 268);
+        var about = new Label
+        {
+            Text = "独立的游戏资料与媒体管理工具", Dock = DockStyle.Bottom, Height = 44,
+            ForeColor = Color.FromArgb(156, 163, 175), Font = new Font("Microsoft YaHei UI", 8F),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+        navigation.Controls.Add(about);
+
         var status = new StatusStrip();
         status.Items.Add(_statusLabel);
         status.Items.Add(_progressBar);
-        status.Items.Add(new ToolStripStatusLabel("自包含 Windows x64 · 无需安装 .NET Runtime")
+        status.Items.Add(new ToolStripStatusLabel("Windows x64 · 自包含版本")
         { Spring = true, TextAlign = ContentAlignment.MiddleRight });
 
-        Controls.Add(split);
-        Controls.Add(top);
-        Controls.Add(toolbar);
-        Controls.Add(menu);
+        root.Controls.Add(pageHost);
+        root.Controls.Add(navigation);
+        Controls.Add(root);
         Controls.Add(status);
+        ShowPage("games");
     }
 
-    private static TabPage CreatePlaceholderTab(string title, string description)
+    private static Button CreateActionButton(string text, Func<Task> action)
     {
-        var page = new TabPage(title);
-        page.Controls.Add(new Label { Text = description, Dock = DockStyle.Top, Height = 70, Padding = new Padding(12), ForeColor = SystemColors.GrayText });
-        return page;
+        var button = new Button
+        {
+            Text = text, AutoSize = true, Height = 34, MinimumSize = new Size(118, 34),
+            Margin = new Padding(4, 3, 4, 3), Padding = new Padding(10, 0, 10, 0),
+            FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(37, 99, 235),
+            ForeColor = Color.White, Font = new Font("Microsoft YaHei UI", 9F)
+        };
+        button.FlatAppearance.BorderSize = 0;
+        button.Click += async (_, _) =>
+        {
+            try { await action(); }
+            catch (Exception ex) { MessageBox.Show(button.FindForm(), ex.Message, "操作失败", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        };
+        return button;
+    }
+
+    private static Control CreateFeatureCard(string title, string description, string buttonText, Func<Task> action)
+    {
+        var card = new GroupBox
+        {
+            Text = title, Dock = DockStyle.Fill, Margin = new Padding(8), Padding = new Padding(12),
+            Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold)
+        };
+        var label = new Label
+        {
+            Text = description, Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 9F),
+            ForeColor = Color.FromArgb(71, 85, 105), Padding = new Padding(4, 8, 4, 4)
+        };
+        var button = CreateActionButton(buttonText, action);
+        button.Dock = DockStyle.Bottom;
+        button.Width = 150;
+        card.Controls.Add(label);
+        card.Controls.Add(button);
+        return card;
     }
 
     private async Task OpenSourceSettingsAsync()
