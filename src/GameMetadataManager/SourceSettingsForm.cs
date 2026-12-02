@@ -8,7 +8,8 @@ internal sealed class SourceSettingsForm : Form
     private readonly TextBox _outputFolder = new() { Dock = DockStyle.Fill };
     private readonly TextBox _proxyAddress = new() { Dock = DockStyle.Fill, PlaceholderText = "例如：http://127.0.0.1:7890" };
     private readonly ComboBox _provider = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
-    private readonly TextBox _credential = new() { Width = 320, UseSystemPasswordChar = true };
+    private readonly TextBox _credentialName = new() { Width = 145, PlaceholderText = "字段名称，如 UserName" };
+    private readonly TextBox _credential = new() { Width = 245, UseSystemPasswordChar = true, PlaceholderText = "密钥 / 密码" };
     private readonly ListView _credentialList = new()
     {
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
@@ -70,6 +71,7 @@ internal sealed class SourceSettingsForm : Form
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var credentialBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
         credentialBar.Controls.Add(_provider);
+        credentialBar.Controls.Add(_credentialName);
         credentialBar.Controls.Add(_credential);
         var add = new Button { Text = "添加 / 更新", Width = 100, Height = 28 };
         add.Click += (_, _) => AddOrUpdateCredential();
@@ -77,8 +79,9 @@ internal sealed class SourceSettingsForm : Form
         var remove = new Button { Text = "删除所选", Width = 90, Height = 28 };
         remove.Click += (_, _) => RemoveCredential();
         credentialBar.Controls.Add(remove);
-        _credentialList.Columns.Add("资料来源", 190);
-        _credentialList.Columns.Add("凭据状态", 180);
+        _credentialList.Columns.Add("资料来源", 155);
+        _credentialList.Columns.Add("凭据字段", 180);
+        _credentialList.Columns.Add("凭据状态", 150);
         credentialLayout.Controls.Add(credentialBar, 0, 0);
         credentialLayout.Controls.Add(_credentialList, 0, 1);
         credentials.Controls.Add(credentialLayout);
@@ -117,7 +120,14 @@ internal sealed class SourceSettingsForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        _settings.ApiCredentials[provider] = secret;
+        var keyName = _credentialName.Text.Trim();
+        if (string.IsNullOrWhiteSpace(keyName))
+        {
+            MessageBox.Show(this, "请填写凭据字段名称，例如 UserName、UserPassword、DeveloperId 或 DeveloperPassword。",
+                "缺少字段名称", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        _settings.ApiCredentials[provider + "." + keyName] = secret;
         _credential.Clear();
         RefreshCredentialRows();
     }
@@ -125,9 +135,9 @@ internal sealed class SourceSettingsForm : Form
     private void RemoveCredential()
     {
         if (_credentialList.SelectedItems.Count == 0) return;
-        var provider = _credentialList.SelectedItems[0].Tag?.ToString();
-        if (provider is null) return;
-        _settings.ApiCredentials.Remove(provider);
+        var credentialKey = _credentialList.SelectedItems[0].Tag?.ToString();
+        if (credentialKey is null) return;
+        _settings.ApiCredentials.Remove(credentialKey);
         RefreshCredentialRows();
     }
 
@@ -137,9 +147,13 @@ internal sealed class SourceSettingsForm : Form
         try
         {
             _credentialList.Items.Clear();
-            foreach (var provider in _settings.ApiCredentials.Keys.OrderBy(key => key))
+            foreach (var credentialKey in _settings.ApiCredentials.Keys.OrderBy(key => key))
             {
-                var item = new ListViewItem(provider) { Tag = provider };
+                var separator = credentialKey.IndexOf('.');
+                var provider = separator > 0 ? credentialKey[..separator] : credentialKey;
+                var field = separator > 0 ? credentialKey[(separator + 1)..] : "默认凭据";
+                var item = new ListViewItem(provider) { Tag = credentialKey };
+                item.SubItems.Add(field);
                 item.SubItems.Add("已保存（加密）");
                 _credentialList.Items.Add(item);
             }
