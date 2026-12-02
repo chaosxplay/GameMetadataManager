@@ -133,6 +133,105 @@ public sealed class ScreenScraperClient : IDisposable
                 Array.Empty<string>(), "genre_"));
     }
 
+    public async Task<ScreenScraperMediaResult> DownloadMediaAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        string systemId,
+        string gameId,
+        ScreenScraperMediaDefinition media,
+        string destinationDirectory,
+        string fileBaseName,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(systemId) || string.IsNullOrWhiteSpace(gameId))
+            throw new ArgumentException("下载媒体需要有效的 ScreenScraper 系统 ID 和游戏 ID。");
+        if (string.IsNullOrWhiteSpace(destinationDirectory))
+            throw new ArgumentException("媒体输出目录不能为空。", nameof(destinationDirectory));
+
+        var query = BuildQuery(credentials, includeUser: true);
+        query["systemeid"] = systemId.Trim();
+        query["jeuid"] = gameId.Trim();
+        query["media"] = media.ApiName;
+        query["mediaformat"] = media.Format;
+        query["outputformat"] = "png";
+        query["maxwidth"] = media.MaxWidth.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        query["maxheight"] = media.MaxHeight.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        var endpoint = media.Kind switch
+        {
+            ScreenScraperMediaKind.Video => "mediaVideoJeu.php",
+            ScreenScraperMediaKind.Manual => "mediaManuelJeu.php",
+            _ => "mediaJeu.php"
+        };
+        query["output"] = "json";
+        var queryString = string.Join("&", query.Select(pair =>
+            Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
+        var uri = new Uri(ApiBase + endpoint + "?" + queryString);
+        using var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            throw CreateApiException(response.StatusCode);
+
+        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
+        var tempDirectory = Path.GetFullPath(destinationDirectory);
+        Directory.CreateDirectory(tempDirectory);
+        var tempPath = Path.Combine(tempDirectory, $".{Guid.NewGuid():N}.download");
+        try
+        {
+            await using (var target = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                await source.CopyToAsync(target, 128 * 1024, cancellationToken);
+                await target.FlushAsync(cancellationToken);
+            }
+
+            var info = new FileInfo(tempPath);
+            if (info.Length == 0)
+                return new ScreenScraperMediaResult(media.Key, false, "API 返回空媒体内容。", "");
+
+            var prefix = new byte[Math.Min(128, (int)info.Length)];
+            await using (var check = File.OpenRead(tempPath))
+                _ = await check.ReadAsync(prefix.AsMemory(), cancellationToken);
+            var textResult = System.Text.Encoding.UTF8.GetString(prefix).Trim('\0', '\r', '\n', ' ', '\t');
+            if (textResult.StartsWith("NOMEDIA", StringComparison.OrdinalIgnoreCase))
+                return new ScreenScraperMediaResult(media.Key, false, "该游戏没有此类媒体。", "");
+            if (textResult.StartsWith("CRCOK", StringComparison.OrdinalIgnoreCase) ||
+                textResult.StartsWith("MD5OK", StringComparison.OrdinalIgnoreCase) ||
+                textResult.StartsWith("SHA1OK", StringComparison.OrdinalIgnoreCase))
+                return new ScreenScraperMediaResult(media.Key, false, "服务器媒体与本地文件校验一致，无需更新。", "");
+
+            var extension = DetectMediaExtension(prefix, response.Content.Headers.ContentType?.MediaType, media);
+            var safeBaseName = SanitizeFileName(fileBaseName);
+            var safePlatformName = SanitizeFileName(media.Key);
+            var finalName = safeBaseName + "-" + safePlatformName + extension;
+            var finalPath = Path.Combine(tempDirectory, finalName);
+            File.Move(tempPath, finalPath, true);
+            return new ScreenScraperMediaResult(media.Key, true, "下载完成", finalPath);
+        }
+        finally
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
+    }
+
+    private static string DetectMediaExtension(byte[] prefix, string? contentType, ScreenScraperMediaDefinition media)
+    {
+        if (prefix.Length >= 4 && prefix[0] == 0x89 && prefix[1] == 0x50 && prefix[2] == 0x4E && prefix[3] == 0x47) return ".png";
+        if (prefix.Length >= 3 && prefix[0] == 0xFF && prefix[1] == 0xD8 && prefix[2] == 0xFF) return ".jpg";
+        if (prefix.Length >= 5 && prefix[0] == '%' && prefix[1] == 'P' && prefix[2] == 'D' && prefix[3] == 'F') return ".pdf";
+        if (prefix.Length >= 12 && prefix[4] == 'f' && prefix[5] == 't' && prefix[6] == 'y' && prefix[7] == 'p') return ".mp4";
+        if (contentType?.Contains("jpeg", StringComparison.OrdinalIgnoreCase) == true) return ".jpg";
+        if (contentType?.Contains("png", StringComparison.OrdinalIgnoreCase) == true) return ".png";
+        if (contentType?.Contains("pdf", StringComparison.OrdinalIgnoreCase) == true) return ".pdf";
+        if (contentType?.Contains("mp4", StringComparison.OrdinalIgnoreCase) == true) return ".mp4";
+        return "." + media.Format.TrimStart('.');
+    }
+
+    private static string SanitizeFileName(string value)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var result = new string(value.Select(ch => invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
+        return string.IsNullOrWhiteSpace(result) ? "game" : result;
+    }
+
     private async Task<string> GetJsonAsync(
         string endpoint,
         Dictionary<string, string> query,
@@ -145,24 +244,62 @@ public sealed class ScreenScraperClient : IDisposable
         using var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
         if (!response.IsSuccessStatusCode)
+            throw CreateApiException(response.StatusCode);
+        if (string.IsNullOrWhiteSpace(body))
+            throw new InvalidOperationException("ScreenScraper API 返回了空响应。");
+        try { using var _ = JsonDocument.Parse(body); }
+        catch (JsonException ex) { throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex); }
+        return body;
+    }
+
+    private static HttpRequestException CreateApiException(HttpStatusCode statusCode)
+    {
+        var message = (int)statusCode switch
         {
-            var message = (int)response.StatusCode switch
-            {
                 403 => "ScreenScraper 拒绝了开发者凭据（HTTP 403）。请检查 DeveloperId / DeveloperPassword。",
                 404 => "ScreenScraper 未找到匹配的游戏或 ROM（HTTP 404）。",
                 426 => "当前软件版本被 ScreenScraper API 拒绝（HTTP 426）。",
                 429 => "ScreenScraper 请求频率或并发额度已达到限制（HTTP 429）。请稍后重试。",
                 430 => "ScreenScraper 今日抓取额度已用完（HTTP 430）。",
                 431 => "ScreenScraper 今日未匹配 ROM 的额度已用完（HTTP 431）。",
-                _ => "ScreenScraper API 返回 HTTP " + (int)response.StatusCode + "。"
-            };
-            throw new HttpRequestException(message, null, response.StatusCode);
-        }
+                _ => "ScreenScraper API 返回 HTTP " + (int)statusCode + "。"
+        };
+        return new HttpRequestException(message, null, statusCode);
+    }
+
+    private async Task<string> GetJsonAsync(
+        string endpoint,
+        Dictionary<string, string> query,
+        CancellationToken cancellationToken)
+    {
+        query["output"] = "json";
+        var queryString = string.Join("&", query.Select(pair =>
+            Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
+        var uri = new Uri(ApiBase + endpoint + "?" + queryString);
+        using var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            throw CreateApiException(response.StatusCode);
         if (string.IsNullOrWhiteSpace(body))
             throw new InvalidOperationException("ScreenScraper API 返回了空响应。");
         try { using var _ = JsonDocument.Parse(body); }
         catch (JsonException ex) { throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex); }
         return body;
+    }
+
+    private static HttpRequestException CreateApiException(HttpStatusCode statusCode)
+    {
+        var message = (int)statusCode switch
+        {
+            403 => "ScreenScraper 拒绝了开发者凭据（HTTP 403）。请检查 DeveloperId / DeveloperPassword。",
+            404 => "ScreenScraper 未找到匹配的游戏或 ROM（HTTP 404）。",
+            426 => "当前软件版本被 ScreenScraper API 拒绝（HTTP 426）。",
+            429 => "ScreenScraper 请求频率或并发额度已达到限制（HTTP 429）。请稍后重试。",
+            430 => "ScreenScraper 今日抓取额度已用完（HTTP 430）。",
+            431 => "ScreenScraper 今日未匹配 ROM 的额度已用完（HTTP 431）。",
+            _ => "ScreenScraper API 返回 HTTP " + (int)statusCode + "。"
+        };
+        return new HttpRequestException(message, null, statusCode);
     }
 
     private static Dictionary<string, string> BuildQuery(
@@ -362,3 +499,24 @@ public sealed record ScreenScraperSystem(string Id, string Name, string ParentId
 public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
     string Rating, string Synopsis, string ReleaseDate, string Genre);
+
+public enum ScreenScraperMediaKind { Image, Video, Manual }
+
+public sealed record ScreenScraperMediaDefinition(
+    string Key, string ApiName, string Format, ScreenScraperMediaKind Kind,
+    int MaxWidth = 0, int MaxHeight = 0)
+{
+    public static IReadOnlyList<ScreenScraperMediaDefinition> All { get; } =
+    [
+        new("cover", "box-2D", "png", ScreenScraperMediaKind.Image, 1000, 1400),
+        new("screenshot", "ss", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
+        new("titlescreen", "sstitle", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
+        new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
+        new("marquee", "marquee", "png", ScreenScraperMediaKind.Image, 1200, 600),
+        new("fanart", "fanart", "jpg", ScreenScraperMediaKind.Image, 1920, 1080),
+        new("video", "video", "mp4", ScreenScraperMediaKind.Video),
+        new("manual", "manuel(eu)", "pdf", ScreenScraperMediaKind.Manual)
+    ];
+}
+
+public sealed record ScreenScraperMediaResult(string Key, bool Downloaded, string Message, string FilePath);
