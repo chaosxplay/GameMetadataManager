@@ -71,7 +71,7 @@ public sealed class GamelistXmlStore
                 if (!string.IsNullOrWhiteSpace(media))
                 {
                     game.Media ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                    game.Media[field] = media;
+                    game.Media[field] = ResolveMediaPath(media, xmlDirectory);
                 }
             }
             imported++;
@@ -99,7 +99,7 @@ public sealed class GamelistXmlStore
                 new XElement("rating", NormalizeRating(game.Rating)));
             foreach (var field in MediaFields)
                 if (game.Media.TryGetValue(field, out var path) && !string.IsNullOrWhiteSpace(path))
-                    element.Add(new XElement(field, path));
+                    element.Add(new XElement(field, MakeRelativeMediaPath(path, romRoot)));
             root.Add(element);
         }
 
@@ -123,6 +123,37 @@ public sealed class GamelistXmlStore
     private static string? Value(XElement element, string name) => (string?)element.Element(name);
     private static string OrCurrent(string? value, string current) =>
         string.IsNullOrWhiteSpace(value) ? current : value.Trim();
+
+    private static string ResolveMediaPath(string value, string xmlDirectory)
+    {
+        try
+        {
+            var normalized = value.Replace('/', Path.DirectorySeparatorChar);
+            return Path.GetFullPath(Path.IsPathRooted(normalized)
+                ? normalized
+                : Path.Combine(xmlDirectory, normalized));
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return value;
+        }
+    }
+
+    private static string MakeRelativeMediaPath(string value, string romRoot)
+    {
+        try
+        {
+            var normalized = value.Replace('/', Path.DirectorySeparatorChar);
+            var fullPath = Path.GetFullPath(Path.IsPathRooted(normalized)
+                ? normalized
+                : Path.Combine(romRoot, normalized));
+            return "./" + Path.GetRelativePath(romRoot, fullPath).Replace('\\', '/');
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return value;
+        }
+    }
 
     private static string NormalizeFileName(string value) =>
         Path.GetFileName(value.Replace('\\', '/')).Trim();
