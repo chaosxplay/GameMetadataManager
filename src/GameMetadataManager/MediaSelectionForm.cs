@@ -8,7 +8,8 @@ internal sealed class MediaSelectionForm : Form
     {
         Dock = DockStyle.Fill,
         CheckOnClick = true,
-        IntegralHeight = false
+        IntegralHeight = false,
+        FormattingEnabled = true
     };
 
     public IReadOnlyList<ScreenScraperMediaDefinition> SelectedMedia =>
