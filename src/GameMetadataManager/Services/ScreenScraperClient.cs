@@ -21,7 +21,7 @@ public sealed class ScreenScraperClient : IDisposable
             handler.UseProxy = true;
         }
 
-        _httpClient = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(45) };
+        _httpClient = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) };
     }
 
     public async Task<string> TestAccountAsync(
@@ -189,9 +189,9 @@ public sealed class ScreenScraperClient : IDisposable
             if (info.Length == 0)
                 return new ScreenScraperMediaResult(media.Key, false, "API 返回空媒体内容。", "");
 
-            var prefix = new byte[Math.Min(128, (int)info.Length)];
+            var prefix = new byte[(int)Math.Min(128L, info.Length)];
             await using (var check = File.OpenRead(tempPath))
-                _ = await check.ReadAsync(prefix.AsMemory(), cancellationToken);
+                await check.ReadExactlyAsync(prefix, cancellationToken);
             var textResult = System.Text.Encoding.UTF8.GetString(prefix).Trim('\0', '\r', '\n', ' ', '\t');
             if (textResult.StartsWith("NOMEDIA", StringComparison.OrdinalIgnoreCase))
                 return new ScreenScraperMediaResult(media.Key, false, "该游戏没有此类媒体。", "");
@@ -199,8 +199,13 @@ public sealed class ScreenScraperClient : IDisposable
                 textResult.StartsWith("MD5OK", StringComparison.OrdinalIgnoreCase) ||
                 textResult.StartsWith("SHA1OK", StringComparison.OrdinalIgnoreCase))
                 return new ScreenScraperMediaResult(media.Key, false, "服务器媒体与本地文件校验一致，无需更新。", "");
+            var contentType = response.Content.Headers.ContentType?.MediaType;
+            if (contentType?.StartsWith("text/", StringComparison.OrdinalIgnoreCase) == true ||
+                contentType?.Contains("json", StringComparison.OrdinalIgnoreCase) == true)
+                return new ScreenScraperMediaResult(media.Key, false,
+                    string.IsNullOrWhiteSpace(textResult) ? "API 返回了文本而不是媒体文件。" : textResult, "");
 
-            var extension = DetectMediaExtension(prefix, response.Content.Headers.ContentType?.MediaType, media);
+            var extension = DetectMediaExtension(prefix, contentType, media);
             var safeBaseName = SanitizeFileName(fileBaseName);
             var safePlatformName = SanitizeFileName(media.Key);
             var finalName = safeBaseName + "-" + safePlatformName + extension;
