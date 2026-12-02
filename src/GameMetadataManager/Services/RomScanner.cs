@@ -5,7 +5,12 @@ namespace GameMetadataManager.Services;
 public sealed class RomScanner
 {
     private static readonly HashSet<string> IgnoredDirectories =
-        new(StringComparer.OrdinalIgnoreCase) { ".git", "backup", "backups", "screenshots", "media", "videos" };
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".git", ".svn", ".hg", "backup", "backups", "screenshots", "media", "videos",
+            "bios", "cheats", "covers", "images", "manuals", "marquees", "saves", "states",
+            "thumbnails", "videos", ".cache", ".skyscraper", ".emulationstation"
+        };
 
     public async Task<IReadOnlyList<GameMetadata>> ScanAsync(
         string folder, string? platformId = null, IProgress<int>? progress = null,
@@ -19,7 +24,15 @@ public sealed class RomScanner
         var extensions = platform?.Extensions.ToHashSet(StringComparer.OrdinalIgnoreCase)
             ?? PlatformDefinition.All.SelectMany(p => p.Extensions).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+        // Avoid following directory junctions/symlinks (which can create loops or scan
+        // unrelated storage) and skip folders the current account cannot access.
+        var enumerationOptions = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint
+        };
+        var files = Directory.EnumerateFiles(folder, "*", enumerationOptions)
             .Where(path => !IsIgnored(path, folder) && extensions.Contains(Path.GetExtension(path)))
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -50,6 +63,14 @@ public sealed class RomScanner
             .SkipLast(1).Any(IgnoredDirectories.Contains);
     }
 
-    private static PlatformDefinition? DetectPlatform(string extension) =>
-        PlatformDefinition.All.FirstOrDefault(p => p.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase));
+    private static PlatformDefinition? DetectPlatform(string extension)
+    {
+        // Extensions such as .bin, .iso, .zip and .cue belong to multiple systems.
+        // Do not silently assign those ROMs to the first platform in the list.
+        var matches = PlatformDefinition.All
+            .Where(p => p.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+            .Take(2)
+            .ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
 }
