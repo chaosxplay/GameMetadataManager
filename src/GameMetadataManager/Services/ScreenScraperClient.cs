@@ -152,9 +152,12 @@ public sealed class ScreenScraperClient : IDisposable
         query["jeuid"] = gameId.Trim();
         query["media"] = media.ApiName;
         query["mediaformat"] = media.Format;
-        query["outputformat"] = "png";
-        query["maxwidth"] = media.MaxWidth.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        query["maxheight"] = media.MaxHeight.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (media.Kind == ScreenScraperMediaKind.Image)
+        {
+            query["outputformat"] = media.Format.Equals("jpg", StringComparison.OrdinalIgnoreCase) ? "jpg" : "png";
+            if (media.MaxWidth > 0) query["maxwidth"] = media.MaxWidth.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (media.MaxHeight > 0) query["maxheight"] = media.MaxHeight.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
 
         var endpoint = media.Kind switch
         {
@@ -162,7 +165,6 @@ public sealed class ScreenScraperClient : IDisposable
             ScreenScraperMediaKind.Manual => "mediaManuelJeu.php",
             _ => "mediaJeu.php"
         };
-        query["output"] = "json";
         var queryString = string.Join("&", query.Select(pair =>
             Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
         var uri = new Uri(ApiBase + endpoint + "?" + queryString);
