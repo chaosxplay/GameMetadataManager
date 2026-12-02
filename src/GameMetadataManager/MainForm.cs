@@ -22,6 +22,8 @@ public sealed class MainForm : Form
     private readonly TextBox _details = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, ReadOnly = true };
     private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = true, ToolbarVisible = true };
     private readonly List<GameMetadata> _games = [];
+    private CancellationTokenSource? _batchLookupCancellation;
+    private ToolStripButton? _cancelBatchLookupButton;
     private string _currentFolder = "";
 
     public MainForm()
@@ -79,6 +81,9 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripButton("计算全部 ROM 哈希", null, async (_, _) => await ComputeAllHashesAsync()));
         toolbar.Items.Add(new ToolStripButton("ScreenScraper 查询所选", null, async (_, _) => await LookupSelectedWithScreenScraperAsync()));
         toolbar.Items.Add(new ToolStripButton("ScreenScraper 批量查询", null, async (_, _) => await LookupAllWithScreenScraperAsync()));
+        _cancelBatchLookupButton = new ToolStripButton("停止批量查询") { Enabled = false, ToolTipText = "停止当前批量查询；已完成的结果会保留" };
+        _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
+        toolbar.Items.Add(_cancelBatchLookupButton);
         toolbar.Items.Add(new ToolStripButton("下载所选游戏媒体", null, async (_, _) => await DownloadSelectedMediaAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripLabel("筛选："));
@@ -442,7 +447,7 @@ public sealed class MainForm : Form
         SetBusy(true, "正在一次读取计算 CRC32 / MD5 / SHA-1…");
         try
         {
-            var hashes = await HashService.ComputeAllAsync(game.RomPath);
+            var hashes = await HashService.ComputeAllAsync(game.RomPath, batchCancellation.Token);
             game.FileSizeBytes = hashes.SizeBytes;
             game.Crc32 = hashes.Crc32;
             game.Md5 = hashes.Md5;
@@ -565,6 +570,10 @@ public sealed class MainForm : Form
             MessageBoxDefaultButton.Button2);
         if (confirm != DialogResult.Yes) return;
 
+        using var batchCancellation = new CancellationTokenSource();
+        _batchLookupCancellation = batchCancellation;
+        if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
+
         var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var delayMilliseconds = 6000;
         var succeeded = 0;
@@ -582,7 +591,7 @@ public sealed class MainForm : Form
         {
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
-            var quota = await client.GetUserQuotaAsync(settings.ApiCredentials);
+            var quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
             if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
                 throw new InvalidOperationException(
                     $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
@@ -605,7 +614,7 @@ public sealed class MainForm : Form
 
                     if (!systemIds.TryGetValue(game.PlatformId, out var systemId))
                     {
-                        systemId = await client.ResolveSystemIdAsync(game.PlatformId, settings.ApiCredentials);
+                        systemId = await client.ResolveSystemIdAsync(game.PlatformId, settings.ApiCredentials, batchCancellation.Token);
                         systemIds.Add(game.PlatformId, systemId);
                     }
 
@@ -620,7 +629,7 @@ public sealed class MainForm : Form
                     }
 
                     _statusLabel.Text = $"ScreenScraper 批量查询：{index + 1}/{pending.Count} · {game.Name}";
-                    var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
+                    var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId, batchCancellation.Token);
                     if (result is null)
                     {
                         notFound++;
@@ -660,8 +669,12 @@ public sealed class MainForm : Form
                 }
 
                 if (index + 1 < pending.Count)
-                    await Task.Delay(TimeSpan.FromMilliseconds(delayMilliseconds));
+                    await Task.Delay(TimeSpan.FromMilliseconds(delayMilliseconds), batchCancellation.Token);
             }
+        }
+        catch (OperationCanceledException)
+        {
+            failed.Add("用户已手动停止批量查询；已完成的匹配结果会保留。");
         }
         catch (Exception ex)
         {
@@ -669,6 +682,8 @@ public sealed class MainForm : Form
         }
         finally
         {
+            _batchLookupCancellation = null;
+            if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = false;
             RefreshGameRows();
             SetBusy(false);
         }
