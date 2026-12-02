@@ -176,14 +176,16 @@ public sealed class MainForm : Form
         gameActions.Controls.Add(new Label { Text = "平台 ID 可手工填写", AutoSize = true, Padding = new Padding(8, 8, 0, 0), ForeColor = Color.FromArgb(100, 116, 139) });
         gameActions.Controls.Add(new Label { Text = "筛选：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         gameActions.Controls.Add(_searchBox);
-        gameActions.Controls.Add(CreateActionButton("全选", () =>
+        gameActions.Controls.Add(CreateActionButton("全选", async () =>
         {
             foreach (ListViewItem item in _romFilesList.Items) item.Checked = true;
+            await Task.CompletedTask;
         }));
-        gameActions.Controls.Add(CreateActionButton("清空选择", () =>
+        gameActions.Controls.Add(CreateActionButton("清空选择", async () =>
         {
             foreach (ListViewItem item in _romFilesList.Items) item.Checked = false;
             _gamesList.SelectedItems.Clear();
+            await Task.CompletedTask;
         }));
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 30, Padding = new Padding(2, 5, 2, 2) };
         _folderLabel.AutoEllipsis = true;
