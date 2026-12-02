@@ -48,7 +48,7 @@ public sealed class MainForm : Form
         fileMenu.DropDownItems.Add(new ToolStripSeparator());
         fileMenu.DropDownItems.Add("退出", null, (_, _) => Close());
         var sourceMenu = new ToolStripMenuItem("资料来源");
-        sourceMenu.DropDownItems.Add("来源设置（开发中）", null, (_, _) => ShowNotReady("资料来源与 API 凭据设置"));
+        sourceMenu.DropDownItems.Add("来源与网络设置…", null, async (_, _) => await OpenSourceSettingsAsync());
         var helpMenu = new ToolStripMenuItem("帮助");
         helpMenu.DropDownItems.Add("关于", null, (_, _) => MessageBox.Show(
             "游戏资料管理器 (Game Metadata Manager)" + Environment.NewLine +
@@ -151,6 +151,22 @@ public sealed class MainForm : Form
         var page = new TabPage(title);
         page.Controls.Add(new Label { Text = description, Dock = DockStyle.Top, Height = 70, Padding = new Padding(12), ForeColor = SystemColors.GrayText });
         return page;
+    }
+
+    private async Task OpenSourceSettingsAsync()
+    {
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            using var dialog = new SourceSettingsForm(settings);
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            await _settingsStore.SaveAsync(settings);
+            _statusLabel.Text = "资料来源与网络设置已保存";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "保存设置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private async Task LoadSettingsAsync()
