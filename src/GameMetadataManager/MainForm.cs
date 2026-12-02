@@ -429,7 +429,7 @@ public sealed class MainForm : Form
                 string.IsNullOrWhiteSpace(systemId))
                 throw new InvalidOperationException($"平台“{game.PlatformId}”尚未配置 ScreenScraper 系统 ID。请先在“资料来源与网络设置 → 平台系统映射”中完成映射。");
 
-            using var client = new ScreenScraperClient(settings.ProxyAddress);
+            using var client = new ScreenScraperClient(settings);
             var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
             if (result is null)
             {
@@ -498,7 +498,7 @@ public sealed class MainForm : Form
             var platformFolder = Path.Combine(settings.OutputFolder, game.PlatformId);
             var fileBaseName = Path.GetFileNameWithoutExtension(
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
-            using var client = new ScreenScraperClient(settings.ProxyAddress);
+            using var client = new ScreenScraperClient(settings);
             var results = new List<ScreenScraperMediaResult>();
             var completed = 0;
 
