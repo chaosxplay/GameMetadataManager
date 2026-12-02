@@ -267,11 +267,19 @@ public sealed class MainForm : Form
             var result = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             RefreshGameRows();
             _statusLabel.Text = $"RomNameCN 已应用 {result.Applied} 个中文名称（请保存 gamelist.xml）";
+            var missingDetails = result.MissingPlatforms.Count == 0
+                ? "无"
+                : string.Join("、", result.MissingPlatforms.Select(id =>
+                {
+                    var platform = PlatformDefinition.All.FirstOrDefault(item =>
+                        item.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+                    return platform is null ? id + ".csv" : $"{id}.csv（{platform.DisplayName}）";
+                }));
             MessageBox.Show(this,
                 $"中文名称应用完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n存在名称冲突：{result.AmbiguousRows}\r\n\r\n" +
-                $"CSV 文件目录：{AppPaths.RomNameCnDirectory}\r\n文件名格式：平台 ID.csv（例如 nes.csv）\r\n请保存 gamelist.xml 以保留修改。",
+                $"缺少的文件：{missingDetails}\r\n\r\nCSV 文件目录：{AppPaths.RomNameCnDirectory}\r\n文件名格式：平台 ID.csv（例如 nes.csv、3ds.csv）\r\nCSV 列格式：rom,chinese_name\r\n请保存 gamelist.xml 以保留修改。",
                 "RomNameCN 中文名称应用结果", MessageBoxButtons.OK,
-                result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                result.TablesMissing > 0 || result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
