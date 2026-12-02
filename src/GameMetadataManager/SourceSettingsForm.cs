@@ -86,8 +86,7 @@ internal sealed class SourceSettingsForm : Form
         mapping.Click += (_, _) =>
         {
             using var dialog = new ScreenScraperMappingForm(_settings, _proxyAddress.Text.Trim());
-            if (dialog.ShowDialog(this) == DialogResult.OK)
-                _statusMessage = "ScreenScraper 平台映射已更新，请保存设置。";
+            dialog.ShowDialog(this);
         };
         credentialBar.Controls.Add(mapping);
         _credentialList.Columns.Add("资料来源", 155);
