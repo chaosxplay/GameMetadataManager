@@ -10,7 +10,7 @@
 
 ## Runtime paths
 
-The package root is the directory containing `GameMetadataManager.exe`, its primary .NET files, and the `Dependencies/` directory. Persistent data is resolved relative to this executable directory:
+The package root is the directory containing `GMM.exe`. The application executable lives in `App/GameMetadataManager.exe`, but persistent data is resolved relative to the package root:
 
 - `conf/gui-settings.json` — persistent settings, mappings, and DPAPI-protected credentials.
 - `conf/Logs/` — startup and runtime diagnostics.
