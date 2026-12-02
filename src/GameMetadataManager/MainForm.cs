@@ -78,6 +78,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
         toolbar.Items.Add(new ToolStripButton("计算全部 ROM 哈希", null, async (_, _) => await ComputeAllHashesAsync()));
         toolbar.Items.Add(new ToolStripButton("ScreenScraper 查询所选", null, async (_, _) => await LookupSelectedWithScreenScraperAsync()));
+        toolbar.Items.Add(new ToolStripButton("ScreenScraper 批量查询", null, async (_, _) => await LookupAllWithScreenScraperAsync()));
         toolbar.Items.Add(new ToolStripButton("下载所选游戏媒体", null, async (_, _) => await DownloadSelectedMediaAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripLabel("筛选："));
@@ -517,6 +518,154 @@ public sealed class MainForm : Form
         {
             SetBusy(false);
         }
+    }
+
+    private async Task LookupAllWithScreenScraperAsync()
+    {
+        if (_games.Count == 0)
+        {
+            MessageBox.Show(this, "请先扫描 ROM 目录或导入 gamelist.xml。", "没有游戏记录",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var pending = _games.Where(game =>
+            string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
+            string.IsNullOrWhiteSpace(game.ScreenScraperSystemId)).ToList();
+        if (pending.Count == 0)
+        {
+            MessageBox.Show(this, "当前列表中的游戏都已有 ScreenScraper 匹配信息。", "无需查询",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var invalidPlatforms = pending
+            .Where(game => string.IsNullOrWhiteSpace(game.PlatformId) ||
+                game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase) ||
+                !PlatformDefinition.All.Any(platform =>
+                    platform.Id.Equals(game.PlatformId, StringComparison.OrdinalIgnoreCase)))
+            .Select(game => game.PlatformId)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (invalidPlatforms.Length > 0)
+        {
+            MessageBox.Show(this,
+                "以下游戏的平台尚未明确识别，批量查询不会猜测平台 ID：\r\n" +
+                string.Join("、", invalidPlatforms) +
+                "\r\n\r\n请先选择正确的平台并使用“统一修改全部游戏”，再执行批量查询。",
+                "存在未识别平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        var confirm = MessageBox.Show(this,
+            $"即将依次查询 {pending.Count} 个尚未匹配的游戏。\r\n" +
+            $"已匹配的游戏将跳过；每个平台只解析一次系统 ID；请求之间会加入间隔。\r\n\r\n" +
+            "如果 ScreenScraper 返回频率或每日额度限制（HTTP 429/430/431），任务会立即停止，避免继续消耗额度。\r\n\r\n是否继续？",
+            "ScreenScraper 批量查询", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2);
+        if (confirm != DialogResult.Yes) return;
+
+        var settings = await _settingsStore.LoadAsync();
+        using var client = new ScreenScraperClient(settings);
+        var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var succeeded = 0;
+        var notFound = 0;
+        var failed = new List<string>();
+        var stoppedByQuota = false;
+
+        SetBusy(true, "正在准备 ScreenScraper 批量查询…");
+        _progressBar.Style = ProgressBarStyle.Blocks;
+        _progressBar.Minimum = 0;
+        _progressBar.Maximum = pending.Count;
+        _progressBar.Value = 0;
+
+        try
+        {
+            for (var index = 0; index < pending.Count; index++)
+            {
+                var game = pending[index];
+                try
+                {
+                    if (!File.Exists(game.RomPath))
+                        throw new FileNotFoundException("ROM 文件不存在", game.RomPath);
+
+                    if (!systemIds.TryGetValue(game.PlatformId, out var systemId))
+                    {
+                        systemId = await client.ResolveSystemIdAsync(game.PlatformId, settings.ApiCredentials);
+                        systemIds.Add(game.PlatformId, systemId);
+                    }
+
+                    if (game.FileSizeBytes <= 0 || string.IsNullOrWhiteSpace(game.Crc32) ||
+                        string.IsNullOrWhiteSpace(game.Md5) || string.IsNullOrWhiteSpace(game.Sha1))
+                    {
+                        var hashes = await HashService.ComputeAllAsync(game.RomPath);
+                        game.FileSizeBytes = hashes.SizeBytes;
+                        game.Crc32 = hashes.Crc32;
+                        game.Md5 = hashes.Md5;
+                        game.Sha1 = hashes.Sha1;
+                    }
+
+                    _statusLabel.Text = $"ScreenScraper 批量查询：{index + 1}/{pending.Count} · {game.Name}";
+                    var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
+                    if (result is null)
+                    {
+                        notFound++;
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
+                        if (!string.IsNullOrWhiteSpace(result.Synopsis)) game.Description = result.Synopsis;
+                        if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
+                        if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
+                        if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
+                        if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
+                        if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
+                        if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
+                        game.ScreenScraperGameId = result.Id;
+                        game.ScreenScraperSystemId = systemId;
+                        game.Source = "ScreenScraper";
+                        succeeded++;
+                    }
+                }
+                catch (HttpRequestException ex) when (ex.StatusCode is
+                    System.Net.HttpStatusCode.TooManyRequests or
+                    (System.Net.HttpStatusCode)430 or
+                    (System.Net.HttpStatusCode)431)
+                {
+                    failed.Add($"{game.Name}：{ex.Message}");
+                    stoppedByQuota = true;
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    failed.Add($"{game.Name}：{ex.Message}");
+                }
+                finally
+                {
+                    _progressBar.Value = Math.Min(_progressBar.Maximum, index + 1);
+                }
+
+                if (index + 1 < pending.Count)
+                    await Task.Delay(TimeSpan.FromMilliseconds(1200));
+            }
+        }
+        finally
+        {
+            RefreshGameRows();
+            SetBusy(false);
+        }
+
+        var processed = succeeded + notFound + failed.Count;
+        var summary = $"批量查询结束。\r\n成功匹配：{succeeded}\r\n未找到：{notFound}\r\n失败：{failed.Count}\r\n已处理：{processed}/{pending.Count}";
+        if (stoppedByQuota)
+            summary += "\r\n\r\n已检测到 ScreenScraper 配额或频率限制，任务已提前停止。";
+        if (failed.Count > 0)
+            summary += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(25)) +
+                (failed.Count > 25 ? $"\r\n……另有 {failed.Count - 25} 项未显示。" : "");
+        summary += "\r\n\r\n请保存 gamelist.xml 以保留匹配资料、游戏 ID 和哈希值。";
+        _statusLabel.Text = $"ScreenScraper 批量查询完成：匹配 {succeeded} / {pending.Count}";
+        MessageBox.Show(this, summary, "ScreenScraper 批量查询结果",
+            MessageBoxButtons.OK, stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
     private async Task LookupSelectedWithScreenScraperAsync()
