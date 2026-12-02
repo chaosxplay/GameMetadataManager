@@ -1,0 +1,229 @@
+using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
+
+namespace GameMetadataManager;
+
+public sealed class MainForm : Form
+{
+    private readonly RomScanner _scanner = new();
+    private readonly MetadataJsonStore _jsonStore = new();
+    private readonly SettingsStore _settingsStore = new();
+    private readonly ListView _gamesList = new()
+    {
+        Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
+        GridLines = true, MultiSelect = false
+    };
+    private readonly Label _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
+    private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
+    private readonly ToolStripStatusLabel _statusLabel = new("就绪");
+    private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
+    private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
+    private readonly TextBox _details = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical };
+    private readonly List<GameMetadata> _games = [];
+    private string _currentFolder = "";
+
+    public MainForm()
+    {
+        Text = "游戏资料管理器 - Game Metadata Manager";
+        MinimumSize = new Size(1000, 680);
+        Size = new Size(1320, 820);
+        StartPosition = FormStartPosition.CenterScreen;
+        Font = new Font("Microsoft YaHei UI", 9F);
+        BuildInterface();
+        Shown += async (_, _) => await LoadSettingsAsync();
+    }
+
+    private void BuildInterface()
+    {
+        var menu = new MenuStrip();
+        var fileMenu = new ToolStripMenuItem("文件");
+        fileMenu.DropDownItems.Add("打开 ROM 目录…", null, async (_, _) => await ChooseFolderAndScanAsync());
+        fileMenu.DropDownItems.Add("保存游戏列表…", null, async (_, _) => await SaveGamesAsync());
+        fileMenu.DropDownItems.Add(new ToolStripSeparator());
+        fileMenu.DropDownItems.Add("退出", null, (_, _) => Close());
+        var sourceMenu = new ToolStripMenuItem("资料来源");
+        sourceMenu.DropDownItems.Add("来源设置（开发中）", null, (_, _) => ShowNotReady("资料来源与 API 凭据设置"));
+        var helpMenu = new ToolStripMenuItem("帮助");
+        helpMenu.DropDownItems.Add("关于", null, (_, _) => MessageBox.Show(
+            "游戏资料管理器 (Game Metadata Manager)\n独立的多来源游戏资料与媒体管理工具。",
+            "关于", MessageBoxButtons.OK, MessageBoxIcon.Information));
+        menu.Items.AddRange([fileMenu, sourceMenu, helpMenu]);
+        MainMenuStrip = menu;
+
+        var toolbar = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 4, 6, 4) };
+        toolbar.Items.Add(new ToolStripLabel("平台："));
+        foreach (var platform in PlatformDefinition.All)
+            _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
+        _platformBox.Items.Insert(0, new PlatformChoice("", "自动识别"));
+        _platformBox.SelectedIndex = 0;
+        var host = new ToolStripControlHost(_platformBox);
+        toolbar.Items.Add(host);
+        toolbar.Items.Add(new ToolStripSeparator());
+        toolbar.Items.Add(new ToolStripButton("选择目录并扫描", null, async (_, _) => await ChooseFolderAndScanAsync()));
+        toolbar.Items.Add(new ToolStripButton("保存列表", null, async (_, _) => await SaveGamesAsync()));
+        toolbar.Items.Add(new ToolStripSeparator());
+        toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
+
+        _gamesList.Columns.Add("游戏名称", 270);
+        _gamesList.Columns.Add("平台", 145);
+        _gamesList.Columns.Add("ROM 文件", 330);
+        _gamesList.Columns.Add("文件大小", 100);
+        _gamesList.Columns.Add("资料来源", 110);
+        _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
+
+        _tabs.TabPages.Add(new TabPage("基本资料") { Controls = { _details } });
+        _tabs.TabPages.Add(CreatePlaceholderTab("媒体", "封面、截图、标题画面、视频、说明书等媒体管理将在资料来源与媒体模块中实现。"));
+        _tabs.TabPages.Add(CreatePlaceholderTab("资料来源", "ScreenScraper、IGDB、MobyGames、TheGamesDB、ArcadeDB。"));
+        // Give the control a valid initial width before assigning SplitterDistance.
+        // Otherwise WinForms may throw during startup while the default width is only 150 px.
+        var split = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Size = new Size(1200, 700),
+            FixedPanel = FixedPanel.Panel1,
+            SplitterDistance = 490,
+            Panel1MinSize = 300,
+            Panel2MinSize = 400
+        };
+        split.Panel1.Controls.Add(_gamesList);
+        split.Panel2.Controls.Add(_tabs);
+
+        var top = new Panel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(10, 8, 4, 4) };
+        top.Controls.Add(_folderLabel);
+        var status = new StatusStrip();
+        status.Items.Add(_statusLabel);
+        status.Items.Add(_progressBar);
+        status.Items.Add(new ToolStripStatusLabel("自包含 Windows x64 · 无需安装 .NET Runtime")
+        { Spring = true, TextAlign = ContentAlignment.MiddleRight });
+
+        Controls.Add(split);
+        Controls.Add(top);
+        Controls.Add(toolbar);
+        Controls.Add(menu);
+        Controls.Add(status);
+    }
+
+    private static TabPage CreatePlaceholderTab(string title, string description)
+    {
+        var page = new TabPage(title);
+        page.Controls.Add(new Label { Text = description, Dock = DockStyle.Top, Height = 70, Padding = new Padding(12), ForeColor = SystemColors.GrayText });
+        return page;
+    }
+
+    private async Task LoadSettingsAsync()
+    {
+        var settings = await _settingsStore.LoadAsync();
+        if (Directory.Exists(settings.LastRomFolder))
+        {
+            _currentFolder = settings.LastRomFolder;
+            _folderLabel.Text = _currentFolder;
+        }
+        if (!string.IsNullOrEmpty(settings.LastPlatformId))
+        {
+            for (var i = 0; i < _platformBox.Items.Count; i++)
+                if (_platformBox.Items[i] is PlatformChoice p && p.Id == settings.LastPlatformId)
+                    _platformBox.SelectedIndex = i;
+        }
+    }
+
+    private async Task ChooseFolderAndScanAsync()
+    {
+        using var dialog = new FolderBrowserDialog { Description = "选择包含游戏 ROM 的目录", UseDescriptionForTitle = true };
+        if (Directory.Exists(_currentFolder)) dialog.SelectedPath = _currentFolder;
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        _currentFolder = dialog.SelectedPath;
+        _folderLabel.Text = _currentFolder;
+        await ScanAsync();
+    }
+
+    private async Task ScanAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_currentFolder)) return;
+        SetBusy(true, "正在扫描 ROM…");
+        _games.Clear();
+        _gamesList.Items.Clear();
+        try
+        {
+            var selected = _platformBox.SelectedItem as PlatformChoice;
+            var progress = new Progress<int>(value => _progressBar.Value = Math.Clamp(value, 0, 100));
+            var found = await _scanner.ScanAsync(_currentFolder, selected?.Id, progress);
+            _games.AddRange(found);
+            foreach (var game in _games)
+            {
+                var info = new FileInfo(game.RomPath);
+                var item = new ListViewItem(game.Name) { Tag = game };
+                item.SubItems.Add(game.PlatformId);
+                item.SubItems.Add(game.FileName);
+                item.SubItems.Add(FormatSize(info.Length));
+                item.SubItems.Add(game.Source);
+                _gamesList.Items.Add(item);
+            }
+            _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
+            var settings = await _settingsStore.LoadAsync();
+            settings.LastRomFolder = _currentFolder;
+            settings.LastPlatformId = selected?.Id ?? "";
+            await _settingsStore.SaveAsync(settings);
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "扫描失败", MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = "扫描失败"; }
+        finally { SetBusy(false); }
+    }
+
+    private async Task SaveGamesAsync()
+    {
+        if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
+        using var dialog = new SaveFileDialog { Filter = "游戏资料 JSON (*.json)|*.json", FileName = "games.json", InitialDirectory = _currentFolder };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            await _jsonStore.SaveAsync(dialog.FileName, _games);
+            _statusLabel.Text = $"已保存 {_games.Count} 条游戏记录";
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "保存失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    }
+
+    private async Task ComputeSelectedHashAsync()
+    {
+        if (_gamesList.SelectedItems.Count == 0) return;
+        if (_gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
+        SetBusy(true, "正在计算 MD5 / SHA-1…");
+        try
+        {
+            var md5 = await HashService.ComputeMd5Async(game.RomPath);
+            var sha1 = await HashService.ComputeSha1Async(game.RomPath);
+            _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM：{game.RomPath}\r\nMD5：{md5}\r\nSHA-1：{sha1}";
+            _statusLabel.Text = "哈希计算完成";
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "哈希计算失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        finally { SetBusy(false); }
+    }
+
+    private void ShowSelectedGame()
+    {
+        if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
+        _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM 文件：{game.FileName}\r\n完整路径：{game.RomPath}\r\n\r\n资料字段将在后续版本中开放编辑。";
+    }
+
+    private void SetBusy(bool busy, string? message = null)
+    {
+        UseWaitCursor = busy;
+        _progressBar.Visible = busy;
+        _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
+        if (message is not null) _statusLabel.Text = message;
+    }
+
+    private static string FormatSize(long bytes) => bytes switch
+    {
+        >= 1_073_741_824 => $"{bytes / 1_073_741_824d:0.##} GB",
+        >= 1_048_576 => $"{bytes / 1_048_576d:0.##} MB",
+        >= 1024 => $"{bytes / 1024d:0.##} KB",
+        _ => $"{bytes} B"
+    };
+
+    private void ShowNotReady(string feature) =>
+        MessageBox.Show(this, $"{feature}正在开发中。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+    private sealed record PlatformChoice(string Id, string Name)
+    {
+        public override string ToString() => Name;
+    }
+}
