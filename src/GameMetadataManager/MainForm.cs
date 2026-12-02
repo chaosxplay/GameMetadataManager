@@ -604,7 +604,7 @@ public sealed class MainForm : Form
             var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             Log($"RomNameCN 名称匹配：更新 {names.Applied} 个游戏名称");
 
-            using var client = new GeminiTranslationClient();
+            var client = new GeminiTranslationClient();
             for (var index = 0; index < targets.Count; index++)
             {
                 var game = targets[index];
