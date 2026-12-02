@@ -22,6 +22,11 @@ public sealed class MainForm : Form
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.FromArgb(15, 23, 42), ForeColor = Color.FromArgb(203, 213, 225), BorderStyle = BorderStyle.None, Font = new Font("Consolas", 8.5F) };
     private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
     private readonly TextBox _geminiModelBox = new() { Width = 180, Text = "gemini-2.5-flash" };
+    private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
+    private readonly TextBox _networkProxyAddress = new() { Width = 300, PlaceholderText = "代理服务器 IP 或域名" };
+    private readonly TextBox _networkProxyPort = new() { Width = 100, PlaceholderText = "端口" };
+    private readonly TextBox _networkProxyUsername = new() { Width = 220, PlaceholderText = "可选" };
+    private readonly TextBox _networkProxyPassword = new() { Width = 220, UseSystemPasswordChar = true, PlaceholderText = "可选" };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
     private readonly TextBox _details = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, ReadOnly = true };
     private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = true, ToolbarVisible = true };
@@ -302,24 +307,40 @@ public sealed class MainForm : Form
         sourcePage.Controls.Add(sourceBottom);
         gamePage.Controls.Add(sourceCards);
 
-        var networkPage = CreatePage("network", "网络设置", "配置代理服务器，确保资料查询与媒体下载能够正常连接。");
-        var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0) };
+        var networkPage = CreatePage("network", "网络设置", "直接配置全局网络连接与代理参数。");
+        var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
         var networkCard = new GroupBox
         {
-            Text = "代理与连接", Dock = DockStyle.Top, Height = 180, Padding = new Padding(16),
+            Text = "代理服务器", Dock = DockStyle.Top, Height = 330, Padding = new Padding(16),
             Font = new Font("Microsoft YaHei UI", 10F)
         };
-        var networkDescription = new Label
-        {
-            Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 9.5F),
-            Text = "支持直连、HTTP、HTTPS 和 SOCKS5 代理。代理账号密码在本机加密保存。\r\n\r\n资料源的个人 API 凭据请在“资料源”页面管理。"
-        };
-        var networkButton = CreateActionButton("打开网络设置", async () => await OpenNetworkSettingsAsync());
-        networkButton.Dock = DockStyle.Bottom;
-        networkButton.Width = 160;
-        networkCard.Controls.Add(networkDescription);
-        networkCard.Controls.Add(networkButton);
+        _networkProxyType.Items.AddRange(new object[] { "不使用代理", "HTTP", "HTTPS", "SOCKS5" });
+        var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 235, ColumnCount = 3, RowCount = 5 };
+        networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+        networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
+        for (var i = 0; i < 5; i++) networkFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        networkFields.Controls.Add(new Label { Text = "代理类型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        networkFields.Controls.Add(_networkProxyType, 1, 0);
+        networkFields.Controls.Add(new Label { Text = "HTTP / HTTPS / SOCKS5", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 0);
+        networkFields.Controls.Add(new Label { Text = "服务器地址：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+        networkFields.Controls.Add(_networkProxyAddress, 1, 1);
+        networkFields.Controls.Add(new Label { Text = "IP 或域名", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 1);
+        networkFields.Controls.Add(new Label { Text = "端口：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+        networkFields.Controls.Add(_networkProxyPort, 1, 2);
+        networkFields.Controls.Add(new Label { Text = "1–65535", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 2);
+        networkFields.Controls.Add(new Label { Text = "用户名：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
+        networkFields.Controls.Add(_networkProxyUsername, 1, 3);
+        networkFields.Controls.Add(new Label { Text = "密码：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
+        networkFields.Controls.Add(_networkProxyPassword, 1, 4);
+        var networkSave = CreateActionButton("保存网络设置", async () => await SaveNetworkSettingsInlineAsync());
+        networkSave.Dock = DockStyle.Bottom;
+        networkSave.Width = 150;
+        networkCard.Controls.Add(networkFields);
+        networkCard.Controls.Add(networkSave);
+        var networkNote = new Label { Text = "网络设置对所有资料来源统一生效。代理密码使用 Windows DPAPI 加密保存在本机。", Dock = DockStyle.Top, Height = 48, ForeColor = Color.FromArgb(100, 116, 139), Padding = new Padding(4, 12, 4, 4) };
         networkPanel.Controls.Add(networkCard);
+        networkPanel.Controls.Add(networkNote);
         networkPage.Controls.Add(networkPanel);
 
         AddNavigation("game-select", "  游戏选择", 112);
@@ -426,6 +447,32 @@ public sealed class MainForm : Form
         }
     }
 
+    private async Task SaveNetworkSettingsInlineAsync()
+    {
+        var portText = _networkProxyPort.Text.Trim();
+        if (!string.IsNullOrWhiteSpace(portText) &&
+            (!int.TryParse(portText, out var parsedPort) || parsedPort is < 1 or > 65535))
+        {
+            MessageBox.Show(this, "代理端口必须是 1 到 65535 之间的整数。", "端口无效", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        var settings = await _settingsStore.LoadAsync();
+        settings.ProxyType = _networkProxyType.SelectedItem?.ToString() switch
+        {
+            "不使用代理" => "NONE",
+            "HTTPS" => "HTTPS",
+            "SOCKS5" => "SOCKS5",
+            _ => "HTTP"
+        };
+        settings.ProxyAddress = _networkProxyAddress.Text.Trim();
+        settings.ProxyPort = int.TryParse(portText, out var port) ? port : 0;
+        settings.ProxyUsername = _networkProxyUsername.Text.Trim();
+        settings.ProxyPassword = _networkProxyPassword.Text;
+        await _settingsStore.SaveAsync(settings);
+        Log("网络设置已保存。");
+        _statusLabel.Text = "网络设置已保存";
+    }
+
     private async Task OpenNetworkSettingsAsync()
     {
         try
@@ -450,6 +497,17 @@ public sealed class MainForm : Form
             _currentFolder = settings.LastRomFolder;
             _folderLabel.Text = _currentFolder;
         }
+        _networkProxyType.SelectedItem = settings.ProxyType.ToUpperInvariant() switch
+        {
+            "NONE" or "DIRECT" => "不使用代理",
+            "HTTPS" => "HTTPS",
+            "SOCKS5" => "SOCKS5",
+            _ => "HTTP"
+        };
+        _networkProxyAddress.Text = settings.ProxyAddress;
+        _networkProxyPort.Text = settings.ProxyPort > 0 ? settings.ProxyPort.ToString() : "";
+        _networkProxyUsername.Text = settings.ProxyUsername;
+        _networkProxyPassword.Text = settings.ProxyPassword;
         if (settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var geminiKey))
             _geminiKeyBox.Text = geminiKey;
         if (settings.ApiCredentials.TryGetValue("Gemini.Model", out var geminiModel) && !string.IsNullOrWhiteSpace(geminiModel))
