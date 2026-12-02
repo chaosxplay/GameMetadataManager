@@ -20,6 +20,8 @@ public sealed class MainForm : Form
     private readonly ToolStripStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.FromArgb(15, 23, 42), ForeColor = Color.FromArgb(203, 213, 225), BorderStyle = BorderStyle.None, Font = new Font("Consolas", 8.5F) };
+    private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
+    private readonly TextBox _geminiModelBox = new() { Width = 180, Text = "gemini-2.5-flash" };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
     private readonly TextBox _details = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, ReadOnly = true };
     private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = true, ToolbarVisible = true };
@@ -259,8 +261,17 @@ public sealed class MainForm : Form
             ForeColor = Color.FromArgb(100, 116, 139),
             Text = "先使用本地 CSV 精确匹配中文游戏名称；未匹配到的游戏名称保持原样。完成后请在“游戏列表”保存 gamelist.xml。"
         };
+        var geminiSettings = new GroupBox { Text = "Gemini API 设置", Dock = DockStyle.Top, Height = 100, Padding = new Padding(10), Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
+        var geminiLayout = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true, AutoScroll = true };
+        geminiLayout.Controls.Add(new Label { Text = "API Key：", AutoSize = true, Padding = new Padding(0, 7, 0, 0) });
+        geminiLayout.Controls.Add(_geminiKeyBox);
+        geminiLayout.Controls.Add(new Label { Text = "模型：", AutoSize = true, Padding = new Padding(8, 7, 0, 0) });
+        geminiLayout.Controls.Add(_geminiModelBox);
+        geminiLayout.Controls.Add(CreateActionButton("保存 Gemini 设置", async () => await SaveGeminiSettingsAsync()));
+        localizationActions.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
         localizationPage.Controls.Add(localizationHint);
         localizationPage.Controls.Add(localizationActions);
+        localizationPage.Controls.Add(geminiSettings);
         localizationPage.Controls.Add(localizationPath);
         localizationPage.Controls.Add(localizationCard);
 
@@ -439,6 +450,10 @@ public sealed class MainForm : Form
             _currentFolder = settings.LastRomFolder;
             _folderLabel.Text = _currentFolder;
         }
+        if (settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var geminiKey))
+            _geminiKeyBox.Text = geminiKey;
+        if (settings.ApiCredentials.TryGetValue("Gemini.Model", out var geminiModel) && !string.IsNullOrWhiteSpace(geminiModel))
+            _geminiModelBox.Text = geminiModel;
         if (!string.IsNullOrEmpty(settings.LastPlatformId))
         {
             for (var i = 0; i < _platformBox.Items.Count; i++)
@@ -521,6 +536,96 @@ public sealed class MainForm : Form
             _statusLabel.Text = "RomNameCN 中文名称应用失败";
             MessageBox.Show(this, ex.Message, "中文名称应用失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally { SetBusy(false); }
+    }
+
+
+    private async Task SaveGeminiSettingsAsync()
+    {
+        var key = _geminiKeyBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            MessageBox.Show(this, "请输入 Gemini API Key。", "缺少 API Key", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        var settings = await _settingsStore.LoadAsync();
+        settings.ApiCredentials["Gemini.ApiKey"] = key;
+        settings.ApiCredentials["Gemini.Model"] = string.IsNullOrWhiteSpace(_geminiModelBox.Text)
+            ? "gemini-2.5-flash" : _geminiModelBox.Text.Trim();
+        await _settingsStore.SaveAsync(settings);
+        Log("Gemini API 设置已保存（API Key 使用 Windows DPAPI 加密）。");
+        _statusLabel.Text = "Gemini API 设置已保存";
+    }
+
+    private async Task TranslateDescriptionsAsync()
+    {
+        if (_games.Count == 0)
+        {
+            MessageBox.Show(this, "请先在“游戏选择”中扫描 ROM，或载入游戏列表。", "没有游戏记录",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        var targets = _games.Where(game => !string.IsNullOrWhiteSpace(game.Description)).ToList();
+        if (targets.Count == 0)
+        {
+            MessageBox.Show(this, "当前游戏列表没有可翻译的简介内容。请先从资料来源获取游戏资料。", "没有可翻译内容",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        SetBusy(true, "正在准备中文化任务…");
+        var translated = 0;
+        var skipped = 0;
+        var failed = new List<string>();
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            if (!settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var apiKey) || string.IsNullOrWhiteSpace(apiKey))
+                throw new InvalidOperationException("请先在中文化页面填写并保存 Gemini API Key。");
+            var model = settings.ApiCredentials.TryGetValue("Gemini.Model", out var configuredModel)
+                ? configuredModel : "gemini-2.5-flash";
+
+            var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId));
+            if (downloaded > 0) Log($"自动下载 RomNameCN 平台表：{downloaded} 个");
+            var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
+            Log($"RomNameCN 名称匹配：更新 {names.Applied} 个游戏名称");
+
+            using var client = new GeminiTranslationClient();
+            for (var index = 0; index < targets.Count; index++)
+            {
+                var game = targets[index];
+                _statusLabel.Text = $"Gemini 翻译简介：{index + 1}/{targets.Count} · {game.Name}";
+                try
+                {
+                    if (game.Description.Any(ch => ch >= 0x4e00 && ch <= 0x9fff))
+                    {
+                        skipped++;
+                        continue;
+                    }
+                    game.Description = await client.TranslateDescriptionAsync(apiKey, model, game.Name, game.Description);
+                    translated++;
+                    Log($"简介翻译完成：{game.Name}");
+                }
+                catch (Exception ex)
+                {
+                    failed.Add(game.Name + "：" + ex.Message);
+                    Log($"简介翻译失败：{game.Name} - {ex.Message}");
+                }
+                if (index + 1 < targets.Count) await Task.Delay(350);
+            }
+            RefreshGameRows();
+            _statusLabel.Text = $"中文化完成：翻译 {translated}，跳过 {skipped}，失败 {failed.Count}";
+            var report = $"简介翻译完成。\r\n成功：{translated}\r\n跳过（已含中文）：{skipped}\r\n失败：{failed.Count}\r\n中文名称匹配：{names.Applied}";
+            if (failed.Count > 0) report += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(15));
+            report += "\r\n\r\n请到“游戏列表”保存 gamelist.xml。";
+            MessageBox.Show(this, report, "中文化结果", MessageBoxButtons.OK,
+                failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log("中文化任务失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "中文化失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
     }
