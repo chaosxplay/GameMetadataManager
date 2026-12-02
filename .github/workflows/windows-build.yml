@@ -60,13 +60,9 @@ jobs:
           foreach ($targetName in @($deps.targets.Keys)) {
             $target = $deps.targets[$targetName]
             foreach ($libraryName in @($target.Keys)) {
-              $isFrameworkLibrary = $false
-              foreach ($frameworkName in $frameworkLibraries) {
-                if ($libraryName -eq $frameworkName -or $libraryName.StartsWith("$frameworkName/")) {
-                  $isFrameworkLibrary = $true
-                  break
-                }
-              }
+              $isFrameworkLibrary =
+                $libraryName.StartsWith("Microsoft.NETCore.App") -or
+                $libraryName.StartsWith("Microsoft.WindowsDesktop.App")
               if (-not $isFrameworkLibrary) { continue }
               $library = $target[$libraryName]
               foreach ($kind in @("runtime", "native", "runtimeTargets")) {
