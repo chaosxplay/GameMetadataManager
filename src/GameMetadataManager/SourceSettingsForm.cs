@@ -25,7 +25,7 @@ internal sealed class SourceSettingsForm : Form
     private sealed record SourceCategory(string Key, string Label)
     {
         public override string ToString() => Label;
-    };
+    }
 
     public SourceSettingsForm(AppSettings settings)
     {
@@ -72,7 +72,7 @@ internal sealed class SourceSettingsForm : Form
         output.Controls.Add(outputLayout);
 
         var credentials = new GroupBox { Text = "API 凭据（个人凭据仅保存在本机并加密）", Dock = DockStyle.Fill, Padding = new Padding(10) };
-        var credentialLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        var credentialLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 46));
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
