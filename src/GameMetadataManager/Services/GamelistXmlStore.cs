@@ -20,7 +20,10 @@ public sealed class GamelistXmlStore
         if (root is null || root.Name != "gameList")
             throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
 
-        var byPath = games.ToDictionary(g => NormalizeKey(g.FileName), StringComparer.OrdinalIgnoreCase);
+        var byPath = games
+            .GroupBy(g => NormalizeKey(g.FileName), StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
         var imported = 0;
         foreach (var element in root.Elements("game"))
         {
@@ -41,7 +44,7 @@ public sealed class GamelistXmlStore
             foreach (var field in MediaFields)
             {
                 var media = Value(element, field);
-                if (!string.IsNullOrWhiteSpace(media)) game.Media[field] = media;
+                if (!string.IsNullOrWhiteSpace(media))\n                {\n                    game.Media ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);\n                    game.Media[field] = media;\n                }
             }
             imported++;
         }
@@ -97,6 +100,6 @@ public sealed class GamelistXmlStore
     {
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating)) return value;
         // ES-DE convention is 0.0–1.0; retain values already in that range.
-        return Math.Clamp(rating, 0, 1).ToString("0.##", CultureInfo.InvariantCulture);
+        if (rating > 1 && rating <= 5) rating /= 5.0;\n        else if (rating > 5 && rating <= 100) rating /= 100.0;\n        return Math.Clamp(rating, 0, 1).ToString("0.##", CultureInfo.InvariantCulture);
     }
 }
