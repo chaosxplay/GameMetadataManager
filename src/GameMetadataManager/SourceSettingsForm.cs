@@ -168,11 +168,19 @@ internal sealed class SourceSettingsForm : Form
         try
         {
             _activeProvider = provider;
-            var selected = _settings.SourceMediaCategories.TryGetValue(provider, out var saved)
-                ? saved.ToHashSet(StringComparer.OrdinalIgnoreCase)
-                : new HashSet<string>(provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
-                    ? new[] { "metadata", "cover", "screenshot", "titlescreen" }
-                    : new[] { "metadata", "cover", "screenshot" }, StringComparer.OrdinalIgnoreCase);
+            var selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (_settings.SourceDataCategories.TryGetValue(provider, out var dataCategories))
+                selected.UnionWith(dataCategories);
+            else
+                selected.Add("metadata");
+
+            if (_settings.SourceMediaCategories.TryGetValue(provider, out var mediaCategories))
+                selected.UnionWith(mediaCategories.Select(key =>
+                    key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key));
+            else
+                selected.UnionWith(provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                    ? new[] { "image", "screenshot", "titlescreen" }
+                    : new[] { "image", "screenshot" });
             for (var i = 0; i < _categoryList.Items.Count; i++)
             {
                 if (_categoryList.Items[i] is SourceCategory category)
@@ -185,10 +193,14 @@ internal sealed class SourceSettingsForm : Form
     private void SaveProviderCategories()
     {
         if (_loadingCategories || string.IsNullOrWhiteSpace(_activeProvider)) return;
-        _settings.SourceMediaCategories[_activeProvider] = _categoryList.CheckedItems
+        var selected = _categoryList.CheckedItems
             .Cast<SourceCategory>()
             .Select(category => category.Key)
-            .ToList();
+            .ToArray();
+        _settings.SourceDataCategories[_activeProvider] = selected
+            .Where(key => key == "metadata").ToList();
+        _settings.SourceMediaCategories[_activeProvider] = selected
+            .Where(key => key != "metadata").ToList();
     }
 
     private async Task TestScreenScraperAsync()
