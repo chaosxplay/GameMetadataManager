@@ -20,7 +20,6 @@ public sealed class AppSettings
     [JsonIgnore]
     public string ProxyPassword { get; set; } = "";
     public string EncryptedProxyPassword { get; set; } = "";
-    public Dictionary<string, string> ScreenScraperSystemIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed class SettingsStore
