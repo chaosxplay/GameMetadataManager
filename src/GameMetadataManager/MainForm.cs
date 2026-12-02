@@ -85,6 +85,7 @@ public sealed class MainForm : Form
         _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
         toolbar.Items.Add(_cancelBatchLookupButton);
         toolbar.Items.Add(new ToolStripButton("下载所选游戏媒体", null, async (_, _) => await DownloadSelectedMediaAsync()));
+        toolbar.Items.Add(new ToolStripButton("批量下载游戏媒体", null, async (_, _) => await DownloadAllMatchedMediaAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripLabel("筛选："));
         _searchBox.TextChanged += (_, _) => RefreshGameRows();
@@ -782,6 +783,182 @@ public sealed class MainForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
+    }
+
+    private async Task DownloadAllMatchedMediaAsync()
+    {
+        var matchedGames = _games.Where(game =>
+            !string.IsNullOrWhiteSpace(game.ScreenScraperGameId) &&
+            !string.IsNullOrWhiteSpace(game.ScreenScraperSystemId)).ToList();
+        if (matchedGames.Count == 0)
+        {
+            MessageBox.Show(this, "当前列表没有已匹配 ScreenScraper 游戏 ID 的记录。请先执行 ScreenScraper 查询。",
+                "没有可下载的游戏", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var selection = new MediaSelectionForm();
+        if (selection.ShowDialog(this) != DialogResult.OK) return;
+        var selectedMedia = selection.SelectedMedia;
+        if (selectedMedia.Count == 0)
+        {
+            MessageBox.Show(this, "请至少选择一种媒体类型。", "没有选择媒体",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var totalOperations = matchedGames.Count * selectedMedia.Count;
+        if (MessageBox.Show(this,
+            $"将为 {matchedGames.Count} 个已匹配游戏下载 {selectedMedia.Count} 种媒体，最多执行 {totalOperations} 项下载。\r\n" +
+            "任务会逐项执行，已存在的文件默认跳过；可在媒体选择窗口勾选覆盖。遇到 API 配额限制会自动停止。\r\n\r\n是否继续？",
+            "批量下载游戏媒体", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            return;
+
+        using var batchCancellation = new CancellationTokenSource();
+        _batchLookupCancellation = batchCancellation;
+        if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
+
+        var downloaded = 0;
+        var skipped = 0;
+        var failed = new List<string>();
+        var stoppedByQuota = false;
+        var completed = 0;
+        var delayMilliseconds = 6000;
+
+        SetBusy(true, "正在准备批量媒体下载…");
+        _progressBar.Style = ProgressBarStyle.Blocks;
+        _progressBar.Minimum = 0;
+        _progressBar.Maximum = Math.Max(1, totalOperations);
+        _progressBar.Value = 0;
+
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            if (string.IsNullOrWhiteSpace(settings.OutputFolder))
+            {
+                settings.OutputFolder = AppPaths.GameDataDirectory;
+                await _settingsStore.SaveAsync(settings);
+            }
+
+            using var client = new ScreenScraperClient(settings);
+            var quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
+            if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
+                throw new InvalidOperationException(
+                    $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+            if (quota.MaxRequestsPerMinute > 0)
+                delayMilliseconds = Math.Max(1200,
+                    (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
+
+            foreach (var game in matchedGames)
+            {
+                var platformFolder = Path.Combine(settings.OutputFolder, game.PlatformId);
+                foreach (var media in selectedMedia)
+                {
+                    batchCancellation.Token.ThrowIfCancellationRequested();
+                    completed++;
+                    _statusLabel.Text = $"批量媒体下载：{completed}/{totalOperations} · {game.Name} · {media.Key}";
+
+                    try
+                    {
+                        var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+                        Directory.CreateDirectory(mediaFolder);
+                        var existingPath = game.Media.TryGetValue(media.Key, out var savedPath) &&
+                            File.Exists(savedPath) && new FileInfo(savedPath).Length > 0
+                                ? savedPath
+                                : null;
+
+                        if (!selection.OverwriteExisting && existingPath is not null)
+                        {
+                            skipped++;
+                        }
+                        else
+                        {
+                            var fileBaseName = Path.GetFileNameWithoutExtension(
+                                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+                            var result = await client.DownloadMediaAsync(
+                                settings.ApiCredentials,
+                                game.ScreenScraperSystemId,
+                                game.ScreenScraperGameId,
+                                media,
+                                mediaFolder,
+                                fileBaseName,
+                                batchCancellation.Token,
+                                selection.OverwriteExisting ? existingPath : null);
+                            if (result.Downloaded)
+                            {
+                                game.Media[media.Key] = result.FilePath;
+                                downloaded++;
+                            }
+                            else if (result.Message.Contains("CRCOK", StringComparison.OrdinalIgnoreCase) ||
+                                     result.Message.Contains("MD5OK", StringComparison.OrdinalIgnoreCase) ||
+                                     result.Message.Contains("SHA1OK", StringComparison.OrdinalIgnoreCase))
+                            {
+                                skipped++;
+                            }
+                            else
+                            {
+                                skipped++;
+                                if (result.Message.Contains("NOMEDIA", StringComparison.OrdinalIgnoreCase))
+                                    failed.Add($"{game.Name} / {media.Key}：该游戏没有此类媒体。");
+                            }
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (HttpRequestException ex) when (ex.StatusCode is
+                        System.Net.HttpStatusCode.TooManyRequests or
+                        (System.Net.HttpStatusCode)430 or
+                        (System.Net.HttpStatusCode)431)
+                    {
+                        failed.Add($"{game.Name} / {media.Key}：{ex.Message}");
+                        stoppedByQuota = true;
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        failed.Add($"{game.Name} / {media.Key}：{ex.Message}");
+                    }
+                    finally
+                    {
+                        _progressBar.Value = Math.Min(_progressBar.Maximum, completed);
+                    }
+
+                    if (completed < totalOperations)
+                        await Task.Delay(TimeSpan.FromMilliseconds(delayMilliseconds), batchCancellation.Token);
+                }
+
+                if (stoppedByQuota) break;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            failed.Add("用户已手动停止批量媒体下载；已完成的文件和路径会保留。");
+        }
+        catch (Exception ex)
+        {
+            failed.Add("批量媒体任务未能继续：" + ex.Message);
+        }
+        finally
+        {
+            _batchLookupCancellation = null;
+            if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = false;
+            RefreshGameRows();
+            SetBusy(false);
+        }
+
+        var summary = $"批量媒体下载结束。\r\n下载完成：{downloaded}\r\n跳过：{skipped}\r\n失败/无媒体：{failed.Count}";
+        if (stoppedByQuota)
+            summary += "\r\n\r\n已检测到 ScreenScraper 频率或每日额度限制，任务已提前停止。";
+        if (failed.Count > 0)
+            summary += "\r\n\r\n详细信息：\r\n" + string.Join("\r\n", failed.Take(30)) +
+                (failed.Count > 30 ? $"\r\n……另有 {failed.Count - 30} 项未显示。" : "");
+        summary += "\r\n\r\n请保存 gamelist.xml 以保留下载后的媒体路径。";
+        _statusLabel.Text = $"批量媒体下载完成：下载 {downloaded}，跳过 {skipped}，失败 {failed.Count}";
+        MessageBox.Show(this, summary, "批量媒体下载结果", MessageBoxButtons.OK,
+            stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
     private async Task DownloadSelectedMediaAsync()
