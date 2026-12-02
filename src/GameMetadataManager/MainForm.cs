@@ -1100,6 +1100,8 @@ public sealed class MainForm : Form
     private void SetBusy(bool busy, string? message = null)
     {
         UseWaitCursor = busy;
+        _gamesList.Enabled = !busy;
+        _tabs.Enabled = !busy;
         foreach (Control control in Controls)
             if (control is ToolStrip strip && strip is not StatusStrip)
                 strip.Enabled = !busy;
