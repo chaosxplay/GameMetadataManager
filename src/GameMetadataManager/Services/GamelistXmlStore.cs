@@ -20,18 +20,42 @@ public sealed class GamelistXmlStore
         if (root is null || root.Name != "gameList")
             throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
 
-        var byPath = games
-            .GroupBy(g => NormalizeKey(g.FileName), StringComparer.OrdinalIgnoreCase)
+        // Prefer full-path matching: filename-only matching can attach metadata to the
+        // wrong ROM when two games in different subfolders share the same filename.
+        var byFullPath = games
+            .Select(game => (Game: game, Key: NormalizeFullPath(game.RomPath)))
+            .Where(item => item.Key.Length > 0)
+            .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single().Game, StringComparer.OrdinalIgnoreCase);
+
+        // ES-DE gamelists sometimes contain only a filename. Use that as a conservative
+        // fallback, and only when the filename identifies exactly one scanned ROM.
+        var byFileName = games
+            .GroupBy(game => NormalizeFileName(game.FileName), StringComparer.OrdinalIgnoreCase)
             .Where(group => group.Count() == 1)
             .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
+
+        var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
         var imported = 0;
         foreach (var element in root.Elements("game"))
         {
             token.ThrowIfCancellationRequested();
             var rom = Value(element, "path");
             if (string.IsNullOrWhiteSpace(rom)) continue;
-            var key = NormalizeKey(Path.GetFileName(rom));
-            if (!byPath.TryGetValue(key, out var game)) continue;
+
+            GameMetadata? game = null;
+            var resolvedPath = NormalizeFullPath(Path.IsPathRooted(rom)
+                ? rom
+                : Path.Combine(xmlDirectory, rom.Replace('/', Path.DirectorySeparatorChar)));
+
+            if (resolvedPath.Length > 0)
+                byFullPath.TryGetValue(resolvedPath, out game);
+
+            if (game is null)
+                byFileName.TryGetValue(NormalizeFileName(rom), out game);
+
+            if (game is null) continue;
 
             game.Name = OrCurrent(Value(element, "name"), game.Name);
             game.Description = OrCurrent(Value(element, "desc"), game.Description);
@@ -99,7 +123,24 @@ public sealed class GamelistXmlStore
     private static string? Value(XElement element, string name) => (string?)element.Element(name);
     private static string OrCurrent(string? value, string current) =>
         string.IsNullOrWhiteSpace(value) ? current : value.Trim();
-    private static string NormalizeKey(string value) => Path.GetFileName(value.Replace('\\', '/')).Trim();
+
+    private static string NormalizeFileName(string value) =>
+        Path.GetFileName(value.Replace('\\', '/')).Trim();
+
+    private static string NormalizeFullPath(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        try
+        {
+            return Path.GetFullPath(value.Replace('/', Path.DirectorySeparatorChar))
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return "";
+        }
+    }
+
     private static string NormalizeRating(string value)
     {
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating)) return value;
