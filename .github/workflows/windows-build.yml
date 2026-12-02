@@ -129,10 +129,14 @@ jobs:
         shell: pwsh
         run: |
           $exe = (Resolve-Path "publish\\GameMetadataManager.exe").Path
-          $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          $stdout = Join-Path $env:RUNNER_TEMP "gmm-startup.stdout.txt"
+          $stderr = Join-Path $env:RUNNER_TEMP "gmm-startup.stderr.txt"
+          $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
           Start-Sleep -Seconds 8
           $process.Refresh()
           if ($process.HasExited) {
+            if (Test-Path $stdout) { Get-Content $stdout }
+            if (Test-Path $stderr) { Get-Content $stderr }
             $log = Get-ChildItem "publish\\conf\\Logs" -Filter "startup-*.log" -ErrorAction SilentlyContinue |
               Sort-Object LastWriteTime -Descending | Select-Object -First 1
             if ($log) { Get-Content $log.FullName }
