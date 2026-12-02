@@ -425,7 +425,8 @@ public sealed class ScreenScraperClient : IDisposable
     {
         var metadataKey = "GMM.ScreenScraper." + fieldName;
         var packagedValue = typeof(ScreenScraperClient).Assembly
-            .GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>()
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+            .OfType<System.Reflection.AssemblyMetadataAttribute>()
             .FirstOrDefault(attribute => attribute.Key == metadataKey)?.Value;
         if (!string.IsNullOrWhiteSpace(packagedValue))
             return packagedValue;
