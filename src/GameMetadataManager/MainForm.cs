@@ -8,6 +8,7 @@ public sealed class MainForm : Form
     private readonly RomScanner _scanner = new();
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
+    private readonly RomNameCnStore _romNameCnStore = new();
     private readonly ListView _gamesList = new()
     {
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
@@ -76,6 +77,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("选择目录并扫描", null, async (_, _) => await ChooseFolderAndScanAsync()));
         toolbar.Items.Add(new ToolStripButton("保存 gamelist.xml", null, async (_, _) => await ExportGamelistAsync()));
+        toolbar.Items.Add(new ToolStripButton("应用 RomNameCN 中文名称", null, async (_, _) => await ApplyRomNameCnAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
         toolbar.Items.Add(new ToolStripButton("计算全部 ROM 哈希", null, async (_, _) => await ComputeAllHashesAsync()));
@@ -247,6 +249,36 @@ public sealed class MainForm : Form
             await _settingsStore.SaveAsync(settings);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "扫描失败", MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = "扫描失败"; }
+        finally { SetBusy(false); }
+    }
+
+    private async Task ApplyRomNameCnAsync()
+    {
+        if (_games.Count == 0)
+        {
+            MessageBox.Show(this, "请先扫描 ROM 目录或导入 gamelist.xml。", "没有游戏记录",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        SetBusy(true, "正在读取 RomNameCN 中文名称表…");
+        try
+        {
+            var result = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
+            RefreshGameRows();
+            _statusLabel.Text = $"RomNameCN 已应用 {result.Applied} 个中文名称（请保存 gamelist.xml）";
+            MessageBox.Show(this,
+                $"中文名称应用完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n存在名称冲突：{result.AmbiguousRows}\r\n\r\n" +
+                $"CSV 文件目录：{AppPaths.RomNameCnDirectory}\r\n文件名格式：平台 ID.csv（例如 nes.csv）\r\n请保存 gamelist.xml 以保留修改。",
+                "RomNameCN 中文名称应用结果", MessageBoxButtons.OK,
+                result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            _statusLabel.Text = "RomNameCN 中文名称应用失败";
+            MessageBox.Show(this, ex.Message, "中文名称应用失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
         finally { SetBusy(false); }
     }
 
