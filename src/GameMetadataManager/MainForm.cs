@@ -260,7 +260,7 @@ public sealed class MainForm : Form
     private void ShowSelectedGame()
     {
         if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
-        _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM 文件：{game.FileName}\r\n完整路径：{game.RomPath}\r\n\r\n资料字段将在后续版本中开放编辑。";
+        _metadataEditor.SelectedObject = game;\n        _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM 文件：{game.FileName}\r\n完整路径：{game.RomPath}";
     }
 
     private void SetBusy(bool busy, string? message = null)
