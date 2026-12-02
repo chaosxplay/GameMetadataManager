@@ -83,7 +83,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripButton("计算全部 ROM 哈希", null, async (_, _) => await ComputeAllHashesAsync()));
         toolbar.Items.Add(new ToolStripButton("ScreenScraper 查询所选", null, async (_, _) => await LookupSelectedWithScreenScraperAsync()));
         toolbar.Items.Add(new ToolStripButton("ScreenScraper 批量查询", null, async (_, _) => await LookupAllWithScreenScraperAsync()));
-        _cancelBatchLookupButton = new ToolStripButton("停止批量查询") { Enabled = false, ToolTipText = "停止当前批量查询；已完成的结果会保留" };
+        _cancelBatchLookupButton = new ToolStripButton("停止批量任务") { Enabled = false, ToolTipText = "停止当前批量查询或媒体下载；已完成的结果会保留" };
         _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
         toolbar.Items.Add(_cancelBatchLookupButton);
         toolbar.Items.Add(new ToolStripButton("下载所选游戏媒体", null, async (_, _) => await DownloadSelectedMediaAsync()));
