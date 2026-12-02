@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 
 namespace GameMetadataManager.Services;
 
@@ -59,12 +60,41 @@ public sealed class ScreenScraperClient : IDisposable
             throw new HttpRequestException(message, null, response.StatusCode);
         }
 
-        if (string.IsNullOrWhiteSpace(body) ||
-            body.Contains("NOMEMBER", StringComparison.OrdinalIgnoreCase) ||
-            body.Contains("ERROR", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("API 已响应，但未返回有效的用户资料。请检查 ScreenScraper 账号凭据。");
+        if (string.IsNullOrWhiteSpace(body))
+            throw new InvalidOperationException("ScreenScraper API 返回了空响应。");
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (!ContainsProperty(document.RootElement, "ssuser"))
+                throw new InvalidOperationException("API 已响应，但未返回 ssuser 用户资料。请检查账号凭据及 API 响应。");
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex);
+        }
 
         return "ScreenScraper 连接成功，账号凭据已通过 API 验证。";
+    }
+
+    private static bool ContainsProperty(JsonElement element, string propertyName)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (ContainsProperty(property.Value, propertyName))
+                    return true;
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+                if (ContainsProperty(item, propertyName)) return true;
+        }
+        return false;
     }
 
     private static string Required(IReadOnlyDictionary<string, string> credentials, string key)
