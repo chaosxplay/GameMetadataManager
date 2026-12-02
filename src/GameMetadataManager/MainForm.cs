@@ -486,8 +486,8 @@ public sealed class MainForm : Form
             game.ScreenScraperSystemId = systemId;
             game.Source = "ScreenScraper";
             RefreshGameRows();
-            _statusLabel.Text = "ScreenScraper 资料匹配成功（请保存游戏列表）";
-            MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存游戏列表。",
+            _statusLabel.Text = "ScreenScraper 资料匹配成功（请保存 gamelist.xml）";
+            MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
                 "查询成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
@@ -558,7 +558,7 @@ public sealed class MainForm : Form
             var downloaded = results.Count(result => result.Downloaded);
             var report = string.Join(Environment.NewLine,
                 results.Select(result => $"{result.Key}：{result.Message}"));
-            _statusLabel.Text = $"媒体下载完成：成功 {downloaded} / {results.Count}（请保存游戏列表）";
+            _statusLabel.Text = $"媒体下载完成：成功 {downloaded} / {results.Count}（请保存 gamelist.xml）";
             MessageBox.Show(this,
                 $"媒体下载完成。成功 {downloaded} 项，未下载 {results.Count - downloaded} 项。\r\n\r\n{report}\r\n\r\n媒体目录：{platformFolder}\r\n请保存 gamelist.xml 以保留媒体路径。",
                 "媒体下载结果", MessageBoxButtons.OK,
