@@ -87,6 +87,17 @@ jobs:
                 foreach ($assetPath in @($assets.Keys)) {
                   if (-not $assetPath.EndsWith(".dll", [StringComparison]::OrdinalIgnoreCase)) { continue }
                   $fileName = [IO.Path]::GetFileName($assetPath)
+                  # Keep framework assemblies in the app base: CoreCLR's
+                  # framework probing expects these beside the apphost.
+                  if (
+                    $fileName.StartsWith("System.") -or
+                    $fileName.StartsWith("Microsoft.") -or
+                    $fileName.StartsWith("Windows") -or
+                    $fileName.StartsWith("Presentation") -or
+                    $fileName -in @("Accessibility.dll", "DirectWriteForwarder.dll", "wpfgfx_cor3.dll", "PenImc_cor3.dll")
+                  ) {
+                    $requiredFiles += $fileName
+                  }
                   if ($requiredFiles -contains $fileName) { continue }
                   $source = Join-Path $root $fileName
                   $destination = Join-Path $dependencies $fileName
