@@ -1,3 +1,5 @@
+using GameMetadataManager.Services;
+
 namespace GameMetadataManager;
 
 internal static class Program
