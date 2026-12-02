@@ -15,6 +15,7 @@ public sealed class AppSettings
     public string EncryptedApiCredentials { get; set; } = "";
     public string ProxyType { get; set; } = "NONE";
     public string ProxyAddress { get; set; } = "";
+    public int ProxyPort { get; set; }
     public string ProxyUsername { get; set; } = "";
     [JsonIgnore]
     public string ProxyPassword { get; set; } = "";
@@ -37,6 +38,24 @@ public sealed class SettingsStore
             var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             settings.ApiCredentials ??= new Dictionary<string, string>();
             settings.ProxyType = string.IsNullOrWhiteSpace(settings.ProxyType) ? "NONE" : settings.ProxyType;
+            // Migrate the previous combined host:port setting to separate fields.
+            if (settings.ProxyPort <= 0 && !string.IsNullOrWhiteSpace(settings.ProxyAddress))
+            {
+                var legacyAddress = settings.ProxyAddress.Trim();
+                if (Uri.TryCreate(legacyAddress, UriKind.Absolute, out var legacyUri) &&
+                    !string.IsNullOrWhiteSpace(legacyUri.Host) && legacyUri.Port > 0)
+                {
+                    settings.ProxyAddress = legacyUri.Host;
+                    settings.ProxyPort = legacyUri.Port;
+                }
+                else if (Uri.TryCreate("http://" + legacyAddress, UriKind.Absolute, out legacyUri) &&
+                         !string.IsNullOrWhiteSpace(legacyUri.Host) && legacyUri.Port > 0 &&
+                         legacyAddress.Contains(':'))
+                {
+                    settings.ProxyAddress = legacyUri.Host;
+                    settings.ProxyPort = legacyUri.Port;
+                }
+            }
             if (!string.IsNullOrWhiteSpace(settings.EncryptedProxyPassword))
             {
                 try
