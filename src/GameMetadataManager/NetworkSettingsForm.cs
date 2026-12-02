@@ -69,6 +69,7 @@ internal sealed class NetworkSettingsForm : Form
         root.Controls.Add(group, 0, 0);
         root.Controls.Add(buttons, 0, 1);
         Controls.Add(root);
+        GmmTheme.Apply(this);
         AcceptButton = save;
         CancelButton = cancel;
     }
