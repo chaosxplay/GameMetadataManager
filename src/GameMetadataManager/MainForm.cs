@@ -27,6 +27,7 @@ public sealed class MainForm : Form
     private CancellationTokenSource? _batchLookupCancellation;
     private Button? _cancelBatchLookupButton;
     private string _currentFolder = "";
+    private string _currentGamelistPath = "";
 
     public MainForm()
     {
@@ -196,7 +197,7 @@ public sealed class MainForm : Form
             BackColor = Color.Transparent
         };
         listTools.Controls.Add(CreateActionButton("导入 gamelist.xml", async () => await ImportGamelistAsync()));
-        listTools.Controls.Add(CreateActionButton("保存 / 导出 gamelist.xml", async () => await ExportGamelistAsync()));
+        listTools.Controls.Add(CreateActionButton("保存 gamelist.xml", async () => await ExportGamelistAsync()));
         listTools.Controls.Add(CreateActionButton("计算所选 ROM 哈希", async () => await ComputeSelectedHashAsync()));
         listTools.Controls.Add(CreateActionButton("计算全部 ROM 哈希", async () => await ComputeAllHashesAsync()));
         var listInfo = new GroupBox
@@ -451,7 +452,9 @@ public sealed class MainForm : Form
         if (Directory.Exists(_currentFolder)) dialog.SelectedPath = _currentFolder;
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         _currentFolder = dialog.SelectedPath;
+        _currentGamelistPath = Path.Combine(_currentFolder, "gamelist.xml");
         _folderLabel.Text = _currentFolder;
+        Log("选择 ROM 目录：" + _currentFolder);
         await ScanAsync();
     }
 
@@ -468,7 +471,9 @@ public sealed class MainForm : Form
             var progress = new Progress<int>(value => _progressBar.Value = Math.Clamp(value, 0, 100));
             var found = await _scanner.ScanAsync(_currentFolder, string.IsNullOrWhiteSpace(platformId) || platformId == "自动识别" ? null : platformId, progress);
             _games.AddRange(found);
+            _currentGamelistPath = Path.Combine(_currentFolder, "gamelist.xml");
             RefreshGameRows();
+            Log($"ROM 扫描完成：{_games.Count} 个游戏；默认 gamelist：{_currentGamelistPath}");
             _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
             var settings = await _settingsStore.LoadAsync();
             settings.LastRomFolder = _currentFolder;
@@ -581,12 +586,14 @@ public sealed class MainForm : Form
     private async Task ImportGamelistAsync()
     {
         if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
-        using var dialog = new OpenFileDialog { Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml;*.xml|XML 文件 (*.xml)|*.xml" };
+        using var dialog = new OpenFileDialog { Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml;*.xml|XML 文件 (*.xml)|*.xml", InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
             var count = await _xmlStore.ImportAsync(dialog.FileName, _games);
+            _currentGamelistPath = dialog.FileName;
             RefreshGameRows();
+            Log($"载入 gamelist.xml：{dialog.FileName}（导入 {count} 条）");
             _statusLabel.Text = $"已从 gamelist.xml 导入 {count} 条记录";
             MessageBox.Show(this, $"成功匹配并导入 {count} 条游戏资料。", "导入完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -596,13 +603,19 @@ public sealed class MainForm : Form
     private async Task ExportGamelistAsync()
     {
         if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
-        using var dialog = new SaveFileDialog { Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml|XML 文件 (*.xml)|*.xml", FileName = "gamelist.xml", InitialDirectory = _currentFolder };
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        if (string.IsNullOrWhiteSpace(_currentGamelistPath))
+        {
+            using var dialog = new SaveFileDialog { Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml|XML 文件 (*.xml)|*.xml", FileName = "gamelist.xml", InitialDirectory = _currentFolder };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            _currentGamelistPath = dialog.FileName;
+        }
         try
         {
-            await _xmlStore.ExportAsync(dialog.FileName, _games, _currentFolder);
-            _statusLabel.Text = $"已导出 {_games.Count} 条游戏资料";
-            MessageBox.Show(this, $"已导出 {_games.Count} 条记录。", "导出完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            var romRoot = Directory.Exists(_currentFolder) ? _currentFolder : Path.GetDirectoryName(_currentGamelistPath)!;
+            await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRoot);
+            _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
+            Log($"保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
+            MessageBox.Show(this, $"已保存 {_games.Count} 条记录。\r\n{_currentGamelistPath}", "保存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "导出失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
