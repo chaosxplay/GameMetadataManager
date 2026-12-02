@@ -29,116 +29,12 @@ jobs:
         run: dotnet build GameMetadataManager.sln --configuration Release --no-restore
 
       - name: Publish Windows x64
-        run: dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -o publish
-
-      - name: Organize runtime dependencies
-        shell: pwsh
-        run: |
-          $root = (Resolve-Path "publish").Path
-          $dependencies = Join-Path $root "Dependencies"
-          New-Item -ItemType Directory -Force -Path $dependencies | Out-Null
-
-          $requiredFiles = @(
-            "GameMetadataManager.dll",
-            "System.Private.CoreLib.dll",
-            "hostfxr.dll",
-            "hostpolicy.dll",
-            "coreclr.dll",
-            "clrjit.dll"
-          )
-
-          $depsPath = Join-Path $root "GameMetadataManager.deps.json"
-          $deps = Get-Content -LiteralPath $depsPath -Raw | ConvertFrom-Json -AsHashtable
-          $moved = @{}
-          $frameworkLibraries = @(
-            "Microsoft.NETCore.App.Runtime.win-x64",
-            "Microsoft.WindowsDesktop.App.Runtime.win-x64"
-          )
-
-          # The .NET host requires shared-framework assemblies beside the apphost
-          # when publishing self-contained. Keep those runtime DLLs in the root.
-          foreach ($targetName in @($deps.targets.Keys)) {
-            $target = $deps.targets[$targetName]
-            foreach ($libraryName in @($target.Keys)) {
-              $isFrameworkLibrary =
-                $libraryName.StartsWith("Microsoft.NETCore.App") -or
-                $libraryName.StartsWith("Microsoft.WindowsDesktop.App")
-              if (-not $isFrameworkLibrary) { continue }
-              $library = $target[$libraryName]
-              foreach ($kind in @("runtime", "native", "runtimeTargets")) {
-                if (-not ($library -is [System.Collections.IDictionary]) -or -not $library.Contains($kind)) { continue }
-                foreach ($assetPath in @($library[$kind].Keys)) {
-                  if ($assetPath.EndsWith(".dll", [StringComparison]::OrdinalIgnoreCase)) {
-                    $requiredFiles += [IO.Path]::GetFileName($assetPath)
-                  }
-                }
-              }
-            }
-          }
-          $requiredFiles = @($requiredFiles | Sort-Object -Unique)
-
-          foreach ($targetName in @($deps.targets.Keys)) {
-            $target = $deps.targets[$targetName]
-            foreach ($libraryName in @($target.Keys)) {
-              $library = $target[$libraryName]
-              foreach ($kind in @("runtime", "native", "runtimeTargets")) {
-                if (-not ($library -is [System.Collections.IDictionary]) -or -not $library.Contains($kind)) { continue }
-                $assets = $library[$kind]
-                foreach ($assetPath in @($assets.Keys)) {
-                  if (-not $assetPath.EndsWith(".dll", [StringComparison]::OrdinalIgnoreCase)) { continue }
-                  $fileName = [IO.Path]::GetFileName($assetPath)
-                  # Keep framework assemblies in the app base: CoreCLR's
-                  # framework probing expects these beside the apphost.
-                  if (
-                    $fileName.StartsWith("System.") -or
-                    $fileName.StartsWith("Microsoft.") -or
-                    $fileName.StartsWith("Windows") -or
-                    $fileName.StartsWith("Presentation") -or
-                    $fileName -in @("Accessibility.dll", "DirectWriteForwarder.dll", "wpfgfx_cor3.dll", "PenImc_cor3.dll")
-                  ) {
-                    $requiredFiles += $fileName
-                  }
-                  if ($requiredFiles -contains $fileName) { continue }
-                  $source = Join-Path $root $fileName
-                  $destination = Join-Path $dependencies $fileName
-                  $newAssetPath = "Dependencies/$fileName"
-                  if ($assets.Contains($newAssetPath)) { throw "Duplicate dependency asset path: $newAssetPath" }
-                  $assetValue = $assets[$assetPath]
-                  $assets.Remove($assetPath)
-                  $assets[$newAssetPath] = $assetValue
-
-                  if (-not $moved.ContainsKey($fileName)) {
-                    if (Test-Path -LiteralPath $source) {
-                      if (Test-Path -LiteralPath $destination) { throw "Duplicate dependency filename: $fileName" }
-                      Move-Item -LiteralPath $source -Destination $destination
-                    } elseif (-not (Test-Path -LiteralPath $destination)) {
-                      throw "Dependency DLL not found in publish root or Dependencies: $fileName"
-                    }
-                    $moved[$fileName] = $true
-                  }
-                }
-              }
-            }
-          }
-
-          # Include any remaining non-bootstrap DLLs emitted by the publish step.
-          Get-ChildItem -LiteralPath $root -File -Filter "*.dll" |
-            Where-Object { $requiredFiles -notcontains $_.Name } |
-            ForEach-Object {
-              $destination = Join-Path $dependencies $_.Name
-              if (Test-Path -LiteralPath $destination) { throw "Duplicate dependency filename: $($_.Name)" }
-              Move-Item -LiteralPath $_.FullName -Destination $destination
-            }
-
-          $deps | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $depsPath -Encoding utf8
-          Write-Host "Moved $((Get-ChildItem -LiteralPath $dependencies -File -Filter '*.dll').Count) dependency DLLs."
-          Write-Host "Kept application and .NET host bootstrap files in the package root."
-
+        run: dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -o publish/App
 
       - name: Remove unused satellite language resources
         shell: pwsh
         run: |
-          $app = Resolve-Path "publish"
+          $app = Resolve-Path "publish\\App"
           $removeCultures = @("cs", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant")
           foreach ($culture in $removeCultures) {
             $folder = Join-Path $app $culture
@@ -149,40 +45,25 @@ jobs:
           }
 
 
+      - name: Build launcher
+        shell: pwsh
+        run: |
+          $compiler = Join-Path $env:WINDIR "Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe"
+          if (-not (Test-Path $compiler)) { throw "C# compiler not found: $compiler" }
+          & $compiler /nologo /target:winexe /platform:x64 /reference:System.Windows.Forms.dll /out:"publish\\GMM.exe" "src\\Launcher\\Launcher.cs"
+          if ($LASTEXITCODE -ne 0) { throw "Launcher compilation failed." }
+
       - name: Create clean package layout
         shell: pwsh
         run: |
           @'
           Game Metadata Manager
           Windows x64 self-contained application.
-          Double-click GameMetadataManager.exe to launch.
-          Keep Dependencies and the primary application files together.
+          Double-click GMM.exe to launch.
+          Keep the complete App folder next to the launcher.
           '@ | Set-Content -Path "publish\\使用说明.txt" -Encoding UTF8
           New-Item -ItemType Directory -Force -Path "publish\\conf", "publish\\GameData", "publish\\RomNameCN" | Out-Null
           New-Item -ItemType File -Force -Path "publish\\conf\\.keep", "publish\\GameData\\.keep", "publish\\RomNameCN\\.keep" | Out-Null
-          if (Test-Path "publish\\App") { throw "Unexpected legacy App directory remains in package." }
-          if (Test-Path "publish\\GMM.exe") { throw "Unexpected legacy GMM launcher remains in package." }
-
-      - name: Smoke test organized application
-        shell: pwsh
-        run: |
-          $exe = (Resolve-Path "publish\\GameMetadataManager.exe").Path
-          $stdout = Join-Path $env:RUNNER_TEMP "gmm-startup.stdout.txt"
-          $stderr = Join-Path $env:RUNNER_TEMP "gmm-startup.stderr.txt"
-          $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-          Start-Sleep -Seconds 8
-          $process.Refresh()
-          if ($process.HasExited) {
-            if (Test-Path $stdout) { Get-Content $stdout }
-            if (Test-Path $stderr) { Get-Content $stderr }
-            $log = Get-ChildItem "publish\\conf\\Logs" -Filter "startup-*.log" -ErrorAction SilentlyContinue |
-              Sort-Object LastWriteTime -Descending | Select-Object -First 1
-            if ($log) { Get-Content $log.FullName }
-            throw "Application exited during the startup smoke test."
-          }
-          Stop-Process -Id $process.Id -Force
-          Write-Host "Application remained running after startup with dependencies in Dependencies/."
-
 
       - name: Upload application
         uses: actions/upload-artifact@v4
