@@ -49,7 +49,9 @@ ScreenScraper remains the primary source regardless of the order in which source
 
 - **Application**: Windows Forms UI and user settings.
 - **Domain**: game, platform, metadata, media, and source models.
-- **Matching**: ROM identification, hash lookup, name normalization, and candidate scoring.
+- **Matching**: ROM identification, hash lookup, name normalization, and candidate scoring. CRC32, MD5, and SHA-1 are computed together in one sequential read; exact file size is retained for ScreenScraper requests.
+- **Platform mapping**: GMM platform IDs are independent from ScreenScraper system IDs. The system catalogue is fetched from `systemesListe.php`, and explicit per-platform mappings are stored in local settings.
+- **ScreenScraper lookup**: `jeuInfos.php` receives system ID, CRC32, MD5, SHA-1, ROM filename, ROM type, and byte size. API quotas must be respected; batch concurrency and retry policy are implemented separately from the initial selected-game lookup.
 - **Sources**: independent API clients and source-specific mapping.
 - **Media**: category-aware incremental download and file naming.
 - **Storage**: output layout, settings, and temporary batch workspace.
