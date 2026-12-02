@@ -15,6 +15,7 @@ public sealed class MainForm : Form
         GridLines = true, MultiSelect = false
     };
     private readonly Label _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
+    private readonly TextBox _searchBox = new() { Width = 250, PlaceholderText = "搜索名称、文件名、开发商、类型…" };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly ToolStripStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
@@ -69,6 +70,10 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripButton("保存列表", null, async (_, _) => await SaveGamesAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
+        toolbar.Items.Add(new ToolStripSeparator());
+        toolbar.Items.Add(new ToolStripLabel("筛选："));
+        _searchBox.TextChanged += (_, _) => RefreshGameRows();
+        toolbar.Items.Add(new ToolStripControlHost(_searchBox));
 
         _gamesList.Columns.Add("游戏名称", 270);
         _gamesList.Columns.Add("平台", 145);
@@ -83,16 +88,8 @@ public sealed class MainForm : Form
         _tabs.TabPages.Add(editorPage);
         _metadataEditor.PropertyValueChanged += (_, _) =>
         {
-            if (_gamesList.SelectedItems.Count > 0)
-            {
-                var selected = _gamesList.SelectedItems[0];
-                if (selected.Tag is GameMetadata edited)
-                {
-                    selected.Text = edited.Name;
-                    if (selected.SubItems.Count > 4) selected.SubItems[4].Text = edited.Source;
-                    _statusLabel.Text = $"已修改：{edited.Name}（请保存游戏列表以写入 JSON）";
-                }
-            }
+            RefreshGameRows();
+            _statusLabel.Text = "资料已修改（请保存游戏列表以写入 JSON）";
         };
         _tabs.TabPages.Add(CreatePlaceholderTab("媒体", "封面、截图、标题画面、视频、说明书等媒体管理将在资料来源与媒体模块中实现。"));
         _tabs.TabPages.Add(CreatePlaceholderTab("资料来源", "ScreenScraper、IGDB、MobyGames、TheGamesDB、ArcadeDB。"));
@@ -170,16 +167,7 @@ public sealed class MainForm : Form
             var progress = new Progress<int>(value => _progressBar.Value = Math.Clamp(value, 0, 100));
             var found = await _scanner.ScanAsync(_currentFolder, selected?.Id, progress);
             _games.AddRange(found);
-            foreach (var game in _games)
-            {
-                var info = new FileInfo(game.RomPath);
-                var item = new ListViewItem(game.Name) { Tag = game };
-                item.SubItems.Add(game.PlatformId);
-                item.SubItems.Add(game.FileName);
-                item.SubItems.Add(FormatSize(info.Length));
-                item.SubItems.Add(game.Source);
-                _gamesList.Items.Add(item);
-            }
+            RefreshGameRows();
             _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
             var settings = await _settingsStore.LoadAsync();
             settings.LastRomFolder = _currentFolder;
@@ -205,23 +193,6 @@ public sealed class MainForm : Form
             var loaded = await _jsonStore.LoadAsync(dialog.FileName);
             _games.Clear();
             _games.AddRange(loaded);
-            _gamesList.BeginUpdate();
-            try
-            {
-                _gamesList.Items.Clear();
-                foreach (var game in _games)
-                {
-                    var size = File.Exists(game.RomPath) ? FormatSize(new FileInfo(game.RomPath).Length) : "—";
-                    var item = new ListViewItem(game.Name) { Tag = game };
-                    item.SubItems.Add(game.PlatformId);
-                    item.SubItems.Add(game.FileName);
-                    item.SubItems.Add(size);
-                    item.SubItems.Add(game.Source);
-                    _gamesList.Items.Add(item);
-                }
-            }
-            finally { _gamesList.EndUpdate(); }
-
             if (_games.Count > 0)
             {
                 var firstExisting = _games.FirstOrDefault(game => File.Exists(game.RomPath));
@@ -230,8 +201,8 @@ public sealed class MainForm : Form
                     _currentFolder = Path.GetDirectoryName(firstExisting.RomPath) ?? _currentFolder;
                     _folderLabel.Text = _currentFolder;
                 }
-                _gamesList.Items[0].Selected = true;
             }
+            RefreshGameRows();
             _statusLabel.Text = $"已载入 {_games.Count} 条游戏资料";
         }
         catch (Exception ex)
@@ -286,13 +257,39 @@ public sealed class MainForm : Form
 
     private void RefreshGameRows()
     {
-        foreach (ListViewItem item in _gamesList.Items)
+        var selectedId = _gamesList.SelectedItems.Count > 0
+            ? (_gamesList.SelectedItems[0].Tag as GameMetadata)?.Id
+            : null;
+        var keyword = _searchBox.Text.Trim();
+        _gamesList.BeginUpdate();
+        try
         {
-            if (item.Tag is not GameMetadata game) continue;
-            item.Text = game.Name;
-            if (item.SubItems.Count > 4) item.SubItems[4].Text = game.Source;
+            _gamesList.Items.Clear();
+            foreach (var game in _games.Where(game => MatchesSearch(game, keyword)))
+            {
+                var size = File.Exists(game.RomPath) ? FormatSize(new FileInfo(game.RomPath).Length) : "—";
+                var item = new ListViewItem(game.Name) { Tag = game };
+                item.SubItems.Add(game.PlatformId);
+                item.SubItems.Add(game.FileName);
+                item.SubItems.Add(size);
+                item.SubItems.Add(game.Source);
+                _gamesList.Items.Add(item);
+                if (string.Equals(game.Id, selectedId, StringComparison.Ordinal)) item.Selected = true;
+            }
         }
+        finally { _gamesList.EndUpdate(); }
+        if (_gamesList.SelectedItems.Count == 0) _metadataEditor.SelectedObject = null;
         ShowSelectedGame();
+        if (keyword.Length > 0) _statusLabel.Text = $"筛选结果：{_gamesList.Items.Count} / {_games.Count}";
+    }
+
+    private static bool MatchesSearch(GameMetadata game, string keyword)
+    {
+        if (keyword.Length == 0) return true;
+        return new[] { game.Name, game.FileName, game.PlatformId, game.Description,
+            game.Developer, game.Publisher, game.ReleaseDate, game.Genre,
+            game.Players, game.Rating, game.Source, game.RomPath }
+            .Any(value => value?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true);
     }
 
     private async Task ComputeSelectedHashAsync()
