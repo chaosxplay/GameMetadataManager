@@ -18,6 +18,10 @@ public sealed class GameMetadata
     public string Md5 { get; set; } = "";
     [Browsable(false)]
     public string Sha1 { get; set; } = "";
+    [Browsable(false)]
+    public string ScreenScraperGameId { get; set; } = "";
+    [Browsable(false)]
+    public string ScreenScraperSystemId { get; set; } = "";
     [Category("基本资料"), DisplayName("平台 ID")]
     public string PlatformId { get; set; } = "";
     [Category("基本资料"), DisplayName("游戏名称")]
