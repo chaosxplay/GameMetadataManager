@@ -32,7 +32,7 @@ This project is independent of Skyscraper and will implement its own API clients
 
 ## Initial development status
 
-The application currently includes ROM scanning, editable game metadata, JSON and ES-DE XML import/export, context actions, local settings, and Windows DPAPI-protected API credentials. Source API clients, matching workflows, and media downloading are being added incrementally.
+The application currently includes ROM scanning, editable game metadata, JSON and ES-DE XML import/export, context actions, local settings, and Windows DPAPI-protected API credentials. It can calculate CRC32, MD5, and SHA-1 in one sequential file pass, retrieve the ScreenScraper system catalogue, configure explicit platform-to-system ID mappings, and perform a hash-and-size based lookup for the selected ROM. Metadata lookup is currently a selected-game workflow; batch scraping, robust localized field mapping, and media downloads remain in development.
 
 ## ScreenScraper integration requirements
 
@@ -46,6 +46,8 @@ Configure the following credential fields in **资料来源 → 来源与网络�
 - `ScreenScraper.DeveloperPassword`
 
 Credentials are protected with Windows DPAPI in the current Windows user profile. Do not share the generated settings file as a way to transfer credentials to another Windows account.
+
+Before looking up a ROM, use **平台系统映射…** to retrieve ScreenScraper's catalogue and assign the correct ScreenScraper system ID to each GMM platform. GMM does not assume that ES-DE platform IDs and ScreenScraper system IDs are interchangeable. Select a game and use **ScreenScraper 查询所选**; the lookup sends CRC32, MD5, SHA-1, ROM filename, platform system ID, and exact byte size. The API integration has not yet been validated against a live account with real developer credentials.
 
 ## Build
 
