@@ -565,9 +565,8 @@ public sealed class MainForm : Form
             MessageBoxDefaultButton.Button2);
         if (confirm != DialogResult.Yes) return;
 
-        var settings = await _settingsStore.LoadAsync();
-        using var client = new ScreenScraperClient(settings);
         var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var delayMilliseconds = 6000;
         var succeeded = 0;
         var notFound = 0;
         var failed = new List<string>();
@@ -581,6 +580,21 @@ public sealed class MainForm : Form
 
         try
         {
+            var settings = await _settingsStore.LoadAsync();
+            using var client = new ScreenScraperClient(settings);
+            var quota = await client.GetUserQuotaAsync(settings.ApiCredentials);
+            if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
+                throw new InvalidOperationException(
+                    $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+            if (quota.MaxFailedRequestsPerDay > 0 &&
+                quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
+                throw new InvalidOperationException(
+                    $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量查询已停止。");
+
+            if (quota.MaxRequestsPerMinute > 0)
+                delayMilliseconds = Math.Max(1200,
+                    (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
+
             for (var index = 0; index < pending.Count; index++)
             {
                 var game = pending[index];
@@ -646,8 +660,12 @@ public sealed class MainForm : Form
                 }
 
                 if (index + 1 < pending.Count)
-                    await Task.Delay(TimeSpan.FromMilliseconds(1200));
+                    await Task.Delay(TimeSpan.FromMilliseconds(delayMilliseconds));
             }
+        }
+        catch (Exception ex)
+        {
+            failed.Add("批量任务未能继续：" + ex.Message);
         }
         finally
         {
