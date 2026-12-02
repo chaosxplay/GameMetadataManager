@@ -322,6 +322,39 @@ public sealed class ScreenScraperClient : IDisposable
         return ParseGame(gameElement);
     }
 
+    /// <summary>Searches ScreenScraper by title as a manual fallback when ROM hashes do not match.</summary>
+    public async Task<IReadOnlyList<ScreenScraperGame>> SearchGamesAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        string searchTerm,
+        string? systemId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+            throw new ArgumentException("游戏名称不能为空。", nameof(searchTerm));
+
+        var query = BuildQuery(credentials, includeUser: true);
+        query["recherche"] = searchTerm.Trim();
+        if (!string.IsNullOrWhiteSpace(systemId))
+            query["systemeid"] = systemId.Trim();
+
+        var body = await GetJsonAsync("jeuRecherche.php", query, cancellationToken);
+        using var document = JsonDocument.Parse(body);
+        var gamesElement = FindProperty(document.RootElement, "jeux");
+        var entries = gamesElement.ValueKind switch
+        {
+            JsonValueKind.Array => gamesElement.EnumerateArray().ToArray(),
+            JsonValueKind.Object => [gamesElement],
+            _ => Array.Empty<JsonElement>()
+        };
+
+        return entries
+            .Where(entry => entry.ValueKind == JsonValueKind.Object)
+            .Select(ParseGame)
+            .Where(game => !string.IsNullOrWhiteSpace(game.Id) && !string.IsNullOrWhiteSpace(game.Name))
+            .Take(30)
+            .ToArray();
+    }
+
     private static ScreenScraperGame ParseGame(JsonElement element)
     {
         var name = ReadPreferredName(element);
