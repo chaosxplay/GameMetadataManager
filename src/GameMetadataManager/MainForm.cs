@@ -905,6 +905,27 @@ public sealed class MainForm : Form
             .Any(value => value?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true);
     }
 
+    private static void ApplyScreenScraperResult(
+        GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings)
+    {
+        var includeMetadata = !settings.SourceDataCategories.TryGetValue("ScreenScraper", out var categories) ||
+            categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
+        if (includeMetadata)
+        {
+            if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
+            if (!string.IsNullOrWhiteSpace(result.Synopsis)) game.Description = result.Synopsis;
+            if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
+            if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
+            if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
+            if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
+            if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
+            if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
+        }
+        game.ScreenScraperGameId = result.Id;
+        game.ScreenScraperSystemId = systemId;
+        game.Source = "ScreenScraper";
+    }
+
     private GameMetadata? GetSelectedGame() =>
         _gamesList.SelectedItems.Count > 0
             ? _gamesList.SelectedItems[0].Tag as GameMetadata
@@ -1179,17 +1200,7 @@ public sealed class MainForm : Form
                     }
                     else
                     {
-                        if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
-                        if (!string.IsNullOrWhiteSpace(result.Synopsis)) game.Description = result.Synopsis;
-                        if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
-                        if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
-                        if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
-                        if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
-                        if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
-                        if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
-                        game.ScreenScraperGameId = result.Id;
-                        game.ScreenScraperSystemId = systemId;
-                        game.Source = "ScreenScraper";
+                        ApplyScreenScraperResult(game, result, systemId, settings);
                         succeeded++;
                     }
                 }
@@ -1291,17 +1302,7 @@ public sealed class MainForm : Form
                     }
                     else
                     {
-                        if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
-                        if (!string.IsNullOrWhiteSpace(result.Synopsis)) game.Description = result.Synopsis;
-                        if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
-                        if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
-                        if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
-                        if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
-                        if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
-                        if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
-                        game.ScreenScraperGameId = result.Id;
-                        game.ScreenScraperSystemId = systemId;
-                        game.Source = "ScreenScraper";
+                        ApplyScreenScraperResult(game, result, systemId, settings);
                         succeeded++;
                         Log($"匹配成功：{game.Name}");
                     }
@@ -1372,17 +1373,7 @@ public sealed class MainForm : Form
                 result = picker.SelectedGame;
             }
 
-            if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
-            if (!string.IsNullOrWhiteSpace(result.Synopsis)) game.Description = result.Synopsis;
-            if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
-            if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
-            if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
-            if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
-            if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
-            if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
-            game.ScreenScraperGameId = result.Id;
-            game.ScreenScraperSystemId = systemId;
-            game.Source = "ScreenScraper";
+            ApplyScreenScraperResult(game, result, systemId, settings);
             RefreshGameRows();
             _statusLabel.Text = "ScreenScraper 资料匹配成功（请保存 gamelist.xml）";
             MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
