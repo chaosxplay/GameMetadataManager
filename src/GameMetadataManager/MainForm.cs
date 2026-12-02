@@ -171,13 +171,13 @@ public sealed class MainForm : Form
 
         var gameSplit = new SplitContainer
         {
-            Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 570,
+            Dock = DockStyle.Fill, Size = new Size(1200, 700), Orientation = Orientation.Vertical, SplitterDistance = 570,
             Panel1MinSize = 300, Panel2MinSize = 360
         };
         gameSplit.Panel1.Controls.Add(_gamesList);
         var editorSplit = new SplitContainer
         {
-            Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 190,
+            Dock = DockStyle.Fill, Size = new Size(620, 700), Orientation = Orientation.Horizontal, SplitterDistance = 190,
             Panel1MinSize = 100, Panel2MinSize = 150
         };
         editorSplit.Panel1.Controls.Add(_details);
@@ -1270,9 +1270,10 @@ public sealed class MainForm : Form
         UseWaitCursor = busy;
         _gamesList.Enabled = !busy;
         _tabs.Enabled = !busy;
-        foreach (Control control in Controls)
-            if (control is ToolStrip strip && strip is not StatusStrip)
-                strip.Enabled = !busy;
+        var workspace = Controls.OfType<Panel>().FirstOrDefault();
+        if (workspace is not null) workspace.Enabled = !busy;
+        if (_cancelBatchLookupButton is not null && _batchLookupCancellation is not null)
+            _cancelBatchLookupButton.Enabled = busy;
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
         if (message is not null) _statusLabel.Text = message;
