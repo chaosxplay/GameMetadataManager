@@ -207,6 +207,10 @@ public sealed class ScreenScraperClient : IDisposable
         yield return displayName;
         switch (platformId.ToLowerInvariant())
         {
+            case "nes":
+                yield return "Nintendo NES";
+                yield return "NES";
+                break;
             case "snes":
                 yield return "Super Nintendo Entertainment System";
                 yield return "SNES";
@@ -250,6 +254,9 @@ public sealed class ScreenScraperClient : IDisposable
             case "megadrive":
                 yield return "Sega Genesis";
                 yield return "Genesis";
+                yield return "Sega Megadrive";
+                yield return "Megadrive";
+                yield return "Mega Drive";
                 break;
             case "pcengine":
                 yield return "PC Engine";
