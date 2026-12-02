@@ -74,10 +74,16 @@ public sealed class MainForm : Form
         _tabs.TabPages.Add(new TabPage("基本资料") { Controls = { _details } });
         _tabs.TabPages.Add(CreatePlaceholderTab("媒体", "封面、截图、标题画面、视频、说明书等媒体管理将在资料来源与媒体模块中实现。"));
         _tabs.TabPages.Add(CreatePlaceholderTab("资料来源", "ScreenScraper、IGDB、MobyGames、TheGamesDB、ArcadeDB。"));
+        // Give the control a valid initial width before assigning SplitterDistance.
+        // Otherwise WinForms may throw during startup while the default width is only 150 px.
         var split = new SplitContainer
         {
-            Dock = DockStyle.Fill, SplitterDistance = 490, FixedPanel = FixedPanel.Panel1,
-            Panel1MinSize = 300, Panel2MinSize = 400
+            Dock = DockStyle.Fill,
+            Size = new Size(1200, 700),
+            FixedPanel = FixedPanel.Panel1,
+            SplitterDistance = 490,
+            Panel1MinSize = 300,
+            Panel2MinSize = 400
         };
         split.Panel1.Controls.Add(_gamesList);
         split.Panel2.Controls.Add(_tabs);
