@@ -12,7 +12,7 @@ public sealed class MainForm : Form
     private readonly ListView _gamesList = new()
     {
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
-        GridLines = true, MultiSelect = false
+        GridLines = true, MultiSelect = true
     };
     private readonly Label _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
     private readonly TextBox _searchBox = new() { Width = 250, PlaceholderText = "搜索名称、文件名、开发商、类型…" };
@@ -290,7 +290,7 @@ public sealed class MainForm : Form
         sourceCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         sourceCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         sourceCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        sourceCards.Controls.Add(CreateFeatureCard("单游戏查询", "对当前选中的游戏执行 ScreenScraper 匹配。", "查询所选游戏", async () => await LookupSelectedWithScreenScraperAsync()), 0, 0);
+        sourceCards.Controls.Add(CreateFeatureCard("单个 / 多选查询", "对游戏列表中当前选中项执行 ScreenScraper 匹配。", "查询所选游戏", async () => await LookupSelectedGamesAsync()), 0, 0);
         sourceCards.Controls.Add(CreateFeatureCard("批量查询", "跳过已匹配项目，依次查询未匹配游戏。", "开始批量查询", async () => await LookupAllWithScreenScraperAsync()), 1, 0);
         sourceCards.Controls.Add(CreateFeatureCard("单游戏媒体", "下载当前选中游戏的封面、截图、视频等。", "下载所选媒体", async () => await DownloadSelectedMediaAsync()), 0, 1);
         sourceCards.Controls.Add(CreateFeatureCard("批量媒体下载", "为已匹配游戏批量下载所需媒体文件。", "批量下载媒体", async () => await DownloadAllMatchedMediaAsync()), 1, 1);
@@ -1220,6 +1220,89 @@ public sealed class MainForm : Form
         _statusLabel.Text = $"ScreenScraper 批量查询完成：匹配 {succeeded} / {pending.Count}";
         MessageBox.Show(this, summary, "ScreenScraper 批量查询结果",
             MessageBoxButtons.OK, stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+    }
+
+    private async Task LookupSelectedGamesAsync()
+    {
+        var selectedGames = _gamesList.SelectedItems.Cast<ListViewItem>()
+            .Select(item => item.Tag as GameMetadata)
+            .Where(game => game is not null)
+            .Cast<GameMetadata>()
+            .ToList();
+        if (selectedGames.Count == 0)
+        {
+            MessageBox.Show(this, "请先在“游戏列表”中选择一个或多个游戏。", "没有选择游戏",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (selectedGames.Count == 1)
+        {
+            await LookupSelectedWithScreenScraperAsync();
+            return;
+        }
+
+        SetBusy(true, $"准备查询 {selectedGames.Count} 个选中游戏…");
+        var succeeded = 0;
+        var notFound = 0;
+        var failures = new List<string>();
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            using var client = new ScreenScraperClient(settings);
+            for (var index = 0; index < selectedGames.Count; index++)
+            {
+                var game = selectedGames[index];
+                _statusLabel.Text = $"查询所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
+                try
+                {
+                    var systemId = await client.ResolveSystemIdAsync(game.PlatformId, settings.ApiCredentials);
+                    var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
+                    if (result is null)
+                    {
+                        notFound++;
+                        failures.Add(game.Name + "：哈希查询未找到结果；请单独查询以使用名称候选匹配。");
+                        Log($"未匹配：{game.Name}");
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
+                        if (!string.IsNullOrWhiteSpace(result.Synopsis)) game.Description = result.Synopsis;
+                        if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
+                        if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
+                        if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
+                        if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
+                        if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
+                        if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
+                        game.ScreenScraperGameId = result.Id;
+                        game.ScreenScraperSystemId = systemId;
+                        game.Source = "ScreenScraper";
+                        succeeded++;
+                        Log($"匹配成功：{game.Name}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failures.Add(game.Name + "：" + ex.Message);
+                    Log($"查询失败：{game.Name} - {ex.Message}");
+                    if (ex is HttpRequestException http && (int?)http.StatusCode is 429 or 430 or 431)
+                        break;
+                }
+                if (index + 1 < selectedGames.Count) await Task.Delay(1200);
+            }
+            RefreshGameRows();
+            _statusLabel.Text = $"多选查询完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
+            var report = $"所选游戏查询完成。\\r\\n成功：{succeeded}\\r\\n未匹配：{notFound}\\r\\n失败：{failures.Count}";
+            if (failures.Count > 0) report += "\\r\\n\\r\\n详情：\\r\\n" + string.Join("\\r\\n", failures.Take(20));
+            report += "\\r\\n\\r\\n请保存 gamelist.xml 以保留查询结果。";
+            MessageBox.Show(this, report, "多选查询结果", MessageBoxButtons.OK,
+                failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log("多选查询任务失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "多选查询失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally { SetBusy(false); }
     }
 
     private async Task LookupSelectedWithScreenScraperAsync()
