@@ -1571,7 +1571,10 @@ public sealed class MainForm : Form
         var game = GetSelectedGame();
         if (game is null) return;
 
-        using var selection = new MediaSelectionForm();
+        var mediaPreferences = await _settingsStore.LoadAsync();
+        var defaultCategories = mediaPreferences.SourceMediaCategories.TryGetValue("ScreenScraper", out var savedCategories)
+            ? savedCategories : null;
+        using var selection = new MediaSelectionForm(defaultCategories);
         if (selection.ShowDialog(this) != DialogResult.OK) return;
         var selectedMedia = selection.SelectedMedia;
         if (selectedMedia.Count == 0)
