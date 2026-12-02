@@ -108,7 +108,8 @@ internal sealed class SourceSettingsForm : Form
         var mapping = new Button { Text = "平台系统映射…", Width = 120, Height = 28 };
         mapping.Click += (_, _) =>
         {
-            using var dialog = new ScreenScraperMappingForm(_settings, _proxyAddress.Text.Trim());
+            ApplyProxySettings();
+            using var dialog = new ScreenScraperMappingForm(_settings);
             dialog.ShowDialog(this);
         };
         credentialBar.Controls.Add(mapping);
@@ -129,7 +130,7 @@ internal sealed class SourceSettingsForm : Form
         save.Click += (_, _) =>
         {
             _settings.OutputFolder = _outputFolder.Text.Trim();
-            _settings.ProxyAddress = _proxyAddress.Text.Trim();
+            ApplyProxySettings();
         };
         var cancel = new Button { Text = "取消", Width = 100, DialogResult = DialogResult.Cancel };
         buttons.Controls.Add(save);
@@ -143,11 +144,26 @@ internal sealed class SourceSettingsForm : Form
         CancelButton = cancel;
     }
 
+    private void ApplyProxySettings()
+    {
+        _settings.ProxyType = _proxyType.SelectedItem?.ToString() switch
+        {
+            "不使用代理" => "NONE",
+            "HTTPS" => "HTTPS",
+            "SOCKS5" => "SOCKS5",
+            _ => "HTTP"
+        };
+        _settings.ProxyAddress = _proxyAddress.Text.Trim();
+        _settings.ProxyUsername = _proxyUsername.Text.Trim();
+        _settings.ProxyPassword = _proxyPassword.Text;
+    }
+
     private async Task TestScreenScraperAsync()
     {
         try
         {
-            using var client = new ScreenScraperClient(_proxyAddress.Text.Trim());
+            ApplyProxySettings();
+            using var client = new ScreenScraperClient(_settings);
             var message = await client.TestAccountAsync(_settings.ApiCredentials);
             MessageBox.Show(this, message, "ScreenScraper 测试", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
