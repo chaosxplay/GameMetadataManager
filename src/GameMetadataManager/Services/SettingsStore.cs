@@ -13,7 +13,12 @@ public sealed class AppSettings
     [JsonIgnore]
     public Dictionary<string, string> ApiCredentials { get; set; } = new();
     public string EncryptedApiCredentials { get; set; } = "";
+    public string ProxyType { get; set; } = "HTTP";
     public string ProxyAddress { get; set; } = "";
+    public string ProxyUsername { get; set; } = "";
+    [JsonIgnore]
+    public string ProxyPassword { get; set; } = "";
+    public string EncryptedProxyPassword { get; set; } = "";
     public Dictionary<string, string> ScreenScraperSystemIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
@@ -31,6 +36,21 @@ public sealed class SettingsStore
             var json = await File.ReadAllTextAsync(_path);
             var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             settings.ApiCredentials ??= new Dictionary<string, string>();
+            settings.ProxyType = string.IsNullOrWhiteSpace(settings.ProxyType) ? "HTTP" : settings.ProxyType;
+            if (!string.IsNullOrWhiteSpace(settings.EncryptedProxyPassword))
+            {
+                try
+                {
+                    var protectedProxyPassword = Convert.FromBase64String(settings.EncryptedProxyPassword);
+                    var proxyPasswordBytes = CredentialProtection.Unprotect(protectedProxyPassword);
+                    try { settings.ProxyPassword = Encoding.UTF8.GetString(proxyPasswordBytes); }
+                    finally { CryptographicOperations.ZeroMemory(proxyPasswordBytes); }
+                }
+                catch (Exception ex) when (ex is CryptographicException or FormatException)
+                {
+                    settings.ProxyPassword = "";
+                }
+            }
 
             if (!string.IsNullOrWhiteSpace(settings.EncryptedApiCredentials))
             {
@@ -82,6 +102,18 @@ public sealed class SettingsStore
                 settings.EncryptedApiCredentials = Convert.ToBase64String(CredentialProtection.Protect(plaintext));
             }
             finally { CryptographicOperations.ZeroMemory(plaintext); }
+        }
+
+        if (string.IsNullOrEmpty(settings.ProxyPassword))
+            settings.EncryptedProxyPassword = "";
+        else
+        {
+            var proxyPasswordBytes = Encoding.UTF8.GetBytes(settings.ProxyPassword);
+            try
+            {
+                settings.EncryptedProxyPassword = Convert.ToBase64String(CredentialProtection.Protect(proxyPasswordBytes));
+            }
+            finally { CryptographicOperations.ZeroMemory(proxyPasswordBytes); }
         }
 
         var directory = Path.GetDirectoryName(_path)!;
