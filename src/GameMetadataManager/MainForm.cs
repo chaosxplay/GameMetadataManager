@@ -900,7 +900,9 @@ public sealed class MainForm : Form
                         var existingPath = game.Media.TryGetValue(media.Key, out var savedPath) &&
                             File.Exists(savedPath) && new FileInfo(savedPath).Length > 0
                                 ? savedPath
-                                : FindExistingMediaFile(mediaFolder, game.FileName, media.Key);
+                                : FindExistingMediaFile(mediaFolder,
+                                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
+                                    media.Key);
                         if (existingPath is not null)
                             game.Media[media.Key] = existingPath;
 
@@ -1043,7 +1045,9 @@ public sealed class MainForm : Form
                 var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath) &&
                     File.Exists(savedMediaPath) && new FileInfo(savedMediaPath).Length > 0
                         ? savedMediaPath
-                        : FindExistingMediaFile(mediaFolder, game.FileName, media.Key);
+                        : FindExistingMediaFile(mediaFolder,
+                                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
+                                    media.Key);
                 if (existingMediaPath is not null)
                     game.Media[media.Key] = existingMediaPath;
 
