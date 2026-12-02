@@ -11,6 +11,7 @@ public sealed class AppSettings
     public string LastPlatformId { get; set; } = "";
     public string OutputFolder { get; set; } = "";
     public Dictionary<string, List<string>> SourceMediaCategories { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, List<string>> SourceDataCategories { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     [JsonIgnore]
     public Dictionary<string, string> ApiCredentials { get; set; } = new();
     public string EncryptedApiCredentials { get; set; } = "";
@@ -36,6 +37,8 @@ public sealed class SettingsStore
             var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             settings.ApiCredentials ??= new Dictionary<string, string>();
             settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.ProxyType = string.IsNullOrWhiteSpace(settings.ProxyType) ? "NONE" : settings.ProxyType;
             // Migrate the previous combined host:port setting to separate fields.
             if (settings.ProxyPort <= 0 && !string.IsNullOrWhiteSpace(settings.ProxyAddress))
