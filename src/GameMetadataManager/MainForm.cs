@@ -48,6 +48,7 @@ public sealed class MainForm : Form
         fileMenu.DropDownItems.Add("退出", null, (_, _) => Close());
         var sourceMenu = new ToolStripMenuItem("资料来源");
         sourceMenu.DropDownItems.Add("资料来源设置…", null, async (_, _) => await OpenSourceSettingsAsync());
+        sourceMenu.DropDownItems.Add("ScreenScraper 平台系统映射…", null, async (_, _) => await OpenScreenScraperMappingAsync());
         sourceMenu.DropDownItems.Add("网络设置…", null, async (_, _) => await OpenNetworkSettingsAsync());
         var helpMenu = new ToolStripMenuItem("帮助");
         helpMenu.DropDownItems.Add("关于", null, (_, _) => MessageBox.Show(
@@ -175,6 +176,25 @@ public sealed class MainForm : Form
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, "保存资料来源设置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private async Task OpenScreenScraperMappingAsync()
+    {
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            using var dialog = new ScreenScraperMappingForm(settings);
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            await _settingsStore.SaveAsync(settings);
+            _statusLabel.Text = "ScreenScraper 平台系统映射已保存";
+            MessageBox.Show(this, "平台系统映射已保存。现在可以重新执行 ScreenScraper 查询。",
+                "映射已保存", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "保存平台系统映射失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -529,7 +549,20 @@ public sealed class MainForm : Form
             var settings = await _settingsStore.LoadAsync();
             if (!settings.ScreenScraperSystemIds.TryGetValue(game.PlatformId, out var systemId) ||
                 string.IsNullOrWhiteSpace(systemId))
-                throw new InvalidOperationException($"平台“{game.PlatformId}”尚未配置 ScreenScraper 系统 ID。请先在“资料来源与网络设置 → 平台系统映射”中完成映射。");
+            {
+                var configure = MessageBox.Show(this,
+                    $"当前平台“{game.PlatformId}”尚未配置 ScreenScraper 系统 ID。\r\n\r\n是否现在打开平台系统映射窗口？",
+                    "需要配置平台映射", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                if (configure == DialogResult.Yes)
+                {
+                    await OpenScreenScraperMappingAsync();
+                    settings = await _settingsStore.LoadAsync();
+                    if (!settings.ScreenScraperSystemIds.TryGetValue(game.PlatformId, out systemId) ||
+                        string.IsNullOrWhiteSpace(systemId))
+                        return;
+                }
+                else return;
+            }
 
             using var client = new ScreenScraperClient(settings);
             var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
