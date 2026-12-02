@@ -81,6 +81,30 @@ public sealed class MainForm : Form
         _gamesList.Columns.Add("文件大小", 100);
         _gamesList.Columns.Add("资料来源", 110);
         _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
+        var gameContextMenu = new ContextMenuStrip();
+        gameContextMenu.Items.Add("在资源管理器中显示 ROM", null, (_, _) => RevealSelectedRom());
+        gameContextMenu.Items.Add("打开 ROM 所在文件夹", null, (_, _) => OpenSelectedRomFolder());
+        gameContextMenu.Items.Add("复制 ROM 完整路径", null, (_, _) => CopySelectedRomPath());
+        gameContextMenu.Items.Add(new ToolStripSeparator());
+        gameContextMenu.Items.Add("从列表移除（不删除 ROM 文件）", null, (_, _) => RemoveSelectedGame());
+        gameContextMenu.Opening += (_, _) =>
+        {
+            var hasSelection = _gamesList.SelectedItems.Count > 0;
+            foreach (ToolStripItem menuItem in gameContextMenu.Items)
+                if (menuItem is not ToolStripSeparator) menuItem.Enabled = hasSelection;
+        };
+        _gamesList.ContextMenuStrip = gameContextMenu;
+        _gamesList.MouseDown += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Right) return;
+            var hit = _gamesList.GetItemAt(e.X, e.Y);
+            if (hit is not null)
+            {
+                _gamesList.SelectedItems.Clear();
+                hit.Selected = true;
+                hit.Focused = true;
+            }
+        };
 
         _tabs.TabPages.Add(new TabPage("基本资料") { Controls = { _details } });
         var editorPage = new TabPage("资料编辑");
@@ -290,6 +314,70 @@ public sealed class MainForm : Form
             game.Developer, game.Publisher, game.ReleaseDate, game.Genre,
             game.Players, game.Rating, game.Source, game.RomPath }
             .Any(value => value?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true);
+    }
+
+    private GameMetadata? GetSelectedGame() =>
+        _gamesList.SelectedItems.Count > 0
+            ? _gamesList.SelectedItems[0].Tag as GameMetadata
+            : null;
+
+    private void RevealSelectedRom()
+    {
+        var game = GetSelectedGame();
+        if (game is null) return;
+        if (!File.Exists(game.RomPath))
+        {
+            MessageBox.Show(this, "找不到 ROM 文件：" + game.RomPath, "文件不存在",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = "explorer.exe",
+            Arguments = "/select,\"" + game.RomPath + "\"",
+            UseShellExecute = true
+        });
+    }
+
+    private void OpenSelectedRomFolder()
+    {
+        var game = GetSelectedGame();
+        if (game is null) return;
+        var folder = Path.GetDirectoryName(game.RomPath);
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+        {
+            MessageBox.Show(this, "找不到 ROM 所在文件夹。", "文件夹不存在",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = folder,
+            UseShellExecute = true
+        });
+    }
+
+    private void CopySelectedRomPath()
+    {
+        var game = GetSelectedGame();
+        if (game is null) return;
+        Clipboard.SetText(game.RomPath);
+        _statusLabel.Text = "已复制 ROM 完整路径";
+    }
+
+    private void RemoveSelectedGame()
+    {
+        var game = GetSelectedGame();
+        if (game is null) return;
+        var result = MessageBox.Show(this,
+            "确定从当前游戏列表中移除“" + game.Name + "”吗？\r\n\r\n只移除资料管理器中的记录，不会删除 ROM 文件。",
+            "移除游戏记录", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (result != DialogResult.Yes) return;
+        _games.Remove(game);
+        _metadataEditor.SelectedObject = null;
+        _details.Clear();
+        RefreshGameRows();
+        _statusLabel.Text = "已从列表移除：" + game.Name + "（ROM 文件未删除）";
     }
 
     private async Task ComputeSelectedHashAsync()
