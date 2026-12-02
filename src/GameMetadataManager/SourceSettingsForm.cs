@@ -79,6 +79,9 @@ internal sealed class SourceSettingsForm : Form
         var remove = new Button { Text = "删除所选", Width = 90, Height = 28 };
         remove.Click += (_, _) => RemoveCredential();
         credentialBar.Controls.Add(remove);
+        var test = new Button { Text = "测试 ScreenScraper", Width = 135, Height = 28 };
+        test.Click += async (_, _) => await TestScreenScraperAsync();
+        credentialBar.Controls.Add(test);
         _credentialList.Columns.Add("资料来源", 155);
         _credentialList.Columns.Add("凭据字段", 180);
         _credentialList.Columns.Add("凭据状态", 150);
@@ -108,6 +111,21 @@ internal sealed class SourceSettingsForm : Form
         Controls.Add(root);
         AcceptButton = save;
         CancelButton = cancel;
+    }
+
+    private async Task TestScreenScraperAsync()
+    {
+        try
+        {
+            using var client = new ScreenScraperClient(_proxyAddress.Text.Trim());
+            var message = await client.TestAccountAsync(_settings.ApiCredentials);
+            MessageBox.Show(this, message, "ScreenScraper 测试", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "ScreenScraper 连接失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void AddOrUpdateCredential()
