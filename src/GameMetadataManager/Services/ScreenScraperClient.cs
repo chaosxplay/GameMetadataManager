@@ -105,6 +105,102 @@ public sealed class ScreenScraperClient : IDisposable
         return results.OrderBy(system => system.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
 
+    private static readonly SemaphoreSlim SystemsCacheGate = new(1, 1);
+    private static IReadOnlyList<ScreenScraperSystem>? _systemsCache;
+    private static DateTimeOffset _systemsCacheTime;
+
+    /// <summary>Resolves a GMM platform to the matching ScreenScraper system without exposing IDs to users.</summary>
+    public async Task<string> ResolveSystemIdAsync(
+        string platformId,
+        IReadOnlyDictionary<string, string> credentials,
+        CancellationToken cancellationToken = default)
+    {
+        var platform = PlatformDefinition.All.FirstOrDefault(item =>
+            string.Equals(item.Id, platformId, StringComparison.OrdinalIgnoreCase));
+        if (platform is null)
+            throw new InvalidOperationException($"GMM 平台“{platformId}”尚无 ScreenScraper 平台识别规则。");
+
+        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
+            .Select(NormalizeSystemName)
+            .Where(value => value.Length > 0)
+            .ToHashSet(StringComparer.Ordinal);
+        var systems = await GetCachedSystemsAsync(credentials, cancellationToken);
+        var matches = systems
+            .Where(system => aliases.Contains(NormalizeSystemName(system.Name)))
+            .GroupBy(system => system.Id, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .ToArray();
+
+        if (matches.Length == 1)
+            return matches[0].Id;
+        if (matches.Length > 1)
+            throw new InvalidOperationException(
+                $"ScreenScraper 系统目录中存在多个与“{platform.DisplayName}”匹配的系统，GMM 暂不能安全地自动选择。");
+        throw new InvalidOperationException(
+            $"ScreenScraper 系统目录中暂未找到“{platform.DisplayName}”的唯一对应项。为避免查询错误，GMM 已停止本次请求；该平台映射规则需要在后续版本中补充。");
+    }
+
+    private async Task<IReadOnlyList<ScreenScraperSystem>> GetCachedSystemsAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        CancellationToken cancellationToken)
+    {
+        if (_systemsCache is not null && DateTimeOffset.UtcNow - _systemsCacheTime < TimeSpan.FromHours(12))
+            return _systemsCache;
+
+        await SystemsCacheGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (_systemsCache is null || DateTimeOffset.UtcNow - _systemsCacheTime >= TimeSpan.FromHours(12))
+            {
+                _systemsCache = await GetSystemsAsync(credentials, cancellationToken);
+                _systemsCacheTime = DateTimeOffset.UtcNow;
+            }
+            return _systemsCache;
+        }
+        finally { SystemsCacheGate.Release(); }
+    }
+
+    private static IEnumerable<string> GetPlatformAliases(string platformId, string displayName)
+    {
+        yield return displayName;
+        switch (platformId.ToLowerInvariant())
+        {
+            case "3ds":
+                yield return "Nintendo 3DS";
+                yield return "3DS";
+                break;
+            case "megadrive":
+                yield return "Sega Genesis";
+                yield return "Genesis";
+                break;
+            case "pcengine":
+                yield return "PC Engine";
+                yield return "TurboGrafx-16";
+                yield return "TurboGrafx 16";
+                break;
+            case "psx":
+                yield return "PlayStation";
+                yield return "Sony PlayStation";
+                break;
+            case "gc":
+                yield return "GameCube";
+                yield return "Nintendo GameCube";
+                break;
+            case "gb":
+                yield return "Game Boy";
+                break;
+            case "gbc":
+                yield return "Game Boy Color";
+                break;
+            case "gba":
+                yield return "Game Boy Advance";
+                break;
+        }
+    }
+
+    private static string NormalizeSystemName(string value) =>
+        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+
     /// <summary>Looks up a ROM using its hashes and exact byte size, as required by ScreenScraper.</summary>
     public async Task<ScreenScraperGame?> LookupGameAsync(
         IReadOnlyDictionary<string, string> credentials,
