@@ -67,13 +67,16 @@ dotnet build GameMetadataManager.sln -c Release
 
 ## Runtime directory layout
 
-GMM keeps its working data beside the top-level `GMM.exe`, following the directory convention used by SkyscraperGUI. The launcher starts the application from the sibling `App` directory, while the application resolves the parent package directory as its data root.
+GMM starts directly from the root-level `GameMetadataManager.exe`. The four primary application files stay in the root; other managed and native dependency DLLs are organized under `Dependencies/`. The application resolves its working data relative to the executable directory.
 
 ```text
 GMM/
-├── GMM.exe
-├── App/
-│   └── GameMetadataManager.exe
+├── GameMetadataManager.exe
+├── GameMetadataManager.dll
+├── GameMetadataManager.deps.json
+├── GameMetadataManager.runtimeconfig.json
+├── Dependencies/
+│   └── (other dependency DLL files)
 ├── conf/
 │   └── gui-settings.json
 ├── GameData/
