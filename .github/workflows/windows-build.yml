@@ -55,15 +55,14 @@ jobs:
             foreach ($libraryName in @($target.Keys)) {
               $library = $target[$libraryName]
               foreach ($kind in @("runtime", "native", "runtimeTargets")) {
-                if (-not $library.ContainsKey($kind)) { continue }
+                if (-not ($library -is [System.Collections.IDictionary]) -or -not $library.Contains($kind)) { continue }
                 $assets = $library[$kind]
                 foreach ($assetPath in @($assets.Keys)) {
                   if (-not $assetPath.EndsWith(".dll", [StringComparison]::OrdinalIgnoreCase)) { continue }
                   $fileName = [IO.Path]::GetFileName($assetPath)
                   if ($requiredFiles -contains $fileName) { continue }
                   $source = Join-Path $root $fileName
-                  if (-not (Test-Path -LiteralPath $source)) { continue }
-
+                  $destination = Join-Path $dependencies $fileName
                   $newAssetPath = "Dependencies/$fileName"
                   if ($assets.Contains($newAssetPath)) { throw "Duplicate dependency asset path: $newAssetPath" }
                   $assetValue = $assets[$assetPath]
@@ -71,9 +70,12 @@ jobs:
                   $assets[$newAssetPath] = $assetValue
 
                   if (-not $moved.ContainsKey($fileName)) {
-                    $destination = Join-Path $dependencies $fileName
-                    if (Test-Path -LiteralPath $destination) { throw "Duplicate dependency filename: $fileName" }
-                    Move-Item -LiteralPath $source -Destination $destination
+                    if (Test-Path -LiteralPath $source) {
+                      if (Test-Path -LiteralPath $destination) { throw "Duplicate dependency filename: $fileName" }
+                      Move-Item -LiteralPath $source -Destination $destination
+                    } elseif (-not (Test-Path -LiteralPath $destination)) {
+                      throw "Dependency DLL not found in publish root or Dependencies: $fileName"
+                    }
                     $moved[$fileName] = $true
                   }
                 }
@@ -98,7 +100,7 @@ jobs:
       - name: Remove unused satellite language resources
         shell: pwsh
         run: |
-          $app = Resolve-Path "publish\\App"
+          $app = Resolve-Path "publish"
           $removeCultures = @("cs", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant")
           foreach ($culture in $removeCultures) {
             $folder = Join-Path $app $culture
