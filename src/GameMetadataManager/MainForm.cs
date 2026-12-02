@@ -447,7 +447,7 @@ public sealed class MainForm : Form
         SetBusy(true, "正在一次读取计算 CRC32 / MD5 / SHA-1…");
         try
         {
-            var hashes = await HashService.ComputeAllAsync(game.RomPath, batchCancellation.Token);
+            var hashes = await HashService.ComputeAllAsync(game.RomPath);
             game.FileSizeBytes = hashes.SizeBytes;
             game.Crc32 = hashes.Crc32;
             game.Md5 = hashes.Md5;
@@ -621,7 +621,7 @@ public sealed class MainForm : Form
                     if (game.FileSizeBytes <= 0 || string.IsNullOrWhiteSpace(game.Crc32) ||
                         string.IsNullOrWhiteSpace(game.Md5) || string.IsNullOrWhiteSpace(game.Sha1))
                     {
-                        var hashes = await HashService.ComputeAllAsync(game.RomPath);
+                        var hashes = await HashService.ComputeAllAsync(game.RomPath, batchCancellation.Token);
                         game.FileSizeBytes = hashes.SizeBytes;
                         game.Crc32 = hashes.Crc32;
                         game.Md5 = hashes.Md5;
