@@ -56,6 +56,7 @@ ScreenScraper remains the primary source regardless of the order in which source
 - **Sources**: independent API clients and source-specific mapping.
 - **Media**: category-aware incremental download and file naming.
 - **Storage**: output layout, settings, and temporary batch workspace.
+- **Network proxy**: a shared HTTP/HTTPS/SOCKS5 configuration is applied to all ScreenScraper requests. Proxy usernames are stored as ordinary settings; passwords are DPAPI-protected separately and excluded from the plaintext JSON model. Credentials are assigned through `WebProxy.Credentials`, never embedded in the proxy URI.
 - **Export**: ES-DE `gamelist.xml` generation and validation.
 
 Implementation will be split into these components as the project grows.
