@@ -49,6 +49,8 @@ Credentials are protected with Windows DPAPI in the current Windows user profile
 
 Before looking up a ROM, use **平台系统映射…** to retrieve ScreenScraper's catalogue and assign the correct ScreenScraper system ID to each GMM platform. GMM does not assume that ES-DE platform IDs and ScreenScraper system IDs are interchangeable. Select a game and use **ScreenScraper 查询所选**; the lookup sends CRC32, MD5, SHA-1, ROM filename, platform system ID, and exact byte size. The API integration has not yet been validated against a live account with real developer credentials.
 
+After a successful match, select **下载所选游戏媒体** to download cover art, screenshots, title screens, wheel logos, marquees, fan art, preview videos, and PDF manuals. Downloads are stored under the configured media output folder, grouped by GMM platform; if no output folder is configured, GMM creates a `media` folder beneath the scanned ROM root. The resulting local paths are written to the game's media metadata and can be included when exporting an ES-DE gamelist. Media download requests are currently performed sequentially. The initial media set uses the EU manual variant and the standard ScreenScraper media identifiers.
+
 ## Build
 
 Open `GameMetadataManager.sln` with Visual Studio 2022 (with the .NET desktop development workload), or run:
