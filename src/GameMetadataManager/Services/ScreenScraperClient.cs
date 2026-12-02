@@ -475,7 +475,7 @@ public sealed record ScreenScraperMediaDefinition(
 {
     public static IReadOnlyList<ScreenScraperMediaDefinition> All { get; } =
     [
-        new("cover", "box-2D", "png", ScreenScraperMediaKind.Image, 1000, 1400),
+        new("image", "box-2D", "png", ScreenScraperMediaKind.Image, 1000, 1400),
         new("screenshot", "ss", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
         new("titlescreen", "sstitle", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
         new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
