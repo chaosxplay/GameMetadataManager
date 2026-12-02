@@ -230,10 +230,6 @@ public sealed class ScreenScraperClient : IDisposable
                 yield return "PlayStation";
                 yield return "Sony PlayStation";
                 break;
-            case "gc":
-                yield return "GameCube";
-                yield return "Nintendo GameCube";
-                break;
             case "gb":
                 yield return "Game Boy";
                 break;
