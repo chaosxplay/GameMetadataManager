@@ -50,6 +50,36 @@ jobs:
           $depsPath = Join-Path $root "GameMetadataManager.deps.json"
           $deps = Get-Content -LiteralPath $depsPath -Raw | ConvertFrom-Json -AsHashtable
           $moved = @{}
+          $frameworkLibraries = @(
+            "Microsoft.NETCore.App.Runtime.win-x64",
+            "Microsoft.WindowsDesktop.App.Runtime.win-x64"
+          )
+
+          # The .NET host requires shared-framework assemblies beside the apphost
+          # when publishing self-contained. Keep those runtime DLLs in the root.
+          foreach ($targetName in @($deps.targets.Keys)) {
+            $target = $deps.targets[$targetName]
+            foreach ($libraryName in @($target.Keys)) {
+              $isFrameworkLibrary = $false
+              foreach ($frameworkName in $frameworkLibraries) {
+                if ($libraryName -eq $frameworkName -or $libraryName.StartsWith("$frameworkName/")) {
+                  $isFrameworkLibrary = $true
+                  break
+                }
+              }
+              if (-not $isFrameworkLibrary) { continue }
+              $library = $target[$libraryName]
+              foreach ($kind in @("runtime", "native", "runtimeTargets")) {
+                if (-not ($library -is [System.Collections.IDictionary]) -or -not $library.Contains($kind)) { continue }
+                foreach ($assetPath in @($library[$kind].Keys)) {
+                  if ($assetPath.EndsWith(".dll", [StringComparison]::OrdinalIgnoreCase)) {
+                    $requiredFiles += [IO.Path]::GetFileName($assetPath)
+                  }
+                }
+              }
+            }
+          }
+          $requiredFiles = @($requiredFiles | Sort-Object -Unique)
 
           foreach ($targetName in @($deps.targets.Keys)) {
             $target = $deps.targets[$targetName]
