@@ -95,6 +95,7 @@ internal sealed class SourceSettingsForm : Form
         root.Controls.Add(credentials, 0, 1);
         root.Controls.Add(buttons, 0, 2);
         Controls.Add(root);
+        GmmTheme.Apply(this);
         AcceptButton = save;
         CancelButton = cancel;
     }
