@@ -5,6 +5,67 @@ namespace GameMetadataManager.Services;
 
 public sealed class RomNameCnStore
 {
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(45) };
+    private static readonly IReadOnlyDictionary<string, string> SourceFiles =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["nes"] = "Nintendo - Nintendo Entertainment System.csv",
+            ["snes"] = "Nintendo - Super Nintendo Entertainment System.csv",
+            ["gb"] = "Nintendo - Game Boy.csv",
+            ["gbc"] = "Nintendo - Game Boy Color.csv",
+            ["gba"] = "Nintendo - Game Boy Advance.csv",
+            ["nds"] = "Nintendo - Nintendo DS.csv",
+            ["3ds"] = "Nintendo - Nintendo 3DS.csv",
+            ["n64"] = "Nintendo - Nintendo 64.csv",
+            ["gc"] = "Nintendo - GameCube.csv",
+            ["wii"] = "Nintendo - Wii.csv",
+            ["psx"] = "Sony - PlayStation.csv",
+            ["psp"] = "Sony - PlayStation Portable.csv",
+            ["megadrive"] = "Sega - Mega Drive - Genesis.csv",
+            ["gamegear"] = "Sega - Game Gear.csv",
+            ["mastersystem"] = "Sega - Master System - Mark III.csv",
+            ["pcengine"] = "NEC - PC Engine - TurboGrafx-16.csv",
+            ["neogeo"] = "SNK - NeoGeo Pocket.csv",
+            ["arcade"] = "Arcade - NEOGEO.csv"
+        };
+
+    public async Task<int> EnsureTablesAsync(IEnumerable<string> platformIds, CancellationToken token = default) =>
+        await DownloadTablesAsync(platformIds.Where(id => !File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, id + ".csv"))), token);
+
+    public async Task<int> UpdateTablesAsync(IEnumerable<string> platformIds, CancellationToken token = default) =>
+        await DownloadTablesAsync(platformIds, token);
+
+    private static async Task<int> DownloadTablesAsync(IEnumerable<string> platformIds, CancellationToken token)
+    {
+        Directory.CreateDirectory(AppPaths.RomNameCnDirectory);
+        var downloaded = 0;
+        foreach (var id in platformIds.Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            token.ThrowIfCancellationRequested();
+            if (!SourceFiles.TryGetValue(id, out var sourceName)) continue;
+            var uri = "https://raw.githubusercontent.com/yingw/rom-name-cn/master/" + Uri.EscapeDataString(sourceName);
+            using var response = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, token);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) continue;
+            response.EnsureSuccessStatusCode();
+            var content = await response.Content.ReadAsByteArrayAsync(token);
+            if (content.Length == 0) continue;
+            var destination = Path.Combine(AppPaths.RomNameCnDirectory, id + ".csv");
+            var temporary = destination + ".download";
+            try
+            {
+                await File.WriteAllBytesAsync(temporary, content, token);
+                File.Move(temporary, destination, true);
+                downloaded++;
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
+        }
+        return downloaded;
+    }
+
     public RomNameCnResult ApplyLocalTables(IList<GameMetadata> games)
     {
         var applied = 0;
