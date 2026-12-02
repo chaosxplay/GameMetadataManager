@@ -400,13 +400,16 @@ public sealed class MainForm : Form
     {
         if (_gamesList.SelectedItems.Count == 0) return;
         if (_gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
-        SetBusy(true, "正在计算 MD5 / SHA-1…");
+        SetBusy(true, "正在一次读取计算 CRC32 / MD5 / SHA-1…");
         try
         {
-            var md5 = await HashService.ComputeMd5Async(game.RomPath);
-            var sha1 = await HashService.ComputeSha1Async(game.RomPath);
-            _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM：{game.RomPath}\r\nMD5：{md5}\r\nSHA-1：{sha1}";
-            _statusLabel.Text = "哈希计算完成";
+            var hashes = await HashService.ComputeAllAsync(game.RomPath);
+            game.FileSizeBytes = hashes.SizeBytes;
+            game.Crc32 = hashes.Crc32;
+            game.Md5 = hashes.Md5;
+            game.Sha1 = hashes.Sha1;
+            _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM：{game.RomPath}\r\n文件大小：{FormatSize(hashes.SizeBytes)} ({hashes.SizeBytes} bytes)\r\nCRC32：{hashes.Crc32}\r\nMD5：{hashes.Md5}\r\nSHA-1：{hashes.Sha1}";
+            _statusLabel.Text = "CRC32 / MD5 / SHA-1 已计算并写入当前记录";
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "哈希计算失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         finally { SetBusy(false); }
