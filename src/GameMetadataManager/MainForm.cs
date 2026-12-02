@@ -6,7 +6,6 @@ namespace GameMetadataManager;
 public sealed class MainForm : Form
 {
     private readonly RomScanner _scanner = new();
-    private readonly MetadataJsonStore _jsonStore = new();
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly ListView _gamesList = new()
@@ -42,15 +41,14 @@ public sealed class MainForm : Form
         var menu = new MenuStrip();
         var fileMenu = new ToolStripMenuItem("文件");
         fileMenu.DropDownItems.Add("打开 ROM 目录…", null, async (_, _) => await ChooseFolderAndScanAsync());
-        fileMenu.DropDownItems.Add("打开游戏列表 JSON…", null, async (_, _) => await LoadGamesAsync());
-        fileMenu.DropDownItems.Add("保存游戏列表…", null, async (_, _) => await SaveGamesAsync());
         fileMenu.DropDownItems.Add("统一修改当前列表平台…", null, async (_, _) => await ApplyPlatformToAllGamesAsync());
         fileMenu.DropDownItems.Add("导入 ES-DE gamelist.xml…", null, async (_, _) => await ImportGamelistAsync());
-        fileMenu.DropDownItems.Add("导出 ES-DE gamelist.xml…", null, async (_, _) => await ExportGamelistAsync());
+        fileMenu.DropDownItems.Add("保存 ES-DE gamelist.xml…", null, async (_, _) => await ExportGamelistAsync());
         fileMenu.DropDownItems.Add(new ToolStripSeparator());
         fileMenu.DropDownItems.Add("退出", null, (_, _) => Close());
         var sourceMenu = new ToolStripMenuItem("资料来源");
-        sourceMenu.DropDownItems.Add("来源与网络设置…", null, async (_, _) => await OpenSourceSettingsAsync());
+        sourceMenu.DropDownItems.Add("资料来源设置…", null, async (_, _) => await OpenSourceSettingsAsync());
+        sourceMenu.DropDownItems.Add("网络设置…", null, async (_, _) => await OpenNetworkSettingsAsync());
         var helpMenu = new ToolStripMenuItem("帮助");
         helpMenu.DropDownItems.Add("关于", null, (_, _) => MessageBox.Show(
             "游戏资料管理器 (Game Metadata Manager)" + Environment.NewLine +
@@ -75,7 +73,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(applyPlatformButton);
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("选择目录并扫描", null, async (_, _) => await ChooseFolderAndScanAsync()));
-        toolbar.Items.Add(new ToolStripButton("保存列表", null, async (_, _) => await SaveGamesAsync()));
+        toolbar.Items.Add(new ToolStripButton("保存 gamelist.xml", null, async (_, _) => await ExportGamelistAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
         toolbar.Items.Add(new ToolStripButton("ScreenScraper 查询所选", null, async (_, _) => await LookupSelectedWithScreenScraperAsync()));
@@ -123,7 +121,7 @@ public sealed class MainForm : Form
         _metadataEditor.PropertyValueChanged += (_, _) =>
         {
             RefreshGameRows();
-            _statusLabel.Text = "资料已修改（请保存游戏列表以写入 JSON）";
+            _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
         };
         _tabs.TabPages.Add(CreatePlaceholderTab("媒体", "封面、截图、标题画面、视频、说明书等媒体管理将在资料来源与媒体模块中实现。"));
         _tabs.TabPages.Add(CreatePlaceholderTab("资料来源", "ScreenScraper、IGDB、MobyGames、TheGamesDB、ArcadeDB。"));
@@ -171,11 +169,27 @@ public sealed class MainForm : Form
             using var dialog = new SourceSettingsForm(settings);
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             await _settingsStore.SaveAsync(settings);
-            _statusLabel.Text = "资料来源与网络设置已保存";
+            _statusLabel.Text = "资料来源设置已保存";
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "保存设置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, ex.Message, "保存资料来源设置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private async Task OpenNetworkSettingsAsync()
+    {
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            using var dialog = new NetworkSettingsForm(settings);
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            await _settingsStore.SaveAsync(settings);
+            _statusLabel.Text = "网络设置已保存";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "保存网络设置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -283,58 +297,10 @@ public sealed class MainForm : Form
         await _settingsStore.SaveAsync(settings);
 
         RefreshGameRows();
-        _statusLabel.Text = $"已将 {_games.Count} 个游戏统一设置为 {selected.Name}（请保存游戏列表）";
+        _statusLabel.Text = $"已将 {_games.Count} 个游戏统一设置为 {selected.Name}（请保存 gamelist.xml）";
         MessageBox.Show(this,
-            $"已完成平台统一修改：{_games.Count} 个游戏。\r\n平台：{selected.Name} ({selected.Id})\r\n\r\n请保存游戏列表以保留修改。",
+            $"已完成平台统一修改：{_games.Count} 个游戏。\r\n平台：{selected.Name} ({selected.Id})\r\n\r\n请保存 gamelist.xml 以保留修改。",
             "修改完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
-    }
-
-    private async Task LoadGamesAsync()
-    {
-        using var dialog = new OpenFileDialog
-        {
-            Filter = "游戏资料 JSON (*.json)|*.json|所有文件 (*.*)|*.*",
-            Title = "打开已保存的游戏资料"
-        };
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
-
-        SetBusy(true, "正在载入游戏资料…");
-        try
-        {
-            var loaded = await _jsonStore.LoadAsync(dialog.FileName);
-            _games.Clear();
-            _games.AddRange(loaded);
-            if (_games.Count > 0)
-            {
-                var firstExisting = _games.FirstOrDefault(game => File.Exists(game.RomPath));
-                if (firstExisting is not null)
-                {
-                    _currentFolder = Path.GetDirectoryName(firstExisting.RomPath) ?? _currentFolder;
-                    _folderLabel.Text = _currentFolder;
-                }
-            }
-            RefreshGameRows();
-            _statusLabel.Text = $"已载入 {_games.Count} 条游戏资料";
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, ex.Message, "载入游戏资料失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            _statusLabel.Text = "载入失败";
-        }
-        finally { SetBusy(false); }
-    }
-
-    private async Task SaveGamesAsync()
-    {
-        if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
-        using var dialog = new SaveFileDialog { Filter = "游戏资料 JSON (*.json)|*.json", FileName = "games.json", InitialDirectory = _currentFolder };
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
-        try
-        {
-            await _jsonStore.SaveAsync(dialog.FileName, _games);
-            _statusLabel.Text = $"已保存 {_games.Count} 条游戏记录";
-        }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "保存失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     private async Task ImportGamelistAsync()
@@ -594,7 +560,7 @@ public sealed class MainForm : Form
                 results.Select(result => $"{result.Key}：{result.Message}"));
             _statusLabel.Text = $"媒体下载完成：成功 {downloaded} / {results.Count}（请保存游戏列表）";
             MessageBox.Show(this,
-                $"媒体下载完成。成功 {downloaded} 项，未下载 {results.Count - downloaded} 项。\r\n\r\n{report}\r\n\r\n媒体目录：{platformFolder}\r\n请保存游戏列表以保留媒体路径。",
+                $"媒体下载完成。成功 {downloaded} 项，未下载 {results.Count - downloaded} 项。\r\n\r\n{report}\r\n\r\n媒体目录：{platformFolder}\r\n请保存 gamelist.xml 以保留媒体路径。",
                 "媒体下载结果", MessageBoxButtons.OK,
                 downloaded > 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
