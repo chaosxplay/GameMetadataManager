@@ -1391,7 +1391,10 @@ public sealed class MainForm : Form
             return;
         }
 
-        using var selection = new MediaSelectionForm();
+        var mediaPreferences = await _settingsStore.LoadAsync();
+        var defaultCategories = mediaPreferences.SourceMediaCategories.TryGetValue("ScreenScraper", out var savedCategories)
+            ? savedCategories : null;
+        using var selection = new MediaSelectionForm(defaultCategories);
         if (selection.ShowDialog(this) != DialogResult.OK) return;
         var selectedMedia = selection.SelectedMedia;
         if (selectedMedia.Count == 0)
@@ -1400,6 +1403,9 @@ public sealed class MainForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        mediaPreferences.SourceMediaCategories["ScreenScraper"] = selectedMedia.Select(media => media.Key).ToList();
+        await _settingsStore.SaveAsync(mediaPreferences);
+        Log($"已保存 ScreenScraper 媒体类别偏好：{string.Join(", ", selectedMedia.Select(media => media.Key))}");
 
         var totalOperations = matchedGames.Count * selectedMedia.Count;
         if (MessageBox.Show(this,
@@ -1574,6 +1580,9 @@ public sealed class MainForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        mediaPreferences.SourceMediaCategories["ScreenScraper"] = selectedMedia.Select(media => media.Key).ToList();
+        await _settingsStore.SaveAsync(mediaPreferences);
+        Log($"已保存 ScreenScraper 媒体类别偏好：{string.Join(", ", selectedMedia.Select(media => media.Key))}");
 
         SetBusy(true, "正在准备媒体下载…");
         try
