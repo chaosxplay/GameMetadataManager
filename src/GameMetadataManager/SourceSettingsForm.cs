@@ -82,6 +82,14 @@ internal sealed class SourceSettingsForm : Form
         var test = new Button { Text = "测试 ScreenScraper", Width = 135, Height = 28 };
         test.Click += async (_, _) => await TestScreenScraperAsync();
         credentialBar.Controls.Add(test);
+        var mapping = new Button { Text = "平台系统映射…", Width = 120, Height = 28 };
+        mapping.Click += (_, _) =>
+        {
+            using var dialog = new ScreenScraperMappingForm(_settings, _proxyAddress.Text.Trim());
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+                _statusMessage = "ScreenScraper 平台映射已更新，请保存设置。";
+        };
+        credentialBar.Controls.Add(mapping);
         _credentialList.Columns.Add("资料来源", 155);
         _credentialList.Columns.Add("凭据字段", 180);
         _credentialList.Columns.Add("凭据状态", 150);
