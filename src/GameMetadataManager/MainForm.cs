@@ -95,37 +95,17 @@ public sealed class MainForm : Form
         var root = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(244, 246, 250) };
         var navigation = new Panel
         {
-            Dock = DockStyle.Left, Width = 218, BackColor = Color.FromArgb(31, 41, 55),
-            Padding = new Padding(12, 18, 12, 12)
+            Dock = DockStyle.Top, Height = 46, BackColor = Color.White,
+            Padding = new Padding(10, 5, 10, 5), BorderStyle = BorderStyle.FixedSingle
         };
-        var brand = new Label
-        {
-            Text = "GMM\r\nGame Metadata Manager", Dock = DockStyle.Top, Height = 76,
-            ForeColor = Color.White, Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Bold),
-            TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(8, 0, 0, 0)
-        };
-        navigation.Controls.Add(brand);
 
-        var pageHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(18), BackColor = Color.FromArgb(244, 246, 250) };
+        var pageHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10), BackColor = Color.FromArgb(244, 246, 250) };
         var pages = new Dictionary<string, Panel>();
         var navButtons = new Dictionary<string, Button>();
 
         Panel CreatePage(string key, string title, string description)
         {
-            var page = new Panel { Dock = DockStyle.Fill, Visible = false, BackColor = Color.FromArgb(244, 246, 250), Tag = key };
-            var heading = new Label
-            {
-                Text = title, Dock = DockStyle.Top, Height = 38,
-                Font = new Font("Microsoft YaHei UI", 17F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(31, 41, 55), TextAlign = ContentAlignment.MiddleLeft
-            };
-            var subtitle = new Label
-            {
-                Text = description, Dock = DockStyle.Top, Height = 34,
-                ForeColor = Color.FromArgb(100, 116, 139), TextAlign = ContentAlignment.MiddleLeft
-            };
-            page.Controls.Add(heading);
-            page.Controls.Add(subtitle);
+            var page = new Panel { Dock = DockStyle.Fill, Visible = false, BackColor = Color.FromArgb(244, 246, 250), Tag = key, Padding = new Padding(2) };
             pages.Add(key, page);
             pageHost.Controls.Add(page);
             return page;
@@ -144,20 +124,19 @@ public sealed class MainForm : Form
             pages[key].BringToFront();
         }
 
-        void AddNavigation(string key, string caption, int top)
+        void AddNavigation(string key, string caption, int left)
         {
             var button = new Button
             {
-                Text = caption, Tag = key, Left = 0, Top = top, Width = 192, Height = 46,
-                FlatStyle = FlatStyle.Flat, FlatAppearance = { BorderSize = 0 },
-                BackColor = Color.FromArgb(31, 41, 55), ForeColor = Color.White,
-                TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0),
-                Font = new Font("Microsoft YaHei UI", 9.5F)
+                Text = caption, Tag = key, Left = left, Top = 3, Width = 112, Height = 36,
+                FlatStyle = FlatStyle.Flat, FlatAppearance = { BorderSize = 1, BorderColor = Color.FromArgb(203, 213, 225) },
+                BackColor = Color.White, ForeColor = Color.FromArgb(51, 65, 85),
+                TextAlign = ContentAlignment.MiddleCenter, Padding = new Padding(4, 0, 4, 0),
+                Font = new Font("Microsoft YaHei UI", 9F)
             };
             button.Click += (_, _) => ShowPage(key);
             navButtons.Add(key, button);
             navigation.Controls.Add(button);
-            button.BringToFront();
         }
 
         var gamePage = CreatePage("game-select", "游戏选择", "选择游戏目录、识别平台，并执行单个或批量刮削任务。");
@@ -309,7 +288,7 @@ public sealed class MainForm : Form
         };
         _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
         sourceBottom.Controls.Add(_cancelBatchLookupButton);
-        var sourceInfo = new GroupBox { Text = "资料来源与资源类别", Dock = DockStyle.Fill, Padding = new Padding(16), Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold) };
+        var sourceInfo = new GroupBox { Text = "资料来源与资源类别", Dock = DockStyle.Bottom, Height = 130, Padding = new Padding(12), Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
         var sourceInfoText = new Label
         {
             Dock = DockStyle.Fill,
@@ -322,7 +301,7 @@ public sealed class MainForm : Form
         sourceInfo.Controls.Add(sourceInfoText);
         sourcePage.Controls.Add(sourceInfo);
         sourcePage.Controls.Add(sourceBottom);
-        gamePage.Controls.Add(sourceCards);
+        sourcePage.Controls.Add(sourceCards);
 
         var networkPage = CreatePage("network", "网络设置", "直接配置全局网络连接与代理参数。");
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
@@ -360,18 +339,11 @@ public sealed class MainForm : Form
         networkPanel.Controls.Add(networkNote);
         networkPage.Controls.Add(networkPanel);
 
-        AddNavigation("game-select", "  游戏选择", 112);
-        AddNavigation("source", "  资料来源", 164);
-        AddNavigation("list", "  游戏列表", 216);
-        AddNavigation("localization", "  中文化", 268);
-        AddNavigation("network", "  网络设置", 320);
-        var about = new Label
-        {
-            Text = "独立的游戏资料与媒体管理工具", Dock = DockStyle.Bottom, Height = 52, Padding = new Padding(8, 0, 0, 0),
-            ForeColor = Color.FromArgb(156, 163, 175), Font = new Font("Microsoft YaHei UI", 8F),
-            TextAlign = ContentAlignment.MiddleLeft
-        };
-        navigation.Controls.Add(about);
+        AddNavigation("game-select", "游戏选择", 8);
+        AddNavigation("source", "资料来源", 124);
+        AddNavigation("list", "游戏列表", 240);
+        AddNavigation("localization", "中文化", 356);
+        AddNavigation("network", "网络设置", 472);
 
         var status = new StatusStrip
         {
