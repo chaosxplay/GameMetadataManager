@@ -14,6 +14,7 @@ public sealed class AppSettings
     public Dictionary<string, string> ApiCredentials { get; set; } = new();
     public string EncryptedApiCredentials { get; set; } = "";
     public string ProxyAddress { get; set; } = "";
+    public Dictionary<string, string> ScreenScraperSystemIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed class SettingsStore
