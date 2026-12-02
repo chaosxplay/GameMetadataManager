@@ -14,6 +14,18 @@ internal sealed class SourceSettingsForm : Form
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
         GridLines = true, MultiSelect = false
     };
+    private readonly CheckedListBox _categoryList = new()
+    {
+        Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false,
+        BorderStyle = BorderStyle.FixedSingle
+    };
+    private bool _loadingCategories;
+    private string? _activeProvider;
+
+    private sealed record SourceCategory(string Key, string Label)
+    {
+        public override string ToString() => Label;
+    };
 
     public SourceSettingsForm(AppSettings settings)
     {
@@ -24,7 +36,7 @@ internal sealed class SourceSettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(760, 560);
+        ClientSize = new Size(760, 660);
         Font = new Font("Microsoft YaHei UI", 9F);
 
         _outputFolder.Text = string.IsNullOrWhiteSpace(settings.OutputFolder)
@@ -62,7 +74,8 @@ internal sealed class SourceSettingsForm : Form
         var credentials = new GroupBox { Text = "API 凭据（个人凭据仅保存在本机并加密）", Dock = DockStyle.Fill, Padding = new Padding(10) };
         var credentialLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-        credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 46));
+        credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
         var credentialBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
         credentialBar.Controls.Add(_provider);
         credentialBar.Controls.Add(_credentialName);
@@ -81,12 +94,52 @@ internal sealed class SourceSettingsForm : Form
         _credentialList.Columns.Add("凭据状态", 150);
         credentialLayout.Controls.Add(credentialBar, 0, 0);
         credentialLayout.Controls.Add(_credentialList, 0, 1);
+
+        var categoryGroup = new GroupBox
+        {
+            Text = "当前资料来源的获取内容（分别保存）",
+            Dock = DockStyle.Fill,
+            Padding = new Padding(8),
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold)
+        };
+        var categoryLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        foreach (var category in new[]
+        {
+            new SourceCategory("metadata", "游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）"),
+            new SourceCategory("cover", "游戏封面"),
+            new SourceCategory("screenshot", "游戏截图"),
+            new SourceCategory("titlescreen", "标题画面"),
+            new SourceCategory("wheel", "Wheel 标志"),
+            new SourceCategory("marquee", "Marquee 标志"),
+            new SourceCategory("fanart", "Fan Art 背景图"),
+            new SourceCategory("video", "游戏预览视频"),
+            new SourceCategory("manual", "游戏说明书")
+        }) _categoryList.Items.Add(category);
+        categoryLayout.Controls.Add(_categoryList, 0, 0);
+        categoryLayout.Controls.Add(new Label
+        {
+            Dock = DockStyle.Fill,
+            ForeColor = Color.FromArgb(100, 116, 139),
+            Font = new Font("Microsoft YaHei UI", 8F),
+            Text = "各资料来源独立记忆选择；实际可获取类别以该来源 API 支持情况为准。尚未接入 API 的来源暂只保存偏好。",
+            TextAlign = ContentAlignment.MiddleLeft
+        }, 0, 1);
+        categoryGroup.Controls.Add(categoryLayout);
+        credentialLayout.Controls.Add(categoryGroup, 0, 2);
         credentials.Controls.Add(credentialLayout);
+        _provider.SelectedIndexChanged += (_, _) => ChangeProviderCategories();
         RefreshCredentialRows();
+        LoadProviderCategories();
 
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 8, 0, 0) };
         var save = new Button { Text = "保存", Width = 100, DialogResult = DialogResult.OK };
-        save.Click += (_, _) => _settings.OutputFolder = _outputFolder.Text.Trim();
+        save.Click += (_, _) =>
+        {
+            _settings.OutputFolder = _outputFolder.Text.Trim();
+            SaveProviderCategories();
+        };
         var cancel = new Button { Text = "取消", Width = 100, DialogResult = DialogResult.Cancel };
         buttons.Controls.Add(save);
         buttons.Controls.Add(cancel);
@@ -98,6 +151,44 @@ internal sealed class SourceSettingsForm : Form
         GmmTheme.Apply(this);
         AcceptButton = save;
         CancelButton = cancel;
+    }
+
+    private void ChangeProviderCategories()
+    {
+        if (_loadingCategories) return;
+        SaveProviderCategories();
+        LoadProviderCategories();
+    }
+
+    private void LoadProviderCategories()
+    {
+        var provider = _provider.SelectedItem?.ToString();
+        if (string.IsNullOrWhiteSpace(provider)) return;
+        _loadingCategories = true;
+        try
+        {
+            _activeProvider = provider;
+            var selected = _settings.SourceMediaCategories.TryGetValue(provider, out var saved)
+                ? saved.ToHashSet(StringComparer.OrdinalIgnoreCase)
+                : new HashSet<string>(provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                    ? new[] { "metadata", "cover", "screenshot", "titlescreen" }
+                    : new[] { "metadata", "cover", "screenshot" }, StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < _categoryList.Items.Count; i++)
+            {
+                if (_categoryList.Items[i] is SourceCategory category)
+                    _categoryList.SetItemChecked(i, selected.Contains(category.Key));
+            }
+        }
+        finally { _loadingCategories = false; }
+    }
+
+    private void SaveProviderCategories()
+    {
+        if (_loadingCategories || string.IsNullOrWhiteSpace(_activeProvider)) return;
+        _settings.SourceMediaCategories[_activeProvider] = _categoryList.CheckedItems
+            .Cast<SourceCategory>()
+            .Select(category => category.Key)
+            .ToList();
     }
 
     private async Task TestScreenScraperAsync()
