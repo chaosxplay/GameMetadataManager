@@ -663,6 +663,10 @@ public sealed class MainForm : Form
                         succeeded++;
                     }
                 }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
                 catch (HttpRequestException ex) when (ex.StatusCode is
                     System.Net.HttpStatusCode.TooManyRequests or
                     (System.Net.HttpStatusCode)430 or
@@ -730,9 +734,9 @@ public sealed class MainForm : Form
                 var rawName = Path.GetFileNameWithoutExtension(
                     string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
                 var searchTerm = System.Text.RegularExpressions.Regex.Replace(
-                    rawName, @"\\[[^\\]]*\\]|\\([^)]*\\)", " ");
-                searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"[_\\.]+", " ");
-                searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"\\s+", " ").Trim();
+                    rawName, @"\[[^\]]*\]|\([^)]*\)", " ");
+                searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"[_\.]+", " ");
+                searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"\s+", " ").Trim();
                 if (searchTerm.Length == 0) searchTerm = rawName.Trim();
 
                 _statusLabel.Text = $"哈希未匹配，正在按名称搜索：{searchTerm}";
