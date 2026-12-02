@@ -47,6 +47,10 @@ Configure the following credential fields in **资料来源 → 来源与网络�
 
 Credentials are protected with Windows DPAPI in the current Windows user profile. Do not share the generated settings file as a way to transfer credentials to another Windows account.
 
+## Network proxy
+
+The network settings support direct connections, HTTP proxies, HTTPS proxies, and SOCKS5 proxies. Enter the proxy host and port separately from the optional username and password (for example, `127.0.0.1:7890` for an HTTP proxy or `127.0.0.1:1080` for SOCKS5). Proxy credentials are kept separate from the address; the password is protected with Windows DPAPI and is not written to the settings JSON in plaintext. The same proxy configuration is used by ScreenScraper account tests, system catalogue downloads, metadata lookups, and media downloads. SOCKS5 authentication is passed through the proxy credential interface rather than embedded in the proxy URL.
+
 Before looking up a ROM, use **平台系统映射…** to retrieve ScreenScraper's catalogue and assign the correct ScreenScraper system ID to each GMM platform. GMM does not assume that ES-DE platform IDs and ScreenScraper system IDs are interchangeable. Select a game and use **ScreenScraper 查询所选**; the lookup sends CRC32, MD5, SHA-1, ROM filename, platform system ID, and exact byte size. The API integration has not yet been validated against a live account with real developer credentials.
 
 After a successful match, select **下载所选游戏媒体** to download cover art, screenshots, title screens, wheel logos, marquees, fan art, preview videos, and PDF manuals. Downloads are stored under the configured media output folder, grouped by GMM platform; if no output folder is configured, GMM creates a `media` folder beneath the scanned ROM root. The resulting local paths are written to the game's media metadata and can be included when exporting an ES-DE gamelist. Media download requests are currently performed sequentially. The initial media set uses the EU manual variant and the standard ScreenScraper media identifiers.
