@@ -8,7 +8,7 @@ namespace GameMetadataManager.Services;
 public sealed class GamelistXmlStore
 {
     private static readonly string[] MediaFields =
-        ["image", "thumbnail", "video", "marquee", "fanart", "screenshot", "manual", "mix"];
+        ["image", "thumbnail", "video", "marquee", "fanart", "screenshot", "titlescreen", "wheel", "manual", "mix"];
 
     public async Task<int> ImportAsync(string xmlPath, IList<GameMetadata> games, CancellationToken token = default)
     {
