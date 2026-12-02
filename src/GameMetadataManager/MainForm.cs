@@ -16,9 +16,10 @@ public sealed class MainForm : Form
     };
     private readonly Label _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
     private readonly TextBox _searchBox = new() { Width = 250, PlaceholderText = "搜索名称、文件名、开发商、类型…" };
-    private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
+    private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
     private readonly ToolStripStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
+    private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.FromArgb(15, 23, 42), ForeColor = Color.FromArgb(203, 213, 225), BorderStyle = BorderStyle.None, Font = new Font("Consolas", 8.5F) };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
     private readonly TextBox _details = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, ReadOnly = true };
     private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = true, ToolbarVisible = true };
@@ -151,7 +152,7 @@ public sealed class MainForm : Form
             button.BringToFront();
         }
 
-        var gamePage = CreatePage("game-select", "游戏选择页", "扫描 ROM 目录、筛选游戏，并查看或编辑当前选中游戏的资料。");
+        var gamePage = CreatePage("game-select", "游戏选择", "选择游戏目录、识别平台，并执行单个或批量刮削任务。");
         var gameActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -162,7 +163,7 @@ public sealed class MainForm : Form
         _platformBox.Width = 205;
         gameActions.Controls.Add(_platformBox);
         gameActions.Controls.Add(CreateActionButton("选择目录并扫描", async () => await ChooseFolderAndScanAsync()));
-        gameActions.Controls.Add(CreateActionButton("统一修改平台", async () => await ApplyPlatformToAllGamesAsync()));
+        gameActions.Controls.Add(new Label { Text = "平台 ID 可手工填写", AutoSize = true, Padding = new Padding(8, 8, 0, 0), ForeColor = Color.FromArgb(100, 116, 139) });
         gameActions.Controls.Add(new Label { Text = "筛选：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         gameActions.Controls.Add(_searchBox);
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 30, Padding = new Padding(2, 5, 2, 2) };
@@ -188,7 +189,7 @@ public sealed class MainForm : Form
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
 
-        var listPage = CreatePage("list", "游戏列表页", "导入、编辑并保存 ES-DE gamelist.xml，管理游戏记录与 ROM 信息。");
+        var listPage = CreatePage("list", "游戏列表", "手工编辑当前游戏目录或指定 gamelist.xml 中的游戏资料。");
         var listTools = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -223,7 +224,7 @@ public sealed class MainForm : Form
         _gamesList.SelectedIndexChanged += (_, _) =>
             listSummary.Text = $"当前游戏记录：{_games.Count} 条    |    已选择：{(GetSelectedGame()?.Name ?? "无")}";
 
-        var localizationPage = CreatePage("localization", "中文化页", "通过 RomNameCN 对照表，将 ROM 文件名批量转换为中文游戏名称。");
+        var localizationPage = CreatePage("localization", "中文化", "使用 Gemini API 翻译游戏简介，并通过 RomNameCN 匹配中文游戏名称。");
         var localizationCard = new GroupBox
         {
             Text = "RomNameCN 中文名称表", Dock = DockStyle.Top, Height = 220,
@@ -255,14 +256,14 @@ public sealed class MainForm : Form
         {
             Dock = DockStyle.Top, Height = 58, Padding = new Padding(4, 10, 4, 4),
             ForeColor = Color.FromArgb(100, 116, 139),
-            Text = "应用后会刷新游戏名称。此操作不会修改 ROM 文件；完成后请前往“游戏列表页”保存 gamelist.xml。"
+            Text = "应用后会刷新游戏名称。此操作不会修改 ROM 文件；完成后请前往“游戏列表”保存 gamelist.xml。"
         };
         localizationPage.Controls.Add(localizationHint);
         localizationPage.Controls.Add(localizationActions);
         localizationPage.Controls.Add(localizationPath);
         localizationPage.Controls.Add(localizationCard);
 
-        var sourcePage = CreatePage("source", "资料来源页", "配置资料来源账号，查询游戏资料，并下载封面、截图、视频等媒体。");
+        var sourcePage = CreatePage("source", "资料来源", "配置资料来源账号，查询游戏资料，并下载封面、截图、视频等媒体。");
         var sourceCards = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Padding = new Padding(0, 12, 0, 0),
@@ -289,7 +290,7 @@ public sealed class MainForm : Form
         sourcePage.Controls.Add(sourceBottom);
         sourcePage.Controls.Add(sourceCards);
 
-        var networkPage = CreatePage("network", "网络设置页", "配置代理服务器，确保资料查询与媒体下载能够正常连接。");
+        var networkPage = CreatePage("network", "网络设置", "配置代理服务器，确保资料查询与媒体下载能够正常连接。");
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0) };
         var networkCard = new GroupBox
         {
@@ -309,11 +310,11 @@ public sealed class MainForm : Form
         networkPanel.Controls.Add(networkCard);
         networkPage.Controls.Add(networkPanel);
 
-        AddNavigation("game-select", "  游戏选择页", 112);
-        AddNavigation("source", "  资料来源页", 164);
-        AddNavigation("list", "  游戏列表页", 216);
-        AddNavigation("localization", "  中文化页", 268);
-        AddNavigation("network", "  网络设置页", 320);
+        AddNavigation("game-select", "  游戏选择", 112);
+        AddNavigation("source", "  资料来源", 164);
+        AddNavigation("list", "  游戏列表", 216);
+        AddNavigation("localization", "  中文化", 268);
+        AddNavigation("network", "  网络设置", 320);
         var about = new Label
         {
             Text = "独立的游戏资料与媒体管理工具", Dock = DockStyle.Bottom, Height = 52, Padding = new Padding(8, 0, 0, 0),
@@ -336,9 +337,27 @@ public sealed class MainForm : Form
 
         root.Controls.Add(pageHost);
         root.Controls.Add(navigation);
+        var logPanel = new Panel { Dock = DockStyle.Bottom, Height = 142, Padding = new Padding(12, 6, 12, 8), BackColor = Color.FromArgb(15, 23, 42) };
+        var logHeader = new Label { Text = "运行日志", Dock = DockStyle.Top, Height = 24, ForeColor = Color.White, Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
+        logPanel.Controls.Add(_runtimeLog);
+        logPanel.Controls.Add(logHeader);
         Controls.Add(root);
+        Controls.Add(logPanel);
         Controls.Add(status);
+        Log("GMM 启动完成。");
         ShowPage("game-select");
+    }
+
+    private void Log(string message)
+    {
+        if (IsDisposed) return;
+        var line = $"[{DateTime.Now:HH:mm:ss}] {message}";
+        if (_runtimeLog.InvokeRequired)
+        {
+            try { _runtimeLog.BeginInvoke(new Action(() => Log(message))); } catch (InvalidOperationException) { }
+            return;
+        }
+        _runtimeLog.AppendText(line + Environment.NewLine);
     }
 
     private static Button CreateActionButton(string text, Func<Task> action)
@@ -354,7 +373,7 @@ public sealed class MainForm : Form
         button.Click += async (_, _) =>
         {
             try { await action(); }
-            catch (Exception ex) { MessageBox.Show(button.FindForm(), ex.Message, "操作失败", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { if (button.FindForm() is MainForm main) main.Log("错误：" + ex.Message); MessageBox.Show(button.FindForm(), ex.Message, "操作失败", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         };
         return button;
     }
@@ -446,14 +465,15 @@ public sealed class MainForm : Form
         try
         {
             var selected = _platformBox.SelectedItem as PlatformChoice;
+            var platformId = selected is not null ? selected.Id : _platformBox.Text.Trim();
             var progress = new Progress<int>(value => _progressBar.Value = Math.Clamp(value, 0, 100));
-            var found = await _scanner.ScanAsync(_currentFolder, selected?.Id, progress);
+            var found = await _scanner.ScanAsync(_currentFolder, string.IsNullOrWhiteSpace(platformId) || platformId == "自动识别" ? null : platformId, progress);
             _games.AddRange(found);
             RefreshGameRows();
             _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
             var settings = await _settingsStore.LoadAsync();
             settings.LastRomFolder = _currentFolder;
-            settings.LastPlatformId = selected?.Id ?? "";
+            settings.LastPlatformId = platformId == "自动识别" ? "" : platformId;
             await _settingsStore.SaveAsync(settings);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "扫描失败", MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = "扫描失败"; }
@@ -1324,7 +1344,7 @@ public sealed class MainForm : Form
             _cancelBatchLookupButton.Enabled = busy;
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
-        if (message is not null) _statusLabel.Text = message;
+        if (message is not null) { _statusLabel.Text = message; Log(message); }
     }
 
     private static string? FindExistingMediaFile(string mediaFolder, string romFileName, string mediaKey)
