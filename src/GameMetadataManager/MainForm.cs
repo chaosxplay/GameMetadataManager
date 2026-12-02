@@ -88,6 +88,7 @@ public sealed class MainForm : Form
         var split = new SplitContainer
         {
             Dock = DockStyle.Fill,
+            Size = new Size(1200, 700),
             SplitterDistance = 430,
             FixedPanel = FixedPanel.Panel1,
             Panel1MinSize = 260,
