@@ -18,7 +18,8 @@ public sealed class MainForm : Form
     private readonly ToolStripStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
-    private readonly TextBox _details = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical };
+    private readonly TextBox _details = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, ReadOnly = true };
+    private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = true, ToolbarVisible = true };
     private readonly List<GameMetadata> _games = [];
     private string _currentFolder = "";
 
@@ -72,6 +73,22 @@ public sealed class MainForm : Form
         _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
 
         _tabs.TabPages.Add(new TabPage("基本资料") { Controls = { _details } });
+        var editorPage = new TabPage("资料编辑");
+        editorPage.Controls.Add(_metadataEditor);
+        _tabs.TabPages.Add(editorPage);
+        _metadataEditor.PropertyValueChanged += (_, _) =>
+        {
+            if (_gamesList.SelectedItems.Count > 0)
+            {
+                var selected = _gamesList.SelectedItems[0];
+                if (selected.Tag is GameMetadata edited)
+                {
+                    selected.Text = edited.Name;
+                    if (selected.SubItems.Count > 4) selected.SubItems[4].Text = edited.Source;
+                    _statusLabel.Text = $"已修改：{edited.Name}（请保存游戏列表以写入 JSON）";
+                }
+            }
+        };
         _tabs.TabPages.Add(CreatePlaceholderTab("媒体", "封面、截图、标题画面、视频、说明书等媒体管理将在资料来源与媒体模块中实现。"));
         _tabs.TabPages.Add(CreatePlaceholderTab("资料来源", "ScreenScraper、IGDB、MobyGames、TheGamesDB、ArcadeDB。"));
         // Give the control a valid initial width before assigning SplitterDistance.
