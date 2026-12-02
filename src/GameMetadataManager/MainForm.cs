@@ -564,6 +564,12 @@ public sealed class MainForm : Form
             var found = await _scanner.ScanAsync(_currentFolder, string.IsNullOrWhiteSpace(platformId) || platformId == "自动识别" ? null : platformId, progress);
             _games.AddRange(found);
             _currentGamelistPath = Path.Combine(_currentFolder, "gamelist.xml");
+            var imported = 0;
+            if (File.Exists(_currentGamelistPath))
+            {
+                imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games);
+                Log($"自动载入现有 gamelist.xml：导入 {imported} 条游戏资料");
+            }
             RefreshGameRows();
             Log($"ROM 扫描完成：{_games.Count} 个游戏；默认 gamelist：{_currentGamelistPath}");
             _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
