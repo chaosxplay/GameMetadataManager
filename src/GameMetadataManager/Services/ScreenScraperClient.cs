@@ -177,6 +177,42 @@ public sealed class ScreenScraperClient : IDisposable
         yield return displayName;
         switch (platformId.ToLowerInvariant())
         {
+            case "snes":
+                yield return "Super Nintendo Entertainment System";
+                yield return "SNES";
+                break;
+            case "nds":
+                yield return "Nintendo DS";
+                break;
+            case "n64":
+                yield return "Nintendo 64";
+                break;
+            case "gc":
+                yield return "GameCube";
+                yield return "Nintendo GameCube";
+                break;
+            case "wii":
+                yield return "Nintendo Wii";
+                yield return "Wii";
+                break;
+            case "ps2":
+                yield return "PlayStation 2";
+                yield return "Sony PlayStation 2";
+                break;
+            case "psp":
+                yield return "PlayStation Portable";
+                yield return "Sony PSP";
+                yield return "PSP";
+                break;
+            case "mastersystem":
+                yield return "Sega Master System";
+                break;
+            case "gamegear":
+                yield return "Sega Game Gear";
+                break;
+            case "switch":
+                yield return "Nintendo Switch";
+                break;
             case "3ds":
                 yield return "Nintendo 3DS";
                 yield return "3DS";
