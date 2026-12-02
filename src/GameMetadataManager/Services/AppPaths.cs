@@ -31,13 +31,6 @@ public static class AppPaths
             _ => "media"
         };
 
-    private static string ResolveRootDirectory()
-    {
-        var applicationDirectory = AppContext.BaseDirectory;
-        var parent = Directory.GetParent(Path.TrimEndingDirectorySeparator(applicationDirectory))?.FullName;
-        if (!string.IsNullOrWhiteSpace(parent) && File.Exists(Path.Combine(parent, "GMM.exe")))
-            return parent;
-
-        return Path.GetFullPath(applicationDirectory);
-    }
+    private static string ResolveRootDirectory() =>
+        Path.GetFullPath(AppContext.BaseDirectory);
 }
