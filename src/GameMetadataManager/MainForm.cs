@@ -70,6 +70,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripButton("保存列表", null, async (_, _) => await SaveGamesAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripButton("计算所选 ROM 哈希", null, async (_, _) => await ComputeSelectedHashAsync()));
+        toolbar.Items.Add(new ToolStripButton("ScreenScraper 查询所选", null, async (_, _) => await LookupSelectedWithScreenScraperAsync()));
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(new ToolStripLabel("筛选："));
         _searchBox.TextChanged += (_, _) => RefreshGameRows();
@@ -412,6 +413,51 @@ public sealed class MainForm : Form
             _statusLabel.Text = "CRC32 / MD5 / SHA-1 已计算并写入当前记录";
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "哈希计算失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        finally { SetBusy(false); }
+    }
+
+    private async Task LookupSelectedWithScreenScraperAsync()
+    {
+        var game = GetSelectedGame();
+        if (game is null) return;
+        SetBusy(true, "正在查询 ScreenScraper…");
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            if (!settings.ScreenScraperSystemIds.TryGetValue(game.PlatformId, out var systemId) ||
+                string.IsNullOrWhiteSpace(systemId))
+                throw new InvalidOperationException($"平台“{game.PlatformId}”尚未配置 ScreenScraper 系统 ID。请先在“资料来源与网络设置 → 平台系统映射”中完成映射。");
+
+            using var client = new ScreenScraperClient(settings.ProxyAddress);
+            var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
+            if (result is null)
+            {
+                _statusLabel.Text = "ScreenScraper 未找到匹配游戏";
+                MessageBox.Show(this, "ScreenScraper 没有找到匹配的游戏记录。可检查平台映射，或稍后增加按名称搜索作为补充。",
+                    "没有匹配结果", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
+            if (!string.IsNullOrWhiteSpace(result.Synopsis)) game.Description = result.Synopsis;
+            if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
+            if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
+            if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
+            if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
+            if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
+            if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
+            game.Source = "ScreenScraper";
+            RefreshGameRows();
+            _statusLabel.Text = "ScreenScraper 资料匹配成功（请保存游戏列表）";
+            MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存游戏列表。",
+                "查询成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            _statusLabel.Text = "ScreenScraper 查询失败";
+            MessageBox.Show(this, ex.Message, "ScreenScraper 查询失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
         finally { SetBusy(false); }
     }
 
