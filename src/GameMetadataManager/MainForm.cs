@@ -900,7 +900,9 @@ public sealed class MainForm : Form
                         var existingPath = game.Media.TryGetValue(media.Key, out var savedPath) &&
                             File.Exists(savedPath) && new FileInfo(savedPath).Length > 0
                                 ? savedPath
-                                : null;
+                                : FindExistingMediaFile(mediaFolder, game.FileName, media.Key);
+                        if (existingPath is not null)
+                            game.Media[media.Key] = existingPath;
 
                         if (!selection.OverwriteExisting && existingPath is not null)
                         {
@@ -1038,10 +1040,14 @@ public sealed class MainForm : Form
                 _statusLabel.Text = $"正在下载媒体 ({completed}/{selectedMedia.Count})：{media.Key}";
                 var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
                 Directory.CreateDirectory(mediaFolder);
-                if (!selection.OverwriteExisting &&
-                    game.Media.TryGetValue(media.Key, out var existingMediaPath) &&
-                    File.Exists(existingMediaPath) &&
-                    new FileInfo(existingMediaPath).Length > 0)
+                var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath) &&
+                    File.Exists(savedMediaPath) && new FileInfo(savedMediaPath).Length > 0
+                        ? savedMediaPath
+                        : FindExistingMediaFile(mediaFolder, game.FileName, media.Key);
+                if (existingMediaPath is not null)
+                    game.Media[media.Key] = existingMediaPath;
+
+                if (!selection.OverwriteExisting && existingMediaPath is not null)
                 {
                     results.Add(new ScreenScraperMediaResult(
                         media.Key, false, "本地媒体已存在，已跳过。", existingMediaPath));
@@ -1055,10 +1061,7 @@ public sealed class MainForm : Form
                     media,
                     mediaFolder,
                     fileBaseName,
-                    existingMediaPath: selection.OverwriteExisting &&
-                        game.Media.TryGetValue(media.Key, out var mediaToRefresh)
-                            ? mediaToRefresh
-                            : null);
+                    existingMediaPath: selection.OverwriteExisting ? existingMediaPath : null);
                 results.Add(result);
                 if (result.Downloaded)
                     game.Media[media.Key] = result.FilePath;
@@ -1099,6 +1102,23 @@ public sealed class MainForm : Form
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
         if (message is not null) _statusLabel.Text = message;
+    }
+
+    private static string? FindExistingMediaFile(string mediaFolder, string romFileName, string mediaKey)
+    {
+        if (!Directory.Exists(mediaFolder)) return null;
+        var baseName = Path.GetFileNameWithoutExtension(romFileName);
+        var invalid = Path.GetInvalidFileNameChars();
+        var safeBaseName = new string(baseName.Select(ch =>
+            invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
+        var safeMediaKey = new string(mediaKey.Select(ch =>
+            invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
+        var pattern = (string.IsNullOrWhiteSpace(safeBaseName) ? "game" : safeBaseName) +
+            "-" + (string.IsNullOrWhiteSpace(safeMediaKey) ? "media" : safeMediaKey) + ".*";
+        return Directory.EnumerateFiles(mediaFolder, pattern)
+            .Where(path => new FileInfo(path).Length > 0)
+            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault();
     }
 
     private static string FormatSize(long bytes) => bytes switch
