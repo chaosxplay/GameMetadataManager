@@ -32,7 +32,20 @@ This project is independent of Skyscraper and will implement its own API clients
 
 ## Initial development status
 
-The repository currently contains the .NET 8 Windows Forms application shell. ROM scanning, source API clients, matching, media downloading, and XML export will be implemented incrementally.
+The application currently includes ROM scanning, editable game metadata, JSON and ES-DE XML import/export, context actions, local settings, and Windows DPAPI-protected API credentials. Source API clients, matching workflows, and media downloading are being added incrementally.
+
+## ScreenScraper integration requirements
+
+ScreenScraper's official WebAPI documentation states that its API may be integrated into applications that are free and distributed; other distribution models require prior authorization from ScreenScraper. Developers must contact ScreenScraper through its forum to obtain application developer credentials. API requests use HTTPS GET endpoints and support JSON or XML responses. The service enforces per-user request quotas and concurrency limits, so GMM will throttle requests and handle quota responses rather than launching unrestricted parallel scraping.
+
+Configure the following credential fields in **资料来源 → 来源与网络设置**:
+
+- `ScreenScraper.UserName`
+- `ScreenScraper.UserPassword`
+- `ScreenScraper.DeveloperId`
+- `ScreenScraper.DeveloperPassword`
+
+Credentials are protected with Windows DPAPI in the current Windows user profile. Do not share the generated settings file as a way to transfer credentials to another Windows account.
 
 ## Build
 
