@@ -28,8 +28,8 @@ jobs:
       - name: Build
         run: dotnet build GameMetadataManager.sln --configuration Release --no-restore
 
-      - name: Publish single-file Windows x64
-        run: dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Publish Windows x64
+        run: dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false -o publish
 
       - name: Upload application
         uses: actions/upload-artifact@v4
