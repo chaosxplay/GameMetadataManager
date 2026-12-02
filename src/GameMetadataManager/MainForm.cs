@@ -233,10 +233,10 @@ public sealed class MainForm : Form
         {
             Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 9.5F),
             ForeColor = Color.FromArgb(71, 85, 105),
-            Text = "将各平台的中文名称对照表放入 RomNameCN 文件夹。文件名必须与平台 ID 一致，例如 3ds.csv。\\r\\n\\r\\n" +
-                   "CSV 格式：rom,chinese_name\\r\\n" +
-                   "第一列为 ROM 文件名（可带扩展名，也可只写文件名主体），第二列为中文名称。\\r\\n\\r\\n" +
-                   "示例：\\r\\nThe Legend of Zelda - Ocarina of Time 3D (USA).3ds,塞尔达传说：时之笛 3D"
+            Text = "将各平台的中文名称对照表放入 RomNameCN 文件夹。文件名必须与平台 ID 一致，例如 3ds.csv。\r\n\r\n" +
+                   "CSV 格式：rom,chinese_name\r\n" +
+                   "第一列为 ROM 文件名（可带扩展名，也可只写文件名主体），第二列为中文名称。\r\n\r\n" +
+                   "示例：\r\nThe Legend of Zelda - Ocarina of Time 3D (USA).3ds,塞尔达传说：时之笛 3D"
         };
         localizationCard.Controls.Add(localizationInfo);
         var localizationPath = new Label
@@ -262,7 +262,7 @@ public sealed class MainForm : Form
         localizationPage.Controls.Add(localizationPath);
         localizationPage.Controls.Add(localizationCard);
 
-                var sourcePage = CreatePage("source", "资料来源页", "配置资料来源账号，查询游戏资料，并下载封面、截图、视频等媒体。");
+        var sourcePage = CreatePage("source", "资料来源页", "配置资料来源账号，查询游戏资料，并下载封面、截图、视频等媒体。");
         var sourceCards = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Padding = new Padding(0, 12, 0, 0),
