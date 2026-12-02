@@ -50,8 +50,8 @@ public sealed class MainForm : Form
         sourceMenu.DropDownItems.Add("来源设置（开发中）", null, (_, _) => ShowNotReady("资料来源与 API 凭据设置"));
         var helpMenu = new ToolStripMenuItem("帮助");
         helpMenu.DropDownItems.Add("关于", null, (_, _) => MessageBox.Show(
-            "游戏资料管理器 (Game Metadata Manager)
-独立的多来源游戏资料与媒体管理工具。",
+            "游戏资料管理器 (Game Metadata Manager)" + Environment.NewLine +
+            "独立的多来源游戏资料与媒体管理工具。",
             "关于", MessageBoxButtons.OK, MessageBoxIcon.Information));
         menu.Items.AddRange([fileMenu, sourceMenu, helpMenu]);
         MainMenuStrip = menu;
