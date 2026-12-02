@@ -134,8 +134,21 @@ public sealed class SettingsStore
             migratedSettings.ScreenScraperSystemIds ??=
                 new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-            // SaveAsync encrypts legacy plaintext API credentials and proxy
-            // passwords with DPAPI before writing the new package-local file.
+            // ApiCredentials was serialized as plaintext in older versions,
+            // but is JsonIgnore in the current model. Read it explicitly.
+            using (var document = JsonDocument.Parse(legacyJson))
+            {
+                if (document.RootElement.TryGetProperty("ApiCredentials", out var credentials) &&
+                    credentials.ValueKind == JsonValueKind.Object)
+                {
+                    migratedSettings.ApiCredentials =
+                        JsonSerializer.Deserialize<Dictionary<string, string>>(credentials.GetRawText())
+                        ?? new Dictionary<string, string>();
+                }
+            }
+
+            // SaveAsync encrypts imported API credentials with DPAPI before
+            // writing the new package-local file.
             await SaveAsync(migratedSettings);
         }
         catch (Exception ex) when (ex is JsonException or IOException or
