@@ -533,7 +533,7 @@ public sealed class MainForm : Form
             if (result is null)
             {
                 _statusLabel.Text = "ScreenScraper 未找到匹配游戏";
-                MessageBox.Show(this, "ScreenScraper 没有找到匹配的游戏记录。可检查平台映射，或稍后增加按名称搜索作为补充。",
+                MessageBox.Show(this, "ScreenScraper 没有找到匹配的游戏记录。请确认 ROM 文件及其哈希信息正确；后续可增加按名称搜索作为补充。",
                     "没有匹配结果", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
