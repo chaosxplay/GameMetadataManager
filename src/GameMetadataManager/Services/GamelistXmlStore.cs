@@ -80,7 +80,7 @@ public sealed class GamelistXmlStore
         {
             var writerSettings = new XmlWriterSettings { Async = true, Indent = true, Encoding = new System.Text.UTF8Encoding(false) };
             await using (var writer = XmlWriter.Create(temp, writerSettings))
-                await document.SaveAsync(writer, SaveOptions.None, token);
+                document.Save(writer);
             File.Move(temp, xmlPath, true);
         }
         finally
