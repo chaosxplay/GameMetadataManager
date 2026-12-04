@@ -6,18 +6,13 @@ internal sealed class SourceSettingsForm : UserControl
 {
     public AppSettings Settings => _settings;
     private readonly AppSettings _settings;
-    private readonly TextBox _credentialName = new() { Width = 145, PlaceholderText = "字段名称，如 UserName" };
-    private readonly TextBox _credential = new() { Width = 245, UseSystemPasswordChar = true, PlaceholderText = "密钥 / 密码" };
-    private readonly ListView _credentialList = new()
-    {
-        Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
-        GridLines = true, MultiSelect = false
-    };
     private readonly CheckedListBox _categoryList = new()
     {
         Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false,
         BorderStyle = BorderStyle.FixedSingle
     };
+    private readonly Panel _credentialFieldsHost = new() { Dock = DockStyle.Fill, Padding = new Padding(4) };
+    private readonly Dictionary<string, TextBox> _credentialBoxes = new(StringComparer.OrdinalIgnoreCase);
     private bool _loadingCategories;
     private string? _activeProvider = "ScreenScraper";
 
@@ -31,38 +26,15 @@ internal sealed class SourceSettingsForm : UserControl
         _settings = settings;
         Dock = DockStyle.Fill;
         Font = new Font("Microsoft YaHei UI", 9F);
-
         _settings.OutputFolder = AppPaths.GameDataDirectory;
+
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(4), ColumnCount = 1, RowCount = 2 };
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 62));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
-        var credentials = new GroupBox { Text = "API 凭据（个人凭据仅保存在本机并加密）", Dock = DockStyle.Fill, Padding = new Padding(10) };
-        var credentialLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
-        credentialLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-        credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var credentialBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
-        credentialBar.Controls.Add(_credentialName);
-        credentialBar.Controls.Add(_credential);
-        var add = new Button { Text = "添加 / 更新", Width = 100, Height = 28 };
-        add.Click += (_, _) => AddOrUpdateCredential();
-        credentialBar.Controls.Add(add);
-        var remove = new Button { Text = "删除所选", Width = 90, Height = 28 };
-        remove.Click += (_, _) => RemoveCredential();
-        credentialBar.Controls.Add(remove);
-        var test = new Button { Text = "测试 ScreenScraper", Width = 135, Height = 28 };
-        test.Click += async (_, _) => await TestScreenScraperAsync();
-        credentialBar.Controls.Add(test);
-        _credentialList.Columns.Add("资料来源", 155);
-        _credentialList.Columns.Add("凭据字段", 180);
-        _credentialList.Columns.Add("凭据状态", 150);
-        credentialLayout.Controls.Add(credentialBar, 0, 0);
-        credentialLayout.Controls.Add(_credentialList, 0, 1);
 
         var categoryGroup = new GroupBox
         {
-            Text = "当前资料来源的获取内容（分别保存）",
-            Dock = DockStyle.Fill,
-            Padding = new Padding(8),
+            Text = "资料类别（仅对当前来源生效）", Dock = DockStyle.Fill, Padding = new Padding(8),
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold)
         };
         var categoryLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
@@ -83,43 +55,106 @@ internal sealed class SourceSettingsForm : UserControl
         categoryLayout.Controls.Add(_categoryList, 0, 0);
         categoryLayout.Controls.Add(new Label
         {
-            Dock = DockStyle.Fill,
-            ForeColor = Color.FromArgb(100, 116, 139),
+            Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8F),
-            Text = "各资料来源独立记忆选择；实际可获取类别以该来源 API 支持情况为准。尚未接入 API 的来源暂只保存偏好。",
+            Text = "各来源独立保存类别偏好；当前只有 ScreenScraper 已接入实际查询和媒体下载。",
             TextAlign = ContentAlignment.MiddleLeft
         }, 0, 1);
         categoryGroup.Controls.Add(categoryLayout);
-        credentials.Controls.Add(credentialLayout);
-        RefreshCredentialRows();
-        LoadProviderCategories();
+
+        var credentials = new GroupBox
+        {
+            Text = "当前来源凭据", Dock = DockStyle.Fill, Padding = new Padding(10),
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold)
+        };
+        credentials.Controls.Add(_credentialFieldsHost);
 
         root.Controls.Add(categoryGroup, 0, 0);
         root.Controls.Add(credentials, 0, 1);
         Controls.Add(root);
         BackColor = Color.FromArgb(248, 249, 251);
+        BuildCredentialFields();
+        LoadProviderCategories();
     }
 
     public void SelectProvider(string provider)
     {
         if (string.IsNullOrWhiteSpace(provider) || string.Equals(_activeProvider, provider, StringComparison.OrdinalIgnoreCase)) return;
         SaveProviderCategories();
+        SaveCurrentProviderCredentials();
         _activeProvider = provider;
-        RefreshCredentialRows();
+        BuildCredentialFields();
         LoadProviderCategories();
     }
 
     public void SaveChanges()
     {
-        _settings.OutputFolder = AppPaths.GameDataDirectory;
         SaveProviderCategories();
+        SaveCurrentProviderCredentials();
+        _settings.OutputFolder = AppPaths.GameDataDirectory;
     }
 
-    private void ChangeProviderCategories()
+    private void BuildCredentialFields()
     {
-        if (_loadingCategories) return;
-        SaveProviderCategories();
-        LoadProviderCategories();
+        _credentialFieldsHost.SuspendLayout();
+        _credentialFieldsHost.Controls.Clear();
+        _credentialBoxes.Clear();
+        var provider = _activeProvider ?? "ScreenScraper";
+        var definitions = provider switch
+        {
+            "ScreenScraper" => new[] { ("UserName", "账号", false), ("UserPassword", "密码", true) },
+            "IGDB" => new[] { ("ClientId", "Client ID", false), ("ClientSecret", "Client Secret", true) },
+            "MobyGames" => new[] { ("ApiKey", "API Key", true) },
+            "TheGamesDB" => new[] { ("ApiKey", "API Key", true) },
+            "ArcadeDB" => new[] { ("ApiKey", "API Key", true) },
+            "HFSDB" => new[] { ("ApiKey", "API Key", true) },
+            _ => new[] { ("ApiKey", "API Key", true) }
+        };
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, RowCount = definitions.Length + 1,
+            Padding = new Padding(2, 4, 2, 4)
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var i = 0; i < definitions.Length; i++)
+        {
+            var (key, label, secret) = definitions[i];
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+            var box = new TextBox
+            {
+                Dock = DockStyle.Fill, UseSystemPasswordChar = secret,
+                PlaceholderText = label, Font = new Font("Microsoft YaHei UI", 9F)
+            };
+            if (_settings.ApiCredentials.TryGetValue(provider + "." + key, out var saved)) box.Text = saved;
+            _credentialBoxes[key] = box;
+            layout.Controls.Add(new Label { Text = label + "：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, i);
+            layout.Controls.Add(box, 1, i);
+        }
+        var note = provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+            ? "只需填写个人 ScreenScraper 账号和密码；开发者凭据由 GMM 发布版本提供。"
+            : "请填写该来源提供的凭据。该来源目前尚未接入 GMM 实际查询 API，保存仅用于配置。";
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        layout.Controls.Add(new Label
+        {
+            Text = note, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
+            Font = new Font("Microsoft YaHei UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft
+        }, 0, definitions.Length);
+        _credentialFieldsHost.Controls.Add(layout);
+        _credentialFieldsHost.ResumeLayout();
+    }
+
+    private void SaveCurrentProviderCredentials()
+    {
+        var provider = _activeProvider;
+        if (string.IsNullOrWhiteSpace(provider)) return;
+        foreach (var pair in _credentialBoxes)
+        {
+            var key = provider + "." + pair.Key;
+            var value = pair.Value.Text.Trim();
+            if (string.IsNullOrWhiteSpace(value)) _settings.ApiCredentials.Remove(key);
+            else _settings.ApiCredentials[key] = value;
+        }
     }
 
     private void LoadProviderCategories()
@@ -129,25 +164,20 @@ internal sealed class SourceSettingsForm : UserControl
         _loadingCategories = true;
         try
         {
-            _activeProvider = provider;
             var selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (_settings.SourceDataCategories.TryGetValue(provider, out var dataCategories))
                 selected.UnionWith(dataCategories);
-            else
-                selected.Add("metadata");
+            else selected.Add("metadata");
 
             if (_settings.SourceMediaCategories.TryGetValue(provider, out var mediaCategories))
-                selected.UnionWith(mediaCategories.Select(key =>
-                    key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key));
-            else
-                selected.UnionWith(provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
-                    ? new[] { "image", "screenshot", "titlescreen" }
-                    : new[] { "image", "screenshot" });
+                selected.UnionWith(mediaCategories.Select(key => key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key));
+            else selected.UnionWith(provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                ? new[] { "image", "screenshot", "titlescreen" }
+                : new[] { "image", "screenshot" });
+
             for (var i = 0; i < _categoryList.Items.Count; i++)
-            {
                 if (_categoryList.Items[i] is SourceCategory category)
                     _categoryList.SetItemChecked(i, selected.Contains(category.Key));
-            }
         }
         finally { _loadingCategories = false; }
     }
@@ -155,90 +185,8 @@ internal sealed class SourceSettingsForm : UserControl
     private void SaveProviderCategories()
     {
         if (_loadingCategories || string.IsNullOrWhiteSpace(_activeProvider)) return;
-        var selected = _categoryList.CheckedItems
-            .Cast<SourceCategory>()
-            .Select(category => category.Key)
-            .ToArray();
-        _settings.SourceDataCategories[_activeProvider] = selected
-            .Where(key => key == "metadata").ToList();
-        _settings.SourceMediaCategories[_activeProvider] = selected
-            .Where(key => key != "metadata").ToList();
-    }
-
-    private async Task TestScreenScraperAsync()
-    {
-        try
-        {
-            using var client = new ScreenScraperClient(_settings);
-            var message = await client.TestAccountAsync(_settings.ApiCredentials);
-            MessageBox.Show(this, message, "ScreenScraper 测试", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, ex.Message, "ScreenScraper 连接失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-    }
-
-    private void AddOrUpdateCredential()
-    {
-        var provider = _activeProvider;
-        var secret = _credential.Text.Trim();
-        if (string.IsNullOrWhiteSpace(provider) || string.IsNullOrWhiteSpace(secret))
-        {
-            MessageBox.Show(this, "请选择资料来源并输入 API 凭据。", "信息不完整", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-        var keyName = _credentialName.Text.Trim();
-        if (string.IsNullOrWhiteSpace(keyName))
-        {
-            MessageBox.Show(this, "请填写凭据字段名称，例如 UserName 或 UserPassword。",
-                "缺少字段名称", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-        if (provider == "ScreenScraper" &&
-            (keyName.Equals("DeveloperId", StringComparison.OrdinalIgnoreCase) ||
-             keyName.Equals("DeveloperPassword", StringComparison.OrdinalIgnoreCase)))
-        {
-            MessageBox.Show(this,
-                "ScreenScraper 开发者凭据由 GMM 发布版本统一提供，无需个人申请或填写。这里仅配置个人账号的 UserName / UserPassword。",
-                "无需填写开发者凭据", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-        _settings.ApiCredentials[provider + "." + keyName] = secret;
-        _credential.Clear();
-        RefreshCredentialRows();
-    }
-
-    private void RemoveCredential()
-    {
-        if (_credentialList.SelectedItems.Count == 0) return;
-        var credentialKey = _credentialList.SelectedItems[0].Tag?.ToString();
-        if (credentialKey is null) return;
-        _settings.ApiCredentials.Remove(credentialKey);
-        RefreshCredentialRows();
-    }
-
-    private void RefreshCredentialRows()
-    {
-        _credentialList.BeginUpdate();
-        try
-        {
-            _credentialList.Items.Clear();
-            foreach (var credentialKey in _settings.ApiCredentials.Keys
-                .Where(key => key.StartsWith((_activeProvider ?? "ScreenScraper") + ".", StringComparison.OrdinalIgnoreCase))
-                .Where(key => !key.Equals("ScreenScraper.DeveloperId", StringComparison.OrdinalIgnoreCase) &&
-                              !key.Equals("ScreenScraper.DeveloperPassword", StringComparison.OrdinalIgnoreCase))
-                .OrderBy(key => key))
-            {
-                var separator = credentialKey.IndexOf('.');
-                var provider = separator > 0 ? credentialKey[..separator] : credentialKey;
-                var field = separator > 0 ? credentialKey[(separator + 1)..] : "默认凭据";
-                var item = new ListViewItem(provider) { Tag = credentialKey };
-                item.SubItems.Add(field);
-                item.SubItems.Add("已保存（加密）");
-                _credentialList.Items.Add(item);
-            }
-        }
-        finally { _credentialList.EndUpdate(); }
+        var selected = _categoryList.CheckedItems.Cast<SourceCategory>().Select(category => category.Key).ToArray();
+        _settings.SourceDataCategories[_activeProvider] = selected.Where(key => key == "metadata").ToList();
+        _settings.SourceMediaCategories[_activeProvider] = selected.Where(key => key != "metadata").ToList();
     }
 }
