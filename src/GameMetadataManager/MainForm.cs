@@ -154,48 +154,49 @@ public sealed class MainForm : Form
         var gamePage = CreatePage("game-select", "游戏选择", "选择游戏目录、识别平台，并执行单个或批量刮削任务。");
         var gameActions = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            MinimumSize = new Size(0, 48), WrapContents = true, AutoScroll = false,
-            Padding = new Padding(0, 6, 0, 8), BackColor = Color.Transparent
+            Dock = DockStyle.Top, Height = 42, WrapContents = false, AutoScroll = true,
+            Padding = new Padding(0, 4, 0, 4), BackColor = Color.Transparent
         };
-        gameActions.Controls.Add(new Label { Text = "平台：", AutoSize = true, Padding = new Padding(0, 8, 0, 0) });
-        _platformBox.Width = 205;
+        gameActions.Controls.Add(new Label { Text = "ROM 目录：", AutoSize = true, Padding = new Padding(0, 8, 0, 0) });
+        var chooseFolderButton = CreateActionButton("选择目录并扫描", async () => await ChooseFolderAndScanAsync());
+        chooseFolderButton.Height = 30;
+        gameActions.Controls.Add(chooseFolderButton);
+        gameActions.Controls.Add(new Label { Text = "平台：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
+        _platformBox.Width = 190;
         gameActions.Controls.Add(_platformBox);
-        gameActions.Controls.Add(CreateActionButton("选择目录并扫描", async () => await ChooseFolderAndScanAsync()));
-        gameActions.Controls.Add(new Label { Text = "平台 ID 可手工填写", AutoSize = true, Padding = new Padding(8, 8, 0, 0), ForeColor = Color.FromArgb(100, 116, 139) });
         gameActions.Controls.Add(new Label { Text = "筛选：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
+        _searchBox.Width = 230;
         gameActions.Controls.Add(_searchBox);
-        gameActions.Controls.Add(CreateActionButton("全选", async () =>
+
+        var folderBar = new Panel { Dock = DockStyle.Top, Height = 27, Padding = new Padding(3, 4, 3, 2) };
+        _folderLabel.AutoEllipsis = true;
+        _folderLabel.Dock = DockStyle.Fill;
+        folderBar.Controls.Add(_folderLabel);
+
+        var romFooter = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, AutoScroll = true,
+            FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 5, 0, 3),
+            BackColor = Color.FromArgb(241, 245, 249)
+        };
+        romFooter.Controls.Add(CreateActionButton("全选", async () =>
         {
             foreach (ListViewItem item in _romFilesList.Items) item.Checked = true;
             await Task.CompletedTask;
         }));
-        gameActions.Controls.Add(CreateActionButton("清空选择", async () =>
+        romFooter.Controls.Add(CreateActionButton("清空选择", async () =>
         {
             foreach (ListViewItem item in _romFilesList.Items) item.Checked = false;
             _gamesList.SelectedItems.Clear();
             await Task.CompletedTask;
         }));
-        var folderBar = new Panel { Dock = DockStyle.Top, Height = 30, Padding = new Padding(2, 5, 2, 2) };
-        _folderLabel.AutoEllipsis = true;
-        _folderLabel.Dock = DockStyle.Fill;
-        folderBar.Controls.Add(_folderLabel);
-
-        var gameSplit = new SplitContainer
-        {
-            Dock = DockStyle.Fill, Size = new Size(900, 600), Orientation = Orientation.Vertical, SplitterDistance = 430,
-            Panel1MinSize = 260, Panel2MinSize = 320
-        };
-        gameSplit.Panel1.Controls.Add(_gamesList);
-        var editorSplit = new SplitContainer
-        {
-            Dock = DockStyle.Fill, Size = new Size(480, 600), Orientation = Orientation.Horizontal, SplitterDistance = 180,
-            Panel1MinSize = 90, Panel2MinSize = 140
-        };
-        editorSplit.Panel1.Controls.Add(_details);
-        editorSplit.Panel2.Controls.Add(_metadataEditor);
-        gameSplit.Panel2.Controls.Add(editorSplit);
+        romFooter.Controls.Add(CreateActionButton("查询所选游戏", async () => await LookupSelectedGamesAsync()));
+        romFooter.Controls.Add(CreateActionButton("查询全部游戏", async () => await LookupAllWithScreenScraperAsync()));
+        romFooter.Controls.Add(CreateActionButton("下载所选媒体", async () => await DownloadSelectedMediaAsync()));
+        romFooter.Controls.Add(CreateActionButton("批量下载媒体", async () => await DownloadAllMatchedMediaAsync()));
+        _romFilesList.Columns[0].Width = 1100;
         gamePage.Controls.Add(_romFilesList);
+        gamePage.Controls.Add(romFooter);
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
 
@@ -288,22 +289,44 @@ public sealed class MainForm : Form
         localizationPage.Controls.Add(localizationPath);
         localizationPage.Controls.Add(localizationCard);
 
-        var sourcePage = CreatePage("source", "资料来源", "配置资料来源账号，查询游戏资料，并下载封面、截图、视频等媒体。");
-        var sourceCards = new TableLayoutPanel
+        var sourcePage = CreatePage("source", "资料来源", "选择刮削来源并管理各来源的获取内容。");
+        var sourceLayout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Padding = new Padding(0, 12, 0, 0),
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(2),
             BackColor = Color.Transparent
         };
-        sourceCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        sourceCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        sourceCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        sourceCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        sourceCards.Controls.Add(CreateFeatureCard("单个 / 多选查询", "对游戏列表中当前选中项执行 ScreenScraper 匹配。", "查询所选游戏", async () => await LookupSelectedGamesAsync()), 0, 0);
-        sourceCards.Controls.Add(CreateFeatureCard("批量查询", "跳过已匹配项目，依次查询未匹配游戏。", "开始批量查询", async () => await LookupAllWithScreenScraperAsync()), 1, 0);
-        sourceCards.Controls.Add(CreateFeatureCard("单游戏媒体", "下载当前选中游戏的封面、截图、视频等。", "下载所选媒体", async () => await DownloadSelectedMediaAsync()), 0, 1);
-        sourceCards.Controls.Add(CreateFeatureCard("批量媒体下载", "为已匹配游戏批量下载所需媒体文件。", "批量下载媒体", async () => await DownloadAllMatchedMediaAsync()), 1, 1);
-        var sourceBottom = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(0, 8, 0, 8), WrapContents = true };
-        sourceBottom.Controls.Add(CreateActionButton("资料源账号与凭据设置", async () => await OpenSourceSettingsAsync()));
+        sourceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
+        sourceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var providerList = new ListBox
+        {
+            Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Microsoft YaHei UI", 10F),
+            ItemHeight = 34
+        };
+        providerList.Items.AddRange(new object[] { "ScreenScraper", "IGDB", "MobyGames", "TheGamesDB", "ArcadeDB", "HFSDB" });
+        providerList.SelectedIndex = 0;
+        var providerGroup = new GroupBox { Text = "资料来源", Dock = DockStyle.Fill, Padding = new Padding(8) };
+        providerGroup.Controls.Add(providerList);
+
+        var providerDetail = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16), BackColor = Color.White };
+        var providerTitle = new Label
+        {
+            Text = "ScreenScraper", Dock = DockStyle.Top, Height = 38,
+            Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Bold),
+            ForeColor = Color.FromArgb(30, 41, 59)
+        };
+        var providerDescription = new Label
+        {
+            Dock = DockStyle.Fill, Padding = new Padding(2, 8, 2, 8),
+            Font = new Font("Microsoft YaHei UI", 9.5F), ForeColor = Color.FromArgb(71, 85, 105),
+            Text = "已接入：游戏资料查询、单个与批量查询、媒体下载。\r\n\r\n" +
+                   "支持类别：基本资料、封面、截图、标题画面、Wheel、Marquee、Fan Art、预览视频、说明书。\r\n\r\n" +
+                   "其他来源目前保留配置入口，尚未接入实际查询 API。"
+        };
+        var providerButtons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
+        };
+        providerButtons.Controls.Add(CreateActionButton("账号与类别设置", async () => await OpenSourceSettingsAsync()));
         _cancelBatchLookupButton = new Button
         {
             Text = "停止批量任务", Width = 130, Height = 34, Enabled = false,
@@ -311,21 +334,21 @@ public sealed class MainForm : Form
             FlatStyle = FlatStyle.Flat
         };
         _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
-        sourceBottom.Controls.Add(_cancelBatchLookupButton);
-        var sourceInfo = new GroupBox { Text = "资料来源与资源类别", Dock = DockStyle.Bottom, Height = 130, Padding = new Padding(12), Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
-        var sourceInfoText = new Label
+        providerButtons.Controls.Add(_cancelBatchLookupButton);
+        providerDetail.Controls.Add(providerDescription);
+        providerDetail.Controls.Add(providerButtons);
+        providerDetail.Controls.Add(providerTitle);
+        providerList.SelectedIndexChanged += (_, _) =>
         {
-            Dock = DockStyle.Fill,
-            ForeColor = Color.FromArgb(71, 85, 105),
-            Font = new Font("Microsoft YaHei UI", 9.5F),
-            Text = "在“资料源账号与凭据设置”中选择资料来源并编辑对应凭据。\\r\\n\\r\\n" +
-                   "ScreenScraper：已接入游戏资料查询、批量查询和媒体下载。封面、截图、标题画面、Wheel、Marquee、Fan Art、视频和说明书类别可在下载前选择；每次选择会按资料来源记住。\\r\\n\\r\\n" +
-                   "IGDB、MobyGames、TheGamesDB、ArcadeDB、HFSDB：目前提供凭据配置入口，后续逐一接入对应查询 API。"
+            var name = providerList.SelectedItem?.ToString() ?? "资料来源";
+            providerTitle.Text = name;
+            providerDescription.Text = name == "ScreenScraper"
+                ? "已接入：游戏资料查询、单个与批量查询、媒体下载。\r\n\r\n支持类别：基本资料、封面、截图、标题画面、Wheel、Marquee、Fan Art、预览视频、说明书。\r\n\r\n可在“账号与类别设置”中分别设置该来源的凭据和获取类别。"
+                : "当前版本尚未接入 " + name + " 的实际查询 API。\r\n\r\n可以先保存该来源的账号凭据和类别偏好；接入 API 后即可使用。";
         };
-        sourceInfo.Controls.Add(sourceInfoText);
-        sourcePage.Controls.Add(sourceInfo);
-        sourcePage.Controls.Add(sourceBottom);
-        sourcePage.Controls.Add(sourceCards);
+        sourceLayout.Controls.Add(providerGroup, 0, 0);
+        sourceLayout.Controls.Add(providerDetail, 1, 0);
+        sourcePage.Controls.Add(sourceLayout);
 
         var networkPage = CreatePage("network", "网络设置", "直接配置全局网络连接与代理参数。");
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
