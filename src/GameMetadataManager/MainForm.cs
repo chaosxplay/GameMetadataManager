@@ -1443,10 +1443,11 @@ public sealed class MainForm : Form
 
         var downloaded = 0;
         var skipped = 0;
-        var failed = new List<string>();
+        var failed = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var stoppedByQuota = false;
         var completed = 0;
         var delayMilliseconds = 6000;
+        var downloadConcurrency = 1;
 
         SetBusy(true, "正在准备批量媒体下载…");
         _progressBar.Style = ProgressBarStyle.Blocks;
@@ -1472,34 +1473,79 @@ public sealed class MainForm : Form
                 delayMilliseconds = Math.Max(1200,
                     (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
 
-            foreach (var game in matchedGames)
+            // maxthreads is the authoritative per-account limit returned by ssuserInfos.php.
+            // Cap at six as requested; missing/invalid values safely fall back to one worker.
+            downloadConcurrency = Math.Clamp(quota.MaxThreads, 1, 6);
+            Log($"ScreenScraper 账号授权下载线程数：{quota.MaxThreads}；本次并发数：{downloadConcurrency}。");
+
+            var operations = matchedGames
+                .SelectMany(game => selectedMedia.Select(media => (Game: game, Media: media)))
+                .ToArray();
+            using var workerCancellation = CancellationTokenSource.CreateLinkedTokenSource(batchCancellation.Token);
+            using var requestStartGate = new SemaphoreSlim(1, 1);
+            var lastRequestStart = DateTimeOffset.MinValue;
+            var mediaStateLock = new object();
+
+            try
             {
-                var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game));
-                foreach (var media in selectedMedia)
-                {
-                    batchCancellation.Token.ThrowIfCancellationRequested();
-                    completed++;
-                    _statusLabel.Text = $"批量媒体下载：{completed}/{totalOperations} · {game.Name} · {media.Key}";
-
-                    try
+                await Parallel.ForEachAsync(
+                    operations,
+                    new ParallelOptions
                     {
-                        var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
-                        Directory.CreateDirectory(mediaFolder);
-                        var existingPath = game.Media.TryGetValue(media.Key, out var savedPath) &&
-                            File.Exists(savedPath) && new FileInfo(savedPath).Length > 0
-                                ? savedPath
-                                : FindExistingMediaFile(mediaFolder,
-                                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
-                                    media.Key);
-                        if (existingPath is not null)
-                            game.Media[media.Key] = existingPath;
+                        MaxDegreeOfParallelism = downloadConcurrency,
+                        CancellationToken = workerCancellation.Token
+                    },
+                    async (operation, token) =>
+                    {
+                        var game = operation.Game;
+                        var media = operation.Media;
+                        var current = Interlocked.Increment(ref completed);
+                        if (!IsDisposed && IsHandleCreated)
+                            BeginInvoke(new Action(() =>
+                            {
+                                _statusLabel.Text = $"批量媒体下载：{current}/{totalOperations} · {game.Name} · {media.Key}";
+                                _progressBar.Value = Math.Min(_progressBar.Maximum, current);
+                            }));
 
-                        if (!selection.OverwriteExisting && existingPath is not null)
+                        try
                         {
-                            skipped++;
-                        }
-                        else
-                        {
+                            token.ThrowIfCancellationRequested();
+                            var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game));
+                            var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+                            Directory.CreateDirectory(mediaFolder);
+                            var existingPath = game.Media.TryGetValue(media.Key, out var savedPath) &&
+                                File.Exists(savedPath) && new FileInfo(savedPath).Length > 0
+                                    ? savedPath
+                                    : FindExistingMediaFile(mediaFolder,
+                                        string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
+                                        media.Key);
+                            if (existingPath is not null)
+                            {
+                                lock (mediaStateLock) game.Media[media.Key] = existingPath;
+                            }
+
+                            if (!selection.OverwriteExisting && existingPath is not null)
+                            {
+                                Interlocked.Increment(ref skipped);
+                                return;
+                            }
+
+                            // Space request starts according to the account's per-minute quota,
+                            // but release the gate before downloading so transfers can overlap.
+                            await requestStartGate.WaitAsync(token);
+                            try
+                            {
+                                var wait = TimeSpan.FromMilliseconds(delayMilliseconds) -
+                                    (DateTimeOffset.UtcNow - lastRequestStart);
+                                if (lastRequestStart != DateTimeOffset.MinValue && wait > TimeSpan.Zero)
+                                    await Task.Delay(wait, token);
+                                lastRequestStart = DateTimeOffset.UtcNow;
+                            }
+                            finally
+                            {
+                                requestStartGate.Release();
+                            }
+
                             var fileBaseName = Path.GetFileNameWithoutExtension(
                                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
                             var result = await client.DownloadMediaAsync(
@@ -1509,63 +1555,57 @@ public sealed class MainForm : Form
                                 media,
                                 mediaFolder,
                                 fileBaseName,
-                                batchCancellation.Token,
+                                token,
                                 selection.OverwriteExisting ? existingPath : null);
                             if (result.Downloaded)
                             {
-                                game.Media[media.Key] = result.FilePath;
-                                downloaded++;
+                                lock (mediaStateLock) game.Media[media.Key] = result.FilePath;
+                                Interlocked.Increment(ref downloaded);
                             }
                             else if (result.Message.Contains("CRCOK", StringComparison.OrdinalIgnoreCase) ||
                                      result.Message.Contains("MD5OK", StringComparison.OrdinalIgnoreCase) ||
                                      result.Message.Contains("SHA1OK", StringComparison.OrdinalIgnoreCase))
                             {
-                                skipped++;
+                                Interlocked.Increment(ref skipped);
                             }
                             else
                             {
-                                skipped++;
+                                Interlocked.Increment(ref skipped);
                                 if (result.Message.Contains("NOMEDIA", StringComparison.OrdinalIgnoreCase))
-                                    failed.Add($"{game.Name} / {media.Key}：该游戏没有此类媒体。");
+                                    failed.Enqueue($"{game.Name} / {media.Key}：该游戏没有此类媒体。");
                             }
                         }
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
-                    catch (HttpRequestException ex) when (ex.StatusCode is
-                        System.Net.HttpStatusCode.TooManyRequests or
-                        (System.Net.HttpStatusCode)430 or
-                        (System.Net.HttpStatusCode)431)
-                    {
-                        failed.Add($"{game.Name} / {media.Key}：{ex.Message}");
-                        stoppedByQuota = true;
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        failed.Add($"{game.Name} / {media.Key}：{ex.Message}");
-                    }
-                    finally
-                    {
-                        _progressBar.Value = Math.Min(_progressBar.Maximum, completed);
-                    }
-
-                    if (completed < totalOperations)
-                        await Task.Delay(TimeSpan.FromMilliseconds(delayMilliseconds), batchCancellation.Token);
-                }
-
-                if (stoppedByQuota) break;
+                        catch (OperationCanceledException)
+                        {
+                            throw;
+                        }
+                        catch (HttpRequestException ex) when (ex.StatusCode is
+                            System.Net.HttpStatusCode.TooManyRequests or
+                            (System.Net.HttpStatusCode)430 or
+                            (System.Net.HttpStatusCode)431)
+                        {
+                            failed.Enqueue($"{game.Name} / {media.Key}：{ex.Message}");
+                            stoppedByQuota = true;
+                            workerCancellation.Cancel();
+                        }
+                        catch (Exception ex)
+                        {
+                            failed.Enqueue($"{game.Name} / {media.Key}：{ex.Message}");
+                        }
+                    });
+            }
+            catch (OperationCanceledException) when (stoppedByQuota)
+            {
+                // A quota response cancels pending work; already completed files are retained.
             }
         }
         catch (OperationCanceledException)
         {
-            failed.Add("用户已手动停止批量媒体下载；已完成的文件和路径会保留。");
+            failed.Enqueue("用户已手动停止批量媒体下载；已完成的文件和路径会保留。");
         }
         catch (Exception ex)
         {
-            failed.Add("批量媒体任务未能继续：" + ex.Message);
+            failed.Enqueue("批量媒体任务未能继续：" + ex.Message);
         }
         finally
         {
