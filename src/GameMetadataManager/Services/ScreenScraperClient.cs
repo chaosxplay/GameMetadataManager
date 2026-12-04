@@ -340,9 +340,9 @@ public sealed class ScreenScraperClient : IDisposable
         CancellationToken cancellationToken)
     {
         var raw = Path.GetFileNameWithoutExtension(game.RomPath);
-        var cleaned = System.Text.RegularExpressions.Regex.Replace(raw, @"\\[[^\\]]*\\]|\\([^)]*\\)", " ");
-        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"[_\\.]+", " ");
-        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\\s+", " ").Trim();
+        var cleaned = System.Text.RegularExpressions.Regex.Replace(raw, @"\[[^\]]*\]|\([^)]*\)", " ");
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"[_\.]+", " ");
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s+", " ").Trim();
         if (cleaned.Length < 2) return null;
 
         await Task.Delay(1200, cancellationToken);
