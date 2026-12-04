@@ -13,12 +13,6 @@ public sealed class GameMetadata
     [Browsable(false)]
     public long FileSizeBytes { get; set; }
     [Browsable(false)]
-    public string Crc32 { get; set; } = "";
-    [Browsable(false)]
-    public string Md5 { get; set; } = "";
-    [Browsable(false)]
-    public string Sha1 { get; set; } = "";
-    [Browsable(false)]
     public string ScreenScraperGameId { get; set; } = "";
     [Browsable(false)]
     public string ScreenScraperSystemId { get; set; } = "";
