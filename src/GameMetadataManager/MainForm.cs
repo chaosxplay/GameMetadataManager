@@ -20,7 +20,6 @@ public sealed class MainForm : Form
         GridLines = true, MultiSelect = true, CheckBoxes = true
     };
     private readonly Label _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
-    private readonly TextBox _searchBox = new() { Width = 250, PlaceholderText = "搜索名称、文件名、开发商、类型…" };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
     private readonly ToolStripStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
@@ -41,6 +40,7 @@ public sealed class MainForm : Form
     private CheckedListBox? _providerList;
     private string _currentFolder = "";
     private string _currentGamelistPath = "";
+    private string _directoryScrapePlatformId = "";
 
     public MainForm()
     {
@@ -60,9 +60,6 @@ public sealed class MainForm : Form
             _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
         _platformBox.Items.Insert(0, new PlatformChoice("", "自动识别"));
         _platformBox.SelectedIndex = 0;
-        _searchBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        _searchBox.Width = 220;
-        _searchBox.TextChanged += (_, _) => RefreshGameRows();
 
         _gamesList.Columns.Add("游戏名称", 250);
         _gamesList.Columns.Add("平台", 125);
@@ -165,9 +162,6 @@ public sealed class MainForm : Form
         gameActions.Controls.Add(new Label { Text = "平台：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         _platformBox.Width = 190;
         gameActions.Controls.Add(_platformBox);
-        gameActions.Controls.Add(new Label { Text = "筛选：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
-        _searchBox.Width = 230;
-        gameActions.Controls.Add(_searchBox);
 
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 27, Padding = new Padding(3, 4, 3, 2) };
         _folderLabel.AutoEllipsis = true;
@@ -192,9 +186,6 @@ public sealed class MainForm : Form
             await Task.CompletedTask;
         }));
         romFooter.Controls.Add(CreateActionButton("查询所选游戏", async () => await LookupSelectedGamesAsync()));
-        romFooter.Controls.Add(CreateActionButton("查询全部游戏", async () => await LookupAllWithScreenScraperAsync()));
-        romFooter.Controls.Add(CreateActionButton("下载所选媒体", async () => await DownloadSelectedMediaAsync()));
-        romFooter.Controls.Add(CreateActionButton("批量下载媒体", async () => await DownloadAllMatchedMediaAsync()));
         _romFilesList.Columns[0].Width = 1100;
         gamePage.Controls.Add(_romFilesList);
         gamePage.Controls.Add(romFooter);
@@ -572,9 +563,9 @@ public sealed class MainForm : Form
             _geminiModelBox.Text = geminiModel;
         if (!string.IsNullOrEmpty(settings.LastPlatformId))
         {
-            for (var i = 0; i < _platformBox.Items.Count; i++)
-                if (_platformBox.Items[i] is PlatformChoice p && p.Id == settings.LastPlatformId)
-                    _platformBox.SelectedIndex = i;
+            var savedPlatform = PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(settings.LastPlatformId, StringComparison.OrdinalIgnoreCase));
+            _platformBox.Text = savedPlatform?.DisplayName ?? settings.LastPlatformId;
+            _directoryScrapePlatformId = settings.LastPlatformId;
         }
     }
 
@@ -589,6 +580,18 @@ public sealed class MainForm : Form
         Log("选择 ROM 目录：" + _currentFolder);
         await ScanAsync();
     }
+
+    private static string? ResolvePlatformId(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Equals("自动识别", StringComparison.OrdinalIgnoreCase)) return null;
+        var match = PlatformDefinition.All.FirstOrDefault(platform =>
+            platform.Id.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            platform.DisplayName.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase));
+        return match?.Id;
+    }
+
+    private string GetScrapePlatformId(GameMetadata game) =>
+        string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? game.PlatformId : _directoryScrapePlatformId;
 
     private static string? InferPlatformIdFromFolderName(string folder)
     {
@@ -610,12 +613,21 @@ public sealed class MainForm : Form
         _romFilesList.Items.Clear();
         try
         {
-            var selected = _platformBox.SelectedItem as PlatformChoice;
-            var platformId = _platformBox.SelectedIndex > 0 && selected is not null ? selected.Id : _platformBox.Text.Trim();
-            if (string.IsNullOrWhiteSpace(platformId) || platformId == "自动识别")
-                platformId = InferPlatformIdFromFolderName(_currentFolder) ?? "";
+                var requestedPlatformId = ResolvePlatformId(_platformBox.Text);
+            var folderPlatformId = InferPlatformIdFromFolderName(_currentFolder);
             var progress = new Progress<int>(value => _progressBar.Value = Math.Clamp(value, 0, 100));
-            var found = await _scanner.ScanAsync(_currentFolder, string.IsNullOrWhiteSpace(platformId) || platformId == "自动识别" ? null : platformId, progress);
+            // Scan all supported extensions first. Per-ROM platform detection remains intact;
+            // the directory platform is used only for ScreenScraper system resolution.
+            var found = await _scanner.ScanAsync(_currentFolder, null, progress);
+            var detectedPlatform = found.Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) && game.PlatformId != "unknown")
+                .GroupBy(game => game.PlatformId, StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(group => group.Count()).FirstOrDefault()?.Key;
+            _directoryScrapePlatformId = requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? "";
+            if (string.IsNullOrWhiteSpace(_platformBox.Text) || _platformBox.Text == "自动识别")
+                _platformBox.Text = _directoryScrapePlatformId.Length > 0
+                    ? PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? _directoryScrapePlatformId
+                    : "自动识别";
+            Log("目录刮削平台：" + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? "未能确定" : _directoryScrapePlatformId));
             _games.AddRange(found);
             _currentGamelistPath = Path.Combine(_currentFolder, "gamelist.xml");
             var imported = 0;
@@ -634,7 +646,7 @@ public sealed class MainForm : Form
             _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
             var settings = await _settingsStore.LoadAsync();
             settings.LastRomFolder = _currentFolder;
-            settings.LastPlatformId = platformId == "自动识别" ? "" : platformId;
+            settings.LastPlatformId = _directoryScrapePlatformId;
             await _settingsStore.SaveAsync(settings);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "扫描失败", MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = "扫描失败"; }
@@ -773,7 +785,7 @@ public sealed class MainForm : Form
 
     private async Task UpdateRomNameCnAsync()
     {
-        var platformIds = _games.Select(game => game.PlatformId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var platformIds = _games.Select(GetScrapePlatformId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         if (platformIds.Length == 0)
         {
             MessageBox.Show(this, "请先在“游戏选择”中扫描 ROM 目录，以确定需要更新的平台。", "没有平台信息",
@@ -1140,11 +1152,11 @@ public sealed class MainForm : Form
         }
 
         var invalidPlatforms = pending
-            .Where(game => string.IsNullOrWhiteSpace(game.PlatformId) ||
-                game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase) ||
+            .Where(game => string.IsNullOrWhiteSpace(GetScrapePlatformId(game)) ||
+                GetScrapePlatformId(game).Equals("unknown", StringComparison.OrdinalIgnoreCase) ||
                 !PlatformDefinition.All.Any(platform =>
-                    platform.Id.Equals(game.PlatformId, StringComparison.OrdinalIgnoreCase)))
-            .Select(game => game.PlatformId)
+                    platform.Id.Equals(GetScrapePlatformId(game), StringComparison.OrdinalIgnoreCase)))
+            .Select(GetScrapePlatformId)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
         if (invalidPlatforms.Length > 0)
@@ -1207,20 +1219,20 @@ public sealed class MainForm : Form
                     if (!File.Exists(game.RomPath))
                         throw new FileNotFoundException("ROM 文件不存在", game.RomPath);
 
-                    if (!systemIds.TryGetValue(game.PlatformId, out var systemId))
+                    if (!systemIds.TryGetValue(GetScrapePlatformId(game), out var systemId))
                     {
-                        if (platformResolutionErrors.TryGetValue(game.PlatformId, out var previousError))
+                        if (platformResolutionErrors.TryGetValue(GetScrapePlatformId(game), out var previousError))
                             throw new InvalidOperationException(previousError);
 
                         try
                         {
                             systemId = await client.ResolveSystemIdAsync(
-                                game.PlatformId, settings.ApiCredentials, batchCancellation.Token);
-                            systemIds.Add(game.PlatformId, systemId);
+                                GetScrapePlatformId(game), settings.ApiCredentials, batchCancellation.Token);
+                            systemIds.Add(GetScrapePlatformId(game), systemId);
                         }
                         catch (Exception ex) when (ex is not OperationCanceledException)
                         {
-                            platformResolutionErrors[game.PlatformId] = ex.Message;
+                            platformResolutionErrors[GetScrapePlatformId(game)] = ex.Message;
                             throw;
                         }
                     }
@@ -1334,7 +1346,7 @@ public sealed class MainForm : Form
                 _statusLabel.Text = $"查询所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
                 try
                 {
-                    var systemId = await client.ResolveSystemIdAsync(game.PlatformId, settings.ApiCredentials);
+                    var systemId = await client.ResolveSystemIdAsync(GetScrapePlatformId(game), settings.ApiCredentials);
                     var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
                     if (result is null)
                     {
@@ -1502,7 +1514,7 @@ public sealed class MainForm : Form
 
             foreach (var game in matchedGames)
             {
-                var platformFolder = Path.Combine(settings.OutputFolder, game.PlatformId);
+                var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game));
                 foreach (var media in selectedMedia)
                 {
                     batchCancellation.Token.ThrowIfCancellationRequested();
