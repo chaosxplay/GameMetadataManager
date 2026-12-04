@@ -987,7 +987,8 @@ public sealed class MainForm : Form
             {
                 var result = await client.DownloadMediaAsync(
                     settings.ApiCredentials, game.ScreenScraperSystemId, game.ScreenScraperGameId,
-                    media, mediaFolder, fileBaseName, cancellationToken);
+                    media, mediaFolder, fileBaseName, cancellationToken,
+                    mediaAssets: game.ScreenScraperMediaAssets);
                 if (result.Downloaded)
                 {
                     game.Media[media.Key] = result.FilePath;
@@ -1032,6 +1033,7 @@ public sealed class MainForm : Form
         }
         game.ScreenScraperGameId = result.Id;
         game.ScreenScraperSystemId = systemId;
+        game.ScreenScraperMediaAssets = result.MediaAssets.ToList();
         game.Source = "ScreenScraper";
     }
 
