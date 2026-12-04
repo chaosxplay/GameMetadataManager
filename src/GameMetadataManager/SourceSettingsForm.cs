@@ -2,8 +2,9 @@ using GameMetadataManager.Services;
 
 namespace GameMetadataManager;
 
-internal sealed class SourceSettingsForm : Form
+internal sealed class SourceSettingsForm : UserControl
 {
+    public AppSettings Settings => _settings;
     private readonly AppSettings _settings;
     private readonly TextBox _outputFolder = new() { Dock = DockStyle.Fill };
     private readonly ComboBox _provider = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
@@ -30,13 +31,7 @@ internal sealed class SourceSettingsForm : Form
     public SourceSettingsForm(AppSettings settings)
     {
         _settings = settings;
-        Text = "资料来源设置";
-        StartPosition = FormStartPosition.CenterParent;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ShowInTaskbar = false;
-        ClientSize = new Size(760, 660);
+        Dock = DockStyle.Fill;
         Font = new Font("Microsoft YaHei UI", 9F);
 
         _outputFolder.Text = string.IsNullOrWhiteSpace(settings.OutputFolder)
@@ -45,10 +40,9 @@ internal sealed class SourceSettingsForm : Form
             _provider.Items.Add(name);
         _provider.SelectedIndex = 0;
 
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1, RowCount = 3 };
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(4), ColumnCount = 1, RowCount = 2 };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
 
         var output = new GroupBox { Text = "媒体管理", Dock = DockStyle.Fill, Padding = new Padding(10) };
         var outputLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1 };
@@ -133,24 +127,22 @@ internal sealed class SourceSettingsForm : Form
         RefreshCredentialRows();
         LoadProviderCategories();
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 8, 0, 0) };
-        var save = new Button { Text = "保存", Width = 100, DialogResult = DialogResult.OK };
-        save.Click += (_, _) =>
-        {
-            _settings.OutputFolder = _outputFolder.Text.Trim();
-            SaveProviderCategories();
-        };
-        var cancel = new Button { Text = "取消", Width = 100, DialogResult = DialogResult.Cancel };
-        buttons.Controls.Add(save);
-        buttons.Controls.Add(cancel);
-
         root.Controls.Add(output, 0, 0);
         root.Controls.Add(credentials, 0, 1);
-        root.Controls.Add(buttons, 0, 2);
         Controls.Add(root);
         GmmTheme.Apply(this);
-        AcceptButton = save;
-        CancelButton = cancel;
+    }
+
+    public void SelectProvider(string provider)
+    {
+        var index = _provider.Items.IndexOf(provider);
+        if (index >= 0 && _provider.SelectedIndex != index) _provider.SelectedIndex = index;
+    }
+
+    public void SaveChanges()
+    {
+        _settings.OutputFolder = _outputFolder.Text.Trim();
+        SaveProviderCategories();
     }
 
     private void ChangeProviderCategories()
