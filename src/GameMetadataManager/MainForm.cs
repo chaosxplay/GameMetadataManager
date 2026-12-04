@@ -912,7 +912,6 @@ public sealed class MainForm : Form
         }
         try
         {
-            var romRoot = Directory.Exists(_currentFolder) ? _currentFolder : Path.GetDirectoryName(_currentGamelistPath)!;
             await _xmlStore.ExportAsync(_currentGamelistPath, _games);
             _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
             Log($"保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
