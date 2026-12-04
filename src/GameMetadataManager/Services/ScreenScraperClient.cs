@@ -568,8 +568,24 @@ public sealed class ScreenScraperClient : IDisposable
             throw CreateApiException(response.StatusCode);
         if (string.IsNullOrWhiteSpace(body))
             throw new InvalidOperationException("ScreenScraper API 返回了空响应。");
-        try { using var _ = JsonDocument.Parse(body); }
-        catch (JsonException ex) { throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex); }
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var header = FindObjectProperty(document.RootElement, "header");
+            var success = ReadText(header, "success");
+            if (!string.IsNullOrWhiteSpace(success) &&
+                !success.Equals("true", StringComparison.OrdinalIgnoreCase))
+            {
+                var apiError = ReadText(header, "error");
+                throw new InvalidOperationException(
+                    "ScreenScraper API 未成功处理请求：" +
+                    (string.IsNullOrWhiteSpace(apiError) ? "未提供错误说明。" : apiError));
+            }
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex);
+        }
         return body;
     }
 
