@@ -348,7 +348,9 @@ public sealed class ScreenScraperClient : IDisposable
         await Task.Delay(1200, cancellationToken);
         var candidates = await SearchGamesAsync(credentials, cleaned, systemId, cancellationToken);
         var ranked = candidates
-            .Select(candidate => (Game: candidate, Score: NameSimilarity(cleaned, candidate.Name)))
+            .Select(candidate => (Game: candidate, Score: candidate.AlternateNames
+                .Append(candidate.Name).Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => NameSimilarity(cleaned, name)).DefaultIfEmpty(0).Max()))
             .Where(item => item.Score >= 0.84)
             .OrderByDescending(item => item.Score)
             .ToArray();
@@ -433,7 +435,8 @@ public sealed class ScreenScraperClient : IDisposable
             ReadLocalizedText(element, "dates",
                 ["date_eu", "date_us", "date_jp", "date_fr"], "date_"),
             ReadLocalizedText(element, "genres",
-                Array.Empty<string>(), "genre_"));
+                Array.Empty<string>(), "genre_"),
+            ReadAllNames(element));
     }
 
     public async Task<ScreenScraperMediaResult> DownloadMediaAsync(
@@ -628,6 +631,19 @@ public sealed class ScreenScraperClient : IDisposable
     private static bool IsDiscImage(string path) =>
         new[] { ".iso", ".chd", ".cso", ".pbp", ".rvz", ".wbfs", ".ciso", ".cue" }
             .Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+    private static string[] ReadAllNames(JsonElement element)
+    {
+        var names = FindProperty(element, "noms");
+        if (names.ValueKind == JsonValueKind.Array)
+            return names.EnumerateArray().Select(item => ReadText(item, "text"))
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (names.ValueKind == JsonValueKind.Object)
+            return CollectStrings(names).Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        return [];
+    }
 
     private static string ReadPreferredName(JsonElement element)
     {
@@ -840,7 +856,7 @@ public sealed record ScreenScraperQuota(
 public sealed record ScreenScraperSystem(string Id, string Name, string ParentId);
 public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
-    string Rating, string Synopsis, string ReleaseDate, string Genre);
+    string Rating, string Synopsis, string ReleaseDate, string Genre, string[] AlternateNames);
 
 public enum ScreenScraperMediaKind { Image, Video, Manual }
 
