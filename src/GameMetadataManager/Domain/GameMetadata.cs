@@ -24,7 +24,7 @@ public sealed class GameMetadata
     public string ScreenScraperSystemId { get; set; } = "";
     [Category("基本资料"), DisplayName("平台 ID")]
     public string PlatformId { get; set; } = "";
-    [Browsable(false)]
+    [Category("基本资料"), DisplayName("游戏名称")]
     public string Name { get; set; } = "";
     [Category("基本资料"), DisplayName("游戏简介")]
     public string Description { get; set; } = "";
