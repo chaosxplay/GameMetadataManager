@@ -221,6 +221,20 @@ public sealed class MainForm : Form
             Text = "游戏记录：扫描 ROM 目录后显示\r\n中文名称表：RomNameCN\\<平台 ID>.csv（例如 3ds.csv）\r\n导入和导出：以当前 ROM 目录作为相对路径基准\r\n提示：修改后请保存 gamelist.xml，才能写回 ES-DE 数据。"
         };
         listInfo.Controls.Add(listInfoText);
+        var gameSplit = new SplitContainer
+        {
+            Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 430,
+            Panel1MinSize = 260, Panel2MinSize = 320
+        };
+        gameSplit.Panel1.Controls.Add(_gamesList);
+        var editorSplit = new SplitContainer
+        {
+            Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 180,
+            Panel1MinSize = 90, Panel2MinSize = 140
+        };
+        editorSplit.Panel1.Controls.Add(_details);
+        editorSplit.Panel2.Controls.Add(_metadataEditor);
+        gameSplit.Panel2.Controls.Add(editorSplit);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0), BackColor = Color.White };
         var listSummary = new Label
         {
