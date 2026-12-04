@@ -150,6 +150,17 @@ public sealed class ScreenScraperClient : IDisposable
         if (platform is null)
             throw new InvalidOperationException($"GMM 平台“{platformId}”尚无 ScreenScraper 平台识别规则。");
 
+        // Keep the same authoritative platform IDs used by Skyscraper's ScreenScraper module.
+        var knownIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["megadrive"] = "1", ["mastersystem"] = "2", ["nes"] = "3", ["snes"] = "4",
+            ["gb"] = "9", ["gbc"] = "10", ["gba"] = "12", ["gc"] = "13", ["n64"] = "14",
+            ["nds"] = "15", ["wii"] = "16", ["3ds"] = "17", ["psx"] = "57", ["ps2"] = "58",
+            ["psp"] = "61", ["arcade"] = "75", ["gamegear"] = "21", ["pcengine"] = "31",
+            ["neogeo"] = "142", ["switch"] = "225"
+        };
+        if (knownIds.TryGetValue(platform.Id, out var knownId)) return knownId;
+
         var systems = await GetCachedSystemsAsync(credentials, cancellationToken);
         var exactName = NormalizeSystemName(platform.DisplayName);
         var exactMatches = systems
@@ -302,7 +313,6 @@ public sealed class ScreenScraperClient : IDisposable
         query["md5"] = hashes.Md5;
         query["sha1"] = hashes.Sha1;
         query["systemeid"] = systemId.Trim();
-        query["romtype"] = IsDiscImage(game.RomPath) ? "iso" : "rom";
         query["romnom"] = Path.GetFileName(game.RomPath);
         query["romtaille"] = game.FileSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
@@ -570,16 +580,36 @@ public sealed class ScreenScraperClient : IDisposable
     private static string ReadPreferredName(JsonElement element)
     {
         var names = FindProperty(element, "noms");
-        if (names.ValueKind != JsonValueKind.Object) return "";
-        foreach (var key in new[] { "nom_zh", "nom_tw", "nom_eu", "nom_us", "nom_jp", "nom_fr", "nom_ss" })
+        if (names.ValueKind == JsonValueKind.Array)
         {
-            var value = ReadText(names, key);
-            if (!string.IsNullOrWhiteSpace(value)) return value;
+            var entries = names.EnumerateArray().ToArray();
+            foreach (var language in new[] { "zh", "zh-cn", "zh-tw", "tw" })
+            {
+                var value = entries.Where(item => ReadText(item, "langue").Equals(language, StringComparison.OrdinalIgnoreCase))
+                    .Select(item => ReadText(item, "text")).FirstOrDefault(text => !string.IsNullOrWhiteSpace(text));
+                if (!string.IsNullOrWhiteSpace(value)) return value;
+            }
+            foreach (var region in new[] { "eu", "us", "wor", "jp", "ss", "fr" })
+            {
+                var value = entries.Where(item => ReadText(item, "region").Equals(region, StringComparison.OrdinalIgnoreCase))
+                    .Select(item => ReadText(item, "text")).FirstOrDefault(text => !string.IsNullOrWhiteSpace(text));
+                if (!string.IsNullOrWhiteSpace(value)) return value;
+            }
+            return entries.Select(item => ReadText(item, "text"))
+                .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text)) ?? "";
         }
-        foreach (var property in names.EnumerateObject())
+        if (names.ValueKind == JsonValueKind.Object)
         {
-            var value = property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString() : "";
-            if (!string.IsNullOrWhiteSpace(value)) return value;
+            foreach (var key in new[] { "nom_zh", "nom_tw", "nom_eu", "nom_us", "nom_jp", "nom_fr", "nom_ss", "text" })
+            {
+                var value = FirstString(FindProperty(names, key));
+                if (!string.IsNullOrWhiteSpace(value)) return value;
+            }
+            foreach (var property in names.EnumerateObject())
+            {
+                var value = FirstString(property.Value);
+                if (!string.IsNullOrWhiteSpace(value)) return value;
+            }
         }
         return "";
     }
@@ -671,6 +701,7 @@ public sealed class ScreenScraperClient : IDisposable
             JsonValueKind.Number => value.ToString(),
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",
+            JsonValueKind.Object or JsonValueKind.Array => FirstString(value),
             _ => ""
         };
     }
