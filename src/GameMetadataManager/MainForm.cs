@@ -46,7 +46,7 @@ public sealed class MainForm : Form
         AppPaths.EnsureDirectories();
         Text = "游戏资料管理器 - Game Metadata Manager";
         MinimumSize = new Size(1000, 680);
-        Size = new Size(1320, 820);
+        Size = new Size(1500, 1000);
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
@@ -200,8 +200,6 @@ public sealed class MainForm : Form
         };
         listTools.Controls.Add(CreateActionButton("导入 gamelist.xml", async () => await ImportGamelistAsync()));
         listTools.Controls.Add(CreateActionButton("保存 gamelist.xml", async () => await ExportGamelistAsync()));
-        listTools.Controls.Add(CreateActionButton("计算所选 ROM 哈希", async () => await ComputeSelectedHashAsync()));
-        listTools.Controls.Add(CreateActionButton("计算全部 ROM 哈希", async () => await ComputeAllHashesAsync()));
         var listInfo = new GroupBox
         {
             Text = "当前工作集", Dock = DockStyle.Fill,
@@ -371,32 +369,24 @@ public sealed class MainForm : Form
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
         var networkCard = new GroupBox
         {
-            Text = "代理服务器", Dock = DockStyle.Top, Height = 390, Padding = new Padding(16),
+            Text = "代理服务器", Dock = DockStyle.Top, Height = 330, Padding = new Padding(16),
             Font = new Font("Microsoft YaHei UI", 10F)
         };
         _networkProxyType.Items.AddRange(new object[] { "不使用代理", "HTTP", "HTTPS", "SOCKS5" });
-        var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 264, ColumnCount = 3, RowCount = 6 };
+        var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 220, ColumnCount = 2, RowCount = 5 };
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
-        for (var i = 0; i < 6; i++) networkFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        for (var i = 0; i < 5; i++) networkFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         networkFields.Controls.Add(new Label { Text = "代理类型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
         networkFields.Controls.Add(_networkProxyType, 1, 0);
-        networkFields.Controls.Add(new Label { Text = "HTTP / HTTPS / SOCKS5", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 0);
         networkFields.Controls.Add(new Label { Text = "服务器地址：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
         networkFields.Controls.Add(_networkProxyAddress, 1, 1);
-        networkFields.Controls.Add(new Label { Text = "IP 或域名", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 1);
         networkFields.Controls.Add(new Label { Text = "端口：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
         networkFields.Controls.Add(_networkProxyPort, 1, 2);
-        networkFields.Controls.Add(new Label { Text = "1–65535", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 2);
         networkFields.Controls.Add(new Label { Text = "用户名：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
         networkFields.Controls.Add(_networkProxyUsername, 1, 3);
-        networkFields.Controls.Add(new Label { Text = "可选，取决于代理服务器认证方式", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 3);
         networkFields.Controls.Add(new Label { Text = "密码：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
         networkFields.Controls.Add(_networkProxyPassword, 1, 4);
-        networkFields.Controls.Add(new Label { Text = "可选；密码使用 Windows DPAPI 加密保存在本机", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 4);
-        networkFields.Controls.Add(new Label { Text = "说明：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 5);
-        networkFields.Controls.Add(new Label { Text = "网络设置对所有资料来源统一生效", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 1, 5);
         var networkSave = CreateActionButton("保存网络设置", async () => await SaveNetworkSettingsInlineAsync());
         networkSave.Dock = DockStyle.None;
         networkSave.AutoSize = false;
@@ -1039,90 +1029,6 @@ public sealed class MainForm : Form
         _metadataEditor.SelectedObject = null;
         RefreshGameRows();
         _statusLabel.Text = "已从列表移除：" + game.Name + "（ROM 文件未删除）";
-    }
-
-    private async Task ComputeSelectedHashAsync()
-    {
-        if (_gamesList.SelectedItems.Count == 0) return;
-        if (_gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
-        SetBusy(true, "正在一次读取计算 CRC32 / MD5 / SHA-1…");
-        try
-        {
-            var hashes = await HashService.ComputeAllAsync(game.RomPath);
-            game.FileSizeBytes = hashes.SizeBytes;
-            game.Crc32 = hashes.Crc32;
-            game.Md5 = hashes.Md5;
-            game.Sha1 = hashes.Sha1;
-            _statusLabel.Text = "CRC32 / MD5 / SHA-1 已计算并写入当前记录";
-        }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "哈希计算失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
-        finally { SetBusy(false); }
-    }
-
-    private async Task ComputeAllHashesAsync()
-    {
-        if (_games.Count == 0)
-        {
-            MessageBox.Show(this, "请先扫描 ROM 目录或导入 gamelist.xml。", "没有游戏记录",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-
-        var result = MessageBox.Show(this,
-            $"将依次为当前列表中的 {_games.Count} 个 ROM 计算 CRC32、MD5 和 SHA-1。\r\n\r\n" +
-            "大型文件和大量游戏可能需要较长时间。是否继续？",
-            "批量计算 ROM 哈希", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-        if (result != DialogResult.Yes) return;
-
-        var completed = 0;
-        var failed = new List<string>();
-        SetBusy(true, "准备批量计算哈希…");
-        _progressBar.Style = ProgressBarStyle.Blocks;
-        _progressBar.Minimum = 0;
-        _progressBar.Maximum = _games.Count;
-        _progressBar.Value = 0;
-
-        try
-        {
-            foreach (var game in _games)
-            {
-                try
-                {
-                    if (!File.Exists(game.RomPath))
-                        throw new FileNotFoundException("ROM 文件不存在", game.RomPath);
-
-                    var hashes = await HashService.ComputeAllAsync(game.RomPath);
-                    game.FileSizeBytes = hashes.SizeBytes;
-                    game.Crc32 = hashes.Crc32;
-                    game.Md5 = hashes.Md5;
-                    game.Sha1 = hashes.Sha1;
-                    completed++;
-                }
-                catch (Exception ex)
-                {
-                    failed.Add($"{game.Name}：{ex.Message}");
-                }
-
-                _progressBar.Value = Math.Min(_progressBar.Maximum, _progressBar.Value + 1);
-                _statusLabel.Text = $"正在计算 ROM 哈希：{_progressBar.Value}/{_games.Count}（成功 {completed}，失败 {failed.Count}）";
-                await Task.Yield();
-            }
-
-            RefreshGameRows();
-            var summary = $"批量哈希计算完成。\r\n成功：{completed}\r\n失败：{failed.Count}";
-            if (failed.Count > 0)
-                summary += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(30)) +
-                    (failed.Count > 30 ? $"\r\n……另有 {failed.Count - 30} 项未显示。" : "");
-            summary += "\r\n\r\n请保存 gamelist.xml 以导出哈希及文件大小。";
-
-            _statusLabel.Text = $"批量哈希完成：成功 {completed} / {_games.Count}";
-            MessageBox.Show(this, summary, "批量哈希结果", MessageBoxButtons.OK,
-                failed.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
-        }
-        finally
-        {
-            SetBusy(false);
-        }
     }
 
     private async Task LookupAllWithScreenScraperAsync()
