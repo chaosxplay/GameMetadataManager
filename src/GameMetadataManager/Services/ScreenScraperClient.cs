@@ -438,22 +438,18 @@ public sealed class ScreenScraperClient : IDisposable
     }
 
     public async Task<ScreenScraperMediaResult> DownloadMediaAsync(
-        IReadOnlyDictionary<string, string> credentials,
-        string systemId,
-        string gameId,
         ScreenScraperMediaDefinition media,
         string destinationDirectory,
         string fileBaseName,
-        CancellationToken cancellationToken = default,
-        string? existingMediaPath = null,
-        IReadOnlyList<ScreenScraperMediaAsset>? mediaAssets = null)
+        IReadOnlyList<ScreenScraperMediaAsset> mediaAssets,
+        CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(systemId) || string.IsNullOrWhiteSpace(gameId))
-            throw new ArgumentException("下载媒体需要有效的 ScreenScraper 系统 ID 和游戏 ID。");
+        ArgumentNullException.ThrowIfNull(media);
+        ArgumentNullException.ThrowIfNull(mediaAssets);
         if (string.IsNullOrWhiteSpace(destinationDirectory))
             throw new ArgumentException("媒体输出目录不能为空。", nameof(destinationDirectory));
 
-        var asset = SelectMediaAsset(media, mediaAssets ?? Array.Empty<ScreenScraperMediaAsset>());
+        var asset = SelectMediaAsset(media, mediaAssets);
         if (asset is null)
             return new ScreenScraperMediaResult(media.Key, false,
                 "API 游戏资料未提供符合该类别和地区优先级的媒体资源。", "");
