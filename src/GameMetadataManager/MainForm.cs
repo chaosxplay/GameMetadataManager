@@ -37,6 +37,7 @@ public sealed class MainForm : Form
     private readonly List<GameMetadata> _games = [];
     private CancellationTokenSource? _batchLookupCancellation;
     private Panel? _sourceSettingsHost;
+    private Panel? _sourceMediaHost;
     private ListBox? _providerList;
     private string _currentFolder = "";
     private string _currentGamelistPath = "";
@@ -356,6 +357,7 @@ public sealed class MainForm : Form
         sourceLayout.Controls.Add(sourceMediaHost, 0, 0);
         sourcePage.Controls.Add(sourceLayout);
         _sourceSettingsHost = providerSettingsHost;
+        _sourceMediaHost = sourceMediaHost;
         _providerList = providerList;
         providerList.SelectedIndexChanged += (_, _) =>
         {
@@ -530,10 +532,7 @@ public sealed class MainForm : Form
         {
             var sourcePanel = new SourceSettingsForm(settings) { Dock = DockStyle.Fill };
             _sourceSettingsHost.Controls.Add(sourcePanel);
-            var mediaHost = _sourceSettingsHost.Parent?.Parent?.Parent?.Controls
-                .OfType<Panel>().FirstOrDefault();
-            if (mediaHost is not null)
-                mediaHost.Controls.Add(sourcePanel.MediaManagementControl);
+            _sourceMediaHost?.Controls.Add(sourcePanel.MediaManagementControl);
             sourcePanel.SelectProvider(_providerList?.SelectedItem?.ToString() ?? "ScreenScraper");
         }
         if (Directory.Exists(settings.LastRomFolder))
