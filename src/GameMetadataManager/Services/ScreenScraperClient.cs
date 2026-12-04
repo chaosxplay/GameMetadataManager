@@ -293,7 +293,7 @@ public sealed class ScreenScraperClient : IDisposable
     private static string NormalizeSystemName(string value) =>
         new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
-    /// <summary>Looks up a ROM by its filename; no ROM hashes or file-size fingerprints are used.</summary>
+    /// <summary>Looks up a ROM using automatically calculated hashes, then falls back to filename search.</summary>
     public async Task<ScreenScraperGame?> LookupGameAsync(
         IReadOnlyDictionary<string, string> credentials,
         GameMetadata game,
@@ -305,6 +305,33 @@ public sealed class ScreenScraperClient : IDisposable
         if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
             throw new FileNotFoundException("找不到要查询的 ROM 文件。", game.RomPath);
 
+        // Hashes are calculated internally for matching; no standalone hash UI or user action is exposed.
+        var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken);
+        game.FileSizeBytes = hashes.SizeBytes;
+
+        var query = BuildQuery(credentials, includeUser: true);
+        query["crc"] = hashes.Crc32;
+        query["md5"] = hashes.Md5;
+        query["sha1"] = hashes.Sha1;
+        query["systemeid"] = systemId.Trim();
+        query["romnom"] = Path.GetFileName(game.RomPath);
+        query["romtaille"] = game.FileSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        var body = await GetJsonAsync("jeuInfos.php", query, cancellationToken);
+        using var document = JsonDocument.Parse(body);
+        var gameElement = FindObjectProperty(document.RootElement, "jeu");
+        if (gameElement.ValueKind == JsonValueKind.Undefined)
+        {
+            if (ContainsProperty(document.RootElement, "nom") || ContainsProperty(document.RootElement, "noms"))
+                gameElement = FindProperty(document.RootElement, "response");
+        }
+        if (gameElement.ValueKind == JsonValueKind.Object &&
+            (!string.IsNullOrWhiteSpace(ReadPreferredName(gameElement)) ||
+             !string.IsNullOrWhiteSpace(ReadText(gameElement, "nom"))))
+            return ParseGame(gameElement);
+
+        // Hash lookup can miss renamed, patched, archived, or non-standard ROM images.
+        // Fall back to filename search, accepting only a clear high-confidence result.
         return await LookupByFilenameAsync(credentials, game, systemId, cancellationToken);
     }
 
