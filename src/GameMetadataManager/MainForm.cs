@@ -576,6 +576,8 @@ public sealed class MainForm : Form
         if (Directory.Exists(_currentFolder)) dialog.SelectedPath = _currentFolder;
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         _currentFolder = dialog.SelectedPath;
+        _directoryScrapePlatformId = "";
+        _platformBox.SelectedIndex = 0;
         _currentGamelistPath = Path.Combine(_currentFolder, "gamelist.xml");
         _folderLabel.Text = _currentFolder;
         Log("选择 ROM 目录：" + _currentFolder);
@@ -615,7 +617,7 @@ public sealed class MainForm : Form
         _romFilesList.Items.Clear();
         try
         {
-                var requestedPlatformId = ResolvePlatformId(_platformBox.Text);
+            var requestedPlatformId = ResolvePlatformId(_platformBox.Text);
             var folderPlatformId = InferPlatformIdFromFolderName(_currentFolder);
             var progress = new Progress<int>(value => _progressBar.Value = Math.Clamp(value, 0, 100));
             // Scan all supported extensions first. Per-ROM platform detection remains intact;
