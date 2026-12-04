@@ -1152,7 +1152,6 @@ public sealed class MainForm : Form
 
         using var batchCancellation = new CancellationTokenSource();
         _batchLookupCancellation = batchCancellation;
-        if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
 
         var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var platformResolutionErrors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1163,7 +1162,6 @@ public sealed class MainForm : Form
         var stoppedByQuota = false;
 
         SetBusy(true, "正在准备 ScreenScraper 批量查询…");
-        if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = pending.Count;
@@ -1271,7 +1269,6 @@ public sealed class MainForm : Form
         finally
         {
             _batchLookupCancellation = null;
-            if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = false;
             RefreshGameRows();
             SetBusy(false);
         }
@@ -1456,7 +1453,6 @@ public sealed class MainForm : Form
 
         using var batchCancellation = new CancellationTokenSource();
         _batchLookupCancellation = batchCancellation;
-        if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
 
         var downloaded = 0;
         var skipped = 0;
@@ -1466,7 +1462,6 @@ public sealed class MainForm : Form
         var delayMilliseconds = 6000;
 
         SetBusy(true, "正在准备批量媒体下载…");
-        if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = true;
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = Math.Max(1, totalOperations);
@@ -1588,7 +1583,6 @@ public sealed class MainForm : Form
         finally
         {
             _batchLookupCancellation = null;
-            if (_cancelBatchLookupButton is not null) _cancelBatchLookupButton.Enabled = false;
             RefreshGameRows();
             SetBusy(false);
         }
