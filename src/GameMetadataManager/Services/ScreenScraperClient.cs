@@ -557,12 +557,8 @@ public sealed class ScreenScraperClient : IDisposable
         };
         if (includeUser)
         {
-            if (credentials.TryGetValue("ScreenScraper.UserName", out var userName) &&
-                !string.IsNullOrWhiteSpace(userName))
-                query["ssid"] = userName.Trim();
-            if (credentials.TryGetValue("ScreenScraper.UserPassword", out var userPassword) &&
-                !string.IsNullOrWhiteSpace(userPassword))
-                query["sspassword"] = userPassword.Trim();
+            query["ssid"] = Required(credentials, "ScreenScraper.UserName");
+            query["sspassword"] = Required(credentials, "ScreenScraper.UserPassword");
         }
         return query;
     }
