@@ -34,9 +34,9 @@ public static class HashService
 
             return new RomHashes(
                 size,
-                (crc ^ 0xFFFFFFFFu).ToString("x8"),
-                Convert.ToHexString(md5.GetHashAndReset()).ToLowerInvariant(),
-                Convert.ToHexString(sha1.GetHashAndReset()).ToLowerInvariant());
+                (crc ^ 0xFFFFFFFFu).ToString("X8"),
+                Convert.ToHexString(md5.GetHashAndReset()),
+                Convert.ToHexString(sha1.GetHashAndReset()));
         }
         finally
         {
