@@ -7,7 +7,6 @@ internal sealed class SourceSettingsForm : UserControl
     public AppSettings Settings => _settings;
     private readonly AppSettings _settings;
     private readonly TextBox _outputFolder = new() { Dock = DockStyle.Fill };
-    private readonly ComboBox _provider = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly TextBox _credentialName = new() { Width = 145, PlaceholderText = "字段名称，如 UserName" };
     private readonly TextBox _credential = new() { Width = 245, UseSystemPasswordChar = true, PlaceholderText = "密钥 / 密码" };
     private readonly ListView _credentialList = new()
@@ -21,7 +20,8 @@ internal sealed class SourceSettingsForm : UserControl
         BorderStyle = BorderStyle.FixedSingle
     };
     private bool _loadingCategories;
-    private string? _activeProvider;
+    private string? _activeProvider = "ScreenScraper";
+    public Control MediaManagementControl { get; private set; } = new Panel();
 
     private sealed record SourceCategory(string Key, string Label)
     {
@@ -36,12 +36,7 @@ internal sealed class SourceSettingsForm : UserControl
 
         _outputFolder.Text = string.IsNullOrWhiteSpace(settings.OutputFolder)
             ? AppPaths.GameDataDirectory : settings.OutputFolder;
-        foreach (var name in new[] { "ScreenScraper", "IGDB", "MobyGames", "TheGamesDB", "ArcadeDB", "HFSDB" })
-            _provider.Items.Add(name);
-        _provider.SelectedIndex = 0;
-
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(4), ColumnCount = 1, RowCount = 2 };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(4), ColumnCount = 1, RowCount = 1 };
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var output = new GroupBox { Text = "媒体管理", Dock = DockStyle.Fill, Padding = new Padding(10) };
@@ -71,7 +66,6 @@ internal sealed class SourceSettingsForm : UserControl
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 46));
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
         var credentialBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
-        credentialBar.Controls.Add(_provider);
         credentialBar.Controls.Add(_credentialName);
         credentialBar.Controls.Add(_credential);
         var add = new Button { Text = "添加 / 更新", Width = 100, Height = 28 };
@@ -123,20 +117,22 @@ internal sealed class SourceSettingsForm : UserControl
         categoryGroup.Controls.Add(categoryLayout);
         credentialLayout.Controls.Add(categoryGroup, 0, 2);
         credentials.Controls.Add(credentialLayout);
-        _provider.SelectedIndexChanged += (_, _) => ChangeProviderCategories();
         RefreshCredentialRows();
         LoadProviderCategories();
 
-        root.Controls.Add(output, 0, 0);
-        root.Controls.Add(credentials, 0, 1);
+        root.Controls.Add(credentials, 0, 0);
         Controls.Add(root);
+        MediaManagementControl = output;
         BackColor = Color.FromArgb(248, 249, 251);
     }
 
     public void SelectProvider(string provider)
     {
-        var index = _provider.Items.IndexOf(provider);
-        if (index >= 0 && _provider.SelectedIndex != index) _provider.SelectedIndex = index;
+        if (string.IsNullOrWhiteSpace(provider) || string.Equals(_activeProvider, provider, StringComparison.OrdinalIgnoreCase)) return;
+        SaveProviderCategories();
+        _activeProvider = provider;
+        RefreshCredentialRows();
+        LoadProviderCategories();
     }
 
     public void SaveChanges()
@@ -154,7 +150,7 @@ internal sealed class SourceSettingsForm : UserControl
 
     private void LoadProviderCategories()
     {
-        var provider = _provider.SelectedItem?.ToString();
+        var provider = _activeProvider;
         if (string.IsNullOrWhiteSpace(provider)) return;
         _loadingCategories = true;
         try
@@ -211,7 +207,7 @@ internal sealed class SourceSettingsForm : UserControl
 
     private void AddOrUpdateCredential()
     {
-        var provider = _provider.SelectedItem?.ToString();
+        var provider = _activeProvider;
         var secret = _credential.Text.Trim();
         if (string.IsNullOrWhiteSpace(provider) || string.IsNullOrWhiteSpace(secret))
         {
@@ -255,6 +251,7 @@ internal sealed class SourceSettingsForm : UserControl
         {
             _credentialList.Items.Clear();
             foreach (var credentialKey in _settings.ApiCredentials.Keys
+                .Where(key => key.StartsWith((_activeProvider ?? "ScreenScraper") + ".", StringComparison.OrdinalIgnoreCase))
                 .Where(key => !key.Equals("ScreenScraper.DeveloperId", StringComparison.OrdinalIgnoreCase) &&
                               !key.Equals("ScreenScraper.DeveloperPassword", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(key => key))
