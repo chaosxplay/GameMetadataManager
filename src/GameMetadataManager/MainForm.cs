@@ -116,19 +116,20 @@ public sealed class MainForm : Form
         };
 
         var root = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(244, 246, 250) };
-        var navigation = new Panel
-        {
-            Dock = DockStyle.Top, Height = 46, BackColor = Color.White,
-            Padding = new Padding(10, 5, 10, 5), BorderStyle = BorderStyle.FixedSingle
-        };
+        var navigation = _tabs;
+        navigation.Dock = DockStyle.Top;
+        navigation.Height = 30;
+        navigation.Alignment = TabAlignment.Top;
+        navigation.Appearance = TabAppearance.Normal;
+        navigation.SizeMode = TabSizeMode.Fixed;
+        navigation.ItemSize = new Size(104, 27);
 
-        var pageHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10), BackColor = Color.FromArgb(244, 246, 250) };
+        var pageHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8), BackColor = Color.FromArgb(248, 249, 251) };
         var pages = new Dictionary<string, Panel>();
-        var navButtons = new Dictionary<string, Button>();
 
         Panel CreatePage(string key, string title, string description)
         {
-            var page = new Panel { Dock = DockStyle.Fill, Visible = false, BackColor = Color.FromArgb(244, 246, 250), Tag = key, Padding = new Padding(2) };
+            var page = new Panel { Dock = DockStyle.Fill, Visible = false, BackColor = Color.FromArgb(248, 249, 251), Tag = key, Padding = new Padding(2) };
             pages.Add(key, page);
             pageHost.Controls.Add(page);
             return page;
@@ -137,30 +138,18 @@ public sealed class MainForm : Form
         void ShowPage(string key)
         {
             foreach (var pair in pages) pair.Value.Visible = pair.Key == key;
-            foreach (var pair in navButtons)
-            {
-                var selected = pair.Key == key;
-                pair.Value.BackColor = selected ? Color.FromArgb(55, 75, 101) : Color.FromArgb(31, 41, 55);
-                pair.Value.ForeColor = Color.White;
-                pair.Value.Font = new Font("Microsoft YaHei UI", 9.5F, selected ? FontStyle.Bold : FontStyle.Regular);
-            }
-            pages[key].BringToFront();
+            if (pages.TryGetValue(key, out var selectedPage)) selectedPage.BringToFront();
         }
 
-        void AddNavigation(string key, string caption, int left)
+        void AddNavigation(string key, string caption)
         {
-            var button = new Button
-            {
-                Text = caption, Tag = key, Left = left, Top = 3, Width = 112, Height = 36,
-                FlatStyle = FlatStyle.Flat, FlatAppearance = { BorderSize = 1, BorderColor = Color.FromArgb(203, 213, 225) },
-                BackColor = Color.White, ForeColor = Color.FromArgb(51, 65, 85),
-                TextAlign = ContentAlignment.MiddleCenter, Padding = new Padding(4, 0, 4, 0),
-                Font = new Font("Microsoft YaHei UI", 9F)
-            };
-            button.Click += (_, _) => ShowPage(key);
-            navButtons.Add(key, button);
-            navigation.Controls.Add(button);
+            navigation.TabPages.Add(new TabPage(caption) { Tag = key, Padding = new Padding(3) });
         }
+
+        navigation.SelectedIndexChanged += (_, _) =>
+        {
+            if (navigation.SelectedTab?.Tag is string key) ShowPage(key);
+        };
 
         var gamePage = CreatePage("game-select", "游戏选择", "选择游戏目录、识别平台，并执行单个或批量刮削任务。");
         var gameActions = new FlowLayoutPanel
@@ -374,11 +363,11 @@ public sealed class MainForm : Form
         networkPanel.Controls.Add(networkNote);
         networkPage.Controls.Add(networkPanel);
 
-        AddNavigation("game-select", "游戏选择", 8);
-        AddNavigation("source", "资料来源", 124);
-        AddNavigation("list", "游戏列表", 240);
-        AddNavigation("localization", "中文化", 356);
-        AddNavigation("network", "网络设置", 472);
+        AddNavigation("game-select", "游戏选择");
+        AddNavigation("source", "资料来源");
+        AddNavigation("list", "游戏列表");
+        AddNavigation("localization", "中文化");
+        AddNavigation("network", "网络设置");
 
         var status = new StatusStrip
         {
@@ -402,6 +391,7 @@ public sealed class MainForm : Form
         Controls.Add(logPanel);
         Controls.Add(status);
         Log("GMM 启动完成。");
+        navigation.SelectedIndex = 0;
         ShowPage("game-select");
     }
 
