@@ -31,7 +31,7 @@ public static class AppPaths
     private static string SanitizeDirectoryName(string value)
     {
         var safe = new string((value ?? "").Trim().Select(ch =>
-            Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\\\' ? '_' : ch).ToArray());
+            Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray());
         return string.IsNullOrWhiteSpace(safe) ? "unknown" : safe;
     }
 
