@@ -33,10 +33,12 @@ public sealed class MainForm : Form
     private readonly TextBox _networkProxyUsername = new() { Width = 220, PlaceholderText = "可选" };
     private readonly TextBox _networkProxyPassword = new() { Width = 220, UseSystemPasswordChar = true, PlaceholderText = "可选" };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
-    private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = false, ToolbarVisible = true };
+    private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = false, ToolbarVisible = false, PropertySort = PropertySort.NoSort };
     private readonly List<GameMetadata> _games = [];
     private CancellationTokenSource? _batchLookupCancellation;
     private Button? _cancelBatchLookupButton;
+    private Panel? _sourceSettingsHost;
+    private ListBox? _providerList;
     private string _currentFolder = "";
     private string _currentGamelistPath = "";
 
@@ -207,6 +209,7 @@ public sealed class MainForm : Form
             BackColor = Color.Transparent
         };
         listTools.Controls.Add(CreateActionButton("导入 gamelist.xml", async () => await ImportGamelistAsync()));
+        listTools.Controls.Add(CreateActionButton("保存 gamelist.xml", async () => await ExportGamelistAsync()));
         listTools.Controls.Add(CreateActionButton("计算所选 ROM 哈希", async () => await ComputeSelectedHashAsync()));
         listTools.Controls.Add(CreateActionButton("计算全部 ROM 哈希", async () => await ComputeAllHashesAsync()));
         var listInfo = new GroupBox
@@ -234,13 +237,7 @@ public sealed class MainForm : Form
             Dock = DockStyle.Top, Height = 54, Padding = new Padding(12), Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold),
             ForeColor = Color.FromArgb(51, 65, 85), Text = "尚未载入游戏记录"
         };
-        var listSaveBar = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(8, 8, 8, 4), BackColor = Color.White };
-        var saveGamelistButton = CreateActionButton("保存 gamelist.xml", async () => await ExportGamelistAsync());
-        saveGamelistButton.Dock = DockStyle.Right;
-        saveGamelistButton.Width = 170;
-        listSaveBar.Controls.Add(saveGamelistButton);
         listPageBody.Controls.Add(gameSplit);
-        listPageBody.Controls.Add(listSaveBar);
         listPageBody.Controls.Add(listSummary);
         listPage.Controls.Add(listPageBody);
         listPage.Controls.Add(listTools);
@@ -344,26 +341,28 @@ public sealed class MainForm : Form
         var providerGroup = new GroupBox { Text = "资料来源", Dock = DockStyle.Fill, Padding = new Padding(8) };
         providerGroup.Controls.Add(providerList);
 
-        var providerDetail = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16), BackColor = Color.White };
-        var providerTitle = new Label
+        var providerDetail = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10), BackColor = Color.White };
+        var providerHeader = new Label
         {
-            Text = "ScreenScraper", Dock = DockStyle.Top, Height = 38,
-            Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Bold),
+            Text = "ScreenScraper", Dock = DockStyle.Top, Height = 36,
+            Font = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 41, 59)
         };
-        var providerDescription = new Label
+        var providerSettingsHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 0, 4) };
+        var providerFooter = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill, Padding = new Padding(2, 8, 2, 8),
-            Font = new Font("Microsoft YaHei UI", 9.5F), ForeColor = Color.FromArgb(71, 85, 105),
-            Text = "已接入：游戏资料查询、单个与批量查询、媒体下载。\r\n\r\n" +
-                   "支持类别：基本资料、封面、截图、标题画面、Wheel、Marquee、Fan Art、预览视频、说明书。\r\n\r\n" +
-                   "其他来源目前保留配置入口，尚未接入实际查询 API。"
+            Dock = DockStyle.Bottom, Height = 46, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
-        var providerButtons = new FlowLayoutPanel
+        providerFooter.Controls.Add(CreateActionButton("保存来源设置", async () =>
         {
-            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
-        };
-        providerButtons.Controls.Add(CreateActionButton("账号与类别设置", async () => await OpenSourceSettingsAsync()));
+            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
+            {
+                settingsPanel.SaveChanges();
+                await _settingsStore.SaveAsync(settingsPanel.Settings);
+                _statusLabel.Text = "资料来源设置已保存";
+                Log("资料来源账号与类别偏好已保存。");
+            }
+        }));
         _cancelBatchLookupButton = new Button
         {
             Text = "停止批量任务", Width = 130, Height = 34, Enabled = false,
@@ -371,21 +370,21 @@ public sealed class MainForm : Form
             FlatStyle = FlatStyle.Flat
         };
         _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
-        providerButtons.Controls.Add(_cancelBatchLookupButton);
-        providerDetail.Controls.Add(providerDescription);
-        providerDetail.Controls.Add(providerButtons);
-        providerDetail.Controls.Add(providerTitle);
+        providerFooter.Controls.Add(_cancelBatchLookupButton);
+        providerDetail.Controls.Add(providerSettingsHost);
+        providerDetail.Controls.Add(providerFooter);
+        providerDetail.Controls.Add(providerHeader);
         providerList.SelectedIndexChanged += (_, _) =>
         {
-            var name = providerList.SelectedItem?.ToString() ?? "资料来源";
-            providerTitle.Text = name;
-            providerDescription.Text = name == "ScreenScraper"
-                ? "已接入：游戏资料查询、单个与批量查询、媒体下载。\r\n\r\n支持类别：基本资料、封面、截图、标题画面、Wheel、Marquee、Fan Art、预览视频、说明书。\r\n\r\n可在“账号与类别设置”中分别设置该来源的凭据和获取类别。"
-                : "当前版本尚未接入 " + name + " 的实际查询 API。\r\n\r\n可以先保存该来源的账号凭据和类别偏好；接入 API 后即可使用。";
+            providerHeader.Text = providerList.SelectedItem?.ToString() ?? "资料来源";
+            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
+                settingsPanel.SelectProvider(providerHeader.Text);
         };
         sourceLayout.Controls.Add(providerGroup, 0, 0);
         sourceLayout.Controls.Add(providerDetail, 1, 0);
         sourcePage.Controls.Add(sourceLayout);
+        _sourceSettingsHost = providerSettingsHost;
+        _providerList = providerList;
 
         var networkPage = CreatePage("network", "网络设置", "直接配置全局网络连接与代理参数。");
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
@@ -505,22 +504,6 @@ public sealed class MainForm : Form
         return card;
     }
 
-    private async Task OpenSourceSettingsAsync()
-    {
-        try
-        {
-            var settings = await _settingsStore.LoadAsync();
-            using var dialog = new SourceSettingsForm(settings);
-            if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            await _settingsStore.SaveAsync(settings);
-            _statusLabel.Text = "资料来源设置已保存";
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, ex.Message, "保存资料来源设置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-    }
-
     private async Task SaveNetworkSettingsInlineAsync()
     {
         var portText = _networkProxyPort.Text.Trim();
@@ -566,6 +549,12 @@ public sealed class MainForm : Form
     private async Task LoadSettingsAsync()
     {
         var settings = await _settingsStore.LoadAsync();
+        if (_sourceSettingsHost is not null && _sourceSettingsHost.Controls.Count == 0)
+        {
+            var sourcePanel = new SourceSettingsForm(settings) { Dock = DockStyle.Fill };
+            _sourceSettingsHost.Controls.Add(sourcePanel);
+            sourcePanel.SelectProvider(_providerList?.SelectedItem?.ToString() ?? "ScreenScraper");
+        }
         if (Directory.Exists(settings.LastRomFolder))
         {
             _currentFolder = settings.LastRomFolder;
