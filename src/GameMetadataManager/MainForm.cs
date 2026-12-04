@@ -880,9 +880,6 @@ public sealed class MainForm : Form
                 if (previous.TryGetValue(game.RomPath, out var existing))
                 {
                     game.PlatformId = existing.PlatformId;
-                    game.Crc32 = existing.Crc32;
-                    game.Md5 = existing.Md5;
-                    game.Sha1 = existing.Sha1;
                     game.ScreenScraperGameId = existing.ScreenScraperGameId;
                     game.ScreenScraperSystemId = existing.ScreenScraperSystemId;
                     game.Source = existing.Source;
@@ -1006,8 +1003,8 @@ public sealed class MainForm : Form
                 (System.Net.HttpStatusCode)430 or
                 (System.Net.HttpStatusCode)431)
             {
-                Log($"ScreenScraper 配额限制，停止当前游戏后续媒体下载：{ex.Message}");
-                break;
+                Log($"ScreenScraper 配额限制：{ex.Message}");
+                throw;
             }
             catch (Exception ex)
             {
@@ -1204,16 +1201,6 @@ public sealed class MainForm : Form
                             platformResolutionErrors[GetScrapePlatformId(game)] = ex.Message;
                             throw;
                         }
-                    }
-
-                    if (game.FileSizeBytes <= 0 || string.IsNullOrWhiteSpace(game.Crc32) ||
-                        string.IsNullOrWhiteSpace(game.Md5) || string.IsNullOrWhiteSpace(game.Sha1))
-                    {
-                        var hashes = await HashService.ComputeAllAsync(game.RomPath, batchCancellation.Token);
-                        game.FileSizeBytes = hashes.SizeBytes;
-                        game.Crc32 = hashes.Crc32;
-                        game.Md5 = hashes.Md5;
-                        game.Sha1 = hashes.Sha1;
                     }
 
                     _statusLabel.Text = $"ScreenScraper 批量查询：{index + 1}/{pending.Count} · {game.Name}";
