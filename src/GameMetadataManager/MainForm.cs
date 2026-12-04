@@ -38,7 +38,7 @@ public sealed class MainForm : Form
     private CancellationTokenSource? _batchLookupCancellation;
     private Panel? _sourceSettingsHost;
     private Panel? _sourceMediaHost;
-    private ListBox? _providerList;
+    private CheckedListBox? _providerList;
     private string _currentFolder = "";
     private string _currentGamelistPath = "";
 
@@ -338,12 +338,13 @@ public sealed class MainForm : Form
         var sourceSplit = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300));
         sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        var providerList = new ListBox
+        var providerList = new CheckedListBox
         {
             Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Microsoft YaHei UI", 10F),
-            ItemHeight = 34
+            ItemHeight = 34, CheckOnClick = true, BorderStyle = BorderStyle.None
         };
         providerList.Items.AddRange(new object[] { "ScreenScraper", "IGDB", "MobyGames", "TheGamesDB", "ArcadeDB", "HFSDB" });
+        providerList.SetItemChecked(0, true);
         providerList.SelectedIndex = 0;
         var providerGroup = new GroupBox { Text = "资料来源（点击切换）", Dock = DockStyle.Fill, Padding = new Padding(8) };
         providerGroup.Controls.Add(providerList);
