@@ -240,54 +240,84 @@ public sealed class MainForm : Form
         _gamesList.SelectedIndexChanged += (_, _) =>
             listSummary.Text = $"游戏记录：{_games.Count} 条    |    已选择：{(GetSelectedGame()?.Name ?? "无")}    |    文件：{_currentGamelistPath}";
 
-        var localizationPage = CreatePage("localization", "中文化", "使用 Gemini API 翻译游戏简介，并通过 RomNameCN 匹配中文游戏名称。");
-        var localizationCard = new GroupBox
+        var localizationPage = CreatePage("localization", "中文化", "RomNameCN 中文名称匹配与 Gemini 简介翻译。");
+        var localizationLayout = new TableLayoutPanel
         {
-            Text = "RomNameCN 中文名称表", Dock = DockStyle.Top, Height = 220,
-            Padding = new Padding(16), Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold)
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(2),
+            BackColor = Color.Transparent
+        };
+        localizationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        localizationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+        var romNamePanel = new GroupBox
+        {
+            Text = "RomNameCN 中文名称匹配", Dock = DockStyle.Fill, Padding = new Padding(12),
+            Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold), Margin = new Padding(4)
         };
         var localizationInfo = new Label
         {
-            Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 9.5F),
+            Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 9F),
             ForeColor = Color.FromArgb(71, 85, 105),
-            Text = "将各平台的中文名称对照表放入 RomNameCN 文件夹。文件名必须与平台 ID 一致，例如 3ds.csv。\r\n\r\n" +
-                   "CSV 格式：rom,chinese_name\r\n" +
-                   "第一列为 ROM 文件名（可带扩展名，也可只写文件名主体），第二列为中文名称。\r\n\r\n" +
-                   "示例：\r\nThe Legend of Zelda - Ocarina of Time 3D (USA).3ds,塞尔达传说：时之笛 3D"
+            Text = "自动下载并使用 RomNameCN 平台 CSV 对照表。\r\n\r\n" +
+                   "目录：" + AppPaths.RomNameCnDirectory + "\r\n\r\n" +
+                   "格式：rom,chinese_name\r\n" +
+                   "示例：\r\nThe Legend of Zelda (USA).nes,塞尔达传说"
         };
-        localizationCard.Controls.Add(localizationInfo);
         var localizationPath = new Label
         {
-            Dock = DockStyle.Top, Height = 38, Padding = new Padding(4, 8, 4, 4),
-            Font = new Font("Microsoft YaHei UI", 9F), ForeColor = Color.FromArgb(51, 65, 85),
-            Text = "对照表目录：" + AppPaths.RomNameCnDirectory, AutoEllipsis = true
+            Dock = DockStyle.Bottom, Height = 34, Padding = new Padding(2, 8, 2, 2),
+            Font = new Font("Microsoft YaHei UI", 8.5F), ForeColor = Color.FromArgb(100, 116, 139),
+            Text = "完成后请到“游戏列表”保存 gamelist.xml。", AutoEllipsis = true
         };
         var localizationActions = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            WrapContents = true, Padding = new Padding(0, 12, 0, 8)
+            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
-        localizationActions.Controls.Add(CreateActionButton("匹配中文游戏名称", async () => await ApplyRomNameCnAsync()));
-        localizationActions.Controls.Add(CreateActionButton("更新 RomNameCN 数据", async () => await UpdateRomNameCnAsync()));
-        var localizationHint = new Label
+        localizationActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
+        localizationActions.Controls.Add(CreateActionButton("更新名称表", async () => await UpdateRomNameCnAsync()));
+        romNamePanel.Controls.Add(localizationInfo);
+        romNamePanel.Controls.Add(localizationActions);
+        romNamePanel.Controls.Add(localizationPath);
+
+        var geminiPanel = new GroupBox
         {
-            Dock = DockStyle.Top, Height = 58, Padding = new Padding(4, 10, 4, 4),
-            ForeColor = Color.FromArgb(100, 116, 139),
-            Text = "先使用本地 CSV 精确匹配中文游戏名称；未匹配到的游戏名称保持原样。完成后请在“游戏列表”保存 gamelist.xml。"
+            Text = "Gemini 游戏简介翻译", Dock = DockStyle.Fill, Padding = new Padding(12),
+            Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold), Margin = new Padding(4)
         };
-        var geminiSettings = new GroupBox { Text = "Gemini API 设置", Dock = DockStyle.Top, Height = 100, Padding = new Padding(10), Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
-        var geminiLayout = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true, AutoScroll = true };
-        geminiLayout.Controls.Add(new Label { Text = "API Key：", AutoSize = true, Padding = new Padding(0, 7, 0, 0) });
-        geminiLayout.Controls.Add(_geminiKeyBox);
-        geminiLayout.Controls.Add(new Label { Text = "模型：", AutoSize = true, Padding = new Padding(8, 7, 0, 0) });
-        geminiLayout.Controls.Add(_geminiModelBox);
-        geminiLayout.Controls.Add(CreateActionButton("保存 Gemini 设置", async () => await SaveGeminiSettingsAsync()));
-        localizationActions.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
-        localizationPage.Controls.Add(localizationHint);
-        localizationPage.Controls.Add(localizationActions);
-        localizationPage.Controls.Add(geminiSettings);
-        localizationPage.Controls.Add(localizationPath);
-        localizationPage.Controls.Add(localizationCard);
+        var geminiContent = new Panel { Dock = DockStyle.Fill };
+        var geminiFields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top, Height = 110, ColumnCount = 2, RowCount = 2, Padding = new Padding(2, 8, 2, 4)
+        };
+        geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));
+        geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        geminiFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        geminiFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        _geminiKeyBox.Dock = DockStyle.Fill;
+        _geminiModelBox.Dock = DockStyle.Left;
+        geminiFields.Controls.Add(new Label { Text = "API Key：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        geminiFields.Controls.Add(_geminiKeyBox, 1, 0);
+        geminiFields.Controls.Add(new Label { Text = "模型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+        geminiFields.Controls.Add(_geminiModelBox, 1, 1);
+        var geminiActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
+        };
+        geminiActions.Controls.Add(CreateActionButton("保存 API 设置", async () => await SaveGeminiSettingsAsync()));
+        geminiActions.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
+        var geminiNote = new Label
+        {
+            Dock = DockStyle.Fill, Padding = new Padding(4, 12, 4, 4),
+            ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F),
+            Text = "翻译当前游戏列表中已有的简介内容。请先从资料来源获取游戏资料，再执行翻译。API Key 使用 Windows DPAPI 加密保存在本机。"
+        };
+        geminiContent.Controls.Add(geminiNote);
+        geminiContent.Controls.Add(geminiActions);
+        geminiContent.Controls.Add(geminiFields);
+        geminiPanel.Controls.Add(geminiContent);
+        localizationLayout.Controls.Add(romNamePanel, 0, 0);
+        localizationLayout.Controls.Add(geminiPanel, 1, 0);
+        localizationPage.Controls.Add(localizationLayout);
 
         var sourcePage = CreatePage("source", "资料来源", "选择刮削来源并管理各来源的获取内容。");
         var sourceLayout = new TableLayoutPanel
