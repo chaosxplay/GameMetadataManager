@@ -744,6 +744,21 @@ public sealed class ScreenScraperClient : IDisposable
         return "";
     }
 
+    private static string ReadObjectText(JsonElement value)
+    {
+        foreach (var key in new[] { "text", "nom", "value" })
+        {
+            if (value.TryGetProperty(key, out var nested))
+            {
+                var text = nested.ValueKind == JsonValueKind.String
+                    ? nested.GetString() ?? ""
+                    : FirstString(nested);
+                if (!string.IsNullOrWhiteSpace(text)) return text;
+            }
+        }
+        return FirstString(value);
+    }
+
     private static string ReadText(JsonElement element, string propertyName)
     {
         var value = FindProperty(element, propertyName);
@@ -753,7 +768,8 @@ public sealed class ScreenScraperClient : IDisposable
             JsonValueKind.Number => value.ToString(),
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",
-            JsonValueKind.Object or JsonValueKind.Array => FirstString(value),
+            JsonValueKind.Object => ReadObjectText(value),
+            JsonValueKind.Array => FirstString(value),
             _ => ""
         };
     }
