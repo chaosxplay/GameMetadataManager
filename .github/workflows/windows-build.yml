@@ -37,7 +37,7 @@ jobs:
           $id = $env:GMM_SCREENSCRAPER_DEVELOPER_ID
           $password = $env:GMM_SCREENSCRAPER_DEVELOPER_PASSWORD
           if ([string]::IsNullOrWhiteSpace($id) -or [string]::IsNullOrWhiteSpace($password)) {
-            Write-Warning "ScreenScraper application credentials are not configured; this build will require legacy local developer credentials."
+            throw "ScreenScraper developer credentials are required. Add GMM_SCREENSCRAPER_DEVELOPER_ID and GMM_SCREENSCRAPER_DEVELOPER_PASSWORD in repository Actions Secrets before publishing."
           }
           dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false "-p:ScreenScraperDeveloperId=$id" "-p:ScreenScraperDeveloperPassword=$password" -o publish/App
 
