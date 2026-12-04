@@ -962,7 +962,6 @@ public sealed class MainForm : Form
             .ToArray();
         if (mediaItems.Length == 0) return;
 
-        var platformFolder = AppPaths.GetSourceDirectory(GetScrapePlatformId(game), "ScreenScraper");
         var fileBaseName = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
 
