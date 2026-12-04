@@ -873,10 +873,7 @@ public sealed class ScreenScraperClient : IDisposable
             if (string.IsNullOrWhiteSpace(type) || string.IsNullOrWhiteSpace(url)) continue;
             assets.Add(new ScreenScraperMediaAsset(
                 type.Trim(), url.Trim(), ReadDirectText(item, "region").Trim(),
-                ReadDirectText(item, " langue").Trim().Length > 0
-                    ? ReadDirectText(item, " langue").Trim()
-                    : ReadDirectText(item, "langue").Trim(),
-                ReadDirectText(item, "format").Trim()));
+                ReadDirectText(item, "langue").Trim(), ReadDirectText(item, "format").Trim()));
         }
         return assets;
     }
@@ -926,8 +923,16 @@ public sealed class ScreenScraperClient : IDisposable
             return 5;
         }
 
-        return matches.Select((asset, index) => (asset, index, rank: RegionRank(asset.Region)))
-            .OrderBy(item => item.rank).ThenBy(item => item.index)
+        var typeRanks = acceptedTypes
+            .Select((type, index) => (type, index))
+            .ToDictionary(item => item.type, item => item.index, StringComparer.OrdinalIgnoreCase);
+        return matches.Select((asset, index) => (
+                asset, index,
+                typeRank: typeRanks.TryGetValue(asset.Type, out var rank) ? rank : int.MaxValue,
+                regionRank: RegionRank(asset.Region)))
+            .OrderBy(item => item.typeRank)
+            .ThenBy(item => item.regionRank)
+            .ThenBy(item => item.index)
             .Select(item => item.asset).First();
     }
 
