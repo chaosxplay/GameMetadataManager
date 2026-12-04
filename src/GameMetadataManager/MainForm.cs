@@ -947,6 +947,76 @@ public sealed class MainForm : Form
         ShowSelectedGame();
     }
 
+    private async Task DownloadConfiguredMediaAsync(
+        GameMetadata game, AppSettings settings, ScreenScraperClient client,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
+            string.IsNullOrWhiteSpace(game.ScreenScraperSystemId))
+            return;
+
+        var selectedKeys = settings.SourceMediaCategories.TryGetValue("ScreenScraper", out var savedCategories)
+            ? savedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(["image", "screenshot", "titlescreen"], StringComparer.OrdinalIgnoreCase);
+        var mediaItems = ScreenScraperMediaDefinition.All
+            .Where(media => selectedKeys.Contains(media.Key))
+            .ToArray();
+        if (mediaItems.Length == 0) return;
+
+        var outputRoot = AppPaths.GameDataDirectory;
+        var platformFolder = Path.Combine(outputRoot, GetScrapePlatformId(game));
+        var fileBaseName = Path.GetFileNameWithoutExtension(
+            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+
+        foreach (var media in mediaItems)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+            Directory.CreateDirectory(mediaFolder);
+            var existingPath = game.Media.TryGetValue(media.Key, out var storedPath) &&
+                File.Exists(storedPath) && new FileInfo(storedPath).Length > 0
+                    ? storedPath
+                    : FindExistingMediaFile(mediaFolder,
+                        string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
+                        media.Key);
+            if (existingPath is not null)
+            {
+                game.Media[media.Key] = existingPath;
+                Log($"媒体已存在，跳过：{game.Name} / {media.Key}");
+                continue;
+            }
+
+            try
+            {
+                var result = await client.DownloadMediaAsync(
+                    settings.ApiCredentials, game.ScreenScraperSystemId, game.ScreenScraperGameId,
+                    media, mediaFolder, fileBaseName, cancellationToken);
+                if (result.Downloaded)
+                {
+                    game.Media[media.Key] = result.FilePath;
+                    Log($"媒体下载完成：{game.Name} / {media.Key}");
+                }
+                else
+                {
+                    Log($"媒体跳过：{game.Name} / {media.Key} - {result.Message}");
+                }
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode is
+                System.Net.HttpStatusCode.TooManyRequests or
+                (System.Net.HttpStatusCode)430 or
+                (System.Net.HttpStatusCode)431)
+            {
+                Log($"ScreenScraper 配额限制，停止当前游戏后续媒体下载：{ex.Message}");
+                break;
+            }
+            catch (Exception ex)
+            {
+                Log($"媒体下载失败：{game.Name} / {media.Key} - {ex.Message}");
+            }
+            await Task.Delay(1200, cancellationToken);
+        }
+    }
+
     private static void ApplyScreenScraperResult(
         GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings)
     {
@@ -1250,14 +1320,15 @@ public sealed class MainForm : Form
                     if (result is null)
                     {
                         notFound++;
-                        failures.Add(game.Name + "：哈希查询未找到结果；请单独查询以使用名称候选匹配。");
+                        failures.Add(game.Name + "：ROM 精确匹配未找到结果；请单独查询以使用名称候选匹配。");
                         Log($"未匹配：{game.Name}");
                     }
                     else
                     {
                         ApplyScreenScraperResult(game, result, systemId, settings);
+                        await DownloadConfiguredMediaAsync(game, settings, client);
                         succeeded++;
-                        Log($"匹配成功：{game.Name}");
+                        Log($"匹配及媒体处理成功：{game.Name}");
                     }
                 }
                 catch (Exception ex)
@@ -1306,13 +1377,13 @@ public sealed class MainForm : Form
                 searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"\s+", " ").Trim();
                 if (searchTerm.Length == 0) searchTerm = rawName.Trim();
 
-                _statusLabel.Text = $"哈希未匹配，正在按名称搜索：{searchTerm}";
+                _statusLabel.Text = $"ROM 精确匹配未命中，正在按名称搜索：{searchTerm}";
                 var candidates = await client.SearchGamesAsync(settings.ApiCredentials, searchTerm, systemId);
                 if (candidates.Count == 0)
                 {
                     _statusLabel.Text = "ScreenScraper 未找到匹配游戏";
                     MessageBox.Show(this,
-                        $"哈希查询和名称搜索均未找到结果。\r\n搜索名称：{searchTerm}\r\n\r\n请确认平台及 ROM 文件名。",
+                        $"ROM 精确匹配和名称搜索均未找到结果。\r\n搜索名称：{searchTerm}\r\n\r\n请确认平台及 ROM 文件名。",
                         "没有匹配结果", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -1327,8 +1398,9 @@ public sealed class MainForm : Form
             }
 
             ApplyScreenScraperResult(game, result, systemId, settings);
+            await DownloadConfiguredMediaAsync(game, settings, client);
             RefreshGameRows();
-            _statusLabel.Text = "ScreenScraper 资料匹配成功（请保存 gamelist.xml）";
+            _statusLabel.Text = "ScreenScraper 资料及所选媒体处理完成（请保存 gamelist.xml）";
             MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
                 "查询成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
