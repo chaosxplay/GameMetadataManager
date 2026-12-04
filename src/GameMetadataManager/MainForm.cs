@@ -1271,10 +1271,14 @@ public sealed class MainForm : Form
 
     private async Task LookupSelectedGamesAsync()
     {
-        var selectedGames = _gamesList.SelectedItems.Cast<ListViewItem>()
+        // The ROM checklist is the selection authority on the Game Selection page.
+        // Do not read _gamesList.SelectedItems here: that list belongs to another tab
+        // and its highlighted rows can be out of sync with the checked ROM entries.
+        var selectedGames = _romFilesList.CheckedItems.Cast<ListViewItem>()
             .Select(item => item.Tag as GameMetadata)
             .Where(game => game is not null)
             .Cast<GameMetadata>()
+            .Distinct()
             .ToList();
         if (selectedGames.Count == 0)
         {
@@ -1284,7 +1288,7 @@ public sealed class MainForm : Form
         }
         if (selectedGames.Count == 1)
         {
-            await LookupSelectedWithScreenScraperAsync();
+            await LookupSelectedWithScreenScraperAsync(selectedGames[0]);
             return;
         }
 
@@ -1343,10 +1347,8 @@ public sealed class MainForm : Form
         finally { SetBusy(false); }
     }
 
-    private async Task LookupSelectedWithScreenScraperAsync()
+    private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game)
     {
-        var game = GetSelectedGame();
-        if (game is null) return;
         SetBusy(true, "正在查询 ScreenScraper…");
         try
         {
