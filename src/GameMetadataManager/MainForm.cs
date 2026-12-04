@@ -33,7 +33,7 @@ public sealed class MainForm : Form
     private readonly TextBox _networkProxyUsername = new() { Width = 220, PlaceholderText = "可选" };
     private readonly TextBox _networkProxyPassword = new() { Width = 220, UseSystemPasswordChar = true, PlaceholderText = "可选" };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
-    private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = true, ToolbarVisible = true };
+    private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = false, ToolbarVisible = true };
     private readonly List<GameMetadata> _games = [];
     private CancellationTokenSource? _batchLookupCancellation;
     private Button? _cancelBatchLookupButton;
