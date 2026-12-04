@@ -33,7 +33,6 @@ public sealed class MainForm : Form
     private readonly TextBox _networkProxyUsername = new() { Width = 220, PlaceholderText = "可选" };
     private readonly TextBox _networkProxyPassword = new() { Width = 220, UseSystemPasswordChar = true, PlaceholderText = "可选" };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
-    private readonly TextBox _details = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, ReadOnly = true };
     private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = true, ToolbarVisible = true };
     private readonly List<GameMetadata> _games = [];
     private CancellationTokenSource? _batchLookupCancellation;
@@ -227,14 +226,8 @@ public sealed class MainForm : Form
         };
         ConfigureSplitterDistance(gameSplit, 430);
         gameSplit.Panel1.Controls.Add(_gamesList);
-        var editorSplit = new SplitContainer
-        {
-            Dock = DockStyle.Fill, Orientation = Orientation.Horizontal
-        };
-        ConfigureSplitterDistance(editorSplit, 180);
-        editorSplit.Panel1.Controls.Add(_details);
-        editorSplit.Panel2.Controls.Add(_metadataEditor);
-        gameSplit.Panel2.Controls.Add(editorSplit);
+        _metadataEditor.Dock = DockStyle.Fill;
+        gameSplit.Panel2.Controls.Add(_metadataEditor);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0), BackColor = Color.White };
         var listSummary = new Label
         {
@@ -1055,7 +1048,6 @@ public sealed class MainForm : Form
         if (result != DialogResult.Yes) return;
         _games.Remove(game);
         _metadataEditor.SelectedObject = null;
-        _details.Clear();
         RefreshGameRows();
         _statusLabel.Text = "已从列表移除：" + game.Name + "（ROM 文件未删除）";
     }
@@ -1072,7 +1064,6 @@ public sealed class MainForm : Form
             game.Crc32 = hashes.Crc32;
             game.Md5 = hashes.Md5;
             game.Sha1 = hashes.Sha1;
-            _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM：{game.RomPath}\r\n文件大小：{FormatSize(hashes.SizeBytes)} ({hashes.SizeBytes} bytes)\r\nCRC32：{hashes.Crc32}\r\nMD5：{hashes.Md5}\r\nSHA-1：{hashes.Sha1}";
             _statusLabel.Text = "CRC32 / MD5 / SHA-1 已计算并写入当前记录";
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "哈希计算失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -1772,7 +1763,6 @@ public sealed class MainForm : Form
     {
         if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
         _metadataEditor.SelectedObject = game;
-        _details.Text = $"游戏名称：{game.Name}\r\n平台：{game.PlatformId}\r\nROM 文件：{game.FileName}\r\n完整路径：{game.RomPath}";
     }
 
     private void SetBusy(bool busy, string? message = null)
