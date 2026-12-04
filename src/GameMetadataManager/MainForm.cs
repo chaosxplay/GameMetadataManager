@@ -24,7 +24,7 @@ public sealed class MainForm : Form
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
     private readonly ToolStripStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
-    private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.FromArgb(15, 23, 42), ForeColor = Color.FromArgb(203, 213, 225), BorderStyle = BorderStyle.None, Font = new Font("Consolas", 8.5F) };
+    private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
     private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
     private readonly TextBox _geminiModelBox = new() { Width = 180, Text = "gemini-2.5-flash" };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
@@ -36,7 +36,6 @@ public sealed class MainForm : Form
     private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = false, ToolbarVisible = false, PropertySort = PropertySort.NoSort };
     private readonly List<GameMetadata> _games = [];
     private CancellationTokenSource? _batchLookupCancellation;
-    private Button? _cancelBatchLookupButton;
     private Panel? _sourceSettingsHost;
     private ListBox? _providerList;
     private string _currentFolder = "";
@@ -232,17 +231,23 @@ public sealed class MainForm : Form
         _metadataEditor.Dock = DockStyle.Fill;
         gameSplit.Panel2.Controls.Add(_metadataEditor);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0), BackColor = Color.White };
-        var listSummary = new Label
-        {
-            Dock = DockStyle.Top, Height = 54, Padding = new Padding(12), Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(51, 65, 85), Text = "尚未载入游戏记录"
-        };
+        var listSummary = new Panel { Dock = DockStyle.Top, Height = 36, BackColor = Color.White, Padding = new Padding(8, 4, 8, 4) };
+        var listPathLabel = new Label { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
+        var listCountLabel = new Label { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
+        listSummary.Controls.Add(listCountLabel);
+        listSummary.Controls.Add(listPathLabel);
+        listPathLabel.Text = $"文件：{_currentGamelistPath}";
+        listCountLabel.Text = $"游戏记录：{_games.Count} 条";
         listPageBody.Controls.Add(gameSplit);
         listPageBody.Controls.Add(listSummary);
         listPage.Controls.Add(listPageBody);
         listPage.Controls.Add(listTools);
-        _gamesList.SelectedIndexChanged += (_, _) =>
-            listSummary.Text = $"游戏记录：{_games.Count} 条    |    已选择：{(GetSelectedGame()?.Name ?? "无")}    |    文件：{_currentGamelistPath}";
+        void RefreshListSummary()
+        {
+            listPathLabel.Text = $"文件：{(string.IsNullOrWhiteSpace(_currentGamelistPath) ? "尚未载入 gamelist.xml" : _currentGamelistPath)}";
+            listCountLabel.Text = $"游戏记录：{_games.Count} 条";
+        }
+        _gamesList.SelectedIndexChanged += (_, _) => RefreshListSummary();
 
         var localizationPage = CreatePage("localization", "中文化", "RomNameCN 中文名称匹配与 Gemini 简介翻译。");
         var localizationLayout = new TableLayoutPanel
@@ -326,11 +331,15 @@ public sealed class MainForm : Form
         var sourcePage = CreatePage("source", "资料来源", "选择刮削来源并管理各来源的获取内容。");
         var sourceLayout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(2),
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(2),
             BackColor = Color.Transparent
         };
-        sourceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
-        sourceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        sourceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
+        sourceLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var sourceMediaHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 0, 6) };
+        var sourceSplit = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
         var providerList = new ListBox
         {
             Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Microsoft YaHei UI", 10F),
@@ -338,53 +347,21 @@ public sealed class MainForm : Form
         };
         providerList.Items.AddRange(new object[] { "ScreenScraper", "IGDB", "MobyGames", "TheGamesDB", "ArcadeDB", "HFSDB" });
         providerList.SelectedIndex = 0;
-        var providerGroup = new GroupBox { Text = "资料来源", Dock = DockStyle.Fill, Padding = new Padding(8) };
+        var providerGroup = new GroupBox { Text = "资料来源（点击切换）", Dock = DockStyle.Fill, Padding = new Padding(8) };
         providerGroup.Controls.Add(providerList);
-
-        var providerDetail = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10), BackColor = Color.White };
-        var providerHeader = new Label
-        {
-            Text = "ScreenScraper", Dock = DockStyle.Top, Height = 36,
-            Font = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(30, 41, 59)
-        };
-        var providerSettingsHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 0, 4) };
-        var providerFooter = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Bottom, Height = 46, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
-        };
-        providerFooter.Controls.Add(CreateActionButton("保存来源设置", async () =>
-        {
-            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
-            {
-                settingsPanel.SaveChanges();
-                await _settingsStore.SaveAsync(settingsPanel.Settings);
-                _statusLabel.Text = "资料来源设置已保存";
-                Log("资料来源账号与类别偏好已保存。");
-            }
-        }));
-        _cancelBatchLookupButton = new Button
-        {
-            Text = "停止批量任务", Width = 130, Height = 34, Enabled = false,
-            BackColor = Color.FromArgb(254, 226, 226), ForeColor = Color.FromArgb(153, 27, 27),
-            FlatStyle = FlatStyle.Flat
-        };
-        _cancelBatchLookupButton.Click += (_, _) => _batchLookupCancellation?.Cancel();
-        providerFooter.Controls.Add(_cancelBatchLookupButton);
-        providerDetail.Controls.Add(providerSettingsHost);
-        providerDetail.Controls.Add(providerFooter);
-        providerDetail.Controls.Add(providerHeader);
-        providerList.SelectedIndexChanged += (_, _) =>
-        {
-            providerHeader.Text = providerList.SelectedItem?.ToString() ?? "资料来源";
-            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
-                settingsPanel.SelectProvider(providerHeader.Text);
-        };
-        sourceLayout.Controls.Add(providerGroup, 0, 0);
-        sourceLayout.Controls.Add(providerDetail, 1, 0);
+        var providerSettingsHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 8, 4), BackColor = Color.White };
+        sourceSplit.Controls.Add(providerSettingsHost, 0, 0);
+        sourceSplit.Controls.Add(providerGroup, 1, 0);
+        sourceLayout.Controls.Add(sourceSplit, 0, 1);
+        sourceLayout.Controls.Add(sourceMediaHost, 0, 0);
         sourcePage.Controls.Add(sourceLayout);
         _sourceSettingsHost = providerSettingsHost;
         _providerList = providerList;
+        providerList.SelectedIndexChanged += (_, _) =>
+        {
+            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
+                settingsPanel.SelectProvider(providerList.SelectedItem?.ToString() ?? "ScreenScraper");
+        };
 
         var networkPage = CreatePage("network", "网络设置", "直接配置全局网络连接与代理参数。");
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
@@ -553,6 +530,10 @@ public sealed class MainForm : Form
         {
             var sourcePanel = new SourceSettingsForm(settings) { Dock = DockStyle.Fill };
             _sourceSettingsHost.Controls.Add(sourcePanel);
+            var mediaHost = _sourceSettingsHost.Parent?.Parent?.Parent?.Controls
+                .OfType<Panel>().FirstOrDefault();
+            if (mediaHost is not null)
+                mediaHost.Controls.Add(sourcePanel.MediaManagementControl);
             sourcePanel.SelectProvider(_providerList?.SelectedItem?.ToString() ?? "ScreenScraper");
         }
         if (Directory.Exists(settings.LastRomFolder))
@@ -1761,8 +1742,6 @@ public sealed class MainForm : Form
         _tabs.Enabled = !busy;
         var workspace = Controls.OfType<Panel>().FirstOrDefault();
         if (workspace is not null) workspace.Enabled = !busy;
-        if (_cancelBatchLookupButton is not null && _batchLookupCancellation is not null)
-            _cancelBatchLookupButton.Enabled = busy;
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
         if (message is not null) { _statusLabel.Text = message; Log(message); }
