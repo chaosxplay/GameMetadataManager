@@ -130,7 +130,7 @@ internal sealed class SourceSettingsForm : UserControl
         root.Controls.Add(output, 0, 0);
         root.Controls.Add(credentials, 0, 1);
         Controls.Add(root);
-        GmmTheme.Apply(this);
+        BackColor = Color.FromArgb(248, 249, 251);
     }
 
     public void SelectProvider(string provider)
