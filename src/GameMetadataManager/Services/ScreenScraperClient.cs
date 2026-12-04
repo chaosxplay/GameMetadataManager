@@ -571,7 +571,7 @@ public sealed class ScreenScraperClient : IDisposable
     {
         var names = FindProperty(element, "noms");
         if (names.ValueKind != JsonValueKind.Object) return "";
-        foreach (var key in new[] { "nom_eu", "nom_us", "nom_jp", "nom_fr", "nom_ss" })
+        foreach (var key in new[] { "nom_zh", "nom_tw", "nom_eu", "nom_us", "nom_jp", "nom_fr", "nom_ss" })
         {
             var value = ReadText(names, key);
             if (!string.IsNullOrWhiteSpace(value)) return value;
