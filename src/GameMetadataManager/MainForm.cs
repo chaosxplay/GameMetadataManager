@@ -1157,7 +1157,7 @@ public sealed class MainForm : Form
             MessageBox.Show(this,
                 "以下游戏的平台尚未明确识别，批量查询不会猜测平台 ID：\r\n" +
                 string.Join("、", invalidPlatforms) +
-                "\r\n\r\n请先选择正确的平台并使用“统一修改全部游戏”，再执行批量查询。",
+                "\r\n\r\n请在“游戏选择”页的目录平台输入框中填写该目录对应的平台名称，再重新查询。",
                 "存在未识别平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
