@@ -45,4 +45,3 @@ public sealed class GameMetadata
 
 public sealed record ScreenScraperMediaAsset(
     string Type, string Url, string Region, string Language, string Format);
-}
