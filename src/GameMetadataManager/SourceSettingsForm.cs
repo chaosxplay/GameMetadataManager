@@ -36,26 +36,6 @@ internal sealed class SourceSettingsForm : UserControl
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(4), ColumnCount = 1, RowCount = 2 };
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 62));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
-        var outputLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1 };
-        outputLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
-        outputLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        outputLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90));
-        outputLayout.Controls.Add(new Label { Text = "媒体输出目录：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
-        outputLayout.Controls.Add(_outputFolder, 1, 0);
-        var browse = new Button { Text = "浏览…", Dock = DockStyle.Fill };
-        browse.Click += (_, _) =>
-        {
-            using var dialog = new FolderBrowserDialog
-            {
-                Description = "选择 GameData 媒体输出根目录",
-                UseDescriptionForTitle = true,
-                SelectedPath = Directory.Exists(_outputFolder.Text) ? _outputFolder.Text : AppPaths.GameDataDirectory
-            };
-            if (dialog.ShowDialog(this) == DialogResult.OK) _outputFolder.Text = dialog.SelectedPath;
-        };
-        outputLayout.Controls.Add(browse, 2, 0);
-        output.Controls.Add(outputLayout);
-
         var credentials = new GroupBox { Text = "API 凭据（个人凭据仅保存在本机并加密）", Dock = DockStyle.Fill, Padding = new Padding(10) };
         var credentialLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
         credentialLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
