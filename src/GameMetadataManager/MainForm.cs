@@ -332,9 +332,11 @@ public sealed class MainForm : Form
         var sourcePage = CreatePage("source", "资料来源", "选择刮削来源并管理各来源的获取内容。");
         var sourceLayout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 1, Padding = new Padding(2),
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(2),
             BackColor = Color.Transparent
         };
+        sourceLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        sourceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         var sourceSplit = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300));
         sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -352,6 +354,20 @@ public sealed class MainForm : Form
         sourceSplit.Controls.Add(providerGroup, 0, 0);
         sourceSplit.Controls.Add(providerSettingsHost, 1, 0);
         sourceLayout.Controls.Add(sourceSplit, 0, 0);
+        var sourceSaveBar = new Panel { Dock = DockStyle.Fill, Padding = new Padding(4, 6, 4, 0) };
+        var sourceSaveButton = CreateActionButton("保存来源设置", async () =>
+        {
+            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
+            {
+                settingsPanel.SaveChanges();
+                await _settingsStore.SaveAsync(settingsPanel.Settings);
+                _statusLabel.Text = "资料来源设置已保存";
+                Log("资料来源凭据与类别偏好已保存；媒体输出目录固定为 GameData。");
+            }
+        });
+        sourceSaveButton.Size = new Size(150, 34);
+        sourceSaveBar.Controls.Add(sourceSaveButton);
+        sourceLayout.Controls.Add(sourceSaveBar, 0, 1);
         sourcePage.Controls.Add(sourceLayout);
         _sourceSettingsHost = providerSettingsHost;
         _providerList = providerList;
