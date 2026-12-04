@@ -837,7 +837,7 @@ public sealed class MainForm : Form
             $"其中 {changed} 个游戏的平台将发生变化。";
         if (matchedRecords > 0)
             prompt += $"\r\n\r\n有 {matchedRecords} 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新查询。";
-        prompt += "\r\n\r\nROM 文件和哈希值不会改变。";
+        prompt += "\r\n\r\nROM 文件不会改变。";
 
         if (MessageBox.Show(this, prompt, "统一修改平台", MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
@@ -1263,7 +1263,7 @@ public sealed class MainForm : Form
         if (failed.Count > 0)
             summary += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(25)) +
                 (failed.Count > 25 ? $"\r\n……另有 {failed.Count - 25} 项未显示。" : "");
-        summary += "\r\n\r\n请保存 gamelist.xml 以保留匹配资料、游戏 ID 和哈希值。";
+        summary += "\r\n\r\n请保存 gamelist.xml 以保留匹配资料和游戏 ID。";
         _statusLabel.Text = $"ScreenScraper 批量查询完成：匹配 {succeeded} / {pending.Count}";
         MessageBox.Show(this, summary, "ScreenScraper 批量查询结果",
             MessageBoxButtons.OK, stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
