@@ -10,6 +10,31 @@ public static class AppPaths
     public static string RomNameCnDirectory => Path.Combine(RootDirectory, "RomNameCN");
     public static string SettingsFilePath => Path.Combine(ConfDirectory, "gui-settings.json");
 
+    public static string GetPlatformDirectory(string platformId) =>
+        Path.Combine(GameDataDirectory, SanitizeDirectoryName(platformId));
+
+    // ScreenScraper owns the platform root; every secondary source gets an isolated folder.
+    public static string GetSourceDirectory(string platformId, string sourceName)
+    {
+        var platformDirectory = GetPlatformDirectory(platformId);
+        return sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+            ? platformDirectory
+            : Path.Combine(platformDirectory, SanitizeDirectoryName(sourceName));
+    }
+
+    public static string GetGamelistPath(string platformId, string sourceName = "ScreenScraper") =>
+        Path.Combine(GetSourceDirectory(platformId, sourceName), "gamelist.xml");
+
+    public static string GetMediaDirectory(string platformId, string sourceName, string mediaKey) =>
+        Path.Combine(GetSourceDirectory(platformId, sourceName), GetMediaSubdirectory(mediaKey));
+
+    private static string SanitizeDirectoryName(string value)
+    {
+        var safe = new string((value ?? "").Trim().Select(ch =>
+            Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\\\' ? '_' : ch).ToArray());
+        return string.IsNullOrWhiteSpace(safe) ? "unknown" : safe;
+    }
+
     public static void EnsureDirectories()
     {
         Directory.CreateDirectory(ConfDirectory);
