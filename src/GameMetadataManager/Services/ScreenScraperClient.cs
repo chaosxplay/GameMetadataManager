@@ -294,20 +294,13 @@ public sealed class ScreenScraperClient : IDisposable
         if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
             throw new FileNotFoundException("找不到要查询的 ROM 文件。", game.RomPath);
 
-        if (game.FileSizeBytes <= 0 || string.IsNullOrWhiteSpace(game.Crc32) ||
-            string.IsNullOrWhiteSpace(game.Md5) || string.IsNullOrWhiteSpace(game.Sha1))
-        {
-            var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken);
-            game.FileSizeBytes = hashes.SizeBytes;
-            game.Crc32 = hashes.Crc32;
-            game.Md5 = hashes.Md5;
-            game.Sha1 = hashes.Sha1;
-        }
+        var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken);
+        game.FileSizeBytes = hashes.SizeBytes;
 
         var query = BuildQuery(credentials, includeUser: true);
-        query["crc"] = game.Crc32;
-        query["md5"] = game.Md5;
-        query["sha1"] = game.Sha1;
+        query["crc"] = hashes.Crc32;
+        query["md5"] = hashes.Md5;
+        query["sha1"] = hashes.Sha1;
         query["systemeid"] = systemId.Trim();
         query["romtype"] = IsDiscImage(game.RomPath) ? "iso" : "rom";
         query["romnom"] = Path.GetFileName(game.RomPath);
