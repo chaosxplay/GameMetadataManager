@@ -123,14 +123,15 @@ public sealed class GamelistXmlStore
         return imported;
     }
 
-    public async Task ExportAsync(string xmlPath, IEnumerable<GameMetadata> games, string romRoot,
+    public async Task ExportAsync(string xmlPath, IEnumerable<GameMetadata> games,
         CancellationToken token = default)
     {
         var root = new XElement("gameList");
+        var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
         foreach (var game in games)
         {
             token.ThrowIfCancellationRequested();
-            var relative = Path.GetRelativePath(romRoot, game.RomPath).Replace('\\', '/');
+            var relative = Path.GetRelativePath(xmlDirectory, game.RomPath).Replace('\\', '/');
             var element = new XElement("game",
                 new XElement("path", "./" + relative),
                 new XElement("name", game.Name),
@@ -143,7 +144,7 @@ public sealed class GamelistXmlStore
                 new XElement("rating", NormalizeRating(game.Rating)));
             foreach (var field in MediaFields)
                 if (game.Media.TryGetValue(field, out var path) && !string.IsNullOrWhiteSpace(path))
-                    element.Add(new XElement(field, MakeRelativeMediaPath(path, romRoot)));
+                    element.Add(new XElement(field, MakeRelativeMediaPath(path, xmlDirectory)));
             root.Add(element);
         }
 
@@ -168,10 +169,14 @@ public sealed class GamelistXmlStore
     {
         var folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(directory));
         var normalized = new string(folderName.Where(char.IsLetterOrDigit).ToArray());
-        return PlatformDefinition.All.FirstOrDefault(platform =>
+        var direct = PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(folderName, StringComparison.OrdinalIgnoreCase) ||
             new string(platform.DisplayName.Where(char.IsLetterOrDigit).ToArray())
-                .Equals(normalized, StringComparison.OrdinalIgnoreCase))?.Id ?? "unknown";
+                .Equals(normalized, StringComparison.OrdinalIgnoreCase));
+        if (direct is not null) return direct.Id;
+        var parent = Directory.GetParent(directory)?.Name ?? "";
+        return PlatformDefinition.All.FirstOrDefault(platform =>
+            platform.Id.Equals(parent, StringComparison.OrdinalIgnoreCase))?.Id ?? "unknown";
     }
 
     private static string? Value(XElement element, string name) => (string?)element.Element(name);
@@ -193,15 +198,15 @@ public sealed class GamelistXmlStore
         }
     }
 
-    private static string MakeRelativeMediaPath(string value, string romRoot)
+    private static string MakeRelativeMediaPath(string value, string xmlDirectory)
     {
         try
         {
             var normalized = value.Replace('/', Path.DirectorySeparatorChar);
             var fullPath = Path.GetFullPath(Path.IsPathRooted(normalized)
                 ? normalized
-                : Path.Combine(romRoot, normalized));
-            return "./" + Path.GetRelativePath(romRoot, fullPath).Replace('\\', '/');
+                : Path.Combine(xmlDirectory, normalized));
+            return "./" + Path.GetRelativePath(xmlDirectory, fullPath).Replace('\\', '/');
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
         {
