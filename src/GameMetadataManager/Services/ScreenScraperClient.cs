@@ -433,7 +433,8 @@ public sealed class ScreenScraperClient : IDisposable
             ReadEnglishLocalizedText(element, "synopsis", "synopsis_"),
             ReadEarliestReleaseDate(element),
             ReadEnglishLocalizedText(element, "genres", "genre_"),
-            ReadAllNames(element));
+            ReadAllNames(element),
+            ReadMediaAssets(element));
     }
 
     public async Task<ScreenScraperMediaResult> DownloadMediaAsync(
@@ -444,42 +445,25 @@ public sealed class ScreenScraperClient : IDisposable
         string destinationDirectory,
         string fileBaseName,
         CancellationToken cancellationToken = default,
-        string? existingMediaPath = null)
+        string? existingMediaPath = null,
+        IReadOnlyList<ScreenScraperMediaAsset>? mediaAssets = null)
     {
         if (string.IsNullOrWhiteSpace(systemId) || string.IsNullOrWhiteSpace(gameId))
             throw new ArgumentException("下载媒体需要有效的 ScreenScraper 系统 ID 和游戏 ID。");
         if (string.IsNullOrWhiteSpace(destinationDirectory))
             throw new ArgumentException("媒体输出目录不能为空。", nameof(destinationDirectory));
 
-        var query = BuildQuery(credentials, includeUser: true);
-        query["systemeid"] = systemId.Trim();
-        query["jeuid"] = gameId.Trim();
-        query["media"] = media.ApiName;
-        query["mediaformat"] = media.Format;
-        if (!string.IsNullOrWhiteSpace(existingMediaPath) && File.Exists(existingMediaPath))
-        {
-            var existingHashes = await HashService.ComputeAllAsync(existingMediaPath, cancellationToken);
-            query["crc"] = existingHashes.Crc32;
-            query["md5"] = existingHashes.Md5;
-            query["sha1"] = existingHashes.Sha1;
-        }
-        if (media.Kind == ScreenScraperMediaKind.Image)
-        {
-            query["outputformat"] = media.Format.Equals("jpg", StringComparison.OrdinalIgnoreCase) ? "jpg" : "png";
-            if (media.MaxWidth > 0) query["maxwidth"] = media.MaxWidth.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            if (media.MaxHeight > 0) query["maxheight"] = media.MaxHeight.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        }
+        var asset = SelectMediaAsset(media, mediaAssets ?? Array.Empty<ScreenScraperMediaAsset>());
+        if (asset is null)
+            return new ScreenScraperMediaResult(media.Key, false,
+                "API 游戏资料未提供符合该类别和地区优先级的媒体资源。", "");
 
-        var endpoint = media.Kind switch
-        {
-            ScreenScraperMediaKind.Video => "mediaVideoJeu.php",
-            ScreenScraperMediaKind.Manual => "mediaManuelJeu.php",
-            _ => "mediaJeu.php"
-        };
-        var queryString = string.Join("&", query.Select(pair =>
-            Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
-        var uri = new Uri(ApiBase + endpoint + "?" + queryString);
-        using var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        if (!Uri.TryCreate(asset.Url, UriKind.Absolute, out var mediaUri) ||
+            mediaUri.Scheme is not ("http" or "https"))
+            return new ScreenScraperMediaResult(media.Key, false, "API 返回的媒体地址无效。", "");
+
+        using var response = await _httpClient.GetAsync(mediaUri,
+            HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         if (!response.IsSuccessStatusCode)
             throw CreateApiException(response.StatusCode);
 
@@ -876,6 +860,77 @@ public sealed class ScreenScraperClient : IDisposable
         return FirstString(value);
     }
 
+    private static IReadOnlyList<ScreenScraperMediaAsset> ReadMediaAssets(JsonElement gameElement)
+    {
+        var medias = FindProperty(gameElement, "medias");
+        if (medias.ValueKind != JsonValueKind.Array) return Array.Empty<ScreenScraperMediaAsset>();
+        var assets = new List<ScreenScraperMediaAsset>();
+        foreach (var item in medias.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object) continue;
+            var type = ReadDirectText(item, "type");
+            var url = ReadDirectText(item, "url");
+            if (string.IsNullOrWhiteSpace(type) || string.IsNullOrWhiteSpace(url)) continue;
+            assets.Add(new ScreenScraperMediaAsset(
+                type.Trim(), url.Trim(), ReadDirectText(item, "region").Trim(),
+                ReadDirectText(item, " langue").Trim().Length > 0
+                    ? ReadDirectText(item, " langue").Trim()
+                    : ReadDirectText(item, "langue").Trim(),
+                ReadDirectText(item, "format").Trim()));
+        }
+        return assets;
+    }
+
+    private static string ReadDirectText(JsonElement element, string propertyName)
+    {
+        if (element.ValueKind != JsonValueKind.Object) return "";
+        foreach (var property in element.EnumerateObject())
+            if (property.Name.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+                return property.Value.ValueKind == JsonValueKind.String
+                    ? property.Value.GetString() ?? ""
+                    : property.Value.ToString();
+        return "";
+    }
+
+    private static ScreenScraperMediaAsset? SelectMediaAsset(
+        ScreenScraperMediaDefinition media, IReadOnlyList<ScreenScraperMediaAsset> assets)
+    {
+        var acceptedTypes = media.Key.ToLowerInvariant() switch
+        {
+            "image" => new[] { "box-2d", "flyer" },
+            "screenshot" => new[] { "ss" },
+            "titlescreen" => new[] { "sstitle" },
+            "wheel" => new[] { "wheel-hd", "wheel" },
+            "marquee" => new[] { "screenmarquee", "marquee" },
+            "fanart" => new[] { "fanart" },
+            "video" => new[] { "video-normalized", "video" },
+            "manual" => new[] { "manuel" },
+            _ => Array.Empty<string>()
+        };
+        var matches = assets.Where(asset => acceptedTypes.Contains(asset.Type, StringComparer.OrdinalIgnoreCase)).ToArray();
+        if (matches.Length == 0) return null;
+
+        // Video and fanart are not region-specific in Skyscraper's ScreenScraper adapter.
+        if (media.Key.Equals("video", StringComparison.OrdinalIgnoreCase) ||
+            media.Key.Equals("fanart", StringComparison.OrdinalIgnoreCase))
+            return matches[0];
+
+        static int RegionRank(string region)
+        {
+            var value = region.Trim().ToUpperInvariant();
+            if (value is "CN" or "CH") return 0;
+            if (value is "TW" or "TA") return 1;
+            if (value is "JP" or "JA") return 2;
+            if (value is "WOR" or "WORLD" or "WW") return 3;
+            if (value is "US" or "USA" or "NA") return 4;
+            return 5;
+        }
+
+        return matches.Select((asset, index) => (asset, index, rank: RegionRank(asset.Region)))
+            .OrderBy(item => item.rank).ThenBy(item => item.index)
+            .Select(item => item.asset).First();
+    }
+
     private static string ReadText(JsonElement element, string propertyName)
     {
         var value = FindProperty(element, propertyName);
@@ -957,7 +1012,8 @@ public sealed record ScreenScraperQuota(
 public sealed record ScreenScraperSystem(string Id, string Name, string ParentId);
 public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
-    string Rating, string Synopsis, string ReleaseDate, string Genre, string[] AlternateNames);
+    string Rating, string Synopsis, string ReleaseDate, string Genre, string[] AlternateNames,
+    IReadOnlyList<ScreenScraperMediaAsset> MediaAssets);
 
 public enum ScreenScraperMediaKind { Image, Video, Manual }
 
