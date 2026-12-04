@@ -14,7 +14,7 @@ The package root is the directory containing `GMM.exe`. The application executab
 
 - `conf/gui-settings.json` — persistent settings, mappings, and DPAPI-protected credentials.
 - `conf/Logs/` — startup and runtime diagnostics.
-- `GameData/` — default platform metadata and media output.
+- `GameData/` — platform-scoped metadata and media output. ScreenScraper writes directly to the platform root; each secondary source writes to its own source-named child directory.
 - `RomNameCN/` — platform ROM-name Chinese translation CSV files.
 
 No runtime data path depends on the process current working directory or the scanned ROM directory.
@@ -26,6 +26,7 @@ Example for GBA:
 ```text
 GameData/
 └── gba/
+    ├── gamelist.xml              # ScreenScraper
     ├── covers/
     ├── screenshots/
     ├── titlescreens/
@@ -34,7 +35,6 @@ GameData/
     ├── fanart/
     ├── videos/
     ├── manuals/
-    ├── gamelist.xml
     ├── IGDB/
     │   ├── covers/
     │   ├── screenshots/
@@ -44,7 +44,7 @@ GameData/
         └── gamelist.xml
 ```
 
-The platform-level `gamelist.xml` and media folders represent ScreenScraper. Media categories are stored in their own subfolders. Each secondary source owns its own subdirectory and `gamelist.xml`.
+The platform-level `gamelist.xml` and media folders represent ScreenScraper. Media categories are stored in their own subfolders. Each secondary source owns its own subdirectory and `gamelist.xml`. ROM and media paths in each XML file are calculated relative to that XML file's directory, so moving the gamelist away from the ROM folder does not break ES-DE references.
 
 ## Source batch workflow
 
