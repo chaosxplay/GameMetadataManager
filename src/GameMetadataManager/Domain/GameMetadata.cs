@@ -37,5 +37,12 @@ public sealed class GameMetadata
     [Category("资料来源"), DisplayName("资料来源")]
     public string Source { get; set; } = "";
     [Browsable(false)]
+    [System.Xml.Serialization.XmlIgnore]
+    public List<ScreenScraperMediaAsset> ScreenScraperMediaAssets { get; set; } = [];
+    [Browsable(false)]
     public Dictionary<string, string> Media { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+public sealed record ScreenScraperMediaAsset(
+    string Type, string Url, string Region, string Language, string Format);
 }
