@@ -223,15 +223,15 @@ public sealed class MainForm : Form
         listInfo.Controls.Add(listInfoText);
         var gameSplit = new SplitContainer
         {
-            Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterDistance = 430,
-            Panel1MinSize = 260, Panel2MinSize = 320
+            Dock = DockStyle.Fill, Orientation = Orientation.Vertical
         };
+        ConfigureSplitterDistance(gameSplit, 430);
         gameSplit.Panel1.Controls.Add(_gamesList);
         var editorSplit = new SplitContainer
         {
-            Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 180,
-            Panel1MinSize = 90, Panel2MinSize = 140
+            Dock = DockStyle.Fill, Orientation = Orientation.Horizontal
         };
+        ConfigureSplitterDistance(editorSplit, 180);
         editorSplit.Panel1.Controls.Add(_details);
         editorSplit.Panel2.Controls.Add(_metadataEditor);
         gameSplit.Panel2.Controls.Add(editorSplit);
@@ -1740,6 +1740,32 @@ public sealed class MainForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
+    }
+
+    private static void ConfigureSplitterDistance(SplitContainer splitter, int preferredDistance)
+    {
+        // SplitContainer controls are created while their parent pages may still be hidden
+        // and have a very small temporary size. Never assign a fixed distance in that state.
+        void ApplyDistance()
+        {
+            if (splitter.IsDisposed || !splitter.IsHandleCreated) return;
+
+            var available = splitter.Orientation == Orientation.Vertical
+                ? splitter.ClientSize.Width
+                : splitter.ClientSize.Height;
+            var usable = available - splitter.SplitterWidth;
+            var minimum = splitter.Panel1MinSize;
+            var maximum = usable - splitter.Panel2MinSize;
+            if (maximum < minimum) return;
+
+            var distance = Math.Clamp(preferredDistance, minimum, maximum);
+            if (splitter.SplitterDistance != distance)
+                splitter.SplitterDistance = distance;
+        }
+
+        splitter.HandleCreated += (_, _) => ApplyDistance();
+        splitter.SizeChanged += (_, _) => ApplyDistance();
+        splitter.ParentChanged += (_, _) => ApplyDistance();
     }
 
     private void ShowSelectedGame()
