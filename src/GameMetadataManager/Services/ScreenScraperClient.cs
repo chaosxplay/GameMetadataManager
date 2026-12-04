@@ -915,11 +915,11 @@ public sealed class ScreenScraperClient : IDisposable
         static int RegionRank(string region)
         {
             var value = region.Trim().ToUpperInvariant();
-            if (value is "CN" or "CH") return 0;
-            if (value is "TW" or "TA") return 1;
-            if (value is "JP" or "JA") return 2;
-            if (value is "WOR" or "WORLD" or "WW") return 3;
-            if (value is "US" or "USA" or "NA") return 4;
+            if (value == "CN") return 0;
+            if (value == "TW") return 1;
+            if (value == "JP") return 2;
+            if (value == "WOR") return 3;
+            if (value == "US") return 4;
             return 5;
         }
 
