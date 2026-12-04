@@ -7,6 +7,8 @@
 3. ScreenScraper is the primary metadata source. Its output is written directly into the platform data directory.
 4. Other sources write to separate source-named subdirectories and must not overwrite ScreenScraper or one another.
 5. Text metadata is refreshed on each source run. Media is checked incrementally by source, game, and selected media category.
+6. Skyscraper is a design and behavior reference only. GMM keeps its own C# implementation and does not copy or link Skyscraper code.
+7. GMM does not adopt Skyscraper's resource-cache database, cache-priority files, cache-first scraping pipeline, two-stage gamelist generation, or cache copy/purge workflow. Temporary download files are transaction-safety artifacts only and are removed after completion or failure.
 
 ## Runtime paths
 
@@ -54,7 +56,7 @@ For each source:
 2. Fetch text metadata again for the current batch.
 3. For selected media categories, skip downloads already present for that source and game; request missing media.
 4. Write media and generate that source's `gamelist.xml`.
-5. After successful output generation, clear that batch's temporary working cache before moving to the next source.
+5. Validate the generated XML and media paths, then finish the batch. No persistent resource cache or intermediate gamelist-generation stage is created.
 
 ScreenScraper remains the primary source regardless of the order in which sources are selected for a run.
 
@@ -66,10 +68,18 @@ ScreenScraper remains the primary source regardless of the order in which source
 - **Platform mapping**: GMM platform IDs are independent from ScreenScraper system IDs. The system catalogue is fetched from `systemesListe.php`, and explicit per-platform mappings are stored in local settings.
 - **ScreenScraper lookup**: `jeuInfos.php` receives system ID, CRC32, MD5, SHA-1, ROM filename, ROM type, and byte size. API quotas must be respected; batch concurrency and retry policy are implemented separately from the initial selected-game lookup.
 - **Media retrieval**: `mediaJeu.php`, `mediaVideoJeu.php`, and `mediaManuelJeu.php` retrieve image, MP4, and PDF assets for a matched ScreenScraper game. Downloads use temporary files and are moved into a platform-specific output directory only after the response is checked for `NOMEDIA` and unchanged-media markers. Local paths are stored in `GameMetadata.Media` and exported as ES-DE gamelist media fields.
-- **Sources**: independent API clients and source-specific mapping.
-- **Media**: category-aware incremental download and file naming.
-- **Storage**: output layout, settings, and temporary batch workspace.
+- **Sources**: independent provider adapters (ScreenScraper, TheGamesDB, IGDB, MobyGames, and future sources) implementing a shared provider contract; each adapter owns its API authentication, platform mapping, matching rules, metadata parsing, and media-type mapping.
+- **Media**: category-aware incremental download, provider-specific media discovery, region/type selection, safe temporary-file writes, content validation, and deterministic file naming. A provider's returned media manifest is authoritative; GMM must not guess unsupported media identifiers.
+- **Storage**: the fixed package-relative output layout, settings, and short-lived download staging files only. No persistent scraping-resource cache is part of the design.
 - **Network proxy**: a shared HTTP/HTTPS/SOCKS5 configuration with separately stored server host and port is applied to all ScreenScraper requests. Proxy usernames are stored as ordinary settings; passwords are DPAPI-protected separately and excluded from the plaintext JSON model. Credentials are assigned through `WebProxy.Credentials`, never embedded in the proxy URI.
 - **Export**: ES-DE `gamelist.xml` generation and validation.
 
 Implementation will be split into these components as the project grows.
+
+## Metadata selection rules
+
+- Game synopsis: retain the English-language entry only; do not silently substitute another language.
+- Genre: retain the English-language entry only.
+- Release date: select the earliest valid date returned by the provider; preserve the provider's original date text for output.
+- Media region preference for ScreenScraper: CN → TW → JP → WOR → US → other available regions. The provider's actual media type and region identifiers must be read from its response and matched before download; do not infer a media type solely from the UI category name.
+- These normalization rules belong to the provider adapter/common metadata normalization layer and must not alter the user's existing directory or gamelist layout.
