@@ -371,7 +371,7 @@ public sealed class MainForm : Form
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
         var networkCard = new GroupBox
         {
-            Text = "代理服务器", Dock = DockStyle.Top, Height = 330, Padding = new Padding(16),
+            Text = "代理服务器", Dock = DockStyle.Top, Height = 390, Padding = new Padding(16),
             Font = new Font("Microsoft YaHei UI", 10F)
         };
         _networkProxyType.Items.AddRange(new object[] { "不使用代理", "HTTP", "HTTPS", "SOCKS5" });
