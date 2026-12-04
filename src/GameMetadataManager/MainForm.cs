@@ -208,7 +208,7 @@ public sealed class MainForm : Form
         var listInfoText = new Label
         {
             Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 10F),
-            Text = "游戏记录：扫描 ROM 目录后显示\r\n中文名称表：RomNameCN\\<平台 ID>.csv（例如 3ds.csv）\r\n导入和导出：以当前 ROM 目录作为相对路径基准\r\n提示：修改后请保存 gamelist.xml，才能写回 ES-DE 数据。"
+            Text = "游戏记录：扫描 ROM 目录后显示\r\n中文名称表：RomNameCN\\<平台 ID>.csv（例如 3ds.csv）\r\n导入和导出：保存到 GameData\\<平台>\\gamelist.xml\r\n提示：修改后请保存 gamelist.xml，才能写回 ES-DE 数据。"
         };
         listInfo.Controls.Add(listInfoText);
         var gameSplit = new SplitContainer
@@ -568,7 +568,7 @@ public sealed class MainForm : Form
         _currentFolder = dialog.SelectedPath;
         _directoryScrapePlatformId = "";
         _platformBox.SelectedIndex = 0;
-        _currentGamelistPath = Path.Combine(_currentFolder, "gamelist.xml");
+        _currentGamelistPath = "";
         _folderLabel.Text = _currentFolder;
         Log("选择 ROM 目录：" + _currentFolder);
         await ScanAsync();
@@ -623,7 +623,10 @@ public sealed class MainForm : Form
                     : "自动识别";
             Log("目录刮削平台：" + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? "未能确定" : _directoryScrapePlatformId));
             _games.AddRange(found);
-            _currentGamelistPath = Path.Combine(_currentFolder, "gamelist.xml");
+            _currentGamelistPath = AppPaths.GetGamelistPath(
+                string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? "unknown" : _directoryScrapePlatformId,
+                "ScreenScraper");
+            Directory.CreateDirectory(Path.GetDirectoryName(_currentGamelistPath)!);
             var imported = 0;
             if (File.Exists(_currentGamelistPath))
             {
@@ -910,7 +913,7 @@ public sealed class MainForm : Form
         try
         {
             var romRoot = Directory.Exists(_currentFolder) ? _currentFolder : Path.GetDirectoryName(_currentGamelistPath)!;
-            await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRoot);
+            await _xmlStore.ExportAsync(_currentGamelistPath, _games);
             _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
             Log($"保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
             MessageBox.Show(this, $"已保存 {_games.Count} 条记录。\r\n{_currentGamelistPath}", "保存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -960,15 +963,14 @@ public sealed class MainForm : Form
             .ToArray();
         if (mediaItems.Length == 0) return;
 
-        var outputRoot = AppPaths.GameDataDirectory;
-        var platformFolder = Path.Combine(outputRoot, GetScrapePlatformId(game));
+        var platformFolder = AppPaths.GetSourceDirectory(GetScrapePlatformId(game), "ScreenScraper");
         var fileBaseName = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
 
         foreach (var media in mediaItems)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+            var mediaFolder = AppPaths.GetMediaDirectory(GetScrapePlatformId(game), "ScreenScraper", media.Key);
             Directory.CreateDirectory(mediaFolder);
             var existingPath = game.Media.TryGetValue(media.Key, out var storedPath) &&
                 File.Exists(storedPath) && new FileInfo(storedPath).Length > 0
