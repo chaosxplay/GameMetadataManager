@@ -430,12 +430,9 @@ public sealed class ScreenScraperClient : IDisposable
             ReadText(element, "editeur"),
             ReadText(element, "joueurs"),
             ReadText(element, "note"),
-            ReadLocalizedText(element, "synopsis",
-                ["synopsis_zh", "synopsis_en", "synopsis_us", "synopsis_eu", "synopsis_fr"], "synopsis_"),
-            ReadLocalizedText(element, "dates",
-                ["date_eu", "date_us", "date_jp", "date_fr"], "date_"),
-            ReadLocalizedText(element, "genres",
-                Array.Empty<string>(), "genre_"),
+            ReadEnglishLocalizedText(element, "synopsis", "synopsis_"),
+            ReadEarliestReleaseDate(element),
+            ReadEnglishLocalizedText(element, "genres", "genre_"),
             ReadAllNames(element));
     }
 
@@ -696,6 +693,94 @@ public sealed class ScreenScraperClient : IDisposable
             }
         }
         return "";
+    }
+
+    private static string ReadEnglishLocalizedText(JsonElement element, string containerName, string keyPrefix)
+    {
+        var container = FindProperty(element, containerName);
+        if (container.ValueKind == JsonValueKind.Object)
+        {
+            // ScreenScraper normally exposes language-specific keys such as synopsis_en / genre_en.
+            foreach (var key in new[] { keyPrefix + "en", keyPrefix + "eng", keyPrefix + "english" })
+            {
+                var value = FirstString(FindProperty(container, key));
+                if (!string.IsNullOrWhiteSpace(value)) return value;
+            }
+
+            foreach (var property in container.EnumerateObject())
+            {
+                if (property.Name.Equals(keyPrefix + "en", StringComparison.OrdinalIgnoreCase) ||
+                    property.Name.Equals(keyPrefix + "eng", StringComparison.OrdinalIgnoreCase) ||
+                    property.Name.Equals(keyPrefix + "english", StringComparison.OrdinalIgnoreCase))
+                {
+                    var value = FirstString(property.Value);
+                    if (!string.IsNullOrWhiteSpace(value)) return value;
+                }
+            }
+        }
+        else if (container.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in container.EnumerateArray())
+            {
+                var language = ReadText(item, "langue");
+                if (string.IsNullOrWhiteSpace(language)) language = ReadText(item, "language");
+                if (language.Equals("en", StringComparison.OrdinalIgnoreCase) ||
+                    language.Equals("eng", StringComparison.OrdinalIgnoreCase) ||
+                    language.Equals("english", StringComparison.OrdinalIgnoreCase))
+                {
+                    var value = ReadText(item, "text");
+                    if (!string.IsNullOrWhiteSpace(value)) return value;
+                }
+            }
+        }
+        return "";
+    }
+
+    private static string ReadEarliestReleaseDate(JsonElement element)
+    {
+        var dates = FindProperty(element, "dates");
+        if (dates.ValueKind == JsonValueKind.Undefined || dates.ValueKind == JsonValueKind.Null)
+            return "";
+
+        var candidates = new List<(DateTime Date, string Original)>();
+        CollectReleaseDates(dates, "", candidates);
+        return candidates.OrderBy(item => item.Date).Select(item => item.Original).FirstOrDefault() ?? "";
+    }
+
+    private static void CollectReleaseDates(
+        JsonElement element, string propertyName, List<(DateTime Date, string Original)> candidates)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+                CollectReleaseDates(property.Value, property.Name, candidates);
+            return;
+        }
+        if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+                CollectReleaseDates(item, propertyName, candidates);
+            return;
+        }
+
+        var value = element.ValueKind == JsonValueKind.String
+            ? element.GetString() ?? ""
+            : element.ValueKind == JsonValueKind.Number ? element.ToString() : "";
+        if (string.IsNullOrWhiteSpace(value)) return;
+        value = value.Trim();
+
+        DateTime parsed;
+        var formats = propertyName.EndsWith("_us", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "M/d/yyyy", "MM/dd/yyyy", "M/d/yy", "MM/dd/yy", "yyyy-MM-dd", "yyyy/MM/dd", "yyyy" }
+            : new[] { "yyyy-MM-dd", "yyyy/MM/dd", "yyyy.M.d", "d/M/yyyy", "dd/MM/yyyy", "d.M.yyyy", "dd.MM.yyyy", "yyyy" };
+        if (!DateTime.TryParseExact(value, formats, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AllowWhiteSpaces, out parsed) &&
+            !DateTime.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AllowWhiteSpaces, out parsed))
+            return;
+
+        // A year-only release date is represented as January 1 for chronological comparison.
+        candidates.Add((parsed.Date, value));
     }
 
     private static string ReadLocalizedText(
