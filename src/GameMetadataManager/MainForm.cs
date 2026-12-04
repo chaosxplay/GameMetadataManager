@@ -332,15 +332,12 @@ public sealed class MainForm : Form
         var sourcePage = CreatePage("source", "资料来源", "选择刮削来源并管理各来源的获取内容。");
         var sourceLayout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(2),
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 1, Padding = new Padding(2),
             BackColor = Color.Transparent
         };
-        sourceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
-        sourceLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var sourceMediaHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 0, 6) };
         var sourceSplit = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300));
         sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
         var providerList = new ListBox
         {
             Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Microsoft YaHei UI", 10F),
@@ -351,13 +348,11 @@ public sealed class MainForm : Form
         var providerGroup = new GroupBox { Text = "资料来源（点击切换）", Dock = DockStyle.Fill, Padding = new Padding(8) };
         providerGroup.Controls.Add(providerList);
         var providerSettingsHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 8, 4), BackColor = Color.White };
-        sourceSplit.Controls.Add(providerSettingsHost, 0, 0);
-        sourceSplit.Controls.Add(providerGroup, 1, 0);
-        sourceLayout.Controls.Add(sourceSplit, 0, 1);
-        sourceLayout.Controls.Add(sourceMediaHost, 0, 0);
+        sourceSplit.Controls.Add(providerGroup, 0, 0);
+        sourceSplit.Controls.Add(providerSettingsHost, 1, 0);
+        sourceLayout.Controls.Add(sourceSplit, 0, 0);
         sourcePage.Controls.Add(sourceLayout);
         _sourceSettingsHost = providerSettingsHost;
-        _sourceMediaHost = sourceMediaHost;
         _providerList = providerList;
         providerList.SelectedIndexChanged += (_, _) =>
         {
@@ -392,10 +387,14 @@ public sealed class MainForm : Form
         networkFields.Controls.Add(new Label { Text = "密码：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
         networkFields.Controls.Add(_networkProxyPassword, 1, 4);
         var networkSave = CreateActionButton("保存网络设置", async () => await SaveNetworkSettingsInlineAsync());
-        networkSave.Dock = DockStyle.Bottom;
-        networkSave.Width = 150;
+        networkSave.Dock = DockStyle.None;
+        networkSave.AutoSize = false;
+        networkSave.Size = new Size(150, 34);
+        networkSave.Anchor = AnchorStyles.Left;
         networkCard.Controls.Add(networkFields);
-        networkCard.Controls.Add(networkSave);
+        var networkSaveHost = new Panel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(0, 4, 0, 0) };
+        networkSaveHost.Controls.Add(networkSave);
+        networkCard.Controls.Add(networkSaveHost);
         var networkNote = new Label { Text = "网络设置对所有资料来源统一生效。代理密码使用 Windows DPAPI 加密保存在本机。", Dock = DockStyle.Top, Height = 48, ForeColor = Color.FromArgb(100, 116, 139), Padding = new Padding(4, 12, 4, 4) };
         networkPanel.Controls.Add(networkCard);
         networkPanel.Controls.Add(networkNote);
@@ -421,8 +420,8 @@ public sealed class MainForm : Form
 
         root.Controls.Add(pageHost);
         root.Controls.Add(navigation);
-        var logPanel = new Panel { Dock = DockStyle.Bottom, Height = 142, Padding = new Padding(12, 6, 12, 8), BackColor = Color.FromArgb(15, 23, 42) };
-        var logHeader = new Label { Text = "运行日志", Dock = DockStyle.Top, Height = 24, ForeColor = Color.White, Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
+        var logPanel = new Panel { Dock = DockStyle.Bottom, Height = 142, Padding = new Padding(12, 6, 12, 8), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+        var logHeader = new Label { Text = "运行日志", Dock = DockStyle.Top, Height = 24, ForeColor = Color.Black, BackColor = Color.White, Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
         logPanel.Controls.Add(_runtimeLog);
         logPanel.Controls.Add(logHeader);
         Controls.Add(root);
@@ -451,8 +450,8 @@ public sealed class MainForm : Form
         {
             Text = text, AutoSize = true, Height = 36, MinimumSize = new Size(124, 36),
             Margin = new Padding(5, 4, 5, 4), Padding = new Padding(12, 0, 12, 0),
-            FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(37, 99, 235),
-            ForeColor = Color.White, Font = new Font("Microsoft YaHei UI", 9F), Cursor = Cursors.Hand
+            FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(226, 232, 240),
+            ForeColor = Color.FromArgb(51, 65, 85), Font = new Font("Microsoft YaHei UI", 9F), Cursor = Cursors.Hand
         };
         button.FlatAppearance.BorderSize = 0;
         button.Click += async (_, _) =>
@@ -532,7 +531,6 @@ public sealed class MainForm : Form
         {
             var sourcePanel = new SourceSettingsForm(settings) { Dock = DockStyle.Fill };
             _sourceSettingsHost.Controls.Add(sourcePanel);
-            _sourceMediaHost?.Controls.Add(sourcePanel.MediaManagementControl);
             sourcePanel.SelectProvider(_providerList?.SelectedItem?.ToString() ?? "ScreenScraper");
         }
         if (Directory.Exists(settings.LastRomFolder))
