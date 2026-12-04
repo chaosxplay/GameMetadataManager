@@ -324,12 +324,64 @@ public sealed class ScreenScraperClient : IDisposable
             if (ContainsProperty(document.RootElement, "nom") || ContainsProperty(document.RootElement, "noms"))
                 gameElement = FindProperty(document.RootElement, "response");
         }
-        if (gameElement.ValueKind != JsonValueKind.Object ||
-            string.IsNullOrWhiteSpace(ReadPreferredName(gameElement)) &&
-            string.IsNullOrWhiteSpace(ReadText(gameElement, "nom")))
-            return null;
+        if (gameElement.ValueKind == JsonValueKind.Object &&
+            (!string.IsNullOrWhiteSpace(ReadPreferredName(gameElement)) ||
+             !string.IsNullOrWhiteSpace(ReadText(gameElement, "nom"))))
+            return ParseGame(gameElement);
 
-        return ParseGame(gameElement);
+        // Hash lookup can miss renamed, patched, archived, or non-standard ROM images.
+        // Follow Skyscraper's filename-search fallback, but only auto-accept a clear,
+        // high-confidence result; ambiguous candidates are left for manual selection.
+        return await LookupByFilenameAsync(credentials, game, systemId, cancellationToken);
+    }
+
+    private async Task<ScreenScraperGame?> LookupByFilenameAsync(
+        IReadOnlyDictionary<string, string> credentials, GameMetadata game, string systemId,
+        CancellationToken cancellationToken)
+    {
+        var raw = Path.GetFileNameWithoutExtension(game.RomPath);
+        var cleaned = System.Text.RegularExpressions.Regex.Replace(raw, @"\\[[^\\]]*\\]|\\([^)]*\\)", " ");
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"[_\\.]+", " ");
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\\s+", " ").Trim();
+        if (cleaned.Length < 2) return null;
+
+        await Task.Delay(1200, cancellationToken);
+        var candidates = await SearchGamesAsync(credentials, cleaned, systemId, cancellationToken);
+        var ranked = candidates
+            .Select(candidate => (Game: candidate, Score: NameSimilarity(cleaned, candidate.Name)))
+            .Where(item => item.Score >= 0.84)
+            .OrderByDescending(item => item.Score)
+            .ToArray();
+        if (ranked.Length == 0) return null;
+        if (ranked.Length > 1 && ranked[0].Score - ranked[1].Score < 0.08)
+            return null;
+        return ranked[0].Game;
+    }
+
+    private static double NameSimilarity(string left, string right)
+    {
+        static string Normalize(string value) =>
+            new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        var a = Normalize(left);
+        var b = Normalize(right);
+        if (a.Length == 0 || b.Length == 0) return 0;
+        if (a == b) return 1;
+        var previous = Enumerable.Range(0, b.Length + 1).ToArray();
+        var current = new int[b.Length + 1];
+        for (var i = 1; i <= a.Length; i++)
+        {
+            current[0] = i;
+            for (var j = 1; j <= b.Length; j++)
+                current[j] = Math.Min(Math.Min(current[j - 1] + 1, previous[j] + 1),
+                    previous[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+            (previous, current) = (current, previous);
+        }
+        var edit = 1d - (double)previous[b.Length] / Math.Max(a.Length, b.Length);
+        var leftTokens = a.ToHashSet();
+        var rightTokens = b.ToHashSet();
+        var overlap = leftTokens.Intersect(rightTokens).Count();
+        var tokenScore = (double)overlap / leftTokens.Union(rightTokens).Count();
+        return Math.Max(edit, tokenScore);
     }
 
     /// <summary>Searches ScreenScraper by title as a manual fallback when ROM hashes do not match.</summary>
