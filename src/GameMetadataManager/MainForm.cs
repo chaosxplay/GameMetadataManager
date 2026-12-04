@@ -36,7 +36,6 @@ public sealed class MainForm : Form
     private readonly List<GameMetadata> _games = [];
     private CancellationTokenSource? _batchLookupCancellation;
     private Panel? _sourceSettingsHost;
-    private Panel? _sourceMediaHost;
     private CheckedListBox? _providerList;
     private string _currentFolder = "";
     private string _currentGamelistPath = "";
@@ -376,11 +375,11 @@ public sealed class MainForm : Form
             Font = new Font("Microsoft YaHei UI", 10F)
         };
         _networkProxyType.Items.AddRange(new object[] { "不使用代理", "HTTP", "HTTPS", "SOCKS5" });
-        var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 235, ColumnCount = 3, RowCount = 5 };
+        var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 264, ColumnCount = 3, RowCount = 6 };
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
-        for (var i = 0; i < 5; i++) networkFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        for (var i = 0; i < 6; i++) networkFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         networkFields.Controls.Add(new Label { Text = "代理类型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
         networkFields.Controls.Add(_networkProxyType, 1, 0);
         networkFields.Controls.Add(new Label { Text = "HTTP / HTTPS / SOCKS5", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 0);
@@ -392,8 +391,12 @@ public sealed class MainForm : Form
         networkFields.Controls.Add(new Label { Text = "1–65535", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 2);
         networkFields.Controls.Add(new Label { Text = "用户名：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
         networkFields.Controls.Add(_networkProxyUsername, 1, 3);
+        networkFields.Controls.Add(new Label { Text = "可选，取决于代理服务器认证方式", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 3);
         networkFields.Controls.Add(new Label { Text = "密码：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
         networkFields.Controls.Add(_networkProxyPassword, 1, 4);
+        networkFields.Controls.Add(new Label { Text = "可选；密码使用 Windows DPAPI 加密保存在本机", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 2, 4);
+        networkFields.Controls.Add(new Label { Text = "说明：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 5);
+        networkFields.Controls.Add(new Label { Text = "网络设置对所有资料来源统一生效", AutoSize = true, ForeColor = SystemColors.GrayText, Anchor = AnchorStyles.Left }, 1, 5);
         var networkSave = CreateActionButton("保存网络设置", async () => await SaveNetworkSettingsInlineAsync());
         networkSave.Dock = DockStyle.None;
         networkSave.AutoSize = false;
@@ -403,9 +406,7 @@ public sealed class MainForm : Form
         var networkSaveHost = new Panel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(0, 4, 0, 0) };
         networkSaveHost.Controls.Add(networkSave);
         networkCard.Controls.Add(networkSaveHost);
-        var networkNote = new Label { Text = "网络设置对所有资料来源统一生效。代理密码使用 Windows DPAPI 加密保存在本机。", Dock = DockStyle.Top, Height = 48, ForeColor = Color.FromArgb(100, 116, 139), Padding = new Padding(4, 12, 4, 4) };
         networkPanel.Controls.Add(networkCard);
-        networkPanel.Controls.Add(networkNote);
         networkPage.Controls.Add(networkPanel);
 
         AddNavigation("game-select", "游戏选择");
@@ -591,7 +592,8 @@ public sealed class MainForm : Form
     }
 
     private string GetScrapePlatformId(GameMetadata game) =>
-        string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? game.PlatformId : _directoryScrapePlatformId;
+        ResolvePlatformId(_platformBox.Text) ??
+        (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? game.PlatformId : _directoryScrapePlatformId);
 
     private static string? InferPlatformIdFromFolderName(string folder)
     {
@@ -932,12 +934,11 @@ public sealed class MainForm : Form
         var selectedId = _gamesList.SelectedItems.Count > 0
             ? (_gamesList.SelectedItems[0].Tag as GameMetadata)?.Id
             : null;
-        var keyword = _searchBox.Text.Trim();
         _gamesList.BeginUpdate();
         try
         {
             _gamesList.Items.Clear();
-            foreach (var game in _games.Where(game => MatchesSearch(game, keyword)))
+            foreach (var game in _games)
             {
                 var size = File.Exists(game.RomPath) ? FormatSize(new FileInfo(game.RomPath).Length) : "—";
                 var item = new ListViewItem(game.Name) { Tag = game };
@@ -952,16 +953,6 @@ public sealed class MainForm : Form
         finally { _gamesList.EndUpdate(); }
         if (_gamesList.SelectedItems.Count == 0) _metadataEditor.SelectedObject = null;
         ShowSelectedGame();
-        if (keyword.Length > 0) _statusLabel.Text = $"筛选结果：{_gamesList.Items.Count} / {_games.Count}";
-    }
-
-    private static bool MatchesSearch(GameMetadata game, string keyword)
-    {
-        if (keyword.Length == 0) return true;
-        return new[] { game.Name, game.FileName, game.PlatformId, game.Description,
-            game.Developer, game.Publisher, game.ReleaseDate, game.Genre,
-            game.Players, game.Rating, game.Source, game.RomPath }
-            .Any(value => value?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true);
     }
 
     private static void ApplyScreenScraperResult(
@@ -1395,7 +1386,7 @@ public sealed class MainForm : Form
         {
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
-            var systemId = await client.ResolveSystemIdAsync(game.PlatformId, settings.ApiCredentials);
+            var systemId = await client.ResolveSystemIdAsync(GetScrapePlatformId(game), settings.ApiCredentials);
             var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
             if (result is null)
             {
@@ -1661,7 +1652,7 @@ public sealed class MainForm : Form
                 await _settingsStore.SaveAsync(settings);
             }
 
-            var platformFolder = Path.Combine(settings.OutputFolder, game.PlatformId);
+            var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game));
             Directory.CreateDirectory(platformFolder);
             var fileBaseName = Path.GetFileNameWithoutExtension(
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
