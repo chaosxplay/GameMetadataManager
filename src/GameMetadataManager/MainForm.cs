@@ -32,9 +32,8 @@ public sealed class MainForm : Form
     private readonly TextBox _networkProxyUsername = new() { Width = 220, PlaceholderText = "可选" };
     private readonly TextBox _networkProxyPassword = new() { Width = 220, UseSystemPasswordChar = true, PlaceholderText = "可选" };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
-    private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = false, ToolbarVisible = false, PropertySort = PropertySort.NoSort, Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Regular) };
+    private readonly Panel _metadataEditor = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.White };
     private readonly List<GameMetadata> _games = [];
-    private readonly HashSet<string> _manuallyEditedGameIds = new(StringComparer.Ordinal);
     private CancellationTokenSource? _batchLookupCancellation;
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
@@ -63,6 +62,16 @@ public sealed class MainForm : Form
 
         _gamesList.Columns.Add("游戏名称", 250);
         _gamesList.Columns.Add("ROM 文件", 300);
+        void ResizeGameListColumns()
+        {
+            if (_gamesList.Columns.Count != 2 || _gamesList.ClientSize.Width <= 0) return;
+            var usableWidth = Math.Max(240, _gamesList.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4);
+            var nameWidth = Math.Clamp((int)(usableWidth * 0.42), 150, usableWidth - 100);
+            _gamesList.Columns[0].Width = nameWidth;
+            _gamesList.Columns[1].Width = Math.Max(100, usableWidth - nameWidth);
+        }
+        _gamesList.SizeChanged += (_, _) => ResizeGameListColumns();
+        _gamesList.HandleCreated += (_, _) => ResizeGameListColumns();
         _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
         _romFilesList.Columns.Add("ROM 文件路径", 900);
         _romFilesList.ItemChecked += (_, e) =>
@@ -103,14 +112,6 @@ public sealed class MainForm : Form
             _gamesList.SelectedItems.Clear();
             hit.Selected = true;
             hit.Focused = true;
-        };
-        _metadataEditor.PropertyValueChanged += (_, _) =>
-        {
-            if (_gamesList.SelectedItems.Count > 0 && _gamesList.SelectedItems[0].Tag is GameMetadata editedGame)
-                _manuallyEditedGameIds.Add(editedGame.Id);
-            RefreshGameRows();
-            _metadataEditor.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold);
-            _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
         };
 
         var root = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(244, 246, 250) };
@@ -195,9 +196,8 @@ public sealed class MainForm : Form
         var listPage = CreatePage("list", "游戏列表", "手工编辑当前游戏目录或指定 gamelist.xml 中的游戏资料。");
         var listTools = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            MinimumSize = new Size(0, 58), WrapContents = true, Padding = new Padding(0, 10, 0, 10),
-            BackColor = Color.Transparent
+            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, AutoScroll = true,
+            Padding = new Padding(0, 5, 0, 3), BackColor = Color.Transparent
         };
         listTools.Controls.Add(CreateActionButton("导入 gamelist.xml", async () => await ImportGamelistAsync()));
         listTools.Controls.Add(CreateActionButton("保存 gamelist.xml", async () => await ExportGamelistAsync()));
@@ -216,9 +216,8 @@ public sealed class MainForm : Form
         {
             Dock = DockStyle.Fill, Orientation = Orientation.Vertical
         };
-        ConfigureSplitterDistance(gameSplit, 430);
+        ConfigureSplitterRatio(gameSplit, 0.60);
         gameSplit.Panel1.Controls.Add(_gamesList);
-        _metadataEditor.Dock = DockStyle.Fill;
         gameSplit.Panel2.Controls.Add(_metadataEditor);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0), BackColor = Color.White };
         var listSummary = new Panel { Dock = DockStyle.Top, Height = 36, BackColor = Color.White, Padding = new Padding(8, 4, 8, 4) };
@@ -987,7 +986,7 @@ public sealed class MainForm : Form
             }
         }
         finally { _gamesList.EndUpdate(); }
-        if (_gamesList.SelectedItems.Count == 0) _metadataEditor.SelectedObject = null;
+        if (_gamesList.SelectedItems.Count == 0) _metadataEditor.Controls.Clear();
         ShowSelectedGame();
     }
 
@@ -1154,7 +1153,7 @@ public sealed class MainForm : Form
             "移除游戏记录", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (result != DialogResult.Yes) return;
         _games.Remove(game);
-        _metadataEditor.SelectedObject = null;
+        _metadataEditor.Controls.Clear();
         RefreshGameRows();
         _statusLabel.Text = "已从列表移除：" + game.Name + "（ROM 文件未删除）";
     }
@@ -1786,27 +1785,18 @@ public sealed class MainForm : Form
         finally { SetBusy(false); }
     }
 
-    private static void ConfigureSplitterDistance(SplitContainer splitter, int preferredDistance)
+    private static void ConfigureSplitterRatio(SplitContainer splitter, double firstPanelRatio)
     {
-        // SplitContainer controls are created while their parent pages may still be hidden
-        // and have a very small temporary size. Never assign a fixed distance in that state.
         void ApplyDistance()
         {
             if (splitter.IsDisposed || !splitter.IsHandleCreated) return;
-
-            var available = splitter.Orientation == Orientation.Vertical
-                ? splitter.ClientSize.Width
-                : splitter.ClientSize.Height;
-            var usable = available - splitter.SplitterWidth;
+            var usable = splitter.ClientSize.Width - splitter.SplitterWidth;
             var minimum = splitter.Panel1MinSize;
             var maximum = usable - splitter.Panel2MinSize;
             if (maximum < minimum) return;
-
-            var distance = Math.Clamp(preferredDistance, minimum, maximum);
-            if (splitter.SplitterDistance != distance)
-                splitter.SplitterDistance = distance;
+            var distance = Math.Clamp((int)Math.Round(usable * firstPanelRatio), minimum, maximum);
+            if (splitter.SplitterDistance != distance) splitter.SplitterDistance = distance;
         }
-
         splitter.HandleCreated += (_, _) => ApplyDistance();
         splitter.SizeChanged += (_, _) => ApplyDistance();
         splitter.ParentChanged += (_, _) => ApplyDistance();
@@ -1814,10 +1804,98 @@ public sealed class MainForm : Form
 
     private void ShowSelectedGame()
     {
-        if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
-        _metadataEditor.SelectedObject = game;
-        _metadataEditor.Font = new Font("Microsoft YaHei UI", 11F,
-            _manuallyEditedGameIds.Contains(game.Id) ? FontStyle.Bold : FontStyle.Regular);
+        _metadataEditor.SuspendLayout();
+        try
+        {
+            _metadataEditor.Controls.Clear();
+            if (_gamesList.SelectedItems.Count == 0 ||
+                _gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
+            var fields = new (string Label, string Property, bool Multiline)[]
+            {
+                ("游戏名称", nameof(GameMetadata.Name), false),
+                ("游戏简介", nameof(GameMetadata.Description), true),
+                ("开发商", nameof(GameMetadata.Developer), false),
+                ("发行商", nameof(GameMetadata.Publisher), false),
+                ("发行日期", nameof(GameMetadata.ReleaseDate), false),
+                ("游戏类型", nameof(GameMetadata.Genre), false),
+                ("玩家人数", nameof(GameMetadata.Players), false),
+                ("评分（星级 0–5）", nameof(GameMetadata.RatingStars), false),
+                ("资料来源", nameof(GameMetadata.Source), false)
+            };
+            var editor = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2, RowCount = fields.Length, Padding = new Padding(10, 8, 12, 8),
+                BackColor = Color.White
+            };
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            for (var i = 0; i < fields.Length; i++)
+            {
+                var field = fields[i];
+                editor.RowStyles.Add(new RowStyle(SizeType.Absolute, field.Multiline ? 116 : 46));
+                editor.Controls.Add(new Label
+                {
+                    Text = field.Label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
+                    Font = new Font("Microsoft YaHei UI", 10.5F, FontStyle.Regular),
+                    ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0)
+                }, 0, i);
+                var originalValue = ReadMetadataValue(game, field.Property);
+                var input = new TextBox
+                {
+                    Dock = DockStyle.Fill, Multiline = field.Multiline,
+                    ScrollBars = field.Multiline ? ScrollBars.Vertical : ScrollBars.None,
+                    Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Regular),
+                    Margin = new Padding(3, 5, 3, 5), BorderStyle = BorderStyle.FixedSingle,
+                    Text = originalValue
+                };
+                input.TextChanged += (_, _) =>
+                {
+                    WriteMetadataValue(game, field.Property, input.Text);
+                    input.Font = new Font("Microsoft YaHei UI", 11F,
+                        string.Equals(input.Text, originalValue, StringComparison.Ordinal)
+                            ? FontStyle.Regular : FontStyle.Bold);
+                    _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
+                };
+                editor.Controls.Add(input, 1, i);
+            }
+            _metadataEditor.Controls.Add(editor);
+        }
+        finally { _metadataEditor.ResumeLayout(true); }
+    }
+
+    private static string ReadMetadataValue(GameMetadata game, string property) => property switch
+    {
+        nameof(GameMetadata.Name) => game.Name,
+        nameof(GameMetadata.Description) => game.Description,
+        nameof(GameMetadata.Developer) => game.Developer,
+        nameof(GameMetadata.Publisher) => game.Publisher,
+        nameof(GameMetadata.ReleaseDate) => game.ReleaseDate,
+        nameof(GameMetadata.Genre) => game.Genre,
+        nameof(GameMetadata.Players) => game.Players,
+        nameof(GameMetadata.RatingStars) => game.RatingStars.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),
+        nameof(GameMetadata.Source) => game.Source,
+        _ => ""
+    };
+
+    private static void WriteMetadataValue(GameMetadata game, string property, string value)
+    {
+        switch (property)
+        {
+            case nameof(GameMetadata.Name): game.Name = value; break;
+            case nameof(GameMetadata.Description): game.Description = value; break;
+            case nameof(GameMetadata.Developer): game.Developer = value; break;
+            case nameof(GameMetadata.Publisher): game.Publisher = value; break;
+            case nameof(GameMetadata.ReleaseDate): game.ReleaseDate = value; break;
+            case nameof(GameMetadata.Genre): game.Genre = value; break;
+            case nameof(GameMetadata.Players): game.Players = value; break;
+            case nameof(GameMetadata.RatingStars):
+                if (double.TryParse(value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var stars))
+                    game.RatingStars = stars;
+                break;
+            case nameof(GameMetadata.Source): game.Source = value; break;
+        }
     }
 
     private void SetBusy(bool busy, string? message = null)
