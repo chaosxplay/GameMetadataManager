@@ -34,6 +34,7 @@ public sealed class MainForm : Form
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
     private readonly Panel _metadataEditor = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.White };
     private readonly List<GameMetadata> _games = [];
+    private readonly Dictionary<string, Dictionary<string, string>> _originalMetadataValues = new(StringComparer.Ordinal);
     private CancellationTokenSource? _batchLookupCancellation;
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
@@ -65,7 +66,7 @@ public sealed class MainForm : Form
         void ResizeGameListColumns()
         {
             if (_gamesList.Columns.Count != 2 || _gamesList.ClientSize.Width <= 0) return;
-            var usableWidth = Math.Max(240, _gamesList.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4);
+            var usableWidth = Math.Max(240, _gamesList.ClientSize.Width - 4);
             var nameWidth = Math.Clamp((int)(usableWidth * 0.42), 150, usableWidth - 100);
             _gamesList.Columns[0].Width = nameWidth;
             _gamesList.Columns[1].Width = Math.Max(100, usableWidth - nameWidth);
@@ -1822,6 +1823,15 @@ public sealed class MainForm : Form
                 ("评分（星级 0–5）", nameof(GameMetadata.RatingStars), false),
                 ("资料来源", nameof(GameMetadata.Source), false)
             };
+            if (!_originalMetadataValues.TryGetValue(game.Id, out var originalValues))
+            {
+                originalValues = fields.ToDictionary(
+                    field => field.Property,
+                    field => ReadMetadataValue(game, field.Property),
+                    StringComparer.Ordinal);
+                _originalMetadataValues[game.Id] = originalValues;
+            }
+
             var editor = new TableLayoutPanel
             {
                 Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -1840,12 +1850,15 @@ public sealed class MainForm : Form
                     Font = new Font("Microsoft YaHei UI", 10.5F, FontStyle.Regular),
                     ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0)
                 }, 0, i);
-                var originalValue = ReadMetadataValue(game, field.Property);
+                var originalValue = originalValues[field.Property];
+                var currentValue = ReadMetadataValue(game, field.Property);
                 var input = new TextBox
                 {
                     Dock = DockStyle.Fill, Multiline = field.Multiline,
                     ScrollBars = field.Multiline ? ScrollBars.Vertical : ScrollBars.None,
-                    Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Regular),
+                    Font = new Font("Microsoft YaHei UI", 11F,
+                        string.Equals(currentValue, originalValue, StringComparison.Ordinal)
+                            ? FontStyle.Regular : FontStyle.Bold),
                     Margin = new Padding(3, 5, 3, 5), BorderStyle = BorderStyle.FixedSingle,
                     Text = originalValue
                 };
