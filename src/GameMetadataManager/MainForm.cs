@@ -898,7 +898,7 @@ public sealed class MainForm : Form
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "导入失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
-    private async Task PromptSavePlatformGamelistAsync(int scrapedCount)
+    private async Task PromptSavePlatformGamelistAsync(int scrapedCount, string? details = null)
     {
         if (scrapedCount <= 0) return;
 
@@ -1322,9 +1322,11 @@ public sealed class MainForm : Form
                 (failed.Count > 25 ? $"\r\n……另有 {failed.Count - 25} 项未显示。" : "");
         summary += "\r\n\r\n请保存 gamelist.xml 以保留匹配资料和游戏 ID。";
         _statusLabel.Text = $"ScreenScraper 批量刮削完成：匹配 {succeeded} / {pending.Count}";
-        MessageBox.Show(this, summary, "ScreenScraper 批量刮削结果",
-            MessageBoxButtons.OK, stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
-        if (succeeded > 0) await PromptSavePlatformGamelistAsync(succeeded);
+        if (succeeded > 0)
+            await PromptSavePlatformGamelistAsync(succeeded, summary);
+        else
+            MessageBox.Show(this, summary, "ScreenScraper 批量刮削结果", MessageBoxButtons.OK,
+                stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
     private async Task LookupSelectedGamesAsync()
@@ -1395,10 +1397,11 @@ public sealed class MainForm : Form
             var report = $"所选游戏刮削完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
             if (failures.Count > 0)
                 report += $"{newLine}{newLine}详情：{newLine}" + string.Join(newLine, failures.Take(20));
-            report += $"{newLine}{newLine}请保存 gamelist.xml 以保留查询结果。";
-            MessageBox.Show(this, report, "多选刮削结果", MessageBoxButtons.OK,
-                failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
-            if (succeeded > 0) await PromptSavePlatformGamelistAsync(succeeded);
+            if (succeeded > 0)
+                await PromptSavePlatformGamelistAsync(succeeded, report);
+            else
+                MessageBox.Show(this, report, "多选刮削结果", MessageBoxButtons.OK,
+                    failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
@@ -1458,7 +1461,7 @@ public sealed class MainForm : Form
         catch (Exception ex)
         {
             _statusLabel.Text = "ScreenScraper 刮削失败";
-            MessageBox.Show(this, ex.Message, "ScreenScraper 查询失败",
+            MessageBox.Show(this, ex.Message, "ScreenScraper 刮削失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
