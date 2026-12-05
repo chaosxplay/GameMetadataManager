@@ -61,7 +61,6 @@ public sealed class MainForm : Form
         _platformBox.SelectedIndex = 0;
 
         _gamesList.Columns.Add("游戏名称", 250);
-        _gamesList.Columns.Add("平台", 125);
         _gamesList.Columns.Add("ROM 文件", 300);
         _gamesList.Columns.Add("文件大小", 90);
         _gamesList.Columns.Add("资料来源", 100);
@@ -933,7 +932,6 @@ public sealed class MainForm : Form
             {
                 var size = File.Exists(game.RomPath) ? FormatSize(new FileInfo(game.RomPath).Length) : "—";
                 var item = new ListViewItem(game.Name) { Tag = game };
-                item.SubItems.Add(game.PlatformId);
                 item.SubItems.Add(game.FileName);
                 item.SubItems.Add(size);
                 item.SubItems.Add(game.Source);
