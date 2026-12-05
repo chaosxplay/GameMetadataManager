@@ -7,7 +7,8 @@ namespace GameMetadataManager.Services;
 
 public sealed class GamelistXmlStore
 {
-    private static readonly string[] MediaFields =
+    // Read legacy media tags on import for compatibility, but keep exported gamelists metadata-only.
+    private static readonly string[] ImportMediaFields =
         ["image", "thumbnail", "marquee", "fanart", "screenshot", "titlescreen", "wheel", "manual", "mix"];
 
     public async Task<IReadOnlyList<GameMetadata>> LoadAsync(string xmlPath, CancellationToken token = default)
@@ -43,7 +44,7 @@ public sealed class GamelistXmlStore
                 Rating = Value(element, "rating") ?? "",
                 PlatformId = ResolvePlatformId(xmlDirectory)
             };
-            foreach (var field in MediaFields)
+            foreach (var field in ImportMediaFields)
             {
                 var media = Value(element, field);
                 if (!string.IsNullOrWhiteSpace(media))
@@ -109,7 +110,7 @@ public sealed class GamelistXmlStore
             game.Genre = OrCurrent(Value(element, "genre"), game.Genre);
             game.Players = OrCurrent(Value(element, "players"), game.Players);
             game.Rating = OrCurrent(Value(element, "rating"), game.Rating);
-            foreach (var field in MediaFields)
+            foreach (var field in ImportMediaFields)
             {
                 var media = Value(element, field);
                 if (!string.IsNullOrWhiteSpace(media))
@@ -144,9 +145,6 @@ public sealed class GamelistXmlStore
                 new XElement("genre", NormalizeEnglishGenre(game.Genre)),
                 new XElement("players", game.Players),
                 new XElement("rating", NormalizeRating(game.Rating)));
-            foreach (var field in MediaFields)
-                if (game.Media.TryGetValue(field, out var path) && !string.IsNullOrWhiteSpace(path))
-                    element.Add(new XElement(field, MakeRelativeMediaPath(path, xmlDirectory)));
             root.Add(element);
         }
 
@@ -261,10 +259,16 @@ public sealed class GamelistXmlStore
 
     private static string NormalizeRating(string value)
     {
-        if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating)) return value;
-        // ES-DE convention is 0.0–1.0; retain values already in that range.
-        if (rating > 1 && rating <= 5) rating /= 5.0;
-        else if (rating > 5 && rating <= 100) rating /= 100.0;
-        return Math.Clamp(rating, 0, 1).ToString("0.##", CultureInfo.InvariantCulture);
+        if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating))
+            return value;
+
+        // Skyscraper's ScreenScraper adapter converts the API's 0–100 note to a
+        // 0–5 score by dividing by 20. ES-DE stores the equivalent score on 0–1,
+        // so apply the final 0–1 normalization (raw ScreenScraper note / 100).
+        // Values already normalized to 0–1 are preserved.
+        if (rating > 1 && rating <= 100)
+            rating /= 100.0;
+
+        return Math.Clamp(rating, 0, 1).ToString("0.################", CultureInfo.InvariantCulture);
     }
 }
