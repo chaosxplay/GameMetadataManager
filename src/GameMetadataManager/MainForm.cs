@@ -63,6 +63,7 @@ public sealed class MainForm : Form
             _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
         _platformBox.Items.Insert(0, new PlatformChoice("", "自动识别"));
         _platformBox.SelectedIndex = 0;
+        _platformBox.TextChanged += (_, _) => ApplySelectedPlatformToGames();
 
         _gamesList.Columns.Add("游戏名称", 250);
         _gamesList.Columns.Add("ROM 文件", 300);
@@ -590,9 +591,32 @@ public sealed class MainForm : Form
         return match?.Id;
     }
 
-    private string GetScrapePlatformId(GameMetadata game) =>
-        ResolvePlatformId(_platformBox.Text) ??
-        (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? game.PlatformId : _directoryScrapePlatformId);
+    private string GetScrapePlatformId(GameMetadata game)
+    {
+        var selected = ResolvePlatformId(_platformBox.Text);
+        var id = selected ?? (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? game.PlatformId : _directoryScrapePlatformId);
+        return PlatformDefinition.All.Any(platform => platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) ? id : "";
+    }
+
+    private void ApplySelectedPlatformToGames()
+    {
+        var platformId = ResolvePlatformId(_platformBox.Text);
+        if (platformId is null || _games.Count == 0 || _directoryScrapePlatformId.Equals(platformId, StringComparison.OrdinalIgnoreCase)) return;
+        _directoryScrapePlatformId = platformId;
+        foreach (var game in _games)
+            if (string.IsNullOrWhiteSpace(game.PlatformId) || game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase)) game.PlatformId = platformId;
+        _currentGamelistPath = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
+        Log("已手动指定目录平台：" + platformId + "；刮削输出目录已确定。");
+    }
+
+    private bool EnsureScrapePlatformSelected(IEnumerable<GameMetadata> games)
+    {
+        if (games.All(game => !string.IsNullOrWhiteSpace(GetScrapePlatformId(game)))) return true;
+        MessageBox.Show(this, "当前目录的平台无法识别。请先在游戏刮削页的平台输入框中选择或输入正确的平台名称；确认前不会创建 unknown 文件夹。", "需要手动选择平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        _tabs.SelectedIndex = 0;
+        _platformBox.Focus();
+        return false;
+    }
 
     private static string? InferPlatformIdFromFolderName(string folder)
     {
@@ -630,12 +654,10 @@ public sealed class MainForm : Form
                     : "自动识别";
             Log("目录刮削平台：" + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? "未能确定" : _directoryScrapePlatformId));
             _games.AddRange(found);
-            _currentGamelistPath = AppPaths.GetGamelistPath(
-                string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? "unknown" : _directoryScrapePlatformId,
-                "ScreenScraper");
-            Directory.CreateDirectory(Path.GetDirectoryName(_currentGamelistPath)!);
+            _currentGamelistPath = PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+                ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, "ScreenScraper") : "";
             var imported = 0;
-            if (File.Exists(_currentGamelistPath))
+            if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
             {
                 imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games);
                 Log($"自动载入现有 gamelist.xml：导入 {imported} 条游戏资料");
@@ -646,7 +668,13 @@ public sealed class MainForm : Form
                 var item = new ListViewItem(game.RomPath) { Tag = game, Checked = true };
                 _romFilesList.Items.Add(item);
             }
-            Log($"ROM 扫描完成：{_games.Count} 个游戏；默认 gamelist：{_currentGamelistPath}");
+            Log("ROM 扫描完成：" + _games.Count + " 个游戏；默认 gamelist：" + (string.IsNullOrWhiteSpace(_currentGamelistPath) ? "待手动选择平台" : _currentGamelistPath));
+            if (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && _games.Count > 0)
+            {
+                _statusLabel.Text = "扫描完成：平台待手动选择";
+                MessageBox.Show(this, "未能自动识别平台。请在上方平台输入框中选择或输入平台名称，确认后才可刮削。", "请选择游戏平台", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _platformBox.Focus();
+            }
             _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
             var settings = await _settingsStore.LoadAsync();
             settings.LastRomFolder = _currentFolder;
@@ -1176,6 +1204,7 @@ public sealed class MainForm : Form
         var pending = _games.Where(game =>
             string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
             string.IsNullOrWhiteSpace(game.ScreenScraperSystemId)).ToList();
+        if (!EnsureScrapePlatformSelected(pending)) return;
         if (pending.Count == 0)
         {
             MessageBox.Show(this, "当前列表中的游戏都已有 ScreenScraper 匹配信息。", "无需刮削",
@@ -1355,6 +1384,7 @@ public sealed class MainForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        if (!EnsureScrapePlatformSelected(selectedGames)) return;
         if (selectedGames.Count == 1)
         {
             await LookupSelectedWithScreenScraperAsync(selectedGames[0]);
