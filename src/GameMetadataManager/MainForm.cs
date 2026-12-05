@@ -898,6 +898,54 @@ public sealed class MainForm : Form
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "导入失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
+    private async Task PromptSavePlatformGamelistAsync(int scrapedCount)
+    {
+        if (scrapedCount <= 0) return;
+
+        var path = _currentGamelistPath;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            var platformId = _games.Select(GetScrapePlatformId)
+                .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
+                    !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(platformId))
+                path = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
+        }
+
+        var answer = MessageBox.Show(this,
+            $"本次刮削成功：{scrapedCount} 个游戏。\r\n\r\n是否立即更新并保存该平台的 gamelist.xml？\r\n\r\n{(string.IsNullOrWhiteSpace(path) ? "尚未确定保存路径。" : path)}",
+            "是否保存平台 gamelist.xml", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button1);
+        if (answer != DialogResult.Yes) return;
+
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml|XML 文件 (*.xml)|*.xml",
+                FileName = "gamelist.xml",
+                InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            path = dialog.FileName;
+        }
+
+        try
+        {
+            await _xmlStore.ExportAsync(path, _games);
+            _currentGamelistPath = path;
+            _statusLabel.Text = $"已更新并保存 gamelist.xml：{scrapedCount} 个游戏资料";
+            Log($"刮削后自动保存 gamelist.xml：{path}（{_games.Count} 条记录）");
+        }
+        catch (Exception ex)
+        {
+            _statusLabel.Text = "保存 gamelist.xml 失败";
+            Log("刮削后保存 gamelist.xml 失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "保存 gamelist.xml 失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
     private async Task ExportGamelistAsync()
     {
         if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
