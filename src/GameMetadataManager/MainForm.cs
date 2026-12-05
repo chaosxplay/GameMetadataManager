@@ -1333,9 +1333,11 @@ public sealed class MainForm : Form
             }
             RefreshGameRows();
             _statusLabel.Text = $"多选查询完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
-            var report = $"所选游戏查询完成。\\r\\n成功：{succeeded}\\r\\n未匹配：{notFound}\\r\\n失败：{failures.Count}";
-            if (failures.Count > 0) report += "\\r\\n\\r\\n详情：\\r\\n" + string.Join("\\r\\n", failures.Take(20));
-            report += "\\r\\n\\r\\n请保存 gamelist.xml 以保留查询结果。";
+            var newLine = Environment.NewLine;
+            var report = $"所选游戏查询完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
+            if (failures.Count > 0)
+                report += $"{newLine}{newLine}详情：{newLine}" + string.Join(newLine, failures.Take(20));
+            report += $"{newLine}{newLine}请保存 gamelist.xml 以保留查询结果。";
             MessageBox.Show(this, report, "多选查询结果", MessageBoxButtons.OK,
                 failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
