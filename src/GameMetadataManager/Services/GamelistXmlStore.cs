@@ -8,7 +8,7 @@ namespace GameMetadataManager.Services;
 public sealed class GamelistXmlStore
 {
     private static readonly string[] MediaFields =
-        ["image", "thumbnail", "video", "marquee", "fanart", "screenshot", "titlescreen", "wheel", "manual", "mix"];
+        ["image", "thumbnail", "marquee", "fanart", "screenshot", "titlescreen", "wheel", "manual", "mix"];
 
     public async Task<IReadOnlyList<GameMetadata>> LoadAsync(string xmlPath, CancellationToken token = default)
     {
@@ -131,15 +131,17 @@ public sealed class GamelistXmlStore
         foreach (var game in games)
         {
             token.ThrowIfCancellationRequested();
-            var relative = Path.GetRelativePath(xmlDirectory, game.RomPath).Replace('\\', '/');
+            var romFileName = Path.GetFileName(string.IsNullOrWhiteSpace(game.RomPath)
+                ? game.FileName
+                : game.RomPath.Replace('\\', '/'));
             var element = new XElement("game",
-                new XElement("path", "./" + relative),
+                new XElement("path", "./" + romFileName),
                 new XElement("name", game.Name),
                 new XElement("desc", game.Description),
                 new XElement("developer", game.Developer),
                 new XElement("publisher", game.Publisher),
-                new XElement("releasedate", game.ReleaseDate),
-                new XElement("genre", game.Genre),
+                new XElement("releasedate", FormatEsdeReleaseDate(game.ReleaseDate)),
+                new XElement("genre", NormalizeEnglishGenre(game.Genre)),
                 new XElement("players", game.Players),
                 new XElement("rating", NormalizeRating(game.Rating)));
             foreach (var field in MediaFields)
@@ -229,6 +231,32 @@ public sealed class GamelistXmlStore
         {
             return "";
         }
+    }
+
+
+    private static string FormatEsdeReleaseDate(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        var input = value.Trim();
+        var formats = new[]
+        {
+            "yyyyMMdd'T'HHmmss", "yyyyMMdd", "yyyy-MM-dd", "yyyy/MM/dd",
+            "yyyy.M.d", "d/M/yyyy", "dd/MM/yyyy", "M/d/yyyy", "MM/dd/yyyy", "yyyy"
+        };
+        if (!DateTime.TryParseExact(input, formats, CultureInfo.InvariantCulture,
+                DateTimeStyles.AllowWhiteSpaces, out var date) &&
+            !DateTime.TryParse(input, CultureInfo.InvariantCulture,
+                DateTimeStyles.AllowWhiteSpaces, out date))
+            return input;
+        return date.ToString("yyyyMMdd'T'000000", CultureInfo.InvariantCulture);
+    }
+
+    private static string NormalizeEnglishGenre(string value)
+    {
+        var genre = value?.Trim() ?? "";
+        if (genre.StartsWith("en,", StringComparison.OrdinalIgnoreCase))
+            genre = genre[3..].TrimStart();
+        return genre;
     }
 
     private static string NormalizeRating(string value)
