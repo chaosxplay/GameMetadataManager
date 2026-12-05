@@ -262,13 +262,19 @@ public sealed class GamelistXmlStore
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating))
             return value;
 
-        // Skyscraper's ScreenScraper adapter converts the API's 0–100 note to a
-        // 0–5 score by dividing by 20. ES-DE stores the equivalent score on 0–1,
-        // so apply the final 0–1 normalization (raw ScreenScraper note / 100).
-        // Values already normalized to 0–1 are preserved.
-        if (rating > 1 && rating <= 100)
+        // Normalize common source scales to ES-DE's 0.0–1.0 range.
+        // ScreenScraper's 0–100 note is /100 (equivalent to Skyscraper's /20
+        // conversion to 0–5 followed by ES-DE's /5 normalization).
+        if (rating > 1 && rating <= 5)
+            rating /= 5.0;
+        else if (rating > 5 && rating <= 100)
             rating /= 100.0;
 
-        return Math.Clamp(rating, 0, 1).ToString("0.################", CultureInfo.InvariantCulture);
+        // ES-DE displays half-star steps: round to the nearest 0.1.
+        // AwayFromZero gives conventional half-up behavior at exact midpoints.
+        rating = Math.Round(Math.Clamp(rating, 0, 1) * 10.0,
+            MidpointRounding.AwayFromZero) / 10.0;
+
+        return rating.ToString("0.0", CultureInfo.InvariantCulture);
     }
 }
