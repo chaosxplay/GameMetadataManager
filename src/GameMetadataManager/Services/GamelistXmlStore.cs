@@ -144,7 +144,7 @@ public sealed class GamelistXmlStore
                 new XElement("releasedate", FormatEsdeReleaseDate(game.ReleaseDate)),
                 new XElement("genre", NormalizeEnglishGenre(game.Genre)),
                 new XElement("players", game.Players),
-                new XElement("rating", NormalizeRating(game.Rating)));
+                new XElement("rating", NormalizeEsdeRating(game.Rating)));
             root.Add(element);
         }
 
@@ -257,21 +257,14 @@ public sealed class GamelistXmlStore
         return genre;
     }
 
-    private static string NormalizeRating(string value)
+    private static string NormalizeEsdeRating(string value)
     {
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating))
             return value;
 
-        // Normalize common source scales to ES-DE's 0.0–1.0 range.
-        // ScreenScraper's 0–100 note is /100 (equivalent to Skyscraper's /20
-        // conversion to 0–5 followed by ES-DE's /5 normalization).
-        if (rating > 1 && rating <= 5)
-            rating /= 5.0;
-        else if (rating > 5 && rating <= 100)
-            rating /= 100.0;
-
-        // ES-DE displays half-star steps: round to the nearest 0.1.
-        // AwayFromZero gives conventional half-up behavior at exact midpoints.
+        // GameMetadata.Rating is always stored in ES-DE's normalized 0.0–1.0 scale.
+        // Source-specific scales must be converted when the source result is applied,
+        // never guessed here (e.g. ScreenScraper uses 0–20, not 0–100).
         rating = Math.Round(Math.Clamp(rating, 0, 1) * 10.0,
             MidpointRounding.AwayFromZero) / 10.0;
 
