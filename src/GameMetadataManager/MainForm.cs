@@ -32,7 +32,7 @@ public sealed class MainForm : Form
     private readonly TextBox _networkProxyUsername = new() { Width = 220, PlaceholderText = "可选" };
     private readonly TextBox _networkProxyPassword = new() { Width = 220, UseSystemPasswordChar = true, PlaceholderText = "可选" };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
-    private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = false, ToolbarVisible = false, PropertySort = PropertySort.NoSort };
+    private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = false, ToolbarVisible = false, PropertySort = PropertySort.NoSort, Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Regular) };
     private readonly List<GameMetadata> _games = [];
     private CancellationTokenSource? _batchLookupCancellation;
     private Panel? _sourceSettingsHost;
@@ -62,8 +62,6 @@ public sealed class MainForm : Form
 
         _gamesList.Columns.Add("游戏名称", 250);
         _gamesList.Columns.Add("ROM 文件", 300);
-        _gamesList.Columns.Add("文件大小", 90);
-        _gamesList.Columns.Add("资料来源", 100);
         _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
         _romFilesList.Columns.Add("ROM 文件路径", 900);
         _romFilesList.ItemChecked += (_, e) =>
@@ -183,7 +181,7 @@ public sealed class MainForm : Form
             _gamesList.SelectedItems.Clear();
             await Task.CompletedTask;
         }));
-        romFooter.Controls.Add(CreateActionButton("查询所选游戏", async () => await LookupSelectedGamesAsync()));
+        romFooter.Controls.Add(CreateActionButton("刮削所选游戏", async () => await LookupSelectedGamesAsync()));
         _romFilesList.Columns[0].Width = 1100;
         gamePage.Controls.Add(_romFilesList);
         gamePage.Controls.Add(romFooter);
@@ -930,11 +928,8 @@ public sealed class MainForm : Form
             _gamesList.Items.Clear();
             foreach (var game in _games)
             {
-                var size = File.Exists(game.RomPath) ? FormatSize(new FileInfo(game.RomPath).Length) : "—";
                 var item = new ListViewItem(game.Name) { Tag = game };
                 item.SubItems.Add(game.FileName);
-                item.SubItems.Add(size);
-                item.SubItems.Add(game.Source);
                 _gamesList.Items.Add(item);
                 if (string.Equals(game.Id, selectedId, StringComparison.Ordinal)) item.Selected = true;
             }
@@ -1142,18 +1137,18 @@ public sealed class MainForm : Form
         if (invalidPlatforms.Length > 0)
         {
             MessageBox.Show(this,
-                "以下游戏的平台尚未明确识别，批量查询不会猜测平台 ID：\r\n" +
+                "以下游戏的平台尚未明确识别，批量刮削不会猜测平台 ID：\r\n" +
                 string.Join("、", invalidPlatforms) +
-                "\r\n\r\n请在“游戏选择”页的目录平台输入框中填写该目录对应的平台名称，再重新查询。",
+                "\r\n\r\n请在“游戏选择”页的目录平台输入框中填写该目录对应的平台名称，再重新刮削。",
                 "存在未识别平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         var confirm = MessageBox.Show(this,
-            $"即将依次查询 {pending.Count} 个尚未匹配的游戏。\r\n" +
+            $"即将依次刮削 {pending.Count} 个尚未匹配的游戏。\r\n" +
             $"已匹配的游戏将跳过；每个平台只解析一次系统 ID；请求之间会加入间隔。\r\n\r\n" +
             "如果 ScreenScraper 返回频率或每日额度限制（HTTP 429/430/431），任务会立即停止，避免继续消耗额度。\r\n\r\n是否继续？",
-            "ScreenScraper 批量查询", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            "ScreenScraper 批量刮削", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2);
         if (confirm != DialogResult.Yes) return;
 
@@ -1168,7 +1163,7 @@ public sealed class MainForm : Form
         var failed = new List<string>();
         var stoppedByQuota = false;
 
-        SetBusy(true, "正在准备 ScreenScraper 批量查询…");
+        SetBusy(true, "正在准备 ScreenScraper 批量刮削…");
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = pending.Count;
@@ -1217,7 +1212,7 @@ public sealed class MainForm : Form
                         }
                     }
 
-                    _statusLabel.Text = $"ScreenScraper 批量查询：{index + 1}/{pending.Count} · {game.Name}";
+                    _statusLabel.Text = $"ScreenScraper 批量刮削：{index + 1}/{pending.Count} · {game.Name}";
                     var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId, batchCancellation.Token);
                     if (result is null)
                     {
@@ -1257,11 +1252,11 @@ public sealed class MainForm : Form
         }
         catch (OperationCanceledException)
         {
-            failed.Add("用户已手动停止批量查询；已完成的匹配结果会保留。");
+            failed.Add("用户已手动停止批量刮削；已完成的匹配结果会保留。");
         }
         catch (Exception ex)
         {
-            failed.Add("批量任务未能继续：" + ex.Message);
+            failed.Add("批量刮削任务未能继续：" + ex.Message);
         }
         finally
         {
@@ -1271,16 +1266,17 @@ public sealed class MainForm : Form
         }
 
         var processed = succeeded + notFound + failed.Count;
-        var summary = $"批量查询结束。\r\n成功匹配：{succeeded}\r\n未找到：{notFound}\r\n失败：{failed.Count}\r\n已处理：{processed}/{pending.Count}";
+        var summary = $"批量刮削结束。\r\n成功匹配：{succeeded}\r\n未找到：{notFound}\r\n失败：{failed.Count}\r\n已处理：{processed}/{pending.Count}";
         if (stoppedByQuota)
             summary += "\r\n\r\n已检测到 ScreenScraper 配额或频率限制，任务已提前停止。";
         if (failed.Count > 0)
             summary += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(25)) +
                 (failed.Count > 25 ? $"\r\n……另有 {failed.Count - 25} 项未显示。" : "");
         summary += "\r\n\r\n请保存 gamelist.xml 以保留匹配资料和游戏 ID。";
-        _statusLabel.Text = $"ScreenScraper 批量查询完成：匹配 {succeeded} / {pending.Count}";
-        MessageBox.Show(this, summary, "ScreenScraper 批量查询结果",
+        _statusLabel.Text = $"ScreenScraper 批量刮削完成：匹配 {succeeded} / {pending.Count}";
+        MessageBox.Show(this, summary, "ScreenScraper 批量刮削结果",
             MessageBoxButtons.OK, stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        if (succeeded > 0) await PromptSavePlatformGamelistAsync(succeeded);
     }
 
     private async Task LookupSelectedGamesAsync()
@@ -1296,7 +1292,7 @@ public sealed class MainForm : Form
             .ToList();
         if (selectedGames.Count == 0)
         {
-            MessageBox.Show(this, "请先在“游戏列表”中选择一个或多个游戏。", "没有选择游戏",
+            MessageBox.Show(this, "请先在 ROM 文件列表中勾选一个或多个游戏。", "没有选择游戏",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1306,7 +1302,7 @@ public sealed class MainForm : Form
             return;
         }
 
-        SetBusy(true, $"准备查询 {selectedGames.Count} 个选中游戏…");
+        SetBusy(true, $"准备刮削 {selectedGames.Count} 个选中游戏…");
         var succeeded = 0;
         var notFound = 0;
         var failures = new List<string>();
@@ -1317,7 +1313,7 @@ public sealed class MainForm : Form
             for (var index = 0; index < selectedGames.Count; index++)
             {
                 var game = selectedGames[index];
-                _statusLabel.Text = $"查询所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
+                _statusLabel.Text = $"正在刮削所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
                 try
                 {
                     var systemId = await client.ResolveSystemIdAsync(GetScrapePlatformId(game), settings.ApiCredentials);
@@ -1346,14 +1342,15 @@ public sealed class MainForm : Form
                 if (index + 1 < selectedGames.Count) await Task.Delay(1200);
             }
             RefreshGameRows();
-            _statusLabel.Text = $"多选查询完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
+            _statusLabel.Text = $"多选刮削完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
             var newLine = Environment.NewLine;
-            var report = $"所选游戏查询完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
+            var report = $"所选游戏刮削完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
             if (failures.Count > 0)
                 report += $"{newLine}{newLine}详情：{newLine}" + string.Join(newLine, failures.Take(20));
             report += $"{newLine}{newLine}请保存 gamelist.xml 以保留查询结果。";
-            MessageBox.Show(this, report, "多选查询结果", MessageBoxButtons.OK,
+            MessageBox.Show(this, report, "多选刮削结果", MessageBoxButtons.OK,
                 failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+            if (succeeded > 0) await PromptSavePlatformGamelistAsync(succeeded);
         }
         catch (Exception ex)
         {
@@ -1365,7 +1362,7 @@ public sealed class MainForm : Form
 
     private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game)
     {
-        SetBusy(true, "正在查询 ScreenScraper…");
+        SetBusy(true, "正在刮削 ScreenScraper 游戏资料…");
         try
         {
             var settings = await _settingsStore.LoadAsync();
@@ -1405,13 +1402,14 @@ public sealed class MainForm : Form
             ApplyScreenScraperResult(game, result, systemId, settings);
             await DownloadConfiguredMediaAsync(game, settings, client);
             RefreshGameRows();
-            _statusLabel.Text = "ScreenScraper 资料及所选媒体处理完成（请保存 gamelist.xml）";
+            _statusLabel.Text = "ScreenScraper 资料及所选媒体处理完成";
             MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
-                "查询成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                "刮削成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            await PromptSavePlatformGamelistAsync(1);
         }
         catch (Exception ex)
         {
-            _statusLabel.Text = "ScreenScraper 查询失败";
+            _statusLabel.Text = "ScreenScraper 刮削失败";
             MessageBox.Show(this, ex.Message, "ScreenScraper 查询失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
@@ -1425,7 +1423,7 @@ public sealed class MainForm : Form
             !string.IsNullOrWhiteSpace(game.ScreenScraperSystemId)).ToList();
         if (matchedGames.Count == 0)
         {
-            MessageBox.Show(this, "当前列表没有已匹配 ScreenScraper 游戏 ID 的记录。请先执行 ScreenScraper 查询。",
+            MessageBox.Show(this, "当前列表没有已匹配 ScreenScraper 游戏 ID 的记录。请先执行 ScreenScraper 刮削。",
                 "没有可下载的游戏", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1666,7 +1664,7 @@ public sealed class MainForm : Form
             var settings = await _settingsStore.LoadAsync();
             if (string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
                 string.IsNullOrWhiteSpace(game.ScreenScraperSystemId))
-                throw new InvalidOperationException("该游戏尚未完成 ScreenScraper 精确匹配。请先使用“ScreenScraper 查询所选”获取游戏 ID。");
+                throw new InvalidOperationException("该游戏尚未完成 ScreenScraper 精确匹配。请先使用“刮削所选游戏”获取游戏 ID。");
 
             if (string.IsNullOrWhiteSpace(settings.OutputFolder))
             {
