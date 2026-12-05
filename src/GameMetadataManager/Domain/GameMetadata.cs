@@ -32,8 +32,27 @@ public sealed class GameMetadata
     public string Genre { get; set; } = "";
     [Category("基本资料"), DisplayName("玩家人数")]
     public string Players { get; set; } = "";
-    [Category("基本资料"), DisplayName("评分")]
+    [Browsable(false)]
     public string Rating { get; set; } = "";
+
+    [Category("基本资料"), DisplayName("评分（星级，0–5）"), Description("按半颗星递增；保存时自动换算为 ES-DE 的 0.0–1.0 评分。")]
+    public double RatingStars
+    {
+        get
+        {
+            if (!double.TryParse(Rating, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var normalized))
+                return 0;
+            return Math.Round(Math.Clamp(normalized, 0, 1) * 5.0, 1,
+                MidpointRounding.AwayFromZero);
+        }
+        set
+        {
+            var stars = Math.Round(Math.Clamp(value, 0, 5) * 2.0,
+                MidpointRounding.AwayFromZero) / 2.0;
+            Rating = (stars / 5.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
     [Category("资料来源"), DisplayName("资料来源")]
     public string Source { get; set; } = "";
     [Browsable(false)]
