@@ -153,7 +153,7 @@ public sealed class MainForm : Form
             if (navigation.SelectedTab?.Tag is string key) ShowPage(key);
         };
 
-        var gamePage = CreatePage("game-select", "游戏选择", "选择游戏目录、识别平台，并执行单个或批量刮削任务。");
+        var gamePage = CreatePage("game-select", "游戏刮削", "选择游戏目录、识别平台，并执行单个或批量刮削任务。");
         var gameActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, Height = 42, WrapContents = false, AutoScroll = true,
@@ -219,7 +219,7 @@ public sealed class MainForm : Form
         {
             Dock = DockStyle.Fill, Orientation = Orientation.Vertical
         };
-        ConfigureSplitterRatio(gameSplit, 0.60);
+        ConfigureSplitterRatio(gameSplit, 0.50);
         gameSplit.Panel1.Controls.Add(_gamesList);
         gameSplit.Panel2.Controls.Add(_metadataEditor);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0), BackColor = Color.White };
@@ -402,9 +402,9 @@ public sealed class MainForm : Form
         networkPanel.Controls.Add(networkCard);
         networkPage.Controls.Add(networkPanel);
 
-        AddNavigation("game-select", "游戏选择");
-        AddNavigation("source", "资料来源");
+        AddNavigation("game-select", "游戏刮削");
         AddNavigation("list", "游戏列表");
+        AddNavigation("source", "资料来源");
         AddNavigation("localization", "中文化");
         AddNavigation("network", "网络设置");
 
