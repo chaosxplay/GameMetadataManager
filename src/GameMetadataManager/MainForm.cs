@@ -67,7 +67,9 @@ public sealed class MainForm : Form
         {
             if (_gamesList.Columns.Count != 2 || _gamesList.ClientSize.Width <= 0) return;
             var usableWidth = Math.Max(240, _gamesList.ClientSize.Width - 4);
-            var nameWidth = Math.Clamp((int)(usableWidth * 0.42), 150, usableWidth - 100);
+            var maxNameWidth = Math.Max(100, usableWidth - 100);
+            var minNameWidth = Math.Min(150, maxNameWidth);
+            var nameWidth = Math.Clamp((int)(usableWidth * 0.42), minNameWidth, maxNameWidth);
             _gamesList.Columns[0].Width = nameWidth;
             _gamesList.Columns[1].Width = Math.Max(100, usableWidth - nameWidth);
         }
