@@ -1027,12 +1027,28 @@ public sealed class MainForm : Form
             if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
             if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
             if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
-            if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = result.Rating;
+            if (!string.IsNullOrWhiteSpace(result.Rating))
+                game.Rating = NormalizeScreenScraperRating(result.Rating);
         }
         game.ScreenScraperGameId = result.Id;
         game.ScreenScraperSystemId = systemId;
         game.ScreenScraperMediaAssets = result.MediaAssets.ToList();
         game.Source = "ScreenScraper";
+    }
+
+    private static string NormalizeScreenScraperRating(string value)
+    {
+        if (!double.TryParse(value, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var score) ||
+            score < 0 || score > 20)
+            return "";
+
+        // ScreenScraper's "note" is explicitly a score out of 20.
+        // Convert 0–20 directly to ES-DE's 0.0–1.0 ratio, then quantize
+        // to ES-DE's half-star steps (0.1 in the normalized rating field).
+        var normalized = Math.Round(score / 20.0 * 10.0,
+            MidpointRounding.AwayFromZero) / 10.0;
+        return normalized.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private GameMetadata? GetSelectedGame() =>
