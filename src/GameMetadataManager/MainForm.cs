@@ -1549,14 +1549,11 @@ public sealed class MainForm : Form
                             var fileBaseName = Path.GetFileNameWithoutExtension(
                                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
                             var result = await client.DownloadMediaAsync(
-                                settings.ApiCredentials,
-                                game.ScreenScraperSystemId,
-                                game.ScreenScraperGameId,
                                 media,
                                 mediaFolder,
                                 fileBaseName,
-                                token,
-                                selection.OverwriteExisting ? existingPath : null);
+                                game.ScreenScraperMediaAssets,
+                                token);
                             if (result.Downloaded)
                             {
                                 lock (mediaStateLock) game.Media[media.Key] = result.FilePath;
@@ -1692,13 +1689,10 @@ public sealed class MainForm : Form
                 }
 
                 var result = await client.DownloadMediaAsync(
-                    settings.ApiCredentials,
-                    game.ScreenScraperSystemId,
-                    game.ScreenScraperGameId,
                     media,
                     mediaFolder,
                     fileBaseName,
-                    existingMediaPath: selection.OverwriteExisting ? existingMediaPath : null);
+                    game.ScreenScraperMediaAssets);
                 results.Add(result);
                 if (result.Downloaded)
                     game.Media[media.Key] = result.FilePath;
