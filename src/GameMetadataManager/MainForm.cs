@@ -34,6 +34,7 @@ public sealed class MainForm : Form
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
     private readonly PropertyGrid _metadataEditor = new() { Dock = DockStyle.Fill, HelpVisible = false, ToolbarVisible = false, PropertySort = PropertySort.NoSort, Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Regular) };
     private readonly List<GameMetadata> _games = [];
+    private readonly HashSet<string> _manuallyEditedGameIds = new(StringComparer.Ordinal);
     private CancellationTokenSource? _batchLookupCancellation;
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
@@ -105,7 +106,10 @@ public sealed class MainForm : Form
         };
         _metadataEditor.PropertyValueChanged += (_, _) =>
         {
+            if (_gamesList.SelectedItems.Count > 0 && _gamesList.SelectedItems[0].Tag is GameMetadata editedGame)
+                _manuallyEditedGameIds.Add(editedGame.Id);
             RefreshGameRows();
+            _metadataEditor.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold);
             _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
         };
 
@@ -836,7 +840,7 @@ public sealed class MainForm : Form
         var prompt = $"确定将当前列表中的全部 {_games.Count} 个游戏统一设置为：\r\n\r\n{selected.Name} ({selected.Id})？\r\n\r\n" +
             $"其中 {changed} 个游戏的平台将发生变化。";
         if (matchedRecords > 0)
-            prompt += $"\r\n\r\n有 {matchedRecords} 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新查询。";
+            prompt += $"\r\n\r\n有 {matchedRecords} 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新刮削。";
         prompt += "\r\n\r\nROM 文件不会改变。";
 
         if (MessageBox.Show(this, prompt, "统一修改平台", MessageBoxButtons.YesNo,
@@ -1169,7 +1173,7 @@ public sealed class MainForm : Form
             string.IsNullOrWhiteSpace(game.ScreenScraperSystemId)).ToList();
         if (pending.Count == 0)
         {
-            MessageBox.Show(this, "当前列表中的游戏都已有 ScreenScraper 匹配信息。", "无需查询",
+            MessageBox.Show(this, "当前列表中的游戏都已有 ScreenScraper 匹配信息。", "无需刮削",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1228,7 +1232,7 @@ public sealed class MainForm : Form
             if (quota.MaxFailedRequestsPerDay > 0 &&
                 quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
                 throw new InvalidOperationException(
-                    $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量查询已停止。");
+                    $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量刮削已停止。");
 
             if (quota.MaxRequestsPerMinute > 0)
                 delayMilliseconds = Math.Max(1200,
@@ -1371,7 +1375,7 @@ public sealed class MainForm : Form
                     if (result is null)
                     {
                         notFound++;
-                        failures.Add(game.Name + "：ROM 精确匹配未找到结果；请单独查询以使用名称候选匹配。");
+                        failures.Add(game.Name + "：ROM 精确匹配未找到结果；请单独刮削以使用名称候选匹配。");
                         Log($"未匹配：{game.Name}");
                     }
                     else
@@ -1385,7 +1389,7 @@ public sealed class MainForm : Form
                 catch (Exception ex)
                 {
                     failures.Add(game.Name + "：" + ex.Message);
-                    Log($"查询失败：{game.Name} - {ex.Message}");
+                    Log($"刮削失败：{game.Name} - {ex.Message}");
                     if (ex is HttpRequestException http && (int?)http.StatusCode is 429 or 430 or 431)
                         break;
                 }
@@ -1405,8 +1409,8 @@ public sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            Log("多选查询任务失败：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "多选查询失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Log("多选刮削任务失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "多选刮削失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
     }
@@ -1812,6 +1816,8 @@ public sealed class MainForm : Form
     {
         if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
         _metadataEditor.SelectedObject = game;
+        _metadataEditor.Font = new Font("Microsoft YaHei UI", 11F,
+            _manuallyEditedGameIds.Contains(game.Id) ? FontStyle.Bold : FontStyle.Regular);
     }
 
     private void SetBusy(bool busy, string? message = null)
