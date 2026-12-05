@@ -35,6 +35,9 @@ public sealed class MainForm : Form
     private readonly Panel _metadataEditor = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.White };
     private readonly List<GameMetadata> _games = [];
     private readonly Dictionary<string, Dictionary<string, string>> _originalMetadataValues = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TextBox> _metadataInputs = new(StringComparer.Ordinal);
+    private GameMetadata? _displayedMetadataGame;
+    private bool _updatingMetadataEditor;
     private CancellationTokenSource? _batchLookupCancellation;
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
@@ -220,6 +223,7 @@ public sealed class MainForm : Form
             Dock = DockStyle.Fill, Orientation = Orientation.Vertical
         };
         ConfigureSplitterRatio(gameSplit, 0.50);
+        BuildMetadataEditor();
         gameSplit.Panel1.Controls.Add(_gamesList);
         gameSplit.Panel2.Controls.Add(_metadataEditor);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0), BackColor = Color.White };
@@ -989,7 +993,6 @@ public sealed class MainForm : Form
             }
         }
         finally { _gamesList.EndUpdate(); }
-        if (_gamesList.SelectedItems.Count == 0) _metadataEditor.Controls.Clear();
         ShowSelectedGame();
     }
 
@@ -1805,80 +1808,72 @@ public sealed class MainForm : Form
         splitter.ParentChanged += (_, _) => ApplyDistance();
     }
 
+    private void BuildMetadataEditor()
+    {
+        var fields = new (string Label, string Property, bool Multiline, int Height)[]
+        {
+            ("游戏名称", nameof(GameMetadata.Name), true, 76),
+            ("游戏简介", nameof(GameMetadata.Description), true, 232),
+            ("开发商", nameof(GameMetadata.Developer), false, 46),
+            ("发行商", nameof(GameMetadata.Publisher), false, 46),
+            ("发行日期", nameof(GameMetadata.ReleaseDate), false, 46),
+            ("游戏类型", nameof(GameMetadata.Genre), false, 46),
+            ("玩家人数", nameof(GameMetadata.Players), false, 46),
+            ("评分（星级 0–5）", nameof(GameMetadata.RatingStars), false, 46),
+            ("资料来源", nameof(GameMetadata.Source), false, 46)
+        };
+        var editor = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = fields.Length, Padding = new Padding(10, 8, 12, 8), BackColor = Color.White };
+        editor.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 172));
+        editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var i = 0; i < fields.Length; i++)
+        {
+            var field = fields[i];
+            editor.RowStyles.Add(new RowStyle(SizeType.Absolute, field.Height));
+            editor.Controls.Add(new Label { Text = field.Label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Microsoft YaHei UI", 10.5F), ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0) }, 0, i);
+            var input = new TextBox { Dock = DockStyle.Fill, Multiline = field.Multiline, WordWrap = true, AcceptsReturn = field.Multiline, ScrollBars = field.Property == nameof(GameMetadata.Description) ? ScrollBars.Vertical : ScrollBars.None, Font = new Font("Microsoft YaHei UI", 11F), Margin = new Padding(3, 5, 3, 5), BorderStyle = BorderStyle.FixedSingle };
+            input.TextChanged += (_, _) =>
+            {
+                if (_updatingMetadataEditor || _displayedMetadataGame is null) return;
+                WriteMetadataValue(_displayedMetadataGame, field.Property, input.Text);
+                var original = _originalMetadataValues.TryGetValue(_displayedMetadataGame.Id, out var values) && values.TryGetValue(field.Property, out var initial) ? initial : "";
+                input.Font = new Font("Microsoft YaHei UI", 11F, string.Equals(input.Text, original, StringComparison.Ordinal) ? FontStyle.Regular : FontStyle.Bold);
+                _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
+            };
+            _metadataInputs[field.Property] = input;
+            editor.Controls.Add(input, 1, i);
+        }
+        _metadataEditor.Controls.Add(editor);
+    }
+
     private void ShowSelectedGame()
     {
+        if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game)
+        {
+            _displayedMetadataGame = null;
+            _metadataEditor.Visible = false;
+            return;
+        }
+        _displayedMetadataGame = game;
+        if (!_originalMetadataValues.TryGetValue(game.Id, out var originalValues))
+        {
+            originalValues = _metadataInputs.Keys.ToDictionary(property => property, property => ReadMetadataValue(game, property), StringComparer.Ordinal);
+            _originalMetadataValues[game.Id] = originalValues;
+        }
+        _updatingMetadataEditor = true;
         _metadataEditor.SuspendLayout();
         try
         {
-            _metadataEditor.Controls.Clear();
-            if (_gamesList.SelectedItems.Count == 0 ||
-                _gamesList.SelectedItems[0].Tag is not GameMetadata game) return;
-            var fields = new (string Label, string Property, bool Multiline)[]
+            foreach (var pair in _metadataInputs)
             {
-                ("游戏名称", nameof(GameMetadata.Name), false),
-                ("游戏简介", nameof(GameMetadata.Description), true),
-                ("开发商", nameof(GameMetadata.Developer), false),
-                ("发行商", nameof(GameMetadata.Publisher), false),
-                ("发行日期", nameof(GameMetadata.ReleaseDate), false),
-                ("游戏类型", nameof(GameMetadata.Genre), false),
-                ("玩家人数", nameof(GameMetadata.Players), false),
-                ("评分（星级 0–5）", nameof(GameMetadata.RatingStars), false),
-                ("资料来源", nameof(GameMetadata.Source), false)
-            };
-            if (!_originalMetadataValues.TryGetValue(game.Id, out var originalValues))
-            {
-                originalValues = fields.ToDictionary(
-                    field => field.Property,
-                    field => ReadMetadataValue(game, field.Property),
-                    StringComparer.Ordinal);
-                _originalMetadataValues[game.Id] = originalValues;
+                var value = ReadMetadataValue(game, pair.Key);
+                if (!string.Equals(pair.Value.Text, value, StringComparison.Ordinal)) pair.Value.Text = value;
+                var original = originalValues.TryGetValue(pair.Key, out var initial) ? initial : "";
+                pair.Value.Font = new Font("Microsoft YaHei UI", 11F, string.Equals(value, original, StringComparison.Ordinal) ? FontStyle.Regular : FontStyle.Bold);
             }
-
-            var editor = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 2, RowCount = fields.Length, Padding = new Padding(10, 8, 12, 8),
-                BackColor = Color.White
-            };
-            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132));
-            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (var i = 0; i < fields.Length; i++)
-            {
-                var field = fields[i];
-                editor.RowStyles.Add(new RowStyle(SizeType.Absolute, field.Multiline ? 116 : 46));
-                editor.Controls.Add(new Label
-                {
-                    Text = field.Label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
-                    Font = new Font("Microsoft YaHei UI", 10.5F, FontStyle.Regular),
-                    ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0)
-                }, 0, i);
-                var originalValue = originalValues[field.Property];
-                var currentValue = ReadMetadataValue(game, field.Property);
-                var input = new TextBox
-                {
-                    Dock = DockStyle.Fill, Multiline = field.Multiline,
-                    ScrollBars = field.Multiline ? ScrollBars.Vertical : ScrollBars.None,
-                    Font = new Font("Microsoft YaHei UI", 11F,
-                        string.Equals(currentValue, originalValue, StringComparison.Ordinal)
-                            ? FontStyle.Regular : FontStyle.Bold),
-                    Margin = new Padding(3, 5, 3, 5), BorderStyle = BorderStyle.FixedSingle,
-                    Text = originalValue
-                };
-                input.TextChanged += (_, _) =>
-                {
-                    WriteMetadataValue(game, field.Property, input.Text);
-                    input.Font = new Font("Microsoft YaHei UI", 11F,
-                        string.Equals(input.Text, originalValue, StringComparison.Ordinal)
-                            ? FontStyle.Regular : FontStyle.Bold);
-                    _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
-                };
-                editor.Controls.Add(input, 1, i);
-            }
-            _metadataEditor.Controls.Add(editor);
+            _metadataEditor.Visible = true;
         }
-        finally { _metadataEditor.ResumeLayout(true); }
+        finally { _metadataEditor.ResumeLayout(true); _updatingMetadataEditor = false; }
     }
-
     private static string ReadMetadataValue(GameMetadata game, string property) => property switch
     {
         nameof(GameMetadata.Name) => game.Name,
