@@ -58,7 +58,7 @@ internal sealed class SourceSettingsForm : UserControl
         {
             Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8F),
-            Text = "各来源独立保存类别偏好；当前只有 ScreenScraper 已接入实际查询和媒体下载。",
+            Text = "各来源独立保存资料和媒体类别偏好；可在下方启用需要使用的刮削源。",
             TextAlign = ContentAlignment.MiddleLeft
         }, 0, 1);
         categoryGroup.Controls.Add(categoryLayout);
