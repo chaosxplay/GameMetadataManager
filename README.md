@@ -118,7 +118,7 @@ GMM/
 
 ## 隐私
 
-GMM 不包含广告、分析或遥测功能。ScreenScraper、Gemini 和 RomNameCN 的网络请求由用户操作触发。个人凭据和代理密码在本机使用 Windows DPAPI 保护。
+GMM 不包含广告、分析或遥测功能。ScreenScraper、TheGamesDB、ArcadeDB、IGDB、MobyGames、Gemini 和 RomNameCN 的网络请求均由用户操作触发。个人 API 凭据和代理密码在本机使用 Windows DPAPI 保护。
 
 详情请参阅 [隐私政策](docs/PRIVACY.md)。
 
@@ -262,7 +262,7 @@ GMM/
 
 ## Privacy
 
-GMM contains no advertising, analytics, or telemetry. Network requests to ScreenScraper, Gemini, and RomNameCN are initiated by user actions. Personal credentials and proxy passwords are protected locally using Windows DPAPI.
+GMM contains no advertising, analytics, or telemetry. Network requests to ScreenScraper, TheGamesDB, ArcadeDB, IGDB, MobyGames, Gemini, and RomNameCN are initiated by user actions. API credentials and proxy passwords are protected locally using Windows DPAPI.
 
 See the [Privacy Policy](docs/PRIVACY.md) for details.
 
