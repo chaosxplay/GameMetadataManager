@@ -1,112 +1,77 @@
-# Game Metadata Manager
+# Game Metadata Manager (GMM)
 
-**游戏资料管理器（GMM）** 是一款面向 Windows x64 的开源游戏资料管理工具，用于扫描 ROM、获取和整理游戏资料与媒体，并管理 ES-DE 的 `gamelist.xml`。
+**简体中文** | [English](#english)
 
-<details>
-<summary>版本信息</summary>
+---
 
-- 当前版本：**v0.2.0**
-- 运行平台：Windows x64
-- 开源协议：GPL-3.0
-- 当前已接入资料源：**ScreenScraper（SS）**
+# 简体中文
 
-</details>
+**游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源桌面应用，帮助复古游戏玩家扫描和识别 ROM、获取及整理游戏资料与媒体，并维护兼容 ES-DE 的游戏列表。项目注重易用性、透明开发和用户隐私。
 
-## 功能概览
+- **当前版本：** [v0.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v0.2.0)
+- **运行平台：** Windows x64
+- **开发技术：** C# / .NET 8 / Windows Forms
+- **开源协议：** [GPL-3.0](LICENSE)
+- **当前已接入资料源：** ScreenScraper
 
-- 扫描 ROM 目录，自动识别或手动指定游戏平台。
-- 通过 ScreenScraper 查询游戏资料，支持单个游戏及批量处理。
-- 下载封面、截图、标题画面、Logo、视频等游戏媒体。
-- 管理游戏列表和资料，导入、编辑及保存 ES-DE `gamelist.xml`。
-- 使用 RomNameCN 匹配游戏中文名称。
-- 使用 Gemini 翻译游戏简介，并适配 ES-DE 简介显示。
-- 配置网络代理，查看运行日志；保存 XML 前自动备份。
+## 下载
 
-**资料源说明：** v0.1.0 目前只有 ScreenScraper 已完成接入和配置。其他资料源尚未在此版本中提供，后续版本再逐步扩展。
+前往 [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releases) 下载最新 Windows x64 压缩包。GMM 为便携式应用，无需安装；解压后运行根目录中的 `GMM.exe` 即可。
 
-## Project goals
+## 功能特性
 
-- Scan ROM folders and identify platforms and games.
-- Match games using file hashes, names, and platform information.
-- Retrieve game metadata and media directly from supported source APIs.
-- Keep each metadata source's records and media separate.
-- Generate ES-DE-compatible `gamelist.xml` files and media folders.
-- Support incremental media downloads by source, game, and media category.
+- **ROM 扫描与识别：** 扫描游戏目录，自动识别或手动指定游戏平台；支持单个游戏和批量处理。
+- **游戏资料刮削：** 通过 ScreenScraper 查询游戏资料，使用 CRC32、MD5、SHA-1 等哈希进行匹配；哈希无结果时可按 ROM 文件名搜索，并由用户确认候选游戏。
+- **媒体下载与管理：** 下载封面、截图、标题画面、Logo、视频、Fanart 和 PDF 手册；支持单个或批量下载、跳过已有文件、覆盖和取消任务。
+- **ES-DE 游戏列表：** 查看、编辑和保存 `gamelist.xml`，管理游戏资料及媒体路径。
+- **中文化：** 使用 RomNameCN 数据匹配中文游戏名称，并可通过用户自己的 Gemini API Key 翻译游戏简介。
+- **网络与安全：** 支持 HTTP、HTTPS 和 SOCKS5 代理；用户凭据使用 Windows DPAPI 保护；提供运行日志和 XML 保存前备份。
 
-## Technology
+> **资料源状态：** 当前版本已完成 ScreenScraper 的账号配置、资料查询和媒体下载接入。其他资料源尚未在当前版本中提供，后续将逐步扩展。实际查询和下载能力取决于 ScreenScraper 服务状态、账号权限及 API 配额。
 
-- C# / .NET 8
-- Windows Forms
-- Windows x64
+## 使用流程
 
-This project is independent of Skyscraper and will implement its own API clients, matching pipeline, media management, and ES-DE export.
+主界面采用左侧导航和底部运行日志布局，包含 **游戏刮削、游戏列表、中文化、资料来源、网络设置** 五个页面。
 
-## Terminology
+1. 在 **游戏刮削** 页面选择 ROM 目录，识别或指定游戏平台，然后查询单个或多个游戏。
+2. 匹配成功后，选择需要的媒体类别并下载游戏图片、视频或手册。
+3. 在 **游戏列表** 页面检查和编辑游戏资料，并保存为 ES-DE 使用的 `gamelist.xml`。
+4. 在 **中文化** 页面应用 RomNameCN 中文名称，或配置 Gemini API Key 翻译游戏简介。
+5. 在 **资料来源** 页面配置 ScreenScraper 个人账号，在 **网络设置** 页面配置网络代理。
 
-| English | Chinese |
-|---|---|
-| Game Metadata | 游戏资料 |
-| Metadata Management | 游戏资料管理 |
-| Metadata Source | 资料来源 |
-| Metadata Editor | 游戏资料编辑器 |
-| Fetch Metadata | 获取资料 |
-| Update Metadata | 更新资料 |
+正在执行的刮削、下载或翻译任务可以取消；已经完成的结果会保留。
 
-## Application workflow
+## ScreenScraper 配置
 
-主界面采用左侧导航和底部运行日志布局，包含 **游戏刮削、游戏列表、中文化、资料来源、网络设置** 五个页面。游戏刮削页面负责选择 ROM 目录、识别或指定平台以及执行单个或批量刮削；游戏列表页面用于查看和编辑资料、管理 ES-DE XML；中文化页面负责 RomNameCN 中文名称匹配及 Gemini 简介翻译；资料来源页面管理 ScreenScraper 账号；网络设置页面配置代理。应用支持取消正在执行的刮削或翻译任务，并保留已完成的结果。
-
-GMM 可计算 CRC32、MD5 和 SHA-1，通过 ScreenScraper 系统目录解析平台 ID；哈希查询无结果时，可改用 ROM 文件名搜索并由用户确认候选项。批量查询会参考账号配额并控制请求节奏。媒体下载支持单个或批量游戏，默认跳过已存在文件，也可选择覆盖，并可取消任务。
-
-## ScreenScraper integration requirements
-
-ScreenScraper's official WebAPI documentation states that its API may be integrated into applications that are free and distributed; other distribution models require prior authorization from ScreenScraper. Developers must contact ScreenScraper through its forum to obtain application developer credentials. API requests use HTTPS GET endpoints and support JSON or XML responses. The service enforces per-user request quotas and concurrency limits, so GMM will throttle requests and handle quota responses rather than launching unrestricted parallel scraping.
-
-Configure only your personal account in **资料来源页 → 资料源账号与凭据设置**:
+在 **资料来源 → 账号与凭据设置** 中填写个人 ScreenScraper 用户名和密码：
 
 - `ScreenScraper.UserName`
 - `ScreenScraper.UserPassword`
 
-The application developer ID and password identify GMM itself, not the individual user. Official release builds can receive these values from the repository's GitHub Actions Secrets named `GMM_SCREENSCRAPER_DEVELOPER_ID` and `GMM_SCREENSCRAPER_DEVELOPER_PASSWORD`; ordinary users do not need to apply for or enter them. Repository maintainers should add the two values under **Settings → Secrets and variables → Actions**. Never commit them to source code.
+GMM 会下载 ScreenScraper 系统目录并自动解析对应的平台 ID，不要求用户自行维护平台 ID 对照表。查询会优先使用 ROM 哈希；没有匹配结果时，再使用清理后的 ROM 文件名搜索，并让用户确认候选结果。批量查询按账号配额控制请求节奏，避免不受限制的并发请求。
 
-For security, note that any credential embedded in a distributed desktop executable can potentially be extracted by a determined user. Build-time secrets keep the values out of the public source repository and build logs, but they are not equivalent to a server-side credential relay. A relay service would be required if the developer pair must remain confidential after distribution.
+ScreenScraper 的应用开发者 ID 和密码用于标识 GMM 应用本身，不是个人账号凭据。正式构建可通过 GitHub Actions Secrets 提供以下配置：
 
-Personal account credentials are protected with Windows DPAPI in the current Windows user profile. Do not share the generated settings file as a way to transfer credentials to another Windows account.
+- `GMM_SCREENSCRAPER_DEVELOPER_ID`
+- `GMM_SCREENSCRAPER_DEVELOPER_PASSWORD`
 
-## Network proxy
+维护者可在仓库 **Settings → Secrets and variables → Actions** 中配置这些值。请勿将凭据提交到源代码。需要注意，嵌入桌面程序的开发者凭据仍有可能被有意分析程序的用户提取；构建时注入可以避免将其直接放在公开源码中，但不能替代服务器端凭据代理服务。
 
-Open **网络设置** from the left navigation to configure direct connections, HTTP proxies, HTTPS proxies, and SOCKS5 proxies directly in the main window. Enter the proxy server IP/URL and port in two separate fields, followed by the optional username and password (for example, server `127.0.0.1`, port `7890` for an HTTP proxy, or port `1080` for SOCKS5). Proxy credentials are kept separate from the address; the password is protected with Windows DPAPI and is not written to the settings JSON in plaintext. The same proxy configuration is used by ScreenScraper account tests, system catalogue downloads, metadata lookups, and media downloads. SOCKS5 authentication is passed through the proxy credential interface rather than embedded in the proxy URL.
+个人账号凭据使用 Windows DPAPI 加密，并绑定当前 Windows 用户配置文件。不要通过复制设置文件的方式，将凭据转移给其他 Windows 用户。
 
-Before looking up a ROM, GMM retrieves ScreenScraper's system catalogue and resolves the matching system ID automatically. Users do not need to maintain a platform-ID mapping table. GMM does not assume that ES-DE platform IDs and ScreenScraper system IDs are interchangeable; ambiguous or unsupported platforms are rejected instead of guessed. On the **游戏选择** page, **查询所选游戏** sends CRC32, MD5, SHA-1, ROM filename, platform system ID, and exact byte size. If the hash lookup has no result, GMM searches by a cleaned ROM filename and asks the user to select the correct candidate rather than silently choosing one. **开始批量查询** processes unmatched games sequentially, skips records that already have both ScreenScraper IDs, computes missing hashes, and uses account quota values (maxrequestsperdmin, maxrequestsperday, and maxrequestskoperday) to pace or stop requests. A stop control preserves completed matches. 当前版本已提供 ScreenScraper 查询和媒体下载功能；实际可用性仍取决于 ScreenScraper 服务状态、账号权限及其 API 配额。
+## 网络代理
 
-After a successful match, **下载所选媒体** downloads the selected media categories for one game; **批量下载媒体** processes all matched games sequentially. Both support cover art, screenshots, title screens, wheel logos, marquees, fan art, preview videos, and PDF manuals. Downloads are stored under the configured output folder, grouped by GMM platform; the default output is the package's GameData/ directory. Existing media paths are skipped by default; the selection dialog can enable overwrite, in which case GMM sends the local media CRC32/MD5/SHA-1 so ScreenScraper can return CRCOK/MD5OK/SHA1OK when the remote file is unchanged. Batch media work can be cancelled, and completed files remain in place. The initial manual variant is EU.
+在左侧导航打开 **网络设置**，可选择直连、HTTP、HTTPS 或 SOCKS5 代理。代理服务器地址和端口分别填写，也可填写用户名和密码。代理密码使用 Windows DPAPI 保护，不会以明文写入设置 JSON。相同代理配置用于 ScreenScraper 账号测试、系统目录下载、资料查询和媒体下载。
 
-## Windows release security and code signing
+## 中文化与 RomNameCN
 
-Windows CI 支持在配置可信代码签名证书后进行 Authenticode 签名。目前签名范围仅包括 GMM 自有的启动器和主程序文件，不包括随包提供的 .NET 运行时组件。 Signing uses SHA-256 and an RFC 3161 timestamp. To enable it, configure these repository Actions secrets:
+中文化页面支持选择或指定游戏平台，以便选择对应的 RomNameCN 平台数据并执行 Gemini 简介翻译。首次使用时，GMM 可从上游 RomNameCN 仓库下载支持的平台 CSV 数据；也可以手动更新本地数据。
 
-- `GMM_CODESIGN_CERT_BASE64`: the Base64-encoded PFX code-signing certificate.
-- `GMM_CODESIGN_CERT_PASSWORD`: the PFX password.
+中文化处理先尝试匹配本地中文名称，再按顺序翻译尚未中文化的游戏简介。翻译需要用户自行提供 Gemini API Key 和模型名称；API Key 使用 Windows DPAPI 保存。翻译结果在保存到当前 `gamelist.xml` 前保留在内存中。保存时仅更新游戏名称和简介，保留原有媒体路径及其他资料。
 
-The private certificate file and password must never be committed to the repository or sent in chat. The workflow writes the PFX only to the temporary GitHub Actions runner and deletes it after signing. It verifies each signature before packaging. If the two secrets are absent, the workflow explicitly reports that the build is unsigned; it does not create a fake or self-signed public-trust signature.
+## 数据目录
 
-发布压缩包附带 SHA-256 校验文件；GitHub Actions 临时构建产物保留 14 天。
-
-A valid Authenticode signature identifies the publisher and detects post-signing modification, but does not guarantee immediate SmartScreen or Chrome Safe Browsing approval. Reputation and malware classification are separate services. If a clean, signed release is still flagged, submit the exact binary to the relevant vendor for review.
-
-## Build
-
-Open `GameMetadataManager.sln` with Visual Studio 2022 (with the .NET desktop development workload), or run:
-
-```powershell
-dotnet build GameMetadataManager.sln -c Release
-```
-
-
-
-## Runtime directory layout
-
-GMM keeps its working data beside the top-level `GMM.exe`, following the directory convention used by SkyscraperGUI. The launcher starts the application from the sibling `App` directory, while the application resolves the parent package directory as its data root.
+GMM 将工作数据保存在顶层 `GMM.exe` 所在目录：
 
 ```text
 GMM/
@@ -114,7 +79,8 @@ GMM/
 ├── App/
 │   └── GameMetadataManager.exe
 ├── conf/
-│   └── gui-settings.json
+│   ├── gui-settings.json
+│   └── Logs/
 ├── GameData/
 │   └── <platform>/
 │       ├── covers/
@@ -130,27 +96,164 @@ GMM/
     └── <platform>.csv
 ```
 
-- `conf/gui-settings.json` stores persistent settings and DPAPI-protected credentials. Runtime logs are written to `conf/Logs/`. No API secret is committed to the repository.
-- `GameData/` is the default media output root. ScreenScraper uses `GameData/<platform>/`; secondary metadata providers will use their own source-named subdirectories so their media and gamelists remain independent.
-- Media categories are stored in separate subfolders under each platform.
-- The **中文化** page accepts a Gemini API key and model name, stores the key with Windows DPAPI, applies a local RomNameCN title match first, and then translates non-Chinese game descriptions sequentially. On first use, supported platform CSV tables are downloaded from the upstream RomNameCN repository into the local `RomNameCN/` directory; **更新 RomNameCN 数据** refreshes those local tables. Translation results remain in memory until saved to the active `gamelist.xml` from **游戏列表**.\n- ScreenScraper media category selections are remembered separately in local settings, so the next download dialog starts with the last selected categories for that source.\n- `RomNameCN/<platform>.csv` contains local ROM-name translations. Use a UTF-8 CSV with a header row such as `rom,chinese_name`; the first column identifies the ROM filename (extension optional), and the second column contains the translated title. The **中文化页 → 应用中文名称到当前游戏列表** action applies matching files by platform ID. Save the updated XML afterward on **游戏列表页**. Duplicate conflicting names are skipped rather than guessed.
-- These directories are resolved relative to the package root, not the current working directory or the ROM scan folder.
+- `conf/gui-settings.json` 保存应用设置和经过 DPAPI 保护的凭据；运行日志保存在 `conf/Logs/`。
+- `GameData/` 是默认媒体输出目录，资料和媒体按平台分类。
+- `RomNameCN/` 保存本地 ROM 中文名称对照表。CSV 使用 UTF-8 编码并包含表头，例如 `rom,chinese_name`。
 
+## 隐私
 
-### 中文化页面平台选择
+GMM 不包含广告、分析或遥测功能。ScreenScraper、Gemini 和 RomNameCN 的网络请求由用户操作触发。个人凭据和代理密码在本机使用 Windows DPAPI 保护。
 
-在中文化页面载入外部 `gamelist.xml` 后，可在页面顶部确认或手动指定游戏平台。平台信息会用于 RomNameCN 对照表选择及 Gemini 简介翻译；保存中文化结果时仅更新游戏名称和简介，保留原有媒体路径及其他资料。
+详情请参阅 [隐私政策](docs/PRIVACY.md)。
+
+## 构建
+
+使用安装了 .NET 桌面开发工作负载的 Visual Studio 2022 打开 `GameMetadataManager.sln`，或执行：
+
+```powershell
+dotnet build GameMetadataManager.sln -c Release
+```
+
+Windows x64 发布包由 GitHub Actions 自动构建。项目使用 C#、.NET 8 和 Windows Forms。
+
+## 卸载
+
+GMM 以便携式 ZIP 压缩包分发，不使用系统级安装程序。退出程序后，删除解压目录即可卸载。删除前请备份希望保留的游戏资料、媒体和配置。
+
+## 代码签名状态
+
+GMM 已提交 SignPath Foundation 免费开源代码签名服务申请，**目前尚未获批，也尚未启用 SignPath 签名**。在获得批准并完成签名集成之前，请勿将当前发布版本描述为 SignPath 签名版本。
+
+项目的签名角色、发布控制和签名范围说明见 [代码签名政策](docs/CODE_SIGNING_POLICY.md)。
+
+## 许可证
+
+GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LICENSE](LICENSE)。
+
+---
+
+# English
+
+**Game Metadata Manager (GMM)** is a free and open-source Windows x64 desktop application for retro gaming enthusiasts. It helps users scan and identify ROMs, retrieve and organize game metadata and media, and maintain game lists compatible with ES-DE. The project focuses on usability, transparent development, and user privacy.
+
+- **Current version:** [v0.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v0.2.0)
+- **Platform:** Windows x64
+- **Technology:** C# / .NET 8 / Windows Forms
+- **License:** [GPL-3.0](LICENSE)
+- **Currently integrated metadata source:** ScreenScraper
+
+## Download
+
+Visit [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releases) to download the latest Windows x64 package. GMM is portable and does not require installation. Extract the ZIP archive and run `GMM.exe` from the package root.
+
+## Features
+
+- **ROM scanning and identification:** Scan ROM directories and identify platforms automatically or select them manually. Supports individual and batch processing.
+- **Metadata scraping:** Retrieve game information from ScreenScraper. Match games using CRC32, MD5, and SHA-1 hashes; if no hash match is found, search by ROM filename and let the user choose the correct candidate.
+- **Media downloading and management:** Download box art, screenshots, title screens, logos, videos, fan art, and PDF manuals. Supports individual or batch downloads, skipping existing files, overwriting, and cancellation.
+- **ES-DE game lists:** View, edit, and save `gamelist.xml` files, including game information and media paths.
+- **Localization:** Match Chinese game titles using RomNameCN datasets and translate game descriptions with the user's own Gemini API key.
+- **Networking and security:** Supports HTTP, HTTPS, and SOCKS5 proxies. User credentials are protected with Windows DPAPI. Includes runtime logs and automatic backups before saving XML files.
+
+> **Metadata source status:** ScreenScraper account configuration, metadata lookup, and media downloading are integrated in the current release. Other metadata providers are not yet available and may be added in future versions. Actual availability depends on ScreenScraper service status, account permissions, and API quotas.
+
+## Workflow
+
+The main window uses a left-side navigation panel and a runtime log area at the bottom. It contains five sections: **Game Scraping, Game List, Localization, Metadata Sources, and Network Settings**.
+
+1. In **Game Scraping**, select a ROM directory, identify or specify the platform, and look up one or multiple games.
+2. After a match is found, select media categories and download artwork, videos, or manuals.
+3. In **Game List**, review and edit metadata, then save an ES-DE-compatible `gamelist.xml`.
+4. In **Localization**, apply Chinese titles from RomNameCN or configure a Gemini API key to translate game descriptions.
+5. Configure your ScreenScraper account in **Metadata Sources** and your proxy in **Network Settings**.
+
+Scraping, downloading, and translation tasks can be cancelled. Results completed before cancellation are retained.
+
+## ScreenScraper configuration
+
+Enter your personal ScreenScraper username and password under **Metadata Sources → Account and Credentials**:
+
+- `ScreenScraper.UserName`
+- `ScreenScraper.UserPassword`
+
+GMM downloads the ScreenScraper system catalogue and resolves platform IDs automatically, so users do not need to maintain their own platform-ID mapping table. Lookups use ROM hashes first. If no hash match is found, GMM searches using a normalized ROM filename and asks the user to confirm the candidate. Batch lookups are paced according to account quotas rather than sent as unrestricted parallel requests.
+
+The ScreenScraper application developer ID and password identify GMM itself; they are not the user's personal account credentials. Official builds can receive these values through GitHub Actions Secrets:
+
+- `GMM_SCREENSCRAPER_DEVELOPER_ID`
+- `GMM_SCREENSCRAPER_DEVELOPER_PASSWORD`
+
+Maintainers can configure these values under the repository's **Settings → Secrets and variables → Actions**. Never commit credentials to source code. Please note that developer credentials embedded in a distributed desktop application may still be extracted by a determined user. Injecting them at build time keeps them out of the public source repository, but does not provide the confidentiality of a server-side credential relay.
+
+Personal account credentials are encrypted with Windows DPAPI and bound to the current Windows user profile. Do not copy the settings file to transfer credentials to another Windows account.
+
+## Network proxy
+
+Open **Network Settings** in the left navigation to configure a direct connection or an HTTP, HTTPS, or SOCKS5 proxy. Enter the proxy address and port separately, with optional username and password. Proxy passwords are protected with Windows DPAPI and are not stored in plaintext in the settings JSON. The same proxy configuration is used for ScreenScraper account tests, system catalogue downloads, metadata lookups, and media downloads.
+
+## Localization and RomNameCN
+
+The Localization section lets users select or specify a platform so GMM can choose the matching RomNameCN dataset and perform Gemini description translation. On first use, GMM can download supported platform CSV datasets from the upstream RomNameCN repository. Local datasets can also be refreshed manually.
+
+Localization first attempts to match Chinese titles locally, then translates game descriptions that are not yet in Chinese, sequentially. Translation requires the user's own Gemini API key and model name; the API key is protected with Windows DPAPI. Translation results remain in memory until saved to the active `gamelist.xml`. Saving localization changes updates only game names and descriptions while preserving existing media paths and other metadata.
+
+## Data directories
+
+GMM stores its working data beside the top-level `GMM.exe`:
+
+```text
+GMM/
+├── GMM.exe
+├── App/
+│   └── GameMetadataManager.exe
+├── conf/
+│   ├── gui-settings.json
+│   └── Logs/
+├── GameData/
+│   └── <platform>/
+│       ├── covers/
+│       ├── screenshots/
+│       ├── titlescreens/
+│       ├── wheels/
+│       ├── marquees/
+│       ├── fanart/
+│       ├── videos/
+│       ├── manuals/
+│       └── gamelist.xml
+└── RomNameCN/
+    └── <platform>.csv
+```
+
+- `conf/gui-settings.json` stores application settings and DPAPI-protected credentials. Runtime logs are stored in `conf/Logs/`.
+- `GameData/` is the default media output directory. Metadata and media are organized by platform.
+- `RomNameCN/` stores local ROM title translations. CSV files use UTF-8 encoding and include a header row, for example `rom,chinese_name`.
+
+## Privacy
+
+GMM contains no advertising, analytics, or telemetry. Network requests to ScreenScraper, Gemini, and RomNameCN are initiated by user actions. Personal credentials and proxy passwords are protected locally using Windows DPAPI.
+
+See the [Privacy Policy](docs/PRIVACY.md) for details.
+
+## Build
+
+Open `GameMetadataManager.sln` in Visual Studio 2022 with the .NET desktop development workload installed, or run:
+
+```powershell
+dotnet build GameMetadataManager.sln -c Release
+```
+
+Windows x64 release packages are built automatically using GitHub Actions. The project is developed with C#, .NET 8, and Windows Forms.
 
 ## Uninstall
 
-GMM is distributed as a portable ZIP package and does not use a system-wide installer. To uninstall it, close GMM and delete the folder where the archive was extracted. Back up any game data or configuration you want to keep before deleting that folder.
+GMM is distributed as a portable ZIP package and does not use a system-wide installer. To uninstall it, close the application and delete the extracted folder. Back up any game data, media, or configuration you want to keep before deleting it.
+
+## Code signing status
+
+GMM has submitted an application to the SignPath Foundation for free open-source code signing. **The application has not yet been approved, and SignPath signing is not currently enabled.** Current releases must not be described as SignPath-signed until approval is granted and signing has been integrated.
+
+See the [Code Signing Policy](docs/CODE_SIGNING_POLICY.md) for signing roles, release controls, and scope.
 
 ## License
 
-Game Metadata Manager is licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
-
-## Code signing policy
-
-GMM is preparing an application for free open-source code signing through the SignPath Foundation. The application is not yet approved, and current builds must not be described as SignPath-signed.
-
-See the project's [Code signing policy](docs/CODE_SIGNING_POLICY.md) and [Privacy Policy](docs/PRIVACY.md) for signing roles, release controls, and network behavior.
+GMM is distributed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
