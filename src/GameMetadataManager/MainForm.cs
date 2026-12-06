@@ -2346,8 +2346,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 arcadeDescription += Environment.NewLine + Environment.NewLine +
                     "Data from Arcade Database by motoschifo (adb.arcadeitalia.net).";
             return new ExternalScrapeResult(result.RomSet, result.Title, arcadeDescription,
-                result.Manufacturer, "", result.ReleaseYear, result.Genre, result.Players,
-                result.Rating, result.MediaUrls);
+                "", result.Manufacturer, result.ReleaseYear, result.Genre.Replace(" / ", ", "),
+                result.Players, result.Rating, result.MediaUrls);
         }
 
         if (provider == "IGDB")
@@ -2375,8 +2375,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     game.Description, game.ReleaseDate, game.Genre, [], [])).ToArray(), searchTerm);
             if (selected is null) return null;
             var candidate = candidates.First(game => game.Id == selected.Id);
-            var selectedPlatform = candidate.Platforms.FirstOrDefault()?.Id ?? "";
-            var detail = await moby.GetGameAsync(selected.Id, selectedPlatform, cancellationToken);
+            var candidatePlatform = candidate.Platforms.FirstOrDefault();
+            var selectedPlatform = candidatePlatform?.Id ?? "";
+            var selectedPlatformName = candidatePlatform?.Name ?? "";
+            var detail = await moby.GetGameAsync(
+                selected.Id, selectedPlatform, selectedPlatformName, cancellationToken);
             if (detail is null) return null;
             return new ExternalScrapeResult(detail.Id, detail.Title, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
