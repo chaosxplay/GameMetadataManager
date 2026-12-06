@@ -53,7 +53,7 @@ public sealed class IgdbClient : IDisposable
 
         var escaped = EscapeApicalypse(searchName);
         var body = "fields id,name,summary,storyline,first_release_date,rating," +
-                   "genres.name,platforms.name,release_dates.date,release_dates.platform," +
+                   "genres.name,platforms.id,platforms.name,release_dates.date,release_dates.platform," +
                    "cover.image_id,screenshots.image_id,artworks.image_id," +
                    "involved_companies.company.name,involved_companies.developer,involved_companies.publisher;" +
                    $"search \"{escaped}\"; where version_parent = null; limit 25;";
