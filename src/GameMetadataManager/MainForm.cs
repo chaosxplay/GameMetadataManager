@@ -2410,8 +2410,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var candidates = await tgdb!.SearchGamesAsync(searchTerm, platformId, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
-                new ScreenScraperGame(game.Id, game.Title, game.DeveloperIds, game.PublisherIds,
-                    game.Players, game.Rating, game.Overview, game.ReleaseDate, game.GenreIds, [], [])).ToArray(),
+                new ScreenScraperGame(game.Id, game.Title, "", "",
+                    game.Players, game.Rating, game.Overview, game.ReleaseDate, "", [], [])).ToArray(),
                 searchTerm);
             if (selected is null) return null;
             var selectedCandidate = candidates.First(game => game.Id == selected.Id);
