@@ -111,3 +111,8 @@ GMM/
 - Media categories are stored in separate subfolders under each platform.
 - The **中文化** page accepts a Gemini API key and model name, stores the key with Windows DPAPI, applies a local RomNameCN title match first, and then translates non-Chinese game descriptions sequentially. On first use, supported platform CSV tables are downloaded from the upstream RomNameCN repository into the local `RomNameCN/` directory; **更新 RomNameCN 数据** refreshes those local tables. Translation results remain in memory until saved to the active `gamelist.xml` from **游戏列表**.\n- ScreenScraper media category selections are remembered separately in local settings, so the next download dialog starts with the last selected categories for that source.\n- `RomNameCN/<platform>.csv` contains local ROM-name translations. Use a UTF-8 CSV with a header row such as `rom,chinese_name`; the first column identifies the ROM filename (extension optional), and the second column contains the translated title. The **中文化页 → 应用中文名称到当前游戏列表** action applies matching files by platform ID. Save the updated XML afterward on **游戏列表页**. Duplicate conflicting names are skipped rather than guessed.
 - These directories are resolved relative to the package root, not the current working directory or the ROM scan folder.
+
+
+### 中文化页面平台选择
+
+在中文化页面载入外部 `gamelist.xml` 后，可在页面顶部确认或手动指定游戏平台。平台信息会用于 RomNameCN 对照表选择及 Gemini 简介翻译；保存中文化结果时仅更新游戏名称和简介，保留原有媒体路径及其他资料。
