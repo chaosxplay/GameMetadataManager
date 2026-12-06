@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 
@@ -606,13 +607,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private sealed class LocalizedLabel : Label
     {
-        public override string Text { get => base.Text; set => base.Text = UiText.Display(value); }
+        [AllowNull]
+        public override string Text
+        {
+            get => base.Text ?? string.Empty;
+            set => base.Text = UiText.Display(value);
+        }
     }
 
     private sealed class LocalizedStatusLabel : ToolStripStatusLabel
     {
         public LocalizedStatusLabel(string text) : base(text) { }
-        public override string Text { get => base.Text; set => base.Text = UiText.Display(value); }
+
+        [AllowNull]
+        public override string Text
+        {
+            get => base.Text ?? string.Empty;
+            set => base.Text = UiText.Display(value);
+        }
     }
 
     private void Log(string message)
