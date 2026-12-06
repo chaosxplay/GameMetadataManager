@@ -11,6 +11,29 @@ public sealed class MobyGamesClient : IDisposable
     private const string ApiBase = "https://api.mobygames.com/v2";
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
     private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
+    private static readonly IReadOnlyDictionary<string, string> PlatformIds =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["3do"] = "35", ["amiga"] = "19", ["amigacd32"] = "56",
+            ["amstradcpc"] = "60", ["arcade"] = "143", ["atari2600"] = "28",
+            ["atari5200"] = "33", ["atari7800"] = "34", ["atarilynx"] = "18",
+            ["atarijaguar"] = "17", ["atarist"] = "24", ["c64"] = "27",
+            ["vic20"] = "43", ["cdimono1"] = "73", ["colecovision"] = "29",
+            ["intellivision"] = "30", ["odyssey2"] = "78", ["vectrex"] = "37",
+            ["nes"] = "22", ["snes"] = "15", ["n64"] = "9", ["gc"] = "14",
+            ["wii"] = "82", ["wiiu"] = "132", ["switch"] = "203",
+            ["gb"] = "10", ["gbc"] = "11", ["gba"] = "12", ["nds"] = "44",
+            ["3ds"] = "101", ["virtualboy"] = "38", ["gamegear"] = "25",
+            ["megadrive"] = "16", ["mastersystem"] = "26", ["saturn"] = "23",
+            ["dreamcast"] = "8", ["segacd"] = "20", ["32x"] = "21",
+            ["psx"] = "6", ["ps2"] = "7", ["ps3"] = "81", ["ps4"] = "141",
+            ["psp"] = "46", ["psvita"] = "105", ["xbox"] = "13", ["xbox360"] = "69",
+            ["neogeo"] = "36", ["neogeocd"] = "54", ["pcengine"] = "40",
+            ["pcenginecd"] = "45", ["wonderswan"] = "48", ["wonderswancolor"] = "49",
+            ["ngp"] = "52", ["ngpc"] = "53", ["msx"] = "57", ["msx2"] = "57",
+            ["zxspectrum"] = "41", ["dos"] = "2", ["j2me"] = "64",
+            ["android"] = "91", ["pokemonmini"] = "152"
+        };
     private readonly HttpClient _http;
     private readonly string _apiKey;
 
@@ -58,6 +81,8 @@ public sealed class MobyGamesClient : IDisposable
             ["include"] = "platforms,release_date",
             ["limit"] = "100"
         };
+        if (PlatformIds.TryGetValue(platform.Id, out var mobyPlatformId))
+            query["platform"] = mobyPlatformId;
         using var document = await GetJsonAsync("games", query, cancellationToken);
         var games = Enumerate(FindProperty(document.RootElement, "games"))
             .Select(ParseSearchGame).Where(game => !string.IsNullOrWhiteSpace(game.Id))
