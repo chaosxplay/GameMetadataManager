@@ -761,7 +761,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        var targets = _games.Where(game => !string.IsNullOrWhiteSpace(game.Description)).ToList();
+        var targets = _games.Where(game => !string.IsNullOrWhiteSpace(game.Description) && !IsDescriptionAlreadyChinese(game.Description)).ToList();
         if (targets.Count == 0)
         {
             MessageBox.Show(this, "当前游戏列表没有可翻译的简介内容。请先从资料来源获取游戏资料。", "没有可翻译内容",
@@ -771,7 +771,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         SetBusy(true, "正在准备中文化任务…");
         var translated = 0;
-        var skipped = 0;
+        var skipped = _games.Count(game => !string.IsNullOrWhiteSpace(game.Description) && IsDescriptionAlreadyChinese(game.Description));
         var failed = new List<string>();
         try
         {
@@ -793,12 +793,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = $"Gemini 翻译简介：{index + 1}/{targets.Count} · {game.Name}";
                 try
                 {
-                    if (IsDescriptionAlreadyChinese(game.Description))
-                    {
-                        skipped++;
-                        Log($"跳过简介翻译（判断为已有中文）：{game.Name}");
-                        continue;
-                    }
                     game.Description = await client.TranslateDescriptionAsync(apiKey, model, game.Name, game.Description);
                     translated++;
                     Log($"简介翻译完成：{game.Name}");
@@ -826,14 +820,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         finally { SetBusy(false); }
     }
 
-    private static bool IsDescriptionAlreadyChinese(string description)
-    {
-        var letters = description.Count(char.IsLetter);
-        if (letters == 0) return false;
-        var chinese = description.Count(ch => ch >= 0x4e00 && ch <= 0x9fff);
-        // A few Chinese names inside an otherwise English synopsis should not suppress translation.
-        return chinese >= 20 && chinese / (double)letters >= 0.35;
-    }
+    private static bool IsDescriptionAlreadyChinese(string description) =>
+        description.Any(character => character >= '\u3400' && character <= '\u9FFF');
 
     private async Task UpdateRomNameCnAsync()
     {
