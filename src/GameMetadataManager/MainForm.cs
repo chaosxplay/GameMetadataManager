@@ -1851,7 +1851,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var fields = new (string Label, string Property, bool Multiline, int Height)[]
         {
-            ("游戏名称", nameof(GameMetadata.Name), true, 60),
+            ("游戏名称", nameof(GameMetadata.Name), true, 54),
             ("游戏简介", nameof(GameMetadata.Description), true, 232),
             ("开发商", nameof(GameMetadata.Developer), false, 46),
             ("发行商", nameof(GameMetadata.Publisher), false, 46),
