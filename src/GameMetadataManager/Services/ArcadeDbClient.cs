@@ -12,6 +12,7 @@ public sealed class ArcadeDbClient : IDisposable
 {
     private const string ApiBase = "https://adb.arcadeitalia.net";
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
+    private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
     private readonly HttpClient _http;
 
     public ArcadeDbClient(AppSettings settings)
@@ -22,7 +23,8 @@ public sealed class ArcadeDbClient : IDisposable
     }
 
     public async Task<ArcadeDbGame?> LookupRomSetAsync(
-        string platformId, string romFileName, CancellationToken cancellationToken = default)
+        string platformId, string romFileName, bool includeExtendedMedia = false,
+        CancellationToken cancellationToken = default)
     {
         if (!platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
             throw new NotSupportedException(
@@ -36,7 +38,9 @@ public sealed class ArcadeDbClient : IDisposable
         using var main = await GetResultAsync("query_mame", romSet, cancellationToken);
         if (main is null) return null;
 
-        using var media = await GetResultAsync("query_mame_media", romSet, cancellationToken);
+        using var media = includeExtendedMedia
+            ? await GetResultAsync("query_mame_media", romSet, cancellationToken)
+            : null;
         var merged = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         CopyUrl(main.RootElement, merged, "cover", "url_image_flyer", "url_image_title");
@@ -52,6 +56,8 @@ public sealed class ArcadeDbClient : IDisposable
                     "url_image_artwork_preview", "url_image_title");
             if (!merged.ContainsKey("wheel"))
                 CopyUrl(media.RootElement, merged, "wheel", "url_image_decal");
+            if (!merged.ContainsKey("video"))
+                CopyUrl(media.RootElement, merged, "video", "url_video_shortplay_hd", "url_video_shortplay");
         }
 
         var root = main.RootElement;
@@ -80,11 +86,15 @@ public sealed class ArcadeDbClient : IDisposable
         await RequestGate.WaitAsync(cancellationToken);
         try
         {
+            var wait = _lastRequestUtc.AddSeconds(1) - DateTimeOffset.UtcNow;
+            if (wait > TimeSpan.Zero)
+                await Task.Delay(wait, cancellationToken);
             var query = "ajax=" + Uri.EscapeDataString(action) +
                         "&lang=en&game_name=" + Uri.EscapeDataString(romSet);
             var uri = new Uri(ApiBase + "/service_scraper.php?" + query);
             using var response = await _http.GetAsync(uri,
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            _lastRequestUtc = DateTimeOffset.UtcNow;
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
 
             if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
