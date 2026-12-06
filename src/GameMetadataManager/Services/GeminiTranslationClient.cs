@@ -94,18 +94,16 @@ public sealed class GeminiTranslationClient : IDisposable
         if (text.Length == 0) return text;
 
         const string cjk = @"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]";
-        const string cjkPunctuation = @"[，。！？；：、（）《》「」『』【】…—·]";
-        text = Regex.Replace(text, $@"({cjk})\s+({cjk})", "$1$2");
-        text = Regex.Replace(text, @"\s+", " ");
-        text = Regex.Replace(text, @"\s+([，。！？；：、])", "$1");
+        const string cjkPunctuationAndSymbols =
+            @"[\u3001-\u303F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65]";
+        const string cjkUnit = cjk + "|" + cjkPunctuationAndSymbols;
+        const string asciiLetterDigitPunctuationAndSymbols = @"[\x21-\x7E]";
 
-        // Add a single break opportunity before Chinese text or punctuation
-        // when it directly follows an ASCII letter, digit, or symbol. This
-        // targets ES-DE's observed CJK wrapping issue without spacing every
-        // Chinese/Latin boundary indiscriminately.
-        const string asciiLetterDigitOrSymbol = @"[A-Za-z0-9\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]";
-        text = Regex.Replace(text,
-            $@"({asciiLetterDigitOrSymbol})(?={cjk}|{cjkPunctuation})", "$1 ");
+        // Flatten line breaks first, then insert one space at both directions
+        // of every visible ASCII/CJK boundary (letters, digits, punctuation,
+        // and symbols). Existing whitespace is retained and never doubled.
+        text = Regex.Replace(text, $@"({cjkUnit})(?={asciiLetterDigitPunctuationAndSymbols})", "$1 ");
+        text = Regex.Replace(text, $@"({asciiLetterDigitPunctuationAndSymbols})(?={cjkUnit})", "$1 ");
 
         return text.Trim();
     }
