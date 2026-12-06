@@ -46,6 +46,7 @@ public sealed class ArcadeDbClient : IDisposable
         CopyUrl(main.RootElement, merged, "cover", "url_image_flyer", "url_image_title");
         CopyUrl(main.RootElement, merged, "screenshot", "url_image_ingame");
         CopyUrl(main.RootElement, merged, "marquee", "url_image_marquee");
+        CopyUrl(main.RootElement, merged, "fanart", "url_image_cabinet");
         CopyUrl(main.RootElement, merged, "video", "url_video_shortplay_hd", "url_video_shortplay");
         merged["wheel"] = ApiBase + "/media/mame.current/decals/" +
             Uri.EscapeDataString(romSet) + ".png";
@@ -56,8 +57,7 @@ public sealed class ArcadeDbClient : IDisposable
             if (!merged.ContainsKey("screenshot"))
                 CopyUrl(media.RootElement, merged, "screenshot",
                     "url_image_artwork_preview", "url_image_title");
-            if (!merged.ContainsKey("fanart"))
-                CopyUrl(media.RootElement, merged, "fanart", "url_image_artwork_preview");
+            CopyUrl(media.RootElement, merged, "fanart", "url_image_artwork_preview");
             if (!merged.ContainsKey("wheel"))
                 CopyUrl(media.RootElement, merged, "wheel", "url_image_decal");
             if (!merged.ContainsKey("video"))
