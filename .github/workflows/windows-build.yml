@@ -169,7 +169,13 @@ jobs:
           if ($sevenZipCandidates.Count -gt 0) {
             $sevenZip = $sevenZipCandidates | Select-Object -First 1
             $sevenArchive = "GameMetadataManager-win-x64.7z"
-            & $sevenZip a -t7z -mx=9 -m0=lzma2 -ms=on $sevenArchive ".\\publish\\*" "-r"
+            Push-Location "publish"
+            try {
+              & $sevenZip a -t7z -mx=9 -m0=lzma2 -ms=on "..\\$sevenArchive" ".\\*" "-r"
+            }
+            finally {
+              Pop-Location
+            }
             if ($LASTEXITCODE -ne 0) { throw "7-Zip archive creation failed." }
             $sevenHash = (Get-FileHash -LiteralPath $sevenArchive -Algorithm SHA256).Hash.ToLowerInvariant()
             "$sevenHash  $sevenArchive" | Set-Content -Path "$sevenArchive.sha256" -Encoding ASCII
