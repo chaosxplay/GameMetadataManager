@@ -53,15 +53,23 @@ public sealed class IgdbClient : IDisposable
 
         var escaped = EscapeApicalypse(searchName);
         var body = "fields id,name,summary,storyline,first_release_date,rating," +
-                   "genres.name,platforms.name,cover.image_id,screenshots.image_id,artworks.image_id," +
+                   "genres.name,platforms.name,release_dates.date,release_dates.platform," +
+                   "cover.image_id,screenshots.image_id,artworks.image_id," +
                    "involved_companies.company.name,involved_companies.developer,involved_companies.publisher;" +
-                   $"search \"{escaped}\"; limit 25;";
+                   $"search \"{escaped}\"; where version_parent = null; limit 25;";
         using var response = await SendIgdbQueryAsync("games", body, cancellationToken);
         var games = ParseGames(response.RootElement);
         var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
             .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
         return games.Where(game => game.Platforms.Count == 0 ||
                 game.Platforms.Any(name => aliases.Contains(NormalizeName(name))))
+            .Select(game =>
+            {
+                var platformDate = game.PlatformReleaseDates
+                    .FirstOrDefault(item => aliases.Contains(NormalizeName(item.Key))).Value;
+                return string.IsNullOrWhiteSpace(platformDate)
+                    ? game : game with { ReleaseDate = platformDate };
+            })
             .ToArray();
     }
 
@@ -153,6 +161,23 @@ public sealed class IgdbClient : IDisposable
                 try { releaseDate = DateTimeOffset.FromUnixTimeSeconds(unix).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); }
                 catch (ArgumentOutOfRangeException) { }
             }
+            var platformNames = Enumerate(FindProperty(item, "platforms"))
+                .Select(x => (Id: ReadString(x, "id"), Name: ReadString(x, "name")))
+                .Where(x => x.Id.Length > 0 && x.Name.Length > 0).ToArray();
+            var platformReleaseDates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var release in Enumerate(FindProperty(item, "release_dates")))
+            {
+                var platformId = ReadString(release, "platform");
+                var releaseUnix = ReadLong(release, "date");
+                var platformName = platformNames.FirstOrDefault(x => x.Id == platformId).Name;
+                if (string.IsNullOrWhiteSpace(platformName) || releaseUnix <= 0) continue;
+                try
+                {
+                    platformReleaseDates[platformName] =
+                        DateTimeOffset.FromUnixTimeSeconds(releaseUnix).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                }
+                catch (ArgumentOutOfRangeException) { }
+            }
 
             var score = ReadDouble(item, "rating");
             var rating = score > 0 && score <= 100
@@ -180,8 +205,8 @@ public sealed class IgdbClient : IDisposable
                 string.Join(", ", developers.Distinct(StringComparer.OrdinalIgnoreCase)),
                 string.Join(", ", publishers.Distinct(StringComparer.OrdinalIgnoreCase)),
                 rating,
-                Enumerate(FindProperty(item, "platforms"))
-                    .Select(x => ReadString(x, "name")).Where(x => x.Length > 0).ToArray(),
+                platformNames.Select(x => x.Name).ToArray(),
+                platformReleaseDates,
                 media));
         }
         return results;
@@ -265,4 +290,6 @@ public sealed class IgdbClient : IDisposable
 public sealed record IgdbGame(
     string Id, string Name, string Summary, string Storyline, string ReleaseDate,
     string Genres, string Developers, string Publishers, string Rating,
-    IReadOnlyList<string> Platforms, IReadOnlyDictionary<string, string> MediaUrls);
+    IReadOnlyList<string> Platforms,
+    IReadOnlyDictionary<string, string> PlatformReleaseDates,
+    IReadOnlyDictionary<string, string> MediaUrls);
