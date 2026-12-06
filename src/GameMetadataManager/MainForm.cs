@@ -2239,7 +2239,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
         }
 
-        foreach (var game in games)
+        foreach (var game in _games)
         {
             if (!game.HasLocalizedName)
                 game.Name = Path.GetFileNameWithoutExtension(
