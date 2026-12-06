@@ -97,9 +97,20 @@ jobs:
               Select-Object -First 1
             if (-not $signTool) { throw "Windows SDK SignTool (x64) was not found." }
 
-            $binaries = @(Get-ChildItem -Path "publish" -Recurse -File |
-              Where-Object { $_.Extension -in ".exe", ".dll" })
-            if ($binaries.Count -eq 0) { throw "No Windows executable or DLL files were found to sign." }
+            # Sign only binaries authored by GMM. The self-contained .NET runtime
+            # and other upstream components remain untouched and unsigned.
+            $binaryPaths = @(
+              "publish/GMM.exe",
+              "publish/App/GameMetadataManager.exe",
+              "publish/App/GameMetadataManager.dll"
+            )
+            $binaries = @()
+            foreach ($relativePath in $binaryPaths) {
+              if (-not (Test-Path -LiteralPath $relativePath -PathType Leaf)) {
+                throw "Expected GMM-owned binary was not found: $relativePath"
+              }
+              $binaries += Get-Item -LiteralPath $relativePath
+            }
 
             foreach ($binary in $binaries) {
               Write-Host "Signing $($binary.FullName)"
