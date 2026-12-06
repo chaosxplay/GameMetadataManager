@@ -2271,10 +2271,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         foreach (var game in _games)
         {
-            if (!game.HasLocalizedName)
+            if (!game.HasLocalizedName && !ContainsCjkText(game.Name))
                 game.Name = Path.GetFileNameWithoutExtension(
                     string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
-            if (!game.HasLocalizedDescription) game.Description = "";
+            if (!game.HasLocalizedDescription && !ContainsCjkText(game.Description))
+                game.Description = "";
             game.Developer = "";
             game.Publisher = "";
             game.ReleaseDate = "";
@@ -2514,14 +2515,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
         if (includeMetadata)
         {
-            if (!game.HasLocalizedName && !string.IsNullOrWhiteSpace(result.Name))
+            if (!game.HasLocalizedName && !ContainsCjkText(game.Name) &&
+                !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
-            else if (game.HasLocalizedName)
+            else if (game.HasLocalizedName || ContainsCjkText(game.Name))
                 Log($"保留已有中文游戏名称：{game.Name}");
 
-            if (!game.HasLocalizedDescription && !string.IsNullOrWhiteSpace(result.Description))
+            if (!game.HasLocalizedDescription && !ContainsCjkText(game.Description) &&
+                !string.IsNullOrWhiteSpace(result.Description))
                 game.Description = result.Description;
-            else if (game.HasLocalizedDescription)
+            else if (game.HasLocalizedDescription || ContainsCjkText(game.Description))
                 Log($"保留已有中文游戏简介：{game.Name}");
 
             if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
@@ -2632,6 +2635,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         return result;
     }
+
+    private static bool ContainsCjkText(string? value) =>
+        !string.IsNullOrWhiteSpace(value) && value.Any(ch =>
+            (ch >= '\\u3400' && ch <= '\\u4DBF') ||
+            (ch >= '\\u4E00' && ch <= '\\u9FFF') ||
+            (ch >= '\\uF900' && ch <= '\\uFAFF'));
 
     private static string CleanArcadeHistory(string value)
     {
