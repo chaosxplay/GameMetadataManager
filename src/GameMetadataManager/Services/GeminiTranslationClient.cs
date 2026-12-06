@@ -89,14 +89,14 @@ public sealed class GeminiTranslationClient : IDisposable
     {
         // ES-DE renders descriptions more consistently when each description is a
         // single paragraph and CJK/Latin runs have explicit word boundaries.
-        var text = Regex.Replace(value ?? "", @"\\s+", " ").Trim();
+        var text = Regex.Replace(value ?? "", @"\s+", " ").Trim();
         if (text.Length == 0) return text;
 
-        const string cjk = @"[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]";
+        const string cjk = @"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]";
         text = Regex.Replace(text, $@"({cjk})([A-Za-z0-9])", "$1 $2");
         text = Regex.Replace(text, $@"([A-Za-z0-9])({cjk})", "$1 $2");
         text = Regex.Replace(text, @"([，。！？；：、（）《》「」『』【】…])([A-Za-z0-9])", "$1 $2");
-        text = Regex.Replace(text, @"[ \\t]+([，。！？；：、。！？；：])", "$1");
+        text = Regex.Replace(text, @"[ \t]+([，。！？；：、])", "$1");
         return Regex.Replace(text, @" {2,}", " ").Trim();
     }
 
