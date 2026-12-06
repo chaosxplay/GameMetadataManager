@@ -1516,7 +1516,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
-    private static void ApplyScreenScraperResult(
+    private void ApplyScreenScraperResult(
         GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings)
     {
         var includeMetadata = !settings.SourceDataCategories.TryGetValue("ScreenScraper", out var categories) ||
