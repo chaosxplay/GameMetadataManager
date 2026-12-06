@@ -1,0 +1,362 @@
+using System.Net;
+using System.Text.Json;
+using GameMetadataManager.Domain;
+
+namespace GameMetadataManager.Services;
+
+/// <summary>
+/// TheGamesDB v1.1 API client. Platform IDs are resolved from TheGamesDB's
+/// own catalogue and are never assumed to match ES-DE or ScreenScraper IDs.
+/// </summary>
+public sealed class TheGamesDbClient : IDisposable
+{
+    private const string ApiBase = "https://api.thegamesdb.net/v1";
+    private readonly HttpClient _http;
+    private readonly string _apiKey;
+    private static readonly SemaphoreSlim CatalogueGate = new(1, 1);
+    private static IReadOnlyList<TheGamesDbPlatform>? _platformCache;
+    private static DateTimeOffset _platformCacheTime;
+
+    private const string GameFields =
+        "players,publishers,genres,overview,last_updated,rating,platform,coop,youtube,alternates";
+
+    public TheGamesDbClient(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (!settings.ApiCredentials.TryGetValue("TheGamesDB.ApiKey", out _apiKey!) ||
+            string.IsNullOrWhiteSpace(_apiKey))
+            throw new InvalidOperationException("请先在“资料来源”中填写 TheGamesDB API Key。");
+        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
+    }
+
+    public async Task<string> TestApiKeyAsync(CancellationToken cancellationToken = default)
+    {
+        using var document = await GetDocumentAsync("API/Limit",
+            new Dictionary<string, string> { ["apikey"] = _apiKey }, cancellationToken);
+        var root = document.RootElement;
+        var status = ReadString(root, "status");
+        if (!string.IsNullOrWhiteSpace(status) &&
+            !status.Equals("Success", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("TheGamesDB API Key 验证失败：" + status);
+        var remaining = ReadInt(root, "remaining_monthly_allowance");
+        var extra = ReadInt(root, "extra_allowance");
+        return remaining > 0 || extra > 0
+            ? $"TheGamesDB 连接成功；本月剩余请求额度：{Math.Max(remaining, extra)}。"
+            : "TheGamesDB API 已响应。请注意检查账号的月度请求额度。";
+    }
+
+    public async Task<string> ResolvePlatformIdAsync(
+        string gmmPlatformId, CancellationToken cancellationToken = default)
+    {
+        var platform = PlatformDefinition.All.FirstOrDefault(item =>
+            item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
+        if (platform is null)
+            throw new InvalidOperationException($"GMM 平台“{gmmPlatformId}”尚无定义，不能安全地映射到 TheGamesDB。");
+
+        var catalogue = await GetPlatformsAsync(cancellationToken);
+        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
+            .Select(NormalizeName).Where(value => value.Length > 0)
+            .ToHashSet(StringComparer.Ordinal);
+        var matches = catalogue.Where(item =>
+                NormalizeName(item.Name) == NormalizeName(platform.DisplayName) ||
+                aliases.Contains(NormalizeName(item.Name)))
+            .GroupBy(item => item.Id, StringComparer.Ordinal)
+            .Select(group => group.First()).ToArray();
+
+        if (matches.Length == 1) return matches[0].Id;
+        if (matches.Length > 1)
+            throw new InvalidOperationException(
+                $"TheGamesDB 平台目录中有多个项目匹配“{platform.DisplayName}”，为避免误刮削已停止。");
+        throw new InvalidOperationException(
+            $"TheGamesDB 平台目录中没有找到“{platform.DisplayName}”的唯一对应平台。");
+    }
+
+    public async Task<IReadOnlyList<TheGamesDbGame>> SearchGamesAsync(
+        string searchName, string gmmPlatformId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(searchName))
+            throw new ArgumentException("游戏搜索名称不能为空。", nameof(searchName));
+
+        var platformId = await ResolvePlatformIdAsync(gmmPlatformId, cancellationToken);
+        var query = new Dictionary<string, string>
+        {
+            ["apikey"] = _apiKey,
+            ["name"] = searchName.Trim(),
+            ["fields"] = GameFields,
+            ["include"] = "platform",
+            ["filter[platform]"] = platformId,
+            ["page"] = "0"
+        };
+
+        using var document = await GetDocumentAsync("Games/ByGameName", query, cancellationToken);
+        var data = FindProperty(document.RootElement, "data");
+        var games = FindProperty(data, "games");
+        var results = EnumerateCollection(games)
+            .Select(ParseGame)
+            .Where(game => !string.IsNullOrWhiteSpace(game.Id))
+            .ToList();
+
+        return results
+            .OrderByDescending(game => game.PlatformId == platformId)
+            .ThenBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+    }
+
+    public async Task<TheGamesDbGame?> GetGameAsync(
+        string gameId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(gameId))
+            throw new ArgumentException("TheGamesDB 游戏 ID 不能为空。", nameof(gameId));
+
+        var query = new Dictionary<string, string>
+        {
+            ["apikey"] = _apiKey,
+            ["id"] = gameId,
+            ["fields"] = GameFields,
+            ["include"] = "platform"
+        };
+        using var document = await GetDocumentAsync("Games/ByGameID", query, cancellationToken);
+        var games = FindProperty(FindProperty(document.RootElement, "data"), "games");
+        var game = EnumerateCollection(games).Select(ParseGame)
+            .FirstOrDefault(item => item.Id == gameId);
+        return game;
+    }
+
+    public async Task<IReadOnlyList<TheGamesDbImage>> GetImagesAsync(
+        string gameId, CancellationToken cancellationToken = default)
+    {
+        var query = new Dictionary<string, string>
+        {
+            ["apikey"] = _apiKey,
+            ["games_id"] = gameId
+        };
+        using var document = await GetDocumentAsync("Games/Images", query, cancellationToken);
+        var data = FindProperty(document.RootElement, "data");
+        var images = FindProperty(data, "images");
+        JsonElement entries = images;
+        if (images.ValueKind == JsonValueKind.Object &&
+            images.TryGetProperty(gameId, out var gameImages))
+            entries = gameImages;
+
+        var baseUrl = FindProperty(FindProperty(document.RootElement, "include"), "boxart");
+        var originalBase = ReadString(FindProperty(baseUrl, "base_url"), "original");
+        var result = new List<TheGamesDbImage>();
+        foreach (var item in EnumerateCollection(entries))
+        {
+            var filename = ReadString(item, "filename");
+            var directUrl = ReadString(item, "url");
+            if (string.IsNullOrWhiteSpace(directUrl) &&
+                !string.IsNullOrWhiteSpace(originalBase) &&
+                !string.IsNullOrWhiteSpace(filename))
+                directUrl = originalBase.TrimEnd('/') + "/" + filename.TrimStart('/');
+            if (string.IsNullOrWhiteSpace(directUrl)) continue;
+
+            result.Add(new TheGamesDbImage(
+                ReadString(item, "type"),
+                ReadString(item, "side"),
+                directUrl,
+                ReadString(item, "resolution"),
+                ReadString(item, "filename")));
+        }
+        return result;
+    }
+
+    private async Task<IReadOnlyList<TheGamesDbPlatform>> GetPlatformsAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_platformCache is not null &&
+            DateTimeOffset.UtcNow - _platformCacheTime < TimeSpan.FromHours(12))
+            return _platformCache;
+
+        await CatalogueGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (_platformCache is not null &&
+                DateTimeOffset.UtcNow - _platformCacheTime < TimeSpan.FromHours(12))
+                return _platformCache;
+
+            using var document = await GetDocumentAsync("Platforms",
+                new Dictionary<string, string> { ["apikey"] = _apiKey }, cancellationToken);
+            var data = FindProperty(document.RootElement, "data");
+            var platforms = FindProperty(data, "platforms");
+            var parsed = EnumerateCollection(platforms)
+                .Select(item => new TheGamesDbPlatform(
+                    ReadString(item, "id"),
+                    ReadString(item, "name")))
+                .Where(item => !string.IsNullOrWhiteSpace(item.Id) &&
+                               !string.IsNullOrWhiteSpace(item.Name))
+                .ToArray();
+
+            if (parsed.Length == 0)
+                throw new InvalidOperationException("TheGamesDB 平台目录为空或响应格式不符合预期。");
+
+            _platformCache = parsed;
+            _platformCacheTime = DateTimeOffset.UtcNow;
+            return parsed;
+        }
+        finally { CatalogueGate.Release(); }
+    }
+
+    private async Task<JsonDocument> GetDocumentAsync(
+        string endpoint, Dictionary<string, string> query, CancellationToken cancellationToken)
+    {
+        query["apikey"] = _apiKey;
+        var queryString = string.Join("&", query.Select(pair =>
+            Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
+        var uri = new Uri(ApiBase + "/" + endpoint + "?" + queryString);
+        using var response = await _http.GetAsync(uri,
+            HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            throw new HttpRequestException(
+                "TheGamesDB 请求频率或月度额度已达到限制（HTTP 429）。请检查 API 配额后再试。",
+                null, response.StatusCode);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException(
+                $"TheGamesDB API 请求失败（HTTP {(int)response.StatusCode}）。{GetApiError(body)}",
+                null, response.StatusCode);
+        if (string.IsNullOrWhiteSpace(body))
+            throw new InvalidOperationException("TheGamesDB API 返回空响应。");
+
+        try
+        {
+            var document = JsonDocument.Parse(body);
+            var status = ReadString(document.RootElement, "status");
+            if (!string.IsNullOrWhiteSpace(status) &&
+                !status.Equals("Success", StringComparison.OrdinalIgnoreCase))
+            {
+                document.Dispose();
+                throw new InvalidOperationException("TheGamesDB API 未成功处理请求：" + status);
+            }
+            return document;
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException("TheGamesDB API 返回的内容不是有效 JSON。", ex);
+        }
+    }
+
+    private static TheGamesDbGame ParseGame(JsonElement item)
+    {
+        var platform = FindProperty(item, "platform");
+        var genres = FindProperty(item, "genres");
+        var developers = FindProperty(item, "developers");
+        var publishers = FindProperty(item, "publishers");
+        return new TheGamesDbGame(
+            ReadString(item, "id"),
+            FirstNonEmpty(ReadString(item, "game_title"), ReadString(item, "name")),
+            ReadString(item, "overview"),
+            ReadString(item, "release_date"),
+            ReadString(item, "players"),
+            ReadString(item, "rating"),
+            ReadString(item, "platform"),
+            JoinIds(developers),
+            JoinIds(publishers),
+            JoinIds(genres));
+    }
+
+    private static string JoinIds(JsonElement element) =>
+        string.Join(", ", EnumerateCollection(element).Select(item =>
+            item.ValueKind == JsonValueKind.String ? item.GetString() :
+            item.ValueKind == JsonValueKind.Number ? item.ToString() :
+            ReadString(item, "name"))
+            .Where(value => !string.IsNullOrWhiteSpace(value)));
+
+    private static IEnumerable<JsonElement> EnumerateCollection(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Array)
+            return element.EnumerateArray().ToArray();
+        if (element.ValueKind == JsonValueKind.Object)
+            return element.EnumerateObject().Select(property =>
+            {
+                if (property.Value.ValueKind == JsonValueKind.Object &&
+                    !property.Value.TryGetProperty("id", out _))
+                {
+                    using var synthetic = JsonDocument.Parse(
+                        "{\"id\":" + JsonSerializer.Serialize(property.Name) + "," +
+                        property.Value.GetRawText().TrimStart('{'));
+                    return synthetic.RootElement.Clone();
+                }
+                return property.Value.Clone();
+            }).ToArray();
+        return [];
+    }
+
+    private static JsonElement FindProperty(JsonElement element, string name)
+    {
+        if (element.ValueKind != JsonValueKind.Object) return default;
+        foreach (var property in element.EnumerateObject())
+            if (property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                return property.Value;
+        return default;
+    }
+
+    private static string ReadString(JsonElement element, string name)
+    {
+        var value = FindProperty(element, name);
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString() ?? "",
+            JsonValueKind.Number => value.ToString(),
+            JsonValueKind.True => "true",
+            _ => ""
+        };
+    }
+
+    private static int ReadInt(JsonElement element, string name) =>
+        int.TryParse(ReadString(element, name), out var value) ? value : 0;
+
+    private static string FirstNonEmpty(params string[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+
+    private static string GetApiError(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            return ReadString(document.RootElement, "status");
+        }
+        catch (JsonException) { return ""; }
+    }
+
+    private static string NormalizeName(string value) =>
+        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+
+    private static IEnumerable<string> GetPlatformAliases(string id, string name)
+    {
+        yield return name;
+        switch (id.ToLowerInvariant())
+        {
+            case "nes": yield return "Nintendo NES"; yield return "NES"; break;
+            case "snes": yield return "Super Nintendo Entertainment System"; yield return "SNES"; break;
+            case "n64": yield return "Nintendo 64"; break;
+            case "gc": yield return "GameCube"; yield return "Nintendo GameCube"; break;
+            case "nds": yield return "Nintendo DS"; break;
+            case "3ds": yield return "Nintendo 3DS"; yield return "3DS"; break;
+            case "gb": yield return "Game Boy"; break;
+            case "gbc": yield return "Game Boy Color"; break;
+            case "gba": yield return "Game Boy Advance"; break;
+            case "psx": yield return "PlayStation"; yield return "Sony PlayStation"; break;
+            case "ps2": yield return "PlayStation 2"; yield return "Sony PlayStation 2"; break;
+            case "psp": yield return "PlayStation Portable"; yield return "PSP"; break;
+            case "megadrive": yield return "Sega Genesis"; yield return "Mega Drive"; yield return "Genesis"; break;
+            case "mastersystem": yield return "Sega Master System"; break;
+            case "gamegear": yield return "Sega Game Gear"; break;
+            case "switch": yield return "Nintendo Switch"; break;
+            case "arcade": yield return "Arcade"; yield return "Arcade Systems"; break;
+            case "pcengine": yield return "PC Engine"; yield return "TurboGrafx-16"; break;
+        }
+    }
+
+    public void Dispose() => _http.Dispose();
+}
+
+public sealed record TheGamesDbPlatform(string Id, string Name);
+
+public sealed record TheGamesDbGame(
+    string Id, string Title, string Overview, string ReleaseDate, string Players,
+    string Rating, string PlatformId, string DeveloperIds, string PublisherIds, string GenreIds);
+
+public sealed record TheGamesDbImage(
+    string Type, string Side, string Url, string Resolution, string FileName);
