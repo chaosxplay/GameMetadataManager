@@ -769,11 +769,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         : $"{id}（RomNameCN 暂无对应数据表）";
                 }));
             Log($"RomNameCN 结果：应用 {result.Applied}，读取平台表 {result.TablesLoaded}，缺少平台表 {result.TablesMissing}，未匹配游戏 {result.UnmatchedGames}。");
-            MessageBox.Show(this,
-                $"中文名称应用完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n存在名称冲突：{result.AmbiguousRows}\r\n\r\n" +
-                $"缺少的文件：{missingDetails}\r\n\r\nCSV 文件目录：{AppPaths.RomNameCnDirectory}\r\nCSV 文件名：使用 RomNameCN 上游原始文件名（例如 Nintendo - Nintendo Entertainment System.csv）\r\nCSV 列：Name EN,Name CN\r\n请保存 gamelist.xml 以保留修改。",
-                "RomNameCN 中文名称应用结果", MessageBoxButtons.OK,
-                result.TablesMissing > 0 || result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+            var saveAnswer = MessageBox.Show(this,
+                $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
+                $"缺少的数据表：{missingDetails}\r\n\r\n数据目录：{AppPaths.RomNameCnDirectory}\r\n数据格式：RomNameCN 上游 CSV（Name EN、Name CN）\r\n\r\n是否现在保存 gamelist.xml？",
+                "中文名称匹配结果", MessageBoxButtons.YesNo,
+                result.TablesMissing > 0 || result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information,
+                MessageBoxDefaultButton.Button1);
+            if (saveAnswer == DialogResult.Yes)
+                await SaveLocalizationGamelistAsync();
         }
         catch (Exception ex)
         {
@@ -858,9 +861,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _statusLabel.Text = $"中文化完成：翻译 {translated}，跳过 {skipped}，失败 {failed.Count}";
             var report = $"简介翻译完成。\r\n成功：{translated}\r\n跳过（已含中文）：{skipped}\r\n失败：{failed.Count}\r\n中文名称匹配：{names.Applied}";
             if (failed.Count > 0) report += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(15));
-            report += "\r\n\r\n请到“游戏列表”保存 gamelist.xml。";
-            MessageBox.Show(this, report, "中文化结果", MessageBoxButtons.OK,
-                failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+            report += "\r\n\r\n是否现在保存 gamelist.xml？";
+            var saveAnswer = MessageBox.Show(this, report, "简介翻译结果", MessageBoxButtons.YesNo,
+                failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information,
+                MessageBoxDefaultButton.Button1);
+            if (saveAnswer == DialogResult.Yes)
+                await SaveLocalizationGamelistAsync();
         }
         catch (Exception ex)
         {
@@ -868,6 +874,48 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             MessageBox.Show(this, ex.Message, "中文化失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
+    }
+
+    private async Task SaveLocalizationGamelistAsync()
+    {
+        if (_games.Count == 0) return;
+
+        if (string.IsNullOrWhiteSpace(_currentGamelistPath))
+        {
+            var platformId = _games.Select(game => game.PlatformId)
+                .FirstOrDefault(id => PlatformDefinition.All.Any(platform =>
+                    platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
+            if (!string.IsNullOrWhiteSpace(platformId))
+                _currentGamelistPath = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
+        }
+
+        if (string.IsNullOrWhiteSpace(_currentGamelistPath))
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml|XML 文件 (*.xml)|*.xml",
+                FileName = "gamelist.xml",
+                InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            _currentGamelistPath = dialog.FileName;
+        }
+
+        try
+        {
+            await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+            RefreshGameRows();
+            _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
+            Log($"中文化后保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
+            MessageBox.Show(this, $"已保存 {_games.Count} 条游戏资料。\r\n{_currentGamelistPath}",
+                "保存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log("中文化后保存 gamelist.xml 失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "保存 gamelist.xml 失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private static bool IsDescriptionAlreadyChinese(string description) =>
