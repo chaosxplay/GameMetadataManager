@@ -25,6 +25,7 @@ public sealed class MainForm : Form
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
     private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
+    private readonly Label _localizationPathLabel = new() { AutoEllipsis = true };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly TextBox _networkProxyAddress = new() { Width = 300, PlaceholderText = "代理服务器 IP 或域名" };
     private readonly TextBox _networkProxyPort = new() { Width = 100, PlaceholderText = "端口" };
@@ -271,28 +272,30 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         var localizationInfo = new Label
         {
-            Dock = DockStyle.Fill, Font = new Font("Microsoft YaHei UI", 9F),
+            Dock = DockStyle.Top, Height = 205, Font = new Font("Microsoft YaHei UI", 9F),
             ForeColor = Color.FromArgb(71, 85, 105),
             Text = "自动下载并使用 RomNameCN 平台 CSV 对照表。\r\n\r\n" +
                    "目录：" + AppPaths.RomNameCnDirectory + "\r\n\r\n" +
-                   "格式：英文 ROM 名称,中文名称（首行作为表头跳过）\r\n" +
-                   "示例：\r\nThe Legend of Zelda (USA),塞尔达传说"
+                   "格式示例（首行是表头）：\r\n" +
+                   "Name EN,Name CN\r\n" +
+                   "The Legend of Zelda (USA),塞尔达传说"
         };
-        var localizationPath = new Label
-        {
-            Dock = DockStyle.Bottom, Height = 34, Padding = new Padding(2, 8, 2, 2),
-            Font = new Font("Microsoft YaHei UI", 8.5F), ForeColor = Color.FromArgb(100, 116, 139),
-            Text = "完成后请到“游戏列表”保存 gamelist.xml。", AutoEllipsis = true
-        };
+        _localizationPathLabel.Dock = DockStyle.Bottom;
+        _localizationPathLabel.Height = 34;
+        _localizationPathLabel.Padding = new Padding(2, 8, 2, 2);
+        _localizationPathLabel.Font = new Font("Microsoft YaHei UI", 8.5F);
+        _localizationPathLabel.ForeColor = Color.FromArgb(100, 116, 139);
+        _localizationPathLabel.Text = "当前文件：使用游戏列表中已载入的记录";
         var localizationActions = new FlowLayoutPanel
         {
-            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
+            Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
+        localizationActions.Controls.Add(CreateActionButton("选择 gamelist.xml", async () => await SelectLocalizationGamelistAsync()));
         localizationActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
         localizationActions.Controls.Add(CreateActionButton("更新名称表", async () => await UpdateRomNameCnAsync()));
         romNamePanel.Controls.Add(localizationInfo);
         romNamePanel.Controls.Add(localizationActions);
-        romNamePanel.Controls.Add(localizationPath);
+        romNamePanel.Controls.Add(_localizationPathLabel);
 
         var geminiPanel = new GroupBox
         {
@@ -795,6 +798,56 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
 
+    private async Task SelectLocalizationGamelistAsync()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "选择需要中文化的 gamelist.xml",
+            Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml;*.xml|XML 文件 (*.xml)|*.xml",
+            InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory,
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            var loaded = await _xmlStore.LoadAsync(dialog.FileName);
+            _games.Clear();
+            _games.AddRange(loaded);
+            _originalMetadataValues.Clear();
+            _currentGamelistPath = dialog.FileName;
+            _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
+            _folderLabel.Text = "已载入 gamelist.xml：" + Path.GetFileName(dialog.FileName);
+
+            var inferredPlatformId = InferPlatformIdFromFolderName(_currentFolder);
+            _directoryScrapePlatformId = inferredPlatformId ?? "";
+            if (!string.IsNullOrWhiteSpace(inferredPlatformId))
+            {
+                var platform = PlatformDefinition.All.FirstOrDefault(item =>
+                    item.Id.Equals(inferredPlatformId, StringComparison.OrdinalIgnoreCase));
+                if (platform is not null) _platformBox.Text = platform.DisplayName;
+            }
+            else
+            {
+                _platformBox.SelectedIndex = 0;
+            }
+
+            _localizationPathLabel.Text = "当前文件：" + _currentGamelistPath;
+            RefreshGameRows();
+            Log($"中文化页面载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
+            _statusLabel.Text = $"已载入待中文化 gamelist.xml：{loaded.Count} 条记录";
+            MessageBox.Show(this,
+                $"已载入 {loaded.Count} 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。\r\n保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。",
+                "载入完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log("载入中文化 gamelist.xml 失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "载入 gamelist.xml 失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
     private async Task SaveGeminiSettingsAsync()
     {
         var key = _geminiKeyBox.Text.Trim();
@@ -907,11 +960,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         try
         {
-            await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+            if (File.Exists(_currentGamelistPath))
+            {
+                var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, _games);
+                Log($"中文化保存：仅更新 {updated} 条游戏的名称和简介，其他 XML 字段保持不变。");
+            }
+            else
+            {
+                await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+                Log("中文化保存：目标文件原先不存在，已新建 gamelist.xml。");
+            }
             RefreshGameRows();
             _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
             Log($"中文化后保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
-            MessageBox.Show(this, $"已保存 {_games.Count} 条游戏资料。\r\n{_currentGamelistPath}",
+            MessageBox.Show(this, $"已保存中文化结果。\r\n{_currentGamelistPath}",
                 "保存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
@@ -1961,7 +2023,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ("发行商", nameof(GameMetadata.Publisher), false, 46),
             ("发行日期", nameof(GameMetadata.ReleaseDate), false, 46),
             ("游戏类型", nameof(GameMetadata.Genre), false, 46),
-            ("玩家人数", nameof(GameMetadata.Players), false, 46),
             ("评分（星级 0–5）", nameof(GameMetadata.RatingStars), false, 46),
         };
         var editor = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = fields.Length, Padding = new Padding(10, 8, 12, 8), BackColor = Color.White };
