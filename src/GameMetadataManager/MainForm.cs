@@ -41,6 +41,11 @@ public sealed class MainForm : Form
     private GameMetadata? _displayedMetadataGame;
     private bool _updatingMetadataEditor;
     private CancellationTokenSource? _batchLookupCancellation;
+    private CancellationTokenSource? _selectedScrapeCancellation;
+    private CancellationTokenSource? _translationCancellation;
+    private Button? _cancelScrapeButton;
+    private Button? _cancelTranslationButton;
+    private readonly Dictionary<Control, bool> _busyControlStates = new();
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
     private string _currentFolder = "";
@@ -217,6 +222,18 @@ public sealed class MainForm : Form
             await Task.CompletedTask;
         }));
         romFooter.Controls.Add(CreateActionButton("刮削所选游戏", async () => await LookupSelectedGamesAsync()));
+        _cancelScrapeButton = CreateActionButton("终止刮削", () =>
+        {
+            if (_selectedScrapeCancellation is { IsCancellationRequested: false } cancellation)
+            {
+                Log("收到终止刮削请求，正在停止当前游戏及其媒体处理…");
+                cancellation.Cancel();
+                _statusLabel.Text = "正在终止刮削…";
+            }
+            return Task.CompletedTask;
+        });
+        _cancelScrapeButton.Enabled = false;
+        romFooter.Controls.Add(_cancelScrapeButton);
         void ResizeRomFileColumn()
 {
     if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
@@ -393,6 +410,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationFooter.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
         localizationFooter.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
         localizationFooter.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
+        _cancelTranslationButton = CreateActionButton("终止翻译", () =>
+        {
+            if (_translationCancellation is { IsCancellationRequested: false } cancellation)
+            {
+                Log("收到终止翻译请求，正在取消当前 Gemini 翻译任务…");
+                cancellation.Cancel();
+                _statusLabel.Text = "正在终止翻译…";
+            }
+            return Task.CompletedTask;
+        });
+        _cancelTranslationButton.Enabled = false;
+        localizationFooter.Controls.Add(_cancelTranslationButton);
 
         localizationPage.Controls.Add(localizationLayout);
         localizationPage.Controls.Add(localizationFooter);
@@ -990,8 +1019,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
+        using var translationCancellation = new CancellationTokenSource();
+        _translationCancellation = translationCancellation;
+        var cancellationToken = translationCancellation.Token;
         SetBusy(true, "正在准备中文化任务…");
         var translated = 0;
+        var matchedNames = 0;
         var skipped = _games.Count(game => !string.IsNullOrWhiteSpace(game.Description) && IsDescriptionAlreadyChinese(game.Description));
         var failed = new List<string>();
         try
@@ -1009,28 +1042,37 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (string.IsNullOrWhiteSpace(game.PlatformId) || game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase))
                         game.PlatformId = selectedTranslationPlatform;
             }
-            var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId), settings);
+            var downloaded = await _romNameCnStore.EnsureTablesAsync(
+                _games.Select(game => game.PlatformId), settings, cancellationToken);
             if (downloaded > 0) Log($"自动下载 RomNameCN 平台表：{downloaded} 个");
-            var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
+            cancellationToken.ThrowIfCancellationRequested();
+            var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games), cancellationToken);
+            matchedNames = names.Applied;
             Log($"RomNameCN 匹配统计：改名 {names.Applied}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失平台表 {names.TablesMissing}");
 
             using var client = new GeminiTranslationClient(settings);
             for (var index = 0; index < targets.Count; index++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var game = targets[index];
                 _statusLabel.Text = $"Gemini 翻译简介：{index + 1}/{targets.Count} · {game.Name}";
                 try
                 {
-                    game.Description = await client.TranslateDescriptionAsync(apiKey, model, game.Name, game.Description);
+                    game.Description = await client.TranslateDescriptionAsync(
+                        apiKey, model, game.Name, game.Description, cancellationToken);
                     translated++;
                     Log($"简介翻译完成：{game.Name}");
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
                     failed.Add(game.Name + "：" + ex.Message);
                     Log($"简介翻译失败：{game.Name} - {ex.Message}");
                 }
-                if (index + 1 < targets.Count) await Task.Delay(350);
+                if (index + 1 < targets.Count) await Task.Delay(350, cancellationToken);
             }
             RefreshGameRows();
             _statusLabel.Text = $"中文化完成：翻译 {translated}，跳过 {skipped}，失败 {failed.Count}";
@@ -1043,6 +1085,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (saveAnswer == DialogResult.Yes)
                 await SaveLocalizationGamelistAsync();
         }
+        catch (OperationCanceledException)
+        {
+            RefreshGameRows();
+            _statusLabel.Text = $"翻译已终止：已完成 {translated} 条";
+            Log($"翻译已由用户终止：已完成翻译 {translated} 条，中文名称匹配 {matchedNames} 条；已完成内容保留在当前列表。");
+            var report = $"翻译已终止。\r\n已完成翻译：{translated}\r\n中文名称匹配：{matchedNames}\r\n\r\n已完成的内容保留在当前列表。是否现在保存？";
+            if (translated > 0 || matchedNames > 0)
+            {
+                if (MessageBox.Show(this, report, "翻译已终止", MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information, MessageBoxDefaultButton.Button1) == DialogResult.Yes)
+                    await SaveLocalizationGamelistAsync();
+            }
+            else
+            {
+                MessageBox.Show(this, report, "翻译已终止", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
         catch (Exception ex)
         {
             Log("中文化任务失败：" + ex.Message);
@@ -1050,6 +1109,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         finally
         {
+            _translationCancellation = null;
             SetBusy(false);
         }
     }
