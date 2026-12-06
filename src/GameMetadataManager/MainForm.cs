@@ -50,6 +50,7 @@ public sealed class MainForm : Form
     private AsyncPauseGate? _activePauseGate;
     private Button? _activePauseButton;
     private readonly Dictionary<Control, bool> _busyControlStates = new();
+    private FlowLayoutPanel? _operationControlsBar;
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
     private string _currentFolder = "";
@@ -151,6 +152,16 @@ public sealed class MainForm : Form
         };
 
         var root = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(244, 246, 250) };
+        _operationControlsBar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top, Height = 42, WrapContents = false, AutoScroll = true,
+            Padding = new Padding(6, 2, 6, 2), BackColor = Color.FromArgb(226, 232, 240)
+        };
+        _operationControlsBar.Controls.Add(new Label
+        {
+            Text = "任务控制：", AutoSize = true, Padding = new Padding(4, 8, 4, 0),
+            ForeColor = Color.FromArgb(51, 65, 85)
+        });
         var navigation = _tabs;
         navigation.Dock = DockStyle.Top;
         navigation.Height = 30;
@@ -232,7 +243,7 @@ public sealed class MainForm : Form
             await Task.CompletedTask;
         });
         _scrapePauseButton.Enabled = false;
-        romFooter.Controls.Add(_scrapePauseButton);
+        _operationControlsBar!.Controls.Add(_scrapePauseButton);
         void ResizeRomFileColumn()
 {
     if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
@@ -369,7 +380,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             await Task.CompletedTask;
         });
         _romNamePauseButton.Enabled = false;
-        localizationActions.Controls.Add(_romNamePauseButton);
+        _operationControlsBar!.Controls.Add(_romNamePauseButton);
         localizationActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
         romNamePanel.Controls.Add(localizationActions);
         romNamePanel.Controls.Add(localizationInfo);
@@ -402,7 +413,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             await Task.CompletedTask;
         });
         _translationPauseButton.Enabled = false;
-        geminiActions.Controls.Add(_translationPauseButton);
+        _operationControlsBar!.Controls.Add(_translationPauseButton);
         var geminiNote = new Label
         {
             Dock = DockStyle.Fill, Padding = new Padding(4, 12, 4, 4),
@@ -520,6 +531,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         root.Controls.Add(pageHost);
         root.Controls.Add(navigation);
+        root.Controls.Add(_operationControlsBar);
+        _operationControlsBar.BringToFront();
         var logPanel = new Panel { Dock = DockStyle.Bottom, Height = 142, Padding = new Padding(12, 6, 12, 8), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
         var logHeader = new Label { Text = "运行日志", Dock = DockStyle.Top, Height = 24, ForeColor = Color.Black, BackColor = Color.White, Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
         logPanel.Controls.Add(_runtimeLog);
@@ -2336,7 +2349,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (busy)
         {
             _busyControlStates.Clear();
-            _tabs.Enabled = false;
             var workspace = Controls.OfType<Panel>().FirstOrDefault();
             if (workspace is not null)
             {
@@ -2367,7 +2379,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             foreach (var pair in _busyControlStates)
                 if (!pair.Key.IsDisposed) pair.Key.Enabled = pair.Value;
             _busyControlStates.Clear();
-            _tabs.Enabled = true;
         }
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
