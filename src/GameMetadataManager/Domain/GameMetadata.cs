@@ -20,6 +20,12 @@ public sealed class GameMetadata
     public string Name { get; set; } = "";
     [Browsable(false)]
     public string PlatformId { get; set; } = "";
+    [Browsable(false)]
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasLocalizedName { get; set; }
+    [Browsable(false)]
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasLocalizedDescription { get; set; }
     [Category("基本资料"), DisplayName("游戏简介")]
     public string Description { get; set; } = "";
     [Category("基本资料"), DisplayName("开发商")]
