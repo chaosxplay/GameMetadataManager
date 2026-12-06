@@ -2362,7 +2362,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     failures.Add($"{game.Name}：{ex.Message}");
                     Log($"{provider} 刮削失败：{game.Name} - {ex.Message}");
                     if (ex is HttpRequestException http &&
-                        http.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                        http.StatusCode is System.Net.HttpStatusCode.Unauthorized or
+                            System.Net.HttpStatusCode.Forbidden or
+                            System.Net.HttpStatusCode.TooManyRequests or
+                            System.Net.HttpStatusCode.ServiceUnavailable)
                         break;
                 }
                 finally
