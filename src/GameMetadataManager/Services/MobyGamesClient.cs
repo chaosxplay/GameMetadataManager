@@ -279,6 +279,38 @@ public sealed class MobyGamesClient : IDisposable
             case "mastersystem": yield return "Master System"; break;
             case "gamegear": yield return "Game Gear"; break;
             case "pcengine": yield return "TurboGrafx-16"; break;
+            case "pcenginecd": yield return "TurboGrafx CD"; break;
+            case "neogeo": yield return "Neo Geo"; break;
+            case "neogeocd": yield return "Neo Geo CD"; break;
+            case "ngp": yield return "Neo Geo Pocket"; break;
+            case "ngpc": yield return "Neo Geo Pocket Color"; break;
+            case "virtualboy": yield return "Virtual Boy"; break;
+            case "atari2600": yield return "Atari 2600"; break;
+            case "atari5200": yield return "Atari 5200"; break;
+            case "atari7800": yield return "Atari 7800"; break;
+            case "atarilynx": yield return "Lynx"; break;
+            case "atarijaguar": yield return "Jaguar"; break;
+            case "amiga": yield return "Amiga"; break;
+            case "amigacd32": yield return "Amiga CD32"; break;
+            case "c64": yield return "Commodore 64"; break;
+            case "amstradcpc": yield return "Amstrad CPC"; break;
+            case "zxspectrum": yield return "ZX Spectrum"; break;
+            case "msx": yield return "MSX"; break;
+            case "dos": yield return "DOS"; break;
+            case "3do": yield return "3DO"; break;
+            case "cdimono1": yield return "CD-i"; break;
+            case "wonderswan": yield return "WonderSwan"; break;
+            case "wonderswancolor": yield return "WonderSwan Color"; break;
+            case "colecovision": yield return "ColecoVision"; break;
+            case "intellivision": yield return "Intellivision"; break;
+            case "vectrex": yield return "Vectrex"; break;
+            case "saturn": yield return "SEGA Saturn"; break;
+            case "dreamcast": yield return "Dreamcast"; break;
+            case "segacd": yield return "SEGA CD"; break;
+            case "32x": yield return "SEGA 32X"; break;
+            case "wiiu": yield return "Wii U"; break;
+            case "xbox": yield return "Xbox"; break;
+            case "xbox360": yield return "Xbox 360"; break;
             case "arcade": yield return "Arcade"; break;
         }
     }
