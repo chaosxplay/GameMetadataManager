@@ -60,13 +60,18 @@ public sealed class MobyGamesClient : IDisposable
 
         var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
             .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
-        return games.Where(game => game.Platforms.Any(p =>
-                aliases.Contains(NormalizeName(p.Name))))
+        return games.Select(game => game with
+            {
+                Platforms = game.Platforms.Where(p =>
+                    aliases.Contains(NormalizeName(p.Name))).ToArray()
+            })
+            .Where(game => game.Platforms.Count > 0)
             .ToArray();
     }
 
     public async Task<MobyGamesGame?> GetGameAsync(
-        string gameId, string platformId, CancellationToken cancellationToken = default)
+        string gameId, string platformId, string platformName,
+        CancellationToken cancellationToken = default)
     {
         var query = new Dictionary<string, string>
         {
@@ -75,7 +80,7 @@ public sealed class MobyGamesClient : IDisposable
         };
         using var document = await GetJsonAsync("games", query, cancellationToken);
         var game = Enumerate(FindProperty(document.RootElement, "games"))
-            .Select(ParseDetailGame)
+            .Select(item => ParseDetailGame(item, platformName))
             .FirstOrDefault(item => item.Id == gameId);
         if (game is null) return null;
 
@@ -168,12 +173,15 @@ public sealed class MobyGamesClient : IDisposable
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
     }
 
-    private static MobyGamesGame ParseDetailGame(JsonElement item)
+    private static MobyGamesGame ParseDetailGame(JsonElement item, string platformName)
     {
         var developers = Enumerate(FindProperty(item, "developers"))
             .Select(value => ReadString(value, "name"))
             .Where(value => value.Length > 0);
         var publishers = Enumerate(FindProperty(item, "publishers"))
+            .Where(value => Enumerate(FindProperty(value, "platforms")).Any(platform =>
+                (platform.ValueKind == JsonValueKind.String ? platform.GetString() : platform.ToString())
+                    ?.Equals(platformName, StringComparison.OrdinalIgnoreCase) == true))
             .Select(value => ReadString(value, "name"))
             .Where(value => value.Length > 0);
         var genres = Enumerate(FindProperty(item, "genres"))
