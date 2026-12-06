@@ -153,13 +153,31 @@ jobs:
             }
           $lines | Set-Content -Path (Join-Path $root "SHA256SUMS.txt") -Encoding UTF8
 
-      - name: Create versioned release archive
+      - name: Create compressed release archives
         shell: pwsh
         run: |
-          $archive = "GameMetadataManager-win-x64.zip"
-          Compress-Archive -Path "publish/*" -DestinationPath $archive -CompressionLevel Optimal -Force
-          $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $archive" | Set-Content -Path "$archive.sha256" -Encoding ASCII
+          # Keep a broadly compatible ZIP and also provide a smaller LZMA2 7z package.
+          $zipArchive = "GameMetadataManager-win-x64.zip"
+          Compress-Archive -Path "publish/*" -DestinationPath $zipArchive -CompressionLevel Optimal -Force
+          $zipHash = (Get-FileHash -LiteralPath $zipArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$zipHash  $zipArchive" | Set-Content -Path "$zipArchive.sha256" -Encoding ASCII
+
+          $sevenZipCandidates = @(
+            (Join-Path $env:ProgramFiles "7-Zip/7z.exe"),
+            (Join-Path "${env:ProgramFiles(x86)}" "7-Zip/7z.exe")
+          ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+          if ($sevenZipCandidates.Count -gt 0) {
+            $sevenZip = $sevenZipCandidates[0]
+            $sevenArchive = "GameMetadataManager-win-x64.7z"
+            & $sevenZip a -t7z -mx=9 -m0=lzma2 -ms=on $sevenArchive ".\\publish\\*" "-r"
+            if ($LASTEXITCODE -ne 0) { throw "7-Zip archive creation failed." }
+            $sevenHash = (Get-FileHash -LiteralPath $sevenArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$sevenHash  $sevenArchive" | Set-Content -Path "$sevenArchive.sha256" -Encoding ASCII
+            Write-Host "Created high-compression 7z package using LZMA2."
+          }
+          else {
+            Write-Warning "7-Zip was not found on this runner; only the ZIP package will be produced."
+          }
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -182,7 +200,11 @@ jobs:
 
           https://github.com/chaosxplay/GameMetadataManager
           "@
-          gh release create "$env:GITHUB_REF_NAME" "GameMetadataManager-win-x64.zip" "GameMetadataManager-win-x64.zip.sha256" --title "Game Metadata Manager $env:GITHUB_REF_NAME" --notes $notes
+          $assets = @("GameMetadataManager-win-x64.zip", "GameMetadataManager-win-x64.zip.sha256")
+          if (Test-Path "GameMetadataManager-win-x64.7z") {
+            $assets += @("GameMetadataManager-win-x64.7z", "GameMetadataManager-win-x64.7z.sha256")
+          }
+          gh release create "$env:GITHUB_REF_NAME" $assets --title "Game Metadata Manager $env:GITHUB_REF_NAME" --notes $notes
       - name: Upload application
         uses: actions/upload-artifact@v4
         with:
