@@ -157,6 +157,8 @@ public sealed class GamelistXmlStore
             var writerSettings = new XmlWriterSettings { Async = true, Indent = true, Encoding = new System.Text.UTF8Encoding(false) };
             await using (var writer = XmlWriter.Create(temp, writerSettings))
                 document.Save(writer);
+            await BackupExistingGamelistAsync(xmlPath, token);
+            await BackupExistingGamelistAsync(xmlPath, token);
             File.Move(temp, xmlPath, true);
         }
         finally
@@ -242,6 +244,23 @@ public sealed class GamelistXmlStore
         }
 
         return updated;
+    }
+
+    private static async Task BackupExistingGamelistAsync(string xmlPath, CancellationToken token)
+    {
+        if (!File.Exists(xmlPath)) return;
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var timestamp = DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+        var backupPath = Path.Combine(directory, $"gamelist-{timestamp}backup.xml");
+        var suffix = 1;
+        while (File.Exists(backupPath))
+            backupPath = Path.Combine(directory, $"gamelist-{timestamp}-{suffix++}backup.xml");
+
+        await using var source = new FileStream(xmlPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        await using var destination = new FileStream(backupPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        await source.CopyToAsync(destination, token);
+        await destination.FlushAsync(token);
     }
 
     private static void SetElementValue(XElement parent, string name, string value)
