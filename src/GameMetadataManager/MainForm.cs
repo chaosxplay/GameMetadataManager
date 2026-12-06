@@ -2044,6 +2044,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 return;
             }
 
+            if (activeProvider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
+                ShowMessage(this,
+                    "Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？",
+                    "ArcadeDB 使用确认", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return;
+
             if (!await PrepareProviderWorkspaceAsync(activeProvider, selectedGames)) return;
             using var externalCancellation = new CancellationTokenSource();
             _selectedScrapeCancellation = externalCancellation;
