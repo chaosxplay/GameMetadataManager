@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.ComponentModel;
+using System.Threading;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -122,9 +124,25 @@ internal sealed class StartupForm : Form
             startInfo.WorkingDirectory = Path.GetDirectoryName(_appPath);
             startInfo.UseShellExecute = false;
 
-            _process = Process.Start(startInfo);
+            const int maxAttempts = 8;
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                try
+                {
+                    WriteLog("启动主程序尝试 " + attempt + "/" + maxAttempts + "。");
+                    _process = Process.Start(startInfo);
+                    break;
+                }
+                catch (Win32Exception ex) when ((ex.NativeErrorCode == 32 || ex.NativeErrorCode == 33) && attempt < maxAttempts)
+                {
+                    WriteLog("主程序文件暂时被其他进程占用（Win32 错误 " + ex.NativeErrorCode +
+                        "），400 毫秒后重试：" + ex.Message);
+                    Thread.Sleep(400);
+                }
+            }
+
             if (_process == null)
-                throw new InvalidOperationException("Windows 未能返回主程序进程句柄。");
+                throw new InvalidOperationException("多次尝试后仍无法启动主程序；请检查文件是否被杀毒软件或其他进程占用。");
 
             _startedAt = DateTime.UtcNow;
             WriteLog("主程序进程已创建，PID=" + _process.Id + "。");
