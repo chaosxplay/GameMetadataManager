@@ -339,13 +339,13 @@ public sealed class GamelistXmlStore
         const string backPunctuation = "》）】」”’。？！；：、，,.!?;:)]}>";
         foreach (var punctuation in frontPunctuation)
         {
-            processed = processed.Replace(punctuation + zwsp, punctuation.ToString(), StringComparison.Ordinal);
+            processed = processed.Replace(string.Concat(punctuation, zwsp), punctuation.ToString(), StringComparison.Ordinal);
             processed = processed.Replace(punctuation.ToString(), string.Concat(punctuation, zwj), StringComparison.Ordinal);
         }
 
         foreach (var punctuation in backPunctuation)
         {
-            processed = processed.Replace(zwsp + punctuation, punctuation.ToString(), StringComparison.Ordinal);
+            processed = processed.Replace(string.Concat(zwsp, punctuation), punctuation.ToString(), StringComparison.Ordinal);
             processed = processed.Replace(punctuation.ToString(), string.Concat(zwj, punctuation), StringComparison.Ordinal);
         }
 
