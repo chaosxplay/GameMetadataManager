@@ -265,6 +265,27 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         localizationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 
+        var localizationHeader = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top, Height = 78, ColumnCount = 1, RowCount = 2,
+            Padding = new Padding(4, 2, 4, 2), BackColor = Color.Transparent
+        };
+        localizationHeader.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        localizationHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var localizationFileActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 4, 0, 0)
+        };
+        localizationFileActions.Controls.Add(CreateActionButton("选择 gamelist.xml", async () => await SelectLocalizationGamelistAsync()));
+        _localizationPathLabel.Dock = DockStyle.Fill;
+        _localizationPathLabel.AutoEllipsis = true;
+        _localizationPathLabel.Padding = new Padding(2, 4, 2, 2);
+        _localizationPathLabel.Font = new Font("Microsoft YaHei UI", 8.5F);
+        _localizationPathLabel.ForeColor = Color.FromArgb(100, 116, 139);
+        _localizationPathLabel.Text = "当前文件：使用游戏列表中已载入的记录";
+        localizationHeader.Controls.Add(localizationFileActions, 0, 0);
+        localizationHeader.Controls.Add(_localizationPathLabel, 0, 1);
+
         var romNamePanel = new GroupBox
         {
             Text = "RomNameCN 中文名称匹配", Dock = DockStyle.Fill, Padding = new Padding(12),
@@ -280,22 +301,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                    "Name EN,Name CN\r\n" +
                    "The Legend of Zelda (USA),塞尔达传说"
         };
-        _localizationPathLabel.Dock = DockStyle.Bottom;
-        _localizationPathLabel.Height = 34;
-        _localizationPathLabel.Padding = new Padding(2, 8, 2, 2);
-        _localizationPathLabel.Font = new Font("Microsoft YaHei UI", 8.5F);
-        _localizationPathLabel.ForeColor = Color.FromArgb(100, 116, 139);
-        _localizationPathLabel.Text = "当前文件：使用游戏列表中已载入的记录";
         var localizationActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
-        localizationActions.Controls.Add(CreateActionButton("选择 gamelist.xml", async () => await SelectLocalizationGamelistAsync()));
         localizationActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
-        localizationActions.Controls.Add(CreateActionButton("更新名称表", async () => await UpdateRomNameCnAsync()));
+        localizationActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
         romNamePanel.Controls.Add(localizationActions);
         romNamePanel.Controls.Add(localizationInfo);
-        romNamePanel.Controls.Add(_localizationPathLabel);
 
         var geminiPanel = new GroupBox
         {
@@ -332,6 +345,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationLayout.Controls.Add(romNamePanel, 0, 0);
         localizationLayout.Controls.Add(geminiPanel, 1, 0);
         localizationPage.Controls.Add(localizationLayout);
+        localizationPage.Controls.Add(localizationHeader);
 
         var sourcePage = CreatePage("source", "资料来源", "选择刮削来源并管理各来源的获取内容。");
         var sourceLayout = new TableLayoutPanel
