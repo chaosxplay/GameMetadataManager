@@ -95,7 +95,7 @@ internal static class Program
             message += $"\r\n\r\n日志位置：{logPath}";
         else
             message += "\r\n\r\n日志文件也无法创建，请检查程序目录权限。";
-        MessageBox.Show(message, "游戏资料管理器 - 启动错误",
+        MessageBox.Show(UiText.Display(message), UiText.Display("游戏资料管理器 - 启动错误"),
             MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 }
