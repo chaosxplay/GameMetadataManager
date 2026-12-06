@@ -9,7 +9,8 @@ internal sealed class SourceSettingsForm : UserControl
     private readonly CheckedListBox _categoryList = new()
     {
         Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false,
-        BorderStyle = BorderStyle.FixedSingle
+        BorderStyle = BorderStyle.FixedSingle,
+        Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular)
     };
     private readonly Panel _credentialFieldsHost = new() { Dock = DockStyle.Fill, Padding = new Padding(4) };
     private readonly Dictionary<string, TextBox> _credentialBoxes = new(StringComparer.OrdinalIgnoreCase);
@@ -35,7 +36,7 @@ internal sealed class SourceSettingsForm : UserControl
         var categoryGroup = new GroupBox
         {
             Text = "资料类别（仅对当前来源生效）", Dock = DockStyle.Fill, Padding = new Padding(8),
-            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold)
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular)
         };
         var categoryLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
