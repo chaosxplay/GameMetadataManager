@@ -43,8 +43,16 @@ public sealed class RomNameCnStore
     public async Task<int> EnsureTablesAsync(IEnumerable<string> platformIds, AppSettings settings, CancellationToken token = default)
     {
         Directory.CreateDirectory(AppPaths.RomNameCnDirectory);
-        var missing = CsvFiles.Where(file => !File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, file))).ToArray();
-        if (CsvFiles.All(file => File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, file)))) return 0;
+        var required = platformIds
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Select(id => PlatformFiles.TryGetValue(id.Trim(), out var file) ? file : null)
+            .Where(file => file is not null)
+            .Cast<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        var missing = required.Where(file =>
+            !File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, file))).ToArray();
+        if (missing.Length == 0) return 0;
         return await DownloadTablesAsync(missing, settings, token);
     }
 
