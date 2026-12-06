@@ -1,0 +1,199 @@
+using System.Net;
+using System.Text.Json;
+
+namespace GameMetadataManager.Services;
+
+/// <summary>
+/// Client for Arcade Italia's Arcade Database (the ArcadeDB scraper used by
+/// Skyscraper). This is unrelated to the ArcadeDB graph database product.
+/// Arcade lookups use MAME ROM-set names and are serialized per process.
+/// </summary>
+public sealed class ArcadeDbClient : IDisposable
+{
+    private const string ApiBase = "https://adb.arcadeitalia.net";
+    private static readonly SemaphoreSlim RequestGate = new(1, 1);
+    private readonly HttpClient _http;
+
+    public ArcadeDbClient(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("GameMetadataManager/0.3");
+    }
+
+    public async Task<ArcadeDbGame?> LookupRomSetAsync(
+        string platformId, string romFileName, CancellationToken cancellationToken = default)
+    {
+        if (!platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+            throw new NotSupportedException(
+                "ArcadeDB 仅支持使用官方 MAME ROM-set 名称查询。请将游戏平台指定为 Arcade，并确认 ROM 文件名与 MAME 短名称一致。");
+
+        var romSet = Path.GetFileNameWithoutExtension(romFileName ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(romSet) ||
+            romSet.Any(ch => !(char.IsAsciiLetterOrDigit(ch) || ch is '_' or '-')))
+            throw new ArgumentException("ArcadeDB 查询需要有效的 MAME ROM-set 文件名。", nameof(romFileName));
+
+        using var main = await GetResultAsync("query_mame", romSet, cancellationToken);
+        if (main is null) return null;
+
+        using var media = await GetResultAsync("query_mame_media", romSet, cancellationToken);
+        var merged = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        CopyUrl(main.RootElement, merged, "cover", "url_image_flyer", "url_image_title");
+        CopyUrl(main.RootElement, merged, "screenshot", "url_image_ingame");
+        CopyUrl(main.RootElement, merged, "marquee", "url_image_marquee");
+        CopyUrl(main.RootElement, merged, "video", "url_video_shortplay_hd", "url_video_shortplay");
+
+        if (media is not null)
+        {
+            CopyUrl(media.RootElement, merged, "manual", "url_manual");
+            if (!merged.ContainsKey("screenshot"))
+                CopyUrl(media.RootElement, merged, "screenshot",
+                    "url_image_artwork_preview", "url_image_title");
+            if (!merged.ContainsKey("wheel"))
+                CopyUrl(media.RootElement, merged, "wheel", "url_image_decal");
+        }
+
+        var root = main.RootElement;
+        var rating = ReadString(root, "rate");
+        var normalizedRating = double.TryParse(rating, System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var score) && score is > 0 and <= 100
+                ? (score / 100d).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
+                : "";
+
+        return new ArcadeDbGame(
+            ReadString(root, "game_name"),
+            FirstNonEmpty(ReadString(root, "short_title"), ReadString(root, "title")),
+            ReadString(root, "history"),
+            ReadString(root, "manufacturer"),
+            ReadString(root, "year"),
+            ReadString(root, "genre"),
+            FirstNonEmpty(ReadString(root, "nplayers"), ReadString(root, "players")),
+            normalizedRating,
+            ReadString(root, "history_copyright_short"),
+            merged);
+    }
+
+    private async Task<JsonDocument?> GetResultAsync(
+        string action, string romSet, CancellationToken cancellationToken)
+    {
+        await RequestGate.WaitAsync(cancellationToken);
+        try
+        {
+            var query = "ajax=" + Uri.EscapeDataString(action) +
+                        "&lang=en&game_name=" + Uri.EscapeDataString(romSet);
+            var uri = new Uri(ApiBase + "/service_scraper.php?" + query);
+            using var response = await _http.GetAsync(uri,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
+                throw new HttpRequestException(
+                    "ArcadeDB 服务暂时不可用（HTTP 503），请稍后重试。", null, response.StatusCode);
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException(
+                    $"ArcadeDB 请求失败（HTTP {(int)response.StatusCode}）。",
+                    null, response.StatusCode);
+            if (string.IsNullOrWhiteSpace(body))
+                return null;
+
+            using var document = JsonDocument.Parse(body);
+            var result = FindProperty(document.RootElement, "result");
+            if (result.ValueKind != JsonValueKind.Array || result.GetArrayLength() == 0)
+                return null;
+            return JsonDocument.Parse(result[0].GetRawText());
+        }
+        finally { RequestGate.Release(); }
+    }
+
+    public async Task<string?> DownloadMediaAsync(
+        string url, string destinationDirectory, string fileBaseName, string mediaKey,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            uri.Scheme is not ("http" or "https"))
+            return null;
+
+        await RequestGate.WaitAsync(cancellationToken);
+        try
+        {
+            using var response = await _http.GetAsync(uri,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (!response.IsSuccessStatusCode) return null;
+
+            var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+            if (bytes.Length == 0) return null;
+
+            var extension = Path.GetExtension(uri.AbsolutePath);
+            if (string.IsNullOrWhiteSpace(extension))
+                extension = response.Content.Headers.ContentType?.MediaType switch
+                {
+                    "image/jpeg" => ".jpg",
+                    "image/png" => ".png",
+                    "video/mp4" => ".mp4",
+                    "application/pdf" => ".pdf",
+                    _ => ".bin"
+                };
+
+            Directory.CreateDirectory(destinationDirectory);
+            var safeName = Sanitize(fileBaseName);
+            var safeKey = Sanitize(mediaKey);
+            var path = Path.Combine(destinationDirectory, safeName + "-" + safeKey + extension);
+            await File.WriteAllBytesAsync(path, bytes, cancellationToken);
+            return path;
+        }
+        finally { RequestGate.Release(); }
+    }
+
+    private static void CopyUrl(JsonElement source, IDictionary<string, string> target,
+        string destinationKey, params string[] sourceKeys)
+    {
+        foreach (var key in sourceKeys)
+        {
+            var value = ReadString(source, key);
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                target[destinationKey] = value;
+                return;
+            }
+        }
+    }
+
+    private static JsonElement FindProperty(JsonElement element, string name)
+    {
+        if (element.ValueKind != JsonValueKind.Object) return default;
+        foreach (var property in element.EnumerateObject())
+            if (property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                return property.Value;
+        return default;
+    }
+
+    private static string ReadString(JsonElement element, string name)
+    {
+        var value = FindProperty(element, name);
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString() ?? "",
+            JsonValueKind.Number => value.ToString(),
+            _ => ""
+        };
+    }
+
+    private static string FirstNonEmpty(params string[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+
+    private static string Sanitize(string value)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var safe = new string(value.Select(ch =>
+            invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
+        return string.IsNullOrWhiteSpace(safe) ? "game" : safe;
+    }
+
+    public void Dispose() => _http.Dispose();
+}
+
+public sealed record ArcadeDbGame(
+    string RomSet, string Title, string Description, string Manufacturer,
+    string ReleaseYear, string Genre, string Players, string Rating,
+    string CopyrightNotice, IReadOnlyDictionary<string, string> MediaUrls);
