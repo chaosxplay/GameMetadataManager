@@ -193,6 +193,13 @@ internal sealed class SourceSettingsForm : UserControl
                         message = await client.TestConnectionAsync();
                     break;
                 case "ArcadeDB":
+                    if (MessageBox.Show(this,
+                        "Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？",
+                        "ArcadeDB 使用确认", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    {
+                        message = "请先联系 Arcade Database 维护者，再测试或使用该资料来源。";
+                        break;
+                    }
                     using (var client = new ArcadeDbClient(_settings))
                     {
                         var result = await client.LookupRomSetAsync("arcade", "pacman.zip");
