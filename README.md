@@ -116,3 +116,13 @@ GMM/
 ### 中文化页面平台选择
 
 在中文化页面载入外部 `gamelist.xml` 后，可在页面顶部确认或手动指定游戏平台。平台信息会用于 RomNameCN 对照表选择及 Gemini 简介翻译；保存中文化结果时仅更新游戏名称和简介，保留原有媒体路径及其他资料。
+
+## License
+
+Game Metadata Manager is licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
+
+## Code signing policy
+
+GMM is preparing an application for free open-source code signing through the SignPath Foundation. The application is not yet approved, and current builds must not be described as SignPath-signed.
+
+See the project's [Code signing policy](docs/CODE_SIGNING_POLICY.md) and [Privacy Policy](docs/PRIVACY.md) for signing roles, release controls, and network behavior.
