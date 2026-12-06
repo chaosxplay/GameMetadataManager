@@ -316,41 +316,66 @@ public sealed class GamelistXmlStore
     {
         if (string.IsNullOrEmpty(value)) return value;
 
-        const char zwsp = '\u200B';
-        const char zwj = '\u200D';
+        const char zwsp = '\u200B'; // Optional line-break opportunity between Chinese characters.
+        const char wordJoiner = '\u2060'; // Prohibit line breaks inside words and around punctuation.
 
-        // Remove previous output so repeated runs never accumulate invisible characters.
-        var cleaned = value.Replace(zwsp.ToString(), "").Replace(zwj.ToString(), "");
+        // Remove all characters produced by earlier versions before rebuilding the layout.
+        var cleaned = value
+            .Replace(zwsp.ToString(), "")
+            .Replace('\u200D'.ToString(), "")
+            .Replace(wordJoiner.ToString(), "");
+
         var chars = cleaned.ToCharArray();
-        var result = new System.Text.StringBuilder(cleaned.Length + chars.Length / 2);
-
+        var result = new System.Text.StringBuilder(cleaned.Length + chars.Length);
         for (var i = 0; i < chars.Length; i++)
         {
             var current = chars[i];
             result.Append(current);
-            if (i + 1 < chars.Length &&
-                IsChineseLayoutCharacter(current) &&
-                IsChineseLayoutCharacter(chars[i + 1]))
+
+            if (i + 1 >= chars.Length) continue;
+            var next = chars[i + 1];
+
+            // Keep the Python script's Chinese-character wrapping behavior.
+            if (IsChineseLayoutCharacter(current) && IsChineseLayoutCharacter(next))
                 result.Append(zwsp);
+
+            // SDL-based text rendering may wrap at arbitrary character boundaries.
+            // Join adjacent ASCII letters/digits so English words are kept intact.
+            if (IsAsciiWordCharacter(current) && IsAsciiWordCharacter(next))
+                result.Append(wordJoiner);
         }
 
         var processed = result.ToString();
-        const string frontPunctuation = "《（【「“‘([{<";
-        const string backPunctuation = "》）】」”’。？！；：、，,.!?;:)]}>";
-        foreach (var punctuation in frontPunctuation)
+
+        // Opening punctuation must stay with the text that follows it.
+        const string openingPunctuation = "《（【「“‘([{<";
+        foreach (var punctuation in openingPunctuation)
         {
-            processed = processed.Replace(string.Concat(punctuation, zwsp), punctuation.ToString(), StringComparison.Ordinal);
-            processed = processed.Replace(punctuation.ToString(), string.Concat(punctuation, zwj), StringComparison.Ordinal);
+            processed = processed.Replace(
+                punctuation.ToString(),
+                string.Concat(punctuation, wordJoiner),
+                StringComparison.Ordinal);
         }
 
-        foreach (var punctuation in backPunctuation)
+        // These closing marks must never be stranded at the beginning of a line.
+        // Word Joiner is used instead of ZWJ because its Unicode line-breaking
+        // behavior explicitly prohibits a break at the position.
+        const string closingPunctuation = "}])\";:,.>?!！，。》？；：’”】）］】、」』〕〉》」』";
+        foreach (var punctuation in closingPunctuation.Distinct())
         {
-            processed = processed.Replace(string.Concat(zwsp, punctuation), punctuation.ToString(), StringComparison.Ordinal);
-            processed = processed.Replace(punctuation.ToString(), string.Concat(zwj, punctuation), StringComparison.Ordinal);
+            processed = processed.Replace(
+                punctuation.ToString(),
+                string.Concat(wordJoiner, punctuation),
+                StringComparison.Ordinal);
         }
 
         return processed;
     }
+
+    private static bool IsAsciiWordCharacter(char value) =>
+        value is >= 'A' and <= 'Z' or
+        >= 'a' and <= 'z' or
+        >= '0' and <= '9';
 
     private static bool IsChineseLayoutCharacter(char value) =>
         value is >= '\u4E00' and <= '\u9FA5' or
