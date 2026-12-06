@@ -25,7 +25,7 @@ public sealed class MainForm : Form
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
     private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
-    private readonly TextBox _geminiModelBox = new() { Width = 180, Text = "gemini-2.5-flash" };
+    private readonly TextBox _geminiModelBox = new() { Width = 180, Text = "gemini-3.1-flash-lite" };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly TextBox _networkProxyAddress = new() { Width = 300, PlaceholderText = "代理服务器 IP 或域名" };
     private readonly TextBox _networkProxyPort = new() { Width = 100, PlaceholderText = "端口" };
@@ -747,7 +747,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var settings = await _settingsStore.LoadAsync();
         settings.ApiCredentials["Gemini.ApiKey"] = key;
         settings.ApiCredentials["Gemini.Model"] = string.IsNullOrWhiteSpace(_geminiModelBox.Text)
-            ? "gemini-2.5-flash" : _geminiModelBox.Text.Trim();
+            ? "gemini-3.1-flash-lite" : _geminiModelBox.Text.Trim();
         await _settingsStore.SaveAsync(settings);
         Log("Gemini API 设置已保存（API Key 使用 Windows DPAPI 加密）。");
         _statusLabel.Text = "Gemini API 设置已保存";
@@ -779,7 +779,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (!settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var apiKey) || string.IsNullOrWhiteSpace(apiKey))
                 throw new InvalidOperationException("请先在中文化页面填写并保存 Gemini API Key。");
             var model = settings.ApiCredentials.TryGetValue("Gemini.Model", out var configuredModel)
-                ? configuredModel : "gemini-2.5-flash";
+                ? configuredModel : "gemini-3.1-flash-lite";
 
             var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId));
             if (downloaded > 0) Log($"自动下载 RomNameCN 平台表：{downloaded} 个");
