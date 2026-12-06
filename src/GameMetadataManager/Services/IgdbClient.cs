@@ -14,6 +14,7 @@ public sealed class IgdbClient : IDisposable
     private static readonly SemaphoreSlim TokenGate = new(1, 1);
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
     private static readonly SemaphoreSlim PlatformGate = new(1, 1);
+    private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
     private static IReadOnlyList<IgdbPlatform>? _platformCache;
     private static DateTimeOffset _platformCacheTime;
     private readonly HttpClient _http;
@@ -172,12 +173,19 @@ public sealed class IgdbClient : IDisposable
         await RequestGate.WaitAsync(cancellationToken);
         try
         {
+            // IGDB allows at most four API requests per second per client.
+            // Keep a small safety margin and apply the limit across all client instances.
+            var wait = _lastRequestUtc.AddMilliseconds(260) - DateTimeOffset.UtcNow;
+            if (wait > TimeSpan.Zero)
+                await Task.Delay(wait, cancellationToken);
+
             using var request = new HttpRequestMessage(HttpMethod.Post, ApiBase + "/" + endpoint);
             request.Headers.TryAddWithoutValidation("Client-ID", _clientId);
             request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + _accessToken);
             request.Content = new StringContent(query, Encoding.UTF8, "text/plain");
             using var response = await _http.SendAsync(request,
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            _lastRequestUtc = DateTimeOffset.UtcNow;
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new HttpRequestException(
