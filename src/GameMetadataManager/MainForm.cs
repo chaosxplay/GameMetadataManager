@@ -2410,9 +2410,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "ArcadeDB")
         {
+            var needsExtendedMedia = settings.SourceMediaCategories.TryGetValue("ArcadeDB", out var arcadeCategories) &&
+                arcadeCategories.Any(category =>
+                    category.Equals("wheel", StringComparison.OrdinalIgnoreCase) ||
+                    category.Equals("manual", StringComparison.OrdinalIgnoreCase));
             var result = await arcade!.LookupRomSetAsync(platformId,
                 string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
-                cancellationToken);
+                needsExtendedMedia, cancellationToken);
             if (result is null) return null;
             var arcadeDescription = CleanArcadeHistory(result.Description);
             if (!string.IsNullOrWhiteSpace(result.CopyrightNotice))
@@ -2545,6 +2549,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
             try
             {
+                if (provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase))
+                    await Task.Delay(1000, cancellationToken);
                 using var response = await http.GetAsync(uri,
                     HttpCompletionOption.ResponseHeadersRead, cancellationToken);
                 if (!response.IsSuccessStatusCode)
