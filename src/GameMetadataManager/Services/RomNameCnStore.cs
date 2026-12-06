@@ -31,7 +31,7 @@ public sealed class RomNameCnStore
             ["n64"] = CsvFiles[8], ["gc"] = CsvFiles[9], ["ngc"] = CsvFiles[9], ["gamecube"] = CsvFiles[9],
             ["wii"] = CsvFiles[10], ["wiiu"] = CsvFiles[11], ["psx"] = CsvFiles[12], ["ps1"] = CsvFiles[12],
             ["psp"] = CsvFiles[13], ["md"] = CsvFiles[14], ["genesis"] = CsvFiles[14], ["megadrive"] = CsvFiles[14],
-            ["gg"] = CsvFiles[15], ["gamegear"] = CsvFiles[15], ["sms"] = CsvFiles[16],
+            ["gg"] = CsvFiles[15], ["gamegear"] = CsvFiles[15], ["mastersystem"] = CsvFiles[16], ["sms"] = CsvFiles[16],
             ["saturn"] = CsvFiles[17], ["ss"] = CsvFiles[17], ["dc"] = CsvFiles[18], ["dreamcast"] = CsvFiles[18],
             ["32x"] = CsvFiles[19], ["sega32x"] = CsvFiles[19], ["segacd"] = CsvFiles[20], ["megacd"] = CsvFiles[20],
             ["pcengine"] = CsvFiles[21], ["pce"] = CsvFiles[21], ["tg16"] = CsvFiles[21],
@@ -39,6 +39,9 @@ public sealed class RomNameCnStore
             ["3do"] = CsvFiles[25], ["ws"] = CsvFiles[26], ["wonderswan"] = CsvFiles[26],
             ["wsc"] = CsvFiles[27], ["wonderswancolor"] = CsvFiles[27], ["ngp"] = CsvFiles[28], ["ngpc"] = CsvFiles[29]
         };
+
+    public static string? GetCsvFileName(string platformId) =>
+        PlatformFiles.TryGetValue(platformId.Trim(), out var fileName) ? fileName : null;
 
     public async Task<int> EnsureTablesAsync(IEnumerable<string> platformIds, AppSettings settings, CancellationToken token = default)
     {
@@ -96,9 +99,16 @@ public sealed class RomNameCnStore
         var loaded = 0;
         var missingPlatforms = new List<string>();
         var unmatched = 0;
-        foreach (var group in games.Where(game => !string.IsNullOrWhiteSpace(game.PlatformId))
-                     .GroupBy(game => game.PlatformId, StringComparer.OrdinalIgnoreCase))
+        foreach (var group in games.GroupBy(game =>
+                     string.IsNullOrWhiteSpace(game.PlatformId) ? "unknown" : game.PlatformId.Trim(),
+                     StringComparer.OrdinalIgnoreCase))
         {
+            if (group.Key.Equals("unknown", StringComparison.OrdinalIgnoreCase))
+            {
+                missingPlatforms.Add("未识别平台");
+                unmatched += group.Count();
+                continue;
+            }
             if (!PlatformFiles.TryGetValue(group.Key, out var fileName))
             {
                 missingPlatforms.Add(group.Key);
