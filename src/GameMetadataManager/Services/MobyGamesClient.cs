@@ -282,6 +282,9 @@ public sealed class MobyGamesClient : IDisposable
         url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
             ? "https://" + url[7..] : url;
 
+    private static string FirstNonEmpty(params string[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+
     private static string NormalizeName(string value) =>
         new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
