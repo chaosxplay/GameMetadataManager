@@ -1350,7 +1350,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private async Task DownloadConfiguredMediaAsync(
         GameMetadata game, AppSettings settings, ScreenScraperClient client,
-        CancellationToken cancellationToken = default)
+        AsyncPauseGate? pauseGate = null, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
             string.IsNullOrWhiteSpace(game.ScreenScraperSystemId))
@@ -1369,6 +1369,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         foreach (var media in mediaItems)
         {
+            if (pauseGate is not null) await pauseGate.WaitAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             var mediaFolder = AppPaths.GetMediaDirectory(GetScrapePlatformId(game), "ScreenScraper", media.Key);
             Directory.CreateDirectory(mediaFolder);
@@ -1731,7 +1732,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = $"正在刮削所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
                 try
                 {
+                    await _scrapePauseGate.WaitAsync();
                     var systemId = await client.ResolveSystemIdAsync(GetScrapePlatformId(game), settings.ApiCredentials);
+                    await _scrapePauseGate.WaitAsync();
                     var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
                     if (result is null)
                     {
@@ -1741,8 +1744,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
                     else
                     {
+                        await _scrapePauseGate.WaitAsync();
                         ApplyScreenScraperResult(game, result, systemId, settings);
-                        await DownloadConfiguredMediaAsync(game, settings, client);
+                        await DownloadConfiguredMediaAsync(game, settings, client, _scrapePauseGate);
                         succeeded++;
                         Log($"匹配及媒体处理成功：{game.Name}");
                     }
@@ -1826,7 +1830,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
             await _scrapePauseGate.WaitAsync();
             ApplyScreenScraperResult(game, result, systemId, settings);
-            await DownloadConfiguredMediaAsync(game, settings, client);
+            await DownloadConfiguredMediaAsync(game, settings, client, _scrapePauseGate);
             RefreshGameRows();
             _statusLabel.Text = "ScreenScraper 资料及所选媒体处理完成";
             MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
