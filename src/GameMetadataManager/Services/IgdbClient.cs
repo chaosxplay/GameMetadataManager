@@ -195,11 +195,15 @@ public sealed class IgdbClient : IDisposable
             if (artworks.Length > 0)
                 media["fanart"] = BuildImageUrl(artworks[0], "1080p");
 
+            var description = FirstNonEmpty(ReadString(item, "summary"), ReadString(item, "storyline"));
+            if (!string.IsNullOrWhiteSpace(description))
+                description += Environment.NewLine + Environment.NewLine + "Data by IGDB.com";
+
             results.Add(new IgdbGame(
                 ReadString(item, "id"),
                 ReadString(item, "name"),
-                ReadString(item, "summary"),
-                ReadString(item, "storyline"),
+                description,
+                "",
                 releaseDate,
                 JoinNames(FindProperty(item, "genres")),
                 string.Join(", ", developers.Distinct(StringComparer.OrdinalIgnoreCase)),
@@ -211,6 +215,9 @@ public sealed class IgdbClient : IDisposable
         }
         return results;
     }
+
+    private static string FirstNonEmpty(params string[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
 
     private static string BuildImageUrl(string imageId, string size) =>
         "https://images.igdb.com/igdb/image/upload/t_" + size + "/" +
