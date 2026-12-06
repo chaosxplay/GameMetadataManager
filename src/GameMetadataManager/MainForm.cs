@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 
@@ -56,7 +57,7 @@ public sealed class MainForm : Form
     public MainForm()
     {
         AppPaths.EnsureDirectories();
-        Text = "游戏资料管理器 - Game Metadata Manager";
+        Text = UiText.Get("AppTitle");
         MinimumSize = new Size(1000, 680);
         Size = new Size(1500, 1000);
         StartPosition = FormStartPosition.CenterScreen;
@@ -476,32 +477,32 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 settingsPanel.SelectProvider(providerList.SelectedItem?.ToString() ?? "ScreenScraper");
         };
 
-        var networkPage = CreatePage("network", "其他设置", "配置界面语言与全局网络连接。");
+        var networkPage = CreatePage("network", UiText.Get("Nav_OtherSettings"), UiText.Get("Page_OtherSettings_Description"));
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
         var networkCard = new GroupBox
         {
-            Text = "常规与网络", Dock = DockStyle.Top, Height = 390, Padding = new Padding(16),
+            Text = UiText.Get("Group_GeneralNetwork"), Dock = DockStyle.Top, Height = 390, Padding = new Padding(16),
             Font = new Font("Microsoft YaHei UI", 10F)
         };
-        _uiLanguageBox.Items.AddRange(new object[] { "简体中文", "繁體中文（台灣）" });
-        _networkProxyType.Items.AddRange(new object[] { "不使用代理", "HTTP", "HTTPS", "SOCKS5" });
+        _uiLanguageBox.Items.AddRange(new object[] { UiText.Get("Language_Simplified"), UiText.Get("Language_TraditionalTaiwan") });
+        _networkProxyType.Items.AddRange(new object[] { UiText.Get("Proxy_None"), UiText.Get("Proxy_HTTP"), UiText.Get("Proxy_HTTPS"), UiText.Get("Proxy_SOCKS5") });
         var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 264, ColumnCount = 2, RowCount = 6 };
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         for (var i = 0; i < 6; i++) networkFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
-        networkFields.Controls.Add(new Label { Text = "界面语言：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        networkFields.Controls.Add(new Label { Text = UiText.Get("Label_UiLanguage"), AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
         networkFields.Controls.Add(_uiLanguageBox, 1, 0);
-        networkFields.Controls.Add(new Label { Text = "代理类型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+        networkFields.Controls.Add(new Label { Text = UiText.Get("Label_ProxyType"), AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
         networkFields.Controls.Add(_networkProxyType, 1, 1);
-        networkFields.Controls.Add(new Label { Text = "服务器地址：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+        networkFields.Controls.Add(new Label { Text = UiText.Get("Label_ProxyAddress"), AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
         networkFields.Controls.Add(_networkProxyAddress, 1, 2);
-        networkFields.Controls.Add(new Label { Text = "端口：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
+        networkFields.Controls.Add(new Label { Text = UiText.Get("Label_ProxyPort"), AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
         networkFields.Controls.Add(_networkProxyPort, 1, 3);
-        networkFields.Controls.Add(new Label { Text = "用户名：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
+        networkFields.Controls.Add(new Label { Text = UiText.Get("Label_ProxyUsername"), AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
         networkFields.Controls.Add(_networkProxyUsername, 1, 4);
-        networkFields.Controls.Add(new Label { Text = "密码：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 5);
+        networkFields.Controls.Add(new Label { Text = UiText.Get("Label_ProxyPassword"), AutoSize = true, Anchor = AnchorStyles.Left }, 0, 5);
         networkFields.Controls.Add(_networkProxyPassword, 1, 5);
-        var networkSave = CreateActionButton("保存设置", async () => await SaveNetworkSettingsInlineAsync());
+        var networkSave = CreateActionButton(UiText.Get("Button_SaveSettings"), async () => await SaveNetworkSettingsInlineAsync());
         networkSave.Dock = DockStyle.None;
         networkSave.AutoSize = false;
         networkSave.Size = new Size(150, 34);
@@ -513,11 +514,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         networkPanel.Controls.Add(networkCard);
         networkPage.Controls.Add(networkPanel);
 
-        AddNavigation("game-select", "游戏刮削");
-        AddNavigation("list", "游戏列表");
-        AddNavigation("localization", "中文化");
-        AddNavigation("source", "资料来源");
-        AddNavigation("network", "其他设置");
+        AddNavigation("game-select", UiText.Get("Nav_GameScrape"));
+        AddNavigation("list", UiText.Get("Nav_GameList"));
+        AddNavigation("localization", UiText.Get("Nav_Localization"));
+        AddNavigation("source", UiText.Get("Nav_Sources"));
+        AddNavigation("network", UiText.Get("Nav_OtherSettings"));
 
         var status = new StatusStrip
         {
@@ -605,7 +606,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
         var settings = await _settingsStore.LoadAsync();
-        settings.UiLanguage = _uiLanguageBox.SelectedIndex == 1 ? "zh-TW" : "zh-CN";
+        var selectedLanguage = _uiLanguageBox.SelectedIndex == 1 ? "zh-TW" : "zh-CN";
+        var languageChanged = !string.Equals(settings.UiLanguage, selectedLanguage, StringComparison.OrdinalIgnoreCase);
+        settings.UiLanguage = selectedLanguage;
         settings.ProxyType = _networkProxyType.SelectedItem?.ToString() switch
         {
             "不使用代理" => "NONE",
@@ -618,8 +621,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         settings.ProxyUsername = _networkProxyUsername.Text.Trim();
         settings.ProxyPassword = _networkProxyPassword.Text;
         await _settingsStore.SaveAsync(settings);
-        Log("其他设置已保存。");
-        _statusLabel.Text = "设置已保存";
+        Log(UiText.Get("Log_SettingsSaved"));
+        _statusLabel.Text = UiText.Get("Status_SettingsSaved");
+        if (languageChanged)
+        {
+            if (MessageBox.Show(this, UiText.Get("Prompt_LanguageRestart"),
+                    UiText.Get("Dialog_LanguageRestartTitle"), MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) == DialogResult.Yes)
+            {
+                var executablePath = Environment.ProcessPath ?? Application.ExecutablePath;
+                Process.Start(new ProcessStartInfo(executablePath) { UseShellExecute = true });
+                Application.Exit();
+            }
+            else
+            {
+                Log("界面语言将在下次启动时生效。");
+                _statusLabel.Text = "语言设置已保存，下次启动生效";
+            }
+        }
     }
 
     private async Task OpenNetworkSettingsAsync()
