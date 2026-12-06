@@ -492,7 +492,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Microsoft YaHei UI", 10F),
             ItemHeight = 34, CheckOnClick = true, BorderStyle = BorderStyle.None
         };
-        providerList.Items.AddRange(new object[] { "ScreenScraper", "IGDB", "MobyGames", "TheGamesDB", "ArcadeDB", "HFSDB" });
+        providerList.Items.AddRange(new object[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "HFSDB" });
         providerList.SetItemChecked(0, true);
         providerList.SelectedIndex = 0;
         var providerGroup = new GroupBox { Text = "资料来源（点击切换）", Dock = DockStyle.Fill, Padding = new Padding(8) };
