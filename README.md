@@ -38,7 +38,7 @@
 2. 匹配成功后，选择需要的媒体类别并下载游戏图片、视频或手册。
 3. 在 **游戏列表** 页面检查和编辑游戏资料，并保存为 ES-DE 使用的 `gamelist.xml`。
 4. 在 **中文化** 页面应用 RomNameCN 中文名称，或配置 Gemini API Key 翻译游戏简介。
-5. 在 **资料来源** 页面配置 ScreenScraper 个人账号，在 **网络设置** 页面配置网络代理。
+5. 在 **资料来源** 页面启用并配置所需资料源的凭据，在 **网络设置** 页面配置网络代理。
 
 正在执行的刮削、下载或翻译任务可以取消；已经完成的结果会保留。
 
@@ -182,7 +182,7 @@ The main window uses a left-side navigation panel and a runtime log area at the 
 2. After a match is found, select media categories and download artwork, videos, or manuals.
 3. In **Game List**, review and edit metadata, then save an ES-DE-compatible `gamelist.xml`.
 4. In **Localization**, apply Chinese titles from RomNameCN or configure a Gemini API key to translate game descriptions.
-5. Configure your ScreenScraper account in **Metadata Sources** and your proxy in **Network Settings**.
+5. Enable the desired providers and configure their credentials in **Metadata Sources**, then configure your proxy in **Network Settings**.
 
 Scraping, downloading, and translation tasks can be cancelled. Results completed before cancellation are retained.
 
