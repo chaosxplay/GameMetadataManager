@@ -158,11 +158,13 @@ jobs:
         run: |
           Compress-Archive -Path "publish/*" -DestinationPath "GameMetadataManager-win-x64.zip" -CompressionLevel Optimal -Force
 
-      - name: Upload ZIP package
+      - name: Upload unpacked application package
         uses: actions/upload-artifact@v4
         with:
           name: GameMetadataManager-win-x64-zip
-          path: GameMetadataManager-win-x64.zip
+          # upload-artifact creates its own ZIP container. Upload the package
+          # directory here (not the already-compressed ZIP) to avoid ZIP-in-ZIP.
+          path: publish/
           if-no-files-found: error
           retention-days: 14
 
