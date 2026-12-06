@@ -158,7 +158,6 @@ public sealed class GamelistXmlStore
             await using (var writer = XmlWriter.Create(temp, writerSettings))
                 document.Save(writer);
             await BackupExistingGamelistAsync(xmlPath, token);
-            await BackupExistingGamelistAsync(xmlPath, token);
             File.Move(temp, xmlPath, true);
         }
         finally
@@ -236,6 +235,7 @@ public sealed class GamelistXmlStore
             };
             using (var writer = XmlWriter.Create(temp, writerSettings))
                 document.Save(writer);
+            await BackupExistingGamelistAsync(xmlPath, token);
             File.Move(temp, xmlPath, true);
         }
         finally
