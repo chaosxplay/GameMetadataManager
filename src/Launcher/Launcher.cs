@@ -110,6 +110,7 @@ internal sealed class StartupForm : Form
     private readonly ProgressBar _progress;
     private readonly Timer _timer;
     private Process _process;
+    private FileStream _assemblyGuard;
     private DateTime _startedAt;
 
     public StartupForm(string appPath, string root)
@@ -152,6 +153,7 @@ internal sealed class StartupForm : Form
             _timer.Stop();
             _timer.Dispose();
             if (_process != null) _process.Dispose();
+            if (_assemblyGuard != null) _assemblyGuard.Dispose();
         };
     }
 
@@ -190,14 +192,55 @@ internal sealed class StartupForm : Form
             WriteLog("程序路径：" + _appPath);
             WriteLog("工作目录：" + Path.GetDirectoryName(_appPath));
 
+            // The native launcher can start even while the managed entry assembly is
+            // locked. Keep a compatible shared-read handle on the DLL until the main
+            // window appears, so a conflicting exclusive lock cannot race the CLR load.
+            string assemblyPath = Path.ChangeExtension(_appPath, ".dll");
+            if (!File.Exists(assemblyPath))
+                throw new FileNotFoundException("找不到主程序程序集：" + assemblyPath, assemblyPath);
+
+            const int assemblyAttempts = 20;
+            for (var attempt = 1; attempt <= assemblyAttempts; attempt++)
+            {
+                IOException retryException = null;
+                try
+                {
+                    _assemblyGuard = new FileStream(
+                        assemblyPath, FileMode.Open, FileAccess.Read,
+                        FileShare.ReadWrite | FileShare.Delete);
+                    WriteLog("主程序 DLL 已成功打开并保持共享读取句柄：" + assemblyPath);
+                    break;
+                }
+                catch (IOException ex)
+                {
+                    int nativeCode = ex.HResult & 0xFFFF;
+                    if ((nativeCode == 32 || nativeCode == 33) && attempt < assemblyAttempts)
+                    {
+                        WriteLog("主程序 DLL 暂时被其他进程占用（Win32 错误 " + nativeCode +
+                            "），500 毫秒后重试：" + ex.Message);
+                        if (attempt == 1) FileLockDiagnostics.Log(assemblyPath, WriteLog);
+                        retryException = ex;
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+
+                if (retryException != null)
+                    await System.Threading.Tasks.Task.Delay(500);
+            }
+
+            if (_assemblyGuard == null)
+                throw new IOException("等待约 10 秒并重试后，主程序 DLL 仍被其他进程占用。请查看启动日志中的占用诊断。");
+
             ProcessStartInfo startInfo = new ProcessStartInfo();
             startInfo.FileName = _appPath;
             startInfo.WorkingDirectory = Path.GetDirectoryName(_appPath);
             startInfo.UseShellExecute = false;
 
-            // Windows Defender, indexers, and file synchronization software can
-            // temporarily hold the freshly installed executable. Allow a longer,
-            // non-blocking retry window while keeping the startup dialog responsive.
+            // The executable itself may also be temporarily locked during startup.
+            // Keep the existing non-blocking retry behavior for that separate case.
             const int maxAttempts = 20;
             for (var attempt = 1; attempt <= maxAttempts; attempt++)
             {
