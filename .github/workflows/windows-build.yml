@@ -167,7 +167,7 @@ jobs:
             (Join-Path "${env:ProgramFiles(x86)}" "7-Zip/7z.exe")
           ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
           if ($sevenZipCandidates.Count -gt 0) {
-            $sevenZip = $sevenZipCandidates[0]
+            $sevenZip = $sevenZipCandidates | Select-Object -First 1
             $sevenArchive = "GameMetadataManager-win-x64.7z"
             & $sevenZip a -t7z -mx=9 -m0=lzma2 -ms=on $sevenArchive ".\\publish\\*" "-r"
             if ($LASTEXITCODE -ne 0) { throw "7-Zip archive creation failed." }
