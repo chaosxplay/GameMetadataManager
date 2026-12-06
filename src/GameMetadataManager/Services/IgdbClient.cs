@@ -13,6 +13,9 @@ public sealed class IgdbClient : IDisposable
     private const string TokenUrl = "https://id.twitch.tv/oauth2/token";
     private static readonly SemaphoreSlim TokenGate = new(1, 1);
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
+    private static readonly SemaphoreSlim PlatformGate = new(1, 1);
+    private static IReadOnlyList<IgdbPlatform>? _platformCache;
+    private static DateTimeOffset _platformCacheTime;
     private readonly HttpClient _http;
     private readonly string _clientId;
     private readonly string _clientSecret;
@@ -52,11 +55,15 @@ public sealed class IgdbClient : IDisposable
             throw new InvalidOperationException($"GMM 平台“{gmmPlatformId}”尚无定义。");
 
         var escaped = EscapeApicalypse(searchName);
+        var platformId = await ResolvePlatformIdAsync(platform, cancellationToken);
+        var where = "version_parent = null";
+        if (!string.IsNullOrWhiteSpace(platformId))
+            where += " & platforms = " + platformId;
         var body = "fields id,name,summary,storyline,first_release_date,rating," +
                    "genres.name,platforms.id,platforms.name,release_dates.date,release_dates.platform," +
                    "cover.image_id,screenshots.image_id,artworks.image_id," +
                    "involved_companies.company.name,involved_companies.developer,involved_companies.publisher;" +
-                   $"search \"{escaped}\"; where version_parent = null; limit 25;";
+                   $"search \"{escaped}\"; where {where}; limit 25;";
         using var response = await SendIgdbQueryAsync("games", body, cancellationToken);
         var games = ParseGames(response.RootElement);
         var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
@@ -71,6 +78,54 @@ public sealed class IgdbClient : IDisposable
                     ? game : game with { ReleaseDate = platformDate };
             })
             .ToArray();
+    }
+
+    private async Task<string?> ResolvePlatformIdAsync(
+        PlatformDefinition platform, CancellationToken cancellationToken)
+    {
+        var platforms = await GetPlatformsAsync(cancellationToken);
+        var exact = platforms.Where(item =>
+            NormalizeName(item.Name) == NormalizeName(platform.DisplayName))
+            .Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
+        if (exact.Length == 1) return exact[0];
+        if (exact.Length > 1) return null;
+
+        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
+            .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+        var matches = platforms.Where(item => aliases.Contains(NormalizeName(item.Name)))
+            .Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
+
+    private async Task<IReadOnlyList<IgdbPlatform>> GetPlatformsAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_platformCache is not null &&
+            DateTimeOffset.UtcNow - _platformCacheTime < TimeSpan.FromHours(12))
+            return _platformCache;
+
+        await PlatformGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (_platformCache is not null &&
+                DateTimeOffset.UtcNow - _platformCacheTime < TimeSpan.FromHours(12))
+                return _platformCache;
+
+            using var document = await SendIgdbQueryAsync("platforms",
+                "fields id,name; limit 500;", cancellationToken);
+            var parsed = Enumerate(document.RootElement)
+                .Select(item => new IgdbPlatform(
+                    ReadString(item, "id"), ReadString(item, "name")))
+                .Where(item => item.Id.Length > 0 && item.Name.Length > 0)
+                .ToArray();
+            if (parsed.Length == 0)
+                throw new InvalidOperationException("IGDB 平台目录为空或响应格式不符合预期。");
+
+            _platformCache = parsed;
+            _platformCacheTime = DateTimeOffset.UtcNow;
+            return parsed;
+        }
+        finally { PlatformGate.Release(); }
     }
 
     private async Task EnsureTokenAsync(CancellationToken cancellationToken)
@@ -337,6 +392,8 @@ public sealed class IgdbClient : IDisposable
 
     public void Dispose() => _http.Dispose();
 }
+
+public sealed record IgdbPlatform(string Id, string Name);
 
 public sealed record IgdbGame(
     string Id, string Name, string Summary, string Storyline, string ReleaseDate,
