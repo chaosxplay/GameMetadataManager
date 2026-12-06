@@ -318,6 +318,75 @@ public sealed class GamelistXmlStore
         return (descriptions.Count, changed);
     }
 
+
+    /// <summary>
+    /// Removes the invisible layout characters inserted for ES-DE description wrapping.
+    /// The visible description text remains unchanged.
+    /// </summary>
+    public async Task<(int Descriptions, int Changed)> RestoreDescriptionsForEsDeAsync(
+        string xmlPath, CancellationToken token = default)
+    {
+        if (!File.Exists(xmlPath))
+            throw new FileNotFoundException("找不到要还原的 gamelist.xml。", xmlPath);
+
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            Async = true
+        };
+        XDocument document;
+        await using (var stream = File.OpenRead(xmlPath))
+        using (var reader = XmlReader.Create(stream, settings))
+            document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
+
+        var root = document.Root;
+        if (root is null || root.Name != "gameList")
+            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+
+        var descriptions = root.Elements("game")
+            .SelectMany(game => game.Elements("desc"))
+            .ToList();
+        var changed = 0;
+        foreach (var element in descriptions)
+        {
+            token.ThrowIfCancellationRequested();
+            var original = element.Value;
+            var restored = original
+                .Replace("\\u200B", "")
+                .Replace("\\u200D", "")
+                .Replace("\\u2060", "");
+            if (string.Equals(original, restored, StringComparison.Ordinal)) continue;
+            element.Value = restored;
+            changed++;
+        }
+
+        if (changed == 0)
+            return (descriptions.Count, 0);
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var writerSettings = new XmlWriterSettings
+            {
+                Async = true,
+                Indent = true,
+                Encoding = new System.Text.UTF8Encoding(false)
+            };
+            using (var writer = XmlWriter.Create(temp, writerSettings))
+                document.Save(writer);
+            await BackupExistingGamelistAsync(xmlPath, token);
+            File.Move(temp, xmlPath, true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+
+        return (descriptions.Count, changed);
+    }
+
     private static string AdaptEsDeDescription(string value)
     {
         if (string.IsNullOrEmpty(value)) return value;
