@@ -20,9 +20,9 @@ public sealed class MainForm : Form
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
         GridLines = true, MultiSelect = true, CheckBoxes = true
     };
-    private readonly Label _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
+    private readonly LocalizedLabel _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
-    private readonly ToolStripStatusLabel _statusLabel = new("就绪");
+    private readonly LocalizedStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
     private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
@@ -63,6 +63,7 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
+        UiText.ApplyTraditional(this);
         Shown += async (_, _) =>
         {
             Program.WriteStartupTrace("主窗口 Shown 事件触发，开始加载设置。");
@@ -277,8 +278,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         gameSplit.Panel2.Controls.Add(_metadataEditor);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = Color.White };
         var listSummary = new Panel { Dock = DockStyle.Top, Height = 30, BackColor = Color.White, Padding = new Padding(8, 0, 8, 0) };
-        var listPathLabel = new Label { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
-        var listCountLabel = new Label { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
+        var listPathLabel = new LocalizedLabel { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
+        var listCountLabel = new LocalizedLabel { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
         listSummary.Controls.Add(listCountLabel);
         listSummary.Controls.Add(listPathLabel);
         listPathLabel.Text = $"文件：{_currentGamelistPath}";
@@ -546,8 +547,34 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         ShowPage("game-select");
     }
 
+
+    private static DialogResult ShowMessage(IWin32Window? owner, string text) =>
+        owner is null
+            ? MessageBox.Show(UiText.Display(text))
+            : MessageBox.Show(owner, UiText.Display(text));
+
+    private static DialogResult ShowMessage(IWin32Window? owner, string text, string caption,
+        MessageBoxButtons buttons, MessageBoxIcon icon) =>
+        MessageBox.Show(owner, UiText.Display(text), UiText.Display(caption), buttons, icon);
+
+    private static DialogResult ShowMessage(IWin32Window? owner, string text, string caption,
+        MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton) =>
+        MessageBox.Show(owner, UiText.Display(text), UiText.Display(caption), buttons, icon, defaultButton);
+
+    private sealed class LocalizedLabel : Label
+    {
+        public override string Text { get => base.Text; set => base.Text = UiText.Display(value); }
+    }
+
+    private sealed class LocalizedStatusLabel : ToolStripStatusLabel
+    {
+        public LocalizedStatusLabel(string text) : base(text) { }
+        public override string Text { get => base.Text; set => base.Text = UiText.Display(value); }
+    }
+
     private void Log(string message)
     {
+        message = UiText.Display(message);
         if (IsDisposed) return;
         var line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         if (_runtimeLog.InvokeRequired)
@@ -571,7 +598,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         button.Click += async (_, _) =>
         {
             try { await action(); }
-            catch (Exception ex) { if (button.FindForm() is MainForm main) main.Log("错误：" + ex.Message); MessageBox.Show(button.FindForm(), ex.Message, "操作失败", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { if (button.FindForm() is MainForm main) main.Log("错误：" + ex.Message); ShowMessage(button.FindForm(), ex.Message, "操作失败", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         };
         return button;
     }
@@ -602,7 +629,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (!string.IsNullOrWhiteSpace(portText) &&
             (!int.TryParse(portText, out var parsedPort) || parsedPort is < 1 or > 65535))
         {
-            MessageBox.Show(this, "代理端口必须是 1 到 65535 之间的整数。", "端口无效", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowMessage(this, "代理端口必须是 1 到 65535 之间的整数。", "端口无效", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         var settings = await _settingsStore.LoadAsync();
@@ -625,7 +652,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _statusLabel.Text = UiText.Get("Status_SettingsSaved");
         if (languageChanged)
         {
-            if (MessageBox.Show(this, UiText.Get("Prompt_LanguageRestart"),
+            if (ShowMessage(this, UiText.Get("Prompt_LanguageRestart"),
                     UiText.Get("Dialog_LanguageRestartTitle"), MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) == DialogResult.Yes)
             {
@@ -653,7 +680,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "保存网络设置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ShowMessage(this, ex.Message, "保存网络设置失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -752,7 +779,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private bool EnsureScrapePlatformSelected(IEnumerable<GameMetadata> games)
     {
         if (games.All(game => !string.IsNullOrWhiteSpace(GetScrapePlatformId(game)))) return true;
-        MessageBox.Show(this, "当前目录的平台无法识别。请先在游戏刮削页的平台输入框中选择或输入正确的平台名称；确认前不会创建 unknown 文件夹。", "需要手动选择平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        ShowMessage(this, "当前目录的平台无法识别。请先在游戏刮削页的平台输入框中选择或输入正确的平台名称；确认前不会创建 unknown 文件夹。", "需要手动选择平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         _tabs.SelectedIndex = 0;
         _platformBox.Focus();
         return false;
@@ -833,7 +860,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && _games.Count > 0)
             {
                 _statusLabel.Text = "扫描完成：平台待手动选择";
-                MessageBox.Show(this, "未能自动识别平台。请在上方平台输入框中选择或输入平台名称，确认后才可刮削。", "请选择游戏平台", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowMessage(this, "未能自动识别平台。请在上方平台输入框中选择或输入平台名称，确认后才可刮削。", "请选择游戏平台", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _platformBox.Focus();
             }
             _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
@@ -842,7 +869,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             settings.LastPlatformId = _directoryScrapePlatformId;
             await _settingsStore.SaveAsync(settings);
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "扫描失败", MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = "扫描失败"; }
+        catch (Exception ex) { ShowMessage(this, ex.Message, "扫描失败", MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = "扫描失败"; }
         finally { SetBusy(false); }
     }
 
@@ -850,7 +877,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (_games.Count == 0)
         {
-            MessageBox.Show(this, "请先扫描 ROM 目录或导入 gamelist.xml。", "没有游戏记录",
+            ShowMessage(this, "请先扫描 ROM 目录或导入 gamelist.xml。", "没有游戏记录",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -878,7 +905,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (unknownGames.Length > 0)
         {
-            MessageBox.Show(this,
+            ShowMessage(this,
                 $"当前有 {unknownGames.Length} 个游戏的平台仍为 unknown，程序无法判断应加载哪一份 RomNameCN 数据。\r\n\r\n请先在本页顶部“游戏平台”下拉框中明确选择游戏平台，然后再点击“匹配中文名称”。不会再尝试下载或查找 unknown.csv。",
                 "需要指定游戏平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             _localizationPlatformBox.Focus();
@@ -911,7 +938,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         : $"{id}（RomNameCN 暂无对应数据表）";
                 }));
             Log($"RomNameCN 结果：应用 {result.Applied}，读取平台表 {result.TablesLoaded}，缺少平台表 {result.TablesMissing}，未匹配游戏 {result.UnmatchedGames}。");
-            var saveAnswer = MessageBox.Show(this,
+            var saveAnswer = ShowMessage(this,
                 $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
                 $"缺少的数据表：{missingDetails}\r\n\r\n数据目录：{AppPaths.RomNameCnDirectory}\r\n数据格式：RomNameCN 上游 CSV（Name EN、Name CN）\r\n\r\n是否现在保存 gamelist.xml？",
                 "中文名称匹配结果", MessageBoxButtons.YesNo,
@@ -924,7 +951,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             _statusLabel.Text = "RomNameCN 中文名称应用失败";
             Log("RomNameCN 应用异常：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "中文名称应用失败",
+            ShowMessage(this, ex.Message, "中文名称应用失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
@@ -1001,14 +1028,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             RefreshGameRows();
             Log($"中文化页面载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
             _statusLabel.Text = $"已载入待中文化 gamelist.xml：{loaded.Count} 条记录";
-            MessageBox.Show(this,
+            ShowMessage(this,
                 $"已载入 {loaded.Count} 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。\r\n保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。",
                 "载入完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
             Log("载入中文化 gamelist.xml 失败：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "载入 gamelist.xml 失败",
+            ShowMessage(this, ex.Message, "载入 gamelist.xml 失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -1018,7 +1045,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var key = _geminiKeyBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(key))
         {
-            MessageBox.Show(this, "请输入 Gemini API Key。", "缺少 API Key", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowMessage(this, "请输入 Gemini API Key。", "缺少 API Key", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         var settings = await _settingsStore.LoadAsync();
@@ -1032,14 +1059,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (_games.Count == 0)
         {
-            MessageBox.Show(this, "请先在“游戏选择”中扫描 ROM，或载入游戏列表。", "没有游戏记录",
+            ShowMessage(this, "请先在“游戏选择”中扫描 ROM，或载入游戏列表。", "没有游戏记录",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         var targets = _games.Where(game => !string.IsNullOrWhiteSpace(game.Description) && !IsDescriptionAlreadyChinese(game.Description)).ToList();
         if (targets.Count == 0)
         {
-            MessageBox.Show(this, "当前游戏列表没有可翻译的简介内容。请先从资料来源获取游戏资料。", "没有可翻译内容",
+            ShowMessage(this, "当前游戏列表没有可翻译的简介内容。请先从资料来源获取游戏资料。", "没有可翻译内容",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1104,7 +1131,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var report = $"简介翻译完成。\r\n成功：{translated}\r\n跳过（已含中文）：{skipped}\r\n失败：{failed.Count}\r\n中文名称匹配：{names.Applied}";
             if (failed.Count > 0) report += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(15));
             report += "\r\n\r\n是否现在保存 gamelist.xml？";
-            var saveAnswer = MessageBox.Show(this, report, "简介翻译结果", MessageBoxButtons.YesNo,
+            var saveAnswer = ShowMessage(this, report, "简介翻译结果", MessageBoxButtons.YesNo,
                 failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information,
                 MessageBoxDefaultButton.Button1);
             if (saveAnswer == DialogResult.Yes)
@@ -1118,19 +1145,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var report = $"翻译已终止。\r\n已完成翻译：{translated}\r\n中文名称匹配：{matchedNames}\r\n\r\n已完成的内容保留在当前列表。是否现在保存？";
             if (translated > 0 || matchedNames > 0)
             {
-                if (MessageBox.Show(this, report, "翻译已终止", MessageBoxButtons.YesNo,
+                if (ShowMessage(this, report, "翻译已终止", MessageBoxButtons.YesNo,
                     MessageBoxIcon.Information, MessageBoxDefaultButton.Button1) == DialogResult.Yes)
                     await SaveLocalizationGamelistAsync();
             }
             else
             {
-                MessageBox.Show(this, report, "翻译已终止", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowMessage(this, report, "翻译已终止", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
         catch (Exception ex)
         {
             Log("中文化任务失败：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "中文化失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowMessage(this, ex.Message, "中文化失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
@@ -1179,13 +1206,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             RefreshGameRows();
             _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
             Log($"中文化后保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
-            MessageBox.Show(this, $"已保存中文化结果。\r\n{_currentGamelistPath}",
+            ShowMessage(this, $"已保存中文化结果。\r\n{_currentGamelistPath}",
                 "保存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
             Log("中文化后保存 gamelist.xml 失败：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "保存 gamelist.xml 失败",
+            ShowMessage(this, ex.Message, "保存 gamelist.xml 失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -1197,12 +1224,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (string.IsNullOrWhiteSpace(_currentGamelistPath) || !File.Exists(_currentGamelistPath))
         {
-            MessageBox.Show(this, "请先载入需要处理的 gamelist.xml。", "尚未载入文件",
+            ShowMessage(this, "请先载入需要处理的 gamelist.xml。", "尚未载入文件",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
-        var answer = MessageBox.Show(this,
+        var answer = ShowMessage(this,
             "此操作将处理当前 gamelist.xml 中所有游戏的 <desc> 简介：\r\n" +
             "• 在连续中文字符之间加入零宽换行点；\r\n" +
             "• 使用零宽连线符保护中英文标点，减少标点落在行首或行尾；\r\n\r\n" +
@@ -1222,7 +1249,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 RefreshGameRows();
                 Log($"ES-DE 简介适配完成：检查 {result.Descriptions} 条简介，修改 {result.Changed} 条；原文件已自动备份。");
                 _statusLabel.Text = $"已适配 {result.Changed} 条游戏简介";
-                MessageBox.Show(this,
+                ShowMessage(this,
                     $"适配完成。\r\n检查简介：{result.Descriptions} 条\r\n实际修改：{result.Changed} 条\r\n\r\n原 gamelist.xml 已自动备份。",
                     "适配完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -1230,14 +1257,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 Log($"ES-DE 简介适配：检查 {result.Descriptions} 条简介，无需修改。");
                 _statusLabel.Text = "简介已符合适配规则";
-                MessageBox.Show(this, $"检查了 {result.Descriptions} 条简介，没有发现需要修改的内容。\r\n未创建备份，也未改写文件。",
+                ShowMessage(this, $"检查了 {result.Descriptions} 条简介，没有发现需要修改的内容。\r\n未创建备份，也未改写文件。",
                     "无需修改", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
         catch (Exception ex)
         {
             Log("ES-DE 简介适配失败：" + ex);
-            MessageBox.Show(this, ex.Message, "适配失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ShowMessage(this, ex.Message, "适配失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
@@ -1255,7 +1282,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         if (platformIds.Length == 0)
         {
-            MessageBox.Show(this, "请先载入 gamelist.xml，并在本页顶部选择游戏平台。", "没有平台信息",
+            ShowMessage(this, "请先载入 gamelist.xml，并在本页顶部选择游戏平台。", "没有平台信息",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1266,13 +1293,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var settings = await _settingsStore.LoadAsync();
             var count = await _romNameCnStore.UpdateTablesAsync(platformIds, settings);
             Log($"RomNameCN 更新完成：下载/覆盖 {count} 个平台表");
-            MessageBox.Show(this, $"RomNameCN 数据更新完成。\r\n更新文件：{count} 个\r\n本地目录：{AppPaths.RomNameCnDirectory}",
+            ShowMessage(this, $"RomNameCN 数据更新完成。\r\n更新文件：{count} 个\r\n本地目录：{AppPaths.RomNameCnDirectory}",
                 "更新完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
             Log("RomNameCN 更新失败：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "RomNameCN 更新失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowMessage(this, ex.Message, "RomNameCN 更新失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
     }
@@ -1281,7 +1308,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (_games.Count == 0)
         {
-            MessageBox.Show(this, "请先选择 ROM 目录并扫描，或载入游戏列表。", "没有游戏记录",
+            ShowMessage(this, "请先选择 ROM 目录并扫描，或载入游戏列表。", "没有游戏记录",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1289,7 +1316,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (_platformBox.SelectedItem is not PlatformChoice selected ||
             string.IsNullOrWhiteSpace(selected.Id))
         {
-            MessageBox.Show(this, "请先在顶部“平台”列表中选择一个明确的平台，不能选择“自动识别”。",
+            ShowMessage(this, "请先在顶部“平台”列表中选择一个明确的平台，不能选择“自动识别”。",
                 "尚未选择目标平台", MessageBoxButtons.OK, MessageBoxIcon.Information);
             _platformBox.Focus();
             return;
@@ -1299,7 +1326,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             !string.Equals(game.PlatformId, selected.Id, StringComparison.OrdinalIgnoreCase));
         if (changed == 0)
         {
-            MessageBox.Show(this, $"当前列表中的 { _games.Count } 个游戏已经全部属于“{selected.Name}”，无需修改。",
+            ShowMessage(this, $"当前列表中的 { _games.Count } 个游戏已经全部属于“{selected.Name}”，无需修改。",
                 "平台一致", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1313,7 +1340,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             prompt += $"\r\n\r\n有 {matchedRecords} 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新刮削。";
         prompt += "\r\n\r\nROM 文件不会改变。";
 
-        if (MessageBox.Show(this, prompt, "统一修改平台", MessageBoxButtons.YesNo,
+        if (ShowMessage(this, prompt, "统一修改平台", MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             return;
 
@@ -1333,7 +1360,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         RefreshGameRows();
         _statusLabel.Text = $"已将 {_games.Count} 个游戏统一设置为 {selected.Name}（请保存 gamelist.xml）";
-        MessageBox.Show(this,
+        ShowMessage(this,
             $"已完成平台统一修改：{_games.Count} 个游戏。\r\n平台：{selected.Name} ({selected.Id})\r\n\r\n请保存 gamelist.xml 以保留修改。",
             "修改完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
@@ -1369,9 +1396,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             RefreshGameRows();
             Log($"直接载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
             _statusLabel.Text = $"已载入 gamelist.xml：{loaded.Count} 条记录";
-            MessageBox.Show(this, $"成功载入 {loaded.Count} 条游戏资料，可在右侧编辑并保存。", "载入完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowMessage(this, $"成功载入 {loaded.Count} 条游戏资料，可在右侧编辑并保存。", "载入完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "导入失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { ShowMessage(this, ex.Message, "导入失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     private async Task PromptSavePlatformGamelistAsync(int scrapedCount, string? details = null)
@@ -1388,7 +1415,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 path = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
         }
 
-        var answer = MessageBox.Show(this,
+        var answer = ShowMessage(this,
             $"本次刮削成功：{scrapedCount} 个游戏。\r\n\r\n是否立即更新并保存该平台的 gamelist.xml？\r\n\r\n{(string.IsNullOrWhiteSpace(path) ? "尚未确定保存路径。" : path)}",
             "是否保存平台 gamelist.xml", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button1);
@@ -1417,14 +1444,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             _statusLabel.Text = "保存 gamelist.xml 失败";
             Log("刮削后保存 gamelist.xml 失败：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "保存 gamelist.xml 失败",
+            ShowMessage(this, ex.Message, "保存 gamelist.xml 失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
     private async Task ExportGamelistAsync()
     {
-        if (_games.Count == 0) { MessageBox.Show(this, "请先扫描 ROM 目录。"); return; }
+        if (_games.Count == 0) { ShowMessage(this, "请先扫描 ROM 目录。"); return; }
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
             using var dialog = new SaveFileDialog { Filter = "ES-DE 游戏列表 (gamelist.xml)|gamelist.xml|XML 文件 (*.xml)|*.xml", FileName = "gamelist.xml", InitialDirectory = _currentFolder };
@@ -1438,9 +1465,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             RefreshGameRows();
             _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
             Log($"保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
-            MessageBox.Show(this, $"已保存 {_games.Count} 条记录。\r\n{_currentGamelistPath}", "保存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowMessage(this, $"已保存 {_games.Count} 条记录。\r\n{_currentGamelistPath}", "保存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "导出失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { ShowMessage(this, ex.Message, "导出失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     private void RefreshGameRows()
@@ -1591,7 +1618,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (game is null) return;
         if (!File.Exists(game.RomPath))
         {
-            MessageBox.Show(this, "找不到 ROM 文件：" + game.RomPath, "文件不存在",
+            ShowMessage(this, "找不到 ROM 文件：" + game.RomPath, "文件不存在",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -1610,7 +1637,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var folder = Path.GetDirectoryName(game.RomPath);
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
         {
-            MessageBox.Show(this, "找不到 ROM 所在文件夹。", "文件夹不存在",
+            ShowMessage(this, "找不到 ROM 所在文件夹。", "文件夹不存在",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -1633,7 +1660,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var game = GetSelectedGame();
         if (game is null) return;
-        var result = MessageBox.Show(this,
+        var result = ShowMessage(this,
             "确定从当前游戏列表中移除“" + game.Name + "”吗？\r\n\r\n只移除资料管理器中的记录，不会删除 ROM 文件。",
             "移除游戏记录", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (result != DialogResult.Yes) return;
@@ -1647,7 +1674,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (_games.Count == 0)
         {
-            MessageBox.Show(this, "请先扫描 ROM 目录或导入 gamelist.xml。", "没有游戏记录",
+            ShowMessage(this, "请先扫描 ROM 目录或导入 gamelist.xml。", "没有游戏记录",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1658,7 +1685,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (!EnsureScrapePlatformSelected(pending)) return;
         if (pending.Count == 0)
         {
-            MessageBox.Show(this, "当前列表中的游戏都已有 ScreenScraper 匹配信息。", "无需刮削",
+            ShowMessage(this, "当前列表中的游戏都已有 ScreenScraper 匹配信息。", "无需刮削",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1673,7 +1700,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             .ToArray();
         if (invalidPlatforms.Length > 0)
         {
-            MessageBox.Show(this,
+            ShowMessage(this,
                 "以下游戏的平台尚未明确识别，批量刮削不会猜测平台 ID：\r\n" +
                 string.Join("、", invalidPlatforms) +
                 "\r\n\r\n请在“游戏选择”页的目录平台输入框中填写该目录对应的平台名称，再重新刮削。",
@@ -1681,7 +1708,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
-        var confirm = MessageBox.Show(this,
+        var confirm = ShowMessage(this,
             $"即将依次刮削 {pending.Count} 个尚未匹配的游戏。\r\n" +
             $"已匹配的游戏将跳过；每个平台只解析一次系统 ID；请求之间会加入间隔。\r\n\r\n" +
             "如果 ScreenScraper 返回频率或每日额度限制（HTTP 429/430/431），任务会立即停止，避免继续消耗额度。\r\n\r\n是否继续？",
@@ -1814,7 +1841,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (succeeded > 0)
             await PromptSavePlatformGamelistAsync(succeeded, summary);
         else
-            MessageBox.Show(this, summary, "ScreenScraper 批量刮削结果", MessageBoxButtons.OK,
+            ShowMessage(this, summary, "ScreenScraper 批量刮削结果", MessageBoxButtons.OK,
                 stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
@@ -1831,7 +1858,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             .ToList();
         if (selectedGames.Count == 0)
         {
-            MessageBox.Show(this, "请先在 ROM 文件列表中勾选一个或多个游戏。", "没有选择游戏",
+            ShowMessage(this, "请先在 ROM 文件列表中勾选一个或多个游戏。", "没有选择游戏",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1926,7 +1953,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (matched > 0)
             await PromptSavePlatformGamelistAsync(matched, report);
         else
-            MessageBox.Show(this, report, cancelled ? "刮削已终止" : "多选刮削结果",
+            ShowMessage(this, report, cancelled ? "刮削已终止" : "多选刮削结果",
                 MessageBoxButtons.OK, cancelled || failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
@@ -1958,7 +1985,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (candidates.Count == 0)
                 {
                     _statusLabel.Text = "ScreenScraper 未找到匹配游戏";
-                    MessageBox.Show(this,
+                    ShowMessage(this,
                         $"ROM 精确匹配和名称搜索均未找到结果。\r\n搜索名称：{searchTerm}\r\n\r\n请确认平台及 ROM 文件名。",
                         "没有匹配结果", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
@@ -1979,7 +2006,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             await DownloadConfiguredMediaAsync(game, settings, client, cancellationToken);
             RefreshGameRows();
             _statusLabel.Text = "ScreenScraper 资料及所选媒体处理完成";
-            MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
+            ShowMessage(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
                 "刮削成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
             await PromptSavePlatformGamelistAsync(1);
         }
@@ -1988,7 +2015,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             RefreshGameRows();
             _statusLabel.Text = "刮削已终止";
             Log($"用户终止刮削：{game.Name}；已完成的资料和媒体文件予以保留。");
-            MessageBox.Show(this,
+            ShowMessage(this,
                 metadataApplied
                     ? $"已终止对“{game.Name}”的刮削。已经取得的游戏资料和已完成的媒体下载会保留，是否保存当前资料？"
                     : $"已终止对“{game.Name}”的刮削，尚未取得新的游戏资料。",
@@ -1999,7 +2026,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         catch (Exception ex)
         {
             _statusLabel.Text = "ScreenScraper 刮削失败";
-            MessageBox.Show(this, ex.Message, "ScreenScraper 刮削失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowMessage(this, ex.Message, "ScreenScraper 刮削失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
@@ -2015,7 +2042,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             !string.IsNullOrWhiteSpace(game.ScreenScraperSystemId)).ToList();
         if (matchedGames.Count == 0)
         {
-            MessageBox.Show(this, "当前列表没有已匹配 ScreenScraper 游戏 ID 的记录。请先执行 ScreenScraper 刮削。",
+            ShowMessage(this, "当前列表没有已匹配 ScreenScraper 游戏 ID 的记录。请先执行 ScreenScraper 刮削。",
                 "没有可下载的游戏", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2028,7 +2055,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var selectedMedia = selection.SelectedMedia;
         if (selectedMedia.Count == 0)
         {
-            MessageBox.Show(this, "请至少选择一种媒体类型。", "没有选择媒体",
+            ShowMessage(this, "请至少选择一种媒体类型。", "没有选择媒体",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2037,7 +2064,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         Log($"已保存 ScreenScraper 媒体类别偏好：{string.Join(", ", selectedMedia.Select(media => media.Key))}");
 
         var totalOperations = matchedGames.Count * selectedMedia.Count;
-        if (MessageBox.Show(this,
+        if (ShowMessage(this,
             $"将为 {matchedGames.Count} 个已匹配游戏下载 {selectedMedia.Count} 种媒体，最多执行 {totalOperations} 项下载。\r\n" +
             "任务会逐项执行，已存在的文件默认跳过；可在媒体选择窗口勾选覆盖。遇到 API 配额限制会自动停止。\r\n\r\n是否继续？",
             "批量下载游戏媒体", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
@@ -2225,7 +2252,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 (failed.Count > 30 ? $"\r\n……另有 {failed.Count - 30} 项未显示。" : "");
         summary += "\r\n\r\n请保存 gamelist.xml 以保留下载后的媒体路径。";
         _statusLabel.Text = $"批量媒体下载完成：下载 {downloaded}，跳过 {skipped}，失败 {failed.Count}";
-        MessageBox.Show(this, summary, "批量媒体下载结果", MessageBoxButtons.OK,
+        ShowMessage(this, summary, "批量媒体下载结果", MessageBoxButtons.OK,
             stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
@@ -2242,7 +2269,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var selectedMedia = selection.SelectedMedia;
         if (selectedMedia.Count == 0)
         {
-            MessageBox.Show(this, "请至少选择一种媒体类型。", "没有选择媒体",
+            ShowMessage(this, "请至少选择一种媒体类型。", "没有选择媒体",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2309,7 +2336,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var report = string.Join(Environment.NewLine,
                 results.Select(result => $"{result.Key}：{result.Message}"));
             _statusLabel.Text = $"媒体下载完成：成功 {downloaded} / {results.Count}（请保存 gamelist.xml）";
-            MessageBox.Show(this,
+            ShowMessage(this,
                 $"媒体下载完成。成功 {downloaded} 项，未下载 {results.Count - downloaded} 项。\r\n\r\n{report}\r\n\r\n媒体目录：{platformFolder}\r\n请保存 gamelist.xml 以保留媒体路径。",
                 "媒体下载结果", MessageBoxButtons.OK,
                 downloaded > 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
@@ -2317,7 +2344,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         catch (Exception ex)
         {
             _statusLabel.Text = "媒体下载失败";
-            MessageBox.Show(this, ex.Message, "媒体下载失败",
+            ShowMessage(this, ex.Message, "媒体下载失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
@@ -2388,7 +2415,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     var query = input.Text.Trim();
                     if (string.IsNullOrWhiteSpace(query))
                     {
-                        MessageBox.Show(this, "请先输入游戏名称。", "无法搜索",
+                        ShowMessage(this, "请先输入游戏名称。", "无法搜索",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         input.Focus();
                         return;
@@ -2406,7 +2433,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(this, "无法打开默认浏览器：" + ex.Message, "搜索失败",
+                        ShowMessage(this, "无法打开默认浏览器：" + ex.Message, "搜索失败",
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     await Task.CompletedTask;
@@ -2581,10 +2608,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     };
 
     private void ShowNotReady(string feature) =>
-        MessageBox.Show(this, $"{feature}正在开发中。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        ShowMessage(this, $"{feature}正在开发中。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
     private sealed record PlatformChoice(string Id, string Name)
     {
-        public override string ToString() => Name;
+        public override string ToString() => UiText.Display(Name);
     }
 }
