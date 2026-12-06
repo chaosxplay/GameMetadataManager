@@ -316,8 +316,8 @@ public sealed class GamelistXmlStore
     {
         if (string.IsNullOrEmpty(value)) return value;
 
-        const char zwsp = '\\u200B';
-        const char zwj = '\\u200D';
+        const char zwsp = '\u200B';
+        const char zwj = '\u200D';
 
         // Remove previous output so repeated runs never accumulate invisible characters.
         var cleaned = value.Replace(zwsp.ToString(), "").Replace(zwj.ToString(), "");
@@ -353,9 +353,9 @@ public sealed class GamelistXmlStore
     }
 
     private static bool IsChineseLayoutCharacter(char value) =>
-        value is >= '\\u4E00' and <= '\\u9FA5' or
-        >= '\\u3000' and <= '\\u303F' or
-        >= '\\uFF00' and <= '\\uFFEF' or
+        value is >= '\u4E00' and <= '\u9FA5' or
+        >= '\u3000' and <= '\u303F' or
+        >= '\uFF00' and <= '\uFFEF' or
         '“' or '”' or '‘' or '’';
 
     private static async Task BackupExistingGamelistAsync(string xmlPath, CancellationToken token)
