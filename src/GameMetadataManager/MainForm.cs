@@ -366,23 +366,39 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                    "Name EN,Name CN\r\n" +
                    "The Legend of Zelda (USA),塞尔达传说"
         };
+        var romNameLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = Padding.Empty
+        };
+        romNameLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        romNameLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        localizationInfo.Dock = DockStyle.Fill;
+        localizationInfo.Height = 0;
         var romNameActions = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
+            Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
         romNameActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
-        romNamePanel.Controls.Add(romNameActions);
-        romNamePanel.Controls.Add(localizationInfo);
+        romNameLayout.Controls.Add(localizationInfo, 0, 0);
+        romNameLayout.Controls.Add(romNameActions, 0, 1);
+        romNamePanel.Controls.Add(romNameLayout);
 
         var geminiPanel = new GroupBox
         {
             Text = "Gemini 游戏简介翻译", Dock = DockStyle.Fill, Padding = new Padding(12),
             Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold), Margin = new Padding(4)
         };
-        var geminiContent = new Panel { Dock = DockStyle.Fill };
+        var geminiContent = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = Padding.Empty
+        };
+        geminiContent.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
+        geminiContent.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        geminiContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        geminiContent.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         var geminiFields = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 62, ColumnCount = 2, RowCount = 1, Padding = new Padding(2, 8, 2, 4)
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(2, 8, 2, 4)
         };
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -392,7 +408,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         geminiFields.Controls.Add(_geminiKeyBox, 1, 0);
         var geminiActions = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
+            Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
         geminiActions.Controls.Add(CreateActionButton("保存 API 设置", async () => await SaveGeminiSettingsAsync()));
         var geminiNote = new Label
@@ -401,9 +417,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F),
             Text = "翻译当前游戏列表中已有的简介内容。请先从资料来源获取游戏资料，再执行翻译。API Key 使用 Windows DPAPI 加密保存在本机。"
         };
-        geminiContent.Controls.Add(geminiNote);
-        geminiContent.Controls.Add(geminiActions);
-        geminiContent.Controls.Add(geminiFields);
+        var geminiAdaptActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, WrapContents = false, FlowDirection = FlowDirection.LeftToRight,
+            Padding = new Padding(0, 6, 0, 0)
+        };
+        geminiAdaptActions.Controls.Add(CreateActionButton("还原ES-DE简介显示适配", async () => await RestoreEsDeDescriptionsAsync()));
+        geminiAdaptActions.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
+        geminiContent.Controls.Add(geminiFields, 0, 0);
+        geminiContent.Controls.Add(geminiActions, 0, 1);
+        geminiContent.Controls.Add(geminiNote, 0, 2);
+        geminiContent.Controls.Add(geminiAdaptActions, 0, 3);
         geminiPanel.Controls.Add(geminiContent);
         localizationLayout.Controls.Add(romNamePanel, 0, 0);
         localizationLayout.Controls.Add(geminiPanel, 1, 0);
@@ -435,15 +459,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _cancelTranslationButton.Enabled = false;
         localizationMainActions.Controls.Add(_cancelTranslationButton);
 
-        var localizationAdaptActions = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill, AutoSize = true, WrapContents = false,
-            FlowDirection = FlowDirection.RightToLeft, Margin = Padding.Empty
-        };
-        localizationAdaptActions.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
-        localizationAdaptActions.Controls.Add(CreateActionButton("还原ES-DE简介显示适配", async () => await RestoreEsDeDescriptionsAsync()));
+        localizationFooter.ColumnCount = 1;
+        localizationFooter.ColumnStyles.Clear();
+        localizationFooter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         localizationFooter.Controls.Add(localizationMainActions, 0, 0);
-        localizationFooter.Controls.Add(localizationAdaptActions, 1, 0);
 
         localizationPage.Controls.Add(localizationLayout);
         localizationPage.Controls.Add(localizationFooter);
@@ -1126,6 +1145,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             matchedNames = names.Applied;
             Log($"RomNameCN 匹配统计：改名 {names.Applied}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失平台表 {names.TablesMissing}");
 
+            var targetLanguage = settings.UiLanguage == "zh-TW" ? "繁體中文（台灣）" : "简体中文";
+            Log($"Gemini 翻译目标语言：{targetLanguage}");
             using var client = new GeminiTranslationClient(settings);
             for (var index = 0; index < targets.Count; index++)
             {
@@ -1135,7 +1156,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 try
                 {
                     game.Description = await client.TranslateDescriptionAsync(
-                        apiKey, model, game.Name, game.Description, cancellationToken);
+                        apiKey, model, game.Name, game.Description, targetLanguage, cancellationToken);
                     translated++;
                     Log($"简介翻译完成：{game.Name}");
                 }
