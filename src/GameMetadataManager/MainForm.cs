@@ -2379,6 +2379,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             foreach (var pair in _busyControlStates)
                 if (!pair.Key.IsDisposed) pair.Key.Enabled = pair.Value;
             _busyControlStates.Clear();
+            if (_scrapePauseButton is not null) _scrapePauseButton.Enabled = false;
+            if (_romNamePauseButton is not null) _romNamePauseButton.Enabled = false;
+            if (_translationPauseButton is not null) _translationPauseButton.Enabled = false;
         }
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
