@@ -80,7 +80,7 @@ public sealed class MainForm : Form
         _gamesList.SizeChanged += (_, _) => ResizeGameListColumns();
         _gamesList.HandleCreated += (_, _) => ResizeGameListColumns();
         _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
-        _romFilesList.Columns.Add("ROM 文件路径", 900);
+        _romFilesList.Columns.Add("ROM 文件名", 900);
         _romFilesList.ItemChecked += (_, e) =>
         {
             if (e.Item.Tag is not GameMetadata game) return;
@@ -165,7 +165,8 @@ public sealed class MainForm : Form
         };
         gameActions.Controls.Add(new Label { Text = "ROM 目录：", AutoSize = true, Padding = new Padding(0, 8, 0, 0) });
         var chooseFolderButton = CreateActionButton("选择目录并扫描", async () => await ChooseFolderAndScanAsync());
-        chooseFolderButton.Height = 30;
+        chooseFolderButton.Height = 24;
+        chooseFolderButton.Margin = new Padding(3, 6, 3, 3);
         gameActions.Controls.Add(chooseFolderButton);
         gameActions.Controls.Add(new Label { Text = "平台：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         _platformBox.Width = 190;
@@ -227,7 +228,7 @@ public sealed class MainForm : Form
         BuildMetadataEditor();
         gameSplit.Panel1.Controls.Add(_gamesList);
         gameSplit.Panel2.Controls.Add(_metadataEditor);
-        var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0), BackColor = Color.White };
+        var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = Color.White };
         var listSummary = new Panel { Dock = DockStyle.Top, Height = 36, BackColor = Color.White, Padding = new Padding(8, 4, 8, 4) };
         var listPathLabel = new Label { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
         var listCountLabel = new Label { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
@@ -665,7 +666,7 @@ public sealed class MainForm : Form
             RefreshGameRows();
             foreach (var game in _games)
             {
-                var item = new ListViewItem(game.RomPath) { Tag = game, Checked = true };
+                var item = new ListViewItem(game.FileName) { Tag = game, Checked = true };
                 _romFilesList.Items.Add(item);
             }
             Log("ROM 扫描完成：" + _games.Count + " 个游戏；默认 gamelist：" + (string.IsNullOrWhiteSpace(_currentGamelistPath) ? "待手动选择平台" : _currentGamelistPath));
@@ -1842,7 +1843,7 @@ public sealed class MainForm : Form
     {
         var fields = new (string Label, string Property, bool Multiline, int Height)[]
         {
-            ("游戏名称", nameof(GameMetadata.Name), true, 76),
+            ("游戏名称", nameof(GameMetadata.Name), true, 56),
             ("游戏简介", nameof(GameMetadata.Description), true, 232),
             ("开发商", nameof(GameMetadata.Developer), false, 46),
             ("发行商", nameof(GameMetadata.Publisher), false, 46),
@@ -1850,7 +1851,6 @@ public sealed class MainForm : Form
             ("游戏类型", nameof(GameMetadata.Genre), false, 46),
             ("玩家人数", nameof(GameMetadata.Players), false, 46),
             ("评分（星级 0–5）", nameof(GameMetadata.RatingStars), false, 46),
-            ("资料来源", nameof(GameMetadata.Source), false, 46)
         };
         var editor = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = fields.Length, Padding = new Padding(10, 8, 12, 8), BackColor = Color.White };
         editor.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 172));
@@ -1914,7 +1914,6 @@ public sealed class MainForm : Form
         nameof(GameMetadata.Genre) => game.Genre,
         nameof(GameMetadata.Players) => game.Players,
         nameof(GameMetadata.RatingStars) => game.RatingStars.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),
-        nameof(GameMetadata.Source) => game.Source,
         _ => ""
     };
 
@@ -1934,7 +1933,6 @@ public sealed class MainForm : Form
                     System.Globalization.CultureInfo.InvariantCulture, out var stars))
                     game.RatingStars = stars;
                 break;
-            case nameof(GameMetadata.Source): game.Source = value; break;
         }
     }
 
