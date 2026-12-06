@@ -1106,7 +1106,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        var targets = _games.Where(game => !string.IsNullOrWhiteSpace(game.Description) && !IsDescriptionAlreadyChinese(game.Description)).ToList();
+        var settings = await _settingsStore.LoadAsync();
+        var targetLanguage = settings.UiLanguage == "zh-TW" ? "繁體中文（台灣）" : "简体中文";
+        var targets = _games.Where(game => !string.IsNullOrWhiteSpace(game.Description) &&
+            !IsDescriptionAlreadyInTargetLanguage(game.Description, settings.UiLanguage)).ToList();
         if (targets.Count == 0)
         {
             ShowMessage(this, "当前游戏列表没有可翻译的简介内容。请先从资料来源获取游戏资料。", "没有可翻译内容",
@@ -1120,11 +1123,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SetBusy(true, "正在准备中文化任务…");
         var translated = 0;
         var matchedNames = 0;
-        var skipped = _games.Count(game => !string.IsNullOrWhiteSpace(game.Description) && IsDescriptionAlreadyChinese(game.Description));
+        var skipped = _games.Count(game => !string.IsNullOrWhiteSpace(game.Description) &&
+            IsDescriptionAlreadyInTargetLanguage(game.Description, settings.UiLanguage));
         var failed = new List<string>();
         try
         {
-            var settings = await _settingsStore.LoadAsync();
             if (!settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var apiKey) || string.IsNullOrWhiteSpace(apiKey))
                 throw new InvalidOperationException("请先在中文化页面填写并保存 Gemini API Key。");
             var model = settings.ApiCredentials.TryGetValue("Gemini.Model", out var configuredModel)
@@ -1145,7 +1148,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             matchedNames = names.Applied;
             Log($"RomNameCN 匹配统计：改名 {names.Applied}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失平台表 {names.TablesMissing}");
 
-            var targetLanguage = settings.UiLanguage == "zh-TW" ? "繁體中文（台灣）" : "简体中文";
             Log($"Gemini 翻译目标语言：{targetLanguage}");
             using var client = new GeminiTranslationClient(settings);
             for (var index = 0; index < targets.Count; index++)
@@ -1262,8 +1264,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
-    private static bool IsDescriptionAlreadyChinese(string description) =>
-        description.Any(character => character >= '\u3400' && character <= '\u9FFF');
+    private static bool IsDescriptionAlreadyInTargetLanguage(string description, string uiLanguage)
+    {
+        if (!description.Any(character => character >= '\u3400' && character <= '\u9FFF'))
+            return false;
+
+        if (uiLanguage != "zh-TW")
+            return true;
+
+        // For Traditional Chinese mode, allow Simplified Chinese descriptions to be
+        // sent to Gemini for conversion; skip descriptions already in Traditional Chinese.
+        return string.Equals(UiText.Display(description), description, StringComparison.Ordinal);
+    }
 
     private async Task AdaptEsDeDescriptionsAsync()
     {
