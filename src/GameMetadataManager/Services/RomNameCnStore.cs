@@ -7,8 +7,6 @@ namespace GameMetadataManager.Services;
 
 public sealed class RomNameCnStore
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(45) };
-
     private static readonly string[] CsvFiles =
     [
         "Nintendo - Game Boy Advance.csv", "Nintendo - Game Boy.csv", "Nintendo - Game Boy Color.csv",
@@ -42,20 +40,21 @@ public sealed class RomNameCnStore
             ["wsc"] = CsvFiles[27], ["wonderswancolor"] = CsvFiles[27], ["ngp"] = CsvFiles[28], ["ngpc"] = CsvFiles[29]
         };
 
-    public async Task<int> EnsureTablesAsync(IEnumerable<string> platformIds, CancellationToken token = default)
+    public async Task<int> EnsureTablesAsync(IEnumerable<string> platformIds, AppSettings settings, CancellationToken token = default)
     {
         Directory.CreateDirectory(AppPaths.RomNameCnDirectory);
         var missing = CsvFiles.Where(file => !File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, file))).ToArray();
         if (CsvFiles.All(file => File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, file)))) return 0;
-        return await DownloadTablesAsync(missing, token);
+        return await DownloadTablesAsync(missing, settings, token);
     }
 
-    public Task<int> UpdateTablesAsync(IEnumerable<string> platformIds, CancellationToken token = default) =>
-        DownloadTablesAsync(CsvFiles, token);
+    public Task<int> UpdateTablesAsync(IEnumerable<string> platformIds, AppSettings settings, CancellationToken token = default) =>
+        DownloadTablesAsync(CsvFiles, settings, token);
 
-    private static async Task<int> DownloadTablesAsync(IEnumerable<string> files, CancellationToken token)
+    private static async Task<int> DownloadTablesAsync(IEnumerable<string> files, AppSettings settings, CancellationToken token)
     {
         Directory.CreateDirectory(AppPaths.RomNameCnDirectory);
+        using var http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromSeconds(45));
         var downloaded = 0;
         var failures = new List<string>();
         foreach (var fileName in files.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -66,7 +65,7 @@ public sealed class RomNameCnStore
             try
             {
                 var url = "https://raw.githubusercontent.com/yingw/rom-name-cn/master/" + Uri.EscapeDataString(fileName);
-                var csv = await Http.GetStringAsync(url, token);
+                var csv = await http.GetStringAsync(url, token);
                 if (string.IsNullOrWhiteSpace(csv) || !csv.Contains(',')) throw new InvalidDataException("CSV 内容为空或格式无效。");
                 await File.WriteAllTextAsync(temporary, csv, new UTF8Encoding(false), token);
                 File.Move(temporary, destination, true);
