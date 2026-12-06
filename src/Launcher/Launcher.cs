@@ -132,11 +132,18 @@ internal sealed class StartupForm : Form
                     _process = Process.Start(startInfo);
                     break;
                 }
-                catch (Win32Exception ex) when ((ex.NativeErrorCode == 32 || ex.NativeErrorCode == 33) && attempt < maxAttempts)
+                catch (Win32Exception ex)
                 {
-                    WriteLog("主程序文件暂时被其他进程占用（Win32 错误 " + ex.NativeErrorCode +
-                        "），400 毫秒后重试：" + ex.Message);
-                    System.Threading.Thread.Sleep(400);
+                    if ((ex.NativeErrorCode == 32 || ex.NativeErrorCode == 33) && attempt < maxAttempts)
+                    {
+                        WriteLog("主程序文件暂时被其他进程占用（Win32 错误 " + ex.NativeErrorCode +
+                            "），400 毫秒后重试：" + ex.Message);
+                        System.Threading.Thread.Sleep(400);
+                    }
+                    else
+                    {
+                        throw;
+                    }
                 }
             }
 
