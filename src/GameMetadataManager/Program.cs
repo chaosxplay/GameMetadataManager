@@ -7,6 +7,7 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        WriteStartupTrace("主程序入口已执行。");
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => ReportFatalError(e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
@@ -16,8 +17,11 @@ internal static class Program
 
         try
         {
+            WriteStartupTrace("正在初始化 WinForms。");
             ApplicationConfiguration.Initialize();
+            WriteStartupTrace("WinForms 初始化完成，正在创建主窗口。");
             Application.Run(new MainForm());
+            WriteStartupTrace("主窗口消息循环已正常结束。");
         }
         catch (Exception ex)
         {
@@ -25,8 +29,32 @@ internal static class Program
         }
     }
 
-    private static void ReportFatalError(Exception exception)
+    internal static void WriteStartupTrace(string message)
     {
+        try
+        {
+            var folder = Path.Combine(AppPaths.ConfDirectory, "Logs");
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
+            File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [主程序] {message}{Environment.NewLine}");
+        }
+        catch
+        {
+            try
+            {
+                var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameMetadataManager", "Logs");
+                Directory.CreateDirectory(folder);
+                var path = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
+                File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [主程序] {message}{Environment.NewLine}");
+            }
+            catch { }
+        }
+    }
+
+    internal static void ReportFatalError(Exception exception)
+    {
+        WriteStartupTrace("捕获到启动异常：" + exception);
+
         string? logPath = null;
         try
         {
