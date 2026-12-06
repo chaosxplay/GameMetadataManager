@@ -41,6 +41,14 @@ public sealed class MainForm : Form
     private GameMetadata? _displayedMetadataGame;
     private bool _updatingMetadataEditor;
     private CancellationTokenSource? _batchLookupCancellation;
+    private readonly AsyncPauseGate _scrapePauseGate = new();
+    private readonly AsyncPauseGate _romNamePauseGate = new();
+    private readonly AsyncPauseGate _translationPauseGate = new();
+    private Button? _scrapePauseButton;
+    private Button? _romNamePauseButton;
+    private Button? _translationPauseButton;
+    private AsyncPauseGate? _activePauseGate;
+    private Button? _activePauseButton;
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
     private string _currentFolder = "";
@@ -217,6 +225,13 @@ public sealed class MainForm : Form
             await Task.CompletedTask;
         }));
         romFooter.Controls.Add(CreateActionButton("刮削所选游戏", async () => await LookupSelectedGamesAsync()));
+        _scrapePauseButton = CreateActionButton("暂停刮削", async () =>
+        {
+            TogglePause(_scrapePauseGate, _scrapePauseButton!, "刮削");
+            await Task.CompletedTask;
+        });
+        _scrapePauseButton.Enabled = false;
+        romFooter.Controls.Add(_scrapePauseButton);
         void ResizeRomFileColumn()
 {
     if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
@@ -347,6 +362,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
         localizationActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
+        _romNamePauseButton = CreateActionButton("暂停匹配", async () =>
+        {
+            TogglePause(_romNamePauseGate, _romNamePauseButton!, "中文名匹配");
+            await Task.CompletedTask;
+        });
+        _romNamePauseButton.Enabled = false;
+        localizationActions.Controls.Add(_romNamePauseButton);
         localizationActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
         romNamePanel.Controls.Add(localizationActions);
         romNamePanel.Controls.Add(localizationInfo);
@@ -373,6 +395,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         geminiActions.Controls.Add(CreateActionButton("保存 API 设置", async () => await SaveGeminiSettingsAsync()));
         geminiActions.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
+        _translationPauseButton = CreateActionButton("暂停翻译", async () =>
+        {
+            TogglePause(_translationPauseGate, _translationPauseButton!, "简介翻译");
+            await Task.CompletedTask;
+        });
+        _translationPauseButton.Enabled = false;
+        geminiActions.Controls.Add(_translationPauseButton);
         var geminiNote = new Label
         {
             Dock = DockStyle.Fill, Padding = new Padding(4, 12, 4, 4),
@@ -812,16 +841,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
+        BeginPausableOperation(_romNamePauseGate, _romNamePauseButton!, "暂停匹配");
         SetBusy(true, "正在检查 RomNameCN 数据…");
         try
         {
+            await _romNamePauseGate.WaitAsync();
             var settings = await _settingsStore.LoadAsync();
+            await _romNamePauseGate.WaitAsync();
             var platformIds = _games.Select(game => game.PlatformId)
                 .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             Log("RomNameCN：准备加载平台表：" + string.Join("、", platformIds));
             var downloaded = await _romNameCnStore.EnsureTablesAsync(platformIds, settings);
             if (downloaded > 0) Log($"首次自动下载 RomNameCN 平台表：{downloaded} 个");
+            await _romNamePauseGate.WaitAsync();
             var result = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             RefreshGameRows();
             _statusLabel.Text = $"RomNameCN 已应用 {result.Applied} 个中文名称（请保存 gamelist.xml）";
@@ -854,7 +887,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             MessageBox.Show(this, ex.Message, "中文名称应用失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-        finally { SetBusy(false); }
+        finally
+        {
+            EndPausableOperation(_romNamePauseGate, _romNamePauseButton!, "暂停匹配");
+            SetBusy(false);
+        }
     }
 
 
@@ -968,12 +1005,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
+        BeginPausableOperation(_translationPauseGate, _translationPauseButton!, "暂停翻译");
         SetBusy(true, "正在准备中文化任务…");
         var translated = 0;
         var skipped = _games.Count(game => !string.IsNullOrWhiteSpace(game.Description) && IsDescriptionAlreadyChinese(game.Description));
         var failed = new List<string>();
         try
         {
+            await _translationPauseGate.WaitAsync();
             var settings = await _settingsStore.LoadAsync();
             if (!settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var apiKey) || string.IsNullOrWhiteSpace(apiKey))
                 throw new InvalidOperationException("请先在中文化页面填写并保存 Gemini API Key。");
@@ -987,14 +1026,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (string.IsNullOrWhiteSpace(game.PlatformId) || game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase))
                         game.PlatformId = selectedTranslationPlatform;
             }
+            await _translationPauseGate.WaitAsync();
             var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId), settings);
             if (downloaded > 0) Log($"自动下载 RomNameCN 平台表：{downloaded} 个");
+            await _translationPauseGate.WaitAsync();
             var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             Log($"RomNameCN 匹配统计：改名 {names.Applied}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失平台表 {names.TablesMissing}");
 
             using var client = new GeminiTranslationClient(settings);
             for (var index = 0; index < targets.Count; index++)
             {
+                await _translationPauseGate.WaitAsync();
                 var game = targets[index];
                 _statusLabel.Text = $"Gemini 翻译简介：{index + 1}/{targets.Count} · {game.Name}";
                 try
@@ -1026,7 +1068,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Log("中文化任务失败：" + ex.Message);
             MessageBox.Show(this, ex.Message, "中文化失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-        finally { SetBusy(false); }
+        finally
+        {
+            EndPausableOperation(_translationPauseGate, _translationPauseButton!, "暂停翻译");
+            SetBusy(false);
+        }
     }
 
     private async Task SaveLocalizationGamelistAsync()
@@ -1669,6 +1715,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
+        BeginPausableOperation(_scrapePauseGate, _scrapePauseButton!, "暂停刮削");
         SetBusy(true, $"准备刮削 {selectedGames.Count} 个选中游戏…");
         var succeeded = 0;
         var notFound = 0;
@@ -1679,6 +1726,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             using var client = new ScreenScraperClient(settings);
             for (var index = 0; index < selectedGames.Count; index++)
             {
+                await _scrapePauseGate.WaitAsync();
                 var game = selectedGames[index];
                 _statusLabel.Text = $"正在刮削所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
                 try
@@ -1725,17 +1773,25 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Log("多选刮削任务失败：" + ex.Message);
             MessageBox.Show(this, ex.Message, "多选刮削失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-        finally { SetBusy(false); }
+        finally
+        {
+            EndPausableOperation(_scrapePauseGate, _scrapePauseButton!, "暂停刮削");
+            SetBusy(false);
+        }
     }
 
     private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game)
     {
+        BeginPausableOperation(_scrapePauseGate, _scrapePauseButton!, "暂停刮削");
         SetBusy(true, "正在刮削 ScreenScraper 游戏资料…");
         try
         {
+            await _scrapePauseGate.WaitAsync();
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
+            await _scrapePauseGate.WaitAsync();
             var systemId = await client.ResolveSystemIdAsync(GetScrapePlatformId(game), settings.ApiCredentials);
+            await _scrapePauseGate.WaitAsync();
             var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
             if (result is null)
             {
@@ -1748,6 +1804,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (searchTerm.Length == 0) searchTerm = rawName.Trim();
 
                 _statusLabel.Text = $"ROM 精确匹配未命中，正在按名称搜索：{searchTerm}";
+                await _scrapePauseGate.WaitAsync();
                 var candidates = await client.SearchGamesAsync(settings.ApiCredentials, searchTerm, systemId);
                 if (candidates.Count == 0)
                 {
@@ -1767,6 +1824,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 result = picker.SelectedGame;
             }
 
+            await _scrapePauseGate.WaitAsync();
             ApplyScreenScraperResult(game, result, systemId, settings);
             await DownloadConfiguredMediaAsync(game, settings, client);
             RefreshGameRows();
@@ -1781,7 +1839,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             MessageBox.Show(this, ex.Message, "ScreenScraper 刮削失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-        finally { SetBusy(false); }
+        finally
+        {
+            EndPausableOperation(_scrapePauseGate, _scrapePauseButton!, "暂停刮削");
+            SetBusy(false);
+        }
     }
 
     private async Task DownloadAllMatchedMediaAsync()
@@ -2266,13 +2328,113 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void SetBusy(bool busy, string? message = null)
     {
         UseWaitCursor = busy;
-        _gamesList.Enabled = !busy;
         _tabs.Enabled = !busy;
         var workspace = Controls.OfType<Panel>().FirstOrDefault();
-        if (workspace is not null) workspace.Enabled = !busy;
+        if (workspace is not null)
+        {
+            void SetChildControls(Control parent)
+            {
+                foreach (Control child in parent.Controls)
+                {
+                    if (ReferenceEquals(child, _activePauseButton))
+                    {
+                        child.Enabled = busy;
+                        continue;
+                    }
+                    if (child.HasChildren)
+                    {
+                        child.Enabled = true;
+                        SetChildControls(child);
+                    }
+                    else
+                    {
+                        child.Enabled = !busy;
+                    }
+                }
+            }
+            SetChildControls(workspace);
+        }
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
         if (message is not null) { _statusLabel.Text = message; Log(message); }
+    }
+
+    private void BeginPausableOperation(AsyncPauseGate gate, Button button, string pauseText)
+    {
+        gate.Resume();
+        _activePauseGate = gate;
+        _activePauseButton = button;
+        button.Text = pauseText;
+        button.Enabled = true;
+    }
+
+    private void EndPausableOperation(AsyncPauseGate gate, Button button, string pauseText)
+    {
+        gate.Resume();
+        if (ReferenceEquals(_activePauseGate, gate))
+        {
+            _activePauseGate = null;
+            _activePauseButton = null;
+        }
+        button.Text = pauseText;
+        button.Enabled = false;
+    }
+
+    private void TogglePause(AsyncPauseGate gate, Button button, string operationName)
+    {
+        if (gate.IsPaused)
+        {
+            gate.Resume();
+            button.Text = "暂停" + (operationName == "中文名匹配" ? "匹配" : operationName == "简介翻译" ? "翻译" : operationName);
+            _statusLabel.Text = operationName + "已继续";
+            Log(operationName + "已继续。");
+        }
+        else
+        {
+            gate.Pause();
+            button.Text = "继续" + (operationName == "中文名匹配" ? "匹配" : operationName == "简介翻译" ? "翻译" : operationName);
+            _statusLabel.Text = operationName + "已暂停（当前网络请求完成后生效）";
+            Log(operationName + "已暂停；当前正在进行的网络请求会先完成。");
+        }
+    }
+
+    private sealed class AsyncPauseGate
+    {
+        private readonly object _sync = new();
+        private TaskCompletionSource _resume = CompletedSource();
+
+        private static TaskCompletionSource CompletedSource()
+        {
+            var source = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            source.SetResult();
+            return source;
+        }
+
+        public bool IsPaused
+        {
+            get { lock (_sync) return !_resume.Task.IsCompleted; }
+        }
+
+        public void Pause()
+        {
+            lock (_sync)
+            {
+                if (_resume.Task.IsCompleted)
+                    _resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            }
+        }
+
+        public void Resume()
+        {
+            lock (_sync) _resume.TrySetResult();
+        }
+
+        public Task WaitAsync(CancellationToken token = default)
+        {
+            Task task;
+            lock (_sync) task = _resume.Task;
+            return task.WaitAsync(token);
+        }
     }
 
     private static string? FindExistingMediaFile(string mediaFolder, string romFileName, string mediaKey)
