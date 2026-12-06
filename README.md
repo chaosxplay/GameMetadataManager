@@ -71,7 +71,7 @@ ScreenScraper 的应用开发者 ID 和密码用于标识 GMM 应用本身，不
 | IGDB | Twitch Developer Client ID 和 Client Secret | 使用 OAuth Client Credentials 获取令牌，通过 IGDB v4 查询；API 限制为每秒最多 4 次请求 |
 | MobyGames | MobyGames API Key | 使用 API v2；需要有效 API 订阅，Hobbyist 级别建议每 5 秒最多请求一次，部分资料字段受订阅等级限制 |
 
-TheGamesDB、IGDB 和 MobyGames 的 API 凭据均保存在本机，并使用 Windows DPAPI 加密。ArcadeDB 查询使用 ROM 文件名去除扩展名后的 MAME 短名称；它不是通用的家用机 ROM 名称搜索服务。
+TheGamesDB、IGDB 和 MobyGames 的 API 凭据均保存在本机，并使用 Windows DPAPI 加密。ArcadeDB 查询使用 ROM 文件名去除扩展名后的 MAME 短名称；它不是通用的家用机 ROM 名称搜索服务。Arcade Database 服务要求软件开发者在使用前联系维护者，并在使用时注明来源、作者和版权信息。发布或正式使用 GMM 的 ArcadeDB 功能前，请先联系 arcadedatabase@gmail.com。
 
 每个资料来源的媒体分别保存到 `GameData/<platform>/<source>/` 下，避免不同来源的图片和视频相互覆盖。刮削结果会写入对应来源的 `gamelist.xml`。某个来源没有提供的资料字段或媒体类别会保持为空，不会伪造数据。
 
@@ -215,7 +215,7 @@ On the **Metadata Sources** page, enable the providers you want to use, select a
 | IGDB | Twitch Developer Client ID and Client Secret | Uses OAuth Client Credentials and IGDB v4; limited to 4 API requests per second |
 | MobyGames | MobyGames API key | Uses API v2; requires an active API subscription. Hobbyist access should be paced at one request every five seconds, and some fields depend on subscription tier |
 
-TheGamesDB, IGDB, and MobyGames API credentials are stored locally and protected with Windows DPAPI. ArcadeDB removes the ROM extension and searches using the MAME short name; it is not a general-purpose title search service for home-console ROMs.
+TheGamesDB, IGDB, and MobyGames API credentials are stored locally and protected with Windows DPAPI. ArcadeDB removes the ROM extension and searches using the MAME short name; it is not a general-purpose title search service for home-console ROMs. The Arcade Database maintainer asks software authors to make contact before using the scraper service and to credit the source, author, and copyright information. Before publicly releasing or formally using GMM's ArcadeDB integration, contact arcadedatabase@gmail.com.
 
 Each provider's media is stored separately under `GameData/<platform>/<source>/` to prevent artwork and videos from different sources from overwriting each other. Scraped results are saved to that provider's own `gamelist.xml`. Fields or media categories not supplied by a provider are left empty rather than fabricated.
 
