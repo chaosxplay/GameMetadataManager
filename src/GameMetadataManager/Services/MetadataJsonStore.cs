@@ -38,6 +38,7 @@ public sealed class MetadataJsonStore
         {
             if (string.IsNullOrWhiteSpace(game.Id)) game.Id = Guid.NewGuid().ToString("N");
             game.Media ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            game.SourceGameIds ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         }
         return games;
     }
