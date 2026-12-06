@@ -291,9 +291,11 @@ public sealed class IgdbClient : IDisposable
             case "gamegear": yield return "Game Gear"; break;
             case "saturn": yield return "Sega Saturn"; break;
             case "dreamcast": yield return "Dreamcast"; yield return "Sega Dreamcast"; break;
+            case "naomi": yield return "Sega NAOMI"; yield return "Sega Naomi"; break;
             case "segacd": yield return "Sega CD"; break;
             case "32x": yield return "Sega 32X"; break;
             case "switch": yield return "Nintendo Switch"; break;
+            case "wii": yield return "Nintendo Wii"; yield return "Wii"; break;
             case "wiiu": yield return "Wii U"; break;
             case "neogeo": yield return "Neo Geo"; break;
             case "neogeocd": yield return "Neo Geo CD"; break;
@@ -304,8 +306,11 @@ public sealed class IgdbClient : IDisposable
             case "atari7800": yield return "Atari 7800"; break;
             case "atarilynx": yield return "Atari Lynx"; yield return "Lynx"; break;
             case "atarijaguar": yield return "Atari Jaguar"; yield return "Jaguar"; break;
+            case "atarijaguarcd": yield return "Atari Jaguar CD"; break;
             case "atarist": yield return "Atari ST"; break;
             case "amiga": yield return "Amiga"; break;
+            case "atarist": yield return "Atari ST"; break;
+            case "vic20": yield return "Commodore VIC-20"; break;
             case "amigacd32": yield return "Amiga CD32"; break;
             case "c64": yield return "Commodore 64"; break;
             case "amstradcpc": yield return "Amstrad CPC"; break;
@@ -316,6 +321,8 @@ public sealed class IgdbClient : IDisposable
             case "3do": yield return "3DO"; break;
             case "cdimono1": yield return "CD-i"; yield return "Philips CD-i"; break;
             case "wonderswan": yield return "WonderSwan"; break;
+            case "gameandwatch": yield return "Game & Watch"; break;
+            case "pokemonmini": yield return "Pokémon mini"; break;
             case "wonderswancolor": yield return "WonderSwan Color"; break;
             case "ngp": yield return "Neo Geo Pocket"; break;
             case "ngpc": yield return "Neo Geo Pocket Color"; break;
