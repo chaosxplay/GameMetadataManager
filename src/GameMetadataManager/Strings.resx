@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>游戏资料管理器 - Game Metadata Manager</value></data>
+  <data name="Nav_GameScrape" xml:space="preserve"><value>游戏刮削</value></data>
+  <data name="Nav_GameList" xml:space="preserve"><value>游戏列表</value></data>
+  <data name="Nav_Localization" xml:space="preserve"><value>中文化</value></data>
+  <data name="Nav_Sources" xml:space="preserve"><value>资料来源</value></data>
+  <data name="Nav_OtherSettings" xml:space="preserve"><value>其他设置</value></data>
+  <data name="Page_OtherSettings_Description" xml:space="preserve"><value>配置界面语言与全局网络连接。</value></data>
+  <data name="Group_GeneralNetwork" xml:space="preserve"><value>常规与网络</value></data>
+  <data name="Label_UiLanguage" xml:space="preserve"><value>界面语言：</value></data>
+  <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文（台灣）</value></data>
+  <data name="Label_ProxyType" xml:space="preserve"><value>代理类型：</value></data>
+  <data name="Label_ProxyAddress" xml:space="preserve"><value>服务器地址：</value></data>
+  <data name="Label_ProxyPort" xml:space="preserve"><value>端口：</value></data>
+  <data name="Label_ProxyUsername" xml:space="preserve"><value>用户名：</value></data>
+  <data name="Label_ProxyPassword" xml:space="preserve"><value>密码：</value></data>
+  <data name="Proxy_None" xml:space="preserve"><value>不使用代理</value></data>
+  <data name="Proxy_HTTP" xml:space="preserve"><value>HTTP</value></data>
+  <data name="Proxy_HTTPS" xml:space="preserve"><value>HTTPS</value></data>
+  <data name="Proxy_SOCKS5" xml:space="preserve"><value>SOCKS5</value></data>
+  <data name="Button_SaveSettings" xml:space="preserve"><value>保存设置</value></data>
+  <data name="Log_SettingsSaved" xml:space="preserve"><value>其他设置已保存。</value></data>
+  <data name="Status_SettingsSaved" xml:space="preserve"><value>设置已保存</value></data>
+  <data name="Prompt_LanguageRestart" xml:space="preserve"><value>界面语言设置已保存。需要重新启动 GMM 才能应用语言更改。现在重新启动吗？</value></data>
+  <data name="Dialog_LanguageRestartTitle" xml:space="preserve"><value>重新启动 GMM</value></data>
+</root>
