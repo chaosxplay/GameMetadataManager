@@ -296,7 +296,7 @@ public sealed class MobyGamesClient : IDisposable
         switch (id.ToLowerInvariant())
         {
             case "nes": yield return "NES"; break;
-            case "snes": yield return "SNES"; break;
+            case "snes": yield return "SNES"; yield return "Super Nintendo Entertainment System"; break;
             case "gb": yield return "Game Boy"; break;
             case "gbc": yield return "Game Boy Color"; break;
             case "gba": yield return "Game Boy Advance"; break;
@@ -306,7 +306,10 @@ public sealed class MobyGamesClient : IDisposable
             case "3ds": yield return "Nintendo 3DS"; break;
             case "psx": yield return "PlayStation"; break;
             case "ps2": yield return "PlayStation 2"; break;
-            case "psp": yield return "PSP"; break;
+            case "ps3": yield return "PlayStation 3"; break;
+            case "ps4": yield return "PlayStation 4"; break;
+            case "psp": yield return "PSP"; yield return "PlayStation Portable"; break;
+            case "psvita": yield return "PlayStation Vita"; yield return "PS Vita"; break;
             case "megadrive": yield return "Genesis"; yield return "Mega Drive"; break;
             case "mastersystem": yield return "Master System"; break;
             case "gamegear": yield return "Game Gear"; break;
