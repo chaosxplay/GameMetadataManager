@@ -903,6 +903,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 (knownGamePlatforms.Length == 1 ? knownGamePlatforms[0] : null);
             _directoryScrapePlatformId = selectedLocalizationPlatform ?? "";
             SetLocalizationPlatform(selectedLocalizationPlatform);
+            ApplyLocalizationPlatformSelection();
 
             _localizationPathLabel.Text = "当前文件：" + _currentGamelistPath;
             RefreshGameRows();
