@@ -1,3 +1,4 @@
+using System.Globalization;
 using GameMetadataManager.Services;
 
 namespace GameMetadataManager;
@@ -17,6 +18,12 @@ internal static class Program
 
         try
         {
+            var savedSettings = new SettingsStore().LoadAsync().GetAwaiter().GetResult();
+            var uiCulture = new CultureInfo(savedSettings.UiLanguage == "zh-TW" ? "zh-TW" : "zh-CN");
+            CultureInfo.DefaultThreadCurrentUICulture = uiCulture;
+            CultureInfo.CurrentUICulture = uiCulture;
+            Thread.CurrentThread.CurrentUICulture = uiCulture;
+            WriteStartupTrace("界面语言：" + uiCulture.Name);
             WriteStartupTrace("正在初始化 WinForms。");
             ApplicationConfiguration.Initialize();
             WriteStartupTrace("WinForms 初始化完成，正在创建主窗口。");
