@@ -232,8 +232,8 @@ public sealed class GamelistXmlStore
                 Indent = true,
                 Encoding = new System.Text.UTF8Encoding(false)
             };
-            await using (var writer = XmlWriter.Create(temp, writerSettings))
-                await document.SaveAsync(writer, SaveOptions.None, token);
+            using (var writer = XmlWriter.Create(temp, writerSettings))
+                document.Save(writer);
             File.Move(temp, xmlPath, true);
         }
         finally
