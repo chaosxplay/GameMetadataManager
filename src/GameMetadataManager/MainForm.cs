@@ -165,6 +165,8 @@ public sealed class MainForm : Form
         };
         gameActions.Controls.Add(new Label { Text = "ROM 目录：", AutoSize = true, Padding = new Padding(0, 8, 0, 0) });
         var chooseFolderButton = CreateActionButton("选择目录并扫描", async () => await ChooseFolderAndScanAsync());
+        chooseFolderButton.AutoSize = false;
+        chooseFolderButton.MinimumSize = new Size(124, 24);
         chooseFolderButton.Height = 24;
         chooseFolderButton.Margin = new Padding(3, 3, 3, 3);
         gameActions.Controls.Add(chooseFolderButton);
@@ -244,7 +246,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         listCountLabel.Text = $"游戏记录：{_games.Count} 条";
         listPageBody.Controls.Add(gameSplit);
         listPageBody.Controls.Add(listSummary);
-        listSummary.BringToFront();
         listPage.Controls.Add(listPageBody);
         listPage.Controls.Add(listTools);
         void RefreshListSummary()
@@ -1850,7 +1851,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var fields = new (string Label, string Property, bool Multiline, int Height)[]
         {
-            ("游戏名称", nameof(GameMetadata.Name), true, 46),
+            ("游戏名称", nameof(GameMetadata.Name), true, 60),
             ("游戏简介", nameof(GameMetadata.Description), true, 232),
             ("开发商", nameof(GameMetadata.Developer), false, 46),
             ("发行商", nameof(GameMetadata.Publisher), false, 46),
@@ -1867,7 +1868,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var field = fields[i];
             editor.RowStyles.Add(new RowStyle(SizeType.Absolute, field.Height));
             editor.Controls.Add(new Label { Text = field.Label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Microsoft YaHei UI", 10.5F), ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0) }, 0, i);
-            var input = new TextBox { Dock = DockStyle.Fill, Multiline = field.Multiline, WordWrap = true, AcceptsReturn = field.Multiline, ScrollBars = field.Property == nameof(GameMetadata.Description) ? ScrollBars.Vertical : ScrollBars.None, Font = new Font("Microsoft YaHei UI", 11F), Margin = new Padding(3, 5, 3, 5), BorderStyle = BorderStyle.FixedSingle };
+            var input = new TextBox { Dock = DockStyle.Fill, Multiline = field.Multiline, WordWrap = true, AcceptsReturn = field.Multiline, ScrollBars = field.Property == nameof(GameMetadata.Description) ? ScrollBars.Vertical : ScrollBars.None, Font = new Font("Microsoft YaHei UI", 11F), Margin = field.Property == nameof(GameMetadata.Name) ? new Padding(3, 2, 3, 2) : new Padding(3, 5, 3, 5), BorderStyle = BorderStyle.FixedSingle };
             input.TextChanged += (_, _) =>
             {
                 if (_updatingMetadataEditor || _displayedMetadataGame is null) return;
