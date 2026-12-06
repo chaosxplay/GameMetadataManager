@@ -707,7 +707,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SetBusy(true, "正在检查 RomNameCN 数据…");
         try
         {
-            var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId));
+            var settings = await _settingsStore.LoadAsync();
+            var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId), settings);
             if (downloaded > 0) Log($"首次自动下载 RomNameCN 平台表：{downloaded} 个");
             var result = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             RefreshGameRows();
@@ -781,12 +782,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var model = settings.ApiCredentials.TryGetValue("Gemini.Model", out var configuredModel)
                 ? configuredModel : "gemini-3.5-flash-lite";
 
-            var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId));
+            var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId), settings);
             if (downloaded > 0) Log($"自动下载 RomNameCN 平台表：{downloaded} 个");
             var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             Log($"RomNameCN 匹配统计：改名 {names.Applied}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失平台表 {names.TablesMissing}");
 
-            var client = new GeminiTranslationClient(settings);
+            using var client = new GeminiTranslationClient(settings);
             for (var index = 0; index < targets.Count; index++)
             {
                 var game = targets[index];
@@ -836,7 +837,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SetBusy(true, "正在更新 RomNameCN CSV 数据…");
         try
         {
-            var count = await _romNameCnStore.UpdateTablesAsync(platformIds);
+            var settings = await _settingsStore.LoadAsync();
+            var count = await _romNameCnStore.UpdateTablesAsync(platformIds, settings);
             Log($"RomNameCN 更新完成：下载/覆盖 {count} 个平台表");
             MessageBox.Show(this, $"RomNameCN 数据更新完成。\r\n更新文件：{count} 个\r\n本地目录：{AppPaths.RomNameCnDirectory}",
                 "更新完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
