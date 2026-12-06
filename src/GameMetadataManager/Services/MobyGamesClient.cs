@@ -27,8 +27,13 @@ public sealed class MobyGamesClient : IDisposable
     public async Task<string> TestConnectionAsync(CancellationToken cancellationToken = default)
     {
         using var document = await GetJsonAsync("games",
-            new Dictionary<string, string> { ["limit"] = "1", ["format"] = "id" },
-            cancellationToken);
+            new Dictionary<string, string>
+            {
+                ["title"] = "Pac-Man",
+                ["fuzzy"] = "true",
+                ["include"] = "platforms,release_date",
+                ["limit"] = "1"
+            }, cancellationToken);
         var games = FindProperty(document.RootElement, "games");
         return games.ValueKind == JsonValueKind.Array
             ? "MobyGames API v2 连接成功。"
