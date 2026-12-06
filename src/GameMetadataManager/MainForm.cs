@@ -2430,12 +2430,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private sealed class AsyncPauseGate
     {
         private readonly object _sync = new();
-        private TaskCompletionSource _resume = CompletedSource();
+        private TaskCompletionSource<bool> _resume = CompletedSource();
 
-        private static TaskCompletionSource CompletedSource()
+        private static TaskCompletionSource<bool> CompletedSource()
         {
-            var source = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            source.SetResult();
+            var source = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            source.SetResult(true);
             return source;
         }
 
@@ -2449,7 +2449,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             lock (_sync)
             {
                 if (_resume.Task.IsCompleted)
-                    _resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                    _resume = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             }
         }
 
