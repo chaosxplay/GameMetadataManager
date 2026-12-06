@@ -138,7 +138,7 @@ internal sealed class SourceSettingsForm : UserControl
             "TheGamesDB" => "需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。",
             "IGDB" => "需要 Twitch Developer 应用的 Client ID 和 Client Secret，使用 OAuth Client Credentials 获取访问令牌。",
             "MobyGames" => "需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。",
-            "ArcadeDB" => "无需 API Key。使用 MAME ROM-set 文件名查询，仅适用于 Arcade 平台和兼容的 MAME ROM。",
+            "ArcadeDB" => "无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。",
             _ => "请填写该来源提供的 API 凭据。"
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
