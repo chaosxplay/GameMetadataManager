@@ -28,6 +28,7 @@ public sealed class MainForm : Form
     private readonly Label _localizationPathLabel = new() { AutoEllipsis = true };
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
+    private readonly ComboBox _uiLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240 };
     private readonly TextBox _networkProxyAddress = new() { Width = 300, PlaceholderText = "代理服务器 IP 或域名" };
     private readonly TextBox _networkProxyPort = new() { Width = 100, PlaceholderText = "端口" };
     private readonly TextBox _networkProxyUsername = new() { Width = 220, PlaceholderText = "可选" };
@@ -475,29 +476,32 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 settingsPanel.SelectProvider(providerList.SelectedItem?.ToString() ?? "ScreenScraper");
         };
 
-        var networkPage = CreatePage("network", "网络设置", "直接配置全局网络连接与代理参数。");
+        var networkPage = CreatePage("network", "其他设置", "配置界面语言与全局网络连接。");
         var networkPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 14, 0, 0), AutoScroll = true };
         var networkCard = new GroupBox
         {
-            Text = "代理服务器", Dock = DockStyle.Top, Height = 330, Padding = new Padding(16),
+            Text = "常规与网络", Dock = DockStyle.Top, Height = 390, Padding = new Padding(16),
             Font = new Font("Microsoft YaHei UI", 10F)
         };
+        _uiLanguageBox.Items.AddRange(new object[] { "简体中文", "繁體中文（台灣）" });
         _networkProxyType.Items.AddRange(new object[] { "不使用代理", "HTTP", "HTTPS", "SOCKS5" });
-        var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 220, ColumnCount = 2, RowCount = 5 };
+        var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 264, ColumnCount = 2, RowCount = 6 };
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (var i = 0; i < 5; i++) networkFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
-        networkFields.Controls.Add(new Label { Text = "代理类型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
-        networkFields.Controls.Add(_networkProxyType, 1, 0);
-        networkFields.Controls.Add(new Label { Text = "服务器地址：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-        networkFields.Controls.Add(_networkProxyAddress, 1, 1);
-        networkFields.Controls.Add(new Label { Text = "端口：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
-        networkFields.Controls.Add(_networkProxyPort, 1, 2);
-        networkFields.Controls.Add(new Label { Text = "用户名：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
-        networkFields.Controls.Add(_networkProxyUsername, 1, 3);
-        networkFields.Controls.Add(new Label { Text = "密码：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
-        networkFields.Controls.Add(_networkProxyPassword, 1, 4);
-        var networkSave = CreateActionButton("保存网络设置", async () => await SaveNetworkSettingsInlineAsync());
+        for (var i = 0; i < 6; i++) networkFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        networkFields.Controls.Add(new Label { Text = "界面语言：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        networkFields.Controls.Add(_uiLanguageBox, 1, 0);
+        networkFields.Controls.Add(new Label { Text = "代理类型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+        networkFields.Controls.Add(_networkProxyType, 1, 1);
+        networkFields.Controls.Add(new Label { Text = "服务器地址：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+        networkFields.Controls.Add(_networkProxyAddress, 1, 2);
+        networkFields.Controls.Add(new Label { Text = "端口：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
+        networkFields.Controls.Add(_networkProxyPort, 1, 3);
+        networkFields.Controls.Add(new Label { Text = "用户名：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
+        networkFields.Controls.Add(_networkProxyUsername, 1, 4);
+        networkFields.Controls.Add(new Label { Text = "密码：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 5);
+        networkFields.Controls.Add(_networkProxyPassword, 1, 5);
+        var networkSave = CreateActionButton("保存设置", async () => await SaveNetworkSettingsInlineAsync());
         networkSave.Dock = DockStyle.None;
         networkSave.AutoSize = false;
         networkSave.Size = new Size(150, 34);
@@ -513,7 +517,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         AddNavigation("list", "游戏列表");
         AddNavigation("localization", "中文化");
         AddNavigation("source", "资料来源");
-        AddNavigation("network", "网络设置");
+        AddNavigation("network", "其他设置");
 
         var status = new StatusStrip
         {
@@ -601,6 +605,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
         var settings = await _settingsStore.LoadAsync();
+        settings.UiLanguage = _uiLanguageBox.SelectedIndex == 1 ? "zh-TW" : "zh-CN";
         settings.ProxyType = _networkProxyType.SelectedItem?.ToString() switch
         {
             "不使用代理" => "NONE",
@@ -613,8 +618,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         settings.ProxyUsername = _networkProxyUsername.Text.Trim();
         settings.ProxyPassword = _networkProxyPassword.Text;
         await _settingsStore.SaveAsync(settings);
-        Log("网络设置已保存。");
-        _statusLabel.Text = "网络设置已保存";
+        Log("其他设置已保存。");
+        _statusLabel.Text = "设置已保存";
     }
 
     private async Task OpenNetworkSettingsAsync()
@@ -636,6 +641,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private async Task LoadSettingsAsync()
     {
         var settings = await _settingsStore.LoadAsync();
+        _uiLanguageBox.SelectedIndex = settings.UiLanguage == "zh-TW" ? 1 : 0;
         if (_sourceSettingsHost is not null && _sourceSettingsHost.Controls.Count == 0)
         {
             var sourcePanel = new SourceSettingsForm(settings) { Dock = DockStyle.Fill };
