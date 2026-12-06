@@ -328,6 +328,13 @@ public sealed class TheGamesDbClient : IDisposable
         if (element.ValueKind == JsonValueKind.Object)
             return element.EnumerateObject().Select(property =>
             {
+                if (property.Value.ValueKind == JsonValueKind.String)
+                {
+                    using var synthetic = JsonDocument.Parse(
+                        "{\"id\":" + JsonSerializer.Serialize(property.Name) +
+                        ",\"name\":" + property.Value.GetRawText() + "}");
+                    return synthetic.RootElement.Clone();
+                }
                 if (property.Value.ValueKind == JsonValueKind.Object &&
                     !property.Value.TryGetProperty("id", out _))
                 {
