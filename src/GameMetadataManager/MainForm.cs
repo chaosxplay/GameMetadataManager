@@ -732,13 +732,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var detectedPlatform = found.Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) && game.PlatformId != "unknown")
                 .GroupBy(game => game.PlatformId, StringComparer.OrdinalIgnoreCase)
                 .OrderByDescending(group => group.Count()).FirstOrDefault()?.Key;
-            _directoryScrapePlatformId = requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? "";
+            var previouslySelectedPlatform = PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+                ? _directoryScrapePlatformId : null;
+            _directoryScrapePlatformId = requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? previouslySelectedPlatform ?? "";
             if (string.IsNullOrWhiteSpace(_platformBox.Text) || _platformBox.Text == "自动识别")
                 _platformBox.Text = _directoryScrapePlatformId.Length > 0
                     ? PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? _directoryScrapePlatformId
                     : "自动识别";
             Log("目录刮削平台：" + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? "未能确定" : _directoryScrapePlatformId));
             _games.AddRange(found);
+
+            // Keep the localization page bound to the same scanned game set and
+            // restore its platform choice even when the selected item did not change.
+            SetLocalizationPlatform(_directoryScrapePlatformId);
+            ApplyLocalizationPlatformSelection();
+
             _currentGamelistPath = PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
                 ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, "ScreenScraper") : "";
             _localizationPathLabel.Text = string.IsNullOrWhiteSpace(_currentGamelistPath)
