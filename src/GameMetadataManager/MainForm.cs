@@ -475,7 +475,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         providerList.SelectedIndexChanged += (_, _) =>
         {
             if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
+            {
                 settingsPanel.SelectProvider(providerList.SelectedItem?.ToString() ?? "ScreenScraper");
+                UiText.ApplyTraditional(settingsPanel);
+            }
         };
 
         var networkPage = CreatePage("network", UiText.Get("Nav_OtherSettings"), UiText.Get("Page_OtherSettings_Description"));
@@ -487,6 +490,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         _uiLanguageBox.Items.AddRange(new object[] { UiText.Get("Language_Simplified"), UiText.Get("Language_TraditionalTaiwan") });
         _networkProxyType.Items.AddRange(new object[] { UiText.Get("Proxy_None"), UiText.Get("Proxy_HTTP"), UiText.Get("Proxy_HTTPS"), UiText.Get("Proxy_SOCKS5") });
+        _networkProxyType.FormattingEnabled = true;
+        _networkProxyType.Format += (_, e) => { if (e.ListItem is string value) e.Value = UiText.Display(value); };
         var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 264, ColumnCount = 2, RowCount = 6 };
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -2612,6 +2617,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private sealed record PlatformChoice(string Id, string Name)
     {
-        public override string ToString() => UiText.Display(Name);
+        public override string ToString() => Name;
     }
 }
