@@ -276,8 +276,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ForeColor = Color.FromArgb(71, 85, 105),
             Text = "自动下载并使用 RomNameCN 平台 CSV 对照表。\r\n\r\n" +
                    "目录：" + AppPaths.RomNameCnDirectory + "\r\n\r\n" +
-                   "格式：rom,chinese_name\r\n" +
-                   "示例：\r\nThe Legend of Zelda (USA).nes,塞尔达传说"
+                   "格式：英文 ROM 名称,中文名称（首行作为表头跳过）\r\n" +
+                   "示例：\r\nThe Legend of Zelda (USA),塞尔达传说"
         };
         var localizationPath = new Label
         {
@@ -784,7 +784,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId));
             if (downloaded > 0) Log($"自动下载 RomNameCN 平台表：{downloaded} 个");
             var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
-            Log($"RomNameCN 匹配统计：改名 {names.Applied}；ROM 文件名匹配 {names.MatchedByRomFile}；显示名称匹配 {names.MatchedByDisplayName}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失表 {names.TablesMissing}；冲突项 {names.AmbiguousRows}");
+            Log($"RomNameCN 匹配统计：改名 {names.Applied}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失平台表 {names.TablesMissing}");
 
             var client = new GeminiTranslationClient();
             for (var index = 0; index < targets.Count; index++)
