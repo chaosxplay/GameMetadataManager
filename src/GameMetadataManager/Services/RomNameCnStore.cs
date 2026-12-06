@@ -10,30 +10,57 @@ public sealed class RomNameCnStore
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["nes"] = "Nintendo - Nintendo Entertainment System.csv",
+            ["fds"] = "Nintendo - Family Computer Disk System.csv",
             ["snes"] = "Nintendo - Super Nintendo Entertainment System.csv",
+            ["sufami"] = "Nintendo - Sufami Turbo.csv",
             ["gb"] = "Nintendo - Game Boy.csv",
             ["gbc"] = "Nintendo - Game Boy Color.csv",
             ["gba"] = "Nintendo - Game Boy Advance.csv",
             ["nds"] = "Nintendo - Nintendo DS.csv",
             ["3ds"] = "Nintendo - Nintendo 3DS.csv",
+            ["n3ds"] = "Nintendo - New Nintendo 3DS.csv",
             ["n64"] = "Nintendo - Nintendo 64.csv",
             ["gc"] = "Nintendo - GameCube.csv",
             ["wii"] = "Nintendo - Wii.csv",
-            ["psx"] = "Sony - PlayStation.csv",
-            ["psp"] = "Sony - PlayStation Portable.csv",
+            ["wiiu"] = "Nintendo - Wii U.csv",
+            ["virtualboy"] = "Nintendo - Virtual Boy.csv",
+            ["gameandwatch"] = "Nintendo - Game & Watch.csv",
+            ["pokemonmini"] = "Nintendo - Pokemon Mini.csv",
             ["megadrive"] = "Sega - Mega Drive - Genesis.csv",
             ["gamegear"] = "Sega - Game Gear.csv",
             ["mastersystem"] = "Sega - Master System - Mark III.csv",
+            ["32x"] = "Sega - 32X.csv",
+            ["segacd"] = "Sega - Mega CD & Sega CD.csv",
+            ["saturn"] = "Sega - Saturn.csv",
+            ["dreamcast"] = "Sega - Dreamcast.csv",
+            ["psx"] = "Sony - PlayStation.csv",
+            ["psp"] = "Sony - PlayStation Portable.csv",
             ["pcengine"] = "NEC - PC Engine - TurboGrafx-16.csv",
-            ["neogeo"] = "SNK - NeoGeo Pocket.csv",
-            ["arcade"] = "Arcade - NEOGEO.csv"
+            ["pcenginecd"] = "NEC - PC Engine CD & TurboGrafx CD.csv",
+            ["supergrafx"] = "NEC - PC Engine SuperGrafx.csv",
+            ["ngp"] = "SNK - NeoGeo Pocket.csv",
+            ["ngpc"] = "SNK - NeoGeo Pocket Color.csv",
+            ["arcade"] = "Arcade - NEOGEO.csv",
+            ["cps1"] = "Arcade - CPS1.csv",
+            ["cps2"] = "Arcade - CPS2.csv",
+            ["cps3"] = "Arcade - CPS3.csv",
+            ["atari2600"] = "Atari - Atari 2600.csv",
+            ["atari5200"] = "Atari - Atari 5200.csv",
+            ["atari7800"] = "Atari - Atari 7800.csv",
+            ["wonderswan"] = "Bandai - WonderSwan.csv",
+            ["wonderswancolor"] = "Bandai - WonderSwan Color.csv",
+            ["msx"] = "Microsoft - MSX.csv",
+            ["msx2"] = "Microsoft - MSX2.csv",
+            ["3do"] = "Panasonic - 3DO Interactive Multiplayer.csv"
         };
 
+    // 首次初始化时准备整个 ROM Name CN 平台表库；后续仅补齐缺失文件。
     public async Task<int> EnsureTablesAsync(IEnumerable<string> platformIds, CancellationToken token = default) =>
-        await DownloadTablesAsync(platformIds.Where(id => !File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, id + ".csv"))), token);
+        await DownloadTablesAsync(SourceFiles.Keys.Where(id => !File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, id + ".csv"))), token);
 
+    // 手动更新时刷新全部已支持平台，下载失败不会覆盖已有文件。
     public async Task<int> UpdateTablesAsync(IEnumerable<string> platformIds, CancellationToken token = default) =>
-        await DownloadTablesAsync(platformIds, token);
+        await DownloadTablesAsync(SourceFiles.Keys, token);
 
     private static async Task<int> DownloadTablesAsync(IEnumerable<string> platformIds, CancellationToken token)
     {
