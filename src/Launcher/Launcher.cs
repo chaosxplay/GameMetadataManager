@@ -110,7 +110,7 @@ internal sealed class StartupForm : Form
         }
     }
 
-    private void StartApplication(object sender, EventArgs e)
+    private async void StartApplication(object sender, EventArgs e)
     {
         try
         {
@@ -123,7 +123,10 @@ internal sealed class StartupForm : Form
             startInfo.WorkingDirectory = Path.GetDirectoryName(_appPath);
             startInfo.UseShellExecute = false;
 
-            const int maxAttempts = 8;
+            // Windows Defender, indexers, and file synchronization software can
+            // temporarily hold the freshly installed executable. Allow a longer,
+            // non-blocking retry window while keeping the startup dialog responsive.
+            const int maxAttempts = 20;
             for (var attempt = 1; attempt <= maxAttempts; attempt++)
             {
                 try
@@ -137,8 +140,8 @@ internal sealed class StartupForm : Form
                     if ((ex.NativeErrorCode == 32 || ex.NativeErrorCode == 33) && attempt < maxAttempts)
                     {
                         WriteLog("主程序文件暂时被其他进程占用（Win32 错误 " + ex.NativeErrorCode +
-                            "），400 毫秒后重试：" + ex.Message);
-                        System.Threading.Thread.Sleep(400);
+                            "），500 毫秒后重试：" + ex.Message);
+                        await System.Threading.Tasks.Task.Delay(500);
                     }
                     else
                     {
@@ -148,7 +151,7 @@ internal sealed class StartupForm : Form
             }
 
             if (_process == null)
-                throw new InvalidOperationException("多次尝试后仍无法启动主程序；请检查文件是否被杀毒软件或其他进程占用。");
+                throw new InvalidOperationException("等待约 10 秒并重试后仍无法启动主程序；请检查启动日志中的 Win32 错误及文件占用进程。");
 
             _startedAt = DateTime.UtcNow;
             WriteLog("主程序进程已创建，PID=" + _process.Id + "。");
