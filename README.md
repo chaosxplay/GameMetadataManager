@@ -57,6 +57,19 @@ Before looking up a ROM, GMM retrieves ScreenScraper's system catalogue and reso
 
 After a successful match, **下载所选媒体** downloads the selected media categories for one game; **批量下载媒体** processes all matched games sequentially. Both support cover art, screenshots, title screens, wheel logos, marquees, fan art, preview videos, and PDF manuals. Downloads are stored under the configured output folder, grouped by GMM platform; the default output is the package's GameData/ directory. Existing media paths are skipped by default; the selection dialog can enable overwrite, in which case GMM sends the local media CRC32/MD5/SHA-1 so ScreenScraper can return CRCOK/MD5OK/SHA1OK when the remote file is unchanged. Batch media work can be cancelled, and completed files remain in place. The initial manual variant is EU.
 
+## Windows release security and code signing
+
+The Windows CI workflow can Authenticode-sign the launcher and every EXE/DLL in the published application. Signing uses SHA-256 and an RFC 3161 timestamp. To enable it, configure these repository Actions secrets:
+
+- `GMM_CODESIGN_CERT_BASE64`: the Base64-encoded PFX code-signing certificate.
+- `GMM_CODESIGN_CERT_PASSWORD`: the PFX password.
+
+The private certificate file and password must never be committed to the repository or sent in chat. The workflow writes the PFX only to the temporary GitHub Actions runner and deletes it after signing. It verifies each signature before packaging. If the two secrets are absent, the workflow explicitly reports that the build is unsigned; it does not create a fake or self-signed public-trust signature.
+
+The package also contains `SHA256SUMS.txt`, listing SHA-256 hashes for the packaged files. CI artifacts are retained for 14 days.
+
+A valid Authenticode signature identifies the publisher and detects post-signing modification, but does not guarantee immediate SmartScreen or Chrome Safe Browsing approval. Reputation and malware classification are separate services. If a clean, signed release is still flagged, submit the exact binary to the relevant vendor for review.
+
 ## Build
 
 Open `GameMetadataManager.sln` with Visual Studio 2022 (with the .NET desktop development workload), or run:
