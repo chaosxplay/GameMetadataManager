@@ -70,7 +70,7 @@ public sealed class ArcadeDbClient : IDisposable
             ReadString(root, "genre"),
             FirstNonEmpty(ReadString(root, "nplayers"), ReadString(root, "players")),
             normalizedRating,
-            ReadString(root, "history_copyright_short"),
+            FirstNonEmpty(ReadString(root, "history_copyright_short"), ReadString(root, "history_copyright_long")),
             merged);
     }
 
