@@ -125,6 +125,12 @@ public sealed class TheGamesDbClient : IDisposable
             .FirstOrDefault(item => item.Id == gameId);
         if (game is null) return null;
 
+        return await ResolveGameNamesAsync(game, cancellationToken);
+    }
+
+    public async Task<TheGamesDbGame> ResolveGameNamesAsync(
+        TheGamesDbGame game, CancellationToken cancellationToken = default)
+    {
         var developers = await ResolveLookupNamesAsync("Developers", "developers",
             "developer_name", game.DeveloperIds, cancellationToken);
         var publishers = await ResolveLookupNamesAsync("Publishers", "publishers",
