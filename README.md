@@ -12,7 +12,8 @@
 - **运行平台：** Windows x64
 - **开发技术：** C# / .NET 8 / Windows Forms
 - **开源协议：** [GPL-3.0](LICENSE)
-- **当前已接入资料源：** ScreenScraper
+- **v0.2.0 稳定版资料源：** ScreenScraper
+- **main 开发分支新增资料源：** TheGamesDB、ArcadeDB、IGDB、MobyGames（多来源接入仍在持续完善）
 
 ## 下载
 
@@ -21,13 +22,13 @@
 ## 功能特性
 
 - **ROM 扫描与识别：** 扫描游戏目录，自动识别或手动指定游戏平台；支持单个游戏和批量处理。
-- **游戏资料刮削：** 通过 ScreenScraper 查询游戏资料，使用 CRC32、MD5、SHA-1 等哈希进行匹配；哈希无结果时可按 ROM 文件名搜索，并由用户确认候选游戏。
+- **多来源游戏资料刮削：** v0.2.0 稳定版通过 ScreenScraper 查询；main 开发分支增加 TheGamesDB、ArcadeDB、IGDB、MobyGames，可在资料来源页启用并选择来源。ScreenScraper 支持 ROM 哈希匹配，其他来源按各自 API 的名称或 ROM-set 规则查询。
 - **媒体下载与管理：** 下载封面、截图、标题画面、Logo、视频、Fanart 和 PDF 手册；支持单个或批量下载、跳过已有文件、覆盖和取消任务。
 - **ES-DE 游戏列表：** 查看、编辑和保存 `gamelist.xml`，管理游戏资料及媒体路径。
 - **中文化：** 使用 RomNameCN 数据匹配中文游戏名称，并可通过用户自己的 Gemini API Key 翻译游戏简介。
 - **网络与安全：** 支持 HTTP、HTTPS 和 SOCKS5 代理；用户凭据使用 Windows DPAPI 保护；提供运行日志和 XML 保存前备份。
 
-> **资料源状态：** 当前版本已完成 ScreenScraper 的账号配置、资料查询和媒体下载接入。其他资料源尚未在当前版本中提供，后续将逐步扩展。实际查询和下载能力取决于 ScreenScraper 服务状态、账号权限及 API 配额。
+> **资料源状态：** GitHub Releases 中的 v0.2.0 稳定包仅包含 ScreenScraper。当前 main 开发分支已加入 TheGamesDB、ArcadeDB、IGDB、MobyGames 的 API 客户端和来源选择刮削流程，仍需在实际账号与不同游戏平台上继续验证。各来源的可用字段、媒体类别和请求额度不同，实际能力取决于服务状态、账号权限及订阅等级。
 
 ## 使用流程
 
@@ -58,6 +59,21 @@ ScreenScraper 的应用开发者 ID 和密码用于标识 GMM 应用本身，不
 维护者可在仓库 **Settings → Secrets and variables → Actions** 中配置这些值。请勿将凭据提交到源代码。需要注意，嵌入桌面程序的开发者凭据仍有可能被有意分析程序的用户提取；构建时注入可以避免将其直接放在公开源码中，但不能替代服务器端凭据代理服务。
 
 个人账号凭据使用 Windows DPAPI 加密，并绑定当前 Windows 用户配置文件。不要通过复制设置文件的方式，将凭据转移给其他 Windows 用户。
+
+## 其他资料来源配置
+
+在 **资料来源** 页面勾选需要启用的来源，选择来源后填写对应凭据，并可使用 **测试连接** 检查 API 配置。来源启用状态、凭据和资料/媒体类别偏好分别保存。
+
+| 资料来源 | 凭据 | 查询方式与限制 |
+|---|---|---|
+| TheGamesDB | TheGamesDB API Key | 按游戏名称搜索，并从 TheGamesDB 平台目录解析平台 ID；受 API 月度额度限制 |
+| ArcadeDB | 无需 API Key | 仅适用于 Arcade 平台和兼容的 MAME ROM-set 短文件名；查询按单连接顺序执行 |
+| IGDB | Twitch Developer Client ID 和 Client Secret | 使用 OAuth Client Credentials 获取令牌，通过 IGDB v4 查询；API 限制为每秒最多 4 次请求 |
+| MobyGames | MobyGames API Key | 使用 API v2；需要有效 API 订阅，Hobbyist 级别建议每 5 秒最多请求一次，部分资料字段受订阅等级限制 |
+
+TheGamesDB、IGDB 和 MobyGames 的 API 凭据均保存在本机，并使用 Windows DPAPI 加密。ArcadeDB 查询使用 ROM 文件名去除扩展名后的 MAME 短名称；它不是通用的家用机 ROM 名称搜索服务。
+
+每个资料来源的媒体分别保存到 `GameData/<platform>/<source>/` 下，避免不同来源的图片和视频相互覆盖。刮削结果会写入对应来源的 `gamelist.xml`。某个来源没有提供的资料字段或媒体类别会保持为空，不会伪造数据。
 
 ## 网络代理
 
@@ -140,7 +156,8 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 - **Platform:** Windows x64
 - **Technology:** C# / .NET 8 / Windows Forms
 - **License:** [GPL-3.0](LICENSE)
-- **Currently integrated metadata source:** ScreenScraper
+- **Stable v0.2.0 metadata source:** ScreenScraper
+- **Additional sources in the main development branch:** TheGamesDB, ArcadeDB, IGDB, and MobyGames (integration is still being refined)
 
 ## Download
 
@@ -149,13 +166,13 @@ Visit [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releas
 ## Features
 
 - **ROM scanning and identification:** Scan ROM directories and identify platforms automatically or select them manually. Supports individual and batch processing.
-- **Metadata scraping:** Retrieve game information from ScreenScraper. Match games using CRC32, MD5, and SHA-1 hashes; if no hash match is found, search by ROM filename and let the user choose the correct candidate.
+- **Multi-source metadata scraping:** The stable v0.2.0 release uses ScreenScraper. The main development branch adds TheGamesDB, ArcadeDB, IGDB, and MobyGames, which can be enabled and selected in Metadata Sources. ScreenScraper supports ROM hash matching; other providers use their own title-search or MAME ROM-set matching rules.
 - **Media downloading and management:** Download box art, screenshots, title screens, logos, videos, fan art, and PDF manuals. Supports individual or batch downloads, skipping existing files, overwriting, and cancellation.
 - **ES-DE game lists:** View, edit, and save `gamelist.xml` files, including game information and media paths.
 - **Localization:** Match Chinese game titles using RomNameCN datasets and translate game descriptions with the user's own Gemini API key.
 - **Networking and security:** Supports HTTP, HTTPS, and SOCKS5 proxies. User credentials are protected with Windows DPAPI. Includes runtime logs and automatic backups before saving XML files.
 
-> **Metadata source status:** ScreenScraper account configuration, metadata lookup, and media downloading are integrated in the current release. Other metadata providers are not yet available and may be added in future versions. Actual availability depends on ScreenScraper service status, account permissions, and API quotas.
+> **Metadata source status:** The v0.2.0 stable package available from GitHub Releases includes ScreenScraper only. The current main development branch adds API clients and source-select scraping workflows for TheGamesDB, ArcadeDB, IGDB, and MobyGames; these integrations are still undergoing real-account and platform testing. Available fields, media categories, and request quotas vary by provider, account permissions, and subscription tier.
 
 ## Workflow
 
@@ -186,6 +203,21 @@ The ScreenScraper application developer ID and password identify GMM itself; the
 Maintainers can configure these values under the repository's **Settings → Secrets and variables → Actions**. Never commit credentials to source code. Please note that developer credentials embedded in a distributed desktop application may still be extracted by a determined user. Injecting them at build time keeps them out of the public source repository, but does not provide the confidentiality of a server-side credential relay.
 
 Personal account credentials are encrypted with Windows DPAPI and bound to the current Windows user profile. Do not copy the settings file to transfer credentials to another Windows account.
+
+## Other metadata sources
+
+On the **Metadata Sources** page, enable the providers you want to use, select a provider to enter its credentials, and use **Test Connection** to verify the API configuration. Enabled providers, credentials, and metadata/media category preferences are saved separately.
+
+| Provider | Credentials | Search method and limitations |
+|---|---|---|
+| TheGamesDB | TheGamesDB API key | Searches by game title and resolves platform IDs from TheGamesDB's own platform catalogue; subject to monthly API quotas |
+| ArcadeDB | No API key required | Supports the Arcade platform and compatible MAME ROM-set short names only; requests are serialized |
+| IGDB | Twitch Developer Client ID and Client Secret | Uses OAuth Client Credentials and IGDB v4; limited to 4 API requests per second |
+| MobyGames | MobyGames API key | Uses API v2; requires an active API subscription. Hobbyist access should be paced at one request every five seconds, and some fields depend on subscription tier |
+
+TheGamesDB, IGDB, and MobyGames API credentials are stored locally and protected with Windows DPAPI. ArcadeDB removes the ROM extension and searches using the MAME short name; it is not a general-purpose title search service for home-console ROMs.
+
+Each provider's media is stored separately under `GameData/<platform>/<source>/` to prevent artwork and videos from different sources from overwriting each other. Scraped results are saved to that provider's own `gamelist.xml`. Fields or media categories not supplied by a provider are left empty rather than fabricated.
 
 ## Network proxy
 
