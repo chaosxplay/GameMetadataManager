@@ -165,6 +165,94 @@ public sealed class GamelistXmlStore
         }
     }
 
+    public async Task<int> UpdateLocalizationAsync(string xmlPath, IEnumerable<GameMetadata> games,
+        CancellationToken token = default)
+    {
+        if (!File.Exists(xmlPath))
+            throw new FileNotFoundException("找不到要更新的 gamelist.xml。", xmlPath);
+
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
+        XDocument document;
+        await using (var stream = File.OpenRead(xmlPath))
+        using (var reader = XmlReader.Create(stream, settings))
+            document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
+
+        var root = document.Root;
+        if (root is null || root.Name != "gameList")
+            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+
+        var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var gameList = games.ToList();
+        var byFullPath = gameList
+            .Select(game => (Game: game, Key: NormalizeFullPath(game.RomPath)))
+            .Where(item => item.Key.Length > 0)
+            .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single().Game, StringComparer.OrdinalIgnoreCase);
+        var byFileName = gameList
+            .GroupBy(game => NormalizeFileName(string.IsNullOrWhiteSpace(game.FileName)
+                ? game.RomPath : game.FileName), StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Key.Length > 0 && group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
+
+        var updated = 0;
+        foreach (var element in root.Elements("game"))
+        {
+            token.ThrowIfCancellationRequested();
+            var rom = Value(element, "path");
+            if (string.IsNullOrWhiteSpace(rom)) continue;
+
+            var resolvedPath = NormalizeFullPath(Path.IsPathRooted(rom)
+                ? rom
+                : Path.Combine(xmlDirectory, rom.Replace('/', Path.DirectorySeparatorChar)));
+            GameMetadata? game = null;
+            if (resolvedPath.Length > 0)
+                byFullPath.TryGetValue(resolvedPath, out game);
+            if (game is null)
+                byFileName.TryGetValue(NormalizeFileName(rom), out game);
+            if (game is null) continue;
+
+            if (!string.IsNullOrWhiteSpace(game.Name))
+                SetElementValue(element, "name", game.Name);
+            if (!string.IsNullOrWhiteSpace(game.Description))
+                SetElementValue(element, "desc", game.Description);
+            updated++;
+        }
+
+        if (updated == 0)
+            throw new InvalidDataException("没有找到可对应的游戏记录，未修改原始 gamelist.xml。");
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var writerSettings = new XmlWriterSettings
+            {
+                Async = true,
+                Indent = true,
+                Encoding = new System.Text.UTF8Encoding(false)
+            };
+            await using (var writer = XmlWriter.Create(temp, writerSettings))
+                await document.SaveAsync(writer, SaveOptions.None, token);
+            File.Move(temp, xmlPath, true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+
+        return updated;
+    }
+
+    private static void SetElementValue(XElement parent, string name, string value)
+    {
+        var element = parent.Element(name);
+        if (element is null)
+            parent.Add(new XElement(name, value));
+        else
+            element.Value = value;
+    }
+
     private static string ResolvePlatformId(string directory)
     {
         var folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(directory));
