@@ -1899,7 +1899,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     Margin = new Padding(3, 2, 3, 2), Padding = Padding.Empty
                 };
                 nameRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-                nameRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88));
+                nameRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 136));
                 nameRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
                 var searchButton = CreateActionButton("搜索", async () =>
                 {
