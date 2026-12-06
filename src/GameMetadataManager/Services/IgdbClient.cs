@@ -364,7 +364,6 @@ public sealed class IgdbClient : IDisposable
             case "atarijaguarcd": yield return "Atari Jaguar CD"; break;
             case "atarist": yield return "Atari ST"; break;
             case "amiga": yield return "Amiga"; break;
-            case "atarist": yield return "Atari ST"; break;
             case "vic20": yield return "Commodore VIC-20"; break;
             case "amigacd32": yield return "Amiga CD32"; break;
             case "c64": yield return "Commodore 64"; break;
