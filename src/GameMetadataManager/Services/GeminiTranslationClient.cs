@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using GameMetadataManager.Domain;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace GameMetadataManager.Services;
 
@@ -20,7 +21,7 @@ public sealed class GeminiTranslationClient : IDisposable
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException("请先配置 Gemini API Key。");
 
-        const string promptPrefix = "请将下面的电子游戏简介完整翻译成准确、自然的简体中文。必须逐句翻译，不能摘要、删减、合并或跳过任何信息；保留所有事实、情节、人物、玩法、时间、评价和结尾。译文应覆盖原文全部内容。只输出译文，不要解释。";
+        const string promptPrefix = "请将下面的电子游戏简介完整翻译成准确、自然的简体中文。必须逐句翻译，不能摘要、删减或跳过任何信息；保留所有事实、情节、人物、玩法、时间、评价和结尾。译文应覆盖原文全部内容。输出为连续的单段文字，不要换行、分段、项目符号或额外解释。中文与英文、数字的相邻位置应使用一个空格，中文标点之后紧接英文或数字时也应留一个空格。只输出译文。";
         var prompt = promptPrefix + "\n\n原文：\n" + description;
         string[] models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
         int[] delaysSeconds = [2, 5, 10];
@@ -61,7 +62,7 @@ public sealed class GeminiTranslationClient : IDisposable
                         lastResponseError = $"模型 {candidateModel} 返回空译文或因 MAX_TOKENS 截断（finishReason={finishReason ?? "未知"}）。";
                         break;
                     }
-                    return translated;
+                    return NormalizeTranslatedDescription(translated);
                 }
 
                 var status = (int)response.StatusCode;
@@ -84,5 +85,20 @@ public sealed class GeminiTranslationClient : IDisposable
         throw new InvalidOperationException("所有 Gemini 候选模型均未能返回可用译文。" +
             (details.Length > 0 ? details : ""));
     }
+    private static string NormalizeTranslatedDescription(string value)
+    {
+        // ES-DE renders descriptions more consistently when each description is a
+        // single paragraph and CJK/Latin runs have explicit word boundaries.
+        var text = Regex.Replace(value ?? "", @"\\s+", " ").Trim();
+        if (text.Length == 0) return text;
+
+        const string cjk = @"[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF]";
+        text = Regex.Replace(text, $@"({cjk})([A-Za-z0-9])", "$1 $2");
+        text = Regex.Replace(text, $@"([A-Za-z0-9])({cjk})", "$1 $2");
+        text = Regex.Replace(text, @"([，。！？；：、（）《》「」『』【】…])([A-Za-z0-9])", "$1 $2");
+        text = Regex.Replace(text, @"[ \\t]+([，。！？；：、。！？；：])", "$1");
+        return Regex.Replace(text, @" {2,}", " ").Trim();
+    }
+
     public void Dispose() => _http.Dispose();
 }
