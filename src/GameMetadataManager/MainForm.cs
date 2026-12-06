@@ -2455,7 +2455,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         public void Resume()
         {
-            lock (_sync) _resume.TrySetResult();
+            lock (_sync) _resume.TrySetResult(true);
         }
 
         public Task WaitAsync(CancellationToken token = default)
