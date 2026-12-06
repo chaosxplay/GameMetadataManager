@@ -51,6 +51,8 @@ public sealed class MainForm : Form
     private readonly Dictionary<Control, bool> _busyControlStates = new();
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
+    private ListBox? _providerSettingsList;
+    private readonly ComboBox _scrapeProviderBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     private string _currentFolder = "";
     private string _currentGamelistPath = "";
     private string _directoryScrapePlatformId = "";
@@ -206,6 +208,9 @@ public sealed class MainForm : Form
         gameActions.Controls.Add(new Label { Text = "平台：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         _platformBox.Width = 190;
         gameActions.Controls.Add(_platformBox);
+        gameActions.Controls.Add(new Label { Text = "刮削来源：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
+        _scrapeProviderBox.Width = 170;
+        gameActions.Controls.Add(_scrapeProviderBox);
 
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 27, Padding = new Padding(3, 4, 3, 2) };
         _folderLabel.AutoEllipsis = true;
@@ -476,7 +481,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationPage.Controls.Add(localizationFooter);
         localizationPage.Controls.Add(localizationHeader);
 
-        var sourcePage = CreatePage("source", "资料来源", "勾选需要启用的来源；点击来源名称配置凭据。当前选中的来源用于游戏刮削。");
+        var sourcePage = CreatePage("source", "资料来源", "勾选可用作刮削源的服务；在“来源设置”列表中选择服务以配置凭据和资料类别。实际刮削来源在“游戏刮削”页面单独选择。");
         var sourceLayout = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(2),
@@ -484,8 +489,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         sourceLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         sourceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-        var sourceSplit = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300));
+        var sourceSplit = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1 };
+        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
+        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
         sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var providerList = new CheckedListBox
         {
@@ -494,29 +500,28 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         providerList.Items.AddRange(new object[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "HFSDB" });
         providerList.SetItemChecked(0, true);
-        providerList.SelectedIndex = 0;
-        var providerGroup = new GroupBox { Text = "资料来源（点击切换）", Dock = DockStyle.Fill, Padding = new Padding(8) };
+        var providerGroup = new GroupBox { Text = "启用刮削源（勾选）", Dock = DockStyle.Fill, Padding = new Padding(8) };
         providerGroup.Controls.Add(providerList);
+        var providerSettingsList = new ListBox
+        {
+            Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Microsoft YaHei UI", 10F),
+            BorderStyle = BorderStyle.None, ItemHeight = 34
+        };
+        providerSettingsList.Items.AddRange(new object[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "HFSDB" });
+        providerSettingsList.SelectedIndex = 0;
+        var providerSettingsGroup = new GroupBox { Text = "来源设置（选择）", Dock = DockStyle.Fill, Padding = new Padding(8) };
+        providerSettingsGroup.Controls.Add(providerSettingsList);
         var providerSettingsHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 8, 4), BackColor = Color.White };
         sourceSplit.Controls.Add(providerGroup, 0, 0);
-        sourceSplit.Controls.Add(providerSettingsHost, 1, 0);
+        sourceSplit.Controls.Add(providerSettingsGroup, 1, 0);
+        sourceSplit.Controls.Add(providerSettingsHost, 2, 0);
         sourceLayout.Controls.Add(sourceSplit, 0, 0);
         var sourceSaveBar = new Panel { Dock = DockStyle.Fill, Padding = new Padding(4, 6, 4, 0) };
         var sourceSaveButton = CreateActionButton("保存来源设置", async () =>
         {
-            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
-            {
-                settingsPanel.SaveChanges();
-                settingsPanel.Settings.EnabledMetadataSources = _providerList?.CheckedItems
-                    .Cast<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? ["ScreenScraper"];
-                if (settingsPanel.Settings.EnabledMetadataSources.Count == 0)
-                    settingsPanel.Settings.EnabledMetadataSources.Add("ScreenScraper");
-                settingsPanel.Settings.LastSelectedMetadataSource =
-                    _providerList?.SelectedItem?.ToString() ?? "ScreenScraper";
-                await _settingsStore.SaveAsync(settingsPanel.Settings);
-                _statusLabel.Text = "资料来源设置已保存";
-                Log("资料来源凭据与类别偏好已保存；媒体输出目录固定为 GameData。");
-            }
+            await SaveSourceSettingsAsync();
+            _statusLabel.Text = "资料来源设置已保存";
+            Log("资料来源凭据、启用状态与类别偏好已保存；媒体输出目录固定为 GameData。");
         });
         sourceSaveButton.Size = new Size(150, 34);
         sourceSaveBar.Controls.Add(sourceSaveButton);
@@ -524,13 +529,25 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         sourcePage.Controls.Add(sourceLayout);
         _sourceSettingsHost = providerSettingsHost;
         _providerList = providerList;
-        providerList.SelectedIndexChanged += (_, _) =>
+        _providerSettingsList = providerSettingsList;
+        providerSettingsList.SelectedIndexChanged += (_, _) =>
         {
             if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
             {
-                settingsPanel.SelectProvider(providerList.SelectedItem?.ToString() ?? "ScreenScraper");
+                settingsPanel.SelectProvider(providerSettingsList.SelectedItem?.ToString() ?? "ScreenScraper");
                 UiText.ApplyTraditional(settingsPanel);
             }
+        };
+        providerList.ItemCheck += (_, _) =>
+        {
+            if (IsHandleCreated)
+                BeginInvoke(new Action(RefreshScrapeProviderChoices));
+        };
+        _scrapeProviderBox.SelectedIndexChanged += (_, _) =>
+        {
+            if (!string.IsNullOrWhiteSpace(_currentFolder) &&
+                PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
+                _currentGamelistPath = AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider());
         };
 
         var networkPage = CreatePage("network", UiText.Get("Nav_OtherSettings"), UiText.Get("Page_OtherSettings_Description"));
@@ -752,6 +769,49 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
+    private async Task SaveSourceSettingsAsync()
+    {
+        if (_sourceSettingsHost?.Controls.Count == 0 ||
+            _sourceSettingsHost?.Controls[0] is not SourceSettingsForm settingsPanel)
+            return;
+
+        settingsPanel.SaveChanges();
+        settingsPanel.Settings.EnabledMetadataSources = _providerList?.CheckedItems
+            .Cast<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? ["ScreenScraper"];
+        if (settingsPanel.Settings.EnabledMetadataSources.Count == 0)
+            settingsPanel.Settings.EnabledMetadataSources.Add("ScreenScraper");
+        settingsPanel.Settings.LastSelectedMetadataSource =
+            _providerSettingsList?.SelectedItem?.ToString() ?? "ScreenScraper";
+        await _settingsStore.SaveAsync(settingsPanel.Settings);
+    }
+
+    private void RefreshScrapeProviderChoices()
+    {
+        if (_providerList is null || _scrapeProviderBox.IsDisposed) return;
+        var enabled = _providerList.CheckedItems.Cast<string>().ToArray();
+        if (enabled.Length == 0)
+        {
+            var screenScraperIndex = _providerList.Items.IndexOf("ScreenScraper");
+            if (screenScraperIndex >= 0)
+            {
+                _providerList.SetItemChecked(screenScraperIndex, true);
+                enabled = ["ScreenScraper"];
+            }
+        }
+
+        var previous = _scrapeProviderBox.SelectedItem?.ToString();
+        _scrapeProviderBox.BeginUpdate();
+        try
+        {
+            _scrapeProviderBox.Items.Clear();
+            _scrapeProviderBox.Items.AddRange(enabled.Cast<object>().ToArray());
+            var selectedIndex = previous is null ? -1 : Array.FindIndex(enabled,
+                provider => provider.Equals(previous, StringComparison.OrdinalIgnoreCase));
+            _scrapeProviderBox.SelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
+        }
+        finally { _scrapeProviderBox.EndUpdate(); }
+    }
+
     private async Task LoadSettingsAsync()
     {
         var settings = await _settingsStore.LoadAsync();
@@ -766,17 +826,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             if (!_providerList.CheckedItems.Cast<string>().Any())
                 _providerList.SetItemChecked(0, true);
-            var selectedIndex = _providerList.Items.IndexOf(settings.LastSelectedMetadataSource);
-            if (selectedIndex >= 0 && _providerList.GetItemChecked(selectedIndex))
-                _providerList.SelectedIndex = selectedIndex;
-            else
-                _providerList.SelectedIndex = 0;
+            var selectedIndex = _providerSettingsList?.Items.IndexOf(settings.LastSelectedMetadataSource) ?? -1;
+            if (_providerSettingsList is not null)
+                _providerSettingsList.SelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
+            RefreshScrapeProviderChoices();
         }
         if (_sourceSettingsHost is not null && _sourceSettingsHost.Controls.Count == 0)
         {
             var sourcePanel = new SourceSettingsForm(settings) { Dock = DockStyle.Fill };
             _sourceSettingsHost.Controls.Add(sourcePanel);
-            sourcePanel.SelectProvider(_providerList?.SelectedItem?.ToString() ?? "ScreenScraper");
+            sourcePanel.SelectProvider(_providerSettingsList?.SelectedItem?.ToString() ?? "ScreenScraper");
         }
         var restoreLastFolder = Directory.Exists(settings.LastRomFolder);
         if (restoreLastFolder)
@@ -862,7 +921,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private string GetActiveMetadataProvider()
     {
-        var provider = _providerList?.SelectedItem?.ToString() ?? "ScreenScraper";
+        var provider = _scrapeProviderBox.SelectedItem?.ToString() ?? "ScreenScraper";
         return provider is "ScreenScraper" or "TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames"
             ? provider : "ScreenScraper";
     }
@@ -2026,7 +2085,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         if (!EnsureScrapePlatformSelected(selectedGames)) return;
 
-        var activeProvider = _providerList?.SelectedItem?.ToString() ?? "ScreenScraper";
+        await SaveSourceSettingsAsync();
+        var activeProvider = _scrapeProviderBox.SelectedItem?.ToString() ?? "ScreenScraper";
         if (!activeProvider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
         {
             if (activeProvider is not ("TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames"))
