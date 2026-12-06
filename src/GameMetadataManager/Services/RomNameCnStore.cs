@@ -108,9 +108,11 @@ public sealed class RomNameCnStore
             loaded++;
             foreach (var game in group)
             {
-                var romPath = game.RomPath ?? "";
-                var romFileName = Path.GetFileNameWithoutExtension(romPath.Replace('/', Path.DirectorySeparatorChar)
-                    .Replace('\\', Path.DirectorySeparatorChar));
+                // Prefer the scanner's explicit filename, then fall back to the ROM path.
+                // RomNameCN tables identify ROMs by their base filename without extension.
+                var romFileName = GetRomBaseName(game.FileName);
+                if (string.IsNullOrWhiteSpace(romFileName))
+                    romFileName = GetRomBaseName(game.RomPath);
                 var mapped = LookupRomNameCn(table, romFileName, game.Name);
                 if (string.IsNullOrWhiteSpace(mapped)) { unmatched++; continue; }
                 if (!string.Equals(game.Name, mapped, StringComparison.Ordinal))
@@ -168,7 +170,15 @@ public sealed class RomNameCnStore
     private static string NormalizeRomNameWithoutRegion(string value) =>
         NormalizeRomNameKey(Regex.Replace(value, @"\s*[（(\[].*?[）)\]]", ""));
     private static string NormalizeRomNameColonHyphen(string value) =>
-        NormalizeRomNameKey(Regex.Replace(value, @"\\s*:\\s*", " - "));
+        NormalizeRomNameKey(Regex.Replace(value, @"\s*:\s*", " - "));
+
+    private static string GetRomBaseName(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return "";
+        var normalized = path.Trim().Replace('/', Path.DirectorySeparatorChar)
+            .Replace('\\', Path.DirectorySeparatorChar);
+        return NormalizeRomNameKey(Path.GetFileNameWithoutExtension(normalized));
+    }
 
     private static string? FindUniqueMatch(Dictionary<string, string> table, string key, Func<string, string> normalize)
     {
