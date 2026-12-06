@@ -856,8 +856,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         foreach (var game in _games)
             if (string.IsNullOrWhiteSpace(game.PlatformId) || game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase)) game.PlatformId = platformId;
         if (string.IsNullOrWhiteSpace(_currentGamelistPath) || !File.Exists(_currentGamelistPath))
-            _currentGamelistPath = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
+            _currentGamelistPath = AppPaths.GetGamelistPath(platformId, GetActiveMetadataProvider());
         Log("已手动指定目录平台：" + platformId + "；刮削输出目录已确定。");
+    }
+
+    private string GetActiveMetadataProvider()
+    {
+        var provider = _providerList?.SelectedItem?.ToString() ?? "ScreenScraper";
+        return provider is "ScreenScraper" or "TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames"
+            ? provider : "ScreenScraper";
     }
 
     private bool EnsureScrapePlatformSelected(IEnumerable<GameMetadata> games)
@@ -924,7 +931,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ApplyLocalizationPlatformSelection();
 
             _currentGamelistPath = PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
-                ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, "ScreenScraper") : "";
+                ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider()) : "";
             _localizationPathLabel.Text = string.IsNullOrWhiteSpace(_currentGamelistPath)
                 ? "当前文件：使用游戏列表中已载入的记录"
                 : "当前文件：" + _currentGamelistPath;
