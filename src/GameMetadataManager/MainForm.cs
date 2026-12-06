@@ -1523,8 +1523,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
         if (includeMetadata)
         {
-            if (!string.IsNullOrWhiteSpace(result.Name)) game.Name = result.Name;
-            if (!string.IsNullOrWhiteSpace(result.Synopsis)) game.Description = result.Synopsis;
+            if (!game.HasLocalizedName && !string.IsNullOrWhiteSpace(result.Name))
+                game.Name = result.Name;
+            else if (game.HasLocalizedName)
+                Log($"保留已有中文游戏名称：{game.Name}");
+
+            if (!game.HasLocalizedDescription && !string.IsNullOrWhiteSpace(result.Synopsis))
+                game.Description = result.Synopsis;
+            else if (game.HasLocalizedDescription)
+                Log($"保留已有中文游戏简介：{game.Name}");
             if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
             if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
             if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
