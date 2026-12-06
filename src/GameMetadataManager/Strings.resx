@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>游戏资料管理器 - Game Metadata Manager</value></data>
   <data name="Nav_GameScrape" xml:space="preserve"><value>游戏刮削</value></data>
-  <data name="Nav_GameList" xml:space="preserve"><value>游戏列表</value></data>
+  <data name="Nav_GameList" xml:space="preserve"><value>列表编辑</value></data>
   <data name="Nav_Localization" xml:space="preserve"><value>中文化</value></data>
   <data name="Nav_Sources" xml:space="preserve"><value>资料来源</value></data>
   <data name="Nav_OtherSettings" xml:space="preserve"><value>其他设置</value></data>
