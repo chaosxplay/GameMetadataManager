@@ -107,7 +107,7 @@ internal sealed class SourceSettingsForm : UserControl
             "IGDB" => new[] { ("ClientId", "Client ID", false), ("ClientSecret", "Client Secret", true) },
             "MobyGames" => new[] { ("ApiKey", "API Key", true) },
             "TheGamesDB" => new[] { ("ApiKey", "API Key", true) },
-            "ArcadeDB" => new[] { ("ApiKey", "API Key", true) },
+            "ArcadeDB" => Array.Empty<(string, string, bool)>(),
             "HFSDB" => new[] { ("ApiKey", "API Key", true) },
             _ => new[] { ("ApiKey", "API Key", true) }
         };
@@ -132,9 +132,15 @@ internal sealed class SourceSettingsForm : UserControl
             layout.Controls.Add(new Label { Text = label + "：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, i);
             layout.Controls.Add(box, 1, i);
         }
-        var note = provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
-            ? "只需填写个人 ScreenScraper 账号和密码；开发者凭据由 GMM 发布版本提供。"
-            : "请填写该来源提供的凭据。该来源目前尚未接入 GMM 实际查询 API，保存仅用于配置。";
+        var note = provider switch
+        {
+            "ScreenScraper" => "只需填写个人 ScreenScraper 账号和密码；开发者凭据由 GMM 发布版本提供。",
+            "TheGamesDB" => "需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。",
+            "IGDB" => "需要 Twitch Developer 应用的 Client ID 和 Client Secret，使用 OAuth Client Credentials 获取访问令牌。",
+            "MobyGames" => "需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。",
+            "ArcadeDB" => "无需 API Key。使用 MAME ROM-set 文件名查询，仅适用于 Arcade 平台和兼容的 MAME ROM。",
+            _ => "请填写该来源提供的 API 凭据。"
+        };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         layout.Controls.Add(new Label
         {
