@@ -248,7 +248,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
 
-        var listPage = CreatePage("list", "游戏列表", "手工编辑当前游戏目录或指定 gamelist.xml 中的游戏资料。");
+        var listPage = CreatePage("list", UiText.Get("Nav_GameList"), "手工编辑当前游戏目录或指定 gamelist.xml 中的游戏资料。");
         var listTools = new FlowLayoutPanel
         {
             Dock = DockStyle.Bottom, Height = 48, WrapContents = false, AutoScroll = true,
@@ -515,8 +515,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         networkPage.Controls.Add(networkPanel);
 
         AddNavigation("game-select", UiText.Get("Nav_GameScrape"));
-        AddNavigation("list", UiText.Get("Nav_GameList"));
         AddNavigation("localization", UiText.Get("Nav_Localization"));
+        AddNavigation("list", UiText.Get("Nav_GameList"));
         AddNavigation("source", UiText.Get("Nav_Sources"));
         AddNavigation("network", UiText.Get("Nav_OtherSettings"));
 
