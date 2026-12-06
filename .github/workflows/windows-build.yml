@@ -171,7 +171,7 @@ jobs:
           # directory here (not the already-compressed ZIP) to avoid ZIP-in-ZIP.
           path: publish/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
