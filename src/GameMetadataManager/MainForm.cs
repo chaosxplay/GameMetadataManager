@@ -713,11 +713,45 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
+        // Imported gamelists can have an unrecognised XML folder name. Resolve that
+        // case from the explicit UI choice, the directory choice, or a single
+        // unambiguous platform already detected in the scanned ROM set.
+        var selectedPlatformId = ResolvePlatformId(_platformBox.Text);
+        var directoryPlatformId = PlatformDefinition.All.Any(p =>
+            p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+            ? _directoryScrapePlatformId : null;
+        var knownPlatforms = _games.Select(g => g.PlatformId)
+            .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var inferredFolderPlatformId = InferPlatformIdFromFolderName(_currentFolder);
+        var fallbackPlatformId = selectedPlatformId ?? directoryPlatformId ??
+            (knownPlatforms.Length == 1 ? knownPlatforms[0] : null) ?? inferredFolderPlatformId;
+
+        var unknownGames = _games.Where(g => string.IsNullOrWhiteSpace(g.PlatformId) ||
+            g.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (unknownGames.Length > 0 && !string.IsNullOrWhiteSpace(fallbackPlatformId))
+        {
+            foreach (var game in unknownGames) game.PlatformId = fallbackPlatformId;
+            Log($"RomNameCN：将 {unknownGames.Length} 个未识别平台的游戏按当前平台设置为 {fallbackPlatformId}。");
+        }
+        else if (unknownGames.Length > 0)
+        {
+            MessageBox.Show(this,
+                $"当前有 {unknownGames.Length} 个游戏的平台仍为 unknown，程序无法判断应加载哪一份 RomNameCN 数据。\r\n\r\n请先在“游戏选择”顶部的平台框中明确选择游戏平台，然后再点击“匹配中文名称”。不会再尝试下载或查找 unknown.csv。",
+                "需要指定游戏平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _platformBox.Focus();
+            return;
+        }
+
         SetBusy(true, "正在检查 RomNameCN 数据…");
         try
         {
             var settings = await _settingsStore.LoadAsync();
-            var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId), settings);
+            var platformIds = _games.Select(game => game.PlatformId)
+                .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            Log("RomNameCN：准备加载平台表：" + string.Join("、", platformIds));
+            var downloaded = await _romNameCnStore.EnsureTablesAsync(platformIds, settings);
             if (downloaded > 0) Log($"首次自动下载 RomNameCN 平台表：{downloaded} 个");
             var result = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             RefreshGameRows();
@@ -726,19 +760,25 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ? "无"
                 : string.Join("、", result.MissingPlatforms.Select(id =>
                 {
+                    if (id == "未识别平台") return "未识别平台（请在顶部选择平台）";
+                    var csvName = RomNameCnStore.GetCsvFileName(id);
                     var platform = PlatformDefinition.All.FirstOrDefault(item =>
                         item.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
-                    return platform is null ? id + ".csv" : $"{id}.csv（{platform.DisplayName}）";
+                    return csvName is not null
+                        ? $"{csvName}（{platform?.DisplayName ?? id}）"
+                        : $"{id}（RomNameCN 暂无对应数据表）";
                 }));
+            Log($"RomNameCN 结果：应用 {result.Applied}，读取平台表 {result.TablesLoaded}，缺少平台表 {result.TablesMissing}，未匹配游戏 {result.UnmatchedGames}。");
             MessageBox.Show(this,
-                $"中文名称应用完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n存在名称冲突：{result.AmbiguousRows}\r\n\r\n" +
-                $"缺少的文件：{missingDetails}\r\n\r\nCSV 文件目录：{AppPaths.RomNameCnDirectory}\r\n文件名格式：平台 ID.csv（例如 nes.csv、3ds.csv）\r\nCSV 列格式：rom,chinese_name\r\n请保存 gamelist.xml 以保留修改。",
+                $"中文名称应用完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n存在名称冲突：{result.AmbiguousRows}\r\n\r\n" +
+                $"缺少的文件：{missingDetails}\r\n\r\nCSV 文件目录：{AppPaths.RomNameCnDirectory}\r\nCSV 文件名：使用 RomNameCN 上游原始文件名（例如 Nintendo - Nintendo Entertainment System.csv）\r\nCSV 列：Name EN,Name CN\r\n请保存 gamelist.xml 以保留修改。",
                 "RomNameCN 中文名称应用结果", MessageBoxButtons.OK,
                 result.TablesMissing > 0 || result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
             _statusLabel.Text = "RomNameCN 中文名称应用失败";
+            Log("RomNameCN 应用异常：" + ex.Message);
             MessageBox.Show(this, ex.Message, "中文名称应用失败",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
@@ -1015,6 +1055,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+            // Reflect edits made in the metadata editor immediately in the game list.
+            RefreshGameRows();
             _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
             Log($"保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
             MessageBox.Show(this, $"已保存 {_games.Count} 条记录。\r\n{_currentGamelistPath}", "保存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
