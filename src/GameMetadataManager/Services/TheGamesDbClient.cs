@@ -10,7 +10,7 @@ namespace GameMetadataManager.Services;
 /// </summary>
 public sealed class TheGamesDbClient : IDisposable
 {
-    private const string ApiBase = "https://api.thegamesdb.net/v1";
+    private const string ApiBase = "https://api.thegamesdb.net";
     private readonly HttpClient _http;
     private readonly string _apiKey;
     private static readonly SemaphoreSlim CatalogueGate = new(1, 1);
@@ -23,15 +23,16 @@ public sealed class TheGamesDbClient : IDisposable
     public TheGamesDbClient(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        if (!settings.ApiCredentials.TryGetValue("TheGamesDB.ApiKey", out _apiKey!) ||
-            string.IsNullOrWhiteSpace(_apiKey))
+        if (!settings.ApiCredentials.TryGetValue("TheGamesDB.ApiKey", out var apiKey) ||
+            string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException("请先在“资料来源”中填写 TheGamesDB API Key。");
+        _apiKey = apiKey.Trim();
         _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
     }
 
     public async Task<string> TestApiKeyAsync(CancellationToken cancellationToken = default)
     {
-        using var document = await GetDocumentAsync("API/Limit",
+        using var document = await GetDocumentAsync("v1/API/Limit",
             new Dictionary<string, string> { ["apikey"] = _apiKey }, cancellationToken);
         var root = document.RootElement;
         var status = ReadString(root, "status");
@@ -88,7 +89,7 @@ public sealed class TheGamesDbClient : IDisposable
             ["page"] = "0"
         };
 
-        using var document = await GetDocumentAsync("Games/ByGameName", query, cancellationToken);
+        using var document = await GetDocumentAsync("v1.1/Games/ByGameName", query, cancellationToken);
         var data = FindProperty(document.RootElement, "data");
         var games = FindProperty(data, "games");
         var results = EnumerateCollection(games)
@@ -115,7 +116,7 @@ public sealed class TheGamesDbClient : IDisposable
             ["fields"] = GameFields,
             ["include"] = "platform"
         };
-        using var document = await GetDocumentAsync("Games/ByGameID", query, cancellationToken);
+        using var document = await GetDocumentAsync("v1/Games/ByGameID", query, cancellationToken);
         var games = FindProperty(FindProperty(document.RootElement, "data"), "games");
         var game = EnumerateCollection(games).Select(ParseGame)
             .FirstOrDefault(item => item.Id == gameId);
@@ -130,7 +131,7 @@ public sealed class TheGamesDbClient : IDisposable
             ["apikey"] = _apiKey,
             ["games_id"] = gameId
         };
-        using var document = await GetDocumentAsync("Games/Images", query, cancellationToken);
+        using var document = await GetDocumentAsync("v1/Games/Images", query, cancellationToken);
         var data = FindProperty(document.RootElement, "data");
         var images = FindProperty(data, "images");
         JsonElement entries = images;
@@ -175,7 +176,7 @@ public sealed class TheGamesDbClient : IDisposable
                 DateTimeOffset.UtcNow - _platformCacheTime < TimeSpan.FromHours(12))
                 return _platformCache;
 
-            using var document = await GetDocumentAsync("Platforms",
+            using var document = await GetDocumentAsync("v1/Platforms",
                 new Dictionary<string, string> { ["apikey"] = _apiKey }, cancellationToken);
             var data = FindProperty(document.RootElement, "data");
             var platforms = FindProperty(data, "platforms");
@@ -239,10 +240,12 @@ public sealed class TheGamesDbClient : IDisposable
 
     private static TheGamesDbGame ParseGame(JsonElement item)
     {
-        var platform = FindProperty(item, "platform");
-        var genres = FindProperty(item, "genres");
+        var platformValue = FindProperty(item, "platform");
+        var platformId = platformValue.ValueKind == JsonValueKind.Object
+            ? ReadString(platformValue, "id") : platformValue.ToString();
         var developers = FindProperty(item, "developers");
         var publishers = FindProperty(item, "publishers");
+        var genres = FindProperty(item, "genres");
         return new TheGamesDbGame(
             ReadString(item, "id"),
             FirstNonEmpty(ReadString(item, "game_title"), ReadString(item, "name")),
@@ -250,7 +253,7 @@ public sealed class TheGamesDbClient : IDisposable
             ReadString(item, "release_date"),
             ReadString(item, "players"),
             ReadString(item, "rating"),
-            ReadString(item, "platform"),
+            platformId,
             JoinIds(developers),
             JoinIds(publishers),
             JoinIds(genres));
