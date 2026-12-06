@@ -13,9 +13,10 @@ public sealed class GeminiTranslationClient
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException("请先配置 Gemini API Key。");
-        var preferredModel = string.IsNullOrWhiteSpace(model) || model.Trim().Equals("gemini-2.5-flash", StringComparison.OrdinalIgnoreCase)
-            ? "gemini-3.1-flash-lite" : model.Trim();
-        var models = new[] { preferredModel, "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash" }
+        var preferredModel = string.IsNullOrWhiteSpace(model) || model.Trim().Equals("gemini-2.5-flash", StringComparison.OrdinalIgnoreCase) ||
+            model.Trim().Equals("gemini-3.1-flash-lite", StringComparison.OrdinalIgnoreCase)
+            ? "gemini-3.5-flash-lite" : model.Trim();
+        var models = new[] { preferredModel, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite" }
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var prompt = "你是一名电子游戏资料本地化译者。请将下面游戏的简介翻译为自然、准确、简体中文。" +
             "保留专有名词、作品名和原文中的事实，不要添加原文没有的信息。只输出译文，不要解释，不要加标题。\n\n" +
