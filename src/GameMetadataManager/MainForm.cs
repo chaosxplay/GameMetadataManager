@@ -49,6 +49,7 @@ public sealed class MainForm : Form
     private Button? _translationPauseButton;
     private AsyncPauseGate? _activePauseGate;
     private Button? _activePauseButton;
+    private readonly Dictionary<Control, bool> _busyControlStates = new();
     private Panel? _sourceSettingsHost;
     private CheckedListBox? _providerList;
     private string _currentFolder = "";
@@ -2332,31 +2333,41 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void SetBusy(bool busy, string? message = null)
     {
         UseWaitCursor = busy;
-        _tabs.Enabled = !busy;
-        var workspace = Controls.OfType<Panel>().FirstOrDefault();
-        if (workspace is not null)
+        if (busy)
         {
-            void SetChildControls(Control parent)
+            _busyControlStates.Clear();
+            _tabs.Enabled = false;
+            var workspace = Controls.OfType<Panel>().FirstOrDefault();
+            if (workspace is not null)
             {
-                foreach (Control child in parent.Controls)
+                void DisableInteractiveControls(Control parent)
                 {
-                    if (ReferenceEquals(child, _activePauseButton))
+                    foreach (Control child in parent.Controls)
                     {
-                        child.Enabled = busy;
-                        continue;
-                    }
-                    if (child.HasChildren)
-                    {
-                        child.Enabled = true;
-                        SetChildControls(child);
-                    }
-                    else
-                    {
-                        child.Enabled = !busy;
+                        _busyControlStates[child] = child.Enabled;
+                        if (ReferenceEquals(child, _activePauseButton))
+                        {
+                            child.Enabled = true;
+                        }
+                        else if (child.HasChildren)
+                        {
+                            DisableInteractiveControls(child);
+                        }
+                        else
+                        {
+                            child.Enabled = false;
+                        }
                     }
                 }
+                DisableInteractiveControls(workspace);
             }
-            SetChildControls(workspace);
+        }
+        else
+        {
+            foreach (var pair in _busyControlStates)
+                if (!pair.Key.IsDisposed) pair.Key.Enabled = pair.Value;
+            _busyControlStates.Clear();
+            _tabs.Enabled = true;
         }
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
