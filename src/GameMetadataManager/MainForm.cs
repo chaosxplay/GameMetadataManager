@@ -507,6 +507,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
             {
                 settingsPanel.SaveChanges();
+                settingsPanel.Settings.EnabledMetadataSources = _providerList?.CheckedItems
+                    .Cast<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? ["ScreenScraper"];
+                if (settingsPanel.Settings.EnabledMetadataSources.Count == 0)
+                    settingsPanel.Settings.EnabledMetadataSources.Add("ScreenScraper");
                 await _settingsStore.SaveAsync(settingsPanel.Settings);
                 _statusLabel.Text = "资料来源设置已保存";
                 Log("资料来源凭据与类别偏好已保存；媒体输出目录固定为 GameData。");
@@ -750,6 +754,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var settings = await _settingsStore.LoadAsync();
         _uiLanguageBox.SelectedIndex = settings.UiLanguage == "zh-TW" ? 1 : 0;
+        if (_providerList is not null)
+        {
+            for (var i = 0; i < _providerList.Items.Count; i++)
+            {
+                var provider = _providerList.Items[i]?.ToString() ?? "";
+                _providerList.SetItemChecked(i, settings.EnabledMetadataSources.Contains(
+                    provider, StringComparer.OrdinalIgnoreCase));
+            }
+            if (!_providerList.CheckedItems.Cast<string>().Any())
+                _providerList.SetItemChecked(0, true);
+        }
         if (_sourceSettingsHost is not null && _sourceSettingsHost.Controls.Count == 0)
         {
             var sourcePanel = new SourceSettingsForm(settings) { Dock = DockStyle.Fill };
