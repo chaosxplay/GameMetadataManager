@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional release tag to publish after a successful build (for example v0.1.1)'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -169,11 +174,13 @@ jobs:
           retention-days: 14
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $releaseTag = "${{ inputs.release_tag }}"
+          if ([string]::IsNullOrWhiteSpace($releaseTag)) { $releaseTag = $env:GITHUB_REF_NAME }
           $notes = @"
           Windows x64 release of Game Metadata Manager.
 
@@ -190,4 +197,4 @@ jobs:
           https://github.com/chaosxplay/GameMetadataManager
           "@
           $assets = @("GameMetadataManager-win-x64.zip")
-          gh release create "$env:GITHUB_REF_NAME" $assets --title "Game Metadata Manager $env:GITHUB_REF_NAME" --notes $notes
+          gh release create "$releaseTag" $assets --title "Game Metadata Manager $releaseTag" --notes $notes
