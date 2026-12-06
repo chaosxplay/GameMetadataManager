@@ -2399,8 +2399,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var detail = await tgdb.GetGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
             var images = await tgdb.GetImagesAsync(detail.Id, cancellationToken);
-            var media = new Dictionary<string, string>(MapTheGamesDbImages(images),
-                StringComparer.OrdinalIgnoreCase);
+            var media = MapTheGamesDbImages(images).ToDictionary(
+                item => item.Key, item => item.Value, StringComparer.OrdinalIgnoreCase);
             var videos = await tgdb.GetVideosAsync(detail.Id, cancellationToken);
             var directVideo = videos.FirstOrDefault(video =>
                 video.Type.Contains("mp4", StringComparison.OrdinalIgnoreCase) ||
