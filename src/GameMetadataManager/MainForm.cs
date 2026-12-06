@@ -2410,7 +2410,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Uri.TryCreate(directVideo.Url, UriKind.Absolute, out var directVideoUri) &&
                 !directVideoUri.Host.Contains("youtube", StringComparison.OrdinalIgnoreCase))
                 media["video"] = directVideo.Url;
-            return new ExternalScrapeResult(detail.Id, detail.Title, detail.Overview,
+            var theGamesDbDescription = string.IsNullOrWhiteSpace(detail.Overview)
+                ? "" : detail.Overview + Environment.NewLine + Environment.NewLine + "Data from TheGamesDB.net.";
+            return new ExternalScrapeResult(detail.Id, detail.Title, theGamesDbDescription,
                 detail.DeveloperIds, detail.PublisherIds, detail.ReleaseDate, detail.GenreIds,
                 detail.Players, NormalizeExternalRating(detail.Rating), media);
         }
