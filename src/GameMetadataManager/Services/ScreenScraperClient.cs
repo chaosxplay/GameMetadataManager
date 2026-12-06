@@ -11,55 +11,7 @@ public sealed class ScreenScraperClient : IDisposable
 
     public ScreenScraperClient(AppSettings settings)
     {
-        ArgumentNullException.ThrowIfNull(settings);
-        var handler = new SocketsHttpHandler { UseProxy = false };
-        var proxyType = string.IsNullOrWhiteSpace(settings.ProxyType)
-            ? "NONE"
-            : settings.ProxyType.Trim().ToUpperInvariant();
-        var proxyAddress = settings.ProxyAddress?.Trim() ?? "";
-
-        if (proxyType is not ("NONE" or "DIRECT"))
-        {
-            if (string.IsNullOrWhiteSpace(proxyAddress))
-                throw new ArgumentException("已启用代理，请填写代理服务器 IP / URL。", nameof(settings));
-            if (settings.ProxyPort is < 1 or > 65535)
-                throw new ArgumentException("代理端口必须是 1 到 65535 之间的整数。", nameof(settings));
-
-            var scheme = proxyType switch
-            {
-                "HTTP" => "http",
-                "HTTPS" => "https",
-                "SOCKS5" => "socks5",
-                _ => throw new ArgumentException("代理类型仅支持 HTTP、HTTPS、SOCKS5 或不使用代理。", nameof(settings))
-            };
-
-            var host = proxyAddress;
-            if (proxyAddress.Contains("://", StringComparison.Ordinal))
-            {
-                if (!Uri.TryCreate(proxyAddress, UriKind.Absolute, out var suppliedUri) ||
-                    string.IsNullOrWhiteSpace(suppliedUri.Host) ||
-                    !string.IsNullOrEmpty(suppliedUri.UserInfo) ||
-                    suppliedUri.AbsolutePath != "/" ||
-                    !string.IsNullOrEmpty(suppliedUri.Query) ||
-                    !string.IsNullOrEmpty(suppliedUri.Fragment))
-                    throw new ArgumentException("代理 URL 只能包含协议和服务器主机，不可包含路径、账号或参数。", nameof(settings));
-                host = suppliedUri.Host;
-            }
-
-            if (host.Contains('/') || host.Contains('@') || host.Contains(' ') ||
-                !Uri.CheckHostName(host.Trim('[', ']')).Equals(UriHostNameType.Dns) &&
-                !Uri.CheckHostName(host.Trim('[', ']')).Equals(UriHostNameType.IPv4) &&
-                !Uri.CheckHostName(host.Trim('[', ']')).Equals(UriHostNameType.IPv6))
-                throw new ArgumentException("代理服务器 IP / URL 格式无效。", nameof(settings));
-
-            var proxyUri = new UriBuilder(scheme, host.Trim('[', ']'), settings.ProxyPort).Uri;
-            var proxy = new WebProxy(proxyUri);
-            if (!string.IsNullOrWhiteSpace(settings.ProxyUsername))
-                proxy.Credentials = new NetworkCredential(settings.ProxyUsername, settings.ProxyPassword ?? "");
-            handler.Proxy = proxy;
-            handler.UseProxy = true;
-        }
-        _httpClient = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) };
+        _httpClient = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(5));
     }
 
     public async Task<string> TestAccountAsync(
