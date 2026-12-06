@@ -2022,6 +2022,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var activeProvider = _providerList?.SelectedItem?.ToString() ?? "ScreenScraper";
         if (!activeProvider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
         {
+            if (activeProvider is not ("TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames"))
+            {
+                ShowMessage(this, $"“{activeProvider}”尚未完成 API 接入，当前不能用于刮削。",
+                    "资料来源尚未接入", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             var providerIndex = _providerList?.Items.IndexOf(activeProvider) ?? -1;
             if (providerIndex < 0 || _providerList?.GetItemChecked(providerIndex) != true)
             {
