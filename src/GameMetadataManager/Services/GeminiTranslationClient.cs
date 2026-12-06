@@ -6,7 +6,7 @@ namespace GameMetadataManager.Services;
 
 public sealed class GeminiTranslationClient
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(2) };
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     public async Task<string> TranslateDescriptionAsync(string apiKey, string model, string title,
         string description, CancellationToken token = default)
@@ -24,16 +24,32 @@ public sealed class GeminiTranslationClient
         };
         var uri = "https://generativelanguage.googleapis.com/v1beta/models/" +
             Uri.EscapeDataString(model) + ":generateContent?key=" + Uri.EscapeDataString(apiKey);
-        using var request = new HttpRequestMessage(HttpMethod.Post, uri)
+        string json = "";
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
-            Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
-        };
-        using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
-        var json = await response.Content.ReadAsStringAsync(token);
-        if (!response.IsSuccessStatusCode)
-        {
-            var message = json.Length > 1200 ? json[..1200] : json;
-            throw new HttpRequestException($"Gemini API 请求失败（{(int)response.StatusCode} {response.ReasonPhrase}）：{message}", null, response.StatusCode);
+            using var request = new HttpRequestMessage(HttpMethod.Post, uri)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
+            };
+            try
+            {
+                using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+                json = await response.Content.ReadAsStringAsync(token);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var message = json.Length > 1200 ? json[..1200] : json;
+                    throw new HttpRequestException($"Gemini API 请求失败（{(int)response.StatusCode} {response.ReasonPhrase}）：{message}", null, response.StatusCode);
+                }
+                break;
+            }
+            catch (TaskCanceledException) when (!token.IsCancellationRequested && attempt < 3)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt * 3), token);
+            }
+            catch (HttpRequestException) when (attempt < 3)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt * 3), token);
+            }
         }
 
         using var document = JsonDocument.Parse(json);
