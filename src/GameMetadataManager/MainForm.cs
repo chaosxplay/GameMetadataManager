@@ -796,6 +796,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (IsDescriptionAlreadyChinese(game.Description))
                     {
                         skipped++;
+                        Log($"跳过简介翻译（判断为已有中文）：{game.Name}");
                         continue;
                     }
                     game.Description = await client.TranslateDescriptionAsync(apiKey, model, game.Name, game.Description);
