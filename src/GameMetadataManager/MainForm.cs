@@ -373,6 +373,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         geminiActions.Controls.Add(CreateActionButton("保存 API 设置", async () => await SaveGeminiSettingsAsync()));
         geminiActions.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
+        geminiActions.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
         var geminiNote = new Label
         {
             Dock = DockStyle.Fill, Padding = new Padding(4, 12, 4, 4),
@@ -1097,6 +1098,58 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private static bool IsDescriptionAlreadyChinese(string description) =>
         description.Any(character => character >= '\u3400' && character <= '\u9FFF');
+
+    private async Task AdaptEsDeDescriptionsAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_currentGamelistPath) || !File.Exists(_currentGamelistPath))
+        {
+            MessageBox.Show(this, "请先载入需要处理的 gamelist.xml。", "尚未载入文件",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var answer = MessageBox.Show(this,
+            "此操作将处理当前 gamelist.xml 中所有游戏的 <desc> 简介：\r\n" +
+            "• 在连续中文字符之间加入零宽换行点；\r\n" +
+            "• 使用零宽连线符保护中英文标点，减少标点落在行首或行尾；\r\n\r\n" +
+            "不会改变可见文字。原文件会先自动备份，是否继续？\r\n\r\n" +
+            _currentGamelistPath,
+            "适配 ES-DE 简介显示", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        SetBusy(true, "正在适配 ES-DE 简介显示…");
+        try
+        {
+            var result = await _xmlStore.AdaptDescriptionsForEsDeAsync(_currentGamelistPath);
+            if (result.Changed > 0)
+            {
+                await _xmlStore.ImportAsync(_currentGamelistPath, _games);
+                RefreshGameRows();
+                Log($"ES-DE 简介适配完成：检查 {result.Descriptions} 条简介，修改 {result.Changed} 条；原文件已自动备份。");
+                _statusLabel.Text = $"已适配 {result.Changed} 条游戏简介";
+                MessageBox.Show(this,
+                    $"适配完成。\r\n检查简介：{result.Descriptions} 条\r\n实际修改：{result.Changed} 条\r\n\r\n原 gamelist.xml 已自动备份。",
+                    "适配完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                Log($"ES-DE 简介适配：检查 {result.Descriptions} 条简介，无需修改。");
+                _statusLabel.Text = "简介已符合适配规则";
+                MessageBox.Show(this, $"检查了 {result.Descriptions} 条简介，没有发现需要修改的内容。\r\n未创建备份，也未改写文件。",
+                    "无需修改", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log("ES-DE 简介适配失败：" + ex);
+            MessageBox.Show(this, ex.Message, "适配失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
 
     private async Task UpdateRomNameCnAsync()
     {
