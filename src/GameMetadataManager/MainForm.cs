@@ -654,6 +654,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             // Scan all supported extensions first. Per-ROM platform detection remains intact;
             // the directory platform is used only for ScreenScraper system resolution.
             var found = await _scanner.ScanAsync(_currentFolder, null, progress);
+            // A manually selected directory platform must also be assigned to ambiguous
+            // extensions (for example .bin/.iso/.zip) so platform-specific name tables work.
+            if (!string.IsNullOrWhiteSpace(requestedPlatformId))
+            {
+                foreach (var game in found)
+                    if (string.IsNullOrWhiteSpace(game.PlatformId) ||
+                        game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase))
+                        game.PlatformId = requestedPlatformId;
+            }
             var detectedPlatform = found.Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) && game.PlatformId != "unknown")
                 .GroupBy(game => game.PlatformId, StringComparer.OrdinalIgnoreCase)
                 .OrderByDescending(group => group.Count()).FirstOrDefault()?.Key;
@@ -1882,7 +1891,54 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
             };
             _metadataInputs[field.Property] = input;
-            editor.Controls.Add(input, 1, i);
+            if (field.Property == nameof(GameMetadata.Name))
+            {
+                var nameRow = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
+                    Margin = new Padding(3, 2, 3, 2), Padding = Padding.Empty
+                };
+                nameRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                nameRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88));
+                nameRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+                var searchButton = CreateActionButton("搜索", async () =>
+                {
+                    var query = input.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(query))
+                    {
+                        MessageBox.Show(this, "请先输入游戏名称。", "无法搜索",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        input.Focus();
+                        return;
+                    }
+                    var searchUrl = "https://cn.bing.com/search?q=" +
+                        Uri.EscapeDataString(query + " 中文名");
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = searchUrl,
+                            UseShellExecute = true
+                        });
+                        Log("已在默认浏览器搜索游戏中文名称：" + query);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(this, "无法打开默认浏览器：" + ex.Message, "搜索失败",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                    await Task.CompletedTask;
+                });
+                searchButton.Dock = DockStyle.Fill;
+                searchButton.Margin = new Padding(6, 0, 0, 0);
+                nameRow.Controls.Add(input, 0, 0);
+                nameRow.Controls.Add(searchButton, 1, 0);
+                editor.Controls.Add(nameRow, 1, i);
+            }
+            else
+            {
+                editor.Controls.Add(input, 1, i);
+            }
         }
         _metadataEditor.Controls.Add(editor);
     }
