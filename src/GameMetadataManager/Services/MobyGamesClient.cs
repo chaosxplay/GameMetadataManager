@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
 
@@ -163,7 +164,7 @@ public sealed class MobyGamesClient : IDisposable
             .ToArray();
         return new MobyGamesGame(
             ReadString(item, "game_id"), ReadString(item, "title"),
-            "", "", "", "", "", "", platforms,
+            "", "", "", "", "", "", "", platforms,
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
     }
 
