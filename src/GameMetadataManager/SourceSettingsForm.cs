@@ -139,6 +139,7 @@ internal sealed class SourceSettingsForm : UserControl
             "IGDB" => "需要 Twitch Developer 应用的 Client ID 和 Client Secret，使用 OAuth Client Credentials 获取访问令牌。",
             "MobyGames" => "需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。",
             "ArcadeDB" => "无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。",
+            "HFSDB" => "HFSDB 目前仅保留来源配置占位，尚未接入实际查询和媒体下载。",
             _ => "请填写该来源提供的 API 凭据。"
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
