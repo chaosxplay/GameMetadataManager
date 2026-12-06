@@ -147,8 +147,77 @@ internal sealed class SourceSettingsForm : UserControl
             Text = note, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft
         }, 0, definitions.Length);
+        layout.SetColumnSpan(layout.GetControlFromPosition(0, definitions.Length)!, 2);
+
+        var testButton = new Button
+        {
+            Text = "测试连接",
+            Width = 110,
+            Height = 30,
+            Anchor = AnchorStyles.Left,
+            Font = new Font("Microsoft YaHei UI", 9F)
+        };
+        testButton.Click += async (_, _) => await TestActiveProviderAsync(testButton);
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        layout.Controls.Add(testButton, 1, definitions.Length + 1);
         _credentialFieldsHost.Controls.Add(layout);
         _credentialFieldsHost.ResumeLayout();
+    }
+
+    private async Task TestActiveProviderAsync(Button button)
+    {
+        SaveCurrentProviderCredentials();
+        var provider = _activeProvider ?? "ScreenScraper";
+        button.Enabled = false;
+        var oldText = button.Text;
+        button.Text = "正在测试…";
+        try
+        {
+            string message;
+            switch (provider)
+            {
+                case "ScreenScraper":
+                    using (var client = new ScreenScraperClient(_settings))
+                        message = await client.TestAccountAsync(_settings.ApiCredentials);
+                    break;
+                case "TheGamesDB":
+                    using (var client = new TheGamesDbClient(_settings))
+                        message = await client.TestApiKeyAsync();
+                    break;
+                case "IGDB":
+                    using (var client = new IgdbClient(_settings))
+                        message = await client.TestConnectionAsync();
+                    break;
+                case "MobyGames":
+                    using (var client = new MobyGamesClient(_settings))
+                        message = await client.TestConnectionAsync();
+                    break;
+                case "ArcadeDB":
+                    using (var client = new ArcadeDbClient(_settings))
+                    {
+                        var result = await client.LookupRomSetAsync("arcade", "pacman.zip");
+                        message = result is null
+                            ? "ArcadeDB 服务连接成功，但未返回 pacman 测试记录。"
+                            : "ArcadeDB 连接成功，已取得 pacman 测试记录。";
+                    }
+                    break;
+                default:
+                    throw new NotSupportedException($"{provider} 尚未接入可用的连接测试。");
+            }
+
+            MessageBox.Show(this, message, provider + " 连接测试",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, provider + " 连接测试失败",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            button.Text = oldText;
+            button.Enabled = true;
+        }
     }
 
     private void SaveCurrentProviderCredentials()
