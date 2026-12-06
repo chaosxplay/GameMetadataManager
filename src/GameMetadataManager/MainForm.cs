@@ -2031,6 +2031,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 return;
             }
 
+            if (!await PrepareProviderWorkspaceAsync(activeProvider, selectedGames)) return;
             using var externalCancellation = new CancellationTokenSource();
             _selectedScrapeCancellation = externalCancellation;
             await LookupSelectedWithExternalProviderAsync(
@@ -2038,6 +2039,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
+        if (!await PrepareProviderWorkspaceAsync("ScreenScraper", selectedGames)) return;
         using var selectedScrapeCancellation = new CancellationTokenSource();
         _selectedScrapeCancellation = selectedScrapeCancellation;
         var cancellationToken = selectedScrapeCancellation.Token;
@@ -2207,6 +2209,65 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _selectedScrapeCancellation = null;
             SetBusy(false);
         }
+    }
+
+    private async Task<bool> PrepareProviderWorkspaceAsync(
+        string provider, IReadOnlyList<GameMetadata> games)
+    {
+        var platformId = games.Select(GetScrapePlatformId)
+            .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
+                !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
+        if (string.IsNullOrWhiteSpace(platformId)) return false;
+
+        var targetPath = AppPaths.GetGamelistPath(platformId, provider);
+        if (!string.IsNullOrWhiteSpace(_currentGamelistPath) &&
+            Path.GetFullPath(_currentGamelistPath).Equals(
+                Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
+        {
+            var answer = ShowMessage(this,
+                $"当前工作列表为：\r\n{_currentGamelistPath}\r\n\r\n即将切换到 {provider} 独立资料列表：\r\n{targetPath}\r\n\r\n是否先保存当前列表？",
+                "切换资料来源", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button1);
+            if (answer == DialogResult.Cancel) return false;
+            if (answer == DialogResult.Yes)
+            {
+                await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+                Log("切换资料来源前已保存当前 gamelist.xml：" + _currentGamelistPath);
+            }
+        }
+
+        foreach (var game in games)
+        {
+            if (!game.HasLocalizedName)
+                game.Name = Path.GetFileNameWithoutExtension(
+                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+            if (!game.HasLocalizedDescription) game.Description = "";
+            game.Developer = "";
+            game.Publisher = "";
+            game.ReleaseDate = "";
+            game.Genre = "";
+            game.Players = "";
+            game.Rating = "";
+            game.Media.Clear();
+            game.Source = "";
+        }
+
+        if (File.Exists(targetPath))
+        {
+            var imported = await _xmlStore.ImportAsync(targetPath, _games);
+            Log($"已切换到 {provider} 独立资料列表：载入 {imported} 条游戏记录。");
+        }
+        else
+        {
+            Log($"已切换到 {provider} 独立资料列表；尚无现有 gamelist.xml，将从 ROM 基础信息开始刮削。");
+        }
+
+        _currentGamelistPath = targetPath;
+        RefreshGameRows();
+        return true;
     }
 
     private sealed record ExternalScrapeResult(
