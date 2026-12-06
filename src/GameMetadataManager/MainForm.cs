@@ -2492,8 +2492,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var detail = await moby.GetGameAsync(
                 selected.Id, selectedPlatform, selectedPlatformName, cancellationToken);
             if (detail is null) return null;
+            var mobyReleaseDate = FirstNonEmpty(candidatePlatform?.ReleaseDate ?? "", detail.ReleaseDate);
             return new ExternalScrapeResult(detail.Id, detail.Title, detail.Description,
-                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
+                detail.Developer, detail.Publisher, mobyReleaseDate, detail.Genre,
                 detail.Players, detail.Rating, detail.MediaUrls);
         }
 
