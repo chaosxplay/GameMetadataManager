@@ -141,6 +141,10 @@ GMM/
 
 在中文化页面载入外部 `gamelist.xml` 后，可在页面顶部确认或手动指定游戏平台。平台信息会用于 RomNameCN 对照表选择及 Gemini 简介翻译；保存中文化结果时仅更新游戏名称和简介，保留原有媒体路径及其他资料。
 
+## Uninstall
+
+GMM is distributed as a portable ZIP package and does not use a system-wide installer. To uninstall it, close GMM and delete the folder where the archive was extracted. Back up any game data or configuration you want to keep before deleting that folder.
+
 ## License
 
 Game Metadata Manager is licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
