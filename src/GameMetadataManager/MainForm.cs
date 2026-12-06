@@ -2337,7 +2337,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
                 cancellationToken);
             if (result is null) return null;
-            var arcadeDescription = result.Description;
+            var arcadeDescription = CleanArcadeHistory(result.Description);
             if (!string.IsNullOrWhiteSpace(result.CopyrightNotice))
                 arcadeDescription = string.IsNullOrWhiteSpace(arcadeDescription)
                     ? result.CopyrightNotice
@@ -2517,6 +2517,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 result[key] = image.Url;
         }
         return result;
+    }
+
+    private static string CleanArcadeHistory(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        var description = value;
+        foreach (var marker in new[] { "- TECHNICAL", "- CONTRIBUTE" })
+        {
+            var index = description.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (index >= 0) description = description[..index];
+        }
+        description = System.Text.RegularExpressions.Regex.Replace(
+            description, @"^.+\\s\\d+\\syears ago.*$", "",
+            System.Text.RegularExpressions.RegexOptions.Multiline);
+        description = System.Text.RegularExpressions.Regex.Replace(
+            description, @"^.+\\s\\([cC]\\).*\\d{2,4}.*$", "",
+            System.Text.RegularExpressions.RegexOptions.Multiline);
+        return description.Trim();
     }
 
     private static string GetExternalSearchTerm(GameMetadata game)
