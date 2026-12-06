@@ -15,8 +15,8 @@ internal static class Launcher
         if (!File.Exists(app))
         {
             MessageBox.Show(
-                "Cannot find App\\GameMetadataManager.exe. Please keep the App folder next to this launcher.",
-                "Game Metadata Manager",
+                "找不到 App\\GameMetadataManager.exe。请确保 App 文件夹与 GMM.exe 位于同一目录。",
+                "游戏资料管理器",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
             return;
@@ -32,6 +32,7 @@ internal sealed class StartupForm : Form
 {
     private readonly string _appPath;
     private readonly string _root;
+    private readonly string _logPath;
     private readonly Label _message;
     private readonly ProgressBar _progress;
     private readonly Timer _timer;
@@ -42,6 +43,7 @@ internal sealed class StartupForm : Form
     {
         _appPath = appPath;
         _root = root;
+        _logPath = Path.Combine(_root, "conf", "Logs", "startup-" + DateTime.Now.ToString("yyyyMMdd") + ".log");
 
         Text = "游戏资料管理器";
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -80,10 +82,41 @@ internal sealed class StartupForm : Form
         };
     }
 
+    private void WriteLog(string message)
+    {
+        string line = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "] " + message + Environment.NewLine;
+        try
+        {
+            string directory = Path.GetDirectoryName(_logPath);
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
+            File.AppendAllText(_logPath, line);
+        }
+        catch
+        {
+            try
+            {
+                string fallback = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "GameMetadataManager", "Logs");
+                Directory.CreateDirectory(fallback);
+                File.AppendAllText(Path.Combine(fallback, Path.GetFileName(_logPath)), line);
+            }
+            catch
+            {
+                // Logging must never prevent the application from starting.
+            }
+        }
+    }
+
     private void StartApplication(object sender, EventArgs e)
     {
         try
         {
+            WriteLog("启动器开始启动主程序。");
+            WriteLog("程序路径：" + _appPath);
+            WriteLog("工作目录：" + Path.GetDirectoryName(_appPath));
+
             ProcessStartInfo startInfo = new ProcessStartInfo();
             startInfo.FileName = _appPath;
             startInfo.WorkingDirectory = Path.GetDirectoryName(_appPath);
@@ -91,15 +124,17 @@ internal sealed class StartupForm : Form
 
             _process = Process.Start(startInfo);
             if (_process == null)
-                throw new InvalidOperationException("Windows did not return a process handle.");
+                throw new InvalidOperationException("Windows 未能返回主程序进程句柄。");
 
             _startedAt = DateTime.UtcNow;
+            WriteLog("主程序进程已创建，PID=" + _process.Id + "。");
             _timer.Start();
         }
         catch (Exception ex)
         {
+            WriteLog("启动主程序时发生异常：" + ex);
             MessageBox.Show(
-                "无法启动游戏资料管理器。\r\n\r\n" + ex.Message,
+                "无法启动游戏资料管理器。\r\n\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath,
                 "启动失败",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
@@ -113,6 +148,7 @@ internal sealed class StartupForm : Form
         {
             if (_process == null)
             {
+                WriteLog("启动检查失败：进程句柄为空。");
                 Close();
                 return;
             }
@@ -120,10 +156,13 @@ internal sealed class StartupForm : Form
             _process.Refresh();
             if (_process.HasExited)
             {
+                int exitCode = _process.ExitCode;
                 _timer.Stop();
+                WriteLog("主程序在主窗口显示前退出，ExitCode=" + exitCode + "，运行时长=" +
+                    (DateTime.UtcNow - _startedAt).TotalMilliseconds.ToString("0") + " ms。");
                 MessageBox.Show(
-                    "游戏资料管理器启动后立即退出。\r\n请检查启动日志：\r\n" +
-                    Path.Combine(_root, "conf", "Logs", "startup-" + DateTime.Now.ToString("yyyyMMdd") + ".log"),
+                    "游戏资料管理器启动后立即退出。\r\n请检查启动日志：\r\n" + _logPath +
+                    "\r\n\r\n退出代码：" + exitCode,
                     "启动失败",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -131,9 +170,12 @@ internal sealed class StartupForm : Form
                 return;
             }
 
-            if (_process.MainWindowHandle != IntPtr.Zero)
+            IntPtr mainWindow = _process.MainWindowHandle;
+            if (mainWindow != IntPtr.Zero)
             {
                 _timer.Stop();
+                WriteLog("主窗口已创建，句柄=" + mainWindow + "，启动耗时=" +
+                    (DateTime.UtcNow - _startedAt).TotalMilliseconds.ToString("0") + " ms。");
                 Close();
                 return;
             }
@@ -141,9 +183,9 @@ internal sealed class StartupForm : Form
             if (DateTime.UtcNow - _startedAt > TimeSpan.FromSeconds(45))
             {
                 _timer.Stop();
+                WriteLog("等待主窗口超时（45 秒）。进程仍在运行。");
                 MessageBox.Show(
-                    "游戏资料管理器仍未显示主窗口。请稍后查看启动日志：\r\n" +
-                    Path.Combine(_root, "conf", "Logs", "startup-" + DateTime.Now.ToString("yyyyMMdd") + ".log"),
+                    "游戏资料管理器仍未显示主窗口。请检查启动日志：\r\n" + _logPath,
                     "启动时间过长",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -153,7 +195,8 @@ internal sealed class StartupForm : Form
         catch (Exception ex)
         {
             _timer.Stop();
-            MessageBox.Show("检查启动状态时发生错误：\r\n" + ex.Message,
+            WriteLog("检查主程序状态时发生异常：" + ex);
+            MessageBox.Show("检查启动状态时发生错误：\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath,
                 "启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
