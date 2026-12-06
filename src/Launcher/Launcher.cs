@@ -129,6 +129,7 @@ internal sealed class StartupForm : Form
             const int maxAttempts = 20;
             for (var attempt = 1; attempt <= maxAttempts; attempt++)
             {
+                Win32Exception retryException = null;
                 try
                 {
                     WriteLog("启动主程序尝试 " + attempt + "/" + maxAttempts + "。");
@@ -141,13 +142,18 @@ internal sealed class StartupForm : Form
                     {
                         WriteLog("主程序文件暂时被其他进程占用（Win32 错误 " + ex.NativeErrorCode +
                             "），500 毫秒后重试：" + ex.Message);
-                        await System.Threading.Tasks.Task.Delay(500);
+                        retryException = ex;
                     }
                     else
                     {
                         throw;
                     }
                 }
+
+                // C# compiler used for the .NET Framework launcher does not allow
+                // await inside catch clauses; delay after leaving the catch block.
+                if (retryException != null)
+                    await System.Threading.Tasks.Task.Delay(500);
             }
 
             if (_process == null)
