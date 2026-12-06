@@ -1,0 +1,268 @@
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using GameMetadataManager.Domain;
+
+namespace GameMetadataManager.Services;
+
+/// <summary>IGDB v4 client authenticated with Twitch application credentials.</summary>
+public sealed class IgdbClient : IDisposable
+{
+    private const string ApiBase = "https://api.igdb.com/v4";
+    private const string TokenUrl = "https://id.twitch.tv/oauth2/token";
+    private static readonly SemaphoreSlim TokenGate = new(1, 1);
+    private static readonly SemaphoreSlim RequestGate = new(1, 1);
+    private readonly HttpClient _http;
+    private readonly string _clientId;
+    private readonly string _clientSecret;
+    private string _accessToken = "";
+    private DateTimeOffset _tokenExpiresAt;
+
+    public IgdbClient(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (!settings.ApiCredentials.TryGetValue("IGDB.ClientId", out var clientId) ||
+            string.IsNullOrWhiteSpace(clientId) ||
+            !settings.ApiCredentials.TryGetValue("IGDB.ClientSecret", out var clientSecret) ||
+            string.IsNullOrWhiteSpace(clientSecret))
+            throw new InvalidOperationException("请先在“资料来源”中填写 IGDB 的 Twitch Client ID 和 Client Secret。");
+
+        _clientId = clientId.Trim();
+        _clientSecret = clientSecret.Trim();
+        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
+    }
+
+    public async Task<string> TestConnectionAsync(CancellationToken cancellationToken = default)
+    {
+        await EnsureTokenAsync(cancellationToken);
+        using var response = await SendIgdbQueryAsync("games", "fields id; limit 1;", cancellationToken);
+        return "IGDB OAuth 验证成功，API 已返回游戏查询响应。";
+    }
+
+    public async Task<IReadOnlyList<IgdbGame>> SearchGamesAsync(
+        string searchName, string gmmPlatformId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(searchName))
+            throw new ArgumentException("IGDB 搜索名称不能为空。", nameof(searchName));
+
+        var platform = PlatformDefinition.All.FirstOrDefault(item =>
+            item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
+        if (platform is null)
+            throw new InvalidOperationException($"GMM 平台“{gmmPlatformId}”尚无定义。");
+
+        var escaped = EscapeApicalypse(searchName);
+        var body = "fields id,name,summary,storyline,first_release_date,rating," +
+                   "genres.name,platforms.name,cover.image_id,screenshots.image_id,artworks.image_id," +
+                   "involved_companies.company.name,involved_companies.developer,involved_companies.publisher;" +
+                   $"search \"{escaped}\"; limit 25;";
+        using var response = await SendIgdbQueryAsync("games", body, cancellationToken);
+        var games = ParseGames(response.RootElement);
+        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
+            .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+        return games.Where(game => game.Platforms.Count == 0 ||
+                game.Platforms.Any(name => aliases.Contains(NormalizeName(name))))
+            .ToArray();
+    }
+
+    private async Task EnsureTokenAsync(CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(_accessToken) &&
+            DateTimeOffset.UtcNow < _tokenExpiresAt - TimeSpan.FromMinutes(2))
+            return;
+
+        await TokenGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_accessToken) &&
+                DateTimeOffset.UtcNow < _tokenExpiresAt - TimeSpan.FromMinutes(2))
+                return;
+
+            var form = new Dictionary<string, string>
+            {
+                ["client_id"] = _clientId,
+                ["client_secret"] = _clientSecret,
+                ["grant_type"] = "client_credentials"
+            };
+            using var response = await _http.PostAsync(TokenUrl,
+                new FormUrlEncodedContent(form), cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException(
+                    $"Twitch OAuth 获取 IGDB 访问令牌失败（HTTP {(int)response.StatusCode}）。",
+                    null, response.StatusCode);
+
+            using var document = JsonDocument.Parse(body);
+            _accessToken = ReadString(document.RootElement, "access_token");
+            var expiresIn = ReadInt(document.RootElement, "expires_in");
+            if (string.IsNullOrWhiteSpace(_accessToken) || expiresIn <= 0)
+                throw new InvalidOperationException("Twitch OAuth 响应缺少 access_token 或 expires_in。");
+            _tokenExpiresAt = DateTimeOffset.UtcNow.AddSeconds(expiresIn);
+        }
+        finally { TokenGate.Release(); }
+    }
+
+    private async Task<JsonDocument> SendIgdbQueryAsync(
+        string endpoint, string query, CancellationToken cancellationToken)
+    {
+        await EnsureTokenAsync(cancellationToken);
+        await RequestGate.WaitAsync(cancellationToken);
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, ApiBase + "/" + endpoint);
+            request.Headers.TryAddWithoutValidation("Client-ID", _clientId);
+            request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + _accessToken);
+            request.Content = new StringContent(query, Encoding.UTF8, "text/plain");
+            using var response = await _http.SendAsync(request,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                throw new HttpRequestException(
+                    "IGDB 请求频率超过限制（HTTP 429）。官方限制为每秒 4 次，请稍后重试。",
+                    null, response.StatusCode);
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException(
+                    $"IGDB API 请求失败（HTTP {(int)response.StatusCode}）：{TrimError(body)}",
+                    null, response.StatusCode);
+            return JsonDocument.Parse(body);
+        }
+        finally { RequestGate.Release(); }
+    }
+
+    private static IReadOnlyList<IgdbGame> ParseGames(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Array) return [];
+        var results = new List<IgdbGame>();
+        foreach (var item in root.EnumerateArray())
+        {
+            var involved = FindProperty(item, "involved_companies");
+            var developers = new List<string>();
+            var publishers = new List<string>();
+            foreach (var company in Enumerate(involved))
+            {
+                var name = ReadString(FindProperty(company, "company"), "name");
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                if (ReadBool(company, "developer")) developers.Add(name);
+                if (ReadBool(company, "publisher")) publishers.Add(name);
+            }
+
+            var releaseDate = "";
+            var unix = ReadLong(item, "first_release_date");
+            if (unix > 0)
+            {
+                try { releaseDate = DateTimeOffset.FromUnixTimeSeconds(unix).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); }
+                catch (ArgumentOutOfRangeException) { }
+            }
+
+            var score = ReadDouble(item, "rating");
+            var rating = score > 0 && score <= 100
+                ? (score / 100d).ToString("0.0", CultureInfo.InvariantCulture) : "";
+            var coverId = ReadString(FindProperty(item, "cover"), "image_id");
+            var media = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrWhiteSpace(coverId))
+                media["image"] = BuildImageUrl(coverId, "cover_big");
+            var screenshots = Enumerate(FindProperty(item, "screenshots"))
+                .Select(x => ReadString(x, "image_id")).Where(x => x.Length > 0).ToArray();
+            if (screenshots.Length > 0)
+                media["screenshot"] = BuildImageUrl(screenshots[0], "screenshot_huge");
+            var artworks = Enumerate(FindProperty(item, "artworks"))
+                .Select(x => ReadString(x, "image_id")).Where(x => x.Length > 0).ToArray();
+            if (artworks.Length > 0)
+                media["fanart"] = BuildImageUrl(artworks[0], "1080p");
+
+            results.Add(new IgdbGame(
+                ReadString(item, "id"),
+                ReadString(item, "name"),
+                ReadString(item, "summary"),
+                ReadString(item, "storyline"),
+                releaseDate,
+                JoinNames(FindProperty(item, "genres")),
+                string.Join(", ", developers.Distinct(StringComparer.OrdinalIgnoreCase)),
+                string.Join(", ", publishers.Distinct(StringComparer.OrdinalIgnoreCase)),
+                rating,
+                Enumerate(FindProperty(item, "platforms"))
+                    .Select(x => ReadString(x, "name")).Where(x => x.Length > 0).ToArray(),
+                media));
+        }
+        return results;
+    }
+
+    private static string BuildImageUrl(string imageId, string size) =>
+        "https://images.igdb.com/igdb/image/upload/t_" + size + "/" +
+        Uri.EscapeDataString(imageId) + ".jpg";
+
+    private static IEnumerable<JsonElement> Enumerate(JsonElement element) =>
+        element.ValueKind == JsonValueKind.Array ? element.EnumerateArray().ToArray() : [];
+
+    private static JsonElement FindProperty(JsonElement element, string name)
+    {
+        if (element.ValueKind != JsonValueKind.Object) return default;
+        foreach (var property in element.EnumerateObject())
+            if (property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                return property.Value;
+        return default;
+    }
+
+    private static string ReadString(JsonElement element, string name)
+    {
+        var value = FindProperty(element, name);
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString() ?? "",
+            JsonValueKind.Number => value.ToString(),
+            _ => ""
+        };
+    }
+
+    private static int ReadInt(JsonElement element, string name) =>
+        int.TryParse(ReadString(element, name), out var value) ? value : 0;
+    private static long ReadLong(JsonElement element, string name) =>
+        long.TryParse(ReadString(element, name), out var value) ? value : 0;
+    private static double ReadDouble(JsonElement element, string name) =>
+        double.TryParse(ReadString(element, name), NumberStyles.Float,
+            CultureInfo.InvariantCulture, out var value) ? value : 0;
+    private static bool ReadBool(JsonElement element, string name) =>
+        FindProperty(element, name).ValueKind == JsonValueKind.True;
+    private static string JoinNames(JsonElement element) =>
+        string.Join(", ", Enumerate(element).Select(x => ReadString(x, "name"))
+            .Where(x => x.Length > 0));
+    private static string EscapeApicalypse(string value) =>
+        value.Replace("\\", "\\\\").Replace("\"", "\\\"")
+            .Replace("\r", " ").Replace("\n", " ").Trim();
+    private static string NormalizeName(string value) =>
+        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+    private static string TrimError(string value) =>
+        value.Length > 500 ? value[..500] : value;
+
+    private static IEnumerable<string> GetPlatformAliases(string id, string name)
+    {
+        yield return name;
+        switch (id.ToLowerInvariant())
+        {
+            case "nes": yield return "Nintendo Entertainment System"; yield return "Nintendo NES"; break;
+            case "snes": yield return "Super Nintendo Entertainment System"; yield return "SNES"; break;
+            case "n64": yield return "Nintendo 64"; break;
+            case "gc": yield return "Nintendo GameCube"; yield return "GameCube"; break;
+            case "nds": yield return "Nintendo DS"; break;
+            case "3ds": yield return "Nintendo 3DS"; break;
+            case "gb": yield return "Game Boy"; break;
+            case "gbc": yield return "Game Boy Color"; break;
+            case "gba": yield return "Game Boy Advance"; break;
+            case "psx": yield return "PlayStation"; yield return "PlayStation (PS1)"; break;
+            case "ps2": yield return "PlayStation 2"; break;
+            case "psp": yield return "PlayStation Portable"; break;
+            case "megadrive": yield return "Mega Drive"; yield return "Genesis"; break;
+            case "mastersystem": yield return "Master System"; break;
+            case "gamegear": yield return "Game Gear"; break;
+            case "switch": yield return "Nintendo Switch"; break;
+            case "pcengine": yield return "PC Engine"; yield return "TurboGrafx-16"; break;
+        }
+    }
+
+    public void Dispose() => _http.Dispose();
+}
+
+public sealed record IgdbGame(
+    string Id, string Name, string Summary, string Storyline, string ReleaseDate,
+    string Genres, string Developers, string Publishers, string Rating,
+    IReadOnlyList<string> Platforms, IReadOnlyDictionary<string, string> MediaUrls);
