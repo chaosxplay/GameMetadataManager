@@ -85,11 +85,15 @@ public sealed class MainForm : Form
         foreach (var platform in PlatformDefinition.All)
             _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
         _platformBox.Items.Insert(0, new PlatformChoice("", "自动识别"));
+        _platformBox.FormattingEnabled = true;
+        _platformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Display(choice.Name); };
         _platformBox.SelectedIndex = 0;
         _platformBox.TextChanged += (_, _) => ApplySelectedPlatformToGames();
         foreach (var platform in PlatformDefinition.All)
             _localizationPlatformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
         _localizationPlatformBox.Items.Insert(0, new PlatformChoice("", "自动识别 / 请选择平台"));
+        _localizationPlatformBox.FormattingEnabled = true;
+        _localizationPlatformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Display(choice.Name); };
         _localizationPlatformBox.SelectedIndex = 0;
         _localizationPlatformBox.SelectedIndexChanged += (_, _) => ApplyLocalizationPlatformSelection();
 
@@ -755,7 +759,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private static string? ResolvePlatformId(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value) || value.Equals("自动识别", StringComparison.OrdinalIgnoreCase)) return null;
+        if (string.IsNullOrWhiteSpace(value) || value.Equals(UiText.Display("自动识别"), StringComparison.OrdinalIgnoreCase)) return null;
         var match = PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase) ||
             platform.DisplayName.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -832,10 +836,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
                 ? _directoryScrapePlatformId : null;
             _directoryScrapePlatformId = requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? previouslySelectedPlatform ?? "";
-            if (string.IsNullOrWhiteSpace(_platformBox.Text) || _platformBox.Text == "自动识别")
+            if (string.IsNullOrWhiteSpace(_platformBox.Text) || _platformBox.Text == UiText.Display("自动识别"))
                 _platformBox.Text = _directoryScrapePlatformId.Length > 0
                     ? PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? _directoryScrapePlatformId
-                    : "自动识别";
+                    : UiText.Display("自动识别");
             Log("目录刮削平台：" + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? "未能确定" : _directoryScrapePlatformId));
             _games.AddRange(found);
 
