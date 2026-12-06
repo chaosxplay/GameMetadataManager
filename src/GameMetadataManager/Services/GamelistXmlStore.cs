@@ -102,8 +102,14 @@ public sealed class GamelistXmlStore
 
             if (game is null) continue;
 
-            game.Name = OrCurrent(Value(element, "name"), game.Name);
-            game.Description = OrCurrent(Value(element, "desc"), game.Description);
+            var importedName = Value(element, "name");
+            var importedDescription = Value(element, "desc");
+            game.Name = OrCurrent(importedName, game.Name);
+            game.Description = OrCurrent(importedDescription, game.Description);
+            // Mark existing Chinese-localized fields so later scraper results
+            // can enrich other metadata without replacing the user's translations.
+            game.HasLocalizedName |= importedName?.Any(IsChineseCharacter) == true;
+            game.HasLocalizedDescription |= importedDescription?.Any(IsChineseCharacter) == true;
             game.Developer = OrCurrent(Value(element, "developer"), game.Developer);
             game.Publisher = OrCurrent(Value(element, "publisher"), game.Publisher);
             game.ReleaseDate = OrCurrent(Value(element, "releasedate"), game.ReleaseDate);
@@ -445,6 +451,8 @@ public sealed class GamelistXmlStore
         return PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(parent, StringComparison.OrdinalIgnoreCase))?.Id ?? "unknown";
     }
+
+    private static bool IsChineseCharacter(char value) => value is >= '\u3400' and <= '\u9FFF';
 
     private static string? Value(XElement element, string name) => (string?)element.Element(name);
     private static string OrCurrent(string? value, string current) =>
