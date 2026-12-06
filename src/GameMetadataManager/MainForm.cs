@@ -342,13 +342,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                    "Name EN,Name CN\r\n" +
                    "The Legend of Zelda (USA),塞尔达传说"
         };
-        var localizationActions = new FlowLayoutPanel
+        var romNameActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
-        localizationActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
-        localizationActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
-        romNamePanel.Controls.Add(localizationActions);
+        romNameActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
+        romNamePanel.Controls.Add(romNameActions);
         romNamePanel.Controls.Add(localizationInfo);
 
         var geminiPanel = new GroupBox
@@ -372,8 +371,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
         };
         geminiActions.Controls.Add(CreateActionButton("保存 API 设置", async () => await SaveGeminiSettingsAsync()));
-        geminiActions.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
-        geminiActions.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
         var geminiNote = new Label
         {
             Dock = DockStyle.Fill, Padding = new Padding(4, 12, 4, 4),
@@ -386,7 +383,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         geminiPanel.Controls.Add(geminiContent);
         localizationLayout.Controls.Add(romNamePanel, 0, 0);
         localizationLayout.Controls.Add(geminiPanel, 1, 0);
+
+        var localizationFooter = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, AutoScroll = true,
+            FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 5, 0, 3),
+            BackColor = Color.FromArgb(241, 245, 249)
+        };
+        localizationFooter.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
+        localizationFooter.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
+        localizationFooter.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
+
         localizationPage.Controls.Add(localizationLayout);
+        localizationPage.Controls.Add(localizationFooter);
         localizationPage.Controls.Add(localizationHeader);
 
         var sourcePage = CreatePage("source", "资料来源", "选择刮削来源并管理各来源的获取内容。");
@@ -473,8 +482,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         AddNavigation("game-select", "游戏刮削");
         AddNavigation("list", "游戏列表");
-        AddNavigation("source", "资料来源");
         AddNavigation("localization", "中文化");
+        AddNavigation("source", "资料来源");
         AddNavigation("network", "网络设置");
 
         var status = new StatusStrip
