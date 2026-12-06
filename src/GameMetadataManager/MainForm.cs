@@ -1498,6 +1498,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Log($"ScreenScraper 配额限制：{ex.Message}");
                 throw;
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 Log($"媒体下载失败：{game.Name} / {media.Key} - {ex.Message}");
@@ -1800,15 +1804,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
         if (!EnsureScrapePlatformSelected(selectedGames)) return;
+
+        using var selectedScrapeCancellation = new CancellationTokenSource();
+        _selectedScrapeCancellation = selectedScrapeCancellation;
+        var cancellationToken = selectedScrapeCancellation.Token;
         if (selectedGames.Count == 1)
         {
-            await LookupSelectedWithScreenScraperAsync(selectedGames[0]);
+            await LookupSelectedWithScreenScraperAsync(selectedGames[0], cancellationToken);
             return;
         }
 
         SetBusy(true, $"准备刮削 {selectedGames.Count} 个选中游戏…");
         var succeeded = 0;
+        var matched = 0;
         var notFound = 0;
+        var cancelled = false;
         var failures = new List<string>();
         try
         {
@@ -1816,12 +1826,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             using var client = new ScreenScraperClient(settings);
             for (var index = 0; index < selectedGames.Count; index++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var game = selectedGames[index];
                 _statusLabel.Text = $"正在刮削所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
                 try
                 {
-                    var systemId = await client.ResolveSystemIdAsync(GetScrapePlatformId(game), settings.ApiCredentials);
-                    var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
+                    var systemId = await client.ResolveSystemIdAsync(
+                        GetScrapePlatformId(game), settings.ApiCredentials, cancellationToken);
+                    var result = await client.LookupGameAsync(
+                        settings.ApiCredentials, game, systemId, cancellationToken);
                     if (result is null)
                     {
                         notFound++;
@@ -1831,10 +1844,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     else
                     {
                         ApplyScreenScraperResult(game, result, systemId, settings);
-                        await DownloadConfiguredMediaAsync(game, settings, client);
+                        matched++;
+                        await DownloadConfiguredMediaAsync(game, settings, client, cancellationToken);
                         succeeded++;
                         Log($"匹配及媒体处理成功：{game.Name}");
                     }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -1843,40 +1861,55 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (ex is HttpRequestException http && (int?)http.StatusCode is 429 or 430 or 431)
                         break;
                 }
-                if (index + 1 < selectedGames.Count) await Task.Delay(1200);
+                if (index + 1 < selectedGames.Count)
+                    await Task.Delay(1200, cancellationToken);
             }
-            RefreshGameRows();
-            _statusLabel.Text = $"多选刮削完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
-            var newLine = Environment.NewLine;
-            var report = $"所选游戏刮削完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
-            if (failures.Count > 0)
-                report += $"{newLine}{newLine}详情：{newLine}" + string.Join(newLine, failures.Take(20));
-            if (succeeded > 0)
-                await PromptSavePlatformGamelistAsync(succeeded, report);
-            else
-                MessageBox.Show(this, report, "多选刮削结果", MessageBoxButtons.OK,
-                    failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        }
+        catch (OperationCanceledException)
+        {
+            cancelled = true;
+            Log($"所选游戏刮削已由用户终止：完成资料匹配 {matched} 个，完整处理 {succeeded} 个。已完成结果保留。");
         }
         catch (Exception ex)
         {
+            failures.Add("批量任务：" + ex.Message);
             Log("多选刮削任务失败：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "多选刮削失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
+            _selectedScrapeCancellation = null;
+            RefreshGameRows();
             SetBusy(false);
         }
+
+        _statusLabel.Text = cancelled
+            ? $"刮削已终止：已完成 {matched}/{selectedGames.Count}"
+            : $"多选刮削完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
+        var newLine = Environment.NewLine;
+        var report = cancelled
+            ? $"所选游戏刮削已终止。{newLine}已匹配资料：{matched}{newLine}完整处理：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}{newLine}已完成结果保留在当前列表。"
+            : $"所选游戏刮削完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
+        if (failures.Count > 0)
+            report += $"{newLine}{newLine}详情：{newLine}" + string.Join(newLine, failures.Take(20));
+        if (matched > 0)
+            await PromptSavePlatformGamelistAsync(matched, report);
+        else
+            MessageBox.Show(this, report, cancelled ? "刮削已终止" : "多选刮削结果",
+                MessageBoxButtons.OK, cancelled || failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
-    private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game)
+    private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game, CancellationToken cancellationToken)
     {
         SetBusy(true, "正在刮削 ScreenScraper 游戏资料…");
+        var metadataApplied = false;
         try
         {
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
-            var systemId = await client.ResolveSystemIdAsync(GetScrapePlatformId(game), settings.ApiCredentials);
-            var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId);
+            var systemId = await client.ResolveSystemIdAsync(
+                GetScrapePlatformId(game), settings.ApiCredentials, cancellationToken);
+            var result = await client.LookupGameAsync(
+                settings.ApiCredentials, game, systemId, cancellationToken);
             if (result is null)
             {
                 var rawName = Path.GetFileNameWithoutExtension(
@@ -1888,7 +1921,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (searchTerm.Length == 0) searchTerm = rawName.Trim();
 
                 _statusLabel.Text = $"ROM 精确匹配未命中，正在按名称搜索：{searchTerm}";
-                var candidates = await client.SearchGamesAsync(settings.ApiCredentials, searchTerm, systemId);
+                var candidates = await client.SearchGamesAsync(
+                    settings.ApiCredentials, searchTerm, systemId, cancellationToken);
                 if (candidates.Count == 0)
                 {
                     _statusLabel.Text = "ScreenScraper 未找到匹配游戏";
@@ -1907,22 +1941,37 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 result = picker.SelectedGame;
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             ApplyScreenScraperResult(game, result, systemId, settings);
-            await DownloadConfiguredMediaAsync(game, settings, client);
+            metadataApplied = true;
+            await DownloadConfiguredMediaAsync(game, settings, client, cancellationToken);
             RefreshGameRows();
             _statusLabel.Text = "ScreenScraper 资料及所选媒体处理完成";
             MessageBox.Show(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
                 "刮削成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
             await PromptSavePlatformGamelistAsync(1);
         }
+        catch (OperationCanceledException)
+        {
+            RefreshGameRows();
+            _statusLabel.Text = "刮削已终止";
+            Log($"用户终止刮削：{game.Name}；已完成的资料和媒体文件予以保留。");
+            MessageBox.Show(this,
+                metadataApplied
+                    ? $"已终止对“{game.Name}”的刮削。已经取得的游戏资料和已完成的媒体下载会保留，是否保存当前资料？"
+                    : $"已终止对“{game.Name}”的刮削，尚未取得新的游戏资料。",
+                "刮削已终止", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (metadataApplied)
+                await PromptSavePlatformGamelistAsync(1);
+        }
         catch (Exception ex)
         {
             _statusLabel.Text = "ScreenScraper 刮削失败";
-            MessageBox.Show(this, ex.Message, "ScreenScraper 刮削失败",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, ex.Message, "ScreenScraper 刮削失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
+            _selectedScrapeCancellation = null;
             SetBusy(false);
         }
     }
@@ -2409,13 +2458,69 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void SetBusy(bool busy, string? message = null)
     {
         UseWaitCursor = busy;
-        _gamesList.Enabled = !busy;
-        _tabs.Enabled = !busy;
         var workspace = Controls.OfType<Panel>().FirstOrDefault();
-        if (workspace is not null) workspace.Enabled = !busy;
+        if (workspace is not null)
+        {
+            if (busy)
+            {
+                if (_busyControlStates.Count == 0)
+                    CaptureControlEnabledStates(workspace);
+                ApplyBusyControlState(workspace, true);
+            }
+            else
+            {
+                RestoreControlEnabledStates();
+            }
+        }
         _progressBar.Visible = busy;
         _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
         if (message is not null) { _statusLabel.Text = message; Log(message); }
+    }
+
+    private void CaptureControlEnabledStates(Control control)
+    {
+        _busyControlStates[control] = control.Enabled;
+        foreach (Control child in control.Controls)
+            CaptureControlEnabledStates(child);
+    }
+
+    private void RestoreControlEnabledStates()
+    {
+        foreach (var state in _busyControlStates)
+            if (!state.Key.IsDisposed)
+                state.Key.Enabled = state.Value;
+        _busyControlStates.Clear();
+    }
+
+    private bool ContainsCancellationButton(Control control) =>
+        ReferenceEquals(control, _cancelScrapeButton) ||
+        ReferenceEquals(control, _cancelTranslationButton) ||
+        control.Controls.Cast<Control>().Any(ContainsCancellationButton);
+
+    private void ApplyBusyControlState(Control control, bool busy)
+    {
+        if (ReferenceEquals(control, _cancelScrapeButton))
+        {
+            control.Enabled = busy && _selectedScrapeCancellation is not null;
+            return;
+        }
+        if (ReferenceEquals(control, _cancelTranslationButton))
+        {
+            control.Enabled = busy && _translationCancellation is not null;
+            return;
+        }
+
+        if (!control.Controls.Cast<Control>().Any(ContainsCancellationButton))
+        {
+            control.Enabled = !busy;
+            return;
+        }
+
+        // Keep only the ancestor chain of the two cancel buttons enabled so
+        // the user can stop an active operation while the rest of the UI is locked.
+        control.Enabled = true;
+        foreach (Control child in control.Controls)
+            ApplyBusyControlState(child, busy);
     }
 
     private static string? FindExistingMediaFile(string mediaFolder, string romFileName, string mediaKey)
