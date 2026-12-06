@@ -166,7 +166,7 @@ public sealed class MainForm : Form
         gameActions.Controls.Add(new Label { Text = "ROM 目录：", AutoSize = true, Padding = new Padding(0, 8, 0, 0) });
         var chooseFolderButton = CreateActionButton("选择目录并扫描", async () => await ChooseFolderAndScanAsync());
         chooseFolderButton.Height = 24;
-        chooseFolderButton.Margin = new Padding(3, 6, 3, 3);
+        chooseFolderButton.Margin = new Padding(3, 3, 3, 3);
         gameActions.Controls.Add(chooseFolderButton);
         gameActions.Controls.Add(new Label { Text = "平台：", AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         _platformBox.Width = 190;
@@ -195,7 +195,13 @@ public sealed class MainForm : Form
             await Task.CompletedTask;
         }));
         romFooter.Controls.Add(CreateActionButton("刮削所选游戏", async () => await LookupSelectedGamesAsync()));
-        _romFilesList.Columns[0].Width = 1100;
+        void ResizeRomFileColumn()
+{
+    if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
+        _romFilesList.Columns[0].Width = Math.Max(120, _romFilesList.ClientSize.Width - 4);
+}
+_romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
+_romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         gamePage.Controls.Add(_romFilesList);
         gamePage.Controls.Add(romFooter);
         gamePage.Controls.Add(folderBar);
@@ -229,7 +235,7 @@ public sealed class MainForm : Form
         gameSplit.Panel1.Controls.Add(_gamesList);
         gameSplit.Panel2.Controls.Add(_metadataEditor);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = Color.White };
-        var listSummary = new Panel { Dock = DockStyle.Top, Height = 36, BackColor = Color.White, Padding = new Padding(8, 4, 8, 4) };
+        var listSummary = new Panel { Dock = DockStyle.Top, Height = 30, BackColor = Color.White, Padding = new Padding(8, 0, 8, 0) };
         var listPathLabel = new Label { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
         var listCountLabel = new Label { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
         listSummary.Controls.Add(listCountLabel);
@@ -238,6 +244,7 @@ public sealed class MainForm : Form
         listCountLabel.Text = $"游戏记录：{_games.Count} 条";
         listPageBody.Controls.Add(gameSplit);
         listPageBody.Controls.Add(listSummary);
+        listSummary.BringToFront();
         listPage.Controls.Add(listPageBody);
         listPage.Controls.Add(listTools);
         void RefreshListSummary()
@@ -1843,7 +1850,7 @@ public sealed class MainForm : Form
     {
         var fields = new (string Label, string Property, bool Multiline, int Height)[]
         {
-            ("游戏名称", nameof(GameMetadata.Name), true, 56),
+            ("游戏名称", nameof(GameMetadata.Name), true, 46),
             ("游戏简介", nameof(GameMetadata.Description), true, 232),
             ("开发商", nameof(GameMetadata.Developer), false, 46),
             ("发行商", nameof(GameMetadata.Publisher), false, 46),
