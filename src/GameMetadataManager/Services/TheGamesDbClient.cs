@@ -139,6 +139,25 @@ public sealed class TheGamesDbClient : IDisposable
         };
     }
 
+    public async Task<IReadOnlyList<TheGamesDbVideo>> GetVideosAsync(
+        string gameId, CancellationToken cancellationToken = default)
+    {
+        var query = new Dictionary<string, string>
+        {
+            ["apikey"] = _apiKey,
+            ["games_id"] = gameId
+        };
+        using var document = await GetDocumentAsync("v1/Games/Videos", query, cancellationToken);
+        var videos = FindProperty(FindProperty(document.RootElement, "data"), "videos");
+        return EnumerateCollection(videos)
+            .Select(item => new TheGamesDbVideo(
+                ReadString(item, "name"),
+                FirstNonEmpty(ReadString(item, "url"), ReadString(item, "video_url")),
+                ReadString(item, "video_type")))
+            .Where(video => !string.IsNullOrWhiteSpace(video.Url))
+            .ToArray();
+    }
+
     public async Task<IReadOnlyList<TheGamesDbImage>> GetImagesAsync(
         string gameId, CancellationToken cancellationToken = default)
     {
@@ -425,3 +444,5 @@ public sealed record TheGamesDbGame(
 
 public sealed record TheGamesDbImage(
     string Type, string Side, string Url, string Resolution, string FileName);
+
+public sealed record TheGamesDbVideo(string Name, string Url, string Type);
