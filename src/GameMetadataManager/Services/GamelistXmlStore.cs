@@ -351,6 +351,12 @@ public sealed class GamelistXmlStore
         const string openingPunctuation = "《（【「“‘([{<";
         foreach (var punctuation in openingPunctuation)
         {
+            // Remove a Chinese break opportunity immediately after an opening mark,
+            // then bind the mark to the following character.
+            processed = processed.Replace(
+                string.Concat(punctuation, zwsp),
+                punctuation.ToString(),
+                StringComparison.Ordinal);
             processed = processed.Replace(
                 punctuation.ToString(),
                 string.Concat(punctuation, wordJoiner),
@@ -363,6 +369,12 @@ public sealed class GamelistXmlStore
         const string closingPunctuation = "}])\";:,.>?!！，。》？；：’”】）］】、」』〕〉》」』";
         foreach (var punctuation in closingPunctuation.Distinct())
         {
+            // Remove a Chinese break opportunity immediately before a closing mark,
+            // then bind the mark to the preceding character.
+            processed = processed.Replace(
+                string.Concat(zwsp, punctuation),
+                punctuation.ToString(),
+                StringComparison.Ordinal);
             processed = processed.Replace(
                 punctuation.ToString(),
                 string.Concat(wordJoiner, punctuation),
