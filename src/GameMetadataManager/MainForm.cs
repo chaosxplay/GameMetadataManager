@@ -1528,18 +1528,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         catch (Exception ex) { ShowMessage(this, ex.Message, "导入失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
-    private async Task PromptSavePlatformGamelistAsync(int scrapedCount, string? details = null)
+    private async Task PromptSavePlatformGamelistAsync(
+        int scrapedCount, string? details = null, string sourceName = "ScreenScraper")
     {
         if (scrapedCount <= 0) return;
 
-        var path = _currentGamelistPath;
-        if (string.IsNullOrWhiteSpace(path))
+        var platformId = _games.Select(GetScrapePlatformId)
+            .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
+                !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
+        var path = "";
+        if (!string.IsNullOrWhiteSpace(platformId))
         {
-            var platformId = _games.Select(GetScrapePlatformId)
-                .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
-                    !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
-            if (!string.IsNullOrWhiteSpace(platformId))
-                path = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
+            var sourcePath = AppPaths.GetGamelistPath(platformId, sourceName);
+            var currentPathIsCustom = sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(_currentGamelistPath) &&
+                !Path.GetFullPath(_currentGamelistPath).StartsWith(
+                    Path.GetFullPath(AppPaths.GetPlatformDirectory(platformId)),
+                    StringComparison.OrdinalIgnoreCase);
+            path = currentPathIsCustom ? _currentGamelistPath : sourcePath;
         }
 
         var answer = ShowMessage(this,
@@ -1991,6 +1997,25 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         if (!EnsureScrapePlatformSelected(selectedGames)) return;
 
+        var activeProvider = _providerList?.SelectedItem?.ToString() ?? "ScreenScraper";
+        if (!activeProvider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
+        {
+            var providerIndex = _providerList?.Items.IndexOf(activeProvider) ?? -1;
+            if (providerIndex < 0 || _providerList?.GetItemChecked(providerIndex) != true)
+            {
+                ShowMessage(this,
+                    $"“{activeProvider}”尚未启用。请先在“资料来源”页面勾选该来源，再执行刮削。",
+                    "资料来源未启用", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using var externalCancellation = new CancellationTokenSource();
+            _selectedScrapeCancellation = externalCancellation;
+            await LookupSelectedWithExternalProviderAsync(
+                selectedGames, activeProvider, externalCancellation.Token);
+            return;
+        }
+
         using var selectedScrapeCancellation = new CancellationTokenSource();
         _selectedScrapeCancellation = selectedScrapeCancellation;
         var cancellationToken = selectedScrapeCancellation.Token;
@@ -2160,6 +2185,338 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _selectedScrapeCancellation = null;
             SetBusy(false);
         }
+    }
+
+    private sealed record ExternalScrapeResult(
+        string Id, string Name, string Description, string Developer, string Publisher,
+        string ReleaseDate, string Genre, string Players, string Rating,
+        IReadOnlyDictionary<string, string> MediaUrls);
+
+    private async Task LookupSelectedWithExternalProviderAsync(
+        IReadOnlyList<GameMetadata> selectedGames, string provider, CancellationToken cancellationToken)
+    {
+        var succeeded = 0;
+        var notFound = 0;
+        var failures = new List<string>();
+        var metadataApplied = false;
+        SetBusy(true, $"正在使用 {provider} 刮削 {selectedGames.Count} 个游戏…");
+        _progressBar.Style = ProgressBarStyle.Blocks;
+        _progressBar.Minimum = 0;
+        _progressBar.Maximum = selectedGames.Count;
+        _progressBar.Value = 0;
+
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
+            using var tgdb = provider == "TheGamesDB" ? new TheGamesDbClient(settings) : null;
+            using var arcade = provider == "ArcadeDB" ? new ArcadeDbClient(settings) : null;
+            using var igdb = provider == "IGDB" ? new IgdbClient(settings) : null;
+            using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
+
+            for (var index = 0; index < selectedGames.Count; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var game = selectedGames[index];
+                try
+                {
+                    var platformId = GetScrapePlatformId(game);
+                    var searchTerm = GetExternalSearchTerm(game);
+                    _statusLabel.Text = $"{provider} 刮削：{index + 1}/{selectedGames.Count} · {game.Name}";
+                    var result = await LookupExternalProviderGameAsync(
+                        provider, platformId, searchTerm, game, settings,
+                        tgdb, arcade, igdb, moby, cancellationToken);
+
+                    if (result is null)
+                    {
+                        notFound++;
+                        Log($"{provider} 未找到匹配：{game.Name}（{searchTerm}）");
+                    }
+                    else
+                    {
+                        ApplyExternalProviderResult(game, provider, result, settings);
+                        metadataApplied = true;
+                        await DownloadExternalProviderMediaAsync(
+                            game, provider, result.MediaUrls, settings, mediaHttp, cancellationToken);
+                        succeeded++;
+                        Log($"{provider} 匹配成功：{game.Name}（ID {result.Id}）");
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    failures.Add($"{game.Name}：{ex.Message}");
+                    Log($"{provider} 刮削失败：{game.Name} - {ex.Message}");
+                    if (ex is HttpRequestException http &&
+                        http.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                        break;
+                }
+                finally
+                {
+                    _progressBar.Value = Math.Min(_progressBar.Maximum, index + 1);
+                }
+
+                if (index + 1 < selectedGames.Count && provider != "MobyGames")
+                    await Task.Delay(provider == "TheGamesDB" ? 1200 : 500, cancellationToken);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            Log($"用户终止 {provider} 刮削；已完成的资料和媒体文件会保留。");
+        }
+        catch (Exception ex)
+        {
+            failures.Add("任务初始化失败：" + ex.Message);
+            Log($"{provider} 刮削任务无法继续：" + ex.Message);
+        }
+        finally
+        {
+            _selectedScrapeCancellation = null;
+            RefreshGameRows();
+            SetBusy(false);
+        }
+
+        var summary = $"{provider} 刮削结束。\r\n成功：{succeeded}\r\n未找到：{notFound}\r\n失败：{failures.Count}";
+        if (failures.Count > 0)
+            summary += "\r\n\r\n详情：\r\n" + string.Join("\r\n", failures.Take(20));
+        if (succeeded > 0)
+            await PromptSavePlatformGamelistAsync(succeeded, summary, provider);
+        else
+            ShowMessage(this, summary, provider + " 刮削结果",
+                MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+    }
+
+    private async Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(
+        string provider, string platformId, string searchTerm, GameMetadata original,
+        AppSettings settings, TheGamesDbClient? tgdb, ArcadeDbClient? arcade,
+        IgdbClient? igdb, MobyGamesClient? moby, CancellationToken cancellationToken)
+    {
+        if (provider == "TheGamesDB")
+        {
+            var candidates = await tgdb!.SearchGamesAsync(searchTerm, platformId, cancellationToken);
+            if (candidates.Count == 0) return null;
+            var selected = SelectExternalCandidate(candidates.Select(game =>
+                new ScreenScraperGame(game.Id, game.Title, game.DeveloperIds, game.PublisherIds,
+                    game.Players, game.Rating, game.Overview, game.ReleaseDate, game.GenreIds, [], [])).ToArray(),
+                searchTerm);
+            if (selected is null) return null;
+            var detail = await tgdb.GetGameAsync(selected.Id, cancellationToken);
+            if (detail is null) return null;
+            var images = await tgdb.GetImagesAsync(detail.Id, cancellationToken);
+            var media = MapTheGamesDbImages(images);
+            return new ExternalScrapeResult(detail.Id, detail.Title, detail.Overview,
+                detail.DeveloperIds, detail.PublisherIds, detail.ReleaseDate, detail.GenreIds,
+                detail.Players, NormalizeExternalRating(detail.Rating), media);
+        }
+
+        if (provider == "ArcadeDB")
+        {
+            var result = await arcade!.LookupRomSetAsync(platformId,
+                string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
+                cancellationToken);
+            if (result is null) return null;
+            return new ExternalScrapeResult(result.RomSet, result.Title, result.Description,
+                result.Manufacturer, "", result.ReleaseYear, result.Genre, result.Players,
+                result.Rating, result.MediaUrls);
+        }
+
+        if (provider == "IGDB")
+        {
+            var candidates = await igdb!.SearchGamesAsync(searchTerm, platformId, cancellationToken);
+            if (candidates.Count == 0) return null;
+            var selected = SelectExternalCandidate(candidates.Select(game =>
+                new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
+                    "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
+                    game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm);
+            if (selected is null) return null;
+            var detail = candidates.First(game => game.Id == selected.Id);
+            return new ExternalScrapeResult(detail.Id, detail.Name,
+                FirstNonEmpty(detail.Summary, detail.Storyline), detail.Developers,
+                detail.Publishers, detail.ReleaseDate, detail.Genres, "",
+                detail.Rating, detail.MediaUrls);
+        }
+
+        if (provider == "MobyGames")
+        {
+            var candidates = await moby!.SearchGamesAsync(searchTerm, platformId, cancellationToken);
+            if (candidates.Count == 0) return null;
+            var selected = SelectExternalCandidate(candidates.Select(game =>
+                new ScreenScraperGame(game.Id, game.Title, "", "", "", game.Rating,
+                    game.Description, game.ReleaseDate, game.Genre, [], [])).ToArray(), searchTerm);
+            if (selected is null) return null;
+            var candidate = candidates.First(game => game.Id == selected.Id);
+            var selectedPlatform = candidate.Platforms.FirstOrDefault()?.Id ?? "";
+            var detail = await moby.GetGameAsync(selected.Id, selectedPlatform, cancellationToken);
+            if (detail is null) return null;
+            return new ExternalScrapeResult(detail.Id, detail.Title, detail.Description,
+                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
+                detail.Players, detail.Rating, detail.MediaUrls);
+        }
+
+        throw new NotSupportedException($"尚未实现资料来源：{provider}");
+    }
+
+    private ScreenScraperGame? SelectExternalCandidate(
+        IReadOnlyList<ScreenScraperGame> candidates, string searchTerm)
+    {
+        if (candidates.Count == 1) return candidates[0];
+        using var picker = new GameMatchSelectionForm(candidates, searchTerm);
+        return picker.ShowDialog(this) == DialogResult.OK ? picker.SelectedGame : null;
+    }
+
+    private void ApplyExternalProviderResult(
+        GameMetadata game, string provider, ExternalScrapeResult result, AppSettings settings)
+    {
+        var includeMetadata = !settings.SourceDataCategories.TryGetValue(provider, out var categories) ||
+            categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
+        if (includeMetadata)
+        {
+            if (!game.HasLocalizedName && !string.IsNullOrWhiteSpace(result.Name))
+                game.Name = result.Name;
+            else if (game.HasLocalizedName)
+                Log($"保留已有中文游戏名称：{game.Name}");
+
+            if (!game.HasLocalizedDescription && !string.IsNullOrWhiteSpace(result.Description))
+                game.Description = result.Description;
+            else if (game.HasLocalizedDescription)
+                Log($"保留已有中文游戏简介：{game.Name}");
+
+            if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
+            if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
+            if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
+            if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
+            if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
+            if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = NormalizeExternalRating(result.Rating);
+        }
+
+        game.SourceGameIds[provider] = result.Id;
+        game.Source = provider;
+    }
+
+    private async Task DownloadExternalProviderMediaAsync(
+        GameMetadata game, string provider, IReadOnlyDictionary<string, string> mediaUrls,
+        AppSettings settings, HttpClient http, CancellationToken cancellationToken)
+    {
+        var selected = settings.SourceMediaCategories.TryGetValue(provider, out var saved)
+            ? saved.ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(["image", "screenshot"], StringComparer.OrdinalIgnoreCase);
+        if (selected.Contains("cover")) selected.Add("image");
+        var fileBaseName = Path.GetFileNameWithoutExtension(
+            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+
+        foreach (var mediaKey in selected)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!mediaUrls.TryGetValue(mediaKey, out var url) || string.IsNullOrWhiteSpace(url))
+                continue;
+
+            var folder = AppPaths.GetMediaDirectory(GetScrapePlatformId(game), provider, mediaKey);
+            Directory.CreateDirectory(folder);
+            var existing = game.Media.TryGetValue(mediaKey, out var stored) &&
+                File.Exists(stored) && new FileInfo(stored).Length > 0
+                    ? stored : FindExistingMediaFile(folder, fileBaseName, mediaKey);
+            if (existing is not null)
+            {
+                game.Media[mediaKey] = existing;
+                continue;
+            }
+
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                uri.Scheme is not ("http" or "https"))
+            {
+                Log($"{provider} 媒体地址无效：{game.Name} / {mediaKey}");
+                continue;
+            }
+
+            try
+            {
+                using var response = await http.GetAsync(uri,
+                    HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                if (!response.IsSuccessStatusCode)
+                {
+                    Log($"{provider} 媒体下载失败：{game.Name} / {mediaKey}，HTTP {(int)response.StatusCode}");
+                    continue;
+                }
+
+                var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+                if (bytes.Length == 0) continue;
+                var extension = Path.GetExtension(uri.AbsolutePath);
+                if (string.IsNullOrWhiteSpace(extension))
+                    extension = response.Content.Headers.ContentType?.MediaType switch
+                    {
+                        "image/jpeg" => ".jpg",
+                        "image/png" => ".png",
+                        "video/mp4" => ".mp4",
+                        "application/pdf" => ".pdf",
+                        _ => ".bin"
+                    };
+                var path = Path.Combine(folder,
+                    SanitizeExternalFileName(fileBaseName) + "-" +
+                    SanitizeExternalFileName(mediaKey) + extension);
+                await File.WriteAllBytesAsync(path, bytes, cancellationToken);
+                game.Media[mediaKey] = path;
+                Log($"{provider} 媒体下载完成：{game.Name} / {mediaKey}");
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex) { Log($"{provider} 媒体下载失败：{game.Name} / {mediaKey} - {ex.Message}"); }
+        }
+    }
+
+    private static IReadOnlyDictionary<string, string> MapTheGamesDbImages(
+        IReadOnlyList<TheGamesDbImage> images)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var image in images)
+        {
+            var type = image.Type.ToLowerInvariant();
+            var side = image.Side.ToLowerInvariant();
+            var key = type switch
+            {
+                "boxart" when side is "" or "front" => "image",
+                "screenshot" => "screenshot",
+                "titlescreen" or "title screen" => "titlescreen",
+                "fanart" or "background" => "fanart",
+                "clearlogo" or "logo" => "wheel",
+                "banner" or "marquee" => "marquee",
+                _ => ""
+            };
+            if (key.Length > 0 && !result.ContainsKey(key))
+                result[key] = image.Url;
+        }
+        return result;
+    }
+
+    private static string GetExternalSearchTerm(GameMetadata game)
+    {
+        var raw = Path.GetFileNameWithoutExtension(
+            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+        var value = System.Text.RegularExpressions.Regex.Replace(raw, @"\[[^\]]*\]|\([^)]*\)", " ");
+        value = System.Text.RegularExpressions.Regex.Replace(value, @"[_\.]+", " ");
+        value = System.Text.RegularExpressions.Regex.Replace(value, @"\s+", " ").Trim();
+        return value.Length == 0 ? raw.Trim() : value;
+    }
+
+    private static string NormalizeExternalRating(string value)
+    {
+        if (!double.TryParse(value, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var score) ||
+            score < 0 || score > 100)
+            return "";
+        var normalized = score > 1 ? score / 100d : score;
+        return Math.Round(normalized * 10, MidpointRounding.AwayFromZero) is var rounded
+            ? (rounded / 10d).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
+            : "";
+    }
+
+    private static string FirstNonEmpty(params string[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+
+    private static string SanitizeExternalFileName(string value)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var safe = new string(value.Select(ch =>
+            invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
+        return string.IsNullOrWhiteSpace(safe) ? "game" : safe;
     }
 
     private async Task DownloadAllMatchedMediaAsync()
