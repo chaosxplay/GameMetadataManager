@@ -229,7 +229,7 @@ public sealed class RomNameCnStore
             .Normalize(System.Text.NormalizationForm.FormKC);
 
     private static string RemoveParenthesizedTags(string value) =>
-        System.Text.RegularExpressions.Regex.Replace(value, @"\\s*\\([^)]*\\)", "").Trim();
+        System.Text.RegularExpressions.Regex.Replace(value, @"\s*\([^)]*\)", "").Trim();
 
     private sealed record CsvNameTable(
         Dictionary<string, string> ByEnglishTitle,
