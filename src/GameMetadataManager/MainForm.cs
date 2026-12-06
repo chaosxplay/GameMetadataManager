@@ -293,8 +293,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationActions.Controls.Add(CreateActionButton("选择 gamelist.xml", async () => await SelectLocalizationGamelistAsync()));
         localizationActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
         localizationActions.Controls.Add(CreateActionButton("更新名称表", async () => await UpdateRomNameCnAsync()));
-        romNamePanel.Controls.Add(localizationInfo);
         romNamePanel.Controls.Add(localizationActions);
+        romNamePanel.Controls.Add(localizationInfo);
         romNamePanel.Controls.Add(_localizationPathLabel);
 
         var geminiPanel = new GroupBox
@@ -596,6 +596,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _directoryScrapePlatformId = "";
         _platformBox.SelectedIndex = 0;
         _currentGamelistPath = "";
+        _localizationPathLabel.Text = "当前文件：使用游戏列表中已载入的记录";
         _folderLabel.Text = _currentFolder;
         Log("选择 ROM 目录：" + _currentFolder);
         await ScanAsync();
@@ -624,7 +625,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _directoryScrapePlatformId = platformId;
         foreach (var game in _games)
             if (string.IsNullOrWhiteSpace(game.PlatformId) || game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase)) game.PlatformId = platformId;
-        _currentGamelistPath = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
+        if (string.IsNullOrWhiteSpace(_currentGamelistPath) || !File.Exists(_currentGamelistPath))
+            _currentGamelistPath = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
         Log("已手动指定目录平台：" + platformId + "；刮削输出目录已确定。");
     }
 
@@ -684,6 +686,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _games.AddRange(found);
             _currentGamelistPath = PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
                 ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, "ScreenScraper") : "";
+            _localizationPathLabel.Text = string.IsNullOrWhiteSpace(_currentGamelistPath)
+                ? "当前文件：使用游戏列表中已载入的记录"
+                : "当前文件：" + _currentGamelistPath;
             var imported = 0;
             if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
             {
@@ -891,6 +896,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var model = settings.ApiCredentials.TryGetValue("Gemini.Model", out var configuredModel)
                 ? configuredModel : "gemini-3.5-flash-lite";
 
+            var selectedTranslationPlatform = ResolvePlatformId(_platformBox.Text) ?? _directoryScrapePlatformId;
+            if (PlatformDefinition.All.Any(platform => platform.Id.Equals(selectedTranslationPlatform, StringComparison.OrdinalIgnoreCase)))
+            {
+                foreach (var game in _games)
+                    if (string.IsNullOrWhiteSpace(game.PlatformId) || game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase))
+                        game.PlatformId = selectedTranslationPlatform;
+            }
             var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId), settings);
             if (downloaded > 0) Log($"自动下载 RomNameCN 平台表：{downloaded} 个");
             var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
@@ -1100,6 +1112,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _games.AddRange(loaded);
             _currentGamelistPath = dialog.FileName;
             _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
+            _localizationPathLabel.Text = "当前文件：" + _currentGamelistPath;
+            _originalMetadataValues.Clear();
             _folderLabel.Text = _currentFolder;
             RefreshGameRows();
             Log($"直接载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
