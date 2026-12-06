@@ -431,6 +431,7 @@ public sealed class TheGamesDbClient : IDisposable
             case "segacd": yield return "Sega CD"; yield return "Mega-CD"; break;
             case "32x": yield return "Sega 32X"; break;
             case "naomi": yield return "Sega Naomi"; break;
+            case "wii": yield return "Nintendo Wii"; yield return "Wii"; break;
             case "switch": yield return "Nintendo Switch"; break;
             case "wiiu": yield return "Wii U"; yield return "Nintendo Wii U"; break;
             case "arcade": yield return "Arcade"; yield return "Arcade Systems"; break;
@@ -443,10 +444,12 @@ public sealed class TheGamesDbClient : IDisposable
             case "atari7800": yield return "Atari 7800"; break;
             case "atarilynx": yield return "Atari Lynx"; yield return "Lynx"; break;
             case "atarijaguar": yield return "Atari Jaguar"; yield return "Jaguar"; break;
+            case "atarijaguarcd": yield return "Atari Jaguar CD"; break;
             case "atarist": yield return "Atari ST"; break;
             case "amiga": yield return "Commodore Amiga"; yield return "Amiga"; break;
             case "amigacd32": yield return "Amiga CD32"; break;
             case "c64": yield return "Commodore 64"; break;
+            case "vic20": yield return "Commodore VIC-20"; break;
             case "amstradcpc": yield return "Amstrad CPC"; break;
             case "zxspectrum": yield return "ZX Spectrum"; break;
             case "msx": yield return "MSX"; break;
@@ -455,12 +458,17 @@ public sealed class TheGamesDbClient : IDisposable
             case "3do": yield return "3DO"; break;
             case "cdimono1": yield return "Philips CD-i"; yield return "CD-i"; break;
             case "wonderswan": yield return "WonderSwan"; break;
+            case "gameandwatch": yield return "Game & Watch"; break;
+            case "pokemonmini": yield return "Pokémon mini"; break;
             case "wonderswancolor": yield return "WonderSwan Color"; break;
             case "ngp": yield return "Neo Geo Pocket"; break;
             case "ngpc": yield return "Neo Geo Pocket Color"; break;
             case "colecovision": yield return "ColecoVision"; break;
             case "intellivision": yield return "Intellivision"; break;
             case "vectrex": yield return "Vectrex"; break;
+            case "odyssey2": yield return "Magnavox Odyssey 2"; break;
+            case "scummvm": yield return "ScummVM"; break;
+            case "pspminis": yield return "PlayStation Minis"; break;
             case "xbox": yield return "Xbox"; yield return "Microsoft Xbox"; break;
             case "xbox360": yield return "Xbox 360"; yield return "Microsoft Xbox 360"; break;
         }
