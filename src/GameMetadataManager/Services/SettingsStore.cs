@@ -7,6 +7,7 @@ namespace GameMetadataManager.Services;
 
 public sealed class AppSettings
 {
+    public string UiLanguage { get; set; } = "zh-CN";
     public string LastRomFolder { get; set; } = "";
     public string LastPlatformId { get; set; } = "";
     public string OutputFolder { get; set; } = "";
@@ -35,6 +36,7 @@ public sealed class SettingsStore
         {
             var json = await File.ReadAllTextAsync(_path);
             var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+            settings.UiLanguage = settings.UiLanguage is "zh-TW" ? "zh-TW" : "zh-CN";
             settings.ApiCredentials ??= new Dictionary<string, string>();
             settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
