@@ -2520,7 +2520,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var folder = AppPaths.GetMediaDirectory(GetScrapePlatformId(game), provider, mediaKey);
             Directory.CreateDirectory(folder);
             var existing = game.Media.TryGetValue(mediaKey, out var stored) &&
-                File.Exists(stored) && new FileInfo(stored).Length > 0
+                File.Exists(stored) && new FileInfo(stored).Length > 0 &&
+                Path.GetFullPath(stored).StartsWith(
+                    Path.GetFullPath(folder), StringComparison.OrdinalIgnoreCase)
                     ? stored : FindExistingMediaFile(folder, fileBaseName, mediaKey);
             if (existing is not null)
             {
