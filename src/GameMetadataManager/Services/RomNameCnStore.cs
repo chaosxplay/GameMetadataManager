@@ -118,10 +118,12 @@ public sealed class RomNameCnStore
 
             foreach (var game in group)
             {
-                var fileName = NormalizeFileName(game.FileName);
-                var stem = NormalizeStem(game.FileName);
-                if (entries.ByFileName.TryGetValue(fileName, out var translated) ||
-                    entries.ByStem.TryGetValue(stem, out translated))
+                // ROM Name CN 的 Name EN 是游戏标题，不是 ROM 文件名。
+                // 先按原始英文标题精确匹配，再按 SkyscraperGUI 规则移除地区/版本括号匹配。
+                var englishTitle = NormalizeTitle(game.Name);
+                var titleWithoutTags = NormalizeTitle(RemoveParenthesizedTags(game.Name));
+                if (entries.ByEnglishTitle.TryGetValue(englishTitle, out var translated) ||
+                    (titleWithoutTags.Length > 0 && entries.ByEnglishTitle.TryGetValue(titleWithoutTags, out translated)))
                 {
                     if (!string.IsNullOrWhiteSpace(translated) &&
                         !string.Equals(game.Name, translated, StringComparison.Ordinal))
@@ -152,25 +154,26 @@ public sealed class RomNameCnStore
                 new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), 0);
 
         var first = parser.ReadFields() ?? [];
-        var romIndex = FindHeader(first, ["rom", "filename", "romfile", "romname", "file"]);
-        var nameIndex = FindHeader(first, ["name", "chinesename", "cnname", "title", "translatedname"]);
-        var hasHeader = romIndex >= 0 && nameIndex >= 0;
+        // 官方 CSV 表头为：Name EN,Name CN
+        var englishIndex = FindHeader(first, ["nameen", "englishname", "rom", "filename", "romfile", "romname", "file"]);
+        var chineseIndex = FindHeader(first, ["namecn", "chinesename", "cnname", "name", "title", "translatedname"]);
+        var hasHeader = englishIndex >= 0 && chineseIndex >= 0;
         if (!hasHeader)
         {
-            romIndex = 0;
-            nameIndex = 1;
+            englishIndex = 0;
+            chineseIndex = 1;
         }
 
-        var rows = new List<(string FileName, string Stem, string Name)>();
+        var rows = new List<(string EnglishTitle, string Name)>();
         var ambiguous = 0;
 
         void AddRow(string[] fields)
         {
-            if (fields.Length <= Math.Max(romIndex, nameIndex)) return;
-            var fileName = NormalizeFileName(fields[romIndex]);
-            var name = fields[nameIndex].Trim();
-            if (fileName.Length == 0 || name.Length == 0) return;
-            rows.Add((fileName, NormalizeStem(fileName), name));
+            if (fields.Length <= Math.Max(englishIndex, chineseIndex)) return;
+            var englishTitle = NormalizeTitle(fields[englishIndex]);
+            var name = fields[chineseIndex].Trim();
+            if (englishTitle.Length == 0 || name.Length == 0) return;
+            rows.Add((englishTitle, name));
         }
 
         if (!hasHeader) AddRow(first);
@@ -180,9 +183,8 @@ public sealed class RomNameCnStore
             if (fields is not null) AddRow(fields);
         }
 
-        var byFileName = BuildUniqueMap(rows, row => row.FileName, ref ambiguous);
-        var byStem = BuildUniqueMap(rows, row => row.Stem, ref ambiguous);
-        return new CsvNameTable(byFileName, byStem, ambiguous);
+        var byEnglishTitle = BuildUniqueMap(rows, row => row.EnglishTitle, ref ambiguous);
+        return new CsvNameTable(byEnglishTitle, ambiguous);
     }
 
     private static int FindHeader(string[] fields, IReadOnlyCollection<string> names)
@@ -223,9 +225,15 @@ public sealed class RomNameCnStore
     private static string NormalizeStem(string value) =>
         Path.GetFileNameWithoutExtension(NormalizeFileName(value)).Trim();
     
+    private static string NormalizeTitle(string value) =>
+        string.Join(" ", value.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .Normalize(System.Text.NormalizationForm.FormKC);
+
+    private static string RemoveParenthesizedTags(string value) =>
+        System.Text.RegularExpressions.Regex.Replace(value, @"\\s*\\([^)]*\\)", "").Trim();
+
     private sealed record CsvNameTable(
-        Dictionary<string, string> ByFileName,
-        Dictionary<string, string> ByStem,
+        Dictionary<string, string> ByEnglishTitle,
         int AmbiguousRows);
 }
 
