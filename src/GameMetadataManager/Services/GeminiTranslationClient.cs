@@ -21,7 +21,7 @@ public sealed class GeminiTranslationClient : IDisposable
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException("请先配置 Gemini API Key。");
 
-        const string promptPrefix = "请将下面的电子游戏简介完整翻译成准确、自然的简体中文。必须逐句翻译，不能摘要、删减或跳过任何信息；保留所有事实、情节、人物、玩法、时间、评价和结尾。译文应覆盖原文全部内容。输出为连续的单段文字，不要换行、分段、项目符号或额外解释。中文与英文、数字的相邻位置应使用一个空格，中文标点之后紧接英文或数字时也应留一个空格。只输出译文。";
+        const string promptPrefix = "请将下面的电子游戏简介完整翻译成准确、自然的简体中文。必须逐句翻译，不能摘要、删减或跳过任何信息；保留所有事实、情节、人物、玩法、时间、评价和结尾。译文应覆盖原文全部内容。输出为连续的单段文字，不要换行、分段、项目符号或额外解释。中文与英文、数字混排时遵循自然中文排版习惯，不要为了分隔语言而强行添加空格。只输出译文。";
         var prompt = promptPrefix + "\n\n原文：\n" + description;
         string[] models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
         int[] delaysSeconds = [2, 5, 10];
@@ -87,17 +87,17 @@ public sealed class GeminiTranslationClient : IDisposable
     }
     private static string NormalizeTranslatedDescription(string value)
     {
-        // ES-DE renders descriptions more consistently when each description is a
-        // single paragraph and CJK/Latin runs have explicit word boundaries.
-        var text = Regex.Replace(value ?? "", @"\s+", " ").Trim();
+        // Keep natural CJK/Latin typography. Remove line-break whitespace only
+        // between adjacent CJK characters; preserve spaces inside Latin words and
+        // phrases, then flatten the result to one paragraph for the ES-DE desc field.
+        var text = (value ?? "").Trim();
         if (text.Length == 0) return text;
 
         const string cjk = @"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]";
-        text = Regex.Replace(text, $@"({cjk})([A-Za-z0-9])", "$1 $2");
-        text = Regex.Replace(text, $@"([A-Za-z0-9])({cjk})", "$1 $2");
-        text = Regex.Replace(text, @"([，。！？；：、（）《》「」『』【】…])([A-Za-z0-9])", "$1 $2");
-        text = Regex.Replace(text, @"[ \t]+([，。！？；：、])", "$1");
-        return Regex.Replace(text, @" {2,}", " ").Trim();
+        text = Regex.Replace(text, $@"({cjk})\s+({cjk})", "$1$2");
+        text = Regex.Replace(text, @"\s+", " ");
+        text = Regex.Replace(text, @"\s+([，。！？；：、])", "$1");
+        return text.Trim();
     }
 
     public void Dispose() => _http.Dispose();
