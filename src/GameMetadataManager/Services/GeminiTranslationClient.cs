@@ -87,30 +87,8 @@ public sealed class GeminiTranslationClient : IDisposable
     }
     private static string NormalizeTranslatedDescription(string value)
     {
-        // Keep natural CJK/Latin typography. Remove line-break whitespace only
-        // between adjacent CJK characters; preserve spaces inside Latin words and
-        // phrases, then flatten the result to one paragraph for the ES-DE desc field.
-        var text = (value ?? "").Trim();
-        if (text.Length == 0) return text;
-
-        const string cjk = @"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]";
-        const string cjkPunctuationAndSymbols =
-            @"[\u3001-\u303F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65\uFFE0-\uFFEE]";
-        const string cjkUnit = cjk + "|" + cjkPunctuationAndSymbols;
-        const string asciiLetterDigitPunctuationAndSymbols = @"[\x21-\x7E]";
-
-        // Remove line-break whitespace inside continuous Chinese text and
-        // punctuation, then flatten remaining whitespace to one space.
-        text = Regex.Replace(text, $@"({cjkUnit})\s+({cjkUnit})", "$1$2");
-        text = Regex.Replace(text, @"\s+([，。！？；：、])", "$1");
-        text = Regex.Replace(text, @"\s+", " ");
-
-        // Insert one space in both directions at every visible ASCII/CJK
-        // boundary, including letters, digits, punctuation, and symbols.
-        text = Regex.Replace(text, $@"({cjkUnit})(?={asciiLetterDigitPunctuationAndSymbols})", "$1 ");
-        text = Regex.Replace(text, $@"({asciiLetterDigitPunctuationAndSymbols})(?={cjkUnit})", "$1 ");
-
-        return text.Trim();
+        // Preserve translated text exactly; do not apply CJK/Latin spacing or wrapping rules.
+        return value ?? "";
     }
 
     public void Dispose() => _http.Dispose();
