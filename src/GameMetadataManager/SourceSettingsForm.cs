@@ -113,7 +113,7 @@ internal sealed class SourceSettingsForm : UserControl
         };
         var layout = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, RowCount = definitions.Length + 1,
+            Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, RowCount = definitions.Length + 2,
             Padding = new Padding(2, 4, 2, 4)
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
