@@ -16,12 +16,12 @@ public sealed class GeminiTranslationClient : IDisposable
     }
 
     public async Task<string> TranslateDescriptionAsync(string apiKey, string model, string title,
-        string description, CancellationToken token = default)
+        string description, string targetLanguage, CancellationToken token = default)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException("请先配置 Gemini API Key。");
 
-        const string promptPrefix = "请将下面的电子游戏简介完整翻译成准确、自然的简体中文。必须逐句翻译，不能摘要、删减或跳过任何信息；保留所有事实、情节、人物、玩法、时间、评价和结尾。译文应覆盖原文全部内容。输出为连续的单段文字，不要换行、分段、项目符号或额外解释。只输出译文。";
+        var promptPrefix = $"请将下面的电子游戏简介完整翻译成准确、自然的{targetLanguage}。当目标为繁體中文（台灣）时，必须使用繁体字及台湾地区常用词汇，不得输出简体中文；当目标为简体中文时，使用简体中文。必须逐句翻译，不能摘要、删减或跳过任何信息；保留所有事实、情节、人物、玩法、时间、评价和结尾。译文应覆盖原文全部内容。输出为连续的单段文字，不要换行、分段、项目符号或额外解释。只输出译文。";
         var prompt = promptPrefix + "\n\n原文：\n" + description;
         string[] models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
         int[] delaysSeconds = [2, 5, 10];
