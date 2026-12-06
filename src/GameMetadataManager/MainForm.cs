@@ -2399,7 +2399,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var detail = await tgdb.GetGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
             var images = await tgdb.GetImagesAsync(detail.Id, cancellationToken);
-            var media = MapTheGamesDbImages(images);
+            var media = new Dictionary<string, string>(MapTheGamesDbImages(images),
+                StringComparer.OrdinalIgnoreCase);
+            var videos = await tgdb.GetVideosAsync(detail.Id, cancellationToken);
+            var directVideo = videos.FirstOrDefault(video =>
+                video.Type.Contains("mp4", StringComparison.OrdinalIgnoreCase) ||
+                (Uri.TryCreate(video.Url, UriKind.Absolute, out var videoUri) &&
+                 Path.GetExtension(videoUri.AbsolutePath).Equals(".mp4", StringComparison.OrdinalIgnoreCase)));
+            if (directVideo is not null &&
+                Uri.TryCreate(directVideo.Url, UriKind.Absolute, out var directVideoUri) &&
+                !directVideoUri.Host.Contains("youtube", StringComparison.OrdinalIgnoreCase))
+                media["video"] = directVideo.Url;
             return new ExternalScrapeResult(detail.Id, detail.Title, detail.Overview,
                 detail.DeveloperIds, detail.PublisherIds, detail.ReleaseDate, detail.GenreIds,
                 detail.Players, NormalizeExternalRating(detail.Rating), media);
