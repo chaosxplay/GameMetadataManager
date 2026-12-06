@@ -257,10 +257,21 @@ public sealed class GamelistXmlStore
         while (File.Exists(backupPath))
             backupPath = Path.Combine(directory, $"gamelist-{timestamp}-{suffix++}backup.xml");
 
-        await using var source = new FileStream(xmlPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        await using var destination = new FileStream(backupPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        await source.CopyToAsync(destination, token);
-        await destination.FlushAsync(token);
+        var temporaryBackupPath = backupPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await using (var source = new FileStream(xmlPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            await using (var destination = new FileStream(temporaryBackupPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                await source.CopyToAsync(destination, token);
+                await destination.FlushAsync(token);
+            }
+            File.Move(temporaryBackupPath, backupPath);
+        }
+        finally
+        {
+            if (File.Exists(temporaryBackupPath)) File.Delete(temporaryBackupPath);
+        }
     }
 
     private static void SetElementValue(XElement parent, string name, string value)
