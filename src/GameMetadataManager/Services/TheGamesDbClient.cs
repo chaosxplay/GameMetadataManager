@@ -14,6 +14,9 @@ public sealed class TheGamesDbClient : IDisposable
     private readonly HttpClient _http;
     private readonly string _apiKey;
     private static readonly SemaphoreSlim CatalogueGate = new(1, 1);
+    private static readonly SemaphoreSlim RequestGate = new(1, 1);
+    private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
+    private static readonly Dictionary<string, Dictionary<string, string>> LookupCache = new(StringComparer.OrdinalIgnoreCase);
     private static IReadOnlyList<TheGamesDbPlatform>? _platformCache;
     private static DateTimeOffset _platformCacheTime;
 
@@ -120,7 +123,20 @@ public sealed class TheGamesDbClient : IDisposable
         var games = FindProperty(FindProperty(document.RootElement, "data"), "games");
         var game = EnumerateCollection(games).Select(ParseGame)
             .FirstOrDefault(item => item.Id == gameId);
-        return game;
+        if (game is null) return null;
+
+        var developers = await ResolveLookupNamesAsync("Developers", "developers",
+            "developer_name", game.DeveloperIds, cancellationToken);
+        var publishers = await ResolveLookupNamesAsync("Publishers", "publishers",
+            "publisher_name", game.PublisherIds, cancellationToken);
+        var genres = await ResolveLookupNamesAsync("Genres", "genres",
+            "genre_name", game.GenreIds, cancellationToken);
+        return game with
+        {
+            DeveloperIds = developers,
+            PublisherIds = publishers,
+            GenreIds = genres
+        };
     }
 
     public async Task<IReadOnlyList<TheGamesDbImage>> GetImagesAsync(
@@ -162,6 +178,35 @@ public sealed class TheGamesDbClient : IDisposable
         return result;
     }
 
+    private async Task<string> ResolveLookupNamesAsync(
+        string endpoint, string collectionName, string alternateName, string ids,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(ids)) return "";
+        var mapKey = collectionName;
+        if (!LookupCache.TryGetValue(mapKey, out var map))
+        {
+            using var document = await GetDocumentAsync("v1/" + endpoint,
+                new Dictionary<string, string>(), cancellationToken);
+            var collection = FindProperty(FindProperty(document.RootElement, "data"), collectionName);
+            var loaded = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in EnumerateCollection(collection))
+            {
+                var id = ReadString(entry, "id");
+                var name = FirstNonEmpty(ReadString(entry, "name"), ReadString(entry, alternateName));
+                if (!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(name))
+                    loaded[id] = name;
+            }
+            map = loaded;
+            LookupCache[mapKey] = map;
+        }
+
+        var values = ids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var resolved = values.Select(value => map.TryGetValue(value, out var name) ? name : "")
+            .Where(value => !string.IsNullOrWhiteSpace(value)).Distinct(StringComparer.OrdinalIgnoreCase);
+        return string.Join(", ", resolved);
+    }
+
     private async Task<IReadOnlyList<TheGamesDbPlatform>> GetPlatformsAsync(
         CancellationToken cancellationToken)
     {
@@ -201,13 +246,21 @@ public sealed class TheGamesDbClient : IDisposable
     private async Task<JsonDocument> GetDocumentAsync(
         string endpoint, Dictionary<string, string> query, CancellationToken cancellationToken)
     {
-        query["apikey"] = _apiKey;
-        var queryString = string.Join("&", query.Select(pair =>
-            Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
-        var uri = new Uri(ApiBase + "/" + endpoint + "?" + queryString);
-        using var response = await _http.GetAsync(uri,
-            HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        await RequestGate.WaitAsync(cancellationToken);
+        try
+        {
+            var wait = _lastRequestUtc.AddSeconds(1) - DateTimeOffset.UtcNow;
+            if (wait > TimeSpan.Zero)
+                await Task.Delay(wait, cancellationToken);
+
+            query["apikey"] = _apiKey;
+            var queryString = string.Join("&", query.Select(pair =>
+                Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
+            var uri = new Uri(ApiBase + "/" + endpoint + "?" + queryString);
+            using var response = await _http.GetAsync(uri,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            _lastRequestUtc = DateTimeOffset.UtcNow;
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.TooManyRequests)
             throw new HttpRequestException(
@@ -236,6 +289,8 @@ public sealed class TheGamesDbClient : IDisposable
         {
             throw new InvalidOperationException("TheGamesDB API 返回的内容不是有效 JSON。", ex);
         }
+        }
+        finally { RequestGate.Release(); }
     }
 
     private static TheGamesDbGame ParseGame(JsonElement item)
