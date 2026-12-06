@@ -199,9 +199,8 @@ public sealed class MobyGamesClient : IDisposable
         if (!string.IsNullOrWhiteSpace(description))
             description += Environment.NewLine + Environment.NewLine + "Data by MobyGames.com";
 
-        var score = ReadDouble(item, "moby_score");
-        var rating = score > 0 && score <= 10
-            ? (score / 10d).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "";
+        // MobyGames API v2 does not expose a supported user-rating field.
+        var rating = "";
 
         return new MobyGamesGame(
             ReadString(item, "game_id"), ReadString(item, "title"),
