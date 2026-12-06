@@ -286,20 +286,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var localizationHeader = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 112, ColumnCount = 1, RowCount = 3,
+            Dock = DockStyle.Top, Height = 132, ColumnCount = 1, RowCount = 3,
             Padding = new Padding(4, 2, 4, 2), BackColor = Color.Transparent
         };
-        localizationHeader.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        // Give the 36px action button room for its vertical margins; keep the
+        // current-file label and platform selector in separate, non-overlapping rows.
+        localizationHeader.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
         localizationHeader.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
         localizationHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var localizationFileActions = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 4, 0, 0)
+            Dock = DockStyle.Fill, WrapContents = false, Padding = Padding.Empty,
+            Margin = Padding.Empty, AutoScroll = false
         };
         localizationFileActions.Controls.Add(CreateActionButton("选择 gamelist.xml", async () => await SelectLocalizationGamelistAsync()));
         _localizationPathLabel.Dock = DockStyle.Fill;
         _localizationPathLabel.AutoEllipsis = true;
-        _localizationPathLabel.Padding = new Padding(2, 4, 2, 2);
+        _localizationPathLabel.Padding = new Padding(2, 0, 2, 0);
         _localizationPathLabel.Font = new Font("Microsoft YaHei UI", 8.5F);
         _localizationPathLabel.ForeColor = Color.FromArgb(100, 116, 139);
         _localizationPathLabel.Text = "当前文件：使用游戏列表中已载入的记录";
