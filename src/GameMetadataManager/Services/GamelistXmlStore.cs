@@ -246,6 +246,118 @@ public sealed class GamelistXmlStore
         return updated;
     }
 
+    /// <summary>
+    /// Adds zero-width line-break opportunities between Chinese characters and
+    /// protects opening/closing punctuation from being stranded at line edges.
+    /// Existing ZWSP/ZWJ characters are removed first, making the operation idempotent.
+    /// </summary>
+    public async Task<(int Descriptions, int Changed)> AdaptDescriptionsForEsDeAsync(
+        string xmlPath, CancellationToken token = default)
+    {
+        if (!File.Exists(xmlPath))
+            throw new FileNotFoundException("找不到要适配的 gamelist.xml。", xmlPath);
+
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            Async = true
+        };
+        XDocument document;
+        await using (var stream = File.OpenRead(xmlPath))
+        using (var reader = XmlReader.Create(stream, settings))
+            document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
+
+        var root = document.Root;
+        if (root is null || root.Name != "gameList")
+            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+
+        var descriptions = root.Elements("game")
+            .SelectMany(game => game.Elements("desc"))
+            .ToList();
+        var changed = 0;
+        foreach (var element in descriptions)
+        {
+            token.ThrowIfCancellationRequested();
+            var original = element.Value;
+            var adapted = AdaptEsDeDescription(original);
+            if (string.Equals(original, adapted, StringComparison.Ordinal)) continue;
+            element.Value = adapted;
+            changed++;
+        }
+
+        if (changed == 0)
+            return (descriptions.Count, 0);
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var writerSettings = new XmlWriterSettings
+            {
+                Async = true,
+                Indent = true,
+                Encoding = new System.Text.UTF8Encoding(false)
+            };
+            using (var writer = XmlWriter.Create(temp, writerSettings))
+                document.Save(writer);
+            await BackupExistingGamelistAsync(xmlPath, token);
+            File.Move(temp, xmlPath, true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+
+        return (descriptions.Count, changed);
+    }
+
+    private static string AdaptEsDeDescription(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return value;
+
+        const char zwsp = '\\u200B';
+        const char zwj = '\\u200D';
+
+        // Remove previous output so repeated runs never accumulate invisible characters.
+        var cleaned = value.Replace(zwsp.ToString(), "").Replace(zwj.ToString(), "");
+        var chars = cleaned.ToCharArray();
+        var result = new System.Text.StringBuilder(cleaned.Length + chars.Length / 2);
+
+        for (var i = 0; i < chars.Length; i++)
+        {
+            var current = chars[i];
+            result.Append(current);
+            if (i + 1 < chars.Length &&
+                IsChineseLayoutCharacter(current) &&
+                IsChineseLayoutCharacter(chars[i + 1]))
+                result.Append(zwsp);
+        }
+
+        var processed = result.ToString();
+        const string frontPunctuation = "《（【「“‘([{<";
+        const string backPunctuation = "》）】」”’。？！；：、，,.!?;:)]}>";
+        foreach (var punctuation in frontPunctuation)
+        {
+            processed = processed.Replace(punctuation + zwsp, punctuation.ToString(), StringComparison.Ordinal);
+            processed = processed.Replace(punctuation.ToString(), punctuation + zwj, StringComparison.Ordinal);
+        }
+
+        foreach (var punctuation in backPunctuation)
+        {
+            processed = processed.Replace(zwsp + punctuation, punctuation.ToString(), StringComparison.Ordinal);
+            processed = processed.Replace(punctuation.ToString(), zwj + punctuation, StringComparison.Ordinal);
+        }
+
+        return processed;
+    }
+
+    private static bool IsChineseLayoutCharacter(char value) =>
+        value is >= '\\u4E00' and <= '\\u9FA5' or
+        >= '\\u3000' and <= '\\u303F' or
+        >= '\\uFF00' and <= '\\uFFEF' or
+        '“' or '”' or '‘' or '’';
+
     private static async Task BackupExistingGamelistAsync(string xmlPath, CancellationToken token)
     {
         if (!File.Exists(xmlPath)) return;
