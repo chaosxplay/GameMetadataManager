@@ -95,13 +95,18 @@ public sealed class GeminiTranslationClient : IDisposable
 
         const string cjk = @"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]";
         const string cjkPunctuationAndSymbols =
-            @"[\u3001-\u303F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65]";
+            @"[\u3001-\u303F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65\uFFE0-\uFFEE]";
         const string cjkUnit = cjk + "|" + cjkPunctuationAndSymbols;
         const string asciiLetterDigitPunctuationAndSymbols = @"[\x21-\x7E]";
 
-        // Flatten line breaks first, then insert one space at both directions
-        // of every visible ASCII/CJK boundary (letters, digits, punctuation,
-        // and symbols). Existing whitespace is retained and never doubled.
+        // Remove line-break whitespace inside continuous Chinese text and
+        // punctuation, then flatten remaining whitespace to one space.
+        text = Regex.Replace(text, $@"({cjkUnit})\s+({cjkUnit})", "$1$2");
+        text = Regex.Replace(text, @"\s+([，。！？；：、])", "$1");
+        text = Regex.Replace(text, @"\s+", " ");
+
+        // Insert one space in both directions at every visible ASCII/CJK
+        // boundary, including letters, digits, punctuation, and symbols.
         text = Regex.Replace(text, $@"({cjkUnit})(?={asciiLetterDigitPunctuationAndSymbols})", "$1 ");
         text = Regex.Replace(text, $@"({asciiLetterDigitPunctuationAndSymbols})(?={cjkUnit})", "$1 ");
 
