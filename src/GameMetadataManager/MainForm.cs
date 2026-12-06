@@ -786,7 +786,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             Log($"RomNameCN 匹配统计：改名 {names.Applied}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失平台表 {names.TablesMissing}");
 
-            var client = new GeminiTranslationClient();
+            var client = new GeminiTranslationClient(settings);
             for (var index = 0; index < targets.Count; index++)
             {
                 var game = targets[index];
