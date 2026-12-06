@@ -19,7 +19,7 @@ internal sealed class SourceSettingsForm : UserControl
 
     private sealed record SourceCategory(string Key, string Label)
     {
-        public override string ToString() => Label;
+        public override string ToString() => UiText.Display(Label);
     }
 
     public SourceSettingsForm(AppSettings settings)
