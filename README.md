@@ -5,7 +5,7 @@
 <details>
 <summary>版本信息</summary>
 
-- 当前版本：**v0.1.1**
+- 当前版本：**v0.2.0**
 - 运行平台：Windows x64
 - 开源协议：GPL-3.0
 - 当前已接入资料源：**ScreenScraper（SS）**
