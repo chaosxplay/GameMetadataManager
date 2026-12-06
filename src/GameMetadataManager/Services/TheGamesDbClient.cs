@@ -58,12 +58,19 @@ public sealed class TheGamesDbClient : IDisposable
             throw new InvalidOperationException($"GMM 平台“{gmmPlatformId}”尚无定义，不能安全地映射到 TheGamesDB。");
 
         var catalogue = await GetPlatformsAsync(cancellationToken);
+        var exactMatches = catalogue.Where(item =>
+                NormalizeName(item.Name) == NormalizeName(platform.DisplayName))
+            .GroupBy(item => item.Id, StringComparer.Ordinal)
+            .Select(group => group.First()).ToArray();
+        if (exactMatches.Length == 1) return exactMatches[0].Id;
+        if (exactMatches.Length > 1)
+            throw new InvalidOperationException(
+                $"TheGamesDB 平台目录中有多个项目与“{platform.DisplayName}”完全匹配，为避免误刮削已停止。");
+
         var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
             .Select(NormalizeName).Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
-        var matches = catalogue.Where(item =>
-                NormalizeName(item.Name) == NormalizeName(platform.DisplayName) ||
-                aliases.Contains(NormalizeName(item.Name)))
+        var matches = catalogue.Where(item => aliases.Contains(NormalizeName(item.Name)))
             .GroupBy(item => item.Id, StringComparer.Ordinal)
             .Select(group => group.First()).ToArray();
 
