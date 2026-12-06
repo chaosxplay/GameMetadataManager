@@ -169,7 +169,7 @@ public sealed class MobyGamesClient : IDisposable
         var platforms = Enumerate(FindProperty(item, "platforms"))
             .Select(platform => new MobyGamesPlatform(
                 ReadString(platform, "platform_id"),
-                ReadString(platform, "platform_name"),
+                FirstNonEmpty(ReadString(platform, "name"), ReadString(platform, "platform_name")),
                 ReadString(platform, "release_date")))
             .ToArray();
         return new MobyGamesGame(
@@ -196,7 +196,7 @@ public sealed class MobyGamesClient : IDisposable
         var platforms = Enumerate(FindProperty(item, "platforms"))
             .Select(platform => new MobyGamesPlatform(
                 ReadString(platform, "platform_id"),
-                ReadString(platform, "platform_name"),
+                FirstNonEmpty(ReadString(platform, "name"), ReadString(platform, "platform_name")),
                 ReadString(platform, "release_date")))
             .ToArray();
 
