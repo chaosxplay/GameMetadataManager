@@ -42,9 +42,6 @@ public sealed class SettingsStore
             settings.ApiCredentials ??= new Dictionary<string, string>();
             settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-        settings.EnabledMetadataSources ??= ["ScreenScraper"];
-        settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
-            ? "ScreenScraper" : settings.LastSelectedMetadataSource;
             settings.EnabledMetadataSources ??= ["ScreenScraper"];
             settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
                 ? "ScreenScraper" : settings.LastSelectedMetadataSource;
@@ -124,6 +121,9 @@ public sealed class SettingsStore
         settings.ApiCredentials ??= new Dictionary<string, string>();
         settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        settings.EnabledMetadataSources ??= ["ScreenScraper"];
+        settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
+            ? "ScreenScraper" : settings.LastSelectedMetadataSource;
         if (settings.ApiCredentials.Count == 0)
             settings.EncryptedApiCredentials = "";
         else
