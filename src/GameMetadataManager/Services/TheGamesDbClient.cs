@@ -21,7 +21,7 @@ public sealed class TheGamesDbClient : IDisposable
     private static DateTimeOffset _platformCacheTime;
 
     private const string GameFields =
-        "players,publishers,genres,overview,last_updated,rating,platform,coop,youtube,alternates";
+        "players,developers,publishers,genres,overview,release_date,last_updated,rating,platform,coop,youtube,alternates";
 
     public TheGamesDbClient(AppSettings settings)
     {
