@@ -30,7 +30,7 @@ public sealed class MobyGamesClient : IDisposable
             ["psp"] = "46", ["psvita"] = "105", ["xbox"] = "13", ["xbox360"] = "69",
             ["neogeo"] = "36", ["neogeocd"] = "54", ["pcengine"] = "40",
             ["pcenginecd"] = "45", ["wonderswan"] = "48", ["wonderswancolor"] = "49",
-            ["ngp"] = "52", ["ngpc"] = "53", ["msx"] = "57", ["msx2"] = "57",
+            ["ngp"] = "52", ["ngpc"] = "53", ["msx"] = "57",
             ["zxspectrum"] = "41", ["dos"] = "2", ["j2me"] = "64",
             ["android"] = "91", ["pokemonmini"] = "152"
         };
