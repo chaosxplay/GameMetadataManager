@@ -476,7 +476,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationPage.Controls.Add(localizationFooter);
         localizationPage.Controls.Add(localizationHeader);
 
-        var sourcePage = CreatePage("source", "资料来源", "选择刮削来源并管理各来源的获取内容。");
+        var sourcePage = CreatePage("source", "资料来源", "勾选需要启用的来源；点击来源名称配置凭据。当前选中的来源用于游戏刮削。");
         var sourceLayout = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(2),
