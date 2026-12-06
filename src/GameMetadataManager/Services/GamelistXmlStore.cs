@@ -353,9 +353,9 @@ public sealed class GamelistXmlStore
             token.ThrowIfCancellationRequested();
             var original = element.Value;
             var restored = original
-                .Replace("\\u200B", "")
-                .Replace("\\u200D", "")
-                .Replace("\\u2060", "");
+                .Replace('\u200B'.ToString(), string.Empty)
+                .Replace('\u200D'.ToString(), string.Empty)
+                .Replace('\u2060'.ToString(), string.Empty);
             if (string.Equals(original, restored, StringComparison.Ordinal)) continue;
             element.Value = restored;
             changed++;
