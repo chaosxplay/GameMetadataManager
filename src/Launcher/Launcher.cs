@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.ComponentModel;
-using System.Threading;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -137,7 +136,7 @@ internal sealed class StartupForm : Form
                 {
                     WriteLog("主程序文件暂时被其他进程占用（Win32 错误 " + ex.NativeErrorCode +
                         "），400 毫秒后重试：" + ex.Message);
-                    Thread.Sleep(400);
+                    System.Threading.Thread.Sleep(400);
                 }
             }
 
