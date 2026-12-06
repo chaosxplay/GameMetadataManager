@@ -26,6 +26,7 @@ public sealed class MainForm : Form
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
     private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
     private readonly Label _localizationPathLabel = new() { AutoEllipsis = true };
+    private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly TextBox _networkProxyAddress = new() { Width = 300, PlaceholderText = "代理服务器 IP 或域名" };
     private readonly TextBox _networkProxyPort = new() { Width = 100, PlaceholderText = "端口" };
@@ -65,6 +66,11 @@ public sealed class MainForm : Form
         _platformBox.Items.Insert(0, new PlatformChoice("", "自动识别"));
         _platformBox.SelectedIndex = 0;
         _platformBox.TextChanged += (_, _) => ApplySelectedPlatformToGames();
+        foreach (var platform in PlatformDefinition.All)
+            _localizationPlatformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
+        _localizationPlatformBox.Items.Insert(0, new PlatformChoice("", "自动识别 / 请选择平台"));
+        _localizationPlatformBox.SelectedIndex = 0;
+        _localizationPlatformBox.SelectedIndexChanged += (_, _) => ApplyLocalizationPlatformSelection();
 
         _gamesList.Columns.Add("游戏名称", 250);
         _gamesList.Columns.Add("ROM 文件", 300);
@@ -267,10 +273,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var localizationHeader = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 78, ColumnCount = 1, RowCount = 2,
+            Dock = DockStyle.Top, Height = 112, ColumnCount = 1, RowCount = 3,
             Padding = new Padding(4, 2, 4, 2), BackColor = Color.Transparent
         };
-        localizationHeader.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        localizationHeader.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        localizationHeader.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
         localizationHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var localizationFileActions = new FlowLayoutPanel
         {
@@ -283,8 +290,26 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _localizationPathLabel.Font = new Font("Microsoft YaHei UI", 8.5F);
         _localizationPathLabel.ForeColor = Color.FromArgb(100, 116, 139);
         _localizationPathLabel.Text = "当前文件：使用游戏列表中已载入的记录";
+        var localizationPlatformRow = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 1, 0, 0)
+        };
+        localizationPlatformRow.Controls.Add(new Label
+        {
+            Text = "游戏平台：", AutoSize = true, Padding = new Padding(2, 5, 0, 0),
+            Font = new Font("Microsoft YaHei UI", 9F)
+        });
+        localizationPlatformRow.Controls.Add(_localizationPlatformBox);
+        localizationPlatformRow.Controls.Add(new Label
+        {
+            Text = "选择 gamelist.xml 后请确认平台；无法自动识别时可在此手动指定。",
+            AutoSize = true, Padding = new Padding(8, 5, 0, 0),
+            ForeColor = Color.FromArgb(100, 116, 139),
+            Font = new Font("Microsoft YaHei UI", 8.5F)
+        });
         localizationHeader.Controls.Add(localizationFileActions, 0, 0);
         localizationHeader.Controls.Add(_localizationPathLabel, 0, 1);
+        localizationHeader.Controls.Add(localizationPlatformRow, 0, 2);
 
         var romNamePanel = new GroupBox
         {
@@ -744,7 +769,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         // Imported gamelists can have an unrecognised XML folder name. Resolve that
         // case from the explicit UI choice, the directory choice, or a single
         // unambiguous platform already detected in the scanned ROM set.
-        var selectedPlatformId = ResolvePlatformId(_platformBox.Text);
+        var selectedPlatformId = ResolvePlatformId(_localizationPlatformBox.Text);
         var directoryPlatformId = PlatformDefinition.All.Any(p =>
             p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
             ? _directoryScrapePlatformId : null;
@@ -765,9 +790,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         else if (unknownGames.Length > 0)
         {
             MessageBox.Show(this,
-                $"当前有 {unknownGames.Length} 个游戏的平台仍为 unknown，程序无法判断应加载哪一份 RomNameCN 数据。\r\n\r\n请先在“游戏选择”顶部的平台框中明确选择游戏平台，然后再点击“匹配中文名称”。不会再尝试下载或查找 unknown.csv。",
+                $"当前有 {unknownGames.Length} 个游戏的平台仍为 unknown，程序无法判断应加载哪一份 RomNameCN 数据。\r\n\r\n请先在本页顶部“游戏平台”下拉框中明确选择游戏平台，然后再点击“匹配中文名称”。不会再尝试下载或查找 unknown.csv。",
                 "需要指定游戏平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            _platformBox.Focus();
+            _localizationPlatformBox.Focus();
             return;
         }
 
@@ -817,6 +842,38 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
 
+    private void SetLocalizationPlatform(string? platformId)
+    {
+        var index = 0;
+        if (!string.IsNullOrWhiteSpace(platformId))
+        {
+            for (var i = 1; i < _localizationPlatformBox.Items.Count; i++)
+            {
+                if (_localizationPlatformBox.Items[i] is PlatformChoice choice &&
+                    choice.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase))
+                {
+                    index = i;
+                    break;
+                }
+            }
+        }
+        _localizationPlatformBox.SelectedIndex = index;
+    }
+
+    private void ApplyLocalizationPlatformSelection()
+    {
+        if (_localizationPlatformBox.SelectedItem is not PlatformChoice selected ||
+            string.IsNullOrWhiteSpace(selected.Id) || _games.Count == 0)
+            return;
+
+        _directoryScrapePlatformId = selected.Id;
+        foreach (var game in _games)
+            game.PlatformId = selected.Id;
+
+        Log($"中文化平台已指定为：{selected.Name} ({selected.Id})；RomNameCN 匹配和 Gemini 翻译将使用此平台。");
+        _statusLabel.Text = $"中文化平台：{selected.Name}";
+    }
+
     private async Task SelectLocalizationGamelistAsync()
     {
         using var dialog = new OpenFileDialog
@@ -839,17 +896,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _folderLabel.Text = "已载入 gamelist.xml：" + Path.GetFileName(dialog.FileName);
 
             var inferredPlatformId = InferPlatformIdFromFolderName(_currentFolder);
-            _directoryScrapePlatformId = inferredPlatformId ?? "";
-            if (!string.IsNullOrWhiteSpace(inferredPlatformId))
-            {
-                var platform = PlatformDefinition.All.FirstOrDefault(item =>
-                    item.Id.Equals(inferredPlatformId, StringComparison.OrdinalIgnoreCase));
-                if (platform is not null) _platformBox.Text = platform.DisplayName;
-            }
-            else
-            {
-                _platformBox.SelectedIndex = 0;
-            }
+            var knownGamePlatforms = _games.Select(game => game.PlatformId)
+                .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var selectedLocalizationPlatform = inferredPlatformId ??
+                (knownGamePlatforms.Length == 1 ? knownGamePlatforms[0] : null);
+            _directoryScrapePlatformId = selectedLocalizationPlatform ?? "";
+            SetLocalizationPlatform(selectedLocalizationPlatform);
 
             _localizationPathLabel.Text = "当前文件：" + _currentGamelistPath;
             RefreshGameRows();
@@ -910,7 +963,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var model = settings.ApiCredentials.TryGetValue("Gemini.Model", out var configuredModel)
                 ? configuredModel : "gemini-3.5-flash-lite";
 
-            var selectedTranslationPlatform = ResolvePlatformId(_platformBox.Text) ?? _directoryScrapePlatformId;
+            var selectedTranslationPlatform = ResolvePlatformId(_localizationPlatformBox.Text) ?? _directoryScrapePlatformId;
             if (PlatformDefinition.All.Any(platform => platform.Id.Equals(selectedTranslationPlatform, StringComparison.OrdinalIgnoreCase)))
             {
                 foreach (var game in _games)
@@ -1015,10 +1068,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private async Task UpdateRomNameCnAsync()
     {
-        var platformIds = _games.Select(GetScrapePlatformId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var selectedPlatformId = ResolvePlatformId(_localizationPlatformBox.Text);
+        var platformIds = selectedPlatformId is not null
+            ? new[] { selectedPlatformId }
+            : _games.Select(game => string.IsNullOrWhiteSpace(game.PlatformId) ? "" : game.PlatformId)
+                .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         if (platformIds.Length == 0)
         {
-            MessageBox.Show(this, "请先在“游戏选择”中扫描 ROM 目录，以确定需要更新的平台。", "没有平台信息",
+            MessageBox.Show(this, "请先载入 gamelist.xml，并在本页顶部选择游戏平台。", "没有平台信息",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
