@@ -16,6 +16,9 @@ public sealed class GameMetadata
     public string ScreenScraperGameId { get; set; } = "";
     [Browsable(false)]
     public string ScreenScraperSystemId { get; set; } = "";
+    [Browsable(false)]
+    [System.Xml.Serialization.XmlIgnore]
+    public Dictionary<string, string> SourceGameIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     [Category("基本资料"), DisplayName("游戏名称")]
     public string Name { get; set; } = "";
     [Browsable(false)]
