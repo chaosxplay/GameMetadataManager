@@ -66,7 +66,7 @@ internal sealed class SourceSettingsForm : UserControl
         var credentials = new GroupBox
         {
             Text = "当前来源凭据", Dock = DockStyle.Fill, Padding = new Padding(10),
-            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold)
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular)
         };
         credentials.Controls.Add(_credentialFieldsHost);
 
