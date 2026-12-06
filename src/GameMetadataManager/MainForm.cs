@@ -2330,7 +2330,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
                 cancellationToken);
             if (result is null) return null;
-            return new ExternalScrapeResult(result.RomSet, result.Title, result.Description,
+            var arcadeDescription = result.Description;
+            if (!string.IsNullOrWhiteSpace(result.CopyrightNotice))
+                arcadeDescription = string.IsNullOrWhiteSpace(arcadeDescription)
+                    ? result.CopyrightNotice
+                    : arcadeDescription + Environment.NewLine + Environment.NewLine + result.CopyrightNotice;
+            if (!string.IsNullOrWhiteSpace(arcadeDescription))
+                arcadeDescription += Environment.NewLine + Environment.NewLine +
+                    "Data from Arcade Database by motoschifo (adb.arcadeitalia.net).";
+            return new ExternalScrapeResult(result.RomSet, result.Title, arcadeDescription,
                 result.Manufacturer, "", result.ReleaseYear, result.Genre, result.Players,
                 result.Rating, result.MediaUrls);
         }
@@ -2518,9 +2526,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             score < 0 || score > 100)
             return "";
         var normalized = score > 1 ? score / 100d : score;
-        return Math.Round(normalized * 10, MidpointRounding.AwayFromZero) is var rounded
-            ? (rounded / 10d).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
-            : "";
+        var rounded = Math.Round(normalized * 10, MidpointRounding.AwayFromZero);
+        return (rounded / 10d).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private static string FirstNonEmpty(params string[] values) =>
