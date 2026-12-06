@@ -2422,9 +2422,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (!string.IsNullOrWhiteSpace(arcadeDescription))
                 arcadeDescription += Environment.NewLine + Environment.NewLine +
                     "Data from Arcade Database by motoschifo (adb.arcadeitalia.net).";
+            var arcadeMedia = result.MediaUrls.ToDictionary(
+                item => item.Key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : item.Key,
+                item => item.Value, StringComparer.OrdinalIgnoreCase);
             return new ExternalScrapeResult(result.RomSet, result.Title, arcadeDescription,
                 "", result.Manufacturer, result.ReleaseYear, result.Genre.Replace(" / ", ", "),
-                result.Players, result.Rating, result.MediaUrls);
+                result.Players, result.Rating, arcadeMedia);
         }
 
         if (provider == "IGDB")
