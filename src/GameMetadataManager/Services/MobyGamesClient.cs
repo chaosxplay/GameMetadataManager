@@ -294,9 +294,11 @@ public sealed class MobyGamesClient : IDisposable
             case "atari7800": yield return "Atari 7800"; break;
             case "atarilynx": yield return "Lynx"; break;
             case "atarijaguar": yield return "Jaguar"; break;
+            case "atarijaguarcd": yield return "Atari Jaguar CD"; break;
             case "amiga": yield return "Amiga"; break;
             case "amigacd32": yield return "Amiga CD32"; break;
             case "c64": yield return "Commodore 64"; break;
+            case "vic20": yield return "Commodore VIC-20"; break;
             case "amstradcpc": yield return "Amstrad CPC"; break;
             case "zxspectrum": yield return "ZX Spectrum"; break;
             case "msx": yield return "MSX"; break;
@@ -305,6 +307,9 @@ public sealed class MobyGamesClient : IDisposable
             case "cdimono1": yield return "CD-i"; break;
             case "wonderswan": yield return "WonderSwan"; break;
             case "wonderswancolor": yield return "WonderSwan Color"; break;
+            case "gameandwatch": yield return "Game & Watch"; break;
+            case "pokemonmini": yield return "Pokémon mini"; break;
+            case "odyssey2": yield return "Magnavox Odyssey 2"; break;
             case "colecovision": yield return "ColecoVision"; break;
             case "intellivision": yield return "Intellivision"; break;
             case "vectrex": yield return "Vectrex"; break;
@@ -312,6 +317,7 @@ public sealed class MobyGamesClient : IDisposable
             case "dreamcast": yield return "Dreamcast"; break;
             case "segacd": yield return "SEGA CD"; break;
             case "32x": yield return "SEGA 32X"; break;
+            case "wii": yield return "Wii"; yield return "Nintendo Wii"; break;
             case "wiiu": yield return "Wii U"; break;
             case "xbox": yield return "Xbox"; break;
             case "xbox360": yield return "Xbox 360"; break;
