@@ -408,15 +408,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationLayout.Controls.Add(romNamePanel, 0, 0);
         localizationLayout.Controls.Add(geminiPanel, 1, 0);
 
-        var localizationFooter = new FlowLayoutPanel
+        var localizationFooter = new TableLayoutPanel
         {
-            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, AutoScroll = true,
-            FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 5, 0, 3),
-            BackColor = Color.FromArgb(241, 245, 249)
+            Dock = DockStyle.Bottom, Height = 48, ColumnCount = 2, RowCount = 1,
+            Padding = new Padding(0, 5, 0, 3), BackColor = Color.FromArgb(241, 245, 249)
         };
-        localizationFooter.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
-        localizationFooter.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
-        localizationFooter.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
+        localizationFooter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        localizationFooter.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        var localizationMainActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true,
+            FlowDirection = FlowDirection.LeftToRight, Margin = Padding.Empty
+        };
+        localizationMainActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
+        localizationMainActions.Controls.Add(CreateActionButton("翻译游戏简介", async () => await TranslateDescriptionsAsync()));
         _cancelTranslationButton = CreateActionButton("终止翻译", () =>
         {
             if (_translationCancellation is { IsCancellationRequested: false } cancellation)
@@ -428,7 +433,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return Task.CompletedTask;
         });
         _cancelTranslationButton.Enabled = false;
-        localizationFooter.Controls.Add(_cancelTranslationButton);
+        localizationMainActions.Controls.Add(_cancelTranslationButton);
+
+        var localizationAdaptActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, AutoSize = true, WrapContents = false,
+            FlowDirection = FlowDirection.RightToLeft, Margin = Padding.Empty
+        };
+        localizationAdaptActions.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
+        localizationAdaptActions.Controls.Add(CreateActionButton("还原ES-DE简介显示适配", async () => await RestoreEsDeDescriptionsAsync()));
+        localizationFooter.Controls.Add(localizationMainActions, 0, 0);
+        localizationFooter.Controls.Add(localizationAdaptActions, 1, 0);
 
         localizationPage.Controls.Add(localizationLayout);
         localizationPage.Controls.Add(localizationFooter);
@@ -1243,6 +1258,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             "• 在连续中文字符之间加入零宽换行点；\r\n" +
             "• 使用零宽连线符保护中英文标点，减少标点落在行首或行尾；\r\n\r\n" +
             "不会改变可见文字。原文件会先自动备份，是否继续？\r\n\r\n" +
+            "注意：适配后再编辑会在简介编辑区看到多个方格，严重影响手动编辑，建议在最后复制到 ES-DE 软件中之前再做本操作。\r\n\r\n" +
             _currentGamelistPath,
             "适配 ES-DE 简介显示", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2);
@@ -1274,6 +1290,56 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             Log("ES-DE 简介适配失败：" + ex);
             ShowMessage(this, ex.Message, "适配失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+
+    private async Task RestoreEsDeDescriptionsAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_currentGamelistPath) || !File.Exists(_currentGamelistPath))
+        {
+            ShowMessage(this, "请先载入需要处理的 gamelist.xml。", "尚未载入文件",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var answer = ShowMessage(this,
+            "此操作将移除当前 gamelist.xml 中所有游戏简介里的 ES-DE 显示适配字符，恢复便于手动编辑的普通文本。\r\n\r\n" +
+            "原文件会先自动备份，不会改变可见文字。是否继续？\r\n\r\n" + _currentGamelistPath,
+            "还原 ES-DE 简介显示适配", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        SetBusy(true, "正在还原 ES-DE 简介显示适配…");
+        try
+        {
+            var result = await _xmlStore.RestoreDescriptionsForEsDeAsync(_currentGamelistPath);
+            if (result.Changed > 0)
+            {
+                await _xmlStore.ImportAsync(_currentGamelistPath, _games);
+                RefreshGameRows();
+                Log($"ES-DE 简介适配已还原：检查 {result.Descriptions} 条简介，清理 {result.Changed} 条；原文件已自动备份。");
+                _statusLabel.Text = $"已还原 {result.Changed} 条游戏简介";
+                ShowMessage(this,
+                    $"还原完成。\r\n检查简介：{result.Descriptions} 条\r\n实际还原：{result.Changed} 条\r\n\r\n原 gamelist.xml 已自动备份。",
+                    "还原完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                Log($"ES-DE 简介适配还原：检查 {result.Descriptions} 条简介，没有发现适配字符。");
+                _statusLabel.Text = "简介无需还原";
+                ShowMessage(this, $"检查了 {result.Descriptions} 条简介，没有发现需要清理的适配字符。\r\n未创建备份，也未改写文件。",
+                    "无需还原", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log("ES-DE 简介适配还原失败：" + ex);
+            ShowMessage(this, ex.Message, "还原失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
