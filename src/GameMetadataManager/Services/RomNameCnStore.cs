@@ -150,7 +150,6 @@ public sealed class RomNameCnStore
 
         if (parser.EndOfData)
             return new CsvNameTable(
-                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
                 new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), 0);
 
         var first = parser.ReadFields() ?? [];
@@ -203,8 +202,8 @@ public sealed class RomNameCnStore
     }
 
     private static Dictionary<string, string> BuildUniqueMap(
-        IReadOnlyList<(string FileName, string Stem, string Name)> rows,
-        Func<(string FileName, string Stem, string Name), string> keySelector,
+        IReadOnlyList<(string EnglishTitle, string Name)> rows,
+        Func<(string EnglishTitle, string Name), string> keySelector,
         ref int ambiguous)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
