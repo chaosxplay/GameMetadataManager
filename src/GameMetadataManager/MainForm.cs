@@ -784,7 +784,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var downloaded = await _romNameCnStore.EnsureTablesAsync(_games.Select(game => game.PlatformId));
             if (downloaded > 0) Log($"自动下载 RomNameCN 平台表：{downloaded} 个");
             var names = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
-            Log($"RomNameCN 名称匹配：更新 {names.Applied} 个游戏名称");
+            Log($"RomNameCN 匹配统计：改名 {names.Applied}；ROM 文件名匹配 {names.MatchedByRomFile}；显示名称匹配 {names.MatchedByDisplayName}；未匹配 {names.UnmatchedGames}；已读取表 {names.TablesLoaded}；缺失表 {names.TablesMissing}；冲突项 {names.AmbiguousRows}");
 
             var client = new GeminiTranslationClient();
             for (var index = 0; index < targets.Count; index++)
@@ -793,7 +793,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = $"Gemini 翻译简介：{index + 1}/{targets.Count} · {game.Name}";
                 try
                 {
-                    if (game.Description.Any(ch => ch >= 0x4e00 && ch <= 0x9fff))
+                    if (IsDescriptionAlreadyChinese(game.Description))
                     {
                         skipped++;
                         continue;
@@ -823,6 +823,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             MessageBox.Show(this, ex.Message, "中文化失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { SetBusy(false); }
+    }
+
+    private static bool IsDescriptionAlreadyChinese(string description)
+    {
+        var letters = description.Count(char.IsLetter);
+        if (letters == 0) return false;
+        var chinese = description.Count(ch => ch >= 0x4e00 && ch <= 0x9fff);
+        // A few Chinese names inside an otherwise English synopsis should not suppress translation.
+        return chinese >= 20 && chinese / (double)letters >= 0.35;
     }
 
     private async Task UpdateRomNameCnAsync()
