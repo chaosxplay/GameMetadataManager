@@ -29,6 +29,78 @@ internal static class Launcher
     }
 }
 
+
+internal static class FileLockDiagnostics
+{
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct UniqueProcess
+    {
+        public int ProcessId;
+        public System.Runtime.InteropServices.ComTypes.FILETIME StartTime;
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+    private struct ProcessInfo
+    {
+        public UniqueProcess Process;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst=256)]
+        public string AppName;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst=64)]
+        public string ServiceName;
+        public int AppType;
+        public uint AppStatus;
+        public uint SessionId;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public bool Restartable;
+    }
+
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int RmStartSession(out uint handle, int flags, System.Text.StringBuilder key);
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int RmRegisterResources(uint handle, uint fileCount, string[] files, uint appCount, UniqueProcess[] apps, uint serviceCount, string[] services);
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll")]
+    private static extern int RmGetList(uint handle, out uint needed, ref uint count, [System.Runtime.InteropServices.In, System.Runtime.InteropServices.Out] ProcessInfo[] infos, ref uint reasons);
+    [System.Runtime.InteropServices.DllImport("rstrtmgr.dll")]
+    private static extern int RmEndSession(uint handle);
+
+    public static void Log(string path, Action<string> write)
+    {
+        uint handle = 0;
+        bool started = false;
+        try
+        {
+            var key = new System.Text.StringBuilder(33);
+            int rc = RmStartSession(out handle, 0, key);
+            if (rc != 0) { write("占用诊断：无法启动 Restart Manager，错误码=" + rc); return; }
+            started = true;
+            rc = RmRegisterResources(handle, 1, new[] { path }, 0, null, 0, null);
+            if (rc != 0) { write("占用诊断：登记文件失败，错误码=" + rc); return; }
+
+            uint needed, count = 0, reasons = 0;
+            rc = RmGetList(handle, out needed, ref count, null, ref reasons);
+            if (rc != 234 && rc != 0) { write("占用诊断：查询失败，错误码=" + rc); return; }
+            if (needed == 0) { write("占用诊断：Restart Manager 未发现登记的占用进程（不代表没有文件锁）。"); return; }
+
+            var list = new ProcessInfo[needed];
+            count = needed;
+            rc = RmGetList(handle, out needed, ref count, list, ref reasons);
+            if (rc != 0) { write("占用诊断：读取进程列表失败，错误码=" + rc); return; }
+            for (int i = 0; i < count; i++)
+            {
+                int pid = list[i].Process.ProcessId;
+                try
+                {
+                    using (var p = Process.GetProcessById(pid))
+                        write("占用诊断：进程=" + p.ProcessName + "，PID=" + pid + "，Restart Manager=" + list[i].AppName);
+                }
+                catch { write("占用诊断：PID=" + pid + "，Restart Manager=" + list[i].AppName + "（无法读取进程名称）"); }
+            }
+        }
+        catch (Exception ex) { write("占用诊断异常：" + ex.Message); }
+        finally { if (started) { int rc = RmEndSession(handle); if (rc != 0) write("占用诊断：结束会话失败，错误码=" + rc); } }
+    }
+}
+
 internal sealed class StartupForm : Form
 {
     private readonly string _appPath;
@@ -142,6 +214,7 @@ internal sealed class StartupForm : Form
                     {
                         WriteLog("主程序文件暂时被其他进程占用（Win32 错误 " + ex.NativeErrorCode +
                             "），500 毫秒后重试：" + ex.Message);
+                        if (attempt == 1) FileLockDiagnostics.Log(_appPath, WriteLog);
                         retryException = ex;
                     }
                     else
