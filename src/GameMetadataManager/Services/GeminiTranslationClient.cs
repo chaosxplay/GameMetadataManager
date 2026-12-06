@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace GameMetadataManager.Services;
 
-public sealed class GeminiTranslationClient
+public sealed class GeminiTranslationClient : IDisposable
 {
     private readonly HttpClient _http;
 
@@ -84,4 +84,5 @@ public sealed class GeminiTranslationClient
         throw new InvalidOperationException("所有 Gemini 候选模型均未能返回可用译文。" +
             (details.Length > 0 ? details : ""));
     }
+    public void Dispose() => _http.Dispose();
 }
