@@ -25,7 +25,6 @@ public sealed class MainForm : Form
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
     private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
-    private readonly TextBox _geminiModelBox = new() { Width = 180, Text = "gemini-3.5-flash-lite" };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly TextBox _networkProxyAddress = new() { Width = 300, PlaceholderText = "代理服务器 IP 或域名" };
     private readonly TextBox _networkProxyPort = new() { Width = 100, PlaceholderText = "端口" };
@@ -303,18 +302,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var geminiContent = new Panel { Dock = DockStyle.Fill };
         var geminiFields = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 110, ColumnCount = 2, RowCount = 2, Padding = new Padding(2, 8, 2, 4)
+            Dock = DockStyle.Top, Height = 62, ColumnCount = 2, RowCount = 1, Padding = new Padding(2, 8, 2, 4)
         };
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         geminiFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-        geminiFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         _geminiKeyBox.Dock = DockStyle.Fill;
-        _geminiModelBox.Dock = DockStyle.Left;
-        geminiFields.Controls.Add(new Label { Text = "API Key：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        geminiFields.Controls.Add(new Label { Text = "API 密钥：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
         geminiFields.Controls.Add(_geminiKeyBox, 1, 0);
-        geminiFields.Controls.Add(new Label { Text = "模型：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-        geminiFields.Controls.Add(_geminiModelBox, 1, 1);
         var geminiActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
@@ -550,7 +545,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _sourceSettingsHost.Controls.Add(sourcePanel);
             sourcePanel.SelectProvider(_providerList?.SelectedItem?.ToString() ?? "ScreenScraper");
         }
-        if (Directory.Exists(settings.LastRomFolder))
+        var restoreLastFolder = Directory.Exists(settings.LastRomFolder);
+        if (restoreLastFolder)
         {
             _currentFolder = settings.LastRomFolder;
             _folderLabel.Text = _currentFolder;
@@ -568,13 +564,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _networkProxyPassword.Text = settings.ProxyPassword;
         if (settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var geminiKey))
             _geminiKeyBox.Text = geminiKey;
-        if (settings.ApiCredentials.TryGetValue("Gemini.Model", out var geminiModel) && !string.IsNullOrWhiteSpace(geminiModel))
-            _geminiModelBox.Text = geminiModel;
         if (!string.IsNullOrEmpty(settings.LastPlatformId))
         {
             var savedPlatform = PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(settings.LastPlatformId, StringComparison.OrdinalIgnoreCase));
             _platformBox.Text = savedPlatform?.DisplayName ?? settings.LastPlatformId;
             _directoryScrapePlatformId = settings.LastPlatformId;
+        }
+
+        if (restoreLastFolder)
+        {
+            Log("自动载入上次游戏目录：" + _currentFolder);
+            await ScanAsync();
+        }
+        else
+        {
+            _currentFolder = "";
+            _folderLabel.Text = "尚未选择 ROM 目录";
+            Log("上次游戏目录不存在，等待选择新的目录。");
         }
     }
 
@@ -799,8 +805,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         var settings = await _settingsStore.LoadAsync();
         settings.ApiCredentials["Gemini.ApiKey"] = key;
-        settings.ApiCredentials["Gemini.Model"] = string.IsNullOrWhiteSpace(_geminiModelBox.Text)
-            ? "gemini-3.5-flash-lite" : _geminiModelBox.Text.Trim();
         await _settingsStore.SaveAsync(settings);
         Log("Gemini API 设置已保存（API Key 使用 Windows DPAPI 加密）。");
         _statusLabel.Text = "Gemini API 设置已保存";
