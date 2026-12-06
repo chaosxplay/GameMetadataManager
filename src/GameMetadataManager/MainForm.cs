@@ -56,7 +56,20 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
-        Shown += async (_, _) => await LoadSettingsAsync();
+        Shown += async (_, _) =>
+        {
+            Program.WriteStartupTrace("主窗口 Shown 事件触发，开始加载设置。");
+            try
+            {
+                await LoadSettingsAsync();
+                Program.WriteStartupTrace("设置加载及启动时初始化完成。");
+            }
+            catch (Exception ex)
+            {
+                Program.ReportFatalError(new InvalidOperationException("主窗口启动初始化失败（LoadSettingsAsync）。", ex));
+                Close();
+            }
+        };
     }
 
     private void BuildInterface()
