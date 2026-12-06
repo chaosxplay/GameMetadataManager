@@ -301,9 +301,11 @@ public sealed class TheGamesDbClient : IDisposable
         var developers = FindProperty(item, "developers");
         var publishers = FindProperty(item, "publishers");
         var genres = FindProperty(item, "genres");
+        var title = FirstNonEmpty(ReadString(item, "game_title"), ReadString(item, "name"));
+        title = System.Text.RegularExpressions.Regex.Replace(title, @"\\s+\\(\\d{4}\\)$", "").Trim();
         return new TheGamesDbGame(
             ReadString(item, "id"),
-            FirstNonEmpty(ReadString(item, "game_title"), ReadString(item, "name")),
+            title,
             ReadString(item, "overview"),
             ReadString(item, "release_date"),
             ReadString(item, "players"),
