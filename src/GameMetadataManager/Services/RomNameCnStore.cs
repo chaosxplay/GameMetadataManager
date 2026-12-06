@@ -99,6 +99,9 @@ public sealed class RomNameCnStore
         var loaded = 0;
         var missingPlatforms = new List<string>();
         var ambiguous = 0;
+        var matchedByRomFile = 0;
+        var matchedByDisplayName = 0;
+        var unmatched = 0;
 
         foreach (var group in games
             .Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) &&
@@ -109,6 +112,7 @@ public sealed class RomNameCnStore
             if (!File.Exists(path))
             {
                 missingPlatforms.Add(group.Key);
+                unmatched += group.Count();
                 continue;
             }
 
@@ -118,24 +122,57 @@ public sealed class RomNameCnStore
 
             foreach (var game in group)
             {
-                // ROM Name CN 的 Name EN 是游戏标题，不是 ROM 文件名。
-                // 先按原始英文标题精确匹配，再按 SkyscraperGUI 规则移除地区/版本括号匹配。
-                var englishTitle = NormalizeTitle(game.Name);
-                var titleWithoutTags = NormalizeTitle(RemoveParenthesizedTags(game.Name));
-                if (entries.ByEnglishTitle.TryGetValue(englishTitle, out var translated) ||
-                    (titleWithoutTags.Length > 0 && entries.ByEnglishTitle.TryGetValue(titleWithoutTags, out translated)))
+                // Name EN 对应 ROM 文件名（不含扩展名），不是 gamelist.xml 中的显示名称。
+                // 先使用 ROM 文件名精确匹配，再移除地区/版本括号；最后才尝试显示名称。
+                var romFile = string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName;
+                var romStem = NormalizeTitle(NormalizeStem(romFile));
+                var romStemWithoutTags = NormalizeTitle(RemoveParenthesizedTags(romStem));
+                var displayName = NormalizeTitle(game.Name);
+                var displayNameWithoutTags = NormalizeTitle(RemoveParenthesizedTags(displayName));
+
+                string? translated = null;
+                var matched = false;
+                var matchedByFile = false;
+                if (romStem.Length > 0 && entries.ByEnglishTitle.TryGetValue(romStem, out translated))
                 {
-                    if (!string.IsNullOrWhiteSpace(translated) &&
-                        !string.Equals(game.Name, translated, StringComparison.Ordinal))
-                    {
-                        game.Name = translated;
-                        applied++;
-                    }
+                    matched = true;
+                    matchedByFile = true;
                 }
+                else if (romStemWithoutTags.Length > 0 &&
+                         entries.ByEnglishTitle.TryGetValue(romStemWithoutTags, out translated))
+                {
+                    matched = true;
+                    matchedByFile = true;
+                }
+                else if (displayName.Length > 0 &&
+                         entries.ByEnglishTitle.TryGetValue(displayName, out translated))
+                {
+                    matched = true;
+                }
+                else if (displayNameWithoutTags.Length > 0 &&
+                         entries.ByEnglishTitle.TryGetValue(displayNameWithoutTags, out translated))
+                {
+                    matched = true;
+                }
+
+                if (!matched || string.IsNullOrWhiteSpace(translated))
+                {
+                    unmatched++;
+                    continue;
+                }
+
+                if (!string.Equals(game.Name, translated, StringComparison.Ordinal))
+                {
+                    game.Name = translated;
+                    applied++;
+                }
+                if (matchedByFile) matchedByRomFile++;
+                else matchedByDisplayName++;
             }
         }
 
-        return new RomNameCnResult(applied, loaded, missingPlatforms, ambiguous);
+        return new RomNameCnResult(applied, loaded, missingPlatforms, ambiguous,
+            matchedByRomFile, matchedByDisplayName, unmatched);
     }
 
     private static CsvNameTable ReadCsv(string path)
@@ -240,7 +277,10 @@ public sealed record RomNameCnResult(
     int Applied,
     int TablesLoaded,
     IReadOnlyList<string> MissingPlatforms,
-    int AmbiguousRows)
+    int AmbiguousRows,
+    int MatchedByRomFile,
+    int MatchedByDisplayName,
+    int UnmatchedGames)
 {
     public int TablesMissing => MissingPlatforms.Count;
 }
