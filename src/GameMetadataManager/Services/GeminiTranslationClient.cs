@@ -1,12 +1,56 @@
 using System.Net;
 using System.Net.Http.Json;
+using GameMetadataManager.Domain;
 using System.Text.Json;
 
 namespace GameMetadataManager.Services;
 
 public sealed class GeminiTranslationClient
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(40) };
+    private readonly HttpClient _http;
+
+    public GeminiTranslationClient(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var handler = new SocketsHttpHandler { UseProxy = false };
+        var proxyType = string.IsNullOrWhiteSpace(settings.ProxyType)
+            ? "NONE" : settings.ProxyType.Trim().ToUpperInvariant();
+        if (proxyType is not ("NONE" or "DIRECT"))
+        {
+            var address = settings.ProxyAddress?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(address))
+                throw new ArgumentException("已启用代理，请填写代理服务器地址。", nameof(settings));
+            if (settings.ProxyPort is < 1 or > 65535)
+                throw new ArgumentException("代理端口必须是 1 到 65535 之间的整数。", nameof(settings));
+            var scheme = proxyType switch
+            {
+                "HTTP" => "http",
+                "HTTPS" => "https",
+                "SOCKS5" => "socks5",
+                _ => throw new ArgumentException("代理类型仅支持 HTTP、HTTPS、SOCKS5 或不使用代理。", nameof(settings))
+            };
+            var host = address;
+            if (address.Contains("://", StringComparison.Ordinal))
+            {
+                if (!Uri.TryCreate(address, UriKind.Absolute, out var supplied) ||
+                    string.IsNullOrWhiteSpace(supplied.Host) || !string.IsNullOrEmpty(supplied.UserInfo) ||
+                    supplied.AbsolutePath != "/" || !string.IsNullOrEmpty(supplied.Query) ||
+                    !string.IsNullOrEmpty(supplied.Fragment))
+                    throw new ArgumentException("代理 URL 只能包含协议和服务器主机，不可包含路径、账号或参数。", nameof(settings));
+                host = supplied.Host;
+            }
+            host = host.Trim('[', ']');
+            if (host.Contains('/') || host.Contains('@') || host.Contains(' ') ||
+                Uri.CheckHostName(host) == UriHostNameType.Unknown)
+                throw new ArgumentException("代理服务器地址格式无效。", nameof(settings));
+            var proxy = new WebProxy(new UriBuilder(scheme, host, settings.ProxyPort).Uri);
+            if (!string.IsNullOrWhiteSpace(settings.ProxyUsername))
+                proxy.Credentials = new NetworkCredential(settings.ProxyUsername, settings.ProxyPassword ?? "");
+            handler.Proxy = proxy;
+            handler.UseProxy = true;
+        }
+        _http = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) };
+    }
 
     public async Task<string> TranslateDescriptionAsync(string apiKey, string model, string title,
         string description, CancellationToken token = default)
@@ -34,7 +78,7 @@ public sealed class GeminiTranslationClient
                     contents = new[] { new { parts = new[] { new { text = prompt } } } },
                     generationConfig = new { temperature = 0.1, maxOutputTokens = 8192 }
                 };
-                using var response = await Http.PostAsJsonAsync(url, payload, token);
+                using var response = await _http.PostAsJsonAsync(url, payload, token);
                 var responseBody = await response.Content.ReadAsStringAsync(token);
                 if (response.IsSuccessStatusCode)
                 {
