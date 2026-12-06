@@ -511,6 +511,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     .Cast<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? ["ScreenScraper"];
                 if (settingsPanel.Settings.EnabledMetadataSources.Count == 0)
                     settingsPanel.Settings.EnabledMetadataSources.Add("ScreenScraper");
+                settingsPanel.Settings.LastSelectedMetadataSource =
+                    _providerList?.SelectedItem?.ToString() ?? "ScreenScraper";
                 await _settingsStore.SaveAsync(settingsPanel.Settings);
                 _statusLabel.Text = "资料来源设置已保存";
                 Log("资料来源凭据与类别偏好已保存；媒体输出目录固定为 GameData。");
@@ -764,6 +766,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             if (!_providerList.CheckedItems.Cast<string>().Any())
                 _providerList.SetItemChecked(0, true);
+            var selectedIndex = _providerList.Items.IndexOf(settings.LastSelectedMetadataSource);
+            if (selectedIndex >= 0 && _providerList.GetItemChecked(selectedIndex))
+                _providerList.SelectedIndex = selectedIndex;
+            else
+                _providerList.SelectedIndex = 0;
         }
         if (_sourceSettingsHost is not null && _sourceSettingsHost.Controls.Count == 0)
         {
