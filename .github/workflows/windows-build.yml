@@ -3,12 +3,13 @@ name: Windows Build
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -41,6 +42,11 @@ jobs:
           }
           dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false "-p:ScreenScraperDeveloperId=$id" "-p:ScreenScraperDeveloperPassword=$password" -o publish/App
 
+      - name: Remove debug symbol files
+        shell: pwsh
+        run: |
+          # PDB files are useful for development diagnostics but are not required at runtime.
+          Get-ChildItem -Path "publish/App" -Filter "*.pdb" -Recurse -File | Remove-Item -Force
       - name: Remove unused satellite language resources
         shell: pwsh
         run: |
@@ -136,6 +142,21 @@ jobs:
             }
           $lines | Set-Content -Path (Join-Path $root "SHA256SUMS.txt") -Encoding UTF8
 
+      - name: Create versioned release archive
+        shell: pwsh
+        run: |
+          $archive = "GameMetadataManager-win-x64.zip"
+          Compress-Archive -Path "publish/*" -DestinationPath $archive -CompressionLevel Optimal -Force
+          $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $archive" | Set-Content -Path "$archive.sha256" -Encoding ASCII
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" "GameMetadataManager-win-x64.zip" "GameMetadataManager-win-x64.zip.sha256" --title "Game Metadata Manager $env:GITHUB_REF_NAME" --generate-notes
       - name: Upload application
         uses: actions/upload-artifact@v4
         with:
