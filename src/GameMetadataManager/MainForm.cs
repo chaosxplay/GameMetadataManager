@@ -2397,8 +2397,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 searchTerm);
             if (selected is null) return null;
             var selectedCandidate = candidates.First(game => game.Id == selected.Id);
-            var detail = await tgdb.ResolveGameNamesAsync(selectedCandidate, cancellationToken);
-            var images = await tgdb.GetImagesAsync(detail.Id, cancellationToken);
+            var includeMetadata = !settings.SourceDataCategories.TryGetValue(provider, out var tgdbDataCategories) ||
+                tgdbDataCategories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
+            var detail = includeMetadata
+                ? await tgdb.ResolveGameNamesAsync(selectedCandidate, cancellationToken)
+                : selectedCandidate;
+            var wantsImages = !settings.SourceMediaCategories.TryGetValue(provider, out var tgdbMediaCategories) ||
+                tgdbMediaCategories.Any(category =>
+                    category is "image" or "cover" or "screenshot" or "titlescreen" or "wheel" or "marquee" or "fanart");
+            var images = wantsImages
+                ? await tgdb.GetImagesAsync(detail.Id, cancellationToken)
+                : Array.Empty<TheGamesDbImage>();
             var media = MapTheGamesDbImages(images).ToDictionary(
                 item => item.Key, item => item.Value, StringComparer.OrdinalIgnoreCase);
             var theGamesDbDescription = string.IsNullOrWhiteSpace(detail.Overview)
