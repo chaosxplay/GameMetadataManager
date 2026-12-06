@@ -36,6 +36,7 @@ public sealed class MainForm : Form
     private readonly List<GameMetadata> _games = [];
     private readonly Dictionary<string, Dictionary<string, string>> _originalMetadataValues = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TextBox> _metadataInputs = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Label> _metadataLabels = new(StringComparer.Ordinal);
     private GameMetadata? _displayedMetadataGame;
     private bool _updatingMetadataEditor;
     private CancellationTokenSource? _batchLookupCancellation;
@@ -1867,14 +1868,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var field = fields[i];
             editor.RowStyles.Add(new RowStyle(SizeType.Absolute, field.Height));
-            editor.Controls.Add(new Label { Text = field.Label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Microsoft YaHei UI", 10.5F), ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0) }, 0, i);
+            var fieldLabel = new Label { Text = field.Label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Microsoft YaHei UI", 10.5F, FontStyle.Regular), ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0) };
+            _metadataLabels[field.Property] = fieldLabel;
+            editor.Controls.Add(fieldLabel, 0, i);
             var input = new TextBox { Dock = DockStyle.Fill, Multiline = field.Multiline, WordWrap = true, AcceptsReturn = field.Multiline, ScrollBars = field.Property == nameof(GameMetadata.Description) ? ScrollBars.Vertical : ScrollBars.None, Font = new Font("Microsoft YaHei UI", 11F), Margin = field.Property == nameof(GameMetadata.Name) ? new Padding(3, 2, 3, 2) : new Padding(3, 5, 3, 5), BorderStyle = BorderStyle.FixedSingle };
             input.TextChanged += (_, _) =>
             {
                 if (_updatingMetadataEditor || _displayedMetadataGame is null) return;
                 WriteMetadataValue(_displayedMetadataGame, field.Property, input.Text);
                 var original = _originalMetadataValues.TryGetValue(_displayedMetadataGame.Id, out var values) && values.TryGetValue(field.Property, out var initial) ? initial : "";
-                input.Font = new Font("Microsoft YaHei UI", 11F, string.Equals(input.Text, original, StringComparison.Ordinal) ? FontStyle.Regular : FontStyle.Bold);
+                input.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Regular);
+                _metadataLabels[field.Property].ForeColor = string.Equals(input.Text, original, StringComparison.Ordinal) ? Color.FromArgb(51, 65, 85) : Color.Firebrick;
                 _statusLabel.Text = "资料已修改（请保存 gamelist.xml 以导出修改）";
             };
             _metadataInputs[field.Property] = input;
@@ -1906,7 +1910,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 var value = ReadMetadataValue(game, pair.Key);
                 if (!string.Equals(pair.Value.Text, value, StringComparison.Ordinal)) pair.Value.Text = value;
                 var original = originalValues.TryGetValue(pair.Key, out var initial) ? initial : "";
-                pair.Value.Font = new Font("Microsoft YaHei UI", 11F, string.Equals(value, original, StringComparison.Ordinal) ? FontStyle.Regular : FontStyle.Bold);
+                pair.Value.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Regular);
+                _metadataLabels[pair.Key].ForeColor = string.Equals(value, original, StringComparison.Ordinal) ? Color.FromArgb(51, 65, 85) : Color.Firebrick;
             }
             _metadataEditor.Visible = true;
         }
