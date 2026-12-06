@@ -2396,8 +2396,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     game.Players, game.Rating, game.Overview, game.ReleaseDate, game.GenreIds, [], [])).ToArray(),
                 searchTerm);
             if (selected is null) return null;
-            var detail = await tgdb.GetGameAsync(selected.Id, cancellationToken);
-            if (detail is null) return null;
+            var selectedCandidate = candidates.First(game => game.Id == selected.Id);
+            var detail = await tgdb.ResolveGameNamesAsync(selectedCandidate, cancellationToken);
             var images = await tgdb.GetImagesAsync(detail.Id, cancellationToken);
             var media = MapTheGamesDbImages(images).ToDictionary(
                 item => item.Key, item => item.Value, StringComparer.OrdinalIgnoreCase);
