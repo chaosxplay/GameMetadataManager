@@ -90,6 +90,7 @@ internal sealed class SourceSettingsForm : UserControl
         BackColor = Color.FromArgb(248, 249, 251);
         BuildCredentialFields();
         LoadProviderCategories();
+        UiText.ApplyLanguage(this);
     }
 
     public void SelectProvider(string provider)
@@ -139,11 +140,11 @@ internal sealed class SourceSettingsForm : UserControl
             var box = new TextBox
             {
                 Dock = DockStyle.Fill, UseSystemPasswordChar = secret,
-                PlaceholderText = label, Font = new Font("Microsoft YaHei UI", 9F)
+                PlaceholderText = UiText.Display(label), Font = new Font("Microsoft YaHei UI", 9F)
             };
             if (_settings.ApiCredentials.TryGetValue(provider + "." + key, out var saved)) box.Text = saved;
             _credentialBoxes[key] = box;
-            layout.Controls.Add(new Label { Text = label + "：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, i);
+            layout.Controls.Add(new Label { Text = UiText.Display(label + "："), AutoSize = true, Anchor = AnchorStyles.Left }, 0, i);
             layout.Controls.Add(box, 1, i);
         }
         var note = provider switch
@@ -159,7 +160,7 @@ internal sealed class SourceSettingsForm : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
         var noteLabel = new Label
         {
-            Text = note, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
+            Text = UiText.Display(note), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft,
             AutoEllipsis = false, Padding = new Padding(2, 2, 2, 2)
         };
@@ -176,7 +177,7 @@ internal sealed class SourceSettingsForm : UserControl
 
         var testButton = new Button
         {
-            Text = "测试连接",
+            Text = UiText.Display("测试连接"),
             Width = 110,
             Height = 30,
             Anchor = AnchorStyles.Left,
@@ -187,6 +188,7 @@ internal sealed class SourceSettingsForm : UserControl
         layout.Controls.Add(testButton, 1, definitions.Length + 1);
         _credentialFieldsHost.Controls.Add(layout);
         _credentialFieldsHost.ResumeLayout();
+        UiText.ApplyLanguage(_credentialFieldsHost);
     }
 
     private async Task TestActiveProviderAsync(Button button)
@@ -195,7 +197,7 @@ internal sealed class SourceSettingsForm : UserControl
         var provider = _activeProvider ?? "ScreenScraper";
         button.Enabled = false;
         var oldText = button.Text;
-        button.Text = "正在测试…";
+        button.Text = UiText.Display("正在测试…");
         try
         {
             string message;
@@ -219,8 +221,8 @@ internal sealed class SourceSettingsForm : UserControl
                     break;
                 case "ArcadeDB":
                     if (MessageBox.Show(this,
-                        "Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？",
-                        "ArcadeDB 使用确认", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                        UiText.Display("Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？"),
+                        UiText.Display("ArcadeDB 使用确认"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     {
                         message = "请先联系 Arcade Database 维护者，再测试或使用该资料来源。";
                         break;
@@ -237,12 +239,12 @@ internal sealed class SourceSettingsForm : UserControl
                     throw new NotSupportedException($"{provider} 尚未接入可用的连接测试。");
             }
 
-            MessageBox.Show(this, message, provider + " 连接测试",
+            MessageBox.Show(this, UiText.Display(message), provider + " " + UiText.Display("连接测试"),
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, provider + " 连接测试失败",
+            MessageBox.Show(this, UiText.Display(ex.Message), provider + " " + UiText.Display("连接测试失败"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
