@@ -893,7 +893,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var sourcePanel = new SourceSettingsForm(settings) { Dock = DockStyle.Fill };
             _sourceSettingsHost.Controls.Add(sourcePanel);
-            sourcePanel.SelectProvider(_providerSettingsList?.SelectedItem?.ToString() ?? "ScreenScraper");
+            sourcePanel.SelectProvider(_providerList?.SelectedItems.Count > 0 ? _providerList.SelectedItems[0].Text : "ScreenScraper");
         }
         var restoreLastFolder = Directory.Exists(settings.LastRomFolder);
         if (restoreLastFolder)
