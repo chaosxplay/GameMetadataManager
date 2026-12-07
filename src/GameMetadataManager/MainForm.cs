@@ -163,7 +163,7 @@ public sealed class MainForm : Form
         navigation.Alignment = TabAlignment.Top;
         navigation.Appearance = TabAppearance.Normal;
         navigation.SizeMode = TabSizeMode.Fixed;
-        navigation.ItemSize = new Size(104, 27);
+        navigation.ItemSize = new Size(CultureInfo.CurrentUICulture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? 150 : 104, 27);
 
         var pageHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8), BackColor = Color.FromArgb(248, 249, 251) };
         var pages = new Dictionary<string, Panel>();
