@@ -7,7 +7,7 @@
   <data name="AppTitle" xml:space="preserve"><value>遊戲資料管理器 - Game Metadata Manager</value></data>
   <data name="Nav_GameScrape" xml:space="preserve"><value>遊戲刮削</value></data>
   <data name="Nav_GameList" xml:space="preserve"><value>清單編輯</value></data>
-  <data name="Nav_Localization" xml:space="preserve"><value>本地化</value></data>
+  <data name="Nav_Localization" xml:space="preserve"><value>简介翻译</value></data>
   <data name="Nav_Sources" xml:space="preserve"><value>資料來源</value></data>
   <data name="Nav_OtherSettings" xml:space="preserve"><value>其他設定</value></data>
   <data name="Page_OtherSettings_Description" xml:space="preserve"><value>設定介面語言與全域網路連線。</value></data>
