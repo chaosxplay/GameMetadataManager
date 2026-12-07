@@ -2230,6 +2230,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
+            // Resolve each platform once for the whole selection. ScreenScraper's
+            // shared request limiter controls all API request starts across clients.
+            var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             for (var index = 0; index < selectedGames.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -2237,8 +2240,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = $"正在刮削所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
                 try
                 {
-                    var systemId = await client.ResolveSystemIdAsync(
-                        GetScrapePlatformId(game), settings.ApiCredentials, cancellationToken);
+                    var platformId = GetScrapePlatformId(game);
+                    if (!systemIds.TryGetValue(platformId, out var systemId))
+                    {
+                        systemId = await client.ResolveSystemIdAsync(
+                            platformId, settings.ApiCredentials, cancellationToken);
+                        systemIds.Add(platformId, systemId);
+                    }
                     var result = await client.LookupGameAsync(
                         settings.ApiCredentials, game, systemId, cancellationToken);
                     if (result is null)
@@ -2267,8 +2275,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (ex is HttpRequestException http && (int?)http.StatusCode is 429 or 430 or 431)
                         break;
                 }
-                if (index + 1 < selectedGames.Count)
-                    await Task.Delay(1200, cancellationToken);
+                // Do not add a second per-game delay here: ScreenScraperClient
+                // already enforces the account-wide request-start interval.
             }
         }
         catch (OperationCanceledException)
