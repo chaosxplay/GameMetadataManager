@@ -26,7 +26,8 @@ public sealed class MainForm : Form
     private readonly LocalizedStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
-    private readonly TextBox _geminiKeyBox = new() { Width = 340, UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
+    private readonly TextBox _geminiKeyBox = new() { UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
+    private readonly ComboBox _translationLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly Label _localizationPathLabel = new() { AutoEllipsis = true };
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
@@ -305,7 +306,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         _gamesList.SelectedIndexChanged += (_, _) => RefreshListSummary();
 
-        var localizationPage = CreatePage("localization", "中文化", "RomNameCN 中文名称匹配与 Gemini 简介翻译。");
+        var localizationPage = CreatePage("localization", "本地化", "RomNameCN 中文名称匹配与 Gemini 多语言简介翻译。");
         var localizationLayout = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(2),
@@ -400,22 +401,43 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var geminiContent = new TableLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            ColumnCount = 1, RowCount = 4, Padding = Padding.Empty
+            ColumnCount = 1, RowCount = 5, Padding = Padding.Empty
         };
-        geminiContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        geminiContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        geminiContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        geminiContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        for (var i = 0; i < 5; i++) geminiContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        // Keep the API key label and textbox in one compact, fixed-height row.
         var geminiFields = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(2, 8, 2, 4)
+            Dock = DockStyle.Top, Height = 40, ColumnCount = 2, RowCount = 1,
+            Padding = new Padding(2, 0, 2, 0), Margin = Padding.Empty
         };
-        geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));
+        geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 86));
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        geminiFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        geminiFields.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         _geminiKeyBox.Dock = DockStyle.Fill;
-        geminiFields.Controls.Add(new Label { Text = "API 密钥：", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        _geminiKeyBox.Margin = new Padding(0, 4, 0, 4);
+        geminiFields.Controls.Add(new Label
+        {
+            Text = "API 密钥：", AutoSize = true, Anchor = AnchorStyles.Left,
+            Margin = new Padding(0), Padding = new Padding(0)
+        }, 0, 0);
         geminiFields.Controls.Add(_geminiKeyBox, 1, 0);
+
+        var translationLanguageRow = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, Height = 38, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false, Padding = new Padding(2, 4, 0, 0), Margin = Padding.Empty
+        };
+        translationLanguageRow.Controls.Add(new Label
+        {
+            Text = "翻译目标语言：", AutoSize = true, Margin = new Padding(0, 6, 8, 0)
+        });
+        _translationLanguageBox.Items.AddRange(new object[]
+        {
+            "简体中文", "繁體中文（台灣）", "English", "日本語", "한국어"
+        });
+        _translationLanguageBox.Margin = new Padding(0);
+        translationLanguageRow.Controls.Add(_translationLanguageBox);
         var geminiActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -438,9 +460,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         geminiAdaptActions.Controls.Add(CreateActionButton("还原ES-DE简介显示适配", async () => await RestoreEsDeDescriptionsAsync()));
         geminiAdaptActions.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
         geminiContent.Controls.Add(geminiFields, 0, 0);
-        geminiContent.Controls.Add(geminiActions, 0, 1);
-        geminiContent.Controls.Add(geminiNote, 0, 2);
-        geminiContent.Controls.Add(geminiAdaptActions, 0, 3);
+        geminiContent.Controls.Add(translationLanguageRow, 0, 1);
+        geminiContent.Controls.Add(geminiActions, 0, 2);
+        geminiContent.Controls.Add(geminiNote, 0, 3);
+        geminiContent.Controls.Add(geminiAdaptActions, 0, 4);
         geminiPanel.Controls.Add(geminiContent);
         localizationLayout.Controls.Add(romNamePanel, 0, 0);
         localizationLayout.Controls.Add(geminiPanel, 1, 0);
@@ -816,6 +839,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var settings = await _settingsStore.LoadAsync();
         _uiLanguageBox.SelectedIndex = settings.UiLanguage == "zh-TW" ? 1 : 0;
+        _translationLanguageBox.SelectedIndex = settings.TranslationTargetLanguage switch
+        {
+            "zh-TW" => 1, "en" => 2, "ja" => 3, "ko" => 4, _ => 0
+        };
         if (_providerList is not null)
         {
             for (var i = 0; i < _providerList.Items.Count; i++)
@@ -1200,6 +1227,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         var settings = await _settingsStore.LoadAsync();
         settings.ApiCredentials["Gemini.ApiKey"] = key;
+        settings.TranslationTargetLanguage = _translationLanguageBox.SelectedIndex switch
+        {
+            1 => "zh-TW", 2 => "en", 3 => "ja", 4 => "ko", _ => "zh-CN"
+        };
         await _settingsStore.SaveAsync(settings);
         Log("Gemini API 设置已保存（API Key 使用 Windows DPAPI 加密）。");
         _statusLabel.Text = "Gemini API 设置已保存";
@@ -1214,9 +1245,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
         var settings = await _settingsStore.LoadAsync();
-        var targetLanguage = settings.UiLanguage == "zh-TW" ? "繁體中文（台灣）" : "简体中文";
+        var targetLanguage = settings.TranslationTargetLanguage switch
+        {
+            "zh-TW" => "繁體中文（台灣）", "en" => "English", "ja" => "日本語",
+            "ko" => "한국어", _ => "简体中文"
+        };
         var targets = _games.Where(game => !string.IsNullOrWhiteSpace(game.Description) &&
-            !IsDescriptionAlreadyInTargetLanguage(game.Description, settings.UiLanguage)).ToList();
+            !IsDescriptionAlreadyInTargetLanguage(game.Description, settings.TranslationTargetLanguage)).ToList();
         if (targets.Count == 0)
         {
             ShowMessage(this, "当前游戏列表没有可翻译的简介内容。请先从资料来源获取游戏资料。", "没有可翻译内容",
@@ -1231,7 +1266,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var translated = 0;
         var matchedNames = 0;
         var skipped = _games.Count(game => !string.IsNullOrWhiteSpace(game.Description) &&
-            IsDescriptionAlreadyInTargetLanguage(game.Description, settings.UiLanguage));
+            IsDescriptionAlreadyInTargetLanguage(game.Description, settings.TranslationTargetLanguage));
         var failed = new List<string>();
         try
         {
@@ -1281,7 +1316,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (index + 1 < targets.Count) await Task.Delay(350, cancellationToken);
             }
             RefreshGameRows();
-            _statusLabel.Text = $"中文化完成：翻译 {translated}，跳过 {skipped}，失败 {failed.Count}";
+            _statusLabel.Text = $"本地化完成：翻译 {translated}，跳过 {skipped}，失败 {failed.Count}";
             var report = $"简介翻译完成。\r\n成功：{translated}\r\n跳过（已含中文）：{skipped}\r\n失败：{failed.Count}\r\n中文名称匹配：{names.Applied}";
             if (failed.Count > 0) report += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(15));
             report += "\r\n\r\n是否现在保存 gamelist.xml？";
@@ -1371,17 +1406,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
-    private static bool IsDescriptionAlreadyInTargetLanguage(string description, string uiLanguage)
+    private static bool IsDescriptionAlreadyInTargetLanguage(string description, string targetLanguage)
     {
-        if (!description.Any(character => character >= '\u3400' && character <= '\u9FFF'))
-            return false;
-
-        if (uiLanguage != "zh-TW")
-            return true;
-
-        // For Traditional Chinese mode, allow Simplified Chinese descriptions to be
-        // sent to Gemini for conversion; skip descriptions already in Traditional Chinese.
-        return string.Equals(UiText.Display(description), description, StringComparison.Ordinal);
+        var hasCjk = description.Any(character => character >= '\u3400' && character <= '\u9FFF');
+        return targetLanguage switch
+        {
+            "zh-CN" => hasCjk,
+            "zh-TW" => hasCjk && string.Equals(UiText.Display(description), description, StringComparison.Ordinal),
+            "ja" => description.Any(character => character is >= '\u3040' and <= '\u30FF'),
+            "ko" => description.Any(character => character is >= '\uAC00' and <= '\uD7AF'),
+            "en" => !hasCjk && description.Any(char.IsLetter),
+            _ => false
+        };
     }
 
     private async Task AdaptEsDeDescriptionsAsync()
