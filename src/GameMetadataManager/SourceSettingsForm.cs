@@ -31,24 +31,25 @@ internal sealed class SourceSettingsForm : UserControl
 
         var root = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Padding = new Padding(4), ColumnCount = 1, RowCount = 2,
+            Dock = DockStyle.Fill, AutoSize = false,
+            Padding = Padding.Empty, Margin = Padding.Empty,
+            ColumnCount = 1, RowCount = 2,
             BackColor = Color.FromArgb(248, 249, 251)
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 292));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 218));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
 
         var categoryGroup = new GroupBox
         {
             Text = "资料类别（仅对当前来源生效）", Dock = DockStyle.Fill,
-            Margin = new Padding(0, 0, 0, 8), Padding = new Padding(10),
+            Margin = Padding.Empty, Padding = new Padding(8),
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular),
             ForeColor = Color.FromArgb(45, 55, 72)
         };
         var categoryLayout = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
-            Padding = new Padding(2), Margin = Padding.Empty
+            Padding = Padding.Empty, Margin = Padding.Empty
         };
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
@@ -77,7 +78,7 @@ internal sealed class SourceSettingsForm : UserControl
         var credentials = new GroupBox
         {
             Text = "当前来源凭据", Dock = DockStyle.Fill,
-            Margin = new Padding(0, 0, 0, 4), Padding = new Padding(10),
+            Margin = Padding.Empty, Padding = new Padding(8),
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular),
             ForeColor = Color.FromArgb(45, 55, 72)
         };
