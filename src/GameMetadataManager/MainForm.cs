@@ -2564,7 +2564,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
                     game.Players, game.Rating, game.Overview, game.ReleaseDate, "", [], [])).ToArray(),
-                searchTerm);
+                searchTerm, provider);
             if (selected is null) return null;
             var selectedCandidate = candidates.First(game => game.Id == selected.Id);
             var includeMetadata = !settings.SourceDataCategories.TryGetValue(provider, out var tgdbDataCategories) ||
@@ -2654,10 +2654,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private ScreenScraperGame? SelectExternalCandidate(
-        IReadOnlyList<ScreenScraperGame> candidates, string searchTerm)
+        IReadOnlyList<ScreenScraperGame> candidates, string searchTerm, string provider)
     {
         if (candidates.Count == 1) return candidates[0];
-        using var picker = new GameMatchSelectionForm(candidates, searchTerm);
+        using var picker = new GameMatchSelectionForm(candidates, searchTerm, provider);
         return picker.ShowDialog(this) == DialogResult.OK ? picker.SelectedGame : null;
     }
 
