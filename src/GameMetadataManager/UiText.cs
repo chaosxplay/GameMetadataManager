@@ -334,42 +334,5 @@ internal static class UiText
 
     public static void ApplyTraditional(Control root) => ApplyLanguage(root);
 
-    public static void ApplyTraditional(Control root)
-    {
-        if (!string.Equals(CultureInfo.CurrentUICulture.Name, "zh-TW", StringComparison.OrdinalIgnoreCase))
-            return;
 
-        if (root is not ComboBox)
-            root.Text = Display(root.Text);
-
-        if (root is TextBox textBox)
-            textBox.PlaceholderText = Display(textBox.PlaceholderText);
-
-        if (root is ListView listView)
-            foreach (ColumnHeader column in listView.Columns)
-                column.Text = Display(column.Text);
-
-        if (root.ContextMenuStrip is not null)
-            ApplyTraditional(root.ContextMenuStrip);
-
-        if (root is ToolStrip toolStrip)
-            ApplyTraditional(toolStrip);
-
-        foreach (Control child in root.Controls)
-            ApplyTraditional(child);
-    }
-
-    private static void ApplyTraditional(ToolStrip strip)
-    {
-        foreach (ToolStripItem item in strip.Items)
-            ApplyTraditionalItem(item);
-    }
-
-    private static void ApplyTraditionalItem(ToolStripItem item)
-    {
-        item.Text = Display(item.Text);
-        if (item is ToolStripDropDownItem dropDown)
-            foreach (ToolStripItem child in dropDown.DropDownItems)
-                ApplyTraditionalItem(child);
-    }
 }
