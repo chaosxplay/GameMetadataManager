@@ -275,6 +275,15 @@ internal static class UiText
         ["搜索中文名"] = "Search Chinese Name", ["搜索"] = "Search",
         ["已在默认浏览器搜索游戏中文名称："] = "Searched for the Chinese game name in the default browser: ",
         ["正在开发中。"] = " is under development.", 
+        ["简体中文"] = "Simplified Chinese", ["繁體中文（台灣）"] = "Traditional Chinese (Taiwan)",
+        ["日本語"] = "Japanese", ["한국어"] = "Korean",
+        ["平台"] = "Platform", ["无"] = "None", ["尚未载入 gamelist.xml"] = "No gamelist.xml loaded",
+        ["中文化平台："] = "Localization platform: ",
+        ["正在终止刮削…"] = "Stopping scraping…", ["正在终止翻译…"] = "Stopping translation…",
+        ["收到终止刮削请求，正在停止当前游戏及其媒体处理…"] = "Stop request received. Stopping the current game and its media processing…",
+        ["收到终止翻译请求，正在取消当前 Gemini 翻译任务…"] = "Stop request received. Cancelling the current Gemini translation task…",
+        ["简介翻译完成。"] = "Description translation completed.", ["翻译已终止"] = "Translation stopped",
+        ["中文化完成"] = "Localization completed"
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
