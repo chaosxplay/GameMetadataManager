@@ -67,8 +67,8 @@ public sealed class IgdbClient : IDisposable
         var games = ParseGames(response.RootElement);
         var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
             .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
-        return games.Where(game => game.Platforms.Count == 0 ||
-                game.Platforms.Any(name => aliases.Contains(NormalizeName(name))))
+        return games.Where(game => game.Platforms.Any(name =>
+                aliases.Contains(NormalizeName(name))))
             .Select(game =>
             {
                 var platformDate = game.PlatformReleaseDates
