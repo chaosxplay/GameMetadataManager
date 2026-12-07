@@ -2050,6 +2050,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
             var quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
+            client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
             if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
                 throw new InvalidOperationException(
                     $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
@@ -2252,6 +2253,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
             var quota = await client.GetUserQuotaAsync(settings.ApiCredentials, cancellationToken);
+            client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
             if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
                 throw new InvalidOperationException(
                     $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
