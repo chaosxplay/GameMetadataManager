@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using GameMetadataManager.Services;
 
 namespace GameMetadataManager;
@@ -18,7 +19,21 @@ internal static class Program
 
         try
         {
-            var savedSettings = new SettingsStore().LoadAsync().GetAwaiter().GetResult();
+            var settingsStore = new SettingsStore();
+            var savedSettings = settingsStore.LoadAsync().GetAwaiter().GetResult();
+            var configuredLanguage = ReadConfiguredUiLanguage(AppPaths.SettingsFilePath);
+            if (configuredLanguage is null)
+            {
+                savedSettings.UiLanguage = DetectSystemUiLanguage();
+                settingsStore.SaveAsync(savedSettings).GetAwaiter().GetResult();
+                WriteStartupTrace("首次运行或未设置界面语言，已根据 Windows 用户界面语言自动选择并保存：" + savedSettings.UiLanguage);
+            }
+            else
+            {
+                savedSettings.UiLanguage = configuredLanguage;
+                WriteStartupTrace("从 conf/gui-settings.json 读取界面语言：" + configuredLanguage);
+            }
+
             var uiCulture = new CultureInfo(savedSettings.UiLanguage switch { "zh-TW" => "zh-TW", "en" => "en", _ => "zh-CN" });
             CultureInfo.DefaultThreadCurrentUICulture = uiCulture;
             CultureInfo.CurrentUICulture = uiCulture;
@@ -34,6 +49,62 @@ internal static class Program
         {
             ReportFatalError(ex);
         }
+    }
+
+
+    private static string? ReadConfiguredUiLanguage(string settingsPath)
+    {
+        if (!File.Exists(settingsPath)) return null;
+
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(settingsPath));
+            if (!document.RootElement.TryGetProperty("UiLanguage", out var languageElement) ||
+                languageElement.ValueKind != JsonValueKind.String)
+                return null;
+
+            return languageElement.GetString() switch
+            {
+                "zh-CN" => "zh-CN",
+                "zh-TW" => "zh-TW",
+                "en" => "en",
+                _ => null
+            };
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            WriteStartupTrace("读取已保存的界面语言失败，将回退到系统语言检测：" + ex.Message);
+            return null;
+        }
+    }
+
+    private static string DetectSystemUiLanguage()
+    {
+        static string? MapCulture(CultureInfo culture)
+        {
+            var name = culture.Name;
+            if (name.StartsWith("zh-TW", StringComparison.OrdinalIgnoreCase) ||
+                name.StartsWith("zh-HK", StringComparison.OrdinalIgnoreCase) ||
+                name.StartsWith("zh-MO", StringComparison.OrdinalIgnoreCase) ||
+                name.Contains("Hant", StringComparison.OrdinalIgnoreCase))
+                return "zh-TW";
+
+            if (name.StartsWith("zh-CN", StringComparison.OrdinalIgnoreCase) ||
+                name.StartsWith("zh-SG", StringComparison.OrdinalIgnoreCase) ||
+                name.Contains("Hans", StringComparison.OrdinalIgnoreCase))
+                return "zh-CN";
+
+            if (culture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase))
+                return "zh-CN";
+
+            return null;
+        }
+
+        var currentUiLanguage = MapCulture(CultureInfo.CurrentUICulture);
+        if (currentUiLanguage is not null) return currentUiLanguage;
+
+        var installedUiLanguage = MapCulture(CultureInfo.InstalledUICulture);
+        return installedUiLanguage ?? "en";
     }
 
     internal static void WriteStartupTrace(string message)
