@@ -2240,7 +2240,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var matched = 0;
         var notFound = 0;
         var cancelled = false;
-        var stoppedByQuota = false;
+        var stoppedByQuota = 0;
         var failures = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var completed = 0;
         _progressBar.Style = ProgressBarStyle.Blocks;
@@ -2336,14 +2336,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         }
                     });
             }
-            catch (OperationCanceledException) when (stoppedByQuota)
+            catch (OperationCanceledException) when (stoppedByQuota != 0)
             {
                 // A rate/quota response cancels pending workers; completed results are retained.
             }
         }
         catch (OperationCanceledException)
         {
-            cancelled = !stoppedByQuota;
+            cancelled = stoppedByQuota == 0;
             if (cancelled)
                 Log($"所选游戏刮削已由用户终止：完成资料匹配 {matched} 个，完整处理 {succeeded} 个。");
         }
@@ -2359,13 +2359,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             SetBusy(false);
         }
 
-        _statusLabel.Text = stoppedByQuota
+        _statusLabel.Text = stoppedByQuota != 0
             ? $"ScreenScraper 已因额度/频率限制停止：已完成 {matched}/{selectedGames.Count}"
             : cancelled
                 ? $"刮削已终止：已完成 {matched}/{selectedGames.Count}"
                 : $"多选刮削完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
         var newLine = Environment.NewLine;
-        var report = stoppedByQuota
+        var report = stoppedByQuota != 0
             ? $"ScreenScraper 检测到频率或额度限制，已停止后续请求。{newLine}已匹配资料：{matched}{newLine}完整处理：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}{newLine}已完成结果保留。"
             : cancelled
                 ? $"所选游戏刮削已终止。{newLine}已匹配资料：{matched}{newLine}完整处理：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}{newLine}已完成结果保留在当前列表。"
@@ -2375,7 +2375,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (matched > 0)
             await PromptSavePlatformGamelistAsync(matched, report);
         else
-            ShowMessage(this, report, stoppedByQuota ? "ScreenScraper 已停止" : cancelled ? "刮削已终止" : "多选刮削结果",
+            ShowMessage(this, report, stoppedByQuota != 0 ? "ScreenScraper 已停止" : cancelled ? "刮削已终止" : "多选刮削结果",
                 MessageBoxButtons.OK, stoppedByQuota || cancelled || !failures.IsEmpty
                     ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
