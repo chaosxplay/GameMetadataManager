@@ -574,9 +574,30 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         providerList.Items.AddRange(new[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "HFSDB" }
             .Select(name => new ListViewItem(name) { Checked = name == "ScreenScraper" }).ToArray());
-        var providerGroup = new GroupBox { Text = "刮削来源（勾选启用，点击名称配置）", Dock = DockStyle.Fill, Padding = new Padding(8) };
-        providerGroup.Controls.Add(providerList);
-        var providerSettingsHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 8, 4), BackColor = Color.White };
+        var providerGroup = new GroupBox
+        {
+            Text = "刮削来源", Dock = DockStyle.Fill,
+            Padding = new Padding(8), Font = new Font("Microsoft YaHei UI", 9F)
+        };
+        var providerGroupLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Padding = Padding.Empty, Margin = Padding.Empty
+        };
+        providerGroupLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        providerGroupLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        providerGroupLayout.Controls.Add(new Label
+        {
+            Text = "勾选启用；点击名称配置", Dock = DockStyle.Fill,
+            AutoSize = false, AutoEllipsis = false,
+            ForeColor = Color.FromArgb(100, 116, 139),
+            Font = new Font("Microsoft YaHei UI", 8.5F),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(2, 0, 0, 0)
+        }, 0, 0);
+        providerGroupLayout.Controls.Add(providerList, 0, 1);
+        providerGroup.Controls.Add(providerGroupLayout);
+        var providerSettingsHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0), BackColor = Color.FromArgb(248, 249, 251) };
         sourceSplit.Controls.Add(providerGroup, 0, 0);
         sourceSplit.Controls.Add(providerSettingsHost, 1, 0);
         sourceLayout.Controls.Add(sourceSplit, 0, 0);
