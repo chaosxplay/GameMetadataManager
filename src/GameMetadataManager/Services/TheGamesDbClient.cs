@@ -23,6 +23,33 @@ public sealed class TheGamesDbClient : IDisposable
     private const string GameFields =
         "players,developers,publishers,genres,overview,release_date,last_updated,rating,platform,coop,youtube,alternates";
 
+    // Exact TheGamesDB platform IDs maintained from the Skyscraper platform
+    // mapping catalogue. Some systems intentionally map to multiple TGDB IDs.
+    private static readonly IReadOnlyDictionary<string, string[]> PlatformIdMap =
+        new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["3do"] = ["25"], ["amiga"] = ["4911"], ["amigacd32"] = ["4947"],
+            ["amstradcpc"] = ["4914"], ["android"] = ["4916"], ["arcade"] = ["23"],
+            ["atari2600"] = ["22"], ["atari5200"] = ["26"], ["atari7800"] = ["27"],
+            ["atarijaguar"] = ["28"], ["atarijaguarcd"] = ["29"], ["atarilynx"] = ["4924"],
+            ["atarist"] = ["4937"], ["c64"] = ["40"], ["cdimono1"] = ["4917"],
+            ["colecovision"] = ["31"], ["dreamcast"] = ["16"], ["gameandwatch"] = ["4950"],
+            ["gamegear"] = ["20"], ["gb"] = ["4"], ["gba"] = ["5"], ["gbc"] = ["41"],
+            ["gc"] = ["2"], ["j2me"] = ["5018"], ["mastersystem"] = ["35"],
+            ["megadrive"] = ["18", "36"], ["msx"] = ["4929"], ["n64"] = ["3"],
+            ["nds"] = ["8"], ["neogeo"] = ["24"], ["neogeocd"] = ["4956"],
+            ["ngp"] = ["4922"], ["ngpc"] = ["4923"], ["nes"] = ["7"],
+            ["odyssey2"] = ["4927"], ["pcengine"] = ["34"], ["pcenginecd"] = ["4955"],
+            ["ps2"] = ["11"], ["ps3"] = ["12"], ["ps4"] = ["4919"], ["psp"] = ["13"],
+            ["psvita"] = ["39"], ["psx"] = ["10"], ["pokemonmini"] = ["4957"],
+            ["saturn"] = ["17"], ["scummvm"] = ["1"], ["segacd"] = ["21"],
+            ["snes"] = ["6"], ["switch"] = ["4971"], ["32x"] = ["33"],
+            ["vic20"] = ["4945"], ["vectrex"] = ["4939"], ["virtualboy"] = ["4918"],
+            ["wii"] = ["9"], ["wiiu"] = ["38"], ["wonderswan"] = ["4925"],
+            ["wonderswancolor"] = ["4926"], ["xbox"] = ["14"], ["xbox360"] = ["15"],
+            ["zxspectrum"] = ["4913"]
+        };
+
     public TheGamesDbClient(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -58,6 +85,17 @@ public sealed class TheGamesDbClient : IDisposable
             throw new InvalidOperationException($"GMM 平台“{gmmPlatformId}”尚无定义，不能安全地映射到 TheGamesDB。");
 
         var catalogue = await GetPlatformsAsync(cancellationToken);
+        var catalogueIds = catalogue.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+
+        // Prefer Skyscraper's exact source-specific IDs over display-name matching.
+        // This avoids false negatives when TGDB's official name differs from GMM's.
+        if (PlatformIdMap.TryGetValue(platform.Id, out var mappedIds))
+        {
+            var availableIds = mappedIds.Where(catalogueIds.Contains).Distinct().ToArray();
+            if (availableIds.Length > 0)
+                return string.Join(",", availableIds);
+        }
+
         var exactMatches = catalogue.Where(item =>
                 NormalizeName(item.Name) == NormalizeName(platform.DisplayName))
             .GroupBy(item => item.Id, StringComparer.Ordinal)
@@ -78,8 +116,10 @@ public sealed class TheGamesDbClient : IDisposable
         if (matches.Length > 1)
             throw new InvalidOperationException(
                 $"TheGamesDB 平台目录中有多个项目匹配“{platform.DisplayName}”，为避免误刮削已停止。");
+
         throw new InvalidOperationException(
-            $"TheGamesDB 平台目录中没有找到“{platform.DisplayName}”的唯一对应平台。");
+            $"TheGamesDB 无法识别 GMM 平台“{platform.DisplayName}”（{platform.Id}）。" +
+            $"已检查 Skyscraper 平台 ID 映射及名称别名；TGDB 当前目录共 {catalogue.Count} 个平台。");
     }
 
     public async Task<IReadOnlyList<TheGamesDbGame>> SearchGamesAsync(
@@ -107,8 +147,10 @@ public sealed class TheGamesDbClient : IDisposable
             .Where(game => !string.IsNullOrWhiteSpace(game.Id))
             .ToList();
 
+        var requestedPlatformIds = platformId.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToHashSet(StringComparer.Ordinal);
         return results
-            .OrderByDescending(game => game.PlatformId == platformId)
+            .OrderByDescending(game => requestedPlatformIds.Contains(game.PlatformId))
             .ThenBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
     }
