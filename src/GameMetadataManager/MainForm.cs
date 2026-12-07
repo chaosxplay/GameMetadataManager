@@ -28,7 +28,7 @@ public sealed class MainForm : Form
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
     private readonly TextBox _geminiKeyBox = new() { UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
     private readonly ComboBox _translationLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
-    private readonly Label _localizationPathLabel = new() { AutoEllipsis = true };
+    private readonly LocalizedLabel _localizationPathLabel = new() { AutoEllipsis = true };
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly ComboBox _uiLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240 };
@@ -900,7 +900,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private async Task LoadSettingsAsync()
     {
         var settings = await _settingsStore.LoadAsync();
-        _uiLanguageBox.SelectedIndex = settings.UiLanguage == "zh-TW" ? 1 : 0;
+        _uiLanguageBox.SelectedIndex = settings.UiLanguage switch { "zh-TW" => 1, "en" => 2, _ => 0 };
         _translationLanguageBox.SelectedIndex = settings.TranslationTargetLanguage switch
         {
             "zh-TW" => 1, "en" => 2, "ja" => 3, "ko" => 4, _ => 0
