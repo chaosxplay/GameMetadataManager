@@ -349,7 +349,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationPlatformRow.Controls.Add(_localizationPlatformBox);
         localizationPlatformRow.Controls.Add(new Label
         {
-            Text = "此处选择的平台仅用于 RomNameCN 中文名称匹配；无法自动识别时可手动指定。",
+            Text = "选择 gamelist.xml 后请确认平台；无法自动识别时可在此手动指定。",
             AutoSize = true, Padding = new Padding(8, 5, 0, 0),
             ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8.5F)
@@ -358,14 +358,28 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationHeader.Controls.Add(_localizationPathLabel, 0, 1);
         localizationHeader.Controls.Add(localizationPlatformRow, 0, 2);
 
+        var chineseHelperPanel = new GroupBox
+        {
+            Text = "中文区辅助功能", Dock = DockStyle.Fill, Padding = new Padding(10),
+            Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold), Margin = new Padding(4)
+        };
+        var chineseHelperLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Padding = Padding.Empty, Margin = Padding.Empty
+        };
+        chineseHelperLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        chineseHelperLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
+        chineseHelperLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+
         var romNamePanel = new GroupBox
         {
-            Text = "RomNameCN 中文名称匹配", Dock = DockStyle.Fill, Padding = new Padding(12),
-            Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold), Margin = new Padding(4)
+            Text = "RomNameCN 中文名称匹配", Dock = DockStyle.Fill, Padding = new Padding(10),
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold), Margin = new Padding(3)
         };
         var localizationInfo = new Label
         {
-            Dock = DockStyle.Top, Height = 205, Font = new Font("Microsoft YaHei UI", 9F),
+            Dock = DockStyle.Top, AutoSize = true, Font = new Font("Microsoft YaHei UI", 9F),
             ForeColor = Color.FromArgb(71, 85, 105),
             Text = "自动下载并使用 RomNameCN 平台 CSV 对照表。\r\n\r\n" +
                    "目录：" + AppPaths.RomNameCnDirectory + "\r\n\r\n" +
@@ -373,26 +387,53 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                    "Name EN,Name CN\r\n" +
                    "The Legend of Zelda (USA),塞尔达传说"
         };
-        var romNameLayout = new TableLayoutPanel
-        {
-            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            ColumnCount = 1, RowCount = 2, Padding = Padding.Empty
-        };
-        romNameLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        romNameLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        localizationInfo.Dock = DockStyle.Fill;
-        localizationInfo.AutoSize = true;
-        localizationInfo.Margin = Padding.Empty;
         var romNameActions = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            WrapContents = false, Padding = new Padding(0, 3, 0, 0), Margin = Padding.Empty
+            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false, Padding = new Padding(0, 4, 0, 0), Margin = Padding.Empty
         };
         romNameActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
         romNameActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
-        romNameLayout.Controls.Add(localizationInfo, 0, 0);
-        romNameLayout.Controls.Add(romNameActions, 0, 1);
-        romNamePanel.Controls.Add(romNameLayout);
+        var romNameContent = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty };
+        romNameContent.Controls.Add(romNameActions);
+        romNameContent.Controls.Add(localizationInfo);
+        romNamePanel.Controls.Add(romNameContent);
+
+        var esDeAdaptPanel = new GroupBox
+        {
+            Text = "中文简介适配 ES-DE 显示问题", Dock = DockStyle.Fill, Padding = new Padding(10),
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold), Margin = new Padding(3)
+        };
+        var esDeAdaptContent = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Padding = Padding.Empty, Margin = Padding.Empty
+        };
+        esDeAdaptContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        esDeAdaptContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        esDeAdaptContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        var esDeAdaptNote = new Label
+        {
+            Dock = DockStyle.Fill, AutoSize = false, Margin = Padding.Empty,
+            Padding = new Padding(2, 2, 2, 6),
+            ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F),
+            Text = "适配会在连续中文字符间加入不可见换行控制字符，并保护中英文标点，改善 ES-DE 简介自动换行；不改变可见文字。原文件会自动备份。适配后不建议继续在 GMM 中编辑简介，以免不可见字符影响编辑。"
+        };
+        var esDeAdaptActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false, FlowDirection = FlowDirection.LeftToRight,
+            Padding = new Padding(0, 3, 0, 0), Margin = Padding.Empty
+        };
+        esDeAdaptActions.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
+        esDeAdaptActions.Controls.Add(CreateActionButton("还原ES-DE简介显示适配", async () => await RestoreEsDeDescriptionsAsync()));
+        esDeAdaptContent.Controls.Add(esDeAdaptNote, 0, 0);
+        esDeAdaptContent.Controls.Add(esDeAdaptActions, 0, 1);
+        esDeAdaptPanel.Controls.Add(esDeAdaptContent);
+
+        chineseHelperLayout.Controls.Add(romNamePanel, 0, 0);
+        chineseHelperLayout.Controls.Add(esDeAdaptPanel, 0, 1);
+        chineseHelperPanel.Controls.Add(chineseHelperLayout);
 
         var geminiPanel = new GroupBox
         {
@@ -402,21 +443,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var geminiContent = new TableLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            ColumnCount = 1, RowCount = 5, Padding = Padding.Empty
+            ColumnCount = 1, RowCount = 4, Padding = new Padding(2)
         };
-        for (var i = 0; i < 5; i++) geminiContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        for (var i = 0; i < 4; i++) geminiContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         // Keep the API key label and textbox in one compact, fixed-height row.
         var geminiFields = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 40, ColumnCount = 2, RowCount = 1,
+            Dock = DockStyle.Top, Height = 46, ColumnCount = 2, RowCount = 1,
             Padding = new Padding(2, 0, 2, 0), Margin = Padding.Empty
         };
-        geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 86));
+        geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         geminiFields.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         _geminiKeyBox.Dock = DockStyle.Fill;
-        _geminiKeyBox.Margin = new Padding(0, 4, 0, 4);
+        _geminiKeyBox.Margin = new Padding(0, 6, 0, 6);
+        _geminiKeyBox.MinimumSize = new Size(180, 28);
         geminiFields.Controls.Add(new Label
         {
             Text = "API 密钥：", AutoSize = true, Anchor = AnchorStyles.Left,
@@ -452,22 +494,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F),
             Text = "翻译当前游戏列表中已有的简介内容。请先从资料来源获取游戏资料，再执行翻译。API Key 使用 Windows DPAPI 加密保存在本机。"
         };
-        var geminiAdaptActions = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            WrapContents = false, FlowDirection = FlowDirection.LeftToRight,
-            Padding = new Padding(0, 3, 0, 0), Margin = Padding.Empty
-        };
-        geminiAdaptActions.Controls.Add(CreateActionButton("还原ES-DE简介显示适配", async () => await RestoreEsDeDescriptionsAsync()));
-        geminiAdaptActions.Controls.Add(CreateActionButton("适配ES-DE简介显示", async () => await AdaptEsDeDescriptionsAsync()));
         geminiContent.Controls.Add(geminiFields, 0, 0);
         geminiContent.Controls.Add(translationLanguageRow, 0, 1);
         geminiContent.Controls.Add(geminiActions, 0, 2);
         geminiContent.Controls.Add(geminiNote, 0, 3);
-        geminiContent.Controls.Add(geminiAdaptActions, 0, 4);
         geminiPanel.Controls.Add(geminiContent);
         localizationLayout.Controls.Add(geminiPanel, 0, 0);
-        localizationLayout.Controls.Add(romNamePanel, 1, 0);
+        localizationLayout.Controls.Add(chineseHelperPanel, 1, 0);
 
         var localizationFooter = new TableLayoutPanel
         {
