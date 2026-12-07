@@ -2243,6 +2243,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var stoppedByQuota = false;
         var failures = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var completed = 0;
+        _progressBar.Style = ProgressBarStyle.Blocks;
+        _progressBar.Minimum = 0;
+        _progressBar.Maximum = selectedGames.Count;
+        _progressBar.Value = 0;
         try
         {
             var settings = await _settingsStore.LoadAsync();
