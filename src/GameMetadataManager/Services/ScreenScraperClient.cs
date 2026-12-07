@@ -7,6 +7,7 @@ namespace GameMetadataManager.Services;
 public sealed class ScreenScraperClient : IDisposable
 {
     private const string ApiBase = "https://api.screenscraper.fr/api2/";
+    private static readonly ScreenScraperRequestLimiter RequestLimiter = new();
     private readonly HttpClient _httpClient;
 
     public ScreenScraperClient(AppSettings settings)
@@ -297,7 +298,6 @@ public sealed class ScreenScraperClient : IDisposable
         cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s+", " ").Trim();
         if (cleaned.Length < 2) return null;
 
-        await Task.Delay(1200, cancellationToken);
         var candidates = await SearchGamesAsync(credentials, cleaned, systemId, cancellationToken);
         var ranked = candidates
             .Select(candidate => (Game: candidate, Score: candidate.AlternateNames
@@ -410,6 +410,7 @@ public sealed class ScreenScraperClient : IDisposable
             mediaUri.Scheme is not ("http" or "https"))
             return new ScreenScraperMediaResult(media.Key, false, "API 返回的媒体地址无效。", "");
 
+        await RequestLimiter.WaitAsync(TimeSpan.FromMilliseconds(1200), cancellationToken);
         using var response = await _httpClient.GetAsync(mediaUri,
             HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         if (!response.IsSuccessStatusCode)
@@ -491,6 +492,7 @@ public sealed class ScreenScraperClient : IDisposable
         var queryString = string.Join("&", query.Select(pair =>
             Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
         var uri = new Uri(ApiBase + endpoint + "?" + queryString);
+        await RequestLimiter.WaitAsync(TimeSpan.FromMilliseconds(1200), cancellationToken);
         using var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
         if (!response.IsSuccessStatusCode)
@@ -988,3 +990,26 @@ public sealed record ScreenScraperMediaDefinition(
 }
 
 public sealed record ScreenScraperMediaResult(string Key, bool Downloaded, string Message, string FilePath);
+/// <summary>Serializes ScreenScraper request starts across every client and worker in this process.</summary>
+internal sealed class ScreenScraperRequestLimiter
+{
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private long _nextAllowedTimestamp;
+
+    public async Task WaitAsync(TimeSpan minimumInterval, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var remainingTicks = _nextAllowedTimestamp - System.Diagnostics.Stopwatch.GetTimestamp();
+            if (remainingTicks > 0)
+            {
+                var remaining = TimeSpan.FromSeconds((double)remainingTicks / System.Diagnostics.Stopwatch.Frequency);
+                await Task.Delay(remaining, cancellationToken);
+            }
+            _nextAllowedTimestamp = System.Diagnostics.Stopwatch.GetTimestamp() +
+                (long)(minimumInterval.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+        }
+        finally { _gate.Release(); }
+    }
+}
