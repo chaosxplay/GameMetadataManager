@@ -18,7 +18,12 @@ public static class NetworkHttpClientFactory
         var handler = new SocketsHttpHandler
         {
             ConnectTimeout = TimeSpan.FromSeconds(20),
-            UseProxy = false
+            UseProxy = false,
+            // Some metadata APIs (including ArcadeDB) return compressed payloads.
+            // Decompress transparently before callers read JSON or media content.
+            AutomaticDecompression = DecompressionMethods.GZip |
+                                     DecompressionMethods.Deflate |
+                                     DecompressionMethods.Brotli
         };
         var proxyType = string.IsNullOrWhiteSpace(settings.ProxyType)
             ? "NONE" : settings.ProxyType.Trim().ToUpperInvariant();
