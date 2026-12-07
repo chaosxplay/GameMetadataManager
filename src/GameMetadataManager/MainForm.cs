@@ -2503,6 +2503,35 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             using var igdb = provider == "IGDB" ? new IgdbClient(settings) : null;
             using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
 
+            IReadOnlyList<IgdbGame>?[]? igdbCandidatesByGame = null;
+            Exception?[]? igdbSearchErrors = null;
+            if (provider == "IGDB")
+            {
+                // Match Skyscraper's maximum of four IGDB workers. Candidate selection
+                // remains on the UI thread after the parallel network phase completes.
+                igdbCandidatesByGame = new IReadOnlyList<IgdbGame>?[selectedGames.Count];
+                igdbSearchErrors = new Exception?[selectedGames.Count];
+                _statusLabel.Text = $"IGDB 正在并行查询 {selectedGames.Count} 个游戏（最多 4 个 Worker）…";
+                await Parallel.ForEachAsync(
+                    Enumerable.Range(0, selectedGames.Count),
+                    new ParallelOptions
+                    {
+                        MaxDegreeOfParallelism = 4,
+                        CancellationToken = cancellationToken
+                    },
+                    async (index, token) =>
+                    {
+                        try
+                        {
+                            var game = selectedGames[index];
+                            igdbCandidatesByGame[index] = await igdb!.SearchGamesAsync(
+                                GetExternalSearchTerm(game), GetScrapePlatformId(game), token);
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch (Exception ex) { igdbSearchErrors[index] = ex; }
+                    });
+            }
+
             for (var index = 0; index < selectedGames.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -2512,9 +2541,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     var platformId = GetScrapePlatformId(game);
                     var searchTerm = GetExternalSearchTerm(game);
                     _statusLabel.Text = $"{provider} 刮削：{index + 1}/{selectedGames.Count} · {game.Name}";
-                    var result = await LookupExternalProviderGameAsync(
-                        provider, platformId, searchTerm, game, settings,
-                        tgdb, arcade, igdb, moby, cancellationToken);
+                    ExternalScrapeResult? result;
+                    if (provider == "IGDB")
+                    {
+                        if (igdbSearchErrors?[index] is Exception searchError)
+                            throw searchError;
+                        result = CreateIgdbExternalProviderResult(
+                            igdbCandidatesByGame?[index] ?? Array.Empty<IgdbGame>(),
+                            searchTerm, provider);
+                    }
+                    else
+                    {
+                        result = await LookupExternalProviderGameAsync(
+                            provider, platformId, searchTerm, game, settings,
+                            tgdb, arcade, igdb, moby, cancellationToken);
+                    }
 
                     if (result is null)
                     {
