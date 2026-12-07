@@ -1412,7 +1412,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return targetLanguage switch
         {
             "zh-CN" => hasCjk,
-            "zh-TW" => hasCjk && string.Equals(UiText.Display(description), description, StringComparison.Ordinal),
+            "zh-TW" => hasCjk && string.Equals(UiText.ToTraditionalChinese(description), description, StringComparison.Ordinal),
             "ja" => description.Any(character => character is >= '\u3040' and <= '\u30FF'),
             "ko" => description.Any(character => character is >= '\uAC00' and <= '\uD7AF'),
             "en" => !hasCjk && description.Any(char.IsLetter),
