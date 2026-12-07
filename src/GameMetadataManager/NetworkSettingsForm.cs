@@ -70,6 +70,8 @@ internal sealed class NetworkSettingsForm : Form
         root.Controls.Add(buttons, 0, 1);
         Controls.Add(root);
         GmmTheme.Apply(this);
+        _proxyType.Format += (_, e) => { if (e.ListItem is string value) e.Value = UiText.Display(value); };
+        UiText.ApplyLanguage(this);
         AcceptButton = save;
         CancelButton = cancel;
     }
