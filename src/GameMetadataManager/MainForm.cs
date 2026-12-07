@@ -499,8 +499,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         geminiActions.Controls.Add(CreateActionButton("保存 API 设置", async () => await SaveGeminiSettingsAsync()));
         var geminiNote = new Label
         {
-            Dock = DockStyle.Fill, AutoSize = true, Margin = Padding.Empty,
-            Padding = new Padding(4, 8, 4, 2),
+            Dock = DockStyle.Fill, AutoSize = false, Height = 44, Margin = Padding.Empty,
+            Padding = new Padding(4, 7, 4, 4), TextAlign = ContentAlignment.TopLeft,
             ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F),
             Text = "翻译当前游戏列表中已有的简介内容。请先从资料来源获取游戏资料，再执行翻译。API Key 使用 Windows DPAPI 加密保存在本机。"
         };
