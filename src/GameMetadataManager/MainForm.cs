@@ -2926,9 +2926,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 delayMilliseconds = Math.Max(1200,
                     (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
 
-            // maxthreads is the authoritative per-account limit returned by ssuserInfos.php.
-            // Cap at six as requested; missing/invalid values safely fall back to one worker.
-            downloadConcurrency = Math.Clamp(quota.MaxThreads, 1, 6);
+            // Match Skyscraper: use the account-authorized ScreenScraper worker count,
+            // capped at eight. A missing/invalid value safely falls back to one worker.
+            downloadConcurrency = quota.MaxThreads > 0
+                ? Math.Clamp(quota.MaxThreads, 1, 8)
+                : 1;
             Log($"ScreenScraper 账号授权下载线程数：{quota.MaxThreads}；本次并发数：{downloadConcurrency}。");
 
             var operations = matchedGames
