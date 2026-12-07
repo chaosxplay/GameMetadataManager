@@ -518,9 +518,11 @@ public sealed class ScreenScraperClient : IDisposable
                 !success.Equals("true", StringComparison.OrdinalIgnoreCase))
             {
                 var apiError = ReadText(header, "error");
-                throw new InvalidOperationException(
-                    "ScreenScraper API 未成功处理请求：" +
-                    (string.IsNullOrWhiteSpace(apiError) ? "未提供错误说明。" : apiError));
+                var message = "ScreenScraper API 未成功处理请求：" +
+                    (string.IsNullOrWhiteSpace(apiError) ? "未提供错误说明。" : apiError);
+                if (IsQuotaError(apiError))
+                    throw new ScreenScraperQuotaException(message);
+                throw new InvalidOperationException(message);
             }
         }
         catch (JsonException ex)
@@ -528,6 +530,16 @@ public sealed class ScreenScraperClient : IDisposable
             throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex);
         }
         return body;
+    }
+
+    private static bool IsQuotaError(string error)
+    {
+        if (string.IsNullOrWhiteSpace(error)) return false;
+        return new[]
+        {
+            "quota", "limit", "limite", "too many", "rate", "frequence",
+            "fréquence", "429", "430", "431", "额度", "频率限制", "请求过于频繁"
+        }.Any(term => error.Contains(term, StringComparison.OrdinalIgnoreCase));
     }
 
     private static HttpRequestException CreateApiException(HttpStatusCode statusCode)
@@ -970,6 +982,8 @@ public sealed class ScreenScraperClient : IDisposable
 
     public void Dispose() => _httpClient.Dispose();
 }
+
+public sealed class ScreenScraperQuotaException(string message) : InvalidOperationException(message);
 
 public sealed record ScreenScraperQuota(
     int MaxRequestsPerMinute, int MaxRequestsPerDay, int MaxFailedRequestsPerDay,
