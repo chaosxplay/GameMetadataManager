@@ -283,7 +283,7 @@ internal static class UiText
         ["收到终止刮削请求，正在停止当前游戏及其媒体处理…"] = "Stop request received. Stopping the current game and its media processing…",
         ["收到终止翻译请求，正在取消当前 Gemini 翻译任务…"] = "Stop request received. Cancelling the current Gemini translation task…",
         ["简介翻译完成。"] = "Description translation completed.", ["翻译已终止"] = "Translation stopped",
-        ["中文化完成"] = "Localization completed"
+        ["中文化完成"] = "Localization completed",
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
