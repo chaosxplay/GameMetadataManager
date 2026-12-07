@@ -2195,6 +2195,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 return;
             }
 
+            // Skyscraper enforces a 35-ROM batch limit for MobyGames.
+            // Keep the same limit and never silently omit selected games.
+            if (activeProvider.Equals("MobyGames", StringComparison.OrdinalIgnoreCase) &&
+                selectedGames.Count > 35)
+            {
+                var processFirstBatch = ShowMessage(this,
+                    $"MobyGames 按 Skyscraper 的策略，每批最多处理 35 个 ROM。\r\n\r\n" +
+                    $"当前选择了 {selectedGames.Count} 个游戏。是否只处理列表中的前 35 个？\r\n" +
+                    "其余游戏可在下一批中继续刮削。",
+                    "MobyGames 批次数量限制", MessageBoxButtons.YesNo, MessageBoxIcon.Information,
+                    MessageBoxDefaultButton.Button2);
+                if (processFirstBatch != DialogResult.Yes) return;
+                selectedGames = selectedGames.Take(35).ToList();
+            }
+
             if (activeProvider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
                 ShowMessage(this,
                     "Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？",
