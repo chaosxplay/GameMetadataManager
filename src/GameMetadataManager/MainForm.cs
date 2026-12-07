@@ -2334,7 +2334,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         catch (Exception ex)
                         {
                             failures.Enqueue(game.Name + "：" + ex.Message);
-                            Log($"刮削失败：{game.Name} - {ex.Message}");
+                            var quotaError = ex.Message.Contains("额度", StringComparison.OrdinalIgnoreCase) ||
+                                ex.Message.Contains("频率限制", StringComparison.OrdinalIgnoreCase) ||
+                                ex.Message.Contains("请求过于频繁", StringComparison.OrdinalIgnoreCase) ||
+                                ex.Message.Contains("HTTP 429", StringComparison.OrdinalIgnoreCase) ||
+                                ex.Message.Contains("HTTP 430", StringComparison.OrdinalIgnoreCase) ||
+                                ex.Message.Contains("HTTP 431", StringComparison.OrdinalIgnoreCase);
+                            if (quotaError)
+                            {
+                                Interlocked.Exchange(ref stoppedByQuota, 1);
+                                workerCancellation.Cancel();
+                                Log($"ScreenScraper 返回额度/频率错误，已停止后续请求：{ex.Message}");
+                            }
+                            else
+                            {
+                                Log($"刮削失败：{game.Name} - {ex.Message}");
+                            }
                         }
                     });
             }
