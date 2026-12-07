@@ -2275,8 +2275,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (ex is HttpRequestException http && (int?)http.StatusCode is 429 or 430 or 431)
                         break;
                 }
-                // Do not add a second per-game delay here: ScreenScraperClient
-                // already enforces the account-wide request-start interval.
+                // Keep an additional conservative pause between games as a safety margin.
+                // The client also enforces its account-wide minimum request-start interval.
+                if (index + 1 < selectedGames.Count)
+                    await Task.Delay(TimeSpan.FromMilliseconds(1200), cancellationToken);
             }
         }
         catch (OperationCanceledException)
