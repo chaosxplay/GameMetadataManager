@@ -284,6 +284,10 @@ internal static class UiText
         ["收到终止翻译请求，正在取消当前 Gemini 翻译任务…"] = "Stop request received. Cancelling the current Gemini translation task…",
         ["简介翻译完成。"] = "Description translation completed.", ["翻译已终止"] = "Translation stopped",
         ["中文化完成"] = "Localization completed",
+        ["游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）"] = "Game Metadata (title, description, developer, publisher, release date, genre, rating, etc.)",
+        ["游戏封面"] = "Box Art",
+        ["游戏预览视频"] = "Video Preview",
+        ["游戏说明书"] = "Manual",
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
