@@ -1203,7 +1203,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
             _localizationPathLabel.Text = "当前文件：" + _currentGamelistPath;
             RefreshGameRows();
-            Log($"中文化页面载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
+            Log($"简介翻译页面载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
             _statusLabel.Text = $"已载入待中文化 gamelist.xml：{loaded.Count} 条记录";
             ShowMessage(this,
                 $"已载入 {loaded.Count} 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。\r\n保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。",
