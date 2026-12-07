@@ -66,7 +66,7 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
-        UiText.ApplyTraditional(this);
+        UiText.ApplyLanguage(this);
         Shown += async (_, _) =>
         {
             Program.WriteStartupTrace("主窗口 Shown 事件触发，开始加载设置。");
@@ -487,6 +487,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             "简体中文", "繁體中文（台灣）", "English", "日本語", "한국어"
         });
+        _translationLanguageBox.Format += (_, e) => { if (e.ListItem is string value) e.Value = UiText.Display(value); };
         _translationLanguageBox.Margin = new Padding(0, 1, 0, 2);
         _translationLanguageBox.IntegralHeight = false;
         translationLanguageRow.Controls.Add(_translationLanguageBox);
@@ -620,7 +621,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
             {
                 settingsPanel.SelectProvider(selectedProvider);
-                UiText.ApplyTraditional(settingsPanel);
+                UiText.ApplyLanguage(settingsPanel);
             }
         };
         providerList.ItemChecked += (_, _) =>
@@ -641,7 +642,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Text = UiText.Get("Group_GeneralNetwork"), Dock = DockStyle.Top, Height = 390, Padding = new Padding(16),
             Font = new Font("Microsoft YaHei UI", 10F)
         };
-        _uiLanguageBox.Items.AddRange(new object[] { UiText.Get("Language_Simplified"), UiText.Get("Language_TraditionalTaiwan") });
+        _uiLanguageBox.Items.AddRange(new object[] { UiText.Get("Language_Simplified"), UiText.Get("Language_TraditionalTaiwan"), UiText.Get("Language_English") });
         _networkProxyType.Items.AddRange(new object[] { UiText.Get("Proxy_None"), UiText.Get("Proxy_HTTP"), UiText.Get("Proxy_HTTPS"), UiText.Get("Proxy_SOCKS5") });
         _networkProxyType.FormattingEnabled = true;
         _networkProxyType.Format += (_, e) => { if (e.ListItem is string value) e.Value = UiText.Display(value); };
@@ -802,7 +803,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
         var settings = await _settingsStore.LoadAsync();
-        var selectedLanguage = _uiLanguageBox.SelectedIndex == 1 ? "zh-TW" : "zh-CN";
+        var selectedLanguage = _uiLanguageBox.SelectedIndex switch { 1 => "zh-TW", 2 => "en", _ => "zh-CN" };
         var languageChanged = !string.Equals(settings.UiLanguage, selectedLanguage, StringComparison.OrdinalIgnoreCase);
         settings.UiLanguage = selectedLanguage;
         settings.ProxyType = _networkProxyType.SelectedItem?.ToString() switch
