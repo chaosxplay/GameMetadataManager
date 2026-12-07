@@ -394,9 +394,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         romNameActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
         romNameActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
-        var romNameContent = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty };
-        romNameContent.Controls.Add(romNameActions);
-        romNameContent.Controls.Add(localizationInfo);
+        var romNameContent = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Padding = Padding.Empty, Margin = Padding.Empty
+        };
+        romNameContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        romNameContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        localizationInfo.Dock = DockStyle.Fill;
+        romNameContent.Controls.Add(localizationInfo, 0, 0);
+        romNameContent.Controls.Add(romNameActions, 0, 1);
         romNamePanel.Controls.Add(romNameContent);
 
         var esDeAdaptPanel = new GroupBox
