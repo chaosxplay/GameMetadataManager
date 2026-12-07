@@ -22,6 +22,25 @@ internal static class UiText
     public static string Get(string key) =>
         Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
+    public static string ToTraditionalChinese(string? value)
+    {
+        if (string.IsNullOrEmpty(value) || !value.Any(ch => ch is >= '\u3400' and <= '\u9fff'))
+            return value ?? string.Empty;
+        try
+        {
+            var required = LCMapStringEx("zh-TW", LCMAP_TRADITIONAL_CHINESE,
+                value, value.Length, null, 0, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+            if (required <= 0) return value;
+            var output = new StringBuilder(required);
+            var written = LCMapStringEx("zh-TW", LCMAP_TRADITIONAL_CHINESE,
+                value, value.Length, output, output.Capacity,
+                IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+            return written > 0 ? output.ToString(0, written) : value;
+        }
+        catch (DllNotFoundException) { return value; }
+        catch (EntryPointNotFoundException) { return value; }
+    }
+
     public static string Display(string? value)
     {
         if (string.IsNullOrEmpty(value) ||
