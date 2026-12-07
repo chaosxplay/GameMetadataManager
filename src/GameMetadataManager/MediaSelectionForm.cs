@@ -58,7 +58,7 @@ internal sealed class MediaSelectionForm : Form
         _mediaList.Format += (_, e) =>
         {
             if (e.ListItem is ScreenScraperMediaDefinition media && labels.TryGetValue(media.Key, out var label))
-                e.Value = label;
+                e.Value = UiText.Display(label);
         };
 
         var actions = new FlowLayoutPanel
@@ -91,5 +91,6 @@ internal sealed class MediaSelectionForm : Form
         GmmTheme.Apply(this);
         AcceptButton = download;
         CancelButton = cancel;
+        UiText.ApplyLanguage(this);
     }
 }
