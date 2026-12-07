@@ -386,7 +386,9 @@ public sealed class ScreenScraperClient : IDisposable
             ReadEarliestReleaseDate(element),
             ReadEnglishLocalizedText(element, "genres", "genre_"),
             ReadAllNames(element),
-            ReadMediaAssets(element));
+            ReadMediaAssets(element),
+            ReadText(element, "region"),
+            ReadText(element, "langue"));
     }
 
     public async Task<ScreenScraperMediaResult> DownloadMediaAsync(
@@ -968,7 +970,8 @@ public sealed record ScreenScraperSystem(string Id, string Name, string ParentId
 public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
     string Rating, string Synopsis, string ReleaseDate, string Genre, string[] AlternateNames,
-    IReadOnlyList<ScreenScraperMediaAsset> MediaAssets);
+    IReadOnlyList<ScreenScraperMediaAsset> MediaAssets,
+    string CountryVersion = "", string LanguageVersion = "");
 
 public enum ScreenScraperMediaKind { Image, Video, Manual }
 
