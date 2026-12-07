@@ -476,18 +476,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var translationLanguageRow = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill, Height = 38, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            WrapContents = false, Padding = new Padding(2, 4, 0, 0), Margin = Padding.Empty
+            Dock = DockStyle.Top, MinimumSize = new Size(0, 48), Height = 48,
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false, Padding = new Padding(2, 7, 0, 8), Margin = Padding.Empty
         };
         translationLanguageRow.Controls.Add(new Label
         {
-            Text = "翻译目标语言：", AutoSize = true, Margin = new Padding(0, 6, 8, 0)
+            Text = "翻译目标语言：", AutoSize = true, Margin = new Padding(0, 5, 8, 0)
         });
         _translationLanguageBox.Items.AddRange(new object[]
         {
             "简体中文", "繁體中文（台灣）", "English", "日本語", "한국어"
         });
-        _translationLanguageBox.Margin = new Padding(0);
+        _translationLanguageBox.Margin = new Padding(0, 1, 0, 2);
+        _translationLanguageBox.IntegralHeight = false;
         translationLanguageRow.Controls.Add(_translationLanguageBox);
         var geminiActions = new FlowLayoutPanel
         {
