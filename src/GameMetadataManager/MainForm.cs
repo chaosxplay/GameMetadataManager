@@ -1317,7 +1317,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             RefreshGameRows();
             _statusLabel.Text = $"本地化完成：翻译 {translated}，跳过 {skipped}，失败 {failed.Count}";
-            var report = $"简介翻译完成。\r\n成功：{translated}\r\n跳过（已含中文）：{skipped}\r\n失败：{failed.Count}\r\n中文名称匹配：{names.Applied}";
+            var report = $"简介翻译完成。\r\n成功：{translated}\r\n跳过（已符合目标语言）：{skipped}\r\n失败：{failed.Count}\r\n中文名称匹配：{names.Applied}";
             if (failed.Count > 0) report += "\r\n\r\n失败项目：\r\n" + string.Join("\r\n", failed.Take(15));
             report += "\r\n\r\n是否现在保存 gamelist.xml？";
             var saveAnswer = ShowMessage(this, report, "简介翻译结果", MessageBoxButtons.YesNo,
