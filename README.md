@@ -138,9 +138,11 @@ GMM 以便携式 ZIP 压缩包分发，不使用系统级安装程序。退出�
 
 ## 代码签名状态
 
-GMM 已提交 SignPath Foundation 免费开源代码签名服务申请，**目前尚未获批，也尚未启用 SignPath 签名**。在获得批准并完成签名集成之前，请勿将当前发布版本描述为 SignPath 签名版本。
+GMM 使用 Sigstore 为正式 GitHub Release 压缩包提供免费的 Keyless 签名与构建来源证明。该流程通过 GitHub Actions OIDC 身份认证，不需要长期保存签名私钥。自本签名工作流启用后创建的正式 Release 将附带 `.sigstore.json` 签名证明和独立的 SHA-256 校验文件。
 
-项目的签名角色、发布控制和签名范围说明见 [代码签名政策](docs/CODE_SIGNING_POLICY.md)。
+**注意：Sigstore 签名不是 Windows Authenticode 代码签名，不能直接让 Windows SmartScreen 将 EXE 识别为已建立信誉的签名软件。** 当前签名对象是发布 ZIP 压缩包，用户可使用 Cosign 验证其签名身份、透明日志记录和文件完整性。此前已经发布的版本不会自动补签。
+
+项目的签名流程、验证命令和发布控制说明见 [代码签名政策](docs/CODE_SIGNING_POLICY.md)。
 
 ## 许可证
 
@@ -282,9 +284,11 @@ GMM is distributed as a portable ZIP package and does not use a system-wide inst
 
 ## Code signing status
 
-GMM has submitted an application to the SignPath Foundation for free open-source code signing. **The application has not yet been approved, and SignPath signing is not currently enabled.** Current releases must not be described as SignPath-signed until approval is granted and signing has been integrated.
+GMM uses Sigstore for free keyless signing and build-provenance verification of official GitHub Release archives. The workflow authenticates through GitHub Actions OIDC and does not require a long-lived signing private key. Official releases created after this signing workflow is enabled will include a `.sigstore.json` verification bundle and a separate SHA-256 checksum file.
 
-See the [Code Signing Policy](docs/CODE_SIGNING_POLICY.md) for signing roles, release controls, and scope.
+**Important: Sigstore signatures are not Windows Authenticode signatures and do not make Windows SmartScreen treat the EXE as an established, trusted signed application.** The signed object is the release ZIP archive. Users can use Cosign to verify the signing identity, transparency-log inclusion, and file integrity. Previously published releases are not signed retroactively.
+
+See the [Code Signing Policy](docs/CODE_SIGNING_POLICY.md) for the signing workflow, verification commands, and release controls.
 
 ## License
 

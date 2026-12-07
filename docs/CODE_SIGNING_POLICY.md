@@ -1,12 +1,12 @@
-# Code signing policy
+# Code signing and release verification policy
 
 ## Status
 
-GMM is preparing an application to the SignPath Foundation free open-source code-signing program. **The application has not yet been approved, and no release is currently signed by SignPath Foundation.**
+GMM uses **Sigstore keyless signing** for official Windows x64 GitHub Release archives. The signing workflow uses GitHub Actions OIDC to obtain a short-lived certificate from Fulcio and records the signing event in the Sigstore transparency log (Rekor).
 
-Planned attribution, to be used only after acceptance:
+Sigstore signing is separate from Windows Authenticode code signing. It provides verifiable artifact integrity, signer/workflow identity, and build provenance, but it does **not** cause Windows SmartScreen to treat GMM executables as Authenticode-signed or as having established publisher reputation.
 
-> Free code signing provided by SignPath.io, certificate by SignPath Foundation
+No SignPath Foundation certificate or commercial Authenticode certificate is currently configured.
 
 ## Project and signing scope
 
@@ -15,38 +15,75 @@ Planned attribution, to be used only after acceptance:
 - Distribution: https://github.com/chaosxplay/GameMetadataManager/releases
 - License: GNU General Public License v3.0 (GPL-3.0)
 - Target platform: Windows x64
-- Signing scope: GMM-authored launcher and application binaries built from this repository.
-- Third-party runtime and upstream components may be included in the distribution but will not be signed as if they were authored by GMM.
+- Signed artifact: the final `GameMetadataManager-win-x64.zip` release archive.
+- Additional release files: `GameMetadataManager-win-x64.zip.sha256` and `GameMetadataManager-win-x64.zip.sigstore.json`.
+- Individual EXE/DLL files are not Authenticode-signed by Sigstore.
 
-Only release artifacts built by the repository's GitHub Actions workflow from the public source repository may be submitted for signing. Release signing requests will require explicit manual approval. Build scripts, workflow changes, and source changes are part of the review scope.
+Only release archives produced by this repository's GitHub Actions workflow are signed. Signing runs for version-tag releases (`v*`) and for manually dispatched releases when a release tag is supplied. Ordinary branch builds, pull-request builds, and short-lived Actions test artifacts are not represented as signed official releases.
 
-## Team roles
+## Identity and trust
+
+- GitHub Actions obtains an OIDC identity token using the workflow's `id-token: write` permission.
+- Cosign uses keyless signing; no long-lived private signing key or certificate password is stored in repository secrets.
+- Fulcio issues a short-lived signing certificate for the workflow identity.
+- Rekor records the signing event in the public transparency log.
+- The workflow verifies the generated bundle before publishing the release.
+
+The expected certificate identity for a tag-triggered release is:
+
+```text
+https://github.com/chaosxplay/GameMetadataManager/.github/workflows/windows-build.yml@refs/tags/<RELEASE_TAG>
+```
+
+For a manually dispatched release from the `main` branch, the identity ends in `@refs/heads/main`.
+
+## Verify a release on Windows
+
+Install Cosign from the official [Sigstore Cosign releases](https://github.com/sigstore/cosign/releases), then download these two files from the same GitHub Release:
+
+- `GameMetadataManager-win-x64.zip`
+- `GameMetadataManager-win-x64.zip.sigstore.json`
+
+For a release created from a version tag, run PowerShell from the download directory and replace `vX.Y.Z` with the actual release tag:
+
+```powershell
+cosign verify-blob "GameMetadataManager-win-x64.zip" `
+  --bundle "GameMetadataManager-win-x64.zip.sigstore.json" `
+  --certificate-identity "https://github.com/chaosxplay/GameMetadataManager/.github/workflows/windows-build.yml@refs/tags/vX.Y.Z" `
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+```
+
+A successful verification confirms that the archive matches the signature and that the signature is bound to the expected GitHub Actions workflow identity and Sigstore trust infrastructure. It does not mean that Windows Authenticode or SmartScreen will consider the EXE trusted.
+
+To check the separate SHA-256 checksum:
+
+```powershell
+Get-FileHash ".\GameMetadataManager-win-x64.zip" -Algorithm SHA256
+Get-Content ".\GameMetadataManager-win-x64.zip.sha256"
+```
+
+The hash printed by the first command must match the hash in the checksum file.
+
+## Team roles and release controls
 
 This is currently maintained as a single-maintainer project.
 
 - **Authors / committers:** [@chaosxplay](https://github.com/chaosxplay), the repository owner and current maintainer. Any future committer must be explicitly granted repository write access.
-- **Reviewers:** [@chaosxplay](https://github.com/chaosxplay). Contributions from people who are not authorized committers must be reviewed before merging.
-- **Approver:** [@chaosxplay](https://github.com/chaosxplay). Every release signing request must receive explicit approval before signing.
+- **Release authority:** the repository owner controls version tags and manual release dispatches.
+- **Workflow scope:** only the repository's `.github/workflows/windows-build.yml` release path can request a Sigstore certificate through GitHub Actions OIDC.
 
-All project members participating in signing must use multi-factor authentication for GitHub and SignPath accounts.
+Build scripts, workflow changes, and source changes are part of the public repository history. GMM will not sign binaries obtained from third-party downloads or built from unrelated repositories.
 
-## Build provenance and release controls
+## Checksums and distribution
 
-- Source code and build workflows are public in the repository linked above.
-- Windows binaries are built by GitHub Actions on GitHub-hosted Windows runners.
-- Only artifacts produced by the approved release workflow from the designated repository and release branch/tag may be submitted.
-- Each release signing request is manually reviewed and approved.
-- GMM will not submit binaries obtained from third-party downloads or built from unrelated repositories.
-- SHA-256 checksum files are generated for release archives and packaged files.
+- The package includes `SHA256SUMS.txt` for files inside the unpacked application directory.
+- Each official release also includes a SHA-256 checksum for the final ZIP archive.
+- Official Windows releases are distributed at:
+
+https://github.com/chaosxplay/GameMetadataManager/releases
 
 ## Privacy
 
-This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+Sigstore signing is performed only during official release workflows. The signing event publishes certificate identity and artifact-signing metadata to the public Rekor transparency log. No GMM user data, API credentials, ROM paths, or local application data are included in the signing operation.
 
-See [Privacy Policy](PRIVACY.md) for the external services used by GMM and the data involved.
-
-## Distribution
-
-Official Windows releases, when published, are available from:
-
-https://github.com/chaosxplay/GameMetadataManager/releases
+See [Privacy Policy](PRIVACY.md) for the external services used by GMM at runtime.
