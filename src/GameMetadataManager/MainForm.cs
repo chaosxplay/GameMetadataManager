@@ -1044,6 +1044,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (string.IsNullOrWhiteSpace(_currentFolder)) return;
         SetBusy(true, "正在扫描 ROM…");
+        // Scrape operations reuse this ToolStripProgressBar with task-specific maxima.
+        // ROM scanning reports a percentage (0-100), so restore its full range before
+        // receiving progress updates from RomScanner.
+        _progressBar.Style = ProgressBarStyle.Blocks;
+        _progressBar.Minimum = 0;
+        _progressBar.Maximum = 100;
+        _progressBar.Value = 0;
         _games.Clear();
         _gamesList.Items.Clear();
         _romFilesList.Items.Clear();
@@ -1051,7 +1058,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var requestedPlatformId = ResolvePlatformId(_platformBox.Text);
             var folderPlatformId = InferPlatformIdFromFolderName(_currentFolder);
-            var progress = new Progress<int>(value => _progressBar.Value = Math.Clamp(value, 0, 100));
+            var progress = new Progress<int>(value =>
+                _progressBar.Value = Math.Clamp(value, _progressBar.Minimum, _progressBar.Maximum));
             // Scan all supported extensions first. Per-ROM platform detection remains intact;
             // the directory platform is used only for ScreenScraper system resolution.
             var found = await _scanner.ScanAsync(_currentFolder, null, progress);
