@@ -57,9 +57,7 @@ public sealed class IgdbClient : IDisposable
 
         var escaped = EscapeApicalypse(searchName);
         var platformId = await ResolvePlatformIdAsync(platform, cancellationToken);
-        var where = "version_parent = null";
-        if (!string.IsNullOrWhiteSpace(platformId))
-            where += " & platforms = " + platformId;
+        var where = "version_parent = null & platforms = " + platformId;
         var body = "fields id,name,summary,storyline,first_release_date,rating," +
                    "genres.name,platforms.id,platforms.name,release_dates.date,release_dates.platform," +
                    "cover.image_id,screenshots.image_id,artworks.image_id," +
@@ -81,7 +79,7 @@ public sealed class IgdbClient : IDisposable
             .ToArray();
     }
 
-    private async Task<string?> ResolvePlatformIdAsync(
+    private async Task<string> ResolvePlatformIdAsync(
         PlatformDefinition platform, CancellationToken cancellationToken)
     {
         var platforms = await GetPlatformsAsync(cancellationToken);
@@ -89,13 +87,20 @@ public sealed class IgdbClient : IDisposable
             NormalizeName(item.Name) == NormalizeName(platform.DisplayName))
             .Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
         if (exact.Length == 1) return exact[0];
-        if (exact.Length > 1) return null;
+        if (exact.Length > 1)
+            throw new InvalidOperationException(
+                $"IGDB 平台目录中有多个项目与“{platform.DisplayName}”完全匹配，为避免跨平台误刮削已停止。");
 
         var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
             .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
         var matches = platforms.Where(item => aliases.Contains(NormalizeName(item.Name)))
             .Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
-        return matches.Length == 1 ? matches[0] : null;
+        if (matches.Length == 1) return matches[0];
+        if (matches.Length > 1)
+            throw new InvalidOperationException(
+                $"IGDB 平台目录中有多个项目匹配“{platform.DisplayName}”，无法安全确定平台 ID。");
+        throw new InvalidOperationException(
+            $"IGDB 无法识别 GMM 平台“{platform.DisplayName}”（{platform.Id}）。已检查平台目录和别名；为避免返回其他平台的游戏，已停止查询。");
     }
 
     private async Task<IReadOnlyList<IgdbPlatform>> GetPlatformsAsync(
