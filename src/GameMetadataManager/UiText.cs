@@ -156,7 +156,7 @@ internal static class UiText
         ["中文名称表：RomNameCN\\<平台 ID>.csv（例如 3ds.csv）"] = "Chinese name table: RomNameCN\\<platform ID>.csv (e.g. 3ds.csv)",
         ["导入和导出：保存到 GameData\\<平台>\\gamelist.xml"] = "Import/export: saved to GameData\\<platform>\\gamelist.xml",
         ["提示：修改后请保存 gamelist.xml，才能写回 ES-DE 数据。"] = "Tip: Save gamelist.xml after editing to apply changes in ES-DE.",
-        ["自动下载并使用 RomNameCN 平台 CSV 对照表。"] = "Automatically download and use RomNameCN platform CSV lookup tables.",
+
         ["格式示例（首行是表头）：\\r\\n"] = "Format example (first row is the header):\\r\\n",
         ["选择需要中文化的 gamelist.xml"] = "Select the gamelist.xml to process",
         ["已载入 gamelist.xml："] = "Loaded gamelist.xml: ",
@@ -257,7 +257,7 @@ internal static class UiText
         ["ScreenScraper 批量刮削完成：匹配"] = "ScreenScraper batch scraping completed: matched ",
         ["成功匹配："] = "Matched successfully: ", ["未找到："] = "Not found: ",
         ["已处理："] = "Processed: ", ["已处理"] = "Processed",
-        ["当前列表没有已匹配 ScreenScraper 游戏 ID 的记录。请先执行 ScreenScraper 刮削。"] = "No games in the current list have a ScreenScraper game ID. Scrape with ScreenScraper first.",
+
         ["将为"] = "Will download ", ["个已匹配游戏下载"] = " matched games, downloading ",
         ["种媒体，最多执行"] = " media types, with up to ", ["项下载。"] = " download operations.",
         ["任务会逐项执行，已存在的文件默认跳过；可在媒体选择窗口勾选覆盖。遇到 API 配额限制会自动停止。"] = "Downloads run one by one. Existing files are skipped by default; select overwrite in the media dialog to replace them. The task stops automatically if API quota limits are reached.",
@@ -266,7 +266,7 @@ internal static class UiText
         ["正在下载媒体"] = "Downloading media",
         ["该游戏没有此类媒体。"] = "This game has no media of this type.",
         ["用户已手动停止批量媒体下载；已完成的文件和路径会保留。"] = "Batch media download was stopped by the user. Completed files and paths are retained.",
-        ["批量媒体下载结束。"] = "Batch media download finished.",
+
         ["下载完成"] = "Download Completed", ["跳过"] = "Skipped", ["失败/无媒体："] = "Failed/no media: ",
         ["正在准备媒体下载…"] = "Preparing media download…",
         ["该游戏尚未完成 ScreenScraper 精确匹配。请先使用“刮削所选游戏”获取游戏 ID。"] = "This game has not been matched by ScreenScraper. Use Scrape Selected Games to obtain its game ID first.",
@@ -274,7 +274,7 @@ internal static class UiText
         ["媒体下载完成"] = "Media download completed", ["无法打开默认浏览器："] = "Could not open the default browser: ",
         ["搜索中文名"] = "Search Chinese Name", ["搜索"] = "Search",
         ["已在默认浏览器搜索游戏中文名称："] = "Searched for the Chinese game name in the default browser: ",
-        ["正在开发中。"] = " is under development.", ["提示"] = "Notice"
+        ["正在开发中。"] = " is under development.", ["提示"] = "Notice",
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
