@@ -1854,6 +1854,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     Log($"媒体跳过：{game.Name} / {media.Key} - {result.Message}");
                 }
             }
+            catch (ScreenScraperQuotaException ex)
+            {
+                Log($"ScreenScraper 配额限制：{ex.Message}");
+                throw;
+            }
             catch (HttpRequestException ex) when (ex.StatusCode is
                 System.Net.HttpStatusCode.TooManyRequests or
                 (System.Net.HttpStatusCode)430 or
@@ -2105,6 +2110,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 {
                     throw;
                 }
+                catch (ScreenScraperQuotaException ex)
+                {
+                    failed.Add($"{game.Name}：{ex.Message}");
+                    stoppedByQuota = true;
+                    break;
+                }
                 catch (HttpRequestException ex) when (ex.StatusCode is
                     System.Net.HttpStatusCode.TooManyRequests or
                     (System.Net.HttpStatusCode)430 or
@@ -2322,6 +2333,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             Log($"匹配及媒体处理成功：{game.Name}");
                         }
                         catch (OperationCanceledException) { throw; }
+                        catch (ScreenScraperQuotaException ex)
+                        {
+                            failures.Enqueue(game.Name + "：" + ex.Message);
+                            Interlocked.Exchange(ref stoppedByQuota, 1);
+                            workerCancellation.Cancel();
+                        }
                         catch (HttpRequestException ex) when (ex.StatusCode is
                             System.Net.HttpStatusCode.TooManyRequests or
                             (System.Net.HttpStatusCode)430 or
@@ -3170,6 +3187,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         catch (OperationCanceledException)
                         {
                             throw;
+                        }
+                        catch (ScreenScraperQuotaException ex)
+                        {
+                            failed.Enqueue($"{game.Name} / {media.Key}：{ex.Message}");
+                            stoppedByQuota = true;
+                            workerCancellation.Cancel();
                         }
                         catch (HttpRequestException ex) when (ex.StatusCode is
                             System.Net.HttpStatusCode.TooManyRequests or
