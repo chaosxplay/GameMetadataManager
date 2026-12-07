@@ -23,8 +23,8 @@ internal static class Launcher
         if (!File.Exists(app))
         {
             MessageBox.Show(
-                "找不到 App\\GameMetadataManager.exe。请确保 App 文件夹与 GMM.exe 位于同一目录。",
-                "游戏资料管理器",
+                "App\\GameMetadataManager.exe was not found. Make sure the App folder is next to GMM.exe.",
+                "Game Metadata Manager",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
             return;
@@ -126,7 +126,7 @@ internal sealed class StartupForm : Form
         _root = root;
         _logPath = Path.Combine(_root, "conf", "Logs", "startup-" + DateTime.Now.ToString("yyyyMMdd") + ".log");
 
-        Text = "游戏资料管理器";
+        Text = "Game Metadata Manager";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(390, 112);
@@ -134,14 +134,14 @@ internal sealed class StartupForm : Form
         MinimizeBox = false;
         ControlBox = false;
         ShowInTaskbar = false;
-        Font = new Font("Microsoft YaHei UI", 9F);
+        Font = new Font("Segoe UI", 9F);
 
         _message = new Label();
-        _message.Text = "正在启动游戏资料管理器…";
+        _message.Text = "Starting Game Metadata Manager...";
         _message.Dock = DockStyle.Top;
         _message.Height = 52;
         _message.TextAlign = ContentAlignment.MiddleCenter;
-        _message.Font = new Font("Microsoft YaHei UI", 11F);
+        _message.Font = new Font("Segoe UI", 11F);
         Controls.Add(_message);
 
         _progress = new ProgressBar();
