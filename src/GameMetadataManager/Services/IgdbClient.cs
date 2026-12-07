@@ -12,9 +12,12 @@ public sealed class IgdbClient : IDisposable
     private const string ApiBase = "https://api.igdb.com/v4";
     private const string TokenUrl = "https://id.twitch.tv/oauth2/token";
     private static readonly SemaphoreSlim TokenGate = new(1, 1);
-    private static readonly SemaphoreSlim RequestGate = new(1, 1);
+    // Match Skyscraper's four IGDB workers while independently enforcing the
+    // official maximum of four request starts per second across all client instances.
+    private static readonly SemaphoreSlim RequestConcurrencyGate = new(4, 4);
+    private static readonly SemaphoreSlim RequestStartGate = new(1, 1);
     private static readonly SemaphoreSlim PlatformGate = new(1, 1);
-    private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
+    private static long _nextAllowedRequestTimestamp;
     private static IReadOnlyList<IgdbPlatform>? _platformCache;
     private static DateTimeOffset _platformCacheTime;
     private readonly HttpClient _http;
@@ -175,14 +178,29 @@ public sealed class IgdbClient : IDisposable
         string endpoint, string query, CancellationToken cancellationToken)
     {
         await EnsureTokenAsync(cancellationToken);
-        await RequestGate.WaitAsync(cancellationToken);
+        await RequestConcurrencyGate.WaitAsync(cancellationToken);
         try
         {
-            // IGDB allows at most four API requests per second per client.
-            // Keep a small safety margin and apply the limit across all client instances.
-            var wait = _lastRequestUtc.AddMilliseconds(260) - DateTimeOffset.UtcNow;
-            if (wait > TimeSpan.Zero)
-                await Task.Delay(wait, cancellationToken);
+            // Worker concurrency and request frequency are separate controls:
+            // allow up to four in-flight requests, but start no faster than 260 ms apart.
+            await RequestStartGate.WaitAsync(cancellationToken);
+            try
+            {
+                var remainingTicks = _nextAllowedRequestTimestamp - System.Diagnostics.Stopwatch.GetTimestamp();
+                if (remainingTicks > 0)
+                {
+                    var remaining = TimeSpan.FromSeconds(
+                        (double)remainingTicks / System.Diagnostics.Stopwatch.Frequency);
+                    await Task.Delay(remaining, cancellationToken);
+                }
+                _nextAllowedRequestTimestamp = System.Diagnostics.Stopwatch.GetTimestamp() +
+                    (long)(TimeSpan.FromMilliseconds(260).TotalSeconds *
+                        System.Diagnostics.Stopwatch.Frequency);
+            }
+            finally
+            {
+                RequestStartGate.Release();
+            }
 
             using var request = new HttpRequestMessage(HttpMethod.Post, ApiBase + "/" + endpoint);
             request.Headers.TryAddWithoutValidation("Client-ID", _clientId);
@@ -190,7 +208,6 @@ public sealed class IgdbClient : IDisposable
             request.Content = new StringContent(query, Encoding.UTF8, "text/plain");
             using var response = await _http.SendAsync(request,
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            _lastRequestUtc = DateTimeOffset.UtcNow;
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new HttpRequestException(
@@ -202,7 +219,7 @@ public sealed class IgdbClient : IDisposable
                     null, response.StatusCode);
             return JsonDocument.Parse(body);
         }
-        finally { RequestGate.Release(); }
+        finally { RequestConcurrencyGate.Release(); }
     }
 
     private static IReadOnlyList<IgdbGame> ParseGames(JsonElement root)
