@@ -29,4 +29,5 @@
   <data name="Status_SettingsSaved" xml:space="preserve"><value>设置已保存</value></data>
   <data name="Prompt_LanguageRestart" xml:space="preserve"><value>界面语言设置已保存。需要重新启动 GMM 才能应用语言更改。现在重新启动吗？</value></data>
   <data name="Dialog_LanguageRestartTitle" xml:space="preserve"><value>重新启动 GMM</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
 </root>
