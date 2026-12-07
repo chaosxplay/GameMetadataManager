@@ -9,7 +9,7 @@ internal sealed class SourceSettingsForm : UserControl
     private readonly CheckedListBox _categoryList = new()
     {
         Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false,
-        BorderStyle = BorderStyle.FixedSingle,
+        BorderStyle = BorderStyle.None, BackColor = Color.White,
         Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular)
     };
     private readonly Panel _credentialFieldsHost = new() { Dock = DockStyle.Fill, Padding = new Padding(4) };
@@ -29,18 +29,29 @@ internal sealed class SourceSettingsForm : UserControl
         Font = new Font("Microsoft YaHei UI", 9F);
         _settings.OutputFolder = AppPaths.GameDataDirectory;
 
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(4), ColumnCount = 1, RowCount = 2 };
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 62));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Padding = new Padding(4), ColumnCount = 1, RowCount = 2,
+            BackColor = Color.FromArgb(248, 249, 251)
+        };
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 292));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 218));
 
         var categoryGroup = new GroupBox
         {
-            Text = "资料类别（仅对当前来源生效）", Dock = DockStyle.Fill, Padding = new Padding(8),
-            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular)
+            Text = "资料类别（仅对当前来源生效）", Dock = DockStyle.Fill,
+            Margin = new Padding(0, 0, 0, 8), Padding = new Padding(10),
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular),
+            ForeColor = Color.FromArgb(45, 55, 72)
         };
-        var categoryLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        var categoryLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Padding = new Padding(2), Margin = Padding.Empty
+        };
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
         foreach (var category in new[]
         {
             new SourceCategory("metadata", "游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）"),
@@ -65,8 +76,10 @@ internal sealed class SourceSettingsForm : UserControl
 
         var credentials = new GroupBox
         {
-            Text = "当前来源凭据", Dock = DockStyle.Fill, Padding = new Padding(10),
-            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular)
+            Text = "当前来源凭据", Dock = DockStyle.Fill,
+            Margin = new Padding(0, 0, 0, 4), Padding = new Padding(10),
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular),
+            ForeColor = Color.FromArgb(45, 55, 72)
         };
         credentials.Controls.Add(_credentialFieldsHost);
 
@@ -114,14 +127,14 @@ internal sealed class SourceSettingsForm : UserControl
         var layout = new TableLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, RowCount = definitions.Length + 2,
-            Padding = new Padding(2, 4, 2, 4)
+            Padding = new Padding(4, 6, 4, 4), Margin = Padding.Empty
         };
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         for (var i = 0; i < definitions.Length; i++)
         {
             var (key, label, secret) = definitions[i];
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
             var box = new TextBox
             {
                 Dock = DockStyle.Fill, UseSystemPasswordChar = secret,
@@ -142,12 +155,22 @@ internal sealed class SourceSettingsForm : UserControl
             "HFSDB" => "HFSDB 目前仅保留来源配置占位，尚未接入实际查询和媒体下载。",
             _ => "请填写该来源提供的 API 凭据。"
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-        layout.Controls.Add(new Label
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+        var noteLabel = new Label
         {
             Text = note, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
-            Font = new Font("Microsoft YaHei UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft
-        }, 0, definitions.Length);
+            Font = new Font("Microsoft YaHei UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft,
+            AutoEllipsis = false, Padding = new Padding(2, 2, 2, 2)
+        };
+        layout.Controls.Add(noteLabel, 0, definitions.Length);
+        void UpdateNoteWidth()
+        {
+            var width = _credentialFieldsHost.ClientSize.Width - 28;
+            if (width > 0) noteLabel.MaximumSize = new Size(width, 0);
+        }
+        _credentialFieldsHost.SizeChanged += (_, _) => UpdateNoteWidth();
+        layout.SizeChanged += (_, _) => UpdateNoteWidth();
+        UpdateNoteWidth();
         layout.SetColumnSpan(layout.GetControlFromPosition(0, definitions.Length)!, 2);
 
         var testButton = new Button
