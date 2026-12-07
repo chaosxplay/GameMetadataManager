@@ -28,6 +28,14 @@ public sealed class ScreenScraperClient : IDisposable
     }
 
     /// <summary>Reads the authenticated user's current API quota counters.</summary>
+    public void ConfigureRequestRate(int maxRequestsPerMinute)
+    {
+        RequestLimiter.ConfigureMinimumInterval(maxRequestsPerMinute > 0
+            ? TimeSpan.FromMilliseconds(Math.Max(1200,
+                (int)Math.Ceiling(60000d / maxRequestsPerMinute) + 250))
+            : TimeSpan.FromMilliseconds(1200));
+    }
+
     public async Task<ScreenScraperQuota> GetUserQuotaAsync(
         IReadOnlyDictionary<string, string> credentials,
         CancellationToken cancellationToken = default)
@@ -998,20 +1006,32 @@ internal sealed class ScreenScraperRequestLimiter
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private long _nextAllowedTimestamp;
+    private long _configuredMinimumIntervalTicks =
+        (long)(TimeSpan.FromMilliseconds(1200).TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+
+    public void ConfigureMinimumInterval(TimeSpan minimumInterval)
+    {
+        var ticks = (long)(minimumInterval.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+        Interlocked.Exchange(ref _configuredMinimumIntervalTicks, Math.Max(
+            (long)(TimeSpan.FromMilliseconds(1200).TotalSeconds * System.Diagnostics.Stopwatch.Frequency),
+            ticks));
+    }
 
     public async Task WaitAsync(TimeSpan minimumInterval, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken);
         try
         {
+            var configuredTicks = Interlocked.Read(ref _configuredMinimumIntervalTicks);
+            var requestedTicks = (long)(minimumInterval.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+            var intervalTicks = Math.Max(configuredTicks, requestedTicks);
             var remainingTicks = _nextAllowedTimestamp - System.Diagnostics.Stopwatch.GetTimestamp();
             if (remainingTicks > 0)
             {
                 var remaining = TimeSpan.FromSeconds((double)remainingTicks / System.Diagnostics.Stopwatch.Frequency);
                 await Task.Delay(remaining, cancellationToken);
             }
-            _nextAllowedTimestamp = System.Diagnostics.Stopwatch.GetTimestamp() +
-                (long)(minimumInterval.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+            _nextAllowedTimestamp = System.Diagnostics.Stopwatch.GetTimestamp() + intervalTicks;
         }
         finally { _gate.Release(); }
     }
