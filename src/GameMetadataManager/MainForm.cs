@@ -2240,70 +2240,112 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var matched = 0;
         var notFound = 0;
         var cancelled = false;
-        var failures = new List<string>();
+        var stoppedByQuota = false;
+        var failures = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var completed = 0;
         try
         {
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
-            // Resolve each platform once for the whole selection. ScreenScraper's
-            // shared request limiter controls all API request starts across clients.
-            var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            for (var index = 0; index < selectedGames.Count; index++)
+            var quota = await client.GetUserQuotaAsync(settings.ApiCredentials, cancellationToken);
+            if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
+                throw new InvalidOperationException(
+                    $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+            if (quota.MaxFailedRequestsPerDay > 0 &&
+                quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
+                throw new InvalidOperationException(
+                    $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量刮削已停止。");
+
+            // Match Skyscraper: use the authenticated account's maxthreads, capped at eight.
+            // The shared client limiter still spaces every API/media request conservatively.
+            var workerCount = quota.MaxThreads > 0
+                ? Math.Clamp(quota.MaxThreads, 1, 8)
+                : 1;
+            Log($"ScreenScraper 账号授权线程数：{quota.MaxThreads}；本次 Worker 数：{workerCount}。");
+
+            var systemIds = new System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Task<string>>>(
+                StringComparer.OrdinalIgnoreCase);
+            using var workerCancellation =
+                CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+            try
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                var game = selectedGames[index];
-                _statusLabel.Text = $"正在刮削所选游戏：{index + 1}/{selectedGames.Count} · {game.Name}";
-                try
-                {
-                    var platformId = GetScrapePlatformId(game);
-                    if (!systemIds.TryGetValue(platformId, out var systemId))
+                await Parallel.ForEachAsync(
+                    selectedGames,
+                    new ParallelOptions
                     {
-                        systemId = await client.ResolveSystemIdAsync(
-                            platformId, settings.ApiCredentials, cancellationToken);
-                        systemIds.Add(platformId, systemId);
-                    }
-                    var result = await client.LookupGameAsync(
-                        settings.ApiCredentials, game, systemId, cancellationToken);
-                    if (result is null)
+                        MaxDegreeOfParallelism = workerCount,
+                        CancellationToken = workerCancellation.Token
+                    },
+                    async (game, token) =>
                     {
-                        notFound++;
-                        failures.Add(game.Name + "：ROM 精确匹配未找到结果；请单独刮削以使用名称候选匹配。");
-                        Log($"未匹配：{game.Name}");
-                    }
-                    else
-                    {
-                        ApplyScreenScraperResult(game, result, systemId, settings);
-                        matched++;
-                        await DownloadConfiguredMediaAsync(game, settings, client, cancellationToken);
-                        succeeded++;
-                        Log($"匹配及媒体处理成功：{game.Name}");
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    failures.Add(game.Name + "：" + ex.Message);
-                    Log($"刮削失败：{game.Name} - {ex.Message}");
-                    if (ex is HttpRequestException http && (int?)http.StatusCode is 429 or 430 or 431)
-                        break;
-                }
-                // Keep an additional conservative pause between games as a safety margin.
-                // The client also enforces its account-wide minimum request-start interval.
-                if (index + 1 < selectedGames.Count)
-                    await Task.Delay(TimeSpan.FromMilliseconds(1200), cancellationToken);
+                        var current = Interlocked.Increment(ref completed);
+                        if (!IsDisposed && IsHandleCreated)
+                            BeginInvoke(new Action(() =>
+                            {
+                                _statusLabel.Text = $"ScreenScraper 多选刮削：{current}/{selectedGames.Count} · {game.Name}";
+                                _progressBar.Value = Math.Min(_progressBar.Maximum, current);
+                            }));
+
+                        try
+                        {
+                            token.ThrowIfCancellationRequested();
+                            if (!File.Exists(game.RomPath))
+                                throw new FileNotFoundException("ROM 文件不存在", game.RomPath);
+
+                            var platformId = GetScrapePlatformId(game);
+                            var systemTask = systemIds.GetOrAdd(platformId, _ =>
+                                new Lazy<Task<string>>(() => client.ResolveSystemIdAsync(
+                                    platformId, settings.ApiCredentials, token))).Value;
+                            var systemId = await systemTask;
+                            var result = await client.LookupGameAsync(
+                                settings.ApiCredentials, game, systemId, token);
+                            if (result is null)
+                            {
+                                Interlocked.Increment(ref notFound);
+                                failures.Enqueue(game.Name +
+                                    "：ROM 精确匹配未找到结果；请单独刮削以使用名称候选匹配。");
+                                Log($"未匹配：{game.Name}");
+                                return;
+                            }
+
+                            ApplyScreenScraperResult(game, result, systemId, settings);
+                            Interlocked.Increment(ref matched);
+                            await DownloadConfiguredMediaAsync(game, settings, client, token);
+                            Interlocked.Increment(ref succeeded);
+                            Log($"匹配及媒体处理成功：{game.Name}");
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch (HttpRequestException ex) when (ex.StatusCode is
+                            System.Net.HttpStatusCode.TooManyRequests or
+                            (System.Net.HttpStatusCode)430 or
+                            (System.Net.HttpStatusCode)431)
+                        {
+                            failures.Enqueue(game.Name + "：" + ex.Message);
+                            Interlocked.Exchange(ref stoppedByQuota, true);
+                            workerCancellation.Cancel();
+                        }
+                        catch (Exception ex)
+                        {
+                            failures.Enqueue(game.Name + "：" + ex.Message);
+                            Log($"刮削失败：{game.Name} - {ex.Message}");
+                        }
+                    });
+            }
+            catch (OperationCanceledException) when (stoppedByQuota)
+            {
+                // A rate/quota response cancels pending workers; completed results are retained.
             }
         }
         catch (OperationCanceledException)
         {
-            cancelled = true;
-            Log($"所选游戏刮削已由用户终止：完成资料匹配 {matched} 个，完整处理 {succeeded} 个。已完成结果保留。");
+            cancelled = !stoppedByQuota;
+            if (cancelled)
+                Log($"所选游戏刮削已由用户终止：完成资料匹配 {matched} 个，完整处理 {succeeded} 个。");
         }
         catch (Exception ex)
         {
-            failures.Add("批量任务：" + ex.Message);
+            failures.Enqueue("批量任务：" + ex.Message);
             Log("多选刮削任务失败：" + ex.Message);
         }
         finally
@@ -2313,20 +2355,25 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             SetBusy(false);
         }
 
-        _statusLabel.Text = cancelled
-            ? $"刮削已终止：已完成 {matched}/{selectedGames.Count}"
-            : $"多选刮削完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
+        _statusLabel.Text = stoppedByQuota
+            ? $"ScreenScraper 已因额度/频率限制停止：已完成 {matched}/{selectedGames.Count}"
+            : cancelled
+                ? $"刮削已终止：已完成 {matched}/{selectedGames.Count}"
+                : $"多选刮削完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
         var newLine = Environment.NewLine;
-        var report = cancelled
-            ? $"所选游戏刮削已终止。{newLine}已匹配资料：{matched}{newLine}完整处理：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}{newLine}已完成结果保留在当前列表。"
-            : $"所选游戏刮削完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
-        if (failures.Count > 0)
+        var report = stoppedByQuota
+            ? $"ScreenScraper 检测到频率或额度限制，已停止后续请求。{newLine}已匹配资料：{matched}{newLine}完整处理：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}{newLine}已完成结果保留。"
+            : cancelled
+                ? $"所选游戏刮削已终止。{newLine}已匹配资料：{matched}{newLine}完整处理：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}{newLine}已完成结果保留在当前列表。"
+                : $"所选游戏刮削完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
+        if (!failures.IsEmpty)
             report += $"{newLine}{newLine}详情：{newLine}" + string.Join(newLine, failures.Take(20));
         if (matched > 0)
             await PromptSavePlatformGamelistAsync(matched, report);
         else
-            ShowMessage(this, report, cancelled ? "刮削已终止" : "多选刮削结果",
-                MessageBoxButtons.OK, cancelled || failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+            ShowMessage(this, report, stoppedByQuota ? "ScreenScraper 已停止" : cancelled ? "刮削已终止" : "多选刮削结果",
+                MessageBoxButtons.OK, stoppedByQuota || cancelled || !failures.IsEmpty
+                    ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
     private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game, CancellationToken cancellationToken)
