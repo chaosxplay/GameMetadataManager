@@ -2618,6 +2618,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
+    private ExternalScrapeResult? CreateIgdbExternalProviderResult(
+        IReadOnlyList<IgdbGame> candidates, string searchTerm, string provider)
+    {
+        if (candidates.Count == 0) return null;
+        var selected = SelectExternalCandidate(candidates.Select(game =>
+            new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
+                "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
+                game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider);
+        if (selected is null) return null;
+        var detail = candidates.First(game => game.Id == selected.Id);
+        return new ExternalScrapeResult(detail.Id, detail.Name,
+            FirstNonEmpty(detail.Summary, detail.Storyline), detail.Developers,
+            detail.Publishers, detail.ReleaseDate, detail.Genres, "",
+            detail.Rating, detail.MediaUrls);
+    }
+
     private async Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(
         string provider, string platformId, string searchTerm, GameMetadata original,
         AppSettings settings, TheGamesDbClient? tgdb, ArcadeDbClient? arcade,
