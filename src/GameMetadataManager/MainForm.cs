@@ -486,7 +486,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         });
         _translationLanguageBox.Items.AddRange(new object[]
         {
-            "简体中文", "繁體中文（台灣）", "English", "日本語", "한국어"
+            "简体中文", "繁體中文（台灣）", "English", "日本語", "한국어", "Español", "Français", "Deutsch", "Português", "Русский", "العربية", "हिन्दी", "ไทย", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Italiano", "Nederlands", "Polski", "Українська", "Svenska", "Ελληνικά", "עברית"
         });
         _translationLanguageBox.Format += (_, e) => { if (e.ListItem is string value) e.Value = UiText.Display(value); };
         _translationLanguageBox.Margin = new Padding(0, 1, 0, 2);
@@ -904,7 +904,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _uiLanguageBox.SelectedIndex = settings.UiLanguage switch { "zh-TW" => 1, "en" => 2, _ => 0 };
         _translationLanguageBox.SelectedIndex = settings.TranslationTargetLanguage switch
         {
-            "zh-TW" => 1, "en" => 2, "ja" => 3, "ko" => 4, _ => 0
+            "zh-TW" => 1, "en" => 2, "ja" => 3, "ko" => 4,
+            "es" => 5, "fr" => 6, "de" => 7, "pt" => 8, "ru" => 9,
+            "ar" => 10, "hi" => 11, "th" => 12, "vi" => 13, "id" => 14,
+            "tr" => 15, "it" => 16, "nl" => 17, "pl" => 18, "uk" => 19,
+            "sv" => 20, "el" => 21, "he" => 22, _ => 0
         };
         if (_providerList is not null)
         {
@@ -1292,7 +1296,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         settings.ApiCredentials["Gemini.ApiKey"] = key;
         settings.TranslationTargetLanguage = _translationLanguageBox.SelectedIndex switch
         {
-            1 => "zh-TW", 2 => "en", 3 => "ja", 4 => "ko", _ => "zh-CN"
+            1 => "zh-TW", 2 => "en", 3 => "ja", 4 => "ko",
+            5 => "es", 6 => "fr", 7 => "de", 8 => "pt", 9 => "ru",
+            10 => "ar", 11 => "hi", 12 => "th", 13 => "vi", 14 => "id",
+            15 => "tr", 16 => "it", 17 => "nl", 18 => "pl", 19 => "uk",
+            20 => "sv", 21 => "el", 22 => "he", _ => "zh-CN"
         };
         await _settingsStore.SaveAsync(settings);
         Log("Gemini API 设置已保存（API Key 使用 Windows DPAPI 加密）。");
