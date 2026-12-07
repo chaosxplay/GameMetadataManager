@@ -2326,7 +2326,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             (System.Net.HttpStatusCode)431)
                         {
                             failures.Enqueue(game.Name + "：" + ex.Message);
-                            Interlocked.Exchange(ref stoppedByQuota, true);
+                            Interlocked.Exchange(ref stoppedByQuota, 1);
                             workerCancellation.Cancel();
                         }
                         catch (Exception ex)
@@ -2376,7 +2376,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             await PromptSavePlatformGamelistAsync(matched, report);
         else
             ShowMessage(this, report, stoppedByQuota != 0 ? "ScreenScraper 已停止" : cancelled ? "刮削已终止" : "多选刮削结果",
-                MessageBoxButtons.OK, stoppedByQuota || cancelled || !failures.IsEmpty
+                MessageBoxButtons.OK, stoppedByQuota != 0 || cancelled || !failures.IsEmpty
                     ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
