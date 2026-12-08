@@ -931,10 +931,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _sourceSettingsHost.Controls.Add(sourcePanel);
             sourcePanel.SelectProvider(_providerList?.SelectedItems.Count > 0 ? _providerList.SelectedItems[0].Text : "ScreenScraper");
         }
-        var restoreLastFolder = Directory.Exists(settings.LastRomFolder);
+        Log("设置文件：" + AppPaths.SettingsFilePath);
+        Log("已保存的上次游戏目录：" + (string.IsNullOrWhiteSpace(settings.LastRomFolder) ? "（空）" : settings.LastRomFolder));
+        var restoreLastFolder = !string.IsNullOrWhiteSpace(settings.LastRomFolder) &&
+            Directory.Exists(settings.LastRomFolder);
         if (restoreLastFolder)
         {
-            _currentFolder = settings.LastRomFolder;
+            _currentFolder = Path.GetFullPath(settings.LastRomFolder);
             _folderLabel.Text = _currentFolder;
         }
         _networkProxyType.SelectedItem = settings.ProxyType.ToUpperInvariant() switch
@@ -975,7 +978,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         using var dialog = new FolderBrowserDialog { Description = "选择包含游戏 ROM 的目录", UseDescriptionForTitle = true };
         if (Directory.Exists(_currentFolder)) dialog.SelectedPath = _currentFolder;
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
-        _currentFolder = dialog.SelectedPath;
+        _currentFolder = Path.GetFullPath(dialog.SelectedPath);
+        // Persist the folder immediately, before scanning. This prevents a failed,
+        // cancelled, or interrupted scan from losing the user's latest selection.
+        var folderSettings = await _settingsStore.LoadAsync();
+        folderSettings.LastRomFolder = _currentFolder;
+        await _settingsStore.SaveAsync(folderSettings);
         _directoryScrapePlatformId = "";
         _platformBox.SelectedIndex = 0;
         _currentGamelistPath = "";
