@@ -113,8 +113,7 @@ internal sealed class StartupForm : Form
     private readonly string _appPath;
     private readonly string _root;
     private readonly string _logPath;
-    private readonly Label _message;
-    private readonly ProgressBar _progress;
+    private readonly PictureBox _splash;
     private readonly Timer _timer;
     private Process _process;
     private FileStream _assemblyGuard;
@@ -126,30 +125,23 @@ internal sealed class StartupForm : Form
         _root = root;
         _logPath = Path.Combine(_root, "conf", "Logs", "startup-" + DateTime.Now.ToString("yyyyMMdd") + ".log");
 
-        Text = "Game Metadata Manager";
-        FormBorderStyle = FormBorderStyle.FixedDialog;
+        FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(390, 112);
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ControlBox = false;
+        ClientSize = new Size(600, 346);
         ShowInTaskbar = false;
-        Font = new Font("Segoe UI", 9F);
+        BackColor = Color.Black;
 
-        _message = new Label();
-        _message.Text = "Starting Game Metadata Manager...";
-        _message.Dock = DockStyle.Top;
-        _message.Height = 52;
-        _message.TextAlign = ContentAlignment.MiddleCenter;
-        _message.Font = new Font("Segoe UI", 11F);
-        Controls.Add(_message);
-
-        _progress = new ProgressBar();
-        _progress.Style = ProgressBarStyle.Marquee;
-        _progress.MarqueeAnimationSpeed = 28;
-        _progress.Dock = DockStyle.Bottom;
-        _progress.Height = 18;
-        Controls.Add(_progress);
+        _splash = new PictureBox();
+        _splash.Dock = DockStyle.Fill;
+        _splash.SizeMode = PictureBoxSizeMode.StretchImage;
+        string splashPath = Path.Combine(_root, "gmm-splash.png");
+        if (File.Exists(splashPath))
+        {
+            using (var stream = new FileStream(splashPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var image = Image.FromStream(stream))
+                _splash.Image = new Bitmap(image);
+        }
+        Controls.Add(_splash);
 
         _timer = new Timer();
         _timer.Interval = 150;
@@ -160,6 +152,7 @@ internal sealed class StartupForm : Form
             _timer.Stop();
             _timer.Dispose();
             if (_process != null) _process.Dispose();
+            if (_splash.Image != null) _splash.Image.Dispose();
             if (_assemblyGuard != null) _assemblyGuard.Dispose();
         };
     }
