@@ -120,6 +120,7 @@ internal sealed class StartupForm : Form
     private Process _process;
     private FileStream _assemblyGuard;
     private DateTime _startedAt;
+    private DateTime _splashShownAt;
     private const int WsExLayered = 0x00080000;
     private const int UlwAlpha = 0x00000002;
     private const byte AcSrcOver = 0x00;
@@ -256,6 +257,7 @@ internal sealed class StartupForm : Form
             }
         }
         ClientSize = _splash.Image.Size;
+        Shown += delegate { _splashShownAt = DateTime.UtcNow; };
         Shown += ApplyTransparentSplash;
 
         _timer = new Timer();
@@ -406,7 +408,7 @@ internal sealed class StartupForm : Form
         }
     }
 
-    private void CheckApplicationStarted(object sender, EventArgs e)
+    private async void CheckApplicationStarted(object sender, EventArgs e)
     {
         try
         {
@@ -440,6 +442,16 @@ internal sealed class StartupForm : Form
                 _timer.Stop();
                 WriteLog("主窗口已创建，句柄=" + mainWindow + "，启动耗时=" +
                     (DateTime.UtcNow - _startedAt).TotalMilliseconds.ToString("0") + " ms。");
+
+                // Keep the splash visible for at least one second in total.
+                // If startup already took longer, close it immediately.
+                TimeSpan remaining = TimeSpan.FromSeconds(1) - (DateTime.UtcNow - _splashShownAt);
+                if (remaining > TimeSpan.Zero)
+                {
+                    WriteLog("启动画面尚未显示满 1 秒，继续显示 " +
+                        remaining.TotalMilliseconds.ToString("0") + " ms。");
+                    await System.Threading.Tasks.Task.Delay(remaining);
+                }
                 Close();
                 return;
             }
