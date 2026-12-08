@@ -131,12 +131,31 @@ internal sealed class StartupForm : Form
     private struct NativeSize { public int Width; public int Height; public NativeSize(int width, int height) { Width = width; Height = height; } }
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     private struct BlendFunction { public byte BlendOp; public byte BlendFlags; public byte SourceConstantAlpha; public byte AlphaFormat; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BitmapInfoHeader
+    {
+        public uint Size;
+        public int Width;
+        public int Height;
+        public ushort Planes;
+        public ushort BitCount;
+        public uint Compression;
+        public uint SizeImage;
+        public int XPelsPerMeter;
+        public int YPelsPerMeter;
+        public uint ClrUsed;
+        public uint ClrImportant;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BitmapInfo { public BitmapInfoHeader Header; public uint Color; }
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref NativePoint pptDst, ref NativeSize psize, IntPtr hdcSrc, ref NativePoint pptSrc, int crKey, ref BlendFunction pblend, int dwFlags);
     [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);
     [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleDC(IntPtr hdc);
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern IntPtr CreateDIBSection(IntPtr hdc, ref BitmapInfo info, uint usage, out IntPtr bits, IntPtr section, uint offset);
     [DllImport("gdi32.dll")] private static extern bool DeleteDC(IntPtr hdc);
     [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr hdc, IntPtr h);
     [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr hObject);
@@ -149,11 +168,40 @@ internal sealed class StartupForm : Form
     private void ApplyTransparentSplash(object sender, EventArgs e)
     {
         IntPtr screenDc = IntPtr.Zero, memoryDc = IntPtr.Zero, bitmapHandle = IntPtr.Zero, oldBitmap = IntPtr.Zero;
+        BitmapData imageData = null;
         try
         {
             screenDc = GetDC(IntPtr.Zero);
             memoryDc = CreateCompatibleDC(screenDc);
-            bitmapHandle = _splash.Image.GetHbitmap(Color.FromArgb(0));
+
+            // Use a top-down 32-bit DIB so the PNG's premultiplied BGRA alpha
+            // bytes are copied unchanged. GetHbitmap() can discard per-pixel alpha.
+            BitmapInfo bitmapInfo = new BitmapInfo();
+            bitmapInfo.Header.Size = (uint)Marshal.SizeOf(typeof(BitmapInfoHeader));
+            bitmapInfo.Header.Width = _splash.Image.Width;
+            bitmapInfo.Header.Height = -_splash.Image.Height;
+            bitmapInfo.Header.Planes = 1;
+            bitmapInfo.Header.BitCount = 32;
+            bitmapInfo.Header.Compression = 0; // BI_RGB
+            IntPtr dibBits;
+            bitmapHandle = CreateDIBSection(memoryDc, ref bitmapInfo, 0, out dibBits, IntPtr.Zero, 0);
+            if (bitmapHandle == IntPtr.Zero || dibBits == IntPtr.Zero)
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "无法创建透明启动画面位图。");
+
+            Bitmap splashBitmap = (Bitmap)_splash.Image;
+            Rectangle imageBounds = new Rectangle(0, 0, splashBitmap.Width, splashBitmap.Height);
+            imageData = splashBitmap.LockBits(imageBounds, ImageLockMode.ReadOnly, PixelFormat.Format32bppPArgb);
+            int rowBytes = splashBitmap.Width * 4;
+            byte[] row = new byte[rowBytes];
+            for (int y = 0; y < splashBitmap.Height; y++)
+            {
+                IntPtr sourceRow = IntPtr.Add(imageData.Scan0, y * imageData.Stride);
+                Marshal.Copy(sourceRow, row, 0, rowBytes);
+                Marshal.Copy(row, 0, IntPtr.Add(dibBits, y * rowBytes), rowBytes);
+            }
+            splashBitmap.UnlockBits(imageData);
+            imageData = null;
+
             oldBitmap = SelectObject(memoryDc, bitmapHandle);
             NativePoint destination = new NativePoint(Left, Top);
             NativePoint source = new NativePoint(0, 0);
@@ -170,6 +218,10 @@ internal sealed class StartupForm : Form
         }
         finally
         {
+            if (imageData != null)
+            {
+                try { ((Bitmap)_splash.Image).UnlockBits(imageData); } catch { }
+            }
             if (oldBitmap != IntPtr.Zero) SelectObject(memoryDc, oldBitmap);
             if (bitmapHandle != IntPtr.Zero) DeleteObject(bitmapHandle);
             if (memoryDc != IntPtr.Zero) DeleteDC(memoryDc);
