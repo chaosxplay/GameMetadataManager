@@ -5,6 +5,8 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using System.Reflection;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("Game Metadata Manager")]
 [assembly: AssemblyProduct("Game Metadata Manager")]
@@ -118,6 +120,62 @@ internal sealed class StartupForm : Form
     private Process _process;
     private FileStream _assemblyGuard;
     private DateTime _startedAt;
+    private const int WsExLayered = 0x00080000;
+    private const int UlwAlpha = 0x00000002;
+    private const byte AcSrcOver = 0x00;
+    private const byte AcSrcAlpha = 0x01;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint { public int X; public int Y; public NativePoint(int x, int y) { X = x; Y = y; } }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeSize { public int Width; public int Height; public NativeSize(int width, int height) { Width = width; Height = height; } }
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    private struct BlendFunction { public byte BlendOp; public byte BlendFlags; public byte SourceConstantAlpha; public byte AlphaFormat; }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref NativePoint pptDst, ref NativeSize psize, IntPtr hdcSrc, ref NativePoint pptSrc, int crKey, ref BlendFunction pblend, int dwFlags);
+    [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);
+    [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleDC(IntPtr hdc);
+    [DllImport("gdi32.dll")] private static extern bool DeleteDC(IntPtr hdc);
+    [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr hdc, IntPtr h);
+    [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr hObject);
+
+    protected override CreateParams CreateParams
+    {
+        get { CreateParams cp = base.CreateParams; cp.ExStyle |= WsExLayered; return cp; }
+    }
+
+    private void ApplyTransparentSplash(object sender, EventArgs e)
+    {
+        IntPtr screenDc = IntPtr.Zero, memoryDc = IntPtr.Zero, bitmapHandle = IntPtr.Zero, oldBitmap = IntPtr.Zero;
+        try
+        {
+            screenDc = GetDC(IntPtr.Zero);
+            memoryDc = CreateCompatibleDC(screenDc);
+            using (var premultiplied = new Bitmap(_splash.Image)) bitmapHandle = premultiplied.GetHbitmap(Color.FromArgb(0));
+            oldBitmap = SelectObject(memoryDc, bitmapHandle);
+            NativePoint destination = new NativePoint(Left, Top);
+            NativePoint source = new NativePoint(0, 0);
+            NativeSize size = new NativeSize(ClientSize.Width, ClientSize.Height);
+            BlendFunction blend = new BlendFunction { BlendOp = AcSrcOver, BlendFlags = 0, SourceConstantAlpha = 255, AlphaFormat = AcSrcAlpha };
+            if (!UpdateLayeredWindow(Handle, screenDc, ref destination, ref size, memoryDc, ref source, 0, ref blend, UlwAlpha))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "无法应用启动画面的透明通道。");
+        }
+        catch (Exception ex)
+        {
+            WriteLog("应用启动画面透明通道失败：" + ex);
+            MessageBox.Show("无法显示启动画面：\r\n" + ex.Message, "启动器错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Close();
+        }
+        finally
+        {
+            if (oldBitmap != IntPtr.Zero) SelectObject(memoryDc, oldBitmap);
+            if (bitmapHandle != IntPtr.Zero) DeleteObject(bitmapHandle);
+            if (memoryDc != IntPtr.Zero) DeleteDC(memoryDc);
+            if (screenDc != IntPtr.Zero) ReleaseDC(IntPtr.Zero, screenDc);
+        }
+    }
 
     public StartupForm(string appPath, string root)
     {
@@ -128,23 +186,25 @@ internal sealed class StartupForm : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         ShowInTaskbar = false;
-        BackColor = Color.Black;
+        BackColor = Color.Transparent;
 
-        _splash = new PictureBox();
-        _splash.Dock = DockStyle.Fill;
-        _splash.SizeMode = PictureBoxSizeMode.Zoom;
-        string splashPath = Path.Combine(_root, "gmm-splash.png");
-        if (!File.Exists(splashPath))
-            throw new FileNotFoundException("启动画面图片不存在：" + splashPath, splashPath);
-
-        using (var stream = new FileStream(splashPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-        using (var image = Image.FromStream(stream))
-            _splash.Image = new Bitmap(image);
-
-        // Use the image's native dimensions to avoid stretching or cropping.
-        // The borderless form remains centered and displays only the supplied image.
+        // The splash image is embedded in GMM.exe and cannot be replaced externally.
+        using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("GameMetadataManager.Splash.png"))
+        {
+            if (stream == null) throw new InvalidOperationException("GMM.exe 内未找到嵌入式启动画面资源。");
+            using (var source = Image.FromStream(stream))
+            {
+                _splash = new PictureBox();
+                _splash.Image = new Bitmap(source.Width, source.Height, PixelFormat.Format32bppPArgb);
+                using (var graphics = Graphics.FromImage(_splash.Image))
+                {
+                    graphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
+                    graphics.DrawImage(source, new Rectangle(0, 0, source.Width, source.Height));
+                }
+            }
+        }
         ClientSize = _splash.Image.Size;
-        Controls.Add(_splash);
+        Shown += ApplyTransparentSplash;
 
         _timer = new Timer();
         _timer.Interval = 150;
