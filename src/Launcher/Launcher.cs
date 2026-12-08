@@ -239,6 +239,7 @@ internal sealed class StartupForm : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         ShowInTaskbar = false;
+        TopMost = true; // Keep the splash above the main window until the minimum display time has elapsed.
         BackColor = Color.Black;
 
         // The splash image is embedded in GMM.exe and cannot be replaced externally.
@@ -452,6 +453,7 @@ internal sealed class StartupForm : Form
                         remaining.TotalMilliseconds.ToString("0") + " ms。");
                     await System.Threading.Tasks.Task.Delay(remaining);
                 }
+                WriteLog("启动画面显示时长=" + (DateTime.UtcNow - _splashShownAt).TotalMilliseconds.ToString("0") + " ms。");
                 Close();
                 return;
             }
