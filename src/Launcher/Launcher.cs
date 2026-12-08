@@ -153,7 +153,7 @@ internal sealed class StartupForm : Form
         {
             screenDc = GetDC(IntPtr.Zero);
             memoryDc = CreateCompatibleDC(screenDc);
-            using (var premultiplied = new Bitmap(_splash.Image)) bitmapHandle = premultiplied.GetHbitmap(Color.FromArgb(0));
+            bitmapHandle = _splash.Image.GetHbitmap(Color.FromArgb(0));
             oldBitmap = SelectObject(memoryDc, bitmapHandle);
             NativePoint destination = new NativePoint(Left, Top);
             NativePoint source = new NativePoint(0, 0);
@@ -186,7 +186,7 @@ internal sealed class StartupForm : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         ShowInTaskbar = false;
-        BackColor = Color.Transparent;
+        BackColor = Color.Black;
 
         // The splash image is embedded in GMM.exe and cannot be replaced externally.
         using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("GameMetadataManager.Splash.png"))
