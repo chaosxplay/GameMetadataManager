@@ -127,20 +127,23 @@ internal sealed class StartupForm : Form
 
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(600, 346);
         ShowInTaskbar = false;
         BackColor = Color.Black;
 
         _splash = new PictureBox();
         _splash.Dock = DockStyle.Fill;
-        _splash.SizeMode = PictureBoxSizeMode.StretchImage;
+        _splash.SizeMode = PictureBoxSizeMode.Zoom;
         string splashPath = Path.Combine(_root, "gmm-splash.png");
-        if (File.Exists(splashPath))
-        {
-            using (var stream = new FileStream(splashPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (var image = Image.FromStream(stream))
-                _splash.Image = new Bitmap(image);
-        }
+        if (!File.Exists(splashPath))
+            throw new FileNotFoundException("启动画面图片不存在：" + splashPath, splashPath);
+
+        using (var stream = new FileStream(splashPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var image = Image.FromStream(stream))
+            _splash.Image = new Bitmap(image);
+
+        // Use the image's native dimensions to avoid stretching or cropping.
+        // The borderless form remains centered and displays only the supplied image.
+        ClientSize = _splash.Image.Size;
         Controls.Add(_splash);
 
         _timer = new Timer();
