@@ -443,12 +443,12 @@ internal sealed class StartupForm : Form
                 WriteLog("主窗口已创建，句柄=" + mainWindow + "，启动耗时=" +
                     (DateTime.UtcNow - _startedAt).TotalMilliseconds.ToString("0") + " ms。");
 
-                // Keep the splash visible for at least one second in total.
+                // Keep the splash visible for at least two seconds in total.
                 // If startup already took longer, close it immediately.
-                TimeSpan remaining = TimeSpan.FromSeconds(1) - (DateTime.UtcNow - _splashShownAt);
+                TimeSpan remaining = TimeSpan.FromSeconds(2) - (DateTime.UtcNow - _splashShownAt);
                 if (remaining > TimeSpan.Zero)
                 {
-                    WriteLog("启动画面尚未显示满 1 秒，继续显示 " +
+                    WriteLog("启动画面尚未显示满 2 秒，继续显示 " +
                         remaining.TotalMilliseconds.ToString("0") + " ms。");
                     await System.Threading.Tasks.Task.Delay(remaining);
                 }
