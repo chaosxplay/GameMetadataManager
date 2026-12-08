@@ -2767,7 +2767,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var needsExtendedMedia = settings.SourceMediaCategories.TryGetValue("ArcadeDB", out var arcadeCategories) &&
                 arcadeCategories.Any(category =>
                     category.Equals("manual", StringComparison.OrdinalIgnoreCase) ||
-                    category.Equals("fanart", StringComparison.OrdinalIgnoreCase));
+                    category.Equals("fanart", StringComparison.OrdinalIgnoreCase) ||
+                    category.Equals("wheel", StringComparison.OrdinalIgnoreCase));
             var result = await arcade!.LookupRomSetAsync(platformId,
                 string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
                 needsExtendedMedia, cancellationToken);
