@@ -48,18 +48,17 @@ public sealed class ArcadeDbClient : IDisposable
         CopyUrl(main.RootElement, merged, "marquee", "url_image_marquee");
         CopyUrl(main.RootElement, merged, "fanart", "url_image_cabinet");
         CopyUrl(main.RootElement, merged, "video", "url_video_shortplay_hd", "url_video_shortplay");
-        merged["wheel"] = ApiBase + "/media/mame.current/decals/" +
-            Uri.EscapeDataString(romSet) + ".png";
-
         if (media is not null)
         {
+            // ArcadeDB exposes the current decal URL through query_mame_media.
+            // Do not synthesize the legacy /decals/{romset}.png path: that
+            // endpoint can return HTTP 403 even when other media are accessible.
+            CopyUrl(media.RootElement, merged, "wheel", "url_image_decal");
             CopyUrl(media.RootElement, merged, "manual", "url_manual");
             if (!merged.ContainsKey("screenshot"))
                 CopyUrl(media.RootElement, merged, "screenshot",
                     "url_image_artwork_preview", "url_image_title");
             CopyUrl(media.RootElement, merged, "fanart", "url_image_artwork_preview");
-            if (!merged.ContainsKey("wheel"))
-                CopyUrl(media.RootElement, merged, "wheel", "url_image_decal");
             if (!merged.ContainsKey("video"))
                 CopyUrl(media.RootElement, merged, "video", "url_video_shortplay_hd", "url_video_shortplay");
         }
