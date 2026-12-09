@@ -2786,7 +2786,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var apiKey = settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var savedKey)
                 ? savedKey : "";
-            var media = await pcStore!.GetSteamGridMediaAsync(searchTerm, apiKey, cancellationToken);
+            var categories = settings.SourceMediaCategories.TryGetValue(provider, out var selectedCategories)
+                ? selectedCategories : new List<string> { "image", "fanart", "wheel", "marquee" };
+            var media = await pcStore!.GetSteamGridMediaAsync(searchTerm, apiKey, categories, cancellationToken);
             if (media.Count == 0) return null;
             return new ExternalScrapeResult(
                 "steamgriddb:" + Path.GetFileNameWithoutExtension(original.FileName),
