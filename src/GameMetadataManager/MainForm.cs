@@ -574,7 +574,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             MultiSelect = false, HideSelection = false, BorderStyle = BorderStyle.None,
             Font = new Font("Microsoft YaHei UI", 10F)
         };
-        providerList.Items.AddRange(new[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "GitHub Raw", "GameTDB", "HFSDB" }
+        providerList.Items.AddRange(new[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "GitHub Raw", "GameTDB", "LaunchBox", "GOG", "Steam", "SteamGridDB", "HFSDB" }
             .Select(name => new ListViewItem(name) { Checked = name == "ScreenScraper" }).ToArray());
         var providerGroup = new GroupBox
         {
@@ -2603,6 +2603,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             using var arcade = provider == "ArcadeDB" ? new ArcadeDbClient(settings) : null;
             using var igdb = provider == "IGDB" ? new IgdbClient(settings) : null;
             using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
+            using var pcStore = provider is "GOG" or "Steam" or "SteamGridDB" ? new PcStoreClient(settings) : null;
+            using var launchBox = provider == "LaunchBox" ? new LaunchBoxClient(settings) : null;
 
             IReadOnlyList<IgdbGame>?[]? igdbCandidatesByGame = null;
             Exception?[]? igdbSearchErrors = null;
@@ -2655,7 +2657,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     {
                         result = await LookupExternalProviderGameAsync(
                             provider, platformId, searchTerm, game, settings,
-                            tgdb, arcade, igdb, moby, mediaHttp, cancellationToken);
+                            tgdb, arcade, igdb, moby, pcStore, launchBox, mediaHttp, cancellationToken);
                     }
 
                     if (result is null)
@@ -2738,9 +2740,59 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private async Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(
         string provider, string platformId, string searchTerm, GameMetadata original,
         AppSettings settings, TheGamesDbClient? tgdb, ArcadeDbClient? arcade,
-        IgdbClient? igdb, MobyGamesClient? moby, HttpClient mediaHttp,
+        IgdbClient? igdb, MobyGamesClient? moby, PcStoreClient? pcStore, LaunchBoxClient? launchBox, HttpClient mediaHttp,
         CancellationToken cancellationToken)
     {
+        if (provider == "LaunchBox")
+        {
+            var detail = await launchBox!.LookupAsync(original, mediaHttp, cancellationToken);
+            if (detail is null) return null;
+            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
+                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
+                detail.Players, detail.Rating, detail.MediaUrls);
+        }
+
+        if (provider == "GOG")
+        {
+            var candidates = await pcStore!.SearchGogAsync(searchTerm, cancellationToken);
+            if (candidates.Count == 0) return null;
+            var selected = SelectExternalCandidate(candidates.Select(candidate =>
+                new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
+                searchTerm, provider);
+            if (selected is null) return null;
+            var detail = await pcStore.GetGogGameAsync(selected.Id, cancellationToken);
+            if (detail is null) return null;
+            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
+                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
+                detail.Players, detail.Rating, detail.MediaUrls);
+        }
+
+        if (provider == "Steam")
+        {
+            var candidates = await pcStore!.SearchSteamAsync(searchTerm, cancellationToken);
+            if (candidates.Count == 0) return null;
+            var selected = SelectExternalCandidate(candidates.Select(candidate =>
+                new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
+                searchTerm, provider);
+            if (selected is null) return null;
+            var detail = await pcStore.GetSteamGameAsync(selected.Id, cancellationToken);
+            if (detail is null) return null;
+            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
+                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
+                detail.Players, detail.Rating, detail.MediaUrls);
+        }
+
+        if (provider == "SteamGridDB")
+        {
+            var apiKey = settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var savedKey)
+                ? savedKey : "";
+            var media = await pcStore!.GetSteamGridMediaAsync(searchTerm, apiKey, cancellationToken);
+            if (media.Count == 0) return null;
+            return new ExternalScrapeResult(
+                "steamgriddb:" + Path.GetFileNameWithoutExtension(original.FileName),
+                original.Name, "", "", "", "", "", "", "", media);
+        }
+
         if (provider == "GitHub Raw")
         {
             var categories = settings.SourceMediaCategories.TryGetValue(provider, out var savedCategories)
@@ -2877,7 +2929,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var includeMetadata = settings.SourceDataCategories.TryGetValue(provider, out var categories)
             ? categories.Contains("metadata", StringComparer.OrdinalIgnoreCase)
-            : provider is not ("GitHub Raw" or "GameTDB");
+            : provider is not ("GitHub Raw" or "GameTDB" or "SteamGridDB");
         if (includeMetadata)
         {
             if (!game.HasLocalizedName && !ContainsCjkText(game.Name) &&
