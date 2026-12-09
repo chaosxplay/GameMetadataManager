@@ -128,7 +128,8 @@ public static class ArtworkSourceClient
     }
 
     public static async Task<string?> GetGameTdbCoverUrlAsync(
-        GameMetadata game, HttpClient http, CancellationToken cancellationToken = default)
+        GameMetadata game, HttpClient http, CancellationToken cancellationToken = default,
+        Action<string>? diagnostic = null)
     {
         var platformId = game.PlatformId;
         string console;
@@ -166,16 +167,30 @@ public static class ArtworkSourceClient
                 _ => "无法读取有效的 GameTDB 游戏 ID。"
             });
 
+        diagnostic?.Invoke($"GameTDB 标识解析：平台={platformId}，ROM={game.RomPath}，Game ID / Title ID={gameId}");
         var coverTypes = console == "3ds" ? new[] { "coverHQ", "cover" } : new[] { "cover" };
+        var statusCounts = new Dictionary<int, int>();
         foreach (var coverType in coverTypes)
         foreach (var region in Regions)
         foreach (var extension in new[] { "png", "jpg" })
         {
             cancellationToken.ThrowIfCancellationRequested();
             var url = $"https://art.gametdb.com/{console}/{coverType}/{region}/{gameId}.{extension}";
-            if (await ExistsAsync(http, url, cancellationToken))
-                return url;
+            var status = await GetHttpStatusAsync(http, url, cancellationToken);
+            if (status is int code)
+            {
+                statusCounts[code] = statusCounts.TryGetValue(code, out var count) ? count + 1 : 1;
+                if (code is >= 200 and < 300)
+                {
+                    diagnostic?.Invoke($"GameTDB 找到封面：{url}（HTTP {code}）");
+                    return url;
+                }
+            }
         }
+        var summary = statusCounts.Count == 0
+            ? "没有收到 HTTP 状态码（可能是网络或代理连接失败）"
+            : string.Join(", ", statusCounts.OrderBy(pair => pair.Key).Select(pair => $"HTTP {pair.Key} × {pair.Value}"));
+        diagnostic?.Invoke($"GameTDB 未找到封面：{gameId}；测试结果：{summary}");
         return null;
     }
 
@@ -213,14 +228,20 @@ public static class ArtworkSourceClient
     private static async Task<string> ReadNdsGameCodeAsync(
         string romPath, CancellationToken cancellationToken)
     {
-        if (!File.Exists(romPath)) return "";
+        if (!File.Exists(romPath))
+            throw new FileNotFoundException("NDS ROM 文件不存在。", romPath);
+        var extension = Path.GetExtension(romPath);
         var header = new byte[0x10];
         await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
             4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
-        if (stream.Length < header.Length) return "";
+        if (stream.Length < header.Length)
+            throw new InvalidDataException($"NDS ROM 文件过短，无法读取 0x0C 位置的 Game Code：{romPath}（扩展名 {extension}，长度 {stream.Length} bytes）。");
         await stream.ReadExactlyAsync(header, cancellationToken);
+        var raw = Convert.ToHexString(header.AsSpan(0x0C, 4));
         var code = System.Text.Encoding.ASCII.GetString(header, 0x0C, 4).ToUpperInvariant();
-        return Regex.IsMatch(code, "^[A-Z0-9]{4}$") ? code : "";
+        if (!Regex.IsMatch(code, "^[A-Z0-9]{4}$"))
+            throw new InvalidDataException($"无法从 NDS ROM 头部读取有效 Game Code：{romPath}（扩展名 {extension}，文件长度 {stream.Length} bytes，偏移 0x0C 原始字节 {raw}，ASCII 值 '{code}'）。请确认该文件是未损坏的原始 .nds ROM。");
+        return code;
     }
 
     private static async Task<string> ReadThreeDsTitleIdAsync(
@@ -306,6 +327,32 @@ public static class ArtworkSourceClient
     {
         var result = Regex.Replace(value, "[&*/:<>?\\\\|]", "_");
         return result.Trim().TrimEnd('.');
+    }
+
+    private static async Task<int?> GetHttpStatusAsync(
+        HttpClient http, string url, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Head, url);
+            using var response = await http.SendAsync(request,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (response.IsSuccessStatusCode ||
+                response.StatusCode is not (HttpStatusCode.MethodNotAllowed or
+                    HttpStatusCode.NotImplemented or HttpStatusCode.Forbidden))
+                return (int)response.StatusCode;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (HttpRequestException) { return null; }
+
+        try
+        {
+            using var response = await http.GetAsync(url,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            return (int)response.StatusCode;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (HttpRequestException) { return null; }
     }
 
     private static async Task<bool> ExistsAsync(
