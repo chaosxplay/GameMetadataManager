@@ -144,15 +144,27 @@ public static class ArtworkSourceClient
             console = "3ds";
             gameId = await ReadThreeDsTitleIdAsync(game.RomPath, cancellationToken);
         }
+        else if (platformId.Equals("wii", StringComparison.OrdinalIgnoreCase) ||
+                 platformId.Equals("gc", StringComparison.OrdinalIgnoreCase) ||
+                 platformId.Equals("gamecube", StringComparison.OrdinalIgnoreCase))
+        {
+            // GameTDB combines Wii and GameCube artwork in the Wii database.
+            console = "wii";
+            gameId = await ReadWiiOrGameCubeDiscIdAsync(game.RomPath, cancellationToken);
+        }
         else
         {
-            throw new NotSupportedException("GameTDB 封面目前仅支持 Nintendo DS（nds）和 Nintendo 3DS（3ds）。");
+            throw new NotSupportedException("GameTDB 封面目前支持 NDS、3DS、Wii 和 GameCube；Wii U、Switch 正在评估可靠的 Title ID 读取方式。");
         }
 
         if (string.IsNullOrWhiteSpace(gameId))
-            throw new InvalidDataException(platformId == "nds"
-                ? "无法从 NDS ROM 头部读取有效的 4 字符 Game Code。"
-                : "无法从 3DS ROM 头部读取有效的 16 位 Title ID；CIA/3DS 文件可能不受支持或格式异常。");
+            throw new InvalidDataException(platformId.ToLowerInvariant() switch
+            {
+                "nds" => "无法从 NDS ROM 头部读取有效的 4 字符 Game Code。",
+                "3ds" => "无法从 3DS ROM 头部读取有效的 16 位 Title ID；CIA/3DS 文件可能不受支持或格式异常。",
+                "wii" or "gc" or "gamecube" => "无法从 Wii/GameCube 光盘镜像头部读取有效的 6 字符 Game ID。请确认使用未加密的 ISO/WBFS/GCM 镜像。",
+                _ => "无法读取有效的 GameTDB 游戏 ID。"
+            });
 
         var coverTypes = console == "3ds" ? new[] { "coverHQ", "cover" } : new[] { "cover" };
         foreach (var coverType in coverTypes)
@@ -165,6 +177,37 @@ public static class ArtworkSourceClient
                 return url;
         }
         return null;
+    }
+
+    private static async Task<string> ReadWiiOrGameCubeDiscIdAsync(
+        string romPath, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(romPath)) return "";
+        var extension = Path.GetExtension(romPath);
+        if (!new[] { ".iso", ".gcm", ".wbfs" }.Contains(extension, StringComparer.OrdinalIgnoreCase))
+            return "";
+
+        await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
+            4096, FileOptions.Asynchronous | FileOptions.RandomAccess);
+        if (stream.Length < 6) return "";
+
+        // Raw Wii/GameCube disc images start with the six-character disc ID.
+        // A WBFS container stores the first disc data block after its 0x200-byte header.
+        long headerOffset = 0;
+        if (extension.Equals(".wbfs", StringComparison.OrdinalIgnoreCase))
+        {
+            var wbfsMagic = new byte[4];
+            await stream.ReadExactlyAsync(wbfsMagic, cancellationToken);
+            if (System.Text.Encoding.ASCII.GetString(wbfsMagic) != "WBFS") return "";
+            headerOffset = 0x200;
+        }
+
+        if (headerOffset + 6 > stream.Length) return "";
+        stream.Position = headerOffset;
+        var idBytes = new byte[6];
+        await stream.ReadExactlyAsync(idBytes, cancellationToken);
+        var gameId = System.Text.Encoding.ASCII.GetString(idBytes).ToUpperInvariant();
+        return Regex.IsMatch(gameId, "^[A-Z0-9]{6}$") ? gameId : "";
     }
 
     private static async Task<string> ReadNdsGameCodeAsync(
