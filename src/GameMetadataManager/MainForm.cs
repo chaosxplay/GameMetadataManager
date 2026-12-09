@@ -896,7 +896,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             "GameTDB" => platformId is "nds" or "3ds" or "wii" or "gc",
             "ArcadeDB" => platformId is "arcade",
-            "Steam" or "GOG" => platformId is "dos" or "scummvm",
+            "Steam" or "GOG" => platformId is "dos" or "scummvm" or "windows",
             _ => true
         };
     }
