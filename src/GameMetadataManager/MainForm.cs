@@ -92,7 +92,11 @@ public sealed class MainForm : Form
         _platformBox.FormattingEnabled = true;
         _platformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Display(choice.Name); };
         _platformBox.SelectedIndex = 0;
-        _platformBox.TextChanged += (_, _) => ApplySelectedPlatformToGames();
+        _platformBox.TextChanged += (_, _) =>
+        {
+            ApplySelectedPlatformToGames();
+            RefreshScrapeProviderChoices();
+        };
         foreach (var platform in PlatformDefinition.All)
             _localizationPlatformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
         _localizationPlatformBox.Items.Insert(0, new PlatformChoice("", "自动识别 / 请选择平台"));
@@ -885,10 +889,25 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         await _settingsStore.SaveAsync(settingsPanel.Settings);
     }
 
+    private static bool IsProviderSupportedOnPlatform(string provider, string platformId)
+    {
+        if (string.IsNullOrWhiteSpace(platformId)) return true;
+        return provider switch
+        {
+            "GameTDB" => platformId is "nds" or "3ds" or "wii" or "gc",
+            "ArcadeDB" => platformId is "arcade",
+            "Steam" or "GOG" => platformId is "dos" or "scummvm",
+            _ => true
+        };
+    }
+
     private void RefreshScrapeProviderChoices()
     {
         if (_scrapeProviderBox.IsDisposed) return;
-        var available = SourceProviderCatalog.Available.Select(source => source.Name).ToArray();
+        var platformId = ResolvePlatformId(_platformBox.Text) ?? _directoryScrapePlatformId;
+        var available = SourceProviderCatalog.Available
+            .Where(source => IsProviderSupportedOnPlatform(source.Name, platformId))
+            .Select(source => source.Name).ToArray();
         var previous = _scrapeProviderBox.SelectedItem?.ToString();
         _scrapeProviderBox.BeginUpdate();
         try
@@ -2598,6 +2617,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
             using var pcStore = provider is "GOG" or "Steam" or "SteamGridDB" ? new PcStoreClient(settings) : null;
             using var launchBox = provider == "LaunchBox" ? new LaunchBoxClient(settings) : null;
+
+            if (provider == "SteamGridDB" &&
+                (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var steamGridKey) ||
+                 string.IsNullOrWhiteSpace(steamGridKey)))
+            {
+                const string keyMessage = "SteamGridDB 需要 API Key。请先在「资料来源」页面填写 API Key，再开始刮削。";
+                Log(keyMessage);
+                ShowMessage(this, keyMessage, "SteamGridDB 尚未配置", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (provider == "LaunchBox")
+            {
+                _statusLabel.Text = "正在准备 LaunchBox 本地资料索引（首次运行需要下载并导入 XML）…";
+                var databasePath = await launchBox!.EnsureDatabaseAsync(mediaHttp, cancellationToken);
+                Log("LaunchBox 本地资料索引已就绪：" + databasePath);
+            }
 
             IReadOnlyList<IgdbGame>?[]? igdbCandidatesByGame = null;
             Exception?[]? igdbSearchErrors = null;
