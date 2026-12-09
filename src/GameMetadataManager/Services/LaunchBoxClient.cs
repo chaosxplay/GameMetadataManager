@@ -7,7 +7,7 @@ namespace GameMetadataManager.Services;
 /// Reads the user's existing LaunchBox metadata database in read-only mode.
 /// No LaunchBox installation or network API is required by GMM itself.
 /// </summary>
-public sealed class LaunchBoxClient
+public sealed class LaunchBoxClient : IDisposable
 {
     private readonly string _databasePath;
 
@@ -144,6 +144,8 @@ public sealed class LaunchBoxClient
 
     private static string Normalize(string value) =>
         new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+
+    public void Dispose() { }
 
     private static string? MapImageType(string type) => type.ToLowerInvariant() switch
     {
