@@ -1,4 +1,5 @@
-using Microsoft.Data.Sqlite;\nusing System.IO.Compression;
+using Microsoft.Data.Sqlite;
+using System.IO.Compression;
 using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
@@ -9,7 +10,8 @@ namespace GameMetadataManager.Services;
 /// </summary>
 public sealed class LaunchBoxClient : IDisposable
 {
-    private readonly string _configuredDatabasePath;\n    private string? _resolvedDatabasePath;
+    private readonly string _configuredDatabasePath;
+    private string? _resolvedDatabasePath;
 
     public LaunchBoxClient(AppSettings settings)
     {
