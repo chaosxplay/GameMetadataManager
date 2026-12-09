@@ -1,0 +1,250 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using GameMetadataManager.Domain;
+
+namespace GameMetadataManager.Services;
+
+/// <summary>
+/// Direct artwork integrations that do not require API credentials.
+/// GitHub Raw uses the official libretro-thumbnails repository layout.
+/// GameTDB uses exact Nintendo ROM identifiers (NDS game code / 3DS Title ID).
+/// </summary>
+public static class ArtworkSourceClient
+{
+    private static readonly string[] Regions =
+        ["EN", "US", "JA", "EU", "FR", "DE", "ES", "IT", "NL", "PT", "KO", "ZH", "ZHCN", "ZHTW"];
+
+    private static readonly IReadOnlyDictionary<string, string> LibretroRepositories =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["nes"] = "Nintendo_-_Nintendo_Entertainment_System",
+            ["snes"] = "Nintendo_-_Super_Nintendo_Entertainment_System",
+            ["n64"] = "Nintendo_-_Nintendo_64",
+            ["gb"] = "Nintendo_-_Game_Boy",
+            ["gbc"] = "Nintendo_-_Game_Boy_Color",
+            ["gba"] = "Nintendo_-_Game_Boy_Advance",
+            ["nds"] = "Nintendo_-_Nintendo_DS",
+            ["3ds"] = "Nintendo_-_Nintendo_3DS",
+            ["gc"] = "Nintendo_-_GameCube",
+            ["wii"] = "Nintendo_-_Wii",
+            ["wiiu"] = "Nintendo_-_Wii_U",
+            ["virtualboy"] = "Nintendo_-_Virtual_Boy",
+            ["pokemonmini"] = "Nintendo_-_Pokemon_Mini",
+            ["psx"] = "Sony_-_PlayStation",
+            ["ps2"] = "Sony_-_PlayStation_2",
+            ["ps3"] = "Sony_-_PlayStation_3",
+            ["ps4"] = "Sony_-_PlayStation_4",
+            ["psp"] = "Sony_-_PlayStation_Portable",
+            ["psvita"] = "Sony_-_PlayStation_Vita",
+            ["megadrive"] = "Sega_-_Mega_Drive_-_Genesis",
+            ["mastersystem"] = "Sega_-_Master_System_-_Mark_III",
+            ["gamegear"] = "Sega_-_Game_Gear",
+            ["saturn"] = "Sega_-_Saturn",
+            ["dreamcast"] = "Sega_-_Dreamcast",
+            ["segacd"] = "Sega_-_Mega-CD_-_Sega_CD",
+            ["32x"] = "Sega_-_32X",
+            ["naomi"] = "Sega_-_Naomi",
+            ["arcade"] = "MAME",
+            ["atarilynx"] = "Atari_-_Lynx",
+            ["atari2600"] = "Atari_-_2600",
+            ["atari5200"] = "Atari_-_5200",
+            ["atari7800"] = "Atari_-_7800",
+            ["atarijaguar"] = "Atari_-_Jaguar",
+            ["atarist"] = "Atari_-_ST",
+            ["pcengine"] = "NEC_-_PC_Engine_-_TurboGrafx_16",
+            ["pcenginecd"] = "NEC_-_PC_Engine_CD_-_TurboGrafx-CD",
+            ["amiga"] = "Commodore_-_Amiga",
+            ["c64"] = "Commodore_-_64",
+            ["vic20"] = "Commodore_-_VIC-20",
+            ["dos"] = "DOS",
+            ["scummvm"] = "ScummVM",
+            ["wonderswan"] = "Bandai_-_WonderSwan",
+            ["wonderswancolor"] = "Bandai_-_WonderSwan_Color",
+            ["ngp"] = "SNK_-_Neo_Geo_Pocket",
+            ["ngpc"] = "SNK_-_Neo_Geo_Pocket_Color",
+            ["3do"] = "The_3DO_Company_-_3DO",
+            ["zxspectrum"] = "Sinclair_-_ZX_Spectrum"
+        };
+
+    public static async Task<IReadOnlyDictionary<string, string>> GetLibretroMediaUrlsAsync(
+        GameMetadata game, IReadOnlyCollection<string> selectedCategories,
+        HttpClient http, CancellationToken cancellationToken = default)
+    {
+        var platformId = game.PlatformId;
+        if (!LibretroRepositories.TryGetValue(platformId, out var repository))
+            throw new NotSupportedException($"libretro thumbnails 尚未配置平台映射：{platformId}");
+
+        var fileName = Path.GetFileNameWithoutExtension(
+            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+        if (string.IsNullOrWhiteSpace(fileName)) return new Dictionary<string, string>();
+
+        var names = new[] { fileName, SanitizeLibretroName(fileName) }
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var categories = selectedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (categories.Contains("cover")) categories.Add("image");
+
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var folders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["image"] = "Named_Boxarts",
+            ["screenshot"] = "Named_Snaps",
+            ["titlescreen"] = "Named_Titles",
+            ["wheel"] = "Named_Logos"
+        };
+
+        foreach (var category in categories)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!folders.TryGetValue(category, out var folder)) continue;
+            foreach (var name in names)
+            {
+                var url = $"https://raw.githubusercontent.com/libretro-thumbnails/{repository}/master/{folder}/{Uri.EscapeDataString(name)}.png";
+                if (await ExistsAsync(http, url, cancellationToken))
+                {
+                    result[category] = url;
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    public static async Task<string?> GetGameTdbCoverUrlAsync(
+        GameMetadata game, HttpClient http, CancellationToken cancellationToken = default)
+    {
+        var platformId = game.PlatformId;
+        string console;
+        string gameId;
+
+        if (platformId.Equals("nds", StringComparison.OrdinalIgnoreCase))
+        {
+            console = "ds";
+            gameId = await ReadNdsGameCodeAsync(game.RomPath, cancellationToken);
+        }
+        else if (platformId.Equals("3ds", StringComparison.OrdinalIgnoreCase))
+        {
+            console = "3ds";
+            gameId = await ReadThreeDsTitleIdAsync(game.RomPath, cancellationToken);
+        }
+        else
+        {
+            throw new NotSupportedException("GameTDB 封面目前仅支持 Nintendo DS（nds）和 Nintendo 3DS（3ds）。");
+        }
+
+        if (string.IsNullOrWhiteSpace(gameId))
+            throw new InvalidDataException(platformId == "nds"
+                ? "无法从 NDS ROM 头部读取有效的 4 字符 Game Code。"
+                : "无法从 3DS ROM 头部读取有效的 16 位 Title ID；CIA/3DS 文件可能不受支持或格式异常。");
+
+        var coverTypes = console == "3ds" ? new[] { "coverHQ", "cover" } : new[] { "cover" };
+        foreach (var coverType in coverTypes)
+        foreach (var region in Regions)
+        foreach (var extension in new[] { "png", "jpg" })
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var url = $"https://art.gametdb.com/{console}/{coverType}/{region}/{gameId}.{extension}";
+            if (await ExistsAsync(http, url, cancellationToken))
+                return url;
+        }
+        return null;
+    }
+
+    private static async Task<string> ReadNdsGameCodeAsync(
+        string romPath, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(romPath)) return "";
+        var header = new byte[0x10];
+        await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
+            4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        if (stream.Length < header.Length) return "";
+        await stream.ReadExactlyAsync(header, cancellationToken);
+        var code = System.Text.Encoding.ASCII.GetString(header, 0x0C, 4).ToUpperInvariant();
+        return Regex.IsMatch(code, "^[A-Z0-9]{4}$") ? code : "";
+    }
+
+    private static async Task<string> ReadThreeDsTitleIdAsync(
+        string romPath, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(romPath)) return "";
+        var extension = Path.GetExtension(romPath);
+        await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
+            4096, FileOptions.Asynchronous | FileOptions.RandomAccess);
+
+        byte[] titleId;
+        if (extension.Equals(".cia", StringComparison.OrdinalIgnoreCase))
+        {
+            // CIA header: header, certificate chain, ticket, then TMD. TMD Title ID
+            // follows its signature, issuer, version/CRL fields and system version.
+            var header = new byte[0x20];
+            if (stream.Length < header.Length) return "";
+            await stream.ReadExactlyAsync(header, cancellationToken);
+            var headerSize = BitConverter.ToUInt32(header, 0);
+            var certSize = BitConverter.ToUInt32(header, 4);
+            var ticketSize = BitConverter.ToUInt32(header, 8);
+            var tmdSize = BitConverter.ToUInt32(header, 12);
+            if (headerSize < 0x20 || tmdSize < 0x160) return "";
+            var tmdOffset = Align64(headerSize) + Align64(certSize) + Align64(ticketSize);
+            if (tmdOffset < 0 || tmdOffset + 0x160 > stream.Length) return "";
+            stream.Position = tmdOffset;
+            var tmdHeader = new byte[0x160];
+            await stream.ReadExactlyAsync(tmdHeader, cancellationToken);
+            var signatureType = BitConverter.ToUInt32(tmdHeader, 0);
+            var signatureSize = signatureType switch
+            {
+                0x00010000 => 0x200, // RSA-4096
+                0x00010001 => 0x100, // RSA-2048
+                0x00010002 => 0x3C,  // ECC
+                _ => 0
+            };
+            if (signatureSize == 0) return "";
+            var titleIdOffset = 4 + signatureSize + 0x40 + 4 + 8;
+            if (titleIdOffset + 8 > tmdHeader.Length) return "";
+            titleId = tmdHeader.AsSpan(titleIdOffset, 8).ToArray();
+        }
+        else
+        {
+            // NCSD header stores the 64-bit title ID at byte offset 0x108.
+            if (stream.Length < 0x110) return "";
+            stream.Position = 0x108;
+            titleId = new byte[8];
+            await stream.ReadExactlyAsync(titleId, cancellationToken);
+        }
+
+        var value = Convert.ToHexString(titleId);
+        return Regex.IsMatch(value, "^[0-9A-F]{16}$") && value != "0000000000000000" ? value : "";
+    }
+
+    private static long Align64(uint value) => ((long)value + 0x3F) & ~0x3F;
+
+    private static string SanitizeLibretroName(string value)
+    {
+        var result = Regex.Replace(value, "[&*/:< >?\\\\|]", "_");
+        return result.Trim().TrimEnd('.');
+    }
+
+    private static async Task<bool> ExistsAsync(
+        HttpClient http, string url, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Head, url);
+            using var response = await http.SendAsync(request,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (response.IsSuccessStatusCode) return true;
+            if (response.StatusCode != HttpStatusCode.MethodNotAllowed &&
+                response.StatusCode != HttpStatusCode.NotImplemented)
+                return false;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (HttpRequestException) { }
+
+        try
+        {
+            using var response = await http.GetAsync(url,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            return response.IsSuccessStatusCode;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (HttpRequestException) { return false; }
+    }
+}
