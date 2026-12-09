@@ -177,7 +177,7 @@ internal sealed class SourceSettingsForm : UserControl
             "ArcadeDB" => "无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。",
             "GitHub Raw" => "无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。",
             "GameTDB" => "无需 API Key。支持 NDS、3DS、Wii 和 GameCube；从 ROM 头部读取 Game Code / Disc ID 后精确查找官方封面。Wii U、Switch 正在评估可靠的 Title ID 读取方式。",
-            "LaunchBox" => "读取本机 LaunchBox\\Metadata\\LaunchBox.Metadata.db（只读），无需账号或 API Key。请填写数据库文件完整路径；可获取资料及关联图片。",
+            "LaunchBox" => "无需账号或 API Key。首次使用时自动下载 LaunchBox 官方 Metadata.zip 并缓存数据库（下载量可能超过 100 MB）；也可双击输入框选择本机 LaunchBox.Metadata.db。",
             "GOG" => "无需 API Key。通过 GOG 商店目录搜索游戏并读取公开商品资料和图片；GOG 未提供面向第三方的正式公开刮削 API，接口可能调整。",
             "Steam" => "无需 API Key。使用 Valve Steam 商店搜索与 appdetails 接口读取 PC 游戏资料、封面和截图；不是 SteamDB 网页爬取。",
             "SteamGridDB" => "需要免费的 SteamGridDB API Key。提供 Grid 封面、Hero 背景、Logo 和 Icon 等社区图片；不提供完整游戏文字资料。",
@@ -255,11 +255,12 @@ internal sealed class SourceSettingsForm : UserControl
                     }
                     break;
                 case "LaunchBox":
-                    var dbPath = _credentialBoxes.TryGetValue("DatabasePath", out var pathBox) ? pathBox.Text.Trim() : "";
-                    if (string.IsNullOrWhiteSpace(dbPath) || !File.Exists(dbPath))
-                        throw new FileNotFoundException("请填写有效的 LaunchBox.Metadata.db 文件路径。");
                     using (var launchBox = new LaunchBoxClient(_settings))
-                        message = "LaunchBox Metadata 数据库可读取。";
+                    using (var launchBoxHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(10)))
+                    {
+                        var databasePath = await launchBox.EnsureDatabaseAsync(launchBoxHttp);
+                        message = "LaunchBox Metadata 数据库可读取。\\r\\n" + databasePath;
+                    }
                     break;
                 case "GOG":
                     using (var gogHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
