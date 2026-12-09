@@ -150,6 +150,21 @@ internal sealed class SourceSettingsForm : UserControl
             };
             if (_settings.ApiCredentials.TryGetValue(provider + "." + key, out var saved)) box.Text = saved;
             _credentialBoxes[key] = box;
+            if (provider == "LaunchBox" && key == "DatabasePath")
+            {
+                box.PlaceholderText = UiText.Display("双击选择 LaunchBox\\Metadata\\LaunchBox.Metadata.db");
+                box.DoubleClick += (_, _) =>
+                {
+                    using var dialog = new OpenFileDialog
+                    {
+                        Title = UiText.Display("选择 LaunchBox Metadata 数据库"),
+                        Filter = "LaunchBox Metadata 数据库|LaunchBox.Metadata.db;*.db|SQLite 数据库|*.db|所有文件|*.*",
+                        CheckFileExists = true
+                    };
+                    if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
+                        box.Text = dialog.FileName;
+                };
+            }
             layout.Controls.Add(new Label { Text = UiText.Display(label + "："), AutoSize = true, Anchor = AnchorStyles.Left }, 0, i);
             layout.Controls.Add(box, 1, i);
         }
