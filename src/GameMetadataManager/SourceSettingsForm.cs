@@ -157,7 +157,7 @@ internal sealed class SourceSettingsForm : UserControl
             "MobyGames" => "需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。",
             "ArcadeDB" => "无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。",
             "GitHub Raw" => "无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。",
-            "GameTDB" => "无需 API Key。仅支持 NDS/3DS；从 ROM 头部读取 Game Code / Title ID 后精确查找官方封面。",
+            "GameTDB" => "无需 API Key。支持 NDS、3DS、Wii 和 GameCube；从 ROM 头部读取 Game Code / Disc ID 后精确查找官方封面。Wii U、Switch 正在评估可靠的 Title ID 读取方式。",
             "HFSDB" => "HFSDB 目前仅保留来源配置占位，尚未接入实际查询和媒体下载。",
             _ => "请填写该来源提供的 API 凭据。"
         };
