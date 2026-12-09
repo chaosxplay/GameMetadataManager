@@ -13,6 +13,14 @@ internal sealed class SourceSettingsForm : UserControl
         Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular)
     };
     private readonly Panel _credentialFieldsHost = new() { Dock = DockStyle.Fill, Padding = new Padding(4) };
+    private readonly Label _providerDescriptionLabel = new()
+    {
+        Dock = DockStyle.Fill, AutoSize = false, AutoEllipsis = false,
+        ForeColor = Color.FromArgb(71, 85, 105),
+        Font = new Font("Microsoft YaHei UI", 9F),
+        TextAlign = ContentAlignment.MiddleLeft,
+        Padding = new Padding(4, 2, 4, 4)
+    };
     private readonly Dictionary<string, TextBox> _credentialBoxes = new(StringComparer.OrdinalIgnoreCase);
     private bool _loadingCategories;
     private string? _activeProvider = "ScreenScraper";
@@ -48,19 +56,21 @@ internal sealed class SourceSettingsForm : UserControl
         };
         var categoryLayout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
             Padding = Padding.Empty, Margin = Padding.Empty
         };
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
-        categoryLayout.Controls.Add(_categoryList, 0, 0);
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+        categoryLayout.Controls.Add(_providerDescriptionLabel, 0, 0);
+        categoryLayout.Controls.Add(_categoryList, 0, 1);
         categoryLayout.Controls.Add(new Label
         {
             Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8F),
             Text = "仅显示当前来源实际支持的资料类型；勾选需要获取的项目。",
             TextAlign = ContentAlignment.MiddleLeft
-        }, 0, 1);
+        }, 0, 2);
         categoryGroup.Controls.Add(categoryLayout);
 
         var credentials = new GroupBox
@@ -344,8 +354,13 @@ internal sealed class SourceSettingsForm : UserControl
         {
             _categoryList.Items.Clear();
             var definition = SourceProviderCatalog.Find(provider);
-            if (definition is null || !definition.IsAvailable) return;
+            if (definition is null || !definition.IsAvailable)
+            {
+                _providerDescriptionLabel.Text = "";
+                return;
+            }
 
+            _providerDescriptionLabel.Text = UiText.Display(definition.Description);
             foreach (var category in definition.Categories)
                 _categoryList.Items.Add(new SourceCategory(category.Key, category.Label));
 
