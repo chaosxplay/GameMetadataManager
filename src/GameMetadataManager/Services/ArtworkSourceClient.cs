@@ -90,7 +90,7 @@ public static class ArtworkSourceClient
         if (string.IsNullOrWhiteSpace(fileName)) return new Dictionary<string, string>();
 
         var nameCandidates = new List<string> { fileName, SanitizeLibretroName(fileName) };
-        var articleMatch = Regex.Match(fileName, "^(The|A|An)\\\\s+(.+)$", RegexOptions.IgnoreCase);
+        var articleMatch = Regex.Match(fileName, @"^(The|A|An)\s+(.+)$", RegexOptions.IgnoreCase);
         if (articleMatch.Success)
         {
             var movedArticle = articleMatch.Groups[2].Value + ", " + articleMatch.Groups[1].Value;
