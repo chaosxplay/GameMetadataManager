@@ -125,6 +125,10 @@ internal sealed class SourceSettingsForm : UserControl
             "ArcadeDB" => Array.Empty<(string, string, bool)>(),
             "GitHub Raw" => Array.Empty<(string, string, bool)>(),
             "GameTDB" => Array.Empty<(string, string, bool)>(),
+            "LaunchBox" => new[] { ("DatabasePath", "Metadata DB 路径", false) },
+            "GOG" => Array.Empty<(string, string, bool)>(),
+            "Steam" => Array.Empty<(string, string, bool)>(),
+            "SteamGridDB" => new[] { ("ApiKey", "API Key", true) },
             "HFSDB" => new[] { ("ApiKey", "API Key", true) },
             _ => new[] { ("ApiKey", "API Key", true) }
         };
@@ -297,7 +301,7 @@ internal sealed class SourceSettingsForm : UserControl
             var selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (_settings.SourceDataCategories.TryGetValue(provider, out var dataCategories))
                 selected.UnionWith(dataCategories);
-            else if (provider is not ("GitHub Raw" or "GameTDB"))
+            else if (provider is not ("GitHub Raw" or "GameTDB" or "SteamGridDB"))
                 selected.Add("metadata");
 
             if (_settings.SourceMediaCategories.TryGetValue(provider, out var mediaCategories))
