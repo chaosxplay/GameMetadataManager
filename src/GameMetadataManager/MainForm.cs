@@ -1013,12 +1013,30 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         await ScanAsync();
     }
 
+    private static readonly IReadOnlyDictionary<string, string> PlatformAliases =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["FC"] = "nes",
+            ["Famicom"] = "nes",
+            ["Nintendo FC"] = "nes",
+            ["SFC"] = "snes",
+            ["Super NES"] = "snes",
+            ["Super Famicom"] = "snes",
+            ["Super Nintendo"] = "snes",
+            ["DOSBox"] = "dos",
+            ["PC DOS"] = "dos",
+            ["PC Windows"] = "windows",
+            ["Windows PC"] = "windows"
+        };
+
     private static string? ResolvePlatformId(string? value)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Equals(UiText.Display("自动识别"), StringComparison.OrdinalIgnoreCase)) return null;
+        var trimmed = value.Trim();
+        if (PlatformAliases.TryGetValue(trimmed, out var aliasId)) return aliasId;
         var match = PlatformDefinition.All.FirstOrDefault(platform =>
-            platform.Id.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase) ||
-            platform.DisplayName.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase));
+            platform.Id.Equals(trimmed, StringComparison.OrdinalIgnoreCase) ||
+            platform.DisplayName.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
         return match?.Id;
     }
 
@@ -1061,6 +1079,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
         var normalized = new string(folderName.Where(char.IsLetterOrDigit).ToArray());
+        var alias = PlatformAliases.FirstOrDefault(pair =>
+            new string(pair.Key.Where(char.IsLetterOrDigit).ToArray())
+                .Equals(normalized, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(alias.Value)) return alias.Value;
         var match = PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(folderName, StringComparison.OrdinalIgnoreCase) ||
             new string(platform.DisplayName.Where(char.IsLetterOrDigit).ToArray())
