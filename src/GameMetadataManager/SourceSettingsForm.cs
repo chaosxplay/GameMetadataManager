@@ -259,7 +259,7 @@ internal sealed class SourceSettingsForm : UserControl
                     using (var launchBoxHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(10)))
                     {
                         var databasePath = await launchBox.EnsureDatabaseAsync(launchBoxHttp);
-                        message = "LaunchBox Metadata 数据库可读取。\\r\\n" + databasePath;
+                        message = "LaunchBox Metadata 数据库可读取。\r\n" + databasePath;
                     }
                     break;
                 case "GOG":
