@@ -204,11 +204,36 @@ public static class ArtworkSourceClient
         }
         else
         {
-            // NCSD header stores the 64-bit title ID at byte offset 0x108.
-            if (stream.Length < 0x110) return "";
-            stream.Position = 0x108;
+            // A retail .3ds/.cci is an NCSD container. Its 0x108 field is a
+            // media ID, not the game's Title ID. Read partition 0's NCCH
+            // Program ID at partitionOffset + 0x118 instead.
+            if (stream.Length < 0x130) return "";
+            var header = new byte[0x130];
+            stream.Position = 0;
+            await stream.ReadExactlyAsync(header, cancellationToken);
+            var magic = System.Text.Encoding.ASCII.GetString(header, 0x100, 4);
+            long ncchOffset;
+            if (magic == "NCSD")
+            {
+                var partitionOffsetUnits = BitConverter.ToUInt32(header, 0x120);
+                ncchOffset = (long)partitionOffsetUnits * 0x200;
+                if (ncchOffset == 0) ncchOffset = 0x4000;
+            }
+            else if (magic == "NCCH")
+            {
+                ncchOffset = 0;
+            }
+            else
+            {
+                return "";
+            }
+
+            var programIdOffset = ncchOffset + 0x118;
+            if (programIdOffset < 0 || programIdOffset + 8 > stream.Length) return "";
+            stream.Position = programIdOffset;
             titleId = new byte[8];
             await stream.ReadExactlyAsync(titleId, cancellationToken);
+            Array.Reverse(titleId);
         }
 
         var value = Convert.ToHexString(titleId);
