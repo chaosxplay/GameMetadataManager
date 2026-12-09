@@ -53,24 +53,12 @@ internal sealed class SourceSettingsForm : UserControl
         };
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
-        foreach (var category in new[]
-        {
-            new SourceCategory("metadata", "游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）"),
-            new SourceCategory("image", "游戏封面"),
-            new SourceCategory("screenshot", "游戏截图"),
-            new SourceCategory("titlescreen", "标题画面"),
-            new SourceCategory("wheel", "Wheel 标志"),
-            new SourceCategory("marquee", "Marquee 标志"),
-            new SourceCategory("fanart", "Fan Art 背景图"),
-            new SourceCategory("video", "游戏预览视频"),
-            new SourceCategory("manual", "游戏说明书")
-        }) _categoryList.Items.Add(category);
         categoryLayout.Controls.Add(_categoryList, 0, 0);
         categoryLayout.Controls.Add(new Label
         {
             Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8F),
-            Text = "各来源独立保存资料和媒体类别偏好；可在下方启用需要使用的刮削源。",
+            Text = "仅显示当前来源实际支持的资料类型；勾选需要获取的项目。",
             TextAlign = ContentAlignment.MiddleLeft
         }, 0, 1);
         categoryGroup.Controls.Add(categoryLayout);
@@ -95,7 +83,8 @@ internal sealed class SourceSettingsForm : UserControl
 
     public void SelectProvider(string provider)
     {
-        if (string.IsNullOrWhiteSpace(provider) || string.Equals(_activeProvider, provider, StringComparison.OrdinalIgnoreCase)) return;
+        if (string.IsNullOrWhiteSpace(provider) || !SourceProviderCatalog.IsAvailable(provider) ||
+            string.Equals(_activeProvider, provider, StringComparison.OrdinalIgnoreCase)) return;
         SaveProviderCategories();
         SaveCurrentProviderCredentials();
         _activeProvider = provider;
@@ -129,7 +118,7 @@ internal sealed class SourceSettingsForm : UserControl
             "GOG" => Array.Empty<(string, string, bool)>(),
             "Steam" => Array.Empty<(string, string, bool)>(),
             "SteamGridDB" => new[] { ("ApiKey", "API Key", true) },
-            "HFSDB" => new[] { ("ApiKey", "API Key", true) },
+            "HFSDB" => Array.Empty<(string, string, bool)>(),
             _ => new[] { ("ApiKey", "API Key", true) }
         };
         var layout = new TableLayoutPanel
@@ -181,7 +170,7 @@ internal sealed class SourceSettingsForm : UserControl
             "GOG" => "无需 API Key。通过 GOG 商店目录搜索游戏并读取公开商品资料和图片；GOG 未提供面向第三方的正式公开刮削 API，接口可能调整。",
             "Steam" => "无需 API Key。使用 Valve Steam 商店搜索与 appdetails 接口读取 PC 游戏资料、封面和截图；不是 SteamDB 网页爬取。",
             "SteamGridDB" => "需要免费的 SteamGridDB API Key。提供 Grid 封面、Hero 背景、Logo 和 Icon 等社区图片；不提供完整游戏文字资料。",
-            "HFSDB" => "HFSDB 目前仅保留来源配置占位，尚未接入实际查询和媒体下载。",
+            "HFSDB" => "HFSDB 尚未接入实际查询和媒体下载功能。",
             _ => "请填写该来源提供的 API 凭据。"
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
@@ -353,24 +342,38 @@ internal sealed class SourceSettingsForm : UserControl
         _loadingCategories = true;
         try
         {
+            _categoryList.Items.Clear();
+            var definition = SourceProviderCatalog.Find(provider);
+            if (definition is null || !definition.IsAvailable) return;
+
+            foreach (var category in definition.Categories)
+                _categoryList.Items.Add(new SourceCategory(category.Key, category.Label));
+
+            var supported = definition.Categories.Select(category => category.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
             var selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (_settings.SourceDataCategories.TryGetValue(provider, out var dataCategories))
                 selected.UnionWith(dataCategories);
-            else if (provider is not ("GitHub Raw" or "GameTDB" or "SteamGridDB"))
+            else if (supported.Contains("metadata"))
                 selected.Add("metadata");
 
             if (_settings.SourceMediaCategories.TryGetValue(provider, out var mediaCategories))
-                selected.UnionWith(mediaCategories.Select(key => key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key));
+                selected.UnionWith(mediaCategories.Select(key =>
+                    key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key));
             else selected.UnionWith(provider switch
             {
-                "ScreenScraper" or "GitHub Raw" => new[] { "image", "screenshot", "titlescreen" },
+                "ScreenScraper" => new[] { "image", "screenshot", "titlescreen" },
+                "TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames" =>
+                    new[] { "image", "screenshot" },
+                "GitHub Raw" => new[] { "image", "screenshot", "titlescreen" },
                 "GameTDB" => new[] { "image" },
                 "LaunchBox" => new[] { "image", "screenshot", "titlescreen", "wheel", "fanart" },
                 "GOG" or "Steam" => new[] { "image", "screenshot", "fanart" },
                 "SteamGridDB" => new[] { "image", "fanart", "wheel", "marquee" },
-                _ => new[] { "image", "screenshot" }
+                _ => Array.Empty<string>()
             });
 
+            selected.IntersectWith(supported);
             for (var i = 0; i < _categoryList.Items.Count; i++)
                 if (_categoryList.Items[i] is SourceCategory category)
                     _categoryList.SetItemChecked(i, selected.Contains(category.Key));
@@ -381,7 +384,11 @@ internal sealed class SourceSettingsForm : UserControl
     private void SaveProviderCategories()
     {
         if (_loadingCategories || string.IsNullOrWhiteSpace(_activeProvider)) return;
-        var selected = _categoryList.CheckedItems.Cast<SourceCategory>().Select(category => category.Key).ToArray();
+        var supported = SourceProviderCatalog.Find(_activeProvider)?.Categories
+            .Select(category => category.Key).ToHashSet(StringComparer.OrdinalIgnoreCase)
+            ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var selected = _categoryList.CheckedItems.Cast<SourceCategory>()
+            .Select(category => category.Key).Where(supported.Contains).ToArray();
         _settings.SourceDataCategories[_activeProvider] = selected.Where(key => key == "metadata").ToList();
         _settings.SourceMediaCategories[_activeProvider] = selected.Where(key => key != "metadata").ToList();
     }
