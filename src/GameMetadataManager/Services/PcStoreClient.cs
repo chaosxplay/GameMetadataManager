@@ -144,7 +144,8 @@ public sealed class PcStoreClient : IDisposable
     }
 
     public async Task<IReadOnlyDictionary<string, string>> GetSteamGridMediaAsync(
-        string title, string apiKey, CancellationToken cancellationToken = default)
+        string title, string apiKey, IReadOnlyCollection<string> selectedCategories,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException("SteamGridDB 需要 API Key。请在 SteamGridDB 官网个人设置中创建并填写 API Key。");
@@ -166,18 +167,25 @@ public sealed class PcStoreClient : IDisposable
 
         var candidates = data.EnumerateArray().ToArray();
         var normalizedTitle = Normalize(title);
-        var selected = candidates.FirstOrDefault(item =>
-            Normalize(ReadString(item, "name")) == normalizedTitle);
-        if (selected.ValueKind == JsonValueKind.Undefined)
-            selected = candidates[0];
+        var exactMatches = candidates.Where(item =>
+            Normalize(ReadString(item, "name")) == normalizedTitle).ToArray();
+        if (exactMatches.Length == 0 && candidates.Length > 1)
+            throw new InvalidOperationException("SteamGridDB 返回多个相似游戏，但没有标题完全匹配项。为避免下载错误游戏的图片，请先确认 ROM 对应的游戏名称。");
+        var selected = exactMatches.Length > 0 ? exactMatches[0] : candidates[0];
         var gameId = ReadString(selected, "id");
         if (string.IsNullOrWhiteSpace(gameId)) return new Dictionary<string, string>();
 
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        await ReadSteamGridCategoryAsync("grids", "image", gameId, apiKey, result, cancellationToken);
-        await ReadSteamGridCategoryAsync("heroes", "fanart", gameId, apiKey, result, cancellationToken);
-        await ReadSteamGridCategoryAsync("logos", "wheel", gameId, apiKey, result, cancellationToken);
-        await ReadSteamGridCategoryAsync("icons", "marquee", gameId, apiKey, result, cancellationToken);
+        var categories = selectedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (categories.Contains("cover")) categories.Add("image");
+        if (categories.Contains("image"))
+            await ReadSteamGridCategoryAsync("grids", "image", gameId, apiKey, result, cancellationToken);
+        if (categories.Contains("fanart"))
+            await ReadSteamGridCategoryAsync("heroes", "fanart", gameId, apiKey, result, cancellationToken);
+        if (categories.Contains("wheel"))
+            await ReadSteamGridCategoryAsync("logos", "wheel", gameId, apiKey, result, cancellationToken);
+        if (categories.Contains("marquee"))
+            await ReadSteamGridCategoryAsync("icons", "marquee", gameId, apiKey, result, cancellationToken);
         return result;
     }
 
