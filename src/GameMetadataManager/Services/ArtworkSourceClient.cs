@@ -12,7 +12,7 @@ namespace GameMetadataManager.Services;
 public static class ArtworkSourceClient
 {
     private static readonly string[] Regions =
-        ["EN", "US", "JA", "EU", "FR", "DE", "ES", "IT", "NL", "PT", "KO", "ZH", "ZHCN", "ZHTW"];
+        ["EN", "US", "JA", "EU", "FR", "DE"];
 
     private static readonly IReadOnlyDictionary<string, string> LibretroRepositories =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -184,9 +184,9 @@ public static class ArtworkSourceClient
             var tmdSize = BitConverter.ToUInt32(header, 12);
             if (headerSize < 0x20 || tmdSize < 0x160) return "";
             var tmdOffset = Align64(headerSize) + Align64(certSize) + Align64(ticketSize);
-            if (tmdOffset < 0 || tmdOffset + 0x160 > stream.Length) return "";
+            if (tmdOffset < 0 || tmdOffset + 0x260 > stream.Length) return "";
             stream.Position = tmdOffset;
-            var tmdHeader = new byte[0x160];
+            var tmdHeader = new byte[0x260];
             await stream.ReadExactlyAsync(tmdHeader, cancellationToken);
             var signatureType = BitConverter.ToUInt32(tmdHeader, 0);
             var signatureSize = signatureType switch
