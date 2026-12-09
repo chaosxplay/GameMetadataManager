@@ -2612,7 +2612,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var settings = await _settingsStore.LoadAsync();
             using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
             using var tgdb = provider == "TheGamesDB" ? new TheGamesDbClient(settings) : null;
-            using var arcade = provider == "ArcadeDB" ? new ArcadeDbClient(settings) : null;
+            using var arcade = provider is "ArcadeDB" or "SteamGridDB" ? new ArcadeDbClient(settings) : null;
             using var igdb = provider == "IGDB" ? new IgdbClient(settings) : null;
             using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
             using var pcStore = provider is "GOG" or "Steam" or "SteamGridDB" ? new PcStoreClient(settings) : null;
@@ -2817,11 +2817,39 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ? savedKey : "";
             var categories = settings.SourceMediaCategories.TryGetValue(provider, out var selectedCategories)
                 ? selectedCategories : new List<string> { "image", "fanart", "wheel", "marquee" };
-            var media = await pcStore!.GetSteamGridMediaAsync(searchTerm, apiKey, categories, cancellationToken);
+            var steamGridSearchTitle = searchTerm;
+            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+            {
+                // Arcade ROM filenames are MAME short names (for example, "altbeastj"),
+                // not display titles. Resolve the short name through ArcadeDB before
+                // querying SteamGridDB so autocomplete can find the canonical title.
+                try
+                {
+                    var arcadeMatch = await arcade!.LookupRomSetAsync(
+                        platformId, original.FileName, cancellationToken: cancellationToken);
+                    if (!string.IsNullOrWhiteSpace(arcadeMatch?.Title))
+                    {
+                        steamGridSearchTitle = arcadeMatch.Title;
+                        Log($"SteamGridDB 街机名称解析：{searchTerm} → {steamGridSearchTitle}（ArcadeDB）");
+                    }
+                    else
+                    {
+                        Log($"SteamGridDB 街机名称解析未命中：{searchTerm}；将尝试原始 ROM 名称。");
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    Log($"SteamGridDB 街机名称解析失败：{searchTerm} - {ex.Message}；将尝试原始 ROM 名称。");
+                }
+            }
+
+            var media = await pcStore!.GetSteamGridMediaAsync(
+                steamGridSearchTitle, apiKey, categories, cancellationToken);
             if (media.Count == 0) return null;
             return new ExternalScrapeResult(
                 "steamgriddb:" + Path.GetFileNameWithoutExtension(original.FileName),
-                original.Name, "", "", "", "", "", "", "", media);
+                steamGridSearchTitle, "", "", "", "", "", "", "", media);
         }
 
         if (provider == "GitHub Raw")
