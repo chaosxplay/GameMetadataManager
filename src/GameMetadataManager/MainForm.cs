@@ -595,7 +595,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
             Padding = Padding.Empty, Margin = Padding.Empty
         };
-        providerGroupLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        providerGroupLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 55));
         providerGroupLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         providerGroupLayout.Controls.Add(new Label
         {
