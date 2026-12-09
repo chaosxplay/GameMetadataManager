@@ -123,6 +123,8 @@ internal sealed class SourceSettingsForm : UserControl
             "MobyGames" => new[] { ("ApiKey", "API Key", true) },
             "TheGamesDB" => new[] { ("ApiKey", "API Key", true) },
             "ArcadeDB" => Array.Empty<(string, string, bool)>(),
+            "GitHub Raw" => Array.Empty<(string, string, bool)>(),
+            "GameTDB" => Array.Empty<(string, string, bool)>(),
             "HFSDB" => new[] { ("ApiKey", "API Key", true) },
             _ => new[] { ("ApiKey", "API Key", true) }
         };
@@ -154,6 +156,8 @@ internal sealed class SourceSettingsForm : UserControl
             "IGDB" => "需要 Twitch Developer 应用的 Client ID 和 Client Secret，使用 OAuth Client Credentials 获取访问令牌。",
             "MobyGames" => "需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。",
             "ArcadeDB" => "无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。",
+            "GitHub Raw" => "无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。",
+            "GameTDB" => "无需 API Key。仅支持 NDS/3DS；从 ROM 头部读取 Game Code / Title ID 后精确查找官方封面。",
             "HFSDB" => "HFSDB 目前仅保留来源配置占位，尚未接入实际查询和媒体下载。",
             _ => "请填写该来源提供的 API 凭据。"
         };
@@ -219,6 +223,22 @@ internal sealed class SourceSettingsForm : UserControl
                     using (var client = new MobyGamesClient(_settings))
                         message = await client.TestConnectionAsync();
                     break;
+                case "GitHub Raw":
+                    using (var http = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
+                    using (var response = await http.GetAsync("https://raw.githubusercontent.com/libretro-thumbnails/libretro-thumbnails/master/README.md", HttpCompletionOption.ResponseHeadersRead))
+                    {
+                        response.EnsureSuccessStatusCode();
+                        message = "libretro-thumbnails 官方 GitHub Raw 服务连接成功。";
+                    }
+                    break;
+                case "GameTDB":
+                    using (var http = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
+                    using (var response = await http.GetAsync("https://www.gametdb.com/DS", HttpCompletionOption.ResponseHeadersRead))
+                    {
+                        response.EnsureSuccessStatusCode();
+                        message = "GameTDB 数据库连接成功。";
+                    }
+                    break;
                 case "ArcadeDB":
                     if (MessageBox.Show(this,
                         UiText.Display("Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？"),
@@ -277,13 +297,17 @@ internal sealed class SourceSettingsForm : UserControl
             var selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (_settings.SourceDataCategories.TryGetValue(provider, out var dataCategories))
                 selected.UnionWith(dataCategories);
-            else selected.Add("metadata");
+            else if (provider is not ("GitHub Raw" or "GameTDB"))
+                selected.Add("metadata");
 
             if (_settings.SourceMediaCategories.TryGetValue(provider, out var mediaCategories))
                 selected.UnionWith(mediaCategories.Select(key => key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key));
-            else selected.UnionWith(provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
-                ? new[] { "image", "screenshot", "titlescreen" }
-                : new[] { "image", "screenshot" });
+            else selected.UnionWith(provider switch
+            {
+                "ScreenScraper" or "GitHub Raw" => new[] { "image", "screenshot", "titlescreen" },
+                "GameTDB" => new[] { "image" },
+                _ => new[] { "image", "screenshot" }
+            });
 
             for (var i = 0; i < _categoryList.Items.Count; i++)
                 if (_categoryList.Items[i] is SourceCategory category)
