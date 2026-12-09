@@ -1,4 +1,5 @@
 using System.Net;
+using System.Buffers.Binary;
 using System.Text.RegularExpressions;
 using GameMetadataManager.Domain;
 
@@ -188,7 +189,7 @@ public static class ArtworkSourceClient
             stream.Position = tmdOffset;
             var tmdHeader = new byte[0x260];
             await stream.ReadExactlyAsync(tmdHeader, cancellationToken);
-            var signatureType = BitConverter.ToUInt32(tmdHeader, 0);
+            var signatureType = BinaryPrimitives.ReadUInt32BigEndian(tmdHeader.AsSpan(0, 4));
             var signatureSize = signatureType switch
             {
                 0x00010000 => 0x200, // RSA-4096
@@ -218,7 +219,7 @@ public static class ArtworkSourceClient
 
     private static string SanitizeLibretroName(string value)
     {
-        var result = Regex.Replace(value, "[&*/:< >?\\\\|]", "_");
+        var result = Regex.Replace(value, "[&*/:<>?\\\\|]", "_");
         return result.Trim().TrimEnd('.');
     }
 
@@ -232,7 +233,8 @@ public static class ArtworkSourceClient
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             if (response.IsSuccessStatusCode) return true;
             if (response.StatusCode != HttpStatusCode.MethodNotAllowed &&
-                response.StatusCode != HttpStatusCode.NotImplemented)
+                response.StatusCode != HttpStatusCode.NotImplemented &&
+                response.StatusCode != HttpStatusCode.Forbidden)
                 return false;
         }
         catch (OperationCanceledException) { throw; }
