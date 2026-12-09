@@ -235,6 +235,41 @@ internal sealed class SourceSettingsForm : UserControl
                         message = "libretro-thumbnails 官方 GitHub Raw 服务连接成功。";
                     }
                     break;
+                case "LaunchBox":
+                    var dbPath = _credentialBoxes.TryGetValue("DatabasePath", out var pathBox) ? pathBox.Text.Trim() : "";
+                    if (string.IsNullOrWhiteSpace(dbPath) || !File.Exists(dbPath))
+                        throw new FileNotFoundException("请填写有效的 LaunchBox.Metadata.db 文件路径。");
+                    using (var launchBox = new LaunchBoxClient(_settings))
+                        message = "LaunchBox Metadata 数据库可读取。";
+                    break;
+                case "GOG":
+                    using (var gogHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
+                    using (var gogResponse = await gogHttp.GetAsync("https://embed.gog.com/games/ajax/filtered?mediaType=game&limit=1&search=The%20Witcher", HttpCompletionOption.ResponseHeadersRead))
+                    {
+                        gogResponse.EnsureSuccessStatusCode();
+                        message = "GOG 商店目录连接成功。";
+                    }
+                    break;
+                case "Steam":
+                    using (var steamHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
+                    using (var steamResponse = await steamHttp.GetAsync("https://store.steampowered.com/api/storesearch/?term=Portal&l=english&cc=US", HttpCompletionOption.ResponseHeadersRead))
+                    {
+                        steamResponse.EnsureSuccessStatusCode();
+                        message = "Steam 商店搜索接口连接成功。";
+                    }
+                    break;
+                case "SteamGridDB":
+                    var steamGridKey = _credentialBoxes.TryGetValue("ApiKey", out var steamGridKeyBox) ? steamGridKeyBox.Text.Trim() : "";
+                    if (string.IsNullOrWhiteSpace(steamGridKey)) throw new InvalidOperationException("请先填写 SteamGridDB API Key。");
+                    using (var gridHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
+                    using (var gridRequest = new HttpRequestMessage(HttpMethod.Get, "https://www.steamgriddb.com/api/v2/search/autocomplete/Portal"))
+                    {
+                        gridRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", steamGridKey);
+                        using var gridResponse = await gridHttp.SendAsync(gridRequest);
+                        gridResponse.EnsureSuccessStatusCode();
+                        message = "SteamGridDB API Key 有效，接口连接成功。";
+                    }
+                    break;
                 case "GameTDB":
                     using (var http = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
                     using (var response = await http.GetAsync("https://www.gametdb.com/DS", HttpCompletionOption.ResponseHeadersRead))
@@ -310,6 +345,9 @@ internal sealed class SourceSettingsForm : UserControl
             {
                 "ScreenScraper" or "GitHub Raw" => new[] { "image", "screenshot", "titlescreen" },
                 "GameTDB" => new[] { "image" },
+                "LaunchBox" => new[] { "image", "screenshot", "titlescreen", "wheel", "fanart" },
+                "GOG" or "Steam" => new[] { "image", "screenshot", "fanart" },
+                "SteamGridDB" => new[] { "image", "fanart", "wheel", "marquee" },
                 _ => new[] { "image", "screenshot" }
             });
 
