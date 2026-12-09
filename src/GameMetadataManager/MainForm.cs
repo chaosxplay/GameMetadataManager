@@ -557,7 +557,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         localizationPage.Controls.Add(localizationFooter);
         localizationPage.Controls.Add(localizationHeader);
 
-        var sourcePage = CreatePage("source", "资料来源", "勾选来源名称左侧的复选框以启用刮削源；点击来源名称可查看和配置对应服务。实际刮削来源在“游戏刮削”页面单独选择。");
+        var sourcePage = CreatePage("source", "资料来源", "选择一个资料来源，配置其 API 凭据及实际支持的资料类型；刮削来源在“游戏刮削”页面选择。");
         var sourceLayout = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(2),
@@ -570,12 +570,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var providerList = new ListView
         {
-            Dock = DockStyle.Fill, View = View.List, CheckBoxes = true, FullRowSelect = true,
-            MultiSelect = false, HideSelection = false, BorderStyle = BorderStyle.None,
-            Font = new Font("Microsoft YaHei UI", 10F)
+            Dock = DockStyle.Fill, View = View.List, CheckBoxes = false, FullRowSelect = true,
+            MultiSelect = false, HideSelection = false, ShowItemToolTips = true,
+            BorderStyle = BorderStyle.None, Font = new Font("Microsoft YaHei UI", 10F)
         };
-        providerList.Items.AddRange(new[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "GitHub Raw", "GameTDB", "LaunchBox", "GOG", "Steam", "SteamGridDB", "HFSDB" }
-            .Select(name => new ListViewItem(name) { Checked = name == "ScreenScraper" }).ToArray());
+        providerList.Items.AddRange(SourceProviderCatalog.All.Select(source =>
+            new ListViewItem(source.IsAvailable ? source.Name : source.Name + "（不可用）")
+            {
+                Tag = source,
+                ForeColor = source.IsAvailable ? SystemColors.WindowText : SystemColors.GrayText,
+                ToolTipText = source.IsAvailable ? source.Name : source.UnavailableReason
+            }).ToArray());
         var providerGroup = new GroupBox
         {
             Text = "刮削来源", Dock = DockStyle.Fill,
@@ -590,7 +595,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         providerGroupLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         providerGroupLayout.Controls.Add(new Label
         {
-            Text = "勾选启用；点击名称配置", Dock = DockStyle.Fill,
+            Text = "点击来源名称进行配置；灰色来源暂不可用", Dock = DockStyle.Fill,
             AutoSize = false, AutoEllipsis = false,
             ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8.5F),
@@ -608,7 +613,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             await SaveSourceSettingsAsync();
             _statusLabel.Text = "资料来源设置已保存";
-            Log("资料来源凭据、启用状态与类别偏好已保存；媒体输出目录固定为 GameData。");
+            Log("资料来源凭据与支持的资料类别偏好已保存；媒体输出目录固定为 GameData。");
         });
         sourceSaveButton.Size = new Size(150, 34);
         sourceSaveBar.Controls.Add(sourceSaveButton);
@@ -616,18 +621,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         sourcePage.Controls.Add(sourceLayout);
         _sourceSettingsHost = providerSettingsHost;
         _providerList = providerList;
-        providerList.SelectedIndexChanged += (_, _) =>
+        providerList.ItemSelectionChanged += (_, e) =>
         {
-            var selectedProvider = providerList.SelectedItems.Count > 0 ? providerList.SelectedItems[0].Text : "ScreenScraper";
-            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
+            if (e.IsSelected && e.Item.Tag is SourceProviderInfo source && !source.IsAvailable)
             {
-                settingsPanel.SelectProvider(selectedProvider);
-                UiText.ApplyLanguage(settingsPanel);
+                if (IsHandleCreated) BeginInvoke(new Action(() => e.Item.Selected = false));
             }
         };
-        providerList.ItemChecked += (_, _) =>
+        providerList.SelectedIndexChanged += (_, _) =>
         {
-            if (IsHandleCreated) BeginInvoke(new Action(RefreshScrapeProviderChoices));
+            if (providerList.SelectedItems.Count == 0 ||
+                providerList.SelectedItems[0].Tag is not SourceProviderInfo source ||
+                !source.IsAvailable) return;
+            if (providerSettingsHost.Controls.Count > 0 && providerSettingsHost.Controls[0] is SourceSettingsForm settingsPanel)
+            {
+                settingsPanel.SelectProvider(source.Name);
+                UiText.ApplyLanguage(settingsPanel);
+            }
         };
         _scrapeProviderBox.SelectedIndexChanged += (_, _) =>
         {
@@ -862,36 +872,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
 
         settingsPanel.SaveChanges();
-        settingsPanel.Settings.EnabledMetadataSources = _providerList?.Items.Cast<ListViewItem>().Where(item => item.Checked)
-            .Select(item => item.Text).Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? ["ScreenScraper"];
-        if (settingsPanel.Settings.EnabledMetadataSources.Count == 0)
-            settingsPanel.Settings.EnabledMetadataSources.Add("ScreenScraper");
-        settingsPanel.Settings.LastSelectedMetadataSource =
-            _providerList?.SelectedItems.Count > 0 ? _providerList.SelectedItems[0].Text : "ScreenScraper";
+        var selectedSource = _providerList?.SelectedItems.Count > 0 &&
+            _providerList.SelectedItems[0].Tag is SourceProviderInfo source && source.IsAvailable
+                ? source.Name : "ScreenScraper";
+        settingsPanel.Settings.LastSelectedMetadataSource = selectedSource;
         await _settingsStore.SaveAsync(settingsPanel.Settings);
     }
 
     private void RefreshScrapeProviderChoices()
     {
-        if (_providerList is null || _scrapeProviderBox.IsDisposed) return;
-        var enabled = _providerList.Items.Cast<ListViewItem>().Where(item => item.Checked).Select(item => item.Text).ToArray();
-        if (enabled.Length == 0)
-        {
-            var screenScraperItem = _providerList.Items.Cast<ListViewItem>().FirstOrDefault(item => item.Text.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase));
-            if (screenScraperItem is not null)
-            {
-                screenScraperItem.Checked = true;
-                enabled = ["ScreenScraper"];
-            }
-        }
-
+        if (_scrapeProviderBox.IsDisposed) return;
+        var available = SourceProviderCatalog.Available.Select(source => source.Name).ToArray();
         var previous = _scrapeProviderBox.SelectedItem?.ToString();
         _scrapeProviderBox.BeginUpdate();
         try
         {
             _scrapeProviderBox.Items.Clear();
-            _scrapeProviderBox.Items.AddRange(enabled.Cast<object>().ToArray());
-            var selectedIndex = previous is null ? -1 : Array.FindIndex(enabled,
+            _scrapeProviderBox.Items.AddRange(available.Cast<object>().ToArray());
+            var selectedIndex = previous is null ? -1 : Array.FindIndex(available,
                 provider => provider.Equals(previous, StringComparison.OrdinalIgnoreCase));
             _scrapeProviderBox.SelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
         }
@@ -912,15 +910,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         if (_providerList is not null)
         {
-            for (var i = 0; i < _providerList.Items.Count; i++)
-            {
-                var item = _providerList.Items[i];
-                item.Checked = settings.EnabledMetadataSources.Contains(item.Text, StringComparer.OrdinalIgnoreCase);
-            }
-            if (!_providerList.Items.Cast<ListViewItem>().Any(item => item.Checked) && _providerList.Items.Count > 0)
-                _providerList.Items[0].Checked = true;
-            var selectedProvider = _providerList.Items.Cast<ListViewItem>().FirstOrDefault(item => item.Text.Equals(settings.LastSelectedMetadataSource, StringComparison.OrdinalIgnoreCase))
-                ?? _providerList.Items[0];
+            var selectedProvider = _providerList.Items.Cast<ListViewItem>()
+                .FirstOrDefault(item => item.Tag is SourceProviderInfo source &&
+                    source.IsAvailable && source.Name.Equals(settings.LastSelectedMetadataSource,
+                        StringComparison.OrdinalIgnoreCase))
+                ?? _providerList.Items.Cast<ListViewItem>()
+                    .First(item => item.Tag is SourceProviderInfo source && source.Name == "ScreenScraper");
             selectedProvider.Selected = true;
             selectedProvider.Focused = true;
             RefreshScrapeProviderChoices();
@@ -2206,22 +2201,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         await SaveSourceSettingsAsync();
         var activeProvider = _scrapeProviderBox.SelectedItem?.ToString() ?? "ScreenScraper";
+        if (!SourceProviderCatalog.IsAvailable(activeProvider))
+        {
+            ShowMessage(this, $"“{activeProvider}”当前不可用，请选择其他资料来源。",
+                "资料来源不可用", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
         if (!activeProvider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
         {
-            if (activeProvider is not ("TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames"))
-            {
-                ShowMessage(this, $"“{activeProvider}”尚未完成 API 接入，当前不能用于刮削。",
-                    "资料来源尚未接入", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-            var activeProviderItem = _providerList?.Items.Cast<ListViewItem>().FirstOrDefault(item => item.Text.Equals(activeProvider, StringComparison.OrdinalIgnoreCase));
-            if (activeProviderItem is null || !activeProviderItem.Checked)
-            {
-                ShowMessage(this,
-                    $"“{activeProvider}”尚未启用。请先在“资料来源”页面勾选该来源，再执行刮削。",
-                    "资料来源未启用", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
 
             // Skyscraper enforces a 35-ROM batch limit for MobyGames.
             // Keep the same limit and never silently omit selected games.
