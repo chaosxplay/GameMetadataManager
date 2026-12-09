@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using Microsoft.Data.Sqlite;\nusing System.IO.Compression;
 using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
@@ -9,20 +9,88 @@ namespace GameMetadataManager.Services;
 /// </summary>
 public sealed class LaunchBoxClient : IDisposable
 {
-    private readonly string _databasePath;
+    private readonly string _configuredDatabasePath;\n    private string? _resolvedDatabasePath;
 
     public LaunchBoxClient(AppSettings settings)
     {
-        _databasePath = settings.ApiCredentials.TryGetValue("LaunchBox.DatabasePath", out var path)
+        _configuredDatabasePath = settings.ApiCredentials.TryGetValue("LaunchBox.DatabasePath", out var path)
             ? path.Trim() : "";
-        if (string.IsNullOrWhiteSpace(_databasePath) || !File.Exists(_databasePath))
-            throw new FileNotFoundException(
-                "未找到 LaunchBox.Metadata.db。请在 LaunchBox 来源设置中指定 LaunchBox\\Metadata\\LaunchBox.Metadata.db。");
+        if (!string.IsNullOrWhiteSpace(_configuredDatabasePath) && !File.Exists(_configuredDatabasePath))
+            throw new FileNotFoundException("指定的 LaunchBox Metadata 数据库文件不存在：" + _configuredDatabasePath);
+    }
+
+    public async Task<string> EnsureDatabaseAsync(
+        HttpClient http, CancellationToken cancellationToken = default)
+    {
+        if (!string.IsNullOrWhiteSpace(_configuredDatabasePath))
+            return _resolvedDatabasePath = Path.GetFullPath(_configuredDatabasePath);
+        if (!string.IsNullOrWhiteSpace(_resolvedDatabasePath) && File.Exists(_resolvedDatabasePath))
+            return _resolvedDatabasePath;
+
+        var cacheDirectory = Path.Combine(AppPaths.ConfDirectory, "Cache", "LaunchBox");
+        Directory.CreateDirectory(cacheDirectory);
+        var databasePath = Path.Combine(cacheDirectory, "LaunchBox.Metadata.db");
+        if (File.Exists(databasePath) && new FileInfo(databasePath).Length > 0)
+            return _resolvedDatabasePath = databasePath;
+
+        var archivePath = Path.Combine(cacheDirectory, "Metadata.download.zip");
+        var temporaryDatabasePath = databasePath + ".tmp";
+        try
+        {
+            using var response = await http.GetAsync(
+                "https://gamesdb.launchbox-app.com/Metadata.zip",
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            response.EnsureSuccessStatusCode();
+            if (response.Content.Headers.ContentLength is long length && length > 512L * 1024 * 1024)
+                throw new InvalidDataException($"LaunchBox Metadata.zip 体积异常（{length} bytes），已取消下载。");
+
+            await using (var output = new FileStream(archivePath, FileMode.Create, FileAccess.Write,
+                FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
+                await input.CopyToAsync(output, cancellationToken);
+
+            using (var archive = ZipFile.OpenRead(archivePath))
+            {
+                var entry = archive.Entries.FirstOrDefault(item =>
+                    item.FullName.Equals("Metadata.db", StringComparison.OrdinalIgnoreCase) ||
+                    item.FullName.Equals("LaunchBox.Metadata.db", StringComparison.OrdinalIgnoreCase));
+                if (entry is null)
+                    throw new InvalidDataException("LaunchBox Metadata.zip 中没有 Metadata.db。旧版 Metadata.xml 暂不支持自动导入。");
+                if (entry.Length <= 0 || entry.Length > 1024L * 1024 * 1024)
+                    throw new InvalidDataException("LaunchBox Metadata.db 文件大小异常。");
+                await using var source = entry.Open();
+                await using var destination = new FileStream(temporaryDatabasePath, FileMode.Create,
+                    FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous);
+                await source.CopyToAsync(destination, cancellationToken);
+            }
+
+            await using (var validation = new SqliteConnection(
+                new SqliteConnectionStringBuilder
+                {
+                    DataSource = temporaryDatabasePath,
+                    Mode = SqliteOpenMode.ReadOnly
+                }.ToString()))
+            {
+                await validation.OpenAsync(cancellationToken);
+                await using var command = validation.CreateCommand();
+                command.CommandText = "SELECT COUNT(*) FROM Games";
+                _ = await command.ExecuteScalarAsync(cancellationToken);
+            }
+
+            File.Move(temporaryDatabasePath, databasePath, true);
+            return _resolvedDatabasePath = databasePath;
+        }
+        finally
+        {
+            if (File.Exists(archivePath)) File.Delete(archivePath);
+            if (File.Exists(temporaryDatabasePath)) File.Delete(temporaryDatabasePath);
+        }
     }
 
     public async Task<LaunchBoxGame?> LookupAsync(
         GameMetadata game, HttpClient http, CancellationToken cancellationToken = default)
     {
+        var databasePath = await EnsureDatabaseAsync(http, cancellationToken);
         var platform = ResolvePlatformName(game.PlatformId);
         var title = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
@@ -32,7 +100,7 @@ public sealed class LaunchBoxClient : IDisposable
         await using var connection = new SqliteConnection(
             new SqliteConnectionStringBuilder
             {
-                DataSource = _databasePath,
+                DataSource = databasePath,
                 Mode = SqliteOpenMode.ReadOnly,
                 Cache = SqliteCacheMode.Shared
             }.ToString());
