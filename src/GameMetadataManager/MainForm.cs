@@ -2749,7 +2749,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var media = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
                 original, categories, mediaHttp, cancellationToken);
             if (media.Count == 0) return null;
-            return new ExternalScrapeResult("libretro:" + platformId, original.Name,
+            return new ExternalScrapeResult(Path.GetFileNameWithoutExtension(original.FileName), original.Name,
                 "", "", "", "", "", "", "", media);
         }
 
