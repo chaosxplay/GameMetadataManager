@@ -88,6 +88,8 @@ internal static class UiText
         ["语言设置已保存，下次启动生效"] = "Language settings saved. Changes take effect after restarting.",
         ["网络设置已保存"] = "Network settings saved", ["保存网络设置失败"] = "Failed to save network settings",
         ["Windows x64 · 自包含版本"] = "Windows x64 · Self-contained",
+        ["仅显示当前来源实际支持的资料类型；勾选需要获取的项目。"] = "Only categories supported by the current source are shown. Select the items you want to retrieve.",
+        ["点击来源名称进行配置；灰色来源暂不可用"] = "Select a source name to configure it. Gray sources are currently unavailable.",
         ["资料类别（仅对当前来源生效）"] = "Metadata Categories (For This Source Only)",
         ["各来源独立保存资料和媒体类别偏好；可在下方启用需要使用的刮削源。"] = "Metadata and media category preferences are saved separately for each source. Enable the sources you want to use.",
         ["当前来源凭据"] = "Credentials for Current Source",
