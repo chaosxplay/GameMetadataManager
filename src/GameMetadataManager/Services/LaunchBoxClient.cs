@@ -1,4 +1,6 @@
 using Microsoft.Data.Sqlite;
+using System.Xml;
+using System.Xml.Linq;
 using System.IO.Compression;
 using GameMetadataManager.Domain;
 
@@ -32,12 +34,25 @@ public sealed class LaunchBoxClient : IDisposable
         var cacheDirectory = Path.Combine(AppPaths.ConfDirectory, "Cache", "LaunchBox");
         Directory.CreateDirectory(cacheDirectory);
         var databasePath = Path.Combine(cacheDirectory, "LaunchBox.Metadata.db");
-        if (File.Exists(databasePath) && new FileInfo(databasePath).Length > 0)
-            return _resolvedDatabasePath = databasePath;
-
-        var archivePath = Path.Combine(cacheDirectory, "Metadata.download.zip");
+        var archivePath = Path.Combine(cacheDirectory, "Metadata.zip");
         var temporaryDatabasePath = databasePath + ".tmp";
-        try
+
+        if (File.Exists(databasePath) && new FileInfo(databasePath).Length > 0)
+        {
+            try
+            {
+                await ValidateDatabaseAsync(databasePath, cancellationToken);
+                return _resolvedDatabasePath = databasePath;
+            }
+            catch
+            {
+                File.Delete(databasePath);
+            }
+        }
+
+        // Keep the source archive in the cache. A parse/schema failure must not
+        // cause a full re-download for every ROM on the next attempt.
+        if (!File.Exists(archivePath) || new FileInfo(archivePath).Length == 0)
         {
             using var response = await http.GetAsync(
                 "https://gamesdb.launchbox-app.com/Metadata.zip",
@@ -46,48 +61,171 @@ public sealed class LaunchBoxClient : IDisposable
             if (response.Content.Headers.ContentLength is long length && length > 512L * 1024 * 1024)
                 throw new InvalidDataException($"LaunchBox Metadata.zip 体积异常（{length} bytes），已取消下载。");
 
-            await using (var output = new FileStream(archivePath, FileMode.Create, FileAccess.Write,
-                FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
-            await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
-                await input.CopyToAsync(output, cancellationToken);
-
-            using (var archive = ZipFile.OpenRead(archivePath))
+            var partialArchive = archivePath + ".download";
+            try
             {
-                var entry = archive.Entries.FirstOrDefault(item =>
-                    item.FullName.Equals("Metadata.db", StringComparison.OrdinalIgnoreCase) ||
-                    item.FullName.Equals("LaunchBox.Metadata.db", StringComparison.OrdinalIgnoreCase));
-                if (entry is null)
-                    throw new InvalidDataException("LaunchBox Metadata.zip 中没有 Metadata.db。旧版 Metadata.xml 暂不支持自动导入。");
-                if (entry.Length <= 0 || entry.Length > 1024L * 1024 * 1024)
-                    throw new InvalidDataException("LaunchBox Metadata.db 文件大小异常。");
-                await using var source = entry.Open();
-                await using var destination = new FileStream(temporaryDatabasePath, FileMode.Create,
-                    FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous);
-                await source.CopyToAsync(destination, cancellationToken);
+                await using (var output = new FileStream(partialArchive, FileMode.Create, FileAccess.Write,
+                    FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
+                    await input.CopyToAsync(output, cancellationToken);
+                File.Move(partialArchive, archivePath, true);
             }
-
-            await using (var validation = new SqliteConnection(
-                new SqliteConnectionStringBuilder
-                {
-                    DataSource = temporaryDatabasePath,
-                    Mode = SqliteOpenMode.ReadOnly
-                }.ToString()))
+            finally
             {
-                await validation.OpenAsync(cancellationToken);
-                await using var command = validation.CreateCommand();
-                command.CommandText = "SELECT COUNT(*) FROM Games";
-                _ = await command.ExecuteScalarAsync(cancellationToken);
+                if (File.Exists(partialArchive)) File.Delete(partialArchive);
             }
+        }
 
+        try
+        {
+            using var archive = ZipFile.OpenRead(archivePath);
+            var metadataEntry = archive.Entries.FirstOrDefault(item =>
+                Path.GetFileName(item.FullName).Equals("Metadata.xml", StringComparison.OrdinalIgnoreCase));
+            if (metadataEntry is null)
+                throw new InvalidDataException("LaunchBox Metadata.zip 中没有 Metadata.xml，无法导入游戏资料。");
+            if (metadataEntry.Length <= 0 || metadataEntry.Length > 2L * 1024 * 1024 * 1024)
+                throw new InvalidDataException("LaunchBox Metadata.xml 文件大小异常。");
+
+            if (File.Exists(temporaryDatabasePath)) File.Delete(temporaryDatabasePath);
+            await CreateDatabaseFromXmlAsync(metadataEntry, temporaryDatabasePath, cancellationToken);
+            await ValidateDatabaseAsync(temporaryDatabasePath, cancellationToken);
             File.Move(temporaryDatabasePath, databasePath, true);
             return _resolvedDatabasePath = databasePath;
         }
         finally
         {
-            if (File.Exists(archivePath)) File.Delete(archivePath);
             if (File.Exists(temporaryDatabasePath)) File.Delete(temporaryDatabasePath);
         }
     }
+
+    private static async Task CreateDatabaseFromXmlAsync(
+        ZipArchiveEntry metadataEntry, string databasePath, CancellationToken cancellationToken)
+    {
+        await using var connection = new SqliteConnection(
+            new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString());
+        await connection.OpenAsync(cancellationToken);
+        await using (var schema = connection.CreateCommand())
+        {
+            schema.CommandText = """
+                PRAGMA journal_mode=OFF;
+                PRAGMA synchronous=OFF;
+                CREATE TABLE Games (
+                    DatabaseID TEXT PRIMARY KEY, Name TEXT, Platform TEXT, Developer TEXT,
+                    Publisher TEXT, Genres TEXT, Overview TEXT, ReleaseDate TEXT,
+                    ReleaseYear TEXT, CommunityRating TEXT, MaxPlayers TEXT, CompareName TEXT
+                );
+                CREATE TABLE GameAlternateTitles (DatabaseID TEXT, AlternateName TEXT, Region TEXT);
+                CREATE TABLE GameImages (DatabaseID TEXT, FileName TEXT, Type TEXT, Region TEXT);
+                CREATE INDEX IX_Games_Platform_Name ON Games(Platform, Name);
+                CREATE INDEX IX_Games_CompareName ON Games(Platform, CompareName);
+                CREATE INDEX IX_AlternateTitles_Name ON GameAlternateTitles(AlternateName);
+                CREATE INDEX IX_GameImages_Id ON GameImages(DatabaseID);
+                """;
+            await schema.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var gameCommand = connection.CreateCommand();
+        gameCommand.Transaction = (SqliteTransaction)transaction;
+        gameCommand.CommandText = """
+            INSERT OR REPLACE INTO Games
+            (DatabaseID, Name, Platform, Developer, Publisher, Genres, Overview,
+             ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers, CompareName)
+            VALUES ($id,$name,$platform,$developer,$publisher,$genres,$overview,
+                    $releaseDate,$releaseYear,$rating,$players,$compareName)
+            """;
+        foreach (var parameter in new[] { "$id", "$name", "$platform", "$developer", "$publisher",
+                     "$genres", "$overview", "$releaseDate", "$releaseYear", "$rating", "$players", "$compareName" })
+            gameCommand.Parameters.Add(new SqliteParameter(parameter, ""));
+        await using var alternateCommand = connection.CreateCommand();
+        alternateCommand.Transaction = (SqliteTransaction)transaction;
+        alternateCommand.CommandText = "INSERT INTO GameAlternateTitles(DatabaseID, AlternateName, Region) VALUES ($id,$name,$region)";
+        alternateCommand.Parameters.AddWithValue("$id", "");
+        alternateCommand.Parameters.AddWithValue("$name", "");
+        alternateCommand.Parameters.AddWithValue("$region", "");
+        await using var imageCommand = connection.CreateCommand();
+        imageCommand.Transaction = (SqliteTransaction)transaction;
+        imageCommand.CommandText = "INSERT INTO GameImages(DatabaseID, FileName, Type, Region) VALUES ($id,$file,$type,$region)";
+        imageCommand.Parameters.AddWithValue("$id", "");
+        imageCommand.Parameters.AddWithValue("$file", "");
+        imageCommand.Parameters.AddWithValue("$type", "");
+        imageCommand.Parameters.AddWithValue("$region", "");
+
+        await using var xmlStream = metadataEntry.Open();
+        using var reader = XmlReader.Create(xmlStream, new XmlReaderSettings
+        {
+            Async = true, DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null,
+            IgnoreComments = true, IgnoreWhitespace = true, MaxCharactersInDocument = 4L * 1024 * 1024 * 1024
+        });
+        long games = 0;
+        while (await reader.ReadAsync())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (reader.NodeType != XmlNodeType.Element) continue;
+            var elementName = reader.LocalName;
+            if (elementName is not ("Game" or "GameAlternateName" or "GameImage")) continue;
+            using var subtree = reader.ReadSubtree();
+            var element = XElement.Load(subtree, LoadOptions.None);
+            string Value(string name) => element.DescendantsAndSelf()
+                .FirstOrDefault(node => node.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value.Trim() ?? "";
+            if (elementName == "Game")
+            {
+                var id = Value("DatabaseID");
+                var name = Value("Name");
+                if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(name)) continue;
+                var values = new[]
+                {
+                    id, name, FirstNonEmpty(Value("Platform"), Value("DatabaseName")),
+                    Value("Developer"), Value("Publisher"), Value("Genres"), FirstNonEmpty(Value("Overview"), Value("Notes")),
+                    Value("ReleaseDate"), Value("ReleaseYear"), FirstNonEmpty(Value("CommunityStarRating"), Value("CommunityRating")),
+                    Value("MaxPlayers"), Normalize(name)
+                };
+                for (var i = 0; i < values.Length; i++) gameCommand.Parameters[i].Value = values[i];
+                await gameCommand.ExecuteNonQueryAsync(cancellationToken);
+                games++;
+            }
+            else if (elementName == "GameAlternateName")
+            {
+                var id = Value("DatabaseID");
+                var name = FirstNonEmpty(Value("AlternateName"), Value("Name"));
+                if (id.Length == 0 || name.Length == 0) continue;
+                alternateCommand.Parameters["$id"].Value = id;
+                alternateCommand.Parameters["$name"].Value = name;
+                alternateCommand.Parameters["$region"].Value = Value("Region");
+                await alternateCommand.ExecuteNonQueryAsync(cancellationToken);
+            }
+            else
+            {
+                var id = Value("DatabaseID");
+                var file = Value("FileName");
+                if (id.Length == 0 || file.Length == 0) continue;
+                imageCommand.Parameters["$id"].Value = id;
+                imageCommand.Parameters["$file"].Value = file;
+                imageCommand.Parameters["$type"].Value = Value("Type");
+                imageCommand.Parameters["$region"].Value = Value("Region");
+                await imageCommand.ExecuteNonQueryAsync(cancellationToken);
+            }
+            reader.Skip();
+        }
+        if (games == 0)
+            throw new InvalidDataException("LaunchBox Metadata.xml 中没有识别到有效的 Game 记录；原始 ZIP 已保留在缓存中供诊断。");
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    private static async Task ValidateDatabaseAsync(string path, CancellationToken cancellationToken)
+    {
+        await using var validation = new SqliteConnection(
+            new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadOnly }.ToString());
+        await validation.OpenAsync(cancellationToken);
+        await using var command = validation.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM Games";
+        var count = Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken),
+            System.Globalization.CultureInfo.InvariantCulture);
+        if (count <= 0) throw new InvalidDataException("LaunchBox 本地索引没有游戏记录。");
+    }
+
+    private static string FirstNonEmpty(params string[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
 
     public async Task<LaunchBoxGame?> LookupAsync(
         GameMetadata game, HttpClient http, CancellationToken cancellationToken = default)
