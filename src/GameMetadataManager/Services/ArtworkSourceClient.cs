@@ -52,6 +52,16 @@ public static class ArtworkSourceClient
             ["atari7800"] = "Atari_-_7800",
             ["atarijaguar"] = "Atari_-_Jaguar",
             ["atarist"] = "Atari_-_ST",
+            ["amstradcpc"] = "Amstrad_-_CPC",
+            ["colecovision"] = "Coleco_-_ColecoVision",
+            ["intellivision"] = "Mattel_-_Intellivision",
+            ["odyssey2"] = "Magnavox_-_Odyssey2",
+            ["msx"] = "Microsoft_-_MSX",
+            ["msx2"] = "Microsoft_-_MSX2",
+            ["neogeo"] = "SNK_-_Neo_Geo",
+            ["neogeocd"] = "SNK_-_Neo_Geo_CD",
+            ["atarijaguarcd"] = "Atari_-_Jaguar",
+            ["pspminis"] = "Sony_-_PlayStation_Portable",
             ["pcengine"] = "NEC_-_PC_Engine_-_TurboGrafx_16",
             ["pcenginecd"] = "NEC_-_PC_Engine_CD_-_TurboGrafx-CD",
             ["amiga"] = "Commodore_-_Amiga",
@@ -79,8 +89,15 @@ public static class ArtworkSourceClient
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(fileName)) return new Dictionary<string, string>();
 
-        var names = new[] { fileName, SanitizeLibretroName(fileName) }
-            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var nameCandidates = new List<string> { fileName, SanitizeLibretroName(fileName) };
+        var articleMatch = Regex.Match(fileName, "^(The|A|An)\\\\s+(.+)$", RegexOptions.IgnoreCase);
+        if (articleMatch.Success)
+        {
+            var movedArticle = articleMatch.Groups[2].Value + ", " + articleMatch.Groups[1].Value;
+            nameCandidates.Add(movedArticle);
+            nameCandidates.Add(SanitizeLibretroName(movedArticle));
+        }
+        var names = nameCandidates.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var categories = selectedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (categories.Contains("cover")) categories.Add("image");
 
