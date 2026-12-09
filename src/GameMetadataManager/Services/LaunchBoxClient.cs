@@ -205,7 +205,8 @@ public sealed class LaunchBoxClient : IDisposable
                 imageCommand.Parameters["$region"].Value = Value("Region");
                 await imageCommand.ExecuteNonQueryAsync(cancellationToken);
             }
-            reader.Skip();
+            // ReadSubtree leaves the outer reader on this element's end tag;
+            // the next ReadAsync advances to the next sibling without skipping it.
         }
         if (games == 0)
             throw new InvalidDataException("LaunchBox Metadata.xml 中没有识别到有效的 Game 记录；原始 ZIP 已保留在缓存中供诊断。");
