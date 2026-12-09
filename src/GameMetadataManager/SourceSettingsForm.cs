@@ -177,6 +177,10 @@ internal sealed class SourceSettingsForm : UserControl
             "ArcadeDB" => "无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。",
             "GitHub Raw" => "无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。",
             "GameTDB" => "无需 API Key。支持 NDS、3DS、Wii 和 GameCube；从 ROM 头部读取 Game Code / Disc ID 后精确查找官方封面。Wii U、Switch 正在评估可靠的 Title ID 读取方式。",
+            "LaunchBox" => "读取本机 LaunchBox\\Metadata\\LaunchBox.Metadata.db（只读），无需账号或 API Key。请填写数据库文件完整路径；可获取资料及关联图片。",
+            "GOG" => "无需 API Key。通过 GOG 商店目录搜索游戏并读取公开商品资料和图片；GOG 未提供面向第三方的正式公开刮削 API，接口可能调整。",
+            "Steam" => "无需 API Key。使用 Valve Steam 商店搜索与 appdetails 接口读取 PC 游戏资料、封面和截图；不是 SteamDB 网页爬取。",
+            "SteamGridDB" => "需要免费的 SteamGridDB API Key。提供 Grid 封面、Hero 背景、Logo 和 Icon 等社区图片；不提供完整游戏文字资料。",
             "HFSDB" => "HFSDB 目前仅保留来源配置占位，尚未接入实际查询和媒体下载。",
             _ => "请填写该来源提供的 API 凭据。"
         };
