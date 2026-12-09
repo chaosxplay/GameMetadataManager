@@ -216,7 +216,7 @@ public static class ArtworkSourceClient
             };
             if (signatureSize == 0) return "";
             var titleIdOffset = 4 + signatureSize + 0x40 + 4 + 8;
-            if (titleIdOffset + 8 > tmdHeader.Length) return "";
+            if (titleIdOffset + 8 > tmdHeader.Length || tmdSize < titleIdOffset + 8) return "";
             titleId = tmdHeader.AsSpan(titleIdOffset, 8).ToArray();
         }
         else
