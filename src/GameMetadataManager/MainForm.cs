@@ -629,9 +629,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             // ListViewItemSelectionChangedEventArgs.Item is nullable in
             // the WinForms annotations; capture it only after validation.
-            var selectedItem = e.Item;
             if (e.IsSelected &&
-                selectedItem?.Tag is SourceProviderInfo source &&
+                e.Item is { } selectedItem &&
+                selectedItem.Tag is SourceProviderInfo source &&
                 !source.IsAvailable)
             {
                 if (IsHandleCreated)
@@ -2839,7 +2839,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (provider == "GameTDB")
         {
             var url = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
-                original, mediaHttp, cancellationToken);
+                original, mediaHttp, cancellationToken, message => Log(message));
             if (string.IsNullOrWhiteSpace(url)) return null;
             var gameId = Path.GetFileNameWithoutExtension(new Uri(url).AbsolutePath);
             var media = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
