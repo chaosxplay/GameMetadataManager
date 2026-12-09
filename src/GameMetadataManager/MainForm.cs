@@ -623,9 +623,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _providerList = providerList;
         providerList.ItemSelectionChanged += (_, e) =>
         {
-            if (e.IsSelected && e.Item.Tag is SourceProviderInfo source && !source.IsAvailable)
+            // ListViewItemSelectionChangedEventArgs.Item is nullable in
+            // the WinForms annotations; capture it only after validation.
+            var selectedItem = e.Item;
+            if (e.IsSelected &&
+                selectedItem?.Tag is SourceProviderInfo source &&
+                !source.IsAvailable)
             {
-                if (IsHandleCreated) BeginInvoke(new Action(() => e.Item.Selected = false));
+                if (IsHandleCreated)
+                    BeginInvoke(new Action(() => selectedItem.Selected = false));
             }
         };
         providerList.SelectedIndexChanged += (_, _) =>
