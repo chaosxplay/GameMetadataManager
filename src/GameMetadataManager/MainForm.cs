@@ -574,7 +574,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             MultiSelect = false, HideSelection = false, BorderStyle = BorderStyle.None,
             Font = new Font("Microsoft YaHei UI", 10F)
         };
-        providerList.Items.AddRange(new[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "HFSDB" }
+        providerList.Items.AddRange(new[] { "ScreenScraper", "TheGamesDB", "ArcadeDB", "IGDB", "MobyGames", "GitHub Raw", "GameTDB", "HFSDB" }
             .Select(name => new ListViewItem(name) { Checked = name == "ScreenScraper" }).ToArray());
         var providerGroup = new GroupBox
         {
@@ -2655,7 +2655,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     {
                         result = await LookupExternalProviderGameAsync(
                             provider, platformId, searchTerm, game, settings,
-                            tgdb, arcade, igdb, moby, cancellationToken);
+                            tgdb, arcade, igdb, moby, mediaHttp, cancellationToken);
                     }
 
                     if (result is null)
@@ -2738,8 +2738,35 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private async Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(
         string provider, string platformId, string searchTerm, GameMetadata original,
         AppSettings settings, TheGamesDbClient? tgdb, ArcadeDbClient? arcade,
-        IgdbClient? igdb, MobyGamesClient? moby, CancellationToken cancellationToken)
+        IgdbClient? igdb, MobyGamesClient? moby, HttpClient mediaHttp,
+        CancellationToken cancellationToken)
     {
+        if (provider == "GitHub Raw")
+        {
+            var categories = settings.SourceMediaCategories.TryGetValue(provider, out var savedCategories)
+                ? savedCategories
+                : new List<string> { "image", "screenshot", "titlescreen" };
+            var media = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
+                original, categories, mediaHttp, cancellationToken);
+            if (media.Count == 0) return null;
+            return new ExternalScrapeResult("libretro:" + platformId, original.Name,
+                "", "", "", "", "", "", "", media);
+        }
+
+        if (provider == "GameTDB")
+        {
+            var url = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+                original, mediaHttp, cancellationToken);
+            if (string.IsNullOrWhiteSpace(url)) return null;
+            var gameId = Path.GetFileNameWithoutExtension(new Uri(url).AbsolutePath);
+            var media = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["image"] = url
+            };
+            return new ExternalScrapeResult(gameId, original.Name,
+                "", "", "", "", "", "", "", media);
+        }
+
         if (provider == "TheGamesDB")
         {
             var candidates = await tgdb!.SearchGamesAsync(searchTerm, platformId, cancellationToken);
@@ -2848,8 +2875,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void ApplyExternalProviderResult(
         GameMetadata game, string provider, ExternalScrapeResult result, AppSettings settings)
     {
-        var includeMetadata = !settings.SourceDataCategories.TryGetValue(provider, out var categories) ||
-            categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
+        var includeMetadata = settings.SourceDataCategories.TryGetValue(provider, out var categories)
+            ? categories.Contains("metadata", StringComparer.OrdinalIgnoreCase)
+            : provider is not ("GitHub Raw" or "GameTDB");
         if (includeMetadata)
         {
             if (!game.HasLocalizedName && !ContainsCjkText(game.Name) &&
