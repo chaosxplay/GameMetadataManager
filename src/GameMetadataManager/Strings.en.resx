@@ -10,6 +10,8 @@
   <data name="Nav_Localization" xml:space="preserve"><value>Description Translation</value></data>
   <data name="Nav_Sources" xml:space="preserve"><value>Metadata Sources</value></data>
   <data name="Nav_OtherSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>About</value></data>
+  <data name="Page_About_Description" xml:space="preserve"><value>About GMM, its author, license, and acknowledgements to third-party metadata providers.</value></data>
   <data name="Page_OtherSettings_Description" xml:space="preserve"><value>Configure the interface language and global network connection.</value></data>
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>General &amp; Network</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>Interface Language:</value></data>
