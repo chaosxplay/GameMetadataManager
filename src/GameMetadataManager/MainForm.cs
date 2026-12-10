@@ -3,12 +3,16 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
+using LibVLCSharp.Shared;
+using LibVLCSharp.WinForms;
 
 namespace GameMetadataManager;
 
 public sealed class MainForm : Form
 {
     private readonly RomScanner _scanner = new();
+    private LibVLC? _libVlc;
+    private MediaPlayer? _activeMediaPlayer;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -68,6 +72,7 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
+        FormClosed += (_, _) => { _activeMediaPlayer?.Stop(); _activeMediaPlayer?.Dispose(); _libVlc?.Dispose(); };
         UiText.ApplyLanguage(this);
         Shown += async (_, _) =>
         {
@@ -3930,9 +3935,52 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (video)
         {
+            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Black };
+            var videoView = new VideoView { Dock = DockStyle.Fill, Visible = false };
             var play = new Button { Text = "▶ 播放视频", Dock = DockStyle.Fill, Cursor = Cursors.Hand };
-            play.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch (Exception ex) { ShowMessage(this, ex.Message, "无法播放视频", MessageBoxButtons.OK, MessageBoxIcon.Warning); } };
-            preview.Controls.Add(play);
+            var controls = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 34, WrapContents = false, BackColor = Color.White };
+            var pause = new Button { Text = "暂停 / 继续", AutoSize = true };
+            var stop = new Button { Text = "停止", AutoSize = true };
+            controls.Controls.Add(pause);
+            controls.Controls.Add(stop);
+            play.Click += (_, _) =>
+            {
+                try
+                {
+                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet");
+                    if (_activeMediaPlayer is not null)
+                    {
+                        _activeMediaPlayer.Stop();
+                        _activeMediaPlayer.Dispose();
+                    }
+                    _activeMediaPlayer = new MediaPlayer(_libVlc);
+                    videoView.MediaPlayer = _activeMediaPlayer;
+                    videoView.Visible = true;
+                    play.Visible = false;
+                    using var media = new LibVLCSharp.Shared.Media(_libVlc, path, FromType.FromPath);
+                    _activeMediaPlayer.Play(media);
+                }
+                catch (Exception ex)
+                {
+                    ShowMessage(this, "无法启动内嵌视频播放：" + ex.Message, "视频播放失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+            pause.Click += (_, _) =>
+            {
+                if (_activeMediaPlayer is null) return;
+                if (_activeMediaPlayer.IsPlaying) _activeMediaPlayer.Pause();
+                else _activeMediaPlayer.Play();
+            };
+            stop.Click += (_, _) =>
+            {
+                _activeMediaPlayer?.Stop();
+                videoView.Visible = false;
+                play.Visible = true;
+            };
+            videoHost.Controls.Add(videoView);
+            videoHost.Controls.Add(play);
+            preview.Controls.Add(videoHost);
+            card.Controls.Add(controls);
         }
         else
         {
