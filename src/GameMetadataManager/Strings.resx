@@ -10,6 +10,8 @@
   <data name="Nav_Localization" xml:space="preserve"><value>简介翻译</value></data>
   <data name="Nav_Sources" xml:space="preserve"><value>资料来源</value></data>
   <data name="Nav_OtherSettings" xml:space="preserve"><value>其他设置</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>关于</value></data>
+  <data name="Page_About_Description" xml:space="preserve"><value>查看 GMM 的功能简介、作者、版权许可及第三方资料来源致谢。</value></data>
   <data name="Page_OtherSettings_Description" xml:space="preserve"><value>配置界面语言与全局网络连接。</value></data>
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>常规与网络</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>界面语言：</value></data>
