@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 using LibVLCSharp.Shared;
+using LibVLCSharp.WinForms;
 
 namespace GameMetadataManager;
 
