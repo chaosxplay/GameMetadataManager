@@ -36,7 +36,7 @@ public sealed class ArcadeDbClient : IDisposable
             throw new ArgumentException("ArcadeDB 查询需要有效的 MAME ROM-set 文件名。", nameof(romFileName));
 
         using var main = await GetResultAsync("query_mame", romSet, cancellationToken);
-        if (main is null) return null;
+        if (main is null || main.RootElement.ValueKind == JsonValueKind.Null) return null;
 
         using var media = includeExtendedMedia
             ? await GetResultAsync("query_mame_media", romSet, cancellationToken)
@@ -154,6 +154,11 @@ public sealed class ArcadeDbClient : IDisposable
         if (!File.Exists(path)) return null;
         try
         {
+            if (DateTime.UtcNow - File.GetLastWriteTimeUtc(path) > TimeSpan.FromDays(30))
+            {
+                File.Delete(path);
+                return null;
+            }
             var json = await File.ReadAllTextAsync(path, cancellationToken);
             if (json.Trim().Equals("null", StringComparison.OrdinalIgnoreCase))
                 return JsonDocument.Parse("null");
