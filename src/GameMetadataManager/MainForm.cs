@@ -4055,7 +4055,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     // DirectSound negotiates a device-supported output format and lets Windows
                     // resample high-rate tracks (for example 96 kHz) when the active
                     // output device does not accept the source rate directly.
-                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--aout=directsound");
+                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--aout=directsound", "--vout=wingdi");
 
                     // Ensure the WinForms VideoView has a live native window handle
                     // before VLC starts decoding. Otherwise VLC may create a detached
