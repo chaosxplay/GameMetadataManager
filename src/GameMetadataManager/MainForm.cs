@@ -262,10 +262,10 @@ public sealed class MainForm : Form
 }
 _romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
 _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
-        var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 0, Panel2MinSize = 0 };
+        var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 0, Panel2MinSize = 0, FixedPanel = FixedPanel.Panel1 };
         scrapeSplit.Panel1.Controls.Add(_romFilesList);
         scrapeSplit.Panel2.Controls.Add(_scrapeResultsPanel);
-        ConfigureSplitterRatio(scrapeSplit, 0.40);
+        ConfigureSplitterInitialRatio(scrapeSplit, 0.40);
         gamePage.Controls.Add(scrapeSplit);
         gamePage.Controls.Add(romFooter);
         gamePage.Controls.Add(folderBar);
@@ -3684,6 +3684,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         finally { SetBusy(false); }
     }
 
+    private static void ConfigureSplitterInitialRatio(SplitContainer splitter, double firstPanelRatio)
+    {
+        void ApplyDistance()
+        {
+            if (splitter.IsDisposed || !splitter.IsHandleCreated) return;
+            var usable = splitter.ClientSize.Width - splitter.SplitterWidth;
+            if (usable <= 0) return;
+            var distance = Math.Clamp((int)Math.Round(usable * firstPanelRatio), 1, usable - 1);
+            if (splitter.SplitterDistance != distance) splitter.SplitterDistance = distance;
+        }
+        splitter.HandleCreated += (_, _) => ApplyDistance();
+    }
+
     private static void ConfigureSplitterRatio(SplitContainer splitter, double firstPanelRatio)
     {
         void ApplyDistance()
@@ -3794,10 +3807,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             _scrapeResultsPanel.Controls.Clear();
             var order = new[] { "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw", "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB", "HFSDB" };
-            var entries = game.Media.Where(x => !string.IsNullOrWhiteSpace(x.Value) && File.Exists(x.Value))
-                .Select(x => new { x.Key, Path = x.Value, Provider = Directory.GetParent(x.Value)?.Parent?.Name ?? "其他资料来源" })
+            var entries = DiscoverGameMediaFiles(game)
                 .OrderBy(x => { var i = Array.FindIndex(order, p => p.Equals(x.Provider, StringComparison.OrdinalIgnoreCase)); return i < 0 ? int.MaxValue : i; })
                 .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
+
             AddScrapePreviewHeader("游戏基本资料");
             AddScrapeTextCard("游戏基本资料", BuildGameInfoText(game));
             foreach (var group in entries.GroupBy(x => x.Provider, StringComparer.OrdinalIgnoreCase))
@@ -3806,9 +3819,82 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 foreach (var item in group) AddScrapeMediaCard(item.Key, item.Path);
             }
             if (entries.Count == 0)
-                _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = "当前 ROM 尚无已下载的媒体文件。完成刮削后，这里会显示本地已有的资料和媒体。", ForeColor = Color.Gray });
+                _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = "未在本地媒体目录中找到该 ROM 的媒体文件。完成刮削后会自动显示。", ForeColor = Color.Gray });
         }
         finally { _scrapeResultsPanel.ResumeLayout(true); }
+    }
+
+    private List<(string Key, string Path, string Provider)> DiscoverGameMediaFiles(GameMetadata game)
+    {
+        var found = new Dictionary<string, (string Key, string Path, string Provider)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in game.Media)
+        {
+            if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value))
+            {
+                var provider = GetMediaProviderFromPath(item.Value, game);
+                found[item.Value] = (item.Key, item.Value, provider);
+            }
+        }
+
+        var platformId = GetScrapePlatformId(game);
+        if (string.IsNullOrWhiteSpace(platformId)) return found.Values.ToList();
+        var platformRoot = AppPaths.GetPlatformDirectory(platformId);
+        if (!Directory.Exists(platformRoot)) return found.Values.ToList();
+
+        var baseName = Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+        if (string.IsNullOrWhiteSpace(baseName)) return found.Values.ToList();
+        var safePrefix = baseName + "-";
+        var roots = new List<(string Provider, string Root)> { ("ScreenScraper", platformRoot) };
+        foreach (var dir in Directory.EnumerateDirectories(platformRoot))
+            roots.Add((Path.GetFileName(dir), dir));
+
+        foreach (var source in roots)
+        {
+            IEnumerable<string> files;
+            try { files = Directory.EnumerateFiles(source.Root, "*", SearchOption.AllDirectories).ToArray(); }
+            catch (Exception ex) { Log("扫描媒体目录失败：" + source.Root + " - " + ex.Message); continue; }
+            foreach (var path in files)
+            {
+                var fileName = Path.GetFileName(path);
+                if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
+                    !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var key = InferMediaKey(path);
+                found[path] = (key, path, source.Provider);
+            }
+        }
+        foreach (var item in found.Values)
+            game.Media[item.Key] = item.Path;
+        return found.Values.ToList();
+    }
+
+    private static string GetMediaProviderFromPath(string path, GameMetadata game)
+    {
+        var platformRoot = "";
+        try { platformRoot = AppPaths.GetPlatformDirectory(game.PlatformId); } catch { }
+        var directory = Path.GetDirectoryName(path) ?? "";
+        if (!string.IsNullOrEmpty(platformRoot) &&
+            directory.StartsWith(platformRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            var relative = Path.GetRelativePath(platformRoot, directory);
+            var first = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
+            return first is "." or "" || new[] { "covers", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals" }.Contains(first, StringComparer.OrdinalIgnoreCase)
+                ? "ScreenScraper" : first;
+        }
+        return "其他资料来源";
+    }
+
+    private static string InferMediaKey(string path)
+    {
+        var folder = Path.GetFileName(Path.GetDirectoryName(path) ?? "").ToLowerInvariant();
+        return folder switch
+        {
+            "covers" => "cover", "screenshots" => "screenshot", "titlescreens" => "titlescreen",
+            "wheels" => "wheel", "marquees" => "marquee", "fanart" => "fanart",
+            "bezels" => "bezel", "videos" => "video", "manuals" => "manual",
+            _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
+                 Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
+        };
     }
 
     private void AddScrapePreviewHeader(string title) =>
