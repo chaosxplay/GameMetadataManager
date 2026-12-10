@@ -695,11 +695,128 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         networkPanel.Controls.Add(networkCard);
         networkPage.Controls.Add(networkPanel);
 
+        // About page: keep project information and upstream acknowledgements
+        // together, with direct links to each service's official website.
+        var aboutPage = CreatePage("about", UiText.Get("Nav_About"), UiText.Get("Page_About_Description"));
+        var aboutScroll = new Panel
+        {
+            Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(16, 12, 16, 12),
+            BackColor = Color.FromArgb(248, 249, 251)
+        };
+        var aboutLayout = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.TopDown, WrapContents = false,
+            Padding = Padding.Empty, Margin = Padding.Empty
+        };
+
+        GroupBox CreateAboutSection(string title, string body, int height)
+        {
+            var section = new GroupBox
+            {
+                Text = title, Width = 900, Height = height, Padding = new Padding(14),
+                Margin = new Padding(4, 4, 4, 10), Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
+            };
+            var text = new Label
+            {
+                Dock = DockStyle.Fill, AutoSize = false, Text = body,
+                Font = new Font("Microsoft YaHei UI", 9F), ForeColor = Color.FromArgb(51, 65, 85),
+                Padding = new Padding(4, 8, 4, 4)
+            };
+            section.Controls.Add(text);
+            return section;
+        }
+
+        aboutLayout.Controls.Add(CreateAboutSection(
+            "软件简介",
+            "Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。\r\n" +
+            "支持扫描和识别 ROM、通过多个在线资料来源获取游戏信息与媒体、管理封面/截图/Logo/背景图等资源，" +
+            "并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译，" +
+            "以及网络代理和本地资料管理功能。",
+            150));
+
+        var authorSection = CreateAboutSection(
+            "作者信息",
+            "作者 / 项目维护者：chaosxplay\r\n项目：Game Metadata Manager（GMM）",
+            104);
+        var authorLink = new LinkLabel
+        {
+            Text = "GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager",
+            AutoSize = true, Location = new Point(22, 72), Font = new Font("Microsoft YaHei UI", 9F)
+        };
+        authorLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
+            "https://github.com/chaosxplay/GameMetadataManager") { UseShellExecute = true });
+        authorSection.Controls.Add(authorLink);
+        aboutLayout.Controls.Add(authorSection);
+
+        var copyrightSection = CreateAboutSection(
+            "版权与许可",
+            "Copyright © 2026 chaosxplay.\r\n" +
+            "GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证的条款使用、研究、修改和再分发本软件。\r\n" +
+            "本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有，" +
+            "GMM 与这些服务并无隶属或所有权关系。",
+            142);
+        var licenseLink = new LinkLabel
+        {
+            Text = "查看 GPL-3.0 许可证",
+            AutoSize = true, Location = new Point(22, 108), Font = new Font("Microsoft YaHei UI", 9F)
+        };
+        licenseLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
+            "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE") { UseShellExecute = true });
+        copyrightSection.Controls.Add(licenseLink);
+        aboutLayout.Controls.Add(copyrightSection);
+
+        var thanksSection = new GroupBox
+        {
+            Text = "鸣谢资料来源", Width = 900, Height = 340, Padding = new Padding(14),
+            Margin = new Padding(4, 4, 4, 10), Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
+        };
+        var thanksLayout = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, AutoScroll = true, FlowDirection = FlowDirection.TopDown,
+            WrapContents = false, Padding = new Padding(4, 4, 4, 4)
+        };
+        void AddThanksLink(string text, string url)
+        {
+            var link = new LinkLabel
+            {
+                Text = text, AutoSize = true, MaximumSize = new Size(830, 0),
+                Font = new Font("Microsoft YaHei UI", 9F), Margin = new Padding(2, 5, 2, 5)
+            };
+            link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            thanksLayout.Controls.Add(link);
+        }
+        AddThanksLink("ScreenScraper — ScreenScraper 团队及社区贡献者（screenscraper.fr）", "https://www.screenscraper.fr/");
+        AddThanksLink("TheGamesDB — TheGamesDB 维护团队及社区贡献者（thegamesdb.net）", "https://thegamesdb.net/");
+        AddThanksLink("LaunchBox Games Database — LaunchBox 团队及资料库贡献者（gamesdb.launchbox-app.com）", "https://gamesdb.launchbox-app.com/");
+        AddThanksLink("ArcadeDB — Arcade Italia / Michele 及社区贡献者（adb.arcadeitalia.net）", "https://adb.arcadeitalia.net/");
+        AddThanksLink("GitHub Raw / libretro-thumbnails — Libretro 项目及仓库贡献者（github.com/libretro）", "https://github.com/libretro-thumbnails");
+        AddThanksLink("SteamGridDB — SteamGridDB 团队及玩家社区贡献者（steamgriddb.com）", "https://www.steamgriddb.com/");
+        AddThanksLink("IGDB — Twitch（Amazon）及游戏资料贡献者（igdb.com）", "https://www.igdb.com/");
+        AddThanksLink("MobyGames — Atari 团队及 MobyGames 社区贡献者（mobygames.com）", "https://www.mobygames.com/");
+        AddThanksLink("Steam — Valve Corporation（store.steampowered.com）", "https://store.steampowered.com/");
+        AddThanksLink("GOG — GOG 团队（gog.com）", "https://www.gog.com/");
+        AddThanksLink("GameTDB — GameTDB 社区及资料贡献者（gametdb.com）", "https://www.gametdb.com/");
+        AddThanksLink("HFSDB — HFS-Play / HFS-DB 社区（当前版本尚未接入，暂不可用）", "https://db.hfsplay.fr/");
+        thanksSection.Controls.Add(thanksLayout);
+        aboutLayout.Controls.Add(thanksSection);
+
+        var thanksNote = new Label
+        {
+            AutoSize = true, MaximumSize = new Size(880, 0), Margin = new Padding(8, 0, 8, 12),
+            Text = "感谢所有资料库维护者、开发者和社区成员长期整理、维护并分享游戏资料与媒体。各来源的使用均应遵守其自身服务条款及内容授权要求。",
+            ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F)
+        };
+        aboutLayout.Controls.Add(thanksNote);
+        aboutScroll.Controls.Add(aboutLayout);
+        aboutPage.Controls.Add(aboutScroll);
+
         AddNavigation("game-select", UiText.Get("Nav_GameScrape"));
         AddNavigation("localization", UiText.Get("Nav_Localization"));
         AddNavigation("list", UiText.Get("Nav_GameList"));
         AddNavigation("source", UiText.Get("Nav_Sources"));
         AddNavigation("network", UiText.Get("Nav_OtherSettings"));
+        AddNavigation("about", UiText.Get("Nav_About"));
 
         var status = new StatusStrip
         {
