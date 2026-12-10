@@ -3953,7 +3953,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void AddScrapeTextCard(string title, string content)
     {
         var card = new Panel { Width = 240, Height = 116, Margin = new Padding(6), BackColor = Color.White, Cursor = Cursors.Hand };
-        var icon = new Label { Text = "📄", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI Emoji", 34F), Cursor = Cursors.Hand };
+        var icon = new Label
+        {
+            Text = "🎮", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+            Font = new Font("Segoe UI Emoji", 38F), ForeColor = Color.FromArgb(37, 99, 235),
+            Cursor = Cursors.Hand
+        };
         var caption = new Label { Text = title, Dock = DockStyle.Bottom, Height = 26, TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand };
         void Open(object? sender, EventArgs e) => ShowScrapeText(title, content);
         card.Click += Open; icon.Click += Open; caption.Click += Open;
@@ -4009,7 +4014,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
 
                     StopActiveVideoPlayback();
-                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet");
+                    // DirectSound negotiates a device-supported output format and lets Windows
+                    // resample high-rate tracks (for example 96 kHz) when the active
+                    // output device does not accept the source rate directly.
+                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--aout=directsound");
 
                     // Ensure the WinForms VideoView has a live native window handle
                     // before VLC starts decoding. Otherwise VLC may create a detached
@@ -4038,6 +4046,36 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             videoHost.Controls.Add(videoView);
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
+        }
+        else if (ext == ".pdf" || key.Equals("manual", StringComparison.OrdinalIgnoreCase) ||
+                 key.Equals("game_manual", StringComparison.OrdinalIgnoreCase))
+        {
+            var pdfTile = new Panel
+            {
+                Dock = DockStyle.Fill, BackColor = Color.FromArgb(255, 247, 247),
+                Cursor = Cursors.Hand, Padding = new Padding(8)
+            };
+            var pdfIcon = new Label
+            {
+                Text = "PDF", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI", 30F, FontStyle.Bold),
+                ForeColor = Color.White, BackColor = Color.FromArgb(220, 53, 69),
+                Cursor = Cursors.Hand
+            };
+            var openLabel = new Label
+            {
+                Text = "打开 PDF 说明书", Dock = DockStyle.Bottom, Height = 28,
+                TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(153, 27, 27),
+                Cursor = Cursors.Hand
+            };
+            void OpenPdf(object? sender, EventArgs e)
+            {
+                try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+                catch (Exception ex) { ShowMessage(this, ex.Message, "无法打开 PDF 说明书", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            }
+            pdfTile.Click += OpenPdf; pdfIcon.Click += OpenPdf; openLabel.Click += OpenPdf;
+            pdfTile.Controls.Add(pdfIcon); pdfTile.Controls.Add(openLabel);
+            preview.Controls.Add(pdfTile);
         }
         else
         {
