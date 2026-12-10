@@ -12,7 +12,7 @@ public sealed class MainForm : Form
     private readonly RomScanner _scanner = new();
     private LibVLC? _libVlc;
     private MediaPlayer? _activeMediaPlayer;
-    private Control? _activeVideoHost;
+    private VideoView? _activeVideoView;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -3807,16 +3807,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void StopActiveVideoPlayback()
     {
-        if (_activeMediaPlayer is null)
+        if (_activeVideoView is not null)
         {
-            _activeVideoHost = null;
-            return;
+            try { _activeVideoView.MediaPlayer = null; } catch { }
+            _activeVideoView = null;
         }
+        if (_activeMediaPlayer is null) return;
         try { _activeMediaPlayer.Stop(); } catch { }
-        try { _activeMediaPlayer.Hwnd = IntPtr.Zero; } catch { }
         _activeMediaPlayer.Dispose();
         _activeMediaPlayer = null;
-        _activeVideoHost = null;
     }
 
     private void RefreshScrapeResultPreview(GameMetadata game)
@@ -4023,7 +4022,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (video)
         {
-            var videoHost = new VlcVideoHostPanel { Dock = DockStyle.Fill, BackColor = Color.Black, Cursor = Cursors.Hand };
+            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Black, Cursor = Cursors.Hand };
+            var videoView = new VideoView { Dock = DockStyle.Fill, Visible = false, BackColor = Color.Black };
             var playOverlay = new Label
             {
                 Dock = DockStyle.Fill, Text = "▶", TextAlign = ContentAlignment.MiddleCenter,
@@ -4035,7 +4035,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 try
                 {
-                    if (_activeMediaPlayer is not null && ReferenceEquals(_activeVideoHost, videoHost))
+                    if (_activeMediaPlayer is not null && ReferenceEquals(videoView.MediaPlayer, _activeMediaPlayer))
                     {
                         if (_activeMediaPlayer.IsPlaying)
                         {
@@ -4054,27 +4054,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     // DirectSound negotiates a device-supported output format and lets Windows
                     // resample high-rate tracks (for example 96 kHz) when the active
                     // output device does not accept the source rate directly.
-                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--aout=directsound", "--vout=wingdi");
-
-                    // Bind VLC directly to a real child HWND. The host window explicitly
-                    // uses WS_CLIPCHILDREN, which LibVLC requires for Win32 embedding.
-                    // Avoid VideoView.Attach/Detach lifecycle resetting the HWND to zero.
-                    videoHost.CreateControl();
-                    var videoWindowHandle = videoHost.Handle;
-                    if (videoWindowHandle == IntPtr.Zero)
-                        throw new InvalidOperationException("视频预览区域尚未创建有效的 Windows 窗口句柄。");
-
+                    // Keep the original LibVLCSharp WinForms VideoView path that
+                    // previously rendered inside the media card. Do not force a vout
+                    // module or assign Hwnd manually; VideoView.Attach owns that binding.
+                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--aout=directsound");
+                    videoView.Visible = true;
+                    videoView.CreateControl();
                     _activeMediaPlayer = new MediaPlayer(_libVlc);
-                    _activeVideoHost = videoHost;
-                    _activeMediaPlayer.Hwnd = videoWindowHandle;
-                    _activeMediaPlayer.EnableMouseInput = false;
-                    if (_activeMediaPlayer.Hwnd != videoWindowHandle)
-                        throw new InvalidOperationException("VLC 未能绑定到游戏资料中的视频预览区域。");
+                    _activeVideoView = videoView;
+                    videoView.MediaPlayer = _activeMediaPlayer;
                     playOverlay.Visible = false;
                     using var media = new LibVLCSharp.Shared.Media(_libVlc, path, FromType.FromPath);
                     if (!_activeMediaPlayer.Play(media))
                         throw new InvalidOperationException("VLC 未能启动视频解码。");
-                    Log($"VLC 内嵌视频已启动：HWND=0x{videoWindowHandle.ToInt64():X}，Vout={_activeMediaPlayer.VoutCount}。");
+                    Log($"VLC 视频输出已启动：Vout={_activeMediaPlayer.VoutCount}。");
                 }
                 catch (Exception ex)
                 {
@@ -4083,7 +4076,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
             }
             videoHost.Click += (_, _) => ToggleVideoPlayback();
+            videoView.Click += (_, _) => ToggleVideoPlayback();
             playOverlay.Click += (_, _) => ToggleVideoPlayback();
+            videoHost.Controls.Add(videoView);
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
         }
@@ -4353,20 +4348,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void ShowNotReady(string feature) =>
         ShowMessage(this, $"{feature}正在开发中。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-    private sealed class VlcVideoHostPanel : Panel
-    {
-        protected override CreateParams CreateParams
-        {
-            get
-            {
-                const int WsClipChildren = 0x02000000;
-                var parameters = base.CreateParams;
-                parameters.Style |= WsClipChildren;
-                return parameters;
-            }
-        }
-    }
 
     private sealed class ManualIconPanel : Panel
     {
