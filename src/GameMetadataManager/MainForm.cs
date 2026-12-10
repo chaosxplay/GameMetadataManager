@@ -22,6 +22,7 @@ public sealed class MainForm : Form
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
         GridLines = true, MultiSelect = true, CheckBoxes = true
     };
+    private readonly FlowLayoutPanel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10), BackColor = Color.White };
     private readonly LocalizedLabel _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
     private readonly LocalizedStatusLabel _statusLabel = new("就绪");
@@ -136,7 +137,9 @@ public sealed class MainForm : Form
                 var row = _gamesList.Items.Cast<ListViewItem>()
                     .FirstOrDefault(item => ReferenceEquals(item.Tag, game));
                 if (row is not null) row.Selected = true;
+                RefreshScrapeResultPreview(game);
             }
+            else _scrapeResultsPanel.Controls.Clear();
         };
         var gameContextMenu = new ContextMenuStrip();
         gameContextMenu.Items.Add("在资源管理器中显示 ROM", null, (_, _) => RevealSelectedRom());
@@ -259,7 +262,11 @@ public sealed class MainForm : Form
 }
 _romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
 _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
-        gamePage.Controls.Add(_romFilesList);
+        var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 260, Panel2MinSize = 360 };
+        scrapeSplit.Panel1.Controls.Add(_romFilesList);
+        scrapeSplit.Panel2.Controls.Add(_scrapeResultsPanel);
+        ConfigureSplitterRatio(scrapeSplit, 0.40);
+        gamePage.Controls.Add(scrapeSplit);
         gamePage.Controls.Add(romFooter);
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
@@ -3777,6 +3784,95 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
         }
         _metadataEditor.Controls.Add(editor);
+    }
+
+    private void RefreshScrapeResultPreview(GameMetadata game)
+    {
+        _scrapeResultsPanel.SuspendLayout();
+        try
+        {
+            _scrapeResultsPanel.Controls.Clear();
+            var order = new[] { "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw", "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB", "HFSDB" };
+            var entries = game.Media.Where(x => !string.IsNullOrWhiteSpace(x.Value) && File.Exists(x.Value))
+                .Select(x => new { x.Key, Path = x.Value, Provider = Directory.GetParent(x.Value)?.Parent?.Name ?? "其他资料来源" })
+                .OrderBy(x => { var i = Array.FindIndex(order, p => p.Equals(x.Provider, StringComparison.OrdinalIgnoreCase)); return i < 0 ? int.MaxValue : i; })
+                .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
+            AddScrapePreviewHeader("游戏基本资料");
+            AddScrapeTextCard("游戏基本资料", BuildGameInfoText(game));
+            foreach (var group in entries.GroupBy(x => x.Provider, StringComparer.OrdinalIgnoreCase))
+            {
+                AddScrapePreviewHeader(group.Key);
+                foreach (var item in group) AddScrapeMediaCard(item.Key, item.Path);
+            }
+            if (entries.Count == 0)
+                _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = "当前 ROM 尚无已下载的媒体文件。完成刮削后，这里会显示本地已有的资料和媒体。", ForeColor = Color.Gray });
+        }
+        finally { _scrapeResultsPanel.ResumeLayout(true); }
+    }
+
+    private void AddScrapePreviewHeader(string title) =>
+        _scrapeResultsPanel.Controls.Add(new Label { Text = title, AutoSize = false, Width = Math.Max(260, _scrapeResultsPanel.ClientSize.Width - 35), Height = 28, Margin = new Padding(2, 8, 2, 4), Font = new Font(Font, FontStyle.Bold) });
+
+    private void AddScrapeTextCard(string title, string content)
+    {
+        var card = new Panel { Width = 240, Height = 116, Margin = new Padding(6), BorderStyle = BorderStyle.FixedSingle, BackColor = Color.White, Cursor = Cursors.Hand };
+        var icon = new Label { Text = "📄", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI Emoji", 34F), Cursor = Cursors.Hand };
+        var caption = new Label { Text = title, Dock = DockStyle.Bottom, Height = 26, TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand };
+        void Open(object? sender, EventArgs e) => ShowScrapeText(title, content);
+        card.Click += Open; icon.Click += Open; caption.Click += Open;
+        card.Controls.Add(icon); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
+    }
+
+    private void AddScrapeMediaCard(string key, string path)
+    {
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        var video = ext is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm";
+        var image = ext is ".png" or ".jpg" or ".jpeg" or ".webp" or ".bmp" or ".gif";
+        var card = new Panel { Width = 252, Height = 202, Margin = new Padding(5), BorderStyle = BorderStyle.FixedSingle, BackColor = Color.White };
+        var preview = new Panel { Dock = DockStyle.Fill, Padding = new Padding(5), BackColor = Color.FromArgb(245, 246, 248) };
+        var caption = new Label { Dock = DockStyle.Bottom, Height = 27, Text = GetMediaDisplayName(key), TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true };
+        if (image)
+        {
+            try
+            {
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var source = Image.FromStream(stream);
+                preview.Controls.Add(new PictureBox { Dock = DockStyle.Fill, Image = new Bitmap(source), SizeMode = PictureBoxSizeMode.Zoom });
+            }
+            catch { preview.Controls.Add(new Label { Text = "图片无法预览", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter }); }
+        }
+        else if (video)
+        {
+            var play = new Button { Text = "▶ 播放视频", Dock = DockStyle.Fill, Cursor = Cursors.Hand };
+            play.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch (Exception ex) { ShowMessage(this, ex.Message, "无法播放视频", MessageBoxButtons.OK, MessageBoxIcon.Warning); } };
+            preview.Controls.Add(play);
+        }
+        else
+        {
+            var open = new Button { Text = "📄 打开资料", Dock = DockStyle.Fill, Cursor = Cursors.Hand };
+            open.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch (Exception ex) { ShowMessage(this, ex.Message, "无法打开资料", MessageBoxButtons.OK, MessageBoxIcon.Warning); } };
+            preview.Controls.Add(open);
+        }
+        card.Controls.Add(preview); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
+    }
+
+    private static string GetMediaDisplayName(string key) => key.ToLowerInvariant() switch
+    {
+        "image" or "cover" => "游戏封面", "screenshot" => "游戏截图",
+        "titlescreen" or "title" => "标题画面", "wheel" or "logo" => "Wheel 标志",
+        "fanart" or "background" => "FanArt 背景图", "video" or "mixvideo" => "视频",
+        "manual" or "game_manual" => "游戏说明书", "bezel" => "Bezel 模拟边框",
+        "marquee" or "banner" => "Banner 标志", _ => key
+    };
+
+    private static string BuildGameInfoText(GameMetadata g) =>
+        $"游戏名称：{g.Name}{Environment.NewLine}ROM 文件：{g.FileName}{Environment.NewLine}平台：{g.PlatformId}{Environment.NewLine}资料来源：{g.Source}{Environment.NewLine}发行日期：{g.ReleaseDate}{Environment.NewLine}开发商：{g.Developer}{Environment.NewLine}发行商：{g.Publisher}{Environment.NewLine}游戏类型：{g.Genre}{Environment.NewLine}评分：{g.RatingStars:0.0}/5{Environment.NewLine}{Environment.NewLine}游戏简介：{g.Description}";
+
+    private void ShowScrapeText(string title, string content)
+    {
+        using var viewer = new Form { Text = title, StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
+        viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = content, BackColor = Color.White });
+        viewer.ShowDialog(this);
     }
 
     private void ShowSelectedGame()
