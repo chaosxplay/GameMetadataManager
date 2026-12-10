@@ -262,7 +262,7 @@ public sealed class MainForm : Form
 }
 _romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
 _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
-        var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 260, Panel2MinSize = 360 };
+        var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 0, Panel2MinSize = 0 };
         scrapeSplit.Panel1.Controls.Add(_romFilesList);
         scrapeSplit.Panel2.Controls.Add(_scrapeResultsPanel);
         ConfigureSplitterRatio(scrapeSplit, 0.40);
@@ -3690,8 +3690,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             if (splitter.IsDisposed || !splitter.IsHandleCreated) return;
             var usable = splitter.ClientSize.Width - splitter.SplitterWidth;
+            if (usable <= 0) return;
             var minimum = splitter.Panel1MinSize;
-            var maximum = usable - splitter.Panel2MinSize;
+            var maximum = splitter.ClientSize.Width - splitter.SplitterWidth - splitter.Panel2MinSize;
             if (maximum < minimum) return;
             var distance = Math.Clamp((int)Math.Round(usable * firstPanelRatio), minimum, maximum);
             if (splitter.SplitterDistance != distance) splitter.SplitterDistance = distance;
