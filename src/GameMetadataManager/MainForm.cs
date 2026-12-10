@@ -1032,8 +1032,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ["MegaDrive"] = "megadrive",
             ["Mega Drive"] = "megadrive",
             ["Sega Mega Drive"] = "megadrive",
-            ["Sega Genesis"] = "megadrive",
-            ["Megadrive"] = "megadrive"
+            ["Sega Genesis"] = "megadrive"
         };
 
     private static string? ResolvePlatformId(string? value)
