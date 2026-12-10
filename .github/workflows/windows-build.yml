@@ -65,53 +65,27 @@ jobs:
               Remove-Item -LiteralPath $_.FullName -Recurse -Force
             }
 
-          # Retain only VLC modules required for local MP4/H.264 playback
-          # and standard Windows audio/video output.
-          $allowedPlugins = @(
-            "libaccess_file_plugin.dll", "libfilesystem_plugin.dll",
-            "libmp4_plugin.dll", "libavcodec_plugin.dll",
-            "libswscale_plugin.dll", "libvideo_chroma_plugin.dll",
-            "libdirect3d11_plugin.dll", "libwingdi_plugin.dll",
-            "libmmdevice_plugin.dll", "libwasapi_plugin.dll",
-            "libdirectsound_plugin.dll", "libwaveout_plugin.dll",
-            "libcache_read_plugin.dll", "libcache_block_plugin.dll",
-            "libpacketizer_h264_plugin.dll"
-          )
+          # Diagnostic build: preserve every x64 VLC plugin while validating
+          # embedded LibVLCSharp.VideoView output. The x86 runtime directories
+          # have already been removed above. Once the embedded output is verified,
+          # reduce this set using the actual plugin dependency trace.
           $pluginDirs = @(Get-ChildItem -LiteralPath $app -Directory -Recurse -Force |
             Where-Object { $_.Name -eq "plugins" })
           if ($pluginDirs.Count -eq 0) {
             throw "VLC plugins directory was not found in the published app."
           }
 
-          # VLC stores plugin DLLs in category subdirectories (for example
-          # plugins/demux and plugins/codec). Search recursively; a top-level-only
-          # scan would incorrectly report the required demux/decoder modules missing.
           foreach ($pluginDir in $pluginDirs) {
             $pluginFiles = @(Get-ChildItem -LiteralPath $pluginDir.FullName -File -Filter "*.dll" -Recurse)
             if ($pluginFiles.Count -eq 0) {
               throw "VLC plugins directory contains no plugin DLLs: $($pluginDir.FullName)"
             }
-
-            foreach ($pluginFile in $pluginFiles) {
-              if ($pluginFile.Name -notin $allowedPlugins) {
-                Write-Host "Removing unused VLC plugin: $($pluginFile.FullName.Substring($pluginDir.FullName.Length + 1))"
-                Remove-Item -LiteralPath $pluginFile.FullName -Force
-              }
-            }
-
-            $remaining = @(Get-ChildItem -LiteralPath $pluginDir.FullName -File -Filter "*.dll" -Recurse |
-              Select-Object -ExpandProperty Name)
-            foreach ($required in @("libmp4_plugin.dll", "libavcodec_plugin.dll")) {
-              if ($remaining -notcontains $required) {
-                throw "Required VLC plugin is missing after trimming: $required"
-              }
-            }
-
-            # Force VLC to rebuild its plugin cache against the retained modules.
+            # Remove stale cache so VLC indexes the complete retained plugin set.
             Get-ChildItem -LiteralPath $pluginDir.FullName -File -Filter "plugins.dat" -Recurse |
               Remove-Item -Force
+            Write-Host "Preserved $($pluginFiles.Count) VLC plugin DLLs in $($pluginDir.FullName)"
           }
-          Write-Host "VLC x64/basic playback trimming completed."
+          Write-Host "VLC x64 runtime preserved all plugins for embedded-video diagnostic."
 
       - name: Remove debug symbol files
         shell: pwsh
