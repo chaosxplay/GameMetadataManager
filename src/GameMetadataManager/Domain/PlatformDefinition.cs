@@ -23,7 +23,7 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("ps3", "Sony PlayStation 3", [".iso", ".pkg", ".rap"]),
         new("ps4", "Sony PlayStation 4", [".pkg"]),
         new("psp", "Sony PSP", [".iso", ".cso", ".pbp"]),
-        new("psvita", "PlayStation Vita", [".vpk", ".zip"]),
+        new("psvita", "PlayStation Vita", [".psvita", ".vpk", ".zip"]),
         new("pspminis", "PlayStation Minis", [".iso", ".pbp"]),
         new("megadrive", "Sega Mega Drive / Genesis", [".md", ".gen", ".bin"]),
         new("mastersystem", "Sega Master System", [".sms"]),
@@ -74,6 +74,9 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("uzebox", "Uzebox", [".uze"]),
         new("xbox", "Microsoft Xbox", [".iso", ".xiso"]),
         new("xbox360", "Microsoft Xbox 360", [".iso", ".xex"]),
+        new("ngage", "Nokia N-Gage", [".ngage", ".sis", ".jar", ".zip"]),
+        new("prboom", "Doom (PrBoom)", [".wad", ".iwad", ".pwad", ".zip"]),
+        new("tic80", "TIC-80", [".tic"]),
         new("j2me", "Java Mobile Games", [".jar"]),
         new("android", "Android Games", [".apk"])
     ];
