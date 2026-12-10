@@ -57,11 +57,47 @@ jobs:
         shell: pwsh
         run: |
           $app = (Resolve-Path "publish/App").Path
-
-          # The application is published for win-x64 only. Remove any x86 payloads
-          # accidentally included by transitive NuGet runtime assets.
           Get-ChildItem -LiteralPath $app -Directory -Recurse -Force |
-            Where-Object { $_.Name -match '^(win-x86|x86)      - name: Remove unused satellite language resources
+            Where-Object { $_.Name -in @("win-x86", "x86") } |
+            Sort-Object FullName -Descending |
+            ForEach-Object {
+              Write-Host "Removing x86 runtime directory: $($_.FullName)"
+              Remove-Item -LiteralPath $_.FullName -Recurse -Force
+            }
+
+          # Retain only VLC modules required for local MP4/H.264 playback
+          # and standard Windows audio/video output.
+          $allowedPlugins = @(
+            "libaccess_file_plugin.dll", "libfilesystem_plugin.dll",
+            "libmp4_plugin.dll", "libavcodec_plugin.dll",
+            "libswscale_plugin.dll", "libvideo_chroma_plugin.dll",
+            "libdirect3d11_plugin.dll", "libwingdi_plugin.dll",
+            "libmmdevice_plugin.dll", "libwasapi_plugin.dll",
+            "libdirectsound_plugin.dll", "libwaveout_plugin.dll",
+            "libcache_read_plugin.dll", "libcache_block_plugin.dll",
+            "libpacketizer_h264_plugin.dll"
+          )
+          $pluginDirs = @(Get-ChildItem -LiteralPath $app -Directory -Recurse -Force | Where-Object { $_.Name -eq "plugins" })
+          if ($pluginDirs.Count -eq 0) { throw "VLC plugins directory was not found in the published app." }
+          foreach ($pluginDir in $pluginDirs) {
+            Get-ChildItem -LiteralPath $pluginDir.FullName -File -Filter "*.dll" |
+              Where-Object { $_.Name -notin $allowedPlugins } |
+              ForEach-Object {
+                Write-Host "Removing unused VLC plugin: $($_.Name)"
+                Remove-Item -LiteralPath $_.FullName -Force
+              }
+            $remaining = @(Get-ChildItem -LiteralPath $pluginDir.FullName -File -Filter "*.dll" | Select-Object -ExpandProperty Name)
+            foreach ($required in @("libmp4_plugin.dll", "libavcodec_plugin.dll")) {
+              if ($remaining -notcontains $required) { throw "Required VLC plugin is missing: $required" }
+            }
+          }
+          Write-Host "VLC x64/basic playback trimming completed."
+
+      - name: Remove debug symbol files
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path "publish/App" -Filter "*.pdb" -Recurse -File | Remove-Item -Force
+      - name: Remove unused satellite language resources
         shell: pwsh
         run: |
           $app = Resolve-Path "publish/App"
