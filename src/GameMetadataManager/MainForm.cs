@@ -15,6 +15,7 @@ public sealed class MainForm : Form
     private MediaPlayer? _activeMediaPlayer;
     private VideoView? _activeVideoView;
     private bool _activeVideoPausedByUser;
+    private System.Windows.Forms.Timer? _activeVideoUiTimer;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -3809,6 +3810,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void StopActiveVideoPlayback()
     {
+        if (_activeVideoUiTimer is not null)
+        {
+            try { _activeVideoUiTimer.Stop(); _activeVideoUiTimer.Dispose(); } catch { }
+            _activeVideoUiTimer = null;
+        }
         if (_activeVideoView is not null)
         {
             try { _activeVideoView.MediaPlayer = null; } catch { }
@@ -4025,50 +4031,119 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (video)
         {
-            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Black, Cursor = Cursors.Hand };
+            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Black };
             var videoView = new VideoView { Dock = DockStyle.Fill, Visible = false, BackColor = Color.Black };
             var playOverlay = new Label
             {
                 Dock = DockStyle.Fill, Text = "▶", TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI Symbol", 34F, FontStyle.Regular),
+                ForeColor = Color.White, BackColor = Color.Transparent
+            };
+
+            // The control bar is a sibling overlay above VideoView, not part of
+            // the layout flow, so it never reduces the video image's dimensions.
+            var controlBar = new Panel
+            {
+                Dock = DockStyle.Bottom, Height = 42,
+                BackColor = Color.FromArgb(205, 24, 24, 24),
+                Padding = new Padding(5, 1, 5, 1)
+            };
+            var controls = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1,
+                BackColor = Color.Transparent, Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            controls.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 34));
+            controls.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 48));
+            controls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            controls.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 48));
+            controls.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 72));
+
+            var playPauseButton = new Button
+            {
+                Text = "▶", Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.White, BackColor = Color.Transparent,
+                UseVisualStyleBackColor = false, Font = new Font("Segoe UI Symbol", 12F),
+                Margin = Padding.Empty, Cursor = Cursors.Hand
+            };
+            playPauseButton.FlatAppearance.BorderSize = 0;
+            var elapsedLabel = new Label
+            {
+                Text = "00:00", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.White, BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 8.5F), Margin = Padding.Empty
+            };
+            var seekBar = new TrackBar
+            {
+                Minimum = 0, Maximum = 1000, Value = 0, TickStyle = TickStyle.None,
+                Dock = DockStyle.Fill, Height = 30, AutoSize = false,
+                BackColor = Color.FromArgb(45, 45, 45), Margin = new Padding(0, 3, 0, 0),
                 Cursor = Cursors.Hand
             };
+            var durationLabel = new Label
+            {
+                Text = "00:00", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.White, BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 8.5F), Margin = Padding.Empty
+            };
+            var volumeBar = new TrackBar
+            {
+                Minimum = 0, Maximum = 100, Value = 100, TickStyle = TickStyle.None,
+                Dock = DockStyle.Fill, Height = 30, AutoSize = false,
+                BackColor = Color.FromArgb(45, 45, 45), Margin = new Padding(0, 3, 0, 0),
+                Cursor = Cursors.Hand
+            };
+            controls.Controls.Add(playPauseButton, 0, 0);
+            controls.Controls.Add(elapsedLabel, 1, 0);
+            controls.Controls.Add(seekBar, 2, 0);
+            controls.Controls.Add(durationLabel, 3, 0);
+            controls.Controls.Add(volumeBar, 4, 0);
+            controlBar.Controls.Add(controls);
+
+            string FormatVideoTime(long milliseconds)
+            {
+                if (milliseconds < 0) milliseconds = 0;
+                var time = TimeSpan.FromMilliseconds(milliseconds);
+                return time.TotalHours >= 1
+                    ? time.ToString(@"h\:mm\:ss")
+                    : time.ToString(@"m\:ss");
+            }
+
+            void SeekToTrackPosition()
+            {
+                if (_activeMediaPlayer is null ||
+                    !ReferenceEquals(videoView.MediaPlayer, _activeMediaPlayer) ||
+                    _activeMediaPlayer.Length <= 0) return;
+                _activeMediaPlayer.Time = (long)(_activeMediaPlayer.Length * (seekBar.Value / 1000d));
+            }
+
             void ToggleVideoPlayback()
             {
                 try
                 {
                     if (_activeMediaPlayer is not null && ReferenceEquals(videoView.MediaPlayer, _activeMediaPlayer))
                     {
-                        // Do not use IsPlaying here: LibVLC may briefly report
-                        // false while opening/buffering, causing a second click to
-                        // issue Play() again instead of Pause(). Track the user's
-                        // explicit pause state instead.
                         if (!_activeVideoPausedByUser)
                         {
                             _activeMediaPlayer.SetPause(true);
                             _activeVideoPausedByUser = true;
-                            playOverlay.Text = "▶";
+                            playPauseButton.Text = "▶";
                             Log("视频已暂停。");
                         }
                         else
                         {
                             _activeMediaPlayer.SetPause(false);
                             _activeVideoPausedByUser = false;
-                            playOverlay.Text = "";
+                            playPauseButton.Text = "Ⅱ";
                             Log("视频继续播放。");
                         }
-                        playOverlay.Visible = true;
                         return;
                     }
 
                     StopActiveVideoPlayback();
-                    // DirectSound negotiates a device-supported output format and lets Windows
-                    // resample high-rate tracks (for example 96 kHz) when the active
-                    // output device does not accept the source rate directly.
-                    // Keep the original LibVLCSharp WinForms VideoView path that
-                    // previously rendered inside the media card. Do not force a vout
-                    // module or assign Hwnd manually; VideoView.Attach owns that binding.
+                    // Keep the proven embedded LibVLCSharp VideoView path and
+                    // DirectSound output for reliable 96 kHz audio playback.
                     _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--aout=directsound");
                     videoView.Visible = true;
                     videoView.CreateControl();
@@ -4076,26 +4151,77 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     _activeVideoPausedByUser = false;
                     _activeVideoView = videoView;
                     videoView.MediaPlayer = _activeMediaPlayer;
-                    // The overlay remains hit-testable while the video is playing.
-                    playOverlay.Text = "";
-                    playOverlay.Visible = true;
+                    playOverlay.Visible = false;
+                    playPauseButton.Text = "Ⅱ";
+                    volumeBar.Value = Math.Clamp(_activeMediaPlayer.Volume, volumeBar.Minimum, volumeBar.Maximum);
+
                     using var media = new LibVLCSharp.Shared.Media(_libVlc, path, FromType.FromPath);
                     if (!_activeMediaPlayer.Play(media))
                         throw new InvalidOperationException("VLC 未能启动视频解码。");
+
+                    _activeVideoUiTimer = new System.Windows.Forms.Timer { Interval = 250 };
+                    _activeVideoUiTimer.Tick += (_, _) =>
+                    {
+                        if (_activeMediaPlayer is null ||
+                            !ReferenceEquals(videoView.MediaPlayer, _activeMediaPlayer)) return;
+                        var length = _activeMediaPlayer.Length;
+                        var current = _activeMediaPlayer.Time;
+                        if (!seekBar.Capture && length > 0)
+                        {
+                            durationLabel.Text = FormatVideoTime(length);
+                            elapsedLabel.Text = FormatVideoTime(current);
+                            var position = (int)Math.Clamp(current * 1000d / length, 0d, 1000d);
+                            if (seekBar.Value != position) seekBar.Value = position;
+                        }
+                        controlBar.BringToFront();
+                    };
+                    _activeVideoUiTimer.Start();
+
+                    // VLC creates its native video child window asynchronously on
+                    // some systems. Reassert the overlay z-order after handle creation
+                    // and after the first layout so the controls remain clickable.
+                    videoView.HandleCreated += (_, _) =>
+                    {
+                        if (!controlBar.IsDisposed) controlBar.BringToFront();
+                    };
+                    videoHost.BeginInvoke((Action)(() =>
+                    {
+                        if (!controlBar.IsDisposed) controlBar.BringToFront();
+                    }));
                     Log($"VLC 视频输出已启动：Vout={_activeMediaPlayer.VoutCount}。");
                 }
                 catch (Exception ex)
                 {
-                    playOverlay.Text = "▶";
+                    playPauseButton.Text = "▶";
                     playOverlay.Visible = true;
+                    Log("视频播放控制失败：" + ex.Message);
                     ShowMessage(this, "无法启动内嵌视频播放：" + ex.Message, "视频播放失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
-            videoHost.Click += (_, _) => ToggleVideoPlayback();
-            videoView.Click += (_, _) => ToggleVideoPlayback();
-            playOverlay.Click += (_, _) => ToggleVideoPlayback();
+
+            playPauseButton.Click += (_, _) => ToggleVideoPlayback();
+            seekBar.MouseDown += (_, _) => seekBar.Capture = true;
+            seekBar.MouseUp += (_, _) =>
+            {
+                seekBar.Capture = false;
+                SeekToTrackPosition();
+            };
+            seekBar.Scroll += (_, _) => SeekToTrackPosition();
+            volumeBar.ValueChanged += (_, _) =>
+            {
+                if (_activeMediaPlayer is not null &&
+                    ReferenceEquals(videoView.MediaPlayer, _activeMediaPlayer))
+                    _activeMediaPlayer.Volume = volumeBar.Value;
+            };
+
+            videoView.HandleCreated += (_, _) =>
+            {
+                if (!controlBar.IsDisposed) controlBar.BringToFront();
+            };
             videoHost.Controls.Add(videoView);
             videoHost.Controls.Add(playOverlay);
+            videoHost.Controls.Add(controlBar);
+            controlBar.BringToFront();
             preview.Controls.Add(videoHost);
         }
         else if (ext == ".pdf")
