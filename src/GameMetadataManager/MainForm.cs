@@ -705,10 +705,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         var aboutLayout = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            FlowDirection = FlowDirection.TopDown, WrapContents = false,
-            Padding = Padding.Empty, Margin = Padding.Empty
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Anchor = AnchorStyles.Top, FlowDirection = FlowDirection.TopDown,
+            WrapContents = false, Padding = Padding.Empty, Margin = Padding.Empty
         };
+        // Keep the fixed-width About content centered horizontally as the window resizes.
+        void CenterAboutContent()
+        {
+            var availableWidth = Math.Max(0, aboutScroll.ClientSize.Width - aboutScroll.Padding.Horizontal);
+            aboutLayout.Location = new Point(
+                aboutScroll.Padding.Left + Math.Max(0, (availableWidth - aboutLayout.Width) / 2),
+                aboutScroll.Padding.Top);
+        }
+        aboutScroll.Resize += (_, _) => CenterAboutContent();
+        aboutLayout.SizeChanged += (_, _) => CenterAboutContent();
 
         GroupBox CreateAboutSection(string title, string body, int height)
         {
@@ -809,6 +819,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         aboutLayout.Controls.Add(thanksNote);
         aboutScroll.Controls.Add(aboutLayout);
+        CenterAboutContent();
         aboutPage.Controls.Add(aboutScroll);
 
         AddNavigation("game-select", UiText.Get("Nav_GameScrape"));
