@@ -2,10 +2,10 @@ name: "Windows Build"
 
 "on":
   push:
-    branches: [ main ]
+    branches: [ main, experiment/windows-media-foundation ]
     tags: [ 'v*' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, experiment/windows-media-foundation ]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -52,40 +52,6 @@ jobs:
             throw "ScreenScraper developer credentials are required. Add GMM_SCREENSCRAPER_DEVELOPER_ID and GMM_SCREENSCRAPER_DEVELOPER_PASSWORD in repository Actions Secrets before publishing."
           }
           dotnet publish src/GameMetadataManager/GameMetadataManager.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false "-p:ScreenScraperDeveloperId=$id" "-p:ScreenScraperDeveloperPassword=$password" -o publish/App
-
-      - name: Trim VLC runtime to Windows x64 and basic H.264 playback
-        shell: pwsh
-        run: |
-          $app = (Resolve-Path "publish/App").Path
-          Get-ChildItem -LiteralPath $app -Directory -Recurse -Force |
-            Where-Object { $_.Name -in @("win-x86", "x86") } |
-            Sort-Object FullName -Descending |
-            ForEach-Object {
-              Write-Host "Removing x86 runtime directory: $($_.FullName)"
-              Remove-Item -LiteralPath $_.FullName -Recurse -Force
-            }
-
-          # Diagnostic build: preserve every x64 VLC plugin while validating
-          # embedded LibVLCSharp.VideoView output. The x86 runtime directories
-          # have already been removed above. Once the embedded output is verified,
-          # reduce this set using the actual plugin dependency trace.
-          $pluginDirs = @(Get-ChildItem -LiteralPath $app -Directory -Recurse -Force |
-            Where-Object { $_.Name -eq "plugins" })
-          if ($pluginDirs.Count -eq 0) {
-            throw "VLC plugins directory was not found in the published app."
-          }
-
-          foreach ($pluginDir in $pluginDirs) {
-            $pluginFiles = @(Get-ChildItem -LiteralPath $pluginDir.FullName -File -Filter "*.dll" -Recurse)
-            if ($pluginFiles.Count -eq 0) {
-              throw "VLC plugins directory contains no plugin DLLs: $($pluginDir.FullName)"
-            }
-            # Remove stale cache so VLC indexes the complete retained plugin set.
-            Get-ChildItem -LiteralPath $pluginDir.FullName -File -Filter "plugins.dat" -Recurse |
-              Remove-Item -Force
-            Write-Host "Preserved $($pluginFiles.Count) VLC plugin DLLs in $($pluginDir.FullName)"
-          }
-          Write-Host "VLC x64 runtime preserved all plugins for embedded-video diagnostic."
 
       - name: Remove debug symbol files
         shell: pwsh
