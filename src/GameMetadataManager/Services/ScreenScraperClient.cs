@@ -872,6 +872,7 @@ public sealed class ScreenScraperClient : IDisposable
             "wheel" => new[] { "wheel-hd", "wheel" },
             "marquee" => new[] { "screenmarquee", "marquee" },
             "fanart" => new[] { "fanart" },
+            "bezel" => new[] { "bezel-4-3", "bezel-16-9", "bezel-4-3-v", "bezel-16-9-v", "bezel-4-3-cocktail", "bezel-16-9-cocktail" },
             "video" => new[] { "video-normalized", "video" },
             "manual" => new[] { "manuel" },
             _ => Array.Empty<string>()
@@ -1009,6 +1010,7 @@ public sealed record ScreenScraperMediaDefinition(
         new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
         new("marquee", "marquee", "png", ScreenScraperMediaKind.Image, 1200, 600),
         new("fanart", "fanart", "jpg", ScreenScraperMediaKind.Image, 1920, 1080),
+        new("bezel", "bezel-4-3", "png", ScreenScraperMediaKind.Image, 1920, 1080),
         new("video", "video", "mp4", ScreenScraperMediaKind.Video),
         new("manual", "manuel(eu)", "pdf", ScreenScraperMediaKind.Manual)
     ];
