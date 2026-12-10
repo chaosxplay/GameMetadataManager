@@ -1026,7 +1026,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ["DOSBox"] = "dos",
             ["PC DOS"] = "dos",
             ["PC Windows"] = "windows",
-            ["Windows PC"] = "windows"
+            ["Windows PC"] = "windows",
+            ["MD"] = "megadrive",
+            ["GENESIS"] = "megadrive",
+            ["MegaDrive"] = "megadrive",
+            ["Mega Drive"] = "megadrive",
+            ["Sega Mega Drive"] = "megadrive",
+            ["Sega Genesis"] = "megadrive",
+            ["Megadrive"] = "megadrive"
         };
 
     private static string? ResolvePlatformId(string? value)
@@ -2936,7 +2943,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 arcadeCategories.Any(category =>
                     category.Equals("manual", StringComparison.OrdinalIgnoreCase) ||
                     category.Equals("fanart", StringComparison.OrdinalIgnoreCase) ||
-                    category.Equals("wheel", StringComparison.OrdinalIgnoreCase));
+                    category.Equals("wheel", StringComparison.OrdinalIgnoreCase) ||
+                    category.Equals("bezel", StringComparison.OrdinalIgnoreCase));
             var result = await arcade!.LookupRomSetAsync(platformId,
                 string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
                 needsExtendedMedia, cancellationToken);
