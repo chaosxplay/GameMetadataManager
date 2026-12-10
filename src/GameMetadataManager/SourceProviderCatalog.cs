@@ -20,7 +20,7 @@ internal static class SourceProviderCatalog
         new("ScreenScraper", true, "", "覆盖众多复古游戏平台，优先通过 ROM 哈希识别游戏；提供文字资料及多种游戏媒体。", [
             C("metadata", "游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）"),
             C("image", "游戏封面"), C("screenshot", "游戏截图"), C("titlescreen", "标题画面"),
-            C("wheel", "Wheel 标志"), C("marquee", "Marquee 标志"), C("fanart", "Fan Art 背景图"),
+            C("wheel", "Wheel 标志"), C("marquee", "Marquee 标志"), C("fanart", "Fan Art 背景图"), C("bezel", "Bezel 模拟器边框"),
             C("video", "游戏预览视频"), C("manual", "游戏说明书")
         ]),
         new("TheGamesDB", true, "", "社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。", [
@@ -36,7 +36,7 @@ internal static class SourceProviderCatalog
         new("ArcadeDB", true, "", "专注街机和 MAME 游戏，使用 ROM-set 短文件名匹配，可提供街机资料、机台图片及相关媒体。", [
             C("metadata", "游戏基本资料（名称、简介、制造商、年份、类型、玩家人数、评分等）"),
             C("image", "游戏封面"), C("screenshot", "游戏截图"), C("wheel", "Decal / Wheel 标志"),
-            C("marquee", "Marquee 标志"), C("fanart", "机台 / Fan Art 图片"),
+            C("marquee", "Marquee 标志"), C("fanart", "机台 / Fan Art 图片"), C("bezel", "Bezel 模拟器边框（新媒体 API 测试中）"),
             C("video", "游戏预览视频"), C("manual", "游戏说明书")
         ]),
         new("GitHub Raw", true, "", "直接检索 libretro-thumbnails 官方缩略图仓库，按平台和 ROM 文件名获取封面、截图、标题画面及 Logo；不提供文字资料。", [
