@@ -55,6 +55,7 @@ public static class AppPaths
             "wheel" or "wheels" => "wheels",
             "marquee" or "marquees" => "marquees",
             "fanart" => "fanart",
+            "bezel" => "bezels",
             "video" or "videos" => "videos",
             "manual" or "manuals" => "manuals",
             _ => "media"
