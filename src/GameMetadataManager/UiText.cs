@@ -59,6 +59,7 @@ internal static class UiText
         ["本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有，"] = "This software accesses third-party databases and store services. Their names, trademarks, game data, and media remain the property of their respective rights holders or contributors. ",
         ["GMM 与这些服务并无隶属或所有权关系。"] = "GMM is not affiliated with or the owner of these services.",
         ["查看 GPL-3.0 许可证"] = "View GPL-3.0 License",
+        ["Skyscraper — 感谢 Lars Muldjord 及 Skyscraper 项目贡献者；GMM 开发过程中参考了其原始代码（github.com/muldjord/skyscraper）"] = "Skyscraper — Thanks to Lars Muldjord and the Skyscraper project contributors; its original source code was consulted during GMM development (github.com/muldjord/skyscraper)",
         ["ScreenScraper — ScreenScraper 团队及社区贡献者（screenscraper.fr）"] = "ScreenScraper — ScreenScraper team and community contributors (screenscraper.fr)",
         ["TheGamesDB — TheGamesDB 维护团队及社区贡献者（thegamesdb.net）"] = "TheGamesDB — TheGamesDB team and community contributors (thegamesdb.net)",
         ["LaunchBox Games Database — LaunchBox 团队及资料库贡献者（gamesdb.launchbox-app.com）"] = "LaunchBox Games Database — LaunchBox team and database contributors (gamesdb.launchbox-app.com)",
