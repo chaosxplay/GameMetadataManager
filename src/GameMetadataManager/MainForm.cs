@@ -4,7 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 using LibVLCSharp.Shared;
-using LibVLCSharp.WinForms;
 
 namespace GameMetadataManager;
 
@@ -13,7 +12,7 @@ public sealed class MainForm : Form
     private readonly RomScanner _scanner = new();
     private LibVLC? _libVlc;
     private MediaPlayer? _activeMediaPlayer;
-    private VideoView? _activeVideoView;
+    private Control? _activeVideoHost;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -3808,15 +3807,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void StopActiveVideoPlayback()
     {
-        if (_activeVideoView is not null)
+        if (_activeMediaPlayer is null)
         {
-            try { _activeVideoView.MediaPlayer = null; } catch { }
-            _activeVideoView = null;
+            _activeVideoHost = null;
+            return;
         }
-        if (_activeMediaPlayer is null) return;
         try { _activeMediaPlayer.Stop(); } catch { }
+        try { _activeMediaPlayer.Hwnd = IntPtr.Zero; } catch { }
         _activeMediaPlayer.Dispose();
         _activeMediaPlayer = null;
+        _activeVideoHost = null;
     }
 
     private void RefreshScrapeResultPreview(GameMetadata game)
@@ -4023,8 +4023,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (video)
         {
-            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Black, Cursor = Cursors.Hand };
-            var videoView = new VideoView { Dock = DockStyle.Fill, Visible = false, BackColor = Color.Black };
+            var videoHost = new VlcVideoHostPanel { Dock = DockStyle.Fill, BackColor = Color.Black, Cursor = Cursors.Hand };
             var playOverlay = new Label
             {
                 Dock = DockStyle.Fill, Text = "▶", TextAlign = ContentAlignment.MiddleCenter,
@@ -4036,7 +4035,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 try
                 {
-                    if (_activeMediaPlayer is not null && ReferenceEquals(videoView.MediaPlayer, _activeMediaPlayer))
+                    if (_activeMediaPlayer is not null && ReferenceEquals(_activeVideoHost, videoHost))
                     {
                         if (_activeMediaPlayer.IsPlaying)
                         {
@@ -4057,28 +4056,25 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     // output device does not accept the source rate directly.
                     _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--aout=directsound", "--vout=wingdi");
 
-                    // Ensure the WinForms VideoView has a live native window handle
-                    // before VLC starts decoding. Otherwise VLC may create a detached
-                    // top-level video output window instead of rendering in this card.
-                    // The control must already be parented into the visible form before
-                    // its HWND is handed to LibVLC. Set Hwnd explicitly as well as using
-                    // VideoView.MediaPlayer so VLC cannot fall back to its own top-level window.
-                    videoView.Visible = true;
-                    videoView.CreateControl();
-                    var videoWindowHandle = videoView.Handle;
+                    // Bind VLC directly to a real child HWND. The host window explicitly
+                    // uses WS_CLIPCHILDREN, which LibVLC requires for Win32 embedding.
+                    // Avoid VideoView.Attach/Detach lifecycle resetting the HWND to zero.
+                    videoHost.CreateControl();
+                    var videoWindowHandle = videoHost.Handle;
                     if (videoWindowHandle == IntPtr.Zero)
-                        throw new InvalidOperationException("视频预览控件尚未创建有效的 Windows 窗口句柄。");
+                        throw new InvalidOperationException("视频预览区域尚未创建有效的 Windows 窗口句柄。");
 
                     _activeMediaPlayer = new MediaPlayer(_libVlc);
-                    _activeVideoView = videoView;
-                    videoView.MediaPlayer = _activeMediaPlayer;
+                    _activeVideoHost = videoHost;
                     _activeMediaPlayer.Hwnd = videoWindowHandle;
+                    _activeMediaPlayer.EnableMouseInput = false;
                     if (_activeMediaPlayer.Hwnd != videoWindowHandle)
                         throw new InvalidOperationException("VLC 未能绑定到游戏资料中的视频预览区域。");
                     playOverlay.Visible = false;
                     using var media = new LibVLCSharp.Shared.Media(_libVlc, path, FromType.FromPath);
                     if (!_activeMediaPlayer.Play(media))
                         throw new InvalidOperationException("VLC 未能启动视频解码。");
+                    Log($"VLC 内嵌视频已启动：HWND=0x{videoWindowHandle.ToInt64():X}，Vout={_activeMediaPlayer.VoutCount}。");
                 }
                 catch (Exception ex)
                 {
@@ -4087,40 +4083,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
             }
             videoHost.Click += (_, _) => ToggleVideoPlayback();
-            videoView.Click += (_, _) => ToggleVideoPlayback();
             playOverlay.Click += (_, _) => ToggleVideoPlayback();
-            videoHost.Controls.Add(videoView);
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
         }
         else if (ext == ".pdf")
         {
-            var pdfTile = new Panel
+            var manualIcon = new ManualIconPanel
             {
-                Dock = DockStyle.Fill, BackColor = Color.FromArgb(255, 247, 247),
-                Cursor = Cursors.Hand, Padding = new Padding(8)
-            };
-            var pdfIcon = new Label
-            {
-                Text = "PDF", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 30F, FontStyle.Bold),
-                ForeColor = Color.White, BackColor = Color.FromArgb(220, 53, 69),
-                Cursor = Cursors.Hand
-            };
-            var openLabel = new Label
-            {
-                Text = "打开 PDF 说明书", Dock = DockStyle.Bottom, Height = 28,
-                TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(153, 27, 27),
-                Cursor = Cursors.Hand
+                Dock = DockStyle.Fill, BackColor = tileBackColor, Cursor = Cursors.Hand
             };
             void OpenPdf(object? sender, EventArgs e)
             {
                 try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
                 catch (Exception ex) { ShowMessage(this, ex.Message, "无法打开 PDF 说明书", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
-            pdfTile.Click += OpenPdf; pdfIcon.Click += OpenPdf; openLabel.Click += OpenPdf;
-            pdfTile.Controls.Add(pdfIcon); pdfTile.Controls.Add(openLabel);
-            preview.Controls.Add(pdfTile);
+            manualIcon.Click += OpenPdf;
+            preview.Controls.Add(manualIcon);
         }
         else
         {
@@ -4374,6 +4353,59 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void ShowNotReady(string feature) =>
         ShowMessage(this, $"{feature}正在开发中。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+    private sealed class VlcVideoHostPanel : Panel
+    {
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                const int WsClipChildren = 0x02000000;
+                var parameters = base.CreateParams;
+                parameters.Style |= WsClipChildren;
+                return parameters;
+            }
+        }
+    }
+
+    private sealed class ManualIconPanel : Panel
+    {
+        public ManualIconPanel()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var blue = Color.FromArgb(37, 99, 235);
+            var pageFill = Color.FromArgb(219, 234, 254);
+            var pen = new Pen(blue, 4F) { LineJoin = System.Drawing.Drawing2D.LineJoin.Round };
+            using var fill = new SolidBrush(pageFill);
+            var cx = ClientSize.Width / 2F;
+            var cy = ClientSize.Height / 2F - 2F;
+            var w = Math.Min(104F, ClientSize.Width * 0.54F);
+            var h = Math.Min(76F, ClientSize.Height * 0.58F);
+            var top = cy - h / 2F;
+            var bottom = cy + h / 2F;
+            var leftPage = new[] { new PointF(cx, top + 7), new PointF(cx - w / 2, top), new PointF(cx - w / 2, bottom - 5), new PointF(cx, bottom + 2) };
+            var rightPage = new[] { new PointF(cx, top + 7), new PointF(cx + w / 2, top), new PointF(cx + w / 2, bottom - 5), new PointF(cx, bottom + 2) };
+            g.FillPolygon(fill, leftPage);
+            g.FillPolygon(fill, rightPage);
+            g.DrawPolygon(pen, leftPage);
+            g.DrawPolygon(pen, rightPage);
+            g.DrawLine(pen, cx, top + 7, cx, bottom + 2);
+            using var detailPen = new Pen(Color.FromArgb(96, 165, 250), 2F);
+            g.DrawLine(detailPen, cx - w * 0.34F, cy - 9, cx - 8, cy - 5);
+            g.DrawLine(detailPen, cx - w * 0.34F, cy + 5, cx - 8, cy + 9);
+            g.DrawLine(detailPen, cx + 8, cy - 5, cx + w * 0.34F, cy - 9);
+            g.DrawLine(detailPen, cx + 8, cy + 9, cx + w * 0.34F, cy + 5);
+            pen.Dispose();
+        }
+    }
 
     private sealed record PlatformChoice(string Id, string Name)
     {
