@@ -4047,8 +4047,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
         }
-        else if (ext == ".pdf" || key.Equals("manual", StringComparison.OrdinalIgnoreCase) ||
-                 key.Equals("game_manual", StringComparison.OrdinalIgnoreCase))
+        else if (ext == ".pdf")
         {
             var pdfTile = new Panel
             {
