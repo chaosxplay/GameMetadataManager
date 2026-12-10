@@ -87,20 +87,30 @@ public sealed class ArcadeDbClient : IDisposable
     private async Task<JsonDocument?> GetResultAsync(
         string action, string romSet, CancellationToken cancellationToken)
     {
+        var cachePath = GetCachePath(action, romSet);
+        var cached = await TryReadCacheAsync(cachePath, cancellationToken);
+        if (cached is not null) return cached;
+
         await RequestGate.WaitAsync(cancellationToken);
         try
         {
-            var wait = _lastRequestUtc.AddSeconds(1) - DateTimeOffset.UtcNow;
-            if (wait > TimeSpan.Zero)
-                await Task.Delay(wait, cancellationToken);
+            // Recheck after acquiring the shared gate in case another game/task
+            // populated this cache entry while this request was waiting.
+            cached = await TryReadCacheAsync(cachePath, cancellationToken);
+            if (cached is not null) return cached;
+
+            await WaitForRequestSlotAsync(cancellationToken);
             var query = "ajax=" + Uri.EscapeDataString(action) +
                         "&lang=en&game_name=" + Uri.EscapeDataString(romSet);
             var uri = new Uri(ApiBase + "/service_scraper.php?" + query);
             using var response = await _http.GetAsync(uri,
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             _lastRequestUtc = DateTimeOffset.UtcNow;
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
 
+            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                throw new HttpRequestException(
+                    "ArcadeDB 请求过于频繁（HTTP 429）。本次不会自动重试，请稍后再试。",
+                    null, response.StatusCode);
             if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
                 throw new HttpRequestException(
                     "ArcadeDB 服务暂时不可用（HTTP 503），请稍后重试。", null, response.StatusCode);
@@ -108,16 +118,69 @@ public sealed class ArcadeDbClient : IDisposable
                 throw new HttpRequestException(
                     $"ArcadeDB 请求失败（HTTP {(int)response.StatusCode}）。",
                     null, response.StatusCode);
+
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (string.IsNullOrWhiteSpace(body))
+            {
+                await WriteCacheAsync(cachePath, "null", cancellationToken);
                 return null;
+            }
 
             using var document = JsonDocument.Parse(body);
             var result = FindProperty(document.RootElement, "result");
-            if (result.ValueKind != JsonValueKind.Array || result.GetArrayLength() == 0)
-                return null;
-            return JsonDocument.Parse(result[0].GetRawText());
+            var resultJson = result.ValueKind == JsonValueKind.Array && result.GetArrayLength() > 0
+                ? result[0].GetRawText()
+                : "null";
+
+            // Cache successful matches and definitive no-match responses alike.
+            // This prevents repeatedly querying invalid/unknown MAME set names.
+            await WriteCacheAsync(cachePath, resultJson, cancellationToken);
+            return resultJson == "null" ? null : JsonDocument.Parse(resultJson);
         }
         finally { RequestGate.Release(); }
+    }
+
+    private static string GetCachePath(string action, string romSet)
+    {
+        var safeRomSet = new string(romSet.Select(ch =>
+            char.IsAsciiLetterOrDigit(ch) || ch is '_' or '-' ? ch : '_').ToArray());
+        return Path.Combine(AppPaths.ConfDirectory, "Cache", "ArcadeDB",
+            action + "-" + safeRomSet + ".json");
+    }
+
+    private static async Task<JsonDocument?> TryReadCacheAsync(
+        string path, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(path)) return null;
+        try
+        {
+            var json = await File.ReadAllTextAsync(path, cancellationToken);
+            if (json.Trim().Equals("null", StringComparison.OrdinalIgnoreCase))
+                return JsonDocument.Parse("null");
+            return JsonDocument.Parse(json);
+        }
+        catch (JsonException)
+        {
+            try { File.Delete(path); } catch { /* A corrupt cache must not block a fresh lookup. */ }
+            return null;
+        }
+        catch (IOException) { return null; }
+    }
+
+    private static async Task WriteCacheAsync(
+        string path, string json, CancellationToken cancellationToken)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var temporaryPath = path + ".tmp";
+        await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+        File.Move(temporaryPath, path, overwrite: true);
+    }
+
+    private static async Task WaitForRequestSlotAsync(CancellationToken cancellationToken)
+    {
+        var wait = _lastRequestUtc.AddSeconds(1) - DateTimeOffset.UtcNow;
+        if (wait > TimeSpan.Zero)
+            await Task.Delay(wait, cancellationToken);
     }
 
     public async Task<string?> DownloadMediaAsync(
@@ -131,8 +194,10 @@ public sealed class ArcadeDbClient : IDisposable
         await RequestGate.WaitAsync(cancellationToken);
         try
         {
+            await WaitForRequestSlotAsync(cancellationToken);
             using var response = await _http.GetAsync(uri,
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            _lastRequestUtc = DateTimeOffset.UtcNow;
             if (!response.IsSuccessStatusCode) return null;
 
             var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
