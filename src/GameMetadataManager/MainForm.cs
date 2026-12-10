@@ -4015,7 +4015,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     SizeMode = PictureBoxSizeMode.Zoom,
                     Cursor = Cursors.Hand
                 };
-                imagePreview.DoubleClick += (_, _) =>
+                imagePreview.Click += (_, _) =>
                 {
                     try
                     {
