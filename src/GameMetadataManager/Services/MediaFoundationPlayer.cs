@@ -16,9 +16,6 @@ internal sealed class MediaFoundationPlayer : IDisposable
     private const int ShutdownSlot = 38;
     private const int ReleaseSlot = 2;
 
-    private static readonly Guid PositionType100Ns =
-        new("7B785570-8C82-4A2C-8E5D-0D5E5E6A2A4B");
-
     private IntPtr _player;
     private bool _disposed;
 
@@ -62,7 +59,7 @@ internal sealed class MediaFoundationPlayer : IDisposable
     public void UpdateVideo()
     {
         if (_disposed || _player == IntPtr.Zero) return;
-        InvokeHResult(UpdateVideoSlot);
+        try { InvokeHResult(UpdateVideoSlot); } catch { }
     }
 
     public void Dispose()
