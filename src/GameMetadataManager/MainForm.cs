@@ -1032,7 +1032,29 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ["MegaDrive"] = "megadrive",
             ["Mega Drive"] = "megadrive",
             ["Sega Mega Drive"] = "megadrive",
-            ["Sega Genesis"] = "megadrive"
+            ["Sega Genesis"] = "megadrive",
+            ["PS"] = "psx",
+            ["PSX"] = "psx",
+            ["PlayStation"] = "psx",
+            ["PSV"] = "psvita",
+            ["PS Vita"] = "psvita",
+            ["Game Watch"] = "gameandwatch",
+            ["Game & Watch"] = "gameandwatch",
+            ["Lynx"] = "atarilynx",
+            ["Atari Lynx"] = "atarilynx",
+            ["N-Gage"] = "ngage",
+            ["Nokia N-Gage"] = "ngage",
+            ["Neo Geo Pocket"] = "ngp",
+            ["NeoGeo Pocket"] = "ngp",
+            ["Neo Geo Pocket Color"] = "ngpc",
+            ["NeoGeo Pocket Color"] = "ngpc",
+            ["WonderSwan"] = "wonderswan",
+            ["WonderSwan Color"] = "wonderswancolor",
+            ["Bandai WonderSwan"] = "wonderswan",
+            ["Bandai WonderSwan Color"] = "wonderswancolor",
+            ["ScummVM"] = "scummvm",
+            ["TIC-80"] = "tic80",
+            ["PrBoom"] = "prboom"
         };
 
     private static string? ResolvePlatformId(string? value)
