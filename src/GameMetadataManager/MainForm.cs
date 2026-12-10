@@ -69,7 +69,7 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
-        FormClosed += (_, _) => { _activeMediaPlayer?.Stop(); _activeMediaPlayer?.Dispose(); _libVlc?.Dispose(); };
+        FormClosed += (_, _) => StopActiveVideoPlayback();
         UiText.ApplyLanguage(this);
         Shown += async (_, _) =>
         {
