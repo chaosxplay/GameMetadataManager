@@ -4008,7 +4008,26 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                 using var source = Image.FromStream(stream);
-                preview.Controls.Add(new PictureBox { Dock = DockStyle.Fill, Image = new Bitmap(source), SizeMode = PictureBoxSizeMode.Zoom });
+                var imagePreview = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    Image = new Bitmap(source),
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Cursor = Cursors.Hand
+                };
+                imagePreview.DoubleClick += (_, _) =>
+                {
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                        Log("已使用系统默认图片查看器打开原图：" + path);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowMessage(this, ex.Message, "无法打开原图", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                };
+                preview.Controls.Add(imagePreview);
             }
             catch { preview.Controls.Add(new Label { Text = "图片无法预览", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter }); }
         }
