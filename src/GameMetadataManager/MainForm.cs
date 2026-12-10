@@ -3989,7 +3989,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
 
                     StopActiveVideoPlayback();
-                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--no-audio");
+                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet");
                     _activeMediaPlayer = new MediaPlayer(_libVlc);
                     videoView.MediaPlayer = _activeMediaPlayer;
                     videoView.Visible = true;
