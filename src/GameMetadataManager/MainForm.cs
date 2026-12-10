@@ -3952,17 +3952,45 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void AddScrapeTextCard(string title, string content)
     {
-        var card = new Panel { Width = 240, Height = 116, Margin = new Padding(6), BackColor = Color.White, Cursor = Cursors.Hand };
-        var icon = new Label
+        var card = new Panel
+        {
+            Width = 240, Height = 200, Margin = new Padding(6),
+            BackColor = Color.FromArgb(242, 244, 247), Cursor = Cursors.Hand,
+            Padding = new Padding(8)
+        };
+        var iconArea = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(242, 244, 247), Cursor = Cursors.Hand };
+        var gameIcon = new Label
         {
             Text = "🎮", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI Emoji", 38F), ForeColor = Color.FromArgb(37, 99, 235),
-            Cursor = Cursors.Hand
+            Font = new Font("Segoe UI Emoji", 42F), ForeColor = Color.FromArgb(37, 99, 235),
+            BackColor = Color.Transparent, Cursor = Cursors.Hand
         };
-        var caption = new Label { Text = title, Dock = DockStyle.Bottom, Height = 26, TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand };
+        var infoBadge = new Label
+        {
+            Text = "📋", Size = new Size(42, 42), TextAlign = ContentAlignment.MiddleCenter,
+            Font = new Font("Segoe UI Emoji", 20F), BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle, Cursor = Cursors.Hand
+        };
+        void PositionInfoBadge()
+        {
+            infoBadge.Location = new Point(Math.Max(0, iconArea.ClientSize.Width - infoBadge.Width - 8),
+                Math.Max(0, iconArea.ClientSize.Height - infoBadge.Height - 8));
+        }
+        iconArea.Resize += (_, _) => PositionInfoBadge();
+        iconArea.Controls.Add(gameIcon);
+        iconArea.Controls.Add(infoBadge);
+        PositionInfoBadge();
+        infoBadge.BringToFront();
+        var caption = new Label
+        {
+            Text = title, Dock = DockStyle.Bottom, Height = 28,
+            TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand,
+            BackColor = Color.FromArgb(242, 244, 247)
+        };
         void Open(object? sender, EventArgs e) => ShowScrapeText(title, content);
-        card.Click += Open; icon.Click += Open; caption.Click += Open;
-        card.Controls.Add(icon); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
+        card.Click += Open; iconArea.Click += Open; gameIcon.Click += Open;
+        infoBadge.Click += Open; caption.Click += Open;
+        card.Controls.Add(iconArea); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
     private void AddScrapeMediaCard(string key, string path)
@@ -3970,9 +3998,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var video = ext is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm";
         var image = ext is ".png" or ".jpg" or ".jpeg" or ".webp" or ".bmp" or ".gif";
-        var card = new Panel { Width = 252, Height = 202, Margin = new Padding(5), BackColor = Color.White };
-        var preview = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = Color.White };
-        var caption = new Label { Dock = DockStyle.Bottom, Height = 27, Text = GetMediaDisplayName(key), TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true };
+        var tileBackColor = Color.FromArgb(242, 244, 247);
+        var card = new Panel
+        {
+            Width = 240, Height = 200, Margin = new Padding(6),
+            BackColor = tileBackColor, Padding = new Padding(8)
+        };
+        var preview = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = tileBackColor };
+        var caption = new Label
+        {
+            Dock = DockStyle.Bottom, Height = 28, Text = GetMediaDisplayName(key),
+            TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true,
+            BackColor = tileBackColor
+        };
         if (image)
         {
             try
@@ -4022,13 +4060,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     // Ensure the WinForms VideoView has a live native window handle
                     // before VLC starts decoding. Otherwise VLC may create a detached
                     // top-level video output window instead of rendering in this card.
+                    // The control must already be parented into the visible form before
+                    // its HWND is handed to LibVLC. Set Hwnd explicitly as well as using
+                    // VideoView.MediaPlayer so VLC cannot fall back to its own top-level window.
                     videoView.Visible = true;
                     videoView.CreateControl();
-                    _ = videoView.Handle;
+                    var videoWindowHandle = videoView.Handle;
+                    if (videoWindowHandle == IntPtr.Zero)
+                        throw new InvalidOperationException("视频预览控件尚未创建有效的 Windows 窗口句柄。");
 
                     _activeMediaPlayer = new MediaPlayer(_libVlc);
                     _activeVideoView = videoView;
                     videoView.MediaPlayer = _activeMediaPlayer;
+                    _activeMediaPlayer.Hwnd = videoWindowHandle;
+                    if (_activeMediaPlayer.Hwnd != videoWindowHandle)
+                        throw new InvalidOperationException("VLC 未能绑定到游戏资料中的视频预览区域。");
                     playOverlay.Visible = false;
                     using var media = new LibVLCSharp.Shared.Media(_libVlc, path, FromType.FromPath);
                     if (!_activeMediaPlayer.Play(media))
