@@ -13,6 +13,7 @@ public sealed class MainForm : Form
     private readonly RomScanner _scanner = new();
     private LibVLC? _libVlc;
     private MediaPlayer? _activeMediaPlayer;
+    private VideoView? _activeVideoView;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -3807,6 +3808,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void StopActiveVideoPlayback()
     {
+        if (_activeVideoView is not null)
+        {
+            try { _activeVideoView.MediaPlayer = null; } catch { }
+            _activeVideoView = null;
+        }
         if (_activeMediaPlayer is null) return;
         try { _activeMediaPlayer.Stop(); } catch { }
         _activeMediaPlayer.Dispose();
@@ -3825,16 +3831,30 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .OrderBy(x => { var i = Array.FindIndex(order, p => p.Equals(x.Provider, StringComparison.OrdinalIgnoreCase)); return i < 0 ? int.MaxValue : i; })
                 .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
 
-            var platformId = GetScrapePlatformId(game);
-            AddScrapePreviewHeader(string.IsNullOrWhiteSpace(platformId) ? "游戏资料 / 未识别平台" : $"平台：{platformId}");
-            AddScrapeTextCard("游戏基本资料", BuildGameInfoText(game));
-            foreach (var group in entries.GroupBy(x => x.Provider, StringComparer.OrdinalIgnoreCase))
+            var metadataEntries = DiscoverGameInfoEntries(game);
+            var providerNames = entries.Select(item => item.Provider)
+                .Concat(metadataEntries.Keys)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(provider =>
+                {
+                    var index = Array.FindIndex(order, name => name.Equals(provider, StringComparison.OrdinalIgnoreCase));
+                    return index < 0 ? int.MaxValue : index;
+                })
+                .ThenBy(provider => provider, StringComparer.OrdinalIgnoreCase);
+
+            foreach (var provider in providerNames)
             {
-                AddScrapePreviewHeader(group.Key);
-                foreach (var item in group) AddScrapeMediaCard(item.Key, item.Path);
+                AddScrapePreviewHeader(provider);
+                if (metadataEntries.TryGetValue(provider, out var gameInfo))
+                    AddScrapeTextCard("游戏基本资料", gameInfo);
+
+                foreach (var item in entries.Where(item =>
+                    item.Provider.Equals(provider, StringComparison.OrdinalIgnoreCase)))
+                    AddScrapeMediaCard(item.Key, item.Path);
             }
-            if (entries.Count == 0)
-                _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = "未在本地媒体目录中找到该 ROM 的媒体文件。完成刮削后会自动显示。", ForeColor = Color.Gray });
+
+            if (entries.Count == 0 && metadataEntries.Count == 0)
+                _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = "未在本地找到该 ROM 的游戏资料或媒体文件。完成刮削并保存 gamelist.xml 后会自动显示。", ForeColor = Color.Gray });
         }
         finally { _scrapeResultsPanel.ResumeLayout(true); }
     }
@@ -3990,12 +4010,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
                     StopActiveVideoPlayback();
                     _libVlc ??= new LibVLC("--no-video-title-show", "--quiet");
-                    _activeMediaPlayer = new MediaPlayer(_libVlc);
-                    videoView.MediaPlayer = _activeMediaPlayer;
+
+                    // Ensure the WinForms VideoView has a live native window handle
+                    // before VLC starts decoding. Otherwise VLC may create a detached
+                    // top-level video output window instead of rendering in this card.
                     videoView.Visible = true;
+                    videoView.CreateControl();
+                    _ = videoView.Handle;
+
+                    _activeMediaPlayer = new MediaPlayer(_libVlc);
+                    _activeVideoView = videoView;
+                    videoView.MediaPlayer = _activeMediaPlayer;
                     playOverlay.Visible = false;
                     using var media = new LibVLCSharp.Shared.Media(_libVlc, path, FromType.FromPath);
-                    _activeMediaPlayer.Play(media);
+                    if (!_activeMediaPlayer.Play(media))
+                        throw new InvalidOperationException("VLC 未能启动视频解码。");
                 }
                 catch (Exception ex)
                 {
@@ -4028,8 +4057,73 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         "marquee" or "banner" => "Banner 标志", _ => key
     };
 
-    private static string BuildGameInfoText(GameMetadata g) =>
-        $"游戏名称：{g.Name}{Environment.NewLine}ROM 文件：{g.FileName}{Environment.NewLine}平台：{g.PlatformId}{Environment.NewLine}资料来源：{g.Source}{Environment.NewLine}发行日期：{g.ReleaseDate}{Environment.NewLine}开发商：{g.Developer}{Environment.NewLine}发行商：{g.Publisher}{Environment.NewLine}游戏类型：{g.Genre}{Environment.NewLine}评分：{g.RatingStars:0.0}/5{Environment.NewLine}{Environment.NewLine}游戏简介：{g.Description}";
+    private Dictionary<string, string> DiscoverGameInfoEntries(GameMetadata game)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var platformId = GetScrapePlatformId(game);
+        if (string.IsNullOrWhiteSpace(platformId)) return result;
+
+        string platformRoot;
+        try { platformRoot = AppPaths.GetPlatformDirectory(platformId); }
+        catch { return result; }
+        if (!Directory.Exists(platformRoot)) return result;
+
+        var candidates = new List<(string Provider, string GamelistPath)>
+        {
+            ("ScreenScraper", Path.Combine(platformRoot, "gamelist.xml"))
+        };
+        foreach (var sourceDirectory in Directory.EnumerateDirectories(platformRoot))
+        {
+            var sourceName = Path.GetFileName(sourceDirectory);
+            var gamelistPath = Path.Combine(sourceDirectory, "gamelist.xml");
+            if (File.Exists(gamelistPath))
+                candidates.Add((sourceName, gamelistPath));
+        }
+
+        var gameFileName = Path.GetFileName(string.IsNullOrWhiteSpace(game.FileName)
+            ? game.RomPath : game.FileName);
+        foreach (var candidate in candidates)
+        {
+            if (!File.Exists(candidate.GamelistPath)) continue;
+            try
+            {
+                var settings = new System.Xml.XmlReaderSettings
+                {
+                    DtdProcessing = System.Xml.DtdProcessing.Prohibit,
+                    XmlResolver = null
+                };
+                using var reader = System.Xml.XmlReader.Create(candidate.GamelistPath, settings);
+                var document = System.Xml.Linq.XDocument.Load(reader);
+                var matchingGame = document.Root?.Elements("game").FirstOrDefault(element =>
+                {
+                    var rom = element.Element("path")?.Value ?? "";
+                    return Path.GetFileName(rom.Replace('/', Path.DirectorySeparatorChar))
+                        .Equals(gameFileName, StringComparison.OrdinalIgnoreCase);
+                });
+                if (matchingGame is not null)
+                    result[candidate.Provider] = BuildGameInfoText(matchingGame, gameFileName);
+            }
+            catch (Exception ex)
+            {
+                Log($"读取 {candidate.Provider} 游戏基本资料失败：{ex.Message}");
+            }
+        }
+        return result;
+    }
+
+    private static string BuildGameInfoText(System.Xml.Linq.XElement element, string fileName)
+    {
+        var ratingText = element.Element("rating")?.Value ?? "";
+        var ratingStars = double.TryParse(ratingText,
+            System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var rating)
+            ? Math.Clamp(rating, 0, 1) * 5.0 : 0.0;
+        string Value(string name) => element.Element(name)?.Value ?? "";
+        return $"游戏名称：{Value("name")}{Environment.NewLine}ROM 文件：{fileName}{Environment.NewLine}" +
+               $"发行日期：{Value("releasedate")}{Environment.NewLine}开发商：{Value("developer")}{Environment.NewLine}" +
+               $"发行商：{Value("publisher")}{Environment.NewLine}游戏类型：{Value("genre")}{Environment.NewLine}" +
+               $"评分：{ratingStars:0.0}/5{Environment.NewLine}{Environment.NewLine}游戏简介：{Value("desc")}";
+    }
 
     private void ShowScrapeText(string title, string content)
     {
