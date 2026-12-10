@@ -1,6 +1,6 @@
-name: Windows Build
+name: "Windows Build"
 
-on:
+"on":
   push:
     branches: [ main ]
     tags: [ 'v*' ]
