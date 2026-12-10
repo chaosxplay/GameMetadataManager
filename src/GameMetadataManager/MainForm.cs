@@ -3960,13 +3960,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (video)
         {
-            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Cursor = Cursors.Hand };
-            var videoView = new VideoView { Dock = DockStyle.Fill, Visible = false, BackColor = Color.White };
+            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Black, Cursor = Cursors.Hand };
+            var videoView = new VideoView { Dock = DockStyle.Fill, Visible = false, BackColor = Color.Black };
             var playOverlay = new Label
             {
                 Dock = DockStyle.Fill, Text = "▶", TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI Symbol", 34F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(70, 70, 70), BackColor = Color.Transparent,
+                ForeColor = Color.White, BackColor = Color.Transparent,
                 Cursor = Cursors.Hand
             };
             void ToggleVideoPlayback()
@@ -4042,10 +4042,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game)
         {
+            StopActiveVideoPlayback();
             _displayedMetadataGame = null;
             _metadataEditor.Visible = false;
             return;
         }
+        if (!ReferenceEquals(_displayedMetadataGame, game)) StopActiveVideoPlayback();
         _displayedMetadataGame = game;
         if (!_originalMetadataValues.TryGetValue(game.Id, out var originalValues))
         {
