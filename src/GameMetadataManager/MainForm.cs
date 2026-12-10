@@ -3805,18 +3805,28 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _metadataEditor.Controls.Add(editor);
     }
 
+    private void StopActiveVideoPlayback()
+    {
+        if (_activeMediaPlayer is null) return;
+        try { _activeMediaPlayer.Stop(); } catch { }
+        _activeMediaPlayer.Dispose();
+        _activeMediaPlayer = null;
+    }
+
     private void RefreshScrapeResultPreview(GameMetadata game)
     {
         _scrapeResultsPanel.SuspendLayout();
         try
         {
+            StopActiveVideoPlayback();
             _scrapeResultsPanel.Controls.Clear();
             var order = new[] { "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw", "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB", "HFSDB" };
             var entries = DiscoverGameMediaFiles(game)
                 .OrderBy(x => { var i = Array.FindIndex(order, p => p.Equals(x.Provider, StringComparison.OrdinalIgnoreCase)); return i < 0 ? int.MaxValue : i; })
                 .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
 
-            AddScrapePreviewHeader("游戏基本资料");
+            var platformId = GetScrapePlatformId(game);
+            AddScrapePreviewHeader(string.IsNullOrWhiteSpace(platformId) ? "游戏资料 / 未识别平台" : $"平台：{platformId}");
             AddScrapeTextCard("游戏基本资料", BuildGameInfoText(game));
             foreach (var group in entries.GroupBy(x => x.Provider, StringComparer.OrdinalIgnoreCase))
             {
@@ -3922,7 +3932,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void AddScrapeTextCard(string title, string content)
     {
-        var card = new Panel { Width = 240, Height = 116, Margin = new Padding(6), BorderStyle = BorderStyle.FixedSingle, BackColor = Color.White, Cursor = Cursors.Hand };
+        var card = new Panel { Width = 240, Height = 116, Margin = new Padding(6), BackColor = Color.White, Cursor = Cursors.Hand };
         var icon = new Label { Text = "📄", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI Emoji", 34F), Cursor = Cursors.Hand };
         var caption = new Label { Text = title, Dock = DockStyle.Bottom, Height = 26, TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand };
         void Open(object? sender, EventArgs e) => ShowScrapeText(title, content);
@@ -3935,8 +3945,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var video = ext is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm";
         var image = ext is ".png" or ".jpg" or ".jpeg" or ".webp" or ".bmp" or ".gif";
-        var card = new Panel { Width = 252, Height = 202, Margin = new Padding(5), BorderStyle = BorderStyle.FixedSingle, BackColor = Color.White };
-        var preview = new Panel { Dock = DockStyle.Fill, Padding = new Padding(5), BackColor = Color.FromArgb(245, 246, 248) };
+        var card = new Panel { Width = 252, Height = 202, Margin = new Padding(5), BackColor = Color.White };
+        var preview = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = Color.White };
         var caption = new Label { Dock = DockStyle.Bottom, Height = 27, Text = GetMediaDisplayName(key), TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true };
         if (image)
         {
@@ -3950,52 +3960,55 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (video)
         {
-            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Black };
-            var videoView = new VideoView { Dock = DockStyle.Fill, Visible = false };
-            var play = new Button { Text = "▶ 播放视频", Dock = DockStyle.Fill, Cursor = Cursors.Hand };
-            var controls = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 34, WrapContents = false, BackColor = Color.White };
-            var pause = new Button { Text = "暂停 / 继续", AutoSize = true };
-            var stop = new Button { Text = "停止", AutoSize = true };
-            controls.Controls.Add(pause);
-            controls.Controls.Add(stop);
-            play.Click += (_, _) =>
+            var videoHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Cursor = Cursors.Hand };
+            var videoView = new VideoView { Dock = DockStyle.Fill, Visible = false, BackColor = Color.White };
+            var playOverlay = new Label
+            {
+                Dock = DockStyle.Fill, Text = "▶", TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI Symbol", 34F, FontStyle.Regular),
+                ForeColor = Color.FromArgb(70, 70, 70), BackColor = Color.Transparent,
+                Cursor = Cursors.Hand
+            };
+            void ToggleVideoPlayback()
             {
                 try
                 {
-                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet");
-                    if (_activeMediaPlayer is not null)
+                    if (_activeMediaPlayer is not null && ReferenceEquals(videoView.MediaPlayer, _activeMediaPlayer))
                     {
-                        _activeMediaPlayer.Stop();
-                        _activeMediaPlayer.Dispose();
+                        if (_activeMediaPlayer.IsPlaying)
+                        {
+                            _activeMediaPlayer.Pause();
+                            playOverlay.Visible = true;
+                        }
+                        else
+                        {
+                            _activeMediaPlayer.Play();
+                            playOverlay.Visible = false;
+                        }
+                        return;
                     }
+
+                    StopActiveVideoPlayback();
+                    _libVlc ??= new LibVLC("--no-video-title-show", "--quiet", "--no-audio");
                     _activeMediaPlayer = new MediaPlayer(_libVlc);
                     videoView.MediaPlayer = _activeMediaPlayer;
                     videoView.Visible = true;
-                    play.Visible = false;
+                    playOverlay.Visible = false;
                     using var media = new LibVLCSharp.Shared.Media(_libVlc, path, FromType.FromPath);
                     _activeMediaPlayer.Play(media);
                 }
                 catch (Exception ex)
                 {
+                    playOverlay.Visible = true;
                     ShowMessage(this, "无法启动内嵌视频播放：" + ex.Message, "视频播放失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
-            };
-            pause.Click += (_, _) =>
-            {
-                if (_activeMediaPlayer is null) return;
-                if (_activeMediaPlayer.IsPlaying) _activeMediaPlayer.Pause();
-                else _activeMediaPlayer.Play();
-            };
-            stop.Click += (_, _) =>
-            {
-                _activeMediaPlayer?.Stop();
-                videoView.Visible = false;
-                play.Visible = true;
-            };
+            }
+            videoHost.Click += (_, _) => ToggleVideoPlayback();
+            videoView.Click += (_, _) => ToggleVideoPlayback();
+            playOverlay.Click += (_, _) => ToggleVideoPlayback();
             videoHost.Controls.Add(videoView);
-            videoHost.Controls.Add(play);
+            videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
-            card.Controls.Add(controls);
         }
         else
         {
