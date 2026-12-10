@@ -109,6 +109,16 @@ internal sealed class SourceSettingsForm : UserControl
         _settings.OutputFolder = AppPaths.GameDataDirectory;
     }
 
+    public void ApplyNetworkSettings(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        _settings.ProxyType = settings.ProxyType;
+        _settings.ProxyAddress = settings.ProxyAddress;
+        _settings.ProxyPort = settings.ProxyPort;
+        _settings.ProxyUsername = settings.ProxyUsername;
+        _settings.ProxyPassword = settings.ProxyPassword;
+    }
+
     private void BuildCredentialFields()
     {
         _credentialFieldsHost.SuspendLayout();
