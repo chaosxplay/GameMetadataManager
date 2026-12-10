@@ -4041,13 +4041,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         if (_activeMediaPlayer.IsPlaying)
                         {
                             _activeMediaPlayer.Pause();
-                            playOverlay.Visible = true;
+                            playOverlay.Text = "▶";
                         }
                         else
                         {
                             _activeMediaPlayer.Play();
-                            playOverlay.Visible = false;
+                            playOverlay.Text = "";
                         }
+                        // Keep the full-card transparent overlay alive above VLC's
+                        // native video surface so the second click reaches WinForms.
+                        playOverlay.Visible = true;
                         return;
                     }
 
@@ -4064,7 +4067,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     _activeMediaPlayer = new MediaPlayer(_libVlc);
                     _activeVideoView = videoView;
                     videoView.MediaPlayer = _activeMediaPlayer;
-                    playOverlay.Visible = false;
+                    // The overlay remains hit-testable while the video is playing.
+                    playOverlay.Text = "";
+                    playOverlay.Visible = true;
                     using var media = new LibVLCSharp.Shared.Media(_libVlc, path, FromType.FromPath);
                     if (!_activeMediaPlayer.Play(media))
                         throw new InvalidOperationException("VLC 未能启动视频解码。");
@@ -4072,6 +4077,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
                 catch (Exception ex)
                 {
+                    playOverlay.Text = "▶";
                     playOverlay.Visible = true;
                     ShowMessage(this, "无法启动内嵌视频播放：" + ex.Message, "视频播放失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
