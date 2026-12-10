@@ -14,6 +14,7 @@ public sealed class MainForm : Form
     private LibVLC? _libVlc;
     private MediaPlayer? _activeMediaPlayer;
     private VideoView? _activeVideoView;
+    private bool _activeVideoPausedByUser;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -3813,10 +3814,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             try { _activeVideoView.MediaPlayer = null; } catch { }
             _activeVideoView = null;
         }
-        if (_activeMediaPlayer is null) return;
+        if (_activeMediaPlayer is null) { _activeVideoPausedByUser = false; return; }
         try { _activeMediaPlayer.Stop(); } catch { }
         _activeMediaPlayer.Dispose();
         _activeMediaPlayer = null;
+        _activeVideoPausedByUser = false;
     }
 
     private void RefreshScrapeResultPreview(GameMetadata game)
@@ -4038,18 +4040,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 {
                     if (_activeMediaPlayer is not null && ReferenceEquals(videoView.MediaPlayer, _activeMediaPlayer))
                     {
-                        if (_activeMediaPlayer.IsPlaying)
+                        // Do not use IsPlaying here: LibVLC may briefly report
+                        // false while opening/buffering, causing a second click to
+                        // issue Play() again instead of Pause(). Track the user's
+                        // explicit pause state instead.
+                        if (!_activeVideoPausedByUser)
                         {
-                            _activeMediaPlayer.Pause();
+                            _activeMediaPlayer.SetPause(true);
+                            _activeVideoPausedByUser = true;
                             playOverlay.Text = "▶";
+                            Log("视频已暂停。");
                         }
                         else
                         {
-                            _activeMediaPlayer.Play();
+                            _activeMediaPlayer.SetPause(false);
+                            _activeVideoPausedByUser = false;
                             playOverlay.Text = "";
+                            Log("视频继续播放。");
                         }
-                        // Keep the full-card transparent overlay alive above VLC's
-                        // native video surface so the second click reaches WinForms.
                         playOverlay.Visible = true;
                         return;
                     }
@@ -4065,6 +4073,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     videoView.Visible = true;
                     videoView.CreateControl();
                     _activeMediaPlayer = new MediaPlayer(_libVlc);
+                    _activeVideoPausedByUser = false;
                     _activeVideoView = videoView;
                     videoView.MediaPlayer = _activeMediaPlayer;
                     // The overlay remains hit-testable while the video is playing.
