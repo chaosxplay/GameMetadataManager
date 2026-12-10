@@ -1,3 +1,4 @@
+# Manual build trigger is also available through workflow_dispatch.
 name: Windows Build
 
 on:
