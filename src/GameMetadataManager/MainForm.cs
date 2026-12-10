@@ -3836,7 +3836,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value))
             {
-                var provider = GetMediaProviderFromPath(item.Value, game);
+                var provider = GetMediaProviderFromPath(item.Value, game, GetScrapePlatformId(game));
                 found[item.Value] = (item.Key, item.Value, provider);
             }
         }
@@ -3849,11 +3849,27 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var baseName = Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(baseName)) return found.Values.ToList();
         var safePrefix = baseName + "-";
-        var roots = new List<(string Provider, string Root)> { ("ScreenScraper", platformRoot) };
-        foreach (var dir in Directory.EnumerateDirectories(platformRoot))
-            roots.Add((Path.GetFileName(dir), dir));
+        var mediaFolders = new HashSet<string>(new[] { "covers", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals" }, StringComparer.OrdinalIgnoreCase);
+        var scanRoots = new List<(string Provider, string Root)>();
+        foreach (var folder in Directory.EnumerateDirectories(platformRoot))
+        {
+            var name = Path.GetFileName(folder);
+            if (!mediaFolders.Contains(name)) scanRoots.Add((name, folder));
+        }
 
-        foreach (var source in roots)
+        var screenScraperFiles = mediaFolders
+            .SelectMany(folder => Directory.Exists(Path.Combine(platformRoot, folder))
+                ? Directory.EnumerateFiles(Path.Combine(platformRoot, folder), "*", SearchOption.AllDirectories)
+                : Enumerable.Empty<string>());
+        foreach (var path in screenScraperFiles)
+        {
+            var fileName = Path.GetFileName(path);
+            if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
+                Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
+                found[path] = (InferMediaKey(path), path, "ScreenScraper");
+        }
+
+        foreach (var source in scanRoots)
         {
             IEnumerable<string> files;
             try { files = Directory.EnumerateFiles(source.Root, "*", SearchOption.AllDirectories).ToArray(); }
@@ -3864,8 +3880,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
                     continue;
-                var key = InferMediaKey(path);
-                found[path] = (key, path, source.Provider);
+                found[path] = (InferMediaKey(path), path, source.Provider);
             }
         }
         foreach (var item in found.Values)
@@ -3873,10 +3888,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return found.Values.ToList();
     }
 
-    private static string GetMediaProviderFromPath(string path, GameMetadata game)
+    private static string GetMediaProviderFromPath(string path, GameMetadata game, string platformId)
     {
         var platformRoot = "";
-        try { platformRoot = AppPaths.GetPlatformDirectory(game.PlatformId); } catch { }
+        try { platformRoot = AppPaths.GetPlatformDirectory(platformId); } catch { }
         var directory = Path.GetDirectoryName(path) ?? "";
         if (!string.IsNullOrEmpty(platformRoot) &&
             directory.StartsWith(platformRoot, StringComparison.OrdinalIgnoreCase))
