@@ -963,6 +963,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         settings.ProxyUsername = _networkProxyUsername.Text.Trim();
         settings.ProxyPassword = _networkProxyPassword.Text;
         await _settingsStore.SaveAsync(settings);
+        ApplyNetworkSettingsToOpenPanels(settings);
         Log(UiText.Get("Log_SettingsSaved"));
         _statusLabel.Text = UiText.Get("Status_SettingsSaved");
         if (languageChanged)
@@ -983,6 +984,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
+    private void ApplyNetworkSettingsToOpenPanels(AppSettings settings)
+    {
+        if (_sourceSettingsHost?.Controls.Count > 0 &&
+            _sourceSettingsHost.Controls[0] is SourceSettingsForm sourceSettings)
+        {
+            sourceSettings.ApplyNetworkSettings(settings);
+        }
+    }
+
     private async Task OpenNetworkSettingsAsync()
     {
         try
@@ -991,6 +1001,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             using var dialog = new NetworkSettingsForm(settings);
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             await _settingsStore.SaveAsync(settings);
+            ApplyNetworkSettingsToOpenPanels(settings);
             _statusLabel.Text = "网络设置已保存";
         }
         catch (Exception ex)
