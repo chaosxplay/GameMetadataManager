@@ -193,6 +193,7 @@ internal sealed class SourceSettingsForm : UserControl
             "HFSDB" => "HFSDB 尚未接入实际查询和媒体下载功能。",
             _ => "请填写该来源提供的 API 凭据。"
         };
+        layout.RowCount = definitions.Length + (string.IsNullOrWhiteSpace(note) ? 1 : 2);
         var testButtonRow = definitions.Length;
         if (!string.IsNullOrWhiteSpace(note))
         {
