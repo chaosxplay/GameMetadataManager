@@ -1242,10 +1242,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             try
             {
-                var previousGames = _games.ToDictionary(
-                    game => Path.GetFileName(string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath),
-                    game => game,
-                    StringComparer.OrdinalIgnoreCase);
+                var previousGames = _games
+                    .Select(game => (Game: game, Key: Path.GetFileName(
+                        string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath)))
+                    .Where(item => !string.IsNullOrWhiteSpace(item.Key))
+                    .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+                    .Where(group => group.Count() == 1)
+                    .ToDictionary(group => group.Key, group => group.Single().Game,
+                        StringComparer.OrdinalIgnoreCase);
                 var loaded = await _xmlStore.LoadAsync(targetPath);
                 if (version != _platformSelectionVersion ||
                     !string.Equals(ResolvePlatformId(_platformBox.Text), platformId, StringComparison.OrdinalIgnoreCase))
