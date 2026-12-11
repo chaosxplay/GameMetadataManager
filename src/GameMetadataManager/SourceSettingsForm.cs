@@ -179,7 +179,7 @@ internal sealed class SourceSettingsForm : UserControl
         }
         var note = provider switch
         {
-            "ScreenScraper" => "只需填写个人 ScreenScraper 账号和密码；开发者凭据由 GMM 发布版本提供。",
+            "ScreenScraper" => "个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。Developer 凭据由 GMM 提供。",
             "TheGamesDB" => "需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。",
             "IGDB" => "需要 Twitch Developer 应用的 Client ID 和 Client Secret，使用 OAuth Client Credentials 获取访问令牌。",
             "MobyGames" => "需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。",
@@ -193,7 +193,7 @@ internal sealed class SourceSettingsForm : UserControl
             "HFSDB" => "HFSDB 尚未接入实际查询和媒体下载功能。",
             _ => "请填写该来源提供的 API 凭据。"
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
         var noteLabel = new Label
         {
             Text = UiText.Display(note), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
@@ -241,7 +241,7 @@ internal sealed class SourceSettingsForm : UserControl
             {
                 case "ScreenScraper":
                     using (var client = new ScreenScraperClient(_settings))
-                        message = await client.TestAccountAsync(_settings.ApiCredentials);
+                        message = await client.TestConnectionAsync(_settings.ApiCredentials);
                     break;
                 case "TheGamesDB":
                     using (var client = new TheGamesDbClient(_settings))
