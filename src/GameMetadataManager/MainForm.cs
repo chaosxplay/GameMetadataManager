@@ -9,7 +9,6 @@ namespace GameMetadataManager;
 public sealed class MainForm : Form
 {
     private readonly RomScanner _scanner = new();
-    private MediaFoundationPlayer? _activeMediaFoundationPlayer;
     private WebView2VideoPlayer? _activeWebView2Player;
     private readonly List<WebView2VideoPlayer> _webView2Players = [];
     private readonly SettingsStore _settingsStore = new();
@@ -3939,10 +3938,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _webView2Players.Clear();
         _activeWebView2Player = null;
 
-        if (_activeMediaFoundationPlayer is null) return;
-        try { _activeMediaFoundationPlayer.Dispose(); }
-        catch (Exception ex) { Log("释放 Media Foundation 播放器时发生错误：" + ex.Message); }
-        finally { _activeMediaFoundationPlayer = null; }
     }
 
     private async Task ActivateVideoPlaybackAsync(WebView2VideoPlayer player)
@@ -4222,24 +4217,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     playOverlay.Visible = true;
                     videoHost.Controls.Add(playOverlay);
                     Log("WebView2 视频初始化失败：" + ex.Message);
-                    try
-                    {
-                        videoHost.CreateControl();
-                        var fallback = new MediaFoundationPlayer(path, videoHost.Handle);
-                        _activeMediaFoundationPlayer = fallback;
-                        playOverlay.Visible = false;
-                        Log("已回退到 Windows Media Foundation 播放器。");
-                    }
-                    catch (Exception fallbackError)
-                    {
-                        playOverlay.Visible = true;
-                        ShowMessage(this,
-                            "WebView2 无法初始化，且 Media Foundation 回退播放也失败。\\r\\n\\r\\n" +
-                            "请确认已安装 Microsoft Edge WebView2 Runtime。\\r\\n\\r\\n" +
-                            "WebView2：" + ex.Message + "\\r\\n\\r\\nMedia Foundation：" + fallbackError.Message,
-                            "视频播放初始化失败",
-                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    }
+                    playOverlay.Visible = true;
+                    ShowMessage(this,
+                        "WebView2 视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\\r\\n\\r\\n" +
+                        ex.Message,
+                        "视频播放初始化失败",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
 
