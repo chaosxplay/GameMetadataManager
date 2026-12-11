@@ -30,6 +30,11 @@ internal sealed class WebView2VideoPlayer : UserControl
 
         await _webView.EnsureCoreWebView2Async();
         var core = _webView.CoreWebView2;
+        core.WebMessageReceived += (_, args) =>
+        {
+            if (args.TryGetWebMessageAsString() == "toggle-playback")
+                PlaybackToggleRequested?.Invoke(this, EventArgs.Empty);
+        };
         core.Settings.AreDefaultContextMenusEnabled = false;
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.IsZoomControlEnabled = false;
@@ -68,16 +73,8 @@ internal sealed class WebView2VideoPlayer : UserControl
                 const hint=document.getElementById('hint');
                 const errorBox=document.getElementById('error');
                 const showError=message=>{errorBox.textContent=message;errorBox.style.display='block';};
-                document.getElementById('stage').addEventListener('click',async()=>{
-                  try{
-                    if(movie.paused){await movie.play();}
-                    else{movie.pause();}
-                  }catch(e){
-                    showError('Playback failed: '+e.message+
-                      '\ncanPlayType(video/mp4): '+movie.canPlayType('video/mp4')+
-                      '\nreadyState: '+movie.readyState+
-                      '\nnetworkState: '+movie.networkState);
-                  }
+                document.getElementById('stage').addEventListener('click',()=>{
+                  window.chrome.webview.postMessage('toggle-playback');
                 });
                 movie.addEventListener('pause',()=>hint.style.display='block');
                 movie.addEventListener('playing',()=>{hint.style.display='none';errorBox.style.display='none';});
@@ -118,11 +115,20 @@ internal sealed class WebView2VideoPlayer : UserControl
         _initialized = true;
     }
 
+    public event EventHandler? PlaybackToggleRequested;
+
     public async Task TogglePlaybackAsync()
     {
         if (_stopped || !_initialized) return;
         await _webView.ExecuteScriptAsync(
             "(()=>{const v=document.getElementById('movie');if(v.paused)v.play();else v.pause();})()");
+    }
+
+    public async Task PausePlaybackAsync()
+    {
+        if (_stopped || !_initialized) return;
+        await _webView.ExecuteScriptAsync(
+            "(()=>{const v=document.getElementById('movie');if(!v.paused)v.pause();})()");
     }
 
     public void StopAndDispose()
