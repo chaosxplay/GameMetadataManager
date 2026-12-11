@@ -4248,10 +4248,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
             }
 
-            playOverlay.Click += async (_, _) => await StartWebView2PlaybackAsync();
-            videoHost.Click += async (_, _) => await StartWebView2PlaybackAsync();
+            // Initialize the WebView2 page while the preview card is created,
+            // not on the first user click. Once ready, the HTML page receives the
+            // click directly and can call video.play() within the browser's user gesture.
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
+            _ = StartWebView2PlaybackAsync();
         }
         else if (ext == ".pdf")
         {
