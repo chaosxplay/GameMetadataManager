@@ -800,7 +800,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             thanksLayout.Controls.Add(link);
         }
-        AddThanksLink("Skyscraper — 感谢 Lars Muldjord 及 Skyscraper 项目贡献者；GMM 开发过程中参考了其原始代码（github.com/muldjord/skyscraper）", "https://github.com/muldjord/skyscraper");
+        AddThanksLink("Skyscraper — 感谢 Lars Muldjord 及 Skyscraper 项目贡献者；GMM 开发过程中参考了其原始代码（github.com/Gemba/Skyscraper）", "https://github.com/Gemba/Skyscraper");
         AddThanksLink("ScreenScraper — ScreenScraper 团队及社区贡献者（screenscraper.fr）", "https://www.screenscraper.fr/");
         AddThanksLink("TheGamesDB — TheGamesDB 维护团队及社区贡献者（thegamesdb.net）", "https://thegamesdb.net/");
         AddThanksLink("LaunchBox Games Database — LaunchBox 团队及资料库贡献者（gamesdb.launchbox-app.com）", "https://gamesdb.launchbox-app.com/");
