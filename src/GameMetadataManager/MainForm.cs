@@ -3770,8 +3770,34 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         input.Focus();
                         return;
                     }
+                    var languageNameSuffix = _translationLanguageBox.SelectedIndex switch
+                    {
+                        1 => "中文名稱",
+                        2 => "English name",
+                        3 => "日本語名",
+                        4 => "한국 이름",
+                        5 => "nombre en español",
+                        6 => "nom français",
+                        7 => "deutscher Name",
+                        8 => "nome em português",
+                        9 => "название на русском",
+                        10 => "الاسم باللغة العربية",
+                        11 => "हिंदी नाम",
+                        12 => "ชื่อภาษาไทย",
+                        13 => "tên tiếng Việt",
+                        14 => "nama bahasa Indonesia",
+                        15 => "Türkçe adı",
+                        16 => "nome italiano",
+                        17 => "Nederlandse naam",
+                        18 => "polska nazwa",
+                        19 => "українська назва",
+                        20 => "svenskt namn",
+                        21 => "ελληνικό όνομα",
+                        22 => "שם בעברית",
+                        _ => "中文名"
+                    };
                     var searchUrl = "https://cn.bing.com/search?q=" +
-                        Uri.EscapeDataString(query + " 中文名");
+                        Uri.EscapeDataString(query + " " + languageNameSuffix);
                     try
                     {
                         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
@@ -3779,7 +3805,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             FileName = searchUrl,
                             UseShellExecute = true
                         });
-                        Log("已在默认浏览器搜索游戏中文名称：" + query);
+                        Log("已在默认浏览器搜索游戏名称（" + languageNameSuffix + "）：" + query);
                     }
                     catch (Exception ex)
                     {
