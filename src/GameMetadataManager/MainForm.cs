@@ -1212,6 +1212,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return match?.Id;
     }
 
+    private static bool HasScreenScraperMemberAccount(AppSettings settings)
+    {
+        var hasUserName = settings.ApiCredentials.TryGetValue("ScreenScraper.UserName", out var userName) &&
+            !string.IsNullOrWhiteSpace(userName);
+        var hasPassword = settings.ApiCredentials.TryGetValue("ScreenScraper.UserPassword", out var userPassword) &&
+            !string.IsNullOrWhiteSpace(userPassword);
+        if (hasUserName != hasPassword)
+            throw new InvalidOperationException("ScreenScraper 个人账号和密码必须同时填写；如无会员账号，请将两项都留空。");
+        return hasUserName && hasPassword;
+    }
+
     private string GetScrapePlatformId(GameMetadata game)
     {
         var selected = ResolvePlatformId(_platformBox.Text);
@@ -2355,19 +2366,27 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
-            var quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
-            client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
-            if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
-                throw new InvalidOperationException(
-                    $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
-            if (quota.MaxFailedRequestsPerDay > 0 &&
-                quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
-                throw new InvalidOperationException(
-                    $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量刮削已停止。");
-
-            if (quota.MaxRequestsPerMinute > 0)
-                delayMilliseconds = Math.Max(1200,
-                    (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
+            ScreenScraperQuota? quota = null;
+            if (HasScreenScraperMemberAccount(settings))
+            {
+                quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
+                client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
+                if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
+                    throw new InvalidOperationException(
+                        $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+                if (quota.MaxFailedRequestsPerDay > 0 &&
+                    quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
+                    throw new InvalidOperationException(
+                        $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量刮削已停止。");
+                if (quota.MaxRequestsPerMinute > 0)
+                    delayMilliseconds = Math.Max(1200,
+                        (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
+            }
+            else
+            {
+                client.ConfigureRequestRate(0);
+                Log("未填写 ScreenScraper 个人账号：跳过个人配额读取，使用 GMM Developer 凭据并按保守频率进行单线程刮削。");
+            }
 
             for (var index = 0; index < pending.Count; index++)
             {
@@ -2556,22 +2575,30 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var settings = await _settingsStore.LoadAsync();
             using var client = new ScreenScraperClient(settings);
-            var quota = await client.GetUserQuotaAsync(settings.ApiCredentials, cancellationToken);
-            client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
-            if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
-                throw new InvalidOperationException(
-                    $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
-            if (quota.MaxFailedRequestsPerDay > 0 &&
-                quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
-                throw new InvalidOperationException(
-                    $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量刮削已停止。");
+            ScreenScraperQuota? quota = null;
+            if (HasScreenScraperMemberAccount(settings))
+            {
+                quota = await client.GetUserQuotaAsync(settings.ApiCredentials, cancellationToken);
+                client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
+                if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
+                    throw new InvalidOperationException(
+                        $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+                if (quota.MaxFailedRequestsPerDay > 0 &&
+                    quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
+                    throw new InvalidOperationException(
+                        $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量刮削已停止。");
+            }
+            else
+            {
+                client.ConfigureRequestRate(0);
+                Log("未填写 ScreenScraper 个人账号：跳过个人配额读取，使用 GMM Developer 凭据并按保守频率进行单线程刮削。");
+            }
 
-            // Match Skyscraper: use the authenticated account's maxthreads, capped at eight.
-            // The shared client limiter still spaces every API/media request conservatively.
-            var workerCount = quota.MaxThreads > 0
+            // Use the member account's authorized thread count when available; otherwise stay single-threaded.
+            var workerCount = quota is { MaxThreads: > 0 }
                 ? Math.Clamp(quota.MaxThreads, 1, 8)
                 : 1;
-            Log($"ScreenScraper 账号授权线程数：{quota.MaxThreads}；本次 Worker 数：{workerCount}。");
+            Log($"ScreenScraper 授权线程数：{quota?.MaxThreads ?? 1}；本次 Worker 数：{workerCount}。");
 
             var systemIds = new System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Task<string>>>(
                 StringComparer.OrdinalIgnoreCase);
@@ -3497,20 +3524,28 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
 
             using var client = new ScreenScraperClient(settings);
-            var quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
-            if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
-                throw new InvalidOperationException(
-                    $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
-            if (quota.MaxRequestsPerMinute > 0)
-                delayMilliseconds = Math.Max(1200,
-                    (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
+            ScreenScraperQuota? quota = null;
+            if (HasScreenScraperMemberAccount(settings))
+            {
+                quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
+                if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
+                    throw new InvalidOperationException(
+                        $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+                if (quota.MaxRequestsPerMinute > 0)
+                    delayMilliseconds = Math.Max(1200,
+                        (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
+            }
+            else
+            {
+                client.ConfigureRequestRate(0);
+                Log("未填写 ScreenScraper 个人账号：跳过个人配额读取，媒体下载使用单线程和保守请求频率。");
+            }
 
-            // Match Skyscraper: use the account-authorized ScreenScraper worker count,
-            // capped at eight. A missing/invalid value safely falls back to one worker.
-            downloadConcurrency = quota.MaxThreads > 0
+            // Use the member account's authorized worker count when available; otherwise stay single-threaded.
+            downloadConcurrency = quota is { MaxThreads: > 0 }
                 ? Math.Clamp(quota.MaxThreads, 1, 8)
                 : 1;
-            Log($"ScreenScraper 账号授权下载线程数：{quota.MaxThreads}；本次并发数：{downloadConcurrency}。");
+            Log($"ScreenScraper 授权下载线程数：{quota?.MaxThreads ?? 1}；本次并发数：{downloadConcurrency}。");
 
             var operations = matchedGames
                 .SelectMany(game => selectedMedia.Select(media => (Game: game, Media: media)))
