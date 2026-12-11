@@ -15,11 +15,35 @@ public sealed class ScreenScraperClient : IDisposable
         _httpClient = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(5));
     }
 
+    public async Task<string> TestConnectionAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        CancellationToken cancellationToken = default)
+    {
+        var hasUserName = credentials.TryGetValue("ScreenScraper.UserName", out var userName) &&
+            !string.IsNullOrWhiteSpace(userName);
+        var hasPassword = credentials.TryGetValue("ScreenScraper.UserPassword", out var userPassword) &&
+            !string.IsNullOrWhiteSpace(userPassword);
+
+        if (hasUserName != hasPassword)
+            throw new InvalidOperationException("ScreenScraper 个人账号和密码必须同时填写；如无会员账号，请将两项都留空。");
+
+        if (!hasUserName)
+        {
+            // Verify the API using GMM's packaged developer credentials without requiring a member account.
+            var systems = await GetSystemsAsync(credentials, cancellationToken);
+            return $"ScreenScraper API 连接成功（未使用个人会员账号）；已读取 {systems.Count} 个平台。";
+        }
+
+        return await TestAccountAsync(credentials, cancellationToken);
+    }
+
     public async Task<string> TestAccountAsync(
         IReadOnlyDictionary<string, string> credentials,
         CancellationToken cancellationToken = default)
     {
         var query = BuildQuery(credentials, includeUser: true);
+        if (!query.ContainsKey("ssid") || !query.ContainsKey("sspassword"))
+            throw new InvalidOperationException("请同时填写 ScreenScraper 个人账号和密码，或将两项都留空以使用无会员账号模式。");
         var body = await GetJsonAsync("ssuserInfos.php", query, cancellationToken);
         using var document = JsonDocument.Parse(body);
         if (!ContainsProperty(document.RootElement, "ssuser"))
@@ -591,8 +615,17 @@ public sealed class ScreenScraperClient : IDisposable
         };
         if (includeUser)
         {
-            query["ssid"] = Required(credentials, "ScreenScraper.UserName");
-            query["sspassword"] = Required(credentials, "ScreenScraper.UserPassword");
+            var hasUserName = credentials.TryGetValue("ScreenScraper.UserName", out var userName) &&
+                !string.IsNullOrWhiteSpace(userName);
+            var hasPassword = credentials.TryGetValue("ScreenScraper.UserPassword", out var userPassword) &&
+                !string.IsNullOrWhiteSpace(userPassword);
+            if (hasUserName != hasPassword)
+                throw new InvalidOperationException("ScreenScraper 个人账号和密码必须同时填写；如无会员账号，请将两项都留空。");
+            if (hasUserName && hasPassword)
+            {
+                query["ssid"] = userName!.Trim();
+                query["sspassword"] = userPassword!.Trim();
+            }
         }
         return query;
     }
