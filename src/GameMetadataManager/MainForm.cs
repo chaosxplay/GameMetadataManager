@@ -4217,7 +4217,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     playOverlay.Visible = true;
                     videoHost.Controls.Add(playOverlay);
                     Log("WebView2 视频初始化失败：" + ex.Message);
-                    playOverlay.Visible = true;
                     ShowMessage(this,
                         "WebView2 视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\\r\\n\\r\\n" +
                         ex.Message,
