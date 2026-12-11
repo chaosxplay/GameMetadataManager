@@ -3945,21 +3945,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         finally { _activeMediaFoundationPlayer = null; }
     }
 
-    private async Task ToggleVideoPlaybackAsync(WebView2VideoPlayer player)
+    private async Task ActivateVideoPlaybackAsync(WebView2VideoPlayer player)
     {
         if (!_webView2Players.Contains(player)) return;
         if (_activeWebView2Player is not null &&
             !ReferenceEquals(_activeWebView2Player, player))
             await _activeWebView2Player.PausePlaybackAsync();
-
-        if (ReferenceEquals(_activeWebView2Player, player))
-        {
-            await player.TogglePlaybackAsync();
-            return;
-        }
-
         _activeWebView2Player = player;
-        await player.TogglePlaybackAsync();
     }
 
     private void RefreshScrapeResultPreview(GameMetadata game)
@@ -4207,7 +4199,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _webView2Players.Add(cardPlayer);
                 var playerForEvent = cardPlayer;
                 cardPlayer.PlaybackToggleRequested += async (_, _) =>
-                    await ToggleVideoPlaybackAsync(playerForEvent);
+                    await ActivateVideoPlaybackAsync(playerForEvent);
                 videoHost.Controls.Clear();
                 videoHost.Controls.Add(cardPlayer);
                 videoHost.Controls.Add(playOverlay);
@@ -4257,7 +4249,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     initializationTask = EnsureWebView2ReadyAsync();
                 await initializationTask;
                 if (cardPlayer is not null)
-                    await ToggleVideoPlaybackAsync(cardPlayer);
+                    await cardPlayer.TogglePlaybackAsync();
             }
 
             playOverlay.Click += async (_, _) => await StartOrTogglePlaybackAsync();
