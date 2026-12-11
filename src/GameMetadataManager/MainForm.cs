@@ -10,6 +10,7 @@ public sealed class MainForm : Form
 {
     private readonly RomScanner _scanner = new();
     private MediaFoundationPlayer? _activeMediaFoundationPlayer;
+    private WebView2VideoPlayer? _activeWebView2Player;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -3936,6 +3937,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void StopActiveVideoPlayback()
     {
+        if (_activeWebView2Player is not null)
+        {
+            try { _activeWebView2Player.StopAndDispose(); }
+            catch (Exception ex) { Log("释放 WebView2 播放器时发生错误：" + ex.Message); }
+            finally { _activeWebView2Player = null; }
+        }
+
         if (_activeMediaFoundationPlayer is null) return;
         try { _activeMediaFoundationPlayer.Dispose(); }
         catch (Exception ex) { Log("释放 Media Foundation 播放器时发生错误：" + ex.Message); }
@@ -4174,62 +4182,74 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 Dock = DockStyle.Fill, Text = "▶", TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI Symbol", 34F, FontStyle.Regular),
-                ForeColor = Color.White, BackColor = Color.Transparent,
+                ForeColor = Color.White, BackColor = Color.Black,
                 Cursor = Cursors.Hand
             };
-            MediaFoundationPlayer? cardPlayer = null;
+            WebView2VideoPlayer? cardPlayer = null;
+            bool initializing = false;
 
-            void TogglePlayback()
+            async Task StartWebView2PlaybackAsync()
             {
+                if (initializing) return;
+                if (cardPlayer is not null &&
+                    ReferenceEquals(cardPlayer, _activeWebView2Player))
+                    return;
+
+                initializing = true;
+                StopActiveVideoPlayback();
                 try
                 {
-                    if (cardPlayer is not null &&
-                        ReferenceEquals(cardPlayer, _activeMediaFoundationPlayer))
-                    {
-                        if (cardPlayer.IsPaused)
-                        {
-                            cardPlayer.Play();
-                            playOverlay.Visible = false;
-                            Log("Media Foundation：视频继续播放。");
-                        }
-                        else
-                        {
-                            cardPlayer.Pause();
-                            playOverlay.Text = "▶";
-                            playOverlay.Visible = true;
-                            playOverlay.BringToFront();
-                            Log("Media Foundation：视频已暂停。");
-                        }
-                        return;
-                    }
+                    videoHost.Controls.Clear();
+                    cardPlayer = new WebView2VideoPlayer { Dock = DockStyle.Fill };
+                    _activeWebView2Player = cardPlayer;
+                    videoHost.Controls.Add(cardPlayer);
+                    videoHost.Controls.Add(playOverlay);
+                    playOverlay.BringToFront();
 
-                    StopActiveVideoPlayback();
-                    videoHost.CreateControl();
-                    cardPlayer = new MediaFoundationPlayer(path, videoHost.Handle);
-                    _activeMediaFoundationPlayer = cardPlayer;
+                    await cardPlayer.InitializeAsync(path);
                     playOverlay.Visible = false;
-                    Log("Media Foundation：已启动系统视频解码并嵌入媒体卡片。");
+                    Log("WebView2：HTML5 视频预览页面已加载。请点击视频画面开始或暂停播放。");
                 }
                 catch (Exception ex)
                 {
-                    if (ReferenceEquals(cardPlayer, _activeMediaFoundationPlayer))
+                    if (ReferenceEquals(cardPlayer, _activeWebView2Player))
                         StopActiveVideoPlayback();
                     cardPlayer = null;
-                    playOverlay.Text = "▶";
+                    videoHost.Controls.Clear();
                     playOverlay.Visible = true;
-                    Log("Media Foundation 视频播放失败：" + ex.Message);
-                    ShowMessage(this,
-                        "无法使用 Windows Media Foundation 播放此视频。\r\n" +
-                        "当前测试优先验证 Windows 原生支持的 MP4/H.264 文件。\r\n\r\n" + ex.Message,
-                        "Media Foundation 播放失败",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    videoHost.Controls.Add(playOverlay);
+                    Log("WebView2 视频初始化失败：" + ex.Message);
+
+                    // Keep the previous lightweight MFPlay path available as a
+                    // fallback when WebView2 Runtime is unavailable or fails to initialize.
+                    try
+                    {
+                        videoHost.CreateControl();
+                        var fallback = new MediaFoundationPlayer(path, videoHost.Handle);
+                        _activeMediaFoundationPlayer = fallback;
+                        playOverlay.Visible = false;
+                        Log("已回退到 Windows Media Foundation 播放器。");
+                    }
+                    catch (Exception fallbackError)
+                    {
+                        StopActiveVideoPlayback();
+                        playOverlay.Visible = true;
+                        ShowMessage(this,
+                            "WebView2 无法初始化，且 Media Foundation 回退播放也失败。\r\n\r\n" +
+                            "请确认已安装 Microsoft Edge WebView2 Runtime。\r\n\r\n" +
+                            "WebView2：" + ex.Message + "\r\n\r\nMedia Foundation：" + fallbackError.Message,
+                            "视频播放初始化失败",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
+                finally
+                {
+                    initializing = false;
                 }
             }
 
-            videoHost.Click += (_, _) => TogglePlayback();
-            playOverlay.Click += (_, _) => TogglePlayback();
-            videoHost.Paint += (_, _) => cardPlayer?.UpdateVideo();
-            videoHost.Resize += (_, _) => cardPlayer?.UpdateVideo();
+            playOverlay.Click += async (_, _) => await StartWebView2PlaybackAsync();
+            videoHost.Click += async (_, _) => await StartWebView2PlaybackAsync();
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
         }
