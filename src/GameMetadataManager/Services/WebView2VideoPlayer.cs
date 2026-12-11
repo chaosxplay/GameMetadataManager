@@ -1,18 +1,20 @@
-using System.Net;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Lightweight HTML5 video host backed by the system WebView2 Evergreen Runtime.
-/// No browser runtime or media codec binaries are bundled with GMM.
+/// HTML5 video host using the installed Microsoft Edge WebView2 Evergreen Runtime.
+/// Local media is exposed through a virtual HTTPS origin so Chromium receives a
+/// normal, correctly typed media request instead of loading file:// from about:blank.
 /// </summary>
 internal sealed class WebView2VideoPlayer : UserControl
 {
+    private const string VirtualHost = "gmm-media.local";
     private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
     private bool _initialized;
     private bool _stopped;
+    private string? _mappedFolder;
 
     public WebView2VideoPlayer()
     {
@@ -22,16 +24,28 @@ internal sealed class WebView2VideoPlayer : UserControl
 
     public async Task InitializeAsync(string filePath)
     {
-        if (!File.Exists(filePath))
-            throw new FileNotFoundException("Video file was not found.", filePath);
+        var fullPath = Path.GetFullPath(filePath);
+        if (!File.Exists(fullPath))
+            throw new FileNotFoundException("Video file was not found.", fullPath);
 
         await _webView.EnsureCoreWebView2Async();
-        _webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
-        _webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
-        _webView.CoreWebView2.Settings.IsZoomControlEnabled = false;
-        _webView.CoreWebView2.Settings.AreDevToolsEnabled = false;
+        var core = _webView.CoreWebView2;
+        core.WebMessageReceived += (_, args) =>
+        {
+            if (args.TryGetWebMessageAsString() == "request-play")
+                PlaybackToggleRequested?.Invoke(this, EventArgs.Empty);
+        };
+        core.Settings.AreDefaultContextMenusEnabled = false;
+        core.Settings.IsStatusBarEnabled = false;
+        core.Settings.IsZoomControlEnabled = false;
+        core.Settings.AreDevToolsEnabled = false;
 
-        var mediaUri = WebUtility.HtmlEncode(new Uri(Path.GetFullPath(filePath)).AbsoluteUri);
+        _mappedFolder = Path.GetDirectoryName(fullPath)
+            ?? throw new InvalidOperationException("The video folder could not be determined.");
+        core.SetVirtualHostNameToFolderMapping(
+            VirtualHost, _mappedFolder, CoreWebView2HostResourceAccessKind.Allow);
+
+        var mediaUri = $"https://{VirtualHost}/{Uri.EscapeDataString(Path.GetFileName(fullPath))}";
         var html = $$"""
             <!doctype html>
             <html>
@@ -41,35 +55,45 @@ internal sealed class WebView2VideoPlayer : UserControl
               <style>
                 html,body{width:100%;height:100%;margin:0;background:#000;overflow:hidden}
                 #stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
-                video{width:100%;height:100%;object-fit:contain;background:#000}
+                video{width:100%;height:100%;object-fit:contain;background:#000;outline:none}
                 #hint{position:absolute;color:#fff;font:36px "Segoe UI Symbol",sans-serif;
                   text-shadow:0 1px 5px #000;pointer-events:none}
                 #error{display:none;position:absolute;left:8px;right:8px;bottom:8px;
-                  color:#fff;background:#900c;padding:8px;font:12px sans-serif;overflow-wrap:anywhere}
+                  color:#fff;background:#900e;padding:8px;font:12px "Segoe UI",sans-serif;
+                  overflow-wrap:anywhere;max-height:45%;overflow:auto}
               </style>
             </head>
             <body>
               <div id="stage">
-                <video id="movie" playsinline preload="metadata" src="{{mediaUri}}"></video>
+                <video id="movie" playsinline preload="auto" src="{{mediaUri}}"></video>
                 <div id="hint">▶</div><div id="error"></div>
               </div>
               <script>
                 const movie=document.getElementById('movie');
                 const hint=document.getElementById('hint');
                 const errorBox=document.getElementById('error');
+                const showError=message=>{errorBox.textContent=message;errorBox.style.display='block';};
                 document.getElementById('stage').addEventListener('click',async()=>{
-                  try{
-                    if(movie.paused){await movie.play();hint.style.display='none';}
-                    else{movie.pause();hint.style.display='block';}
-                  }catch(e){errorBox.textContent='Playback failed: '+e.message;errorBox.style.display='block';}
+                  if(movie.paused){
+                    window.chrome.webview.postMessage('request-play');
+                    try{await movie.play();}
+                    catch(e){showError('Playback failed: '+e.message+
+                      '\\ncanPlayType(video/mp4): '+movie.canPlayType('video/mp4')+
+                      '\\nreadyState: '+movie.readyState+
+                      '\\nnetworkState: '+movie.networkState);}
+                  }else{movie.pause();}
                 });
                 movie.addEventListener('pause',()=>hint.style.display='block');
                 movie.addEventListener('playing',()=>{hint.style.display='none';errorBox.style.display='none';});
                 movie.addEventListener('ended',()=>hint.style.display='block');
                 movie.addEventListener('error',()=>{
                   const e=movie.error;
-                  errorBox.textContent='Video decode/load error'+(e?' (code '+e.code+')':'')+'.';
-                  errorBox.style.display='block';
+                  showError('Video decode/load error'+(e?' (code '+e.code+
+                    (e.message?': '+e.message:'')+')':'')+
+                    '\ncanPlayType(video/mp4): '+movie.canPlayType('video/mp4')+
+                    '\nreadyState: '+movie.readyState+
+                    '\nnetworkState: '+movie.networkState+
+                    '\nsource: '+movie.currentSrc);
                 });
               </script>
             </body>
@@ -79,23 +103,26 @@ internal sealed class WebView2VideoPlayer : UserControl
         var completed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs args)
         {
-            _webView.CoreWebView2.NavigationCompleted -= OnNavigationCompleted;
+            core.NavigationCompleted -= OnNavigationCompleted;
             if (args.IsSuccess) completed.TrySetResult(true);
             else completed.TrySetException(new InvalidOperationException(
                 "WebView2 could not load the local video preview page: " + args.WebErrorStatus));
         }
 
-        _webView.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
+        core.NavigationCompleted += OnNavigationCompleted;
         _webView.NavigateToString(html);
         var finished = await Task.WhenAny(completed.Task, Task.Delay(TimeSpan.FromSeconds(15)));
         if (finished != completed.Task)
         {
-            _webView.CoreWebView2.NavigationCompleted -= OnNavigationCompleted;
+            core.NavigationCompleted -= OnNavigationCompleted;
             throw new TimeoutException("WebView2 initialization timed out while loading the video preview.");
         }
+
         await completed.Task;
         _initialized = true;
     }
+
+    public event EventHandler? PlaybackToggleRequested;
 
     public async Task TogglePlaybackAsync()
     {
@@ -104,17 +131,28 @@ internal sealed class WebView2VideoPlayer : UserControl
             "(()=>{const v=document.getElementById('movie');if(v.paused)v.play();else v.pause();})()");
     }
 
+    public async Task PausePlaybackAsync()
+    {
+        if (_stopped || !_initialized) return;
+        await _webView.ExecuteScriptAsync(
+            "(()=>{const v=document.getElementById('movie');if(!v.paused)v.pause();})()");
+    }
+
     public void StopAndDispose()
     {
         if (_stopped) return;
         _stopped = true;
         try
         {
-            if (_initialized && _webView.CoreWebView2 is not null)
-                _ = _webView.ExecuteScriptAsync(
-                    "(()=>{const v=document.getElementById('movie');v.pause();v.removeAttribute('src');v.load();})()");
+            if (_webView.CoreWebView2 is { } core)
+            {
+                core.Navigate("about:blank");
+                core.SetVirtualHostNameToFolderMapping(
+                    VirtualHost, AppContext.BaseDirectory, CoreWebView2HostResourceAccessKind.Deny);
+            }
         }
         catch { }
+        _mappedFolder = null;
         Dispose();
     }
 }
