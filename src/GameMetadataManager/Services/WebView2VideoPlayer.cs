@@ -32,7 +32,7 @@ internal sealed class WebView2VideoPlayer : UserControl
         var core = _webView.CoreWebView2;
         core.WebMessageReceived += (_, args) =>
         {
-            if (args.TryGetWebMessageAsString() == "toggle-playback")
+            if (args.TryGetWebMessageAsString() == "request-play")
                 PlaybackToggleRequested?.Invoke(this, EventArgs.Empty);
         };
         core.Settings.AreDefaultContextMenusEnabled = false;
@@ -73,8 +73,15 @@ internal sealed class WebView2VideoPlayer : UserControl
                 const hint=document.getElementById('hint');
                 const errorBox=document.getElementById('error');
                 const showError=message=>{errorBox.textContent=message;errorBox.style.display='block';};
-                document.getElementById('stage').addEventListener('click',()=>{
-                  window.chrome.webview.postMessage('toggle-playback');
+                document.getElementById('stage').addEventListener('click',async()=>{
+                  if(movie.paused){
+                    window.chrome.webview.postMessage('request-play');
+                    try{await movie.play();}
+                    catch(e){showError('Playback failed: '+e.message+
+                      '\\ncanPlayType(video/mp4): '+movie.canPlayType('video/mp4')+
+                      '\\nreadyState: '+movie.readyState+
+                      '\\nnetworkState: '+movie.networkState);}
+                  }else{movie.pause();}
                 });
                 movie.addEventListener('pause',()=>hint.style.display='block');
                 movie.addEventListener('playing',()=>{hint.style.display='none';errorBox.style.display='none';});
