@@ -95,9 +95,9 @@ public sealed class MainForm : Form
         _platformBox.FormattingEnabled = true;
         _platformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Display(choice.Name); };
         _platformBox.SelectedIndex = 0;
-        _platformBox.TextChanged += (_, _) =>
+        _platformBox.TextChanged += async (_, _) =>
         {
-            ApplySelectedPlatformToGames();
+            await ApplySelectedPlatformToGamesAsync();
             RefreshScrapeProviderChoices();
         };
         foreach (var platform in PlatformDefinition.All)
@@ -1219,16 +1219,87 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return PlatformDefinition.All.Any(platform => platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) ? id : "";
     }
 
-    private void ApplySelectedPlatformToGames()
+    private int _platformSelectionVersion;
+
+    private async Task ApplySelectedPlatformToGamesAsync()
     {
         var platformId = ResolvePlatformId(_platformBox.Text);
-        if (platformId is null || _games.Count == 0 || _directoryScrapePlatformId.Equals(platformId, StringComparison.OrdinalIgnoreCase)) return;
+        if (platformId is null || _games.Count == 0 ||
+            _directoryScrapePlatformId.Equals(platformId, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var version = ++_platformSelectionVersion;
         _directoryScrapePlatformId = platformId;
         foreach (var game in _games)
-            if (string.IsNullOrWhiteSpace(game.PlatformId) || game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase)) game.PlatformId = platformId;
-        if (string.IsNullOrWhiteSpace(_currentGamelistPath) || !File.Exists(_currentGamelistPath))
-            _currentGamelistPath = AppPaths.GetGamelistPath(platformId, GetActiveMetadataProvider());
-        Log("已手动指定目录平台：" + platformId + "；刮削输出目录已确定。");
+            game.PlatformId = platformId;
+
+        SetLocalizationPlatform(platformId);
+        var targetPath = AppPaths.GetGamelistPath(platformId, GetActiveMetadataProvider());
+        _currentGamelistPath = targetPath;
+        _localizationPathLabel.Text = "当前文件：" + targetPath;
+
+        if (File.Exists(targetPath))
+        {
+            try
+            {
+                var previousGames = _games
+                    .Select(game => (Game: game, Key: Path.GetFileName(
+                        string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath)))
+                    .Where(item => !string.IsNullOrWhiteSpace(item.Key))
+                    .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+                    .Where(group => group.Count() == 1)
+                    .ToDictionary(group => group.Key, group => group.Single().Game,
+                        StringComparer.OrdinalIgnoreCase);
+                var loaded = await _xmlStore.LoadAsync(targetPath);
+                if (version != _platformSelectionVersion ||
+                    !string.Equals(ResolvePlatformId(_platformBox.Text), platformId, StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                foreach (var game in loaded)
+                {
+                    game.PlatformId = platformId;
+                    var key = Path.GetFileName(string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath);
+                    if (previousGames.TryGetValue(key, out var previous))
+                    {
+                        game.ScreenScraperGameId = previous.ScreenScraperGameId;
+                        game.ScreenScraperSystemId = previous.ScreenScraperSystemId;
+                        game.Source = previous.Source;
+                    }
+                }
+
+                _games.Clear();
+                _games.AddRange(loaded);
+                _originalMetadataValues.Clear();
+                _romFilesList.BeginUpdate();
+                try
+                {
+                    _romFilesList.Items.Clear();
+                    foreach (var game in _games)
+                        _romFilesList.Items.Add(new ListViewItem(game.FileName) { Tag = game, Checked = true });
+                }
+                finally { _romFilesList.EndUpdate(); }
+
+                RefreshGameRows();
+                Log($"已切换游戏平台：{platformId}；简介翻译和列表编辑已同步载入 {loaded.Count} 条记录：{targetPath}");
+                _statusLabel.Text = $"已切换至 {platformId}：载入 {loaded.Count} 条游戏资料";
+            }
+            catch (Exception ex)
+            {
+                Log($"载入平台 gamelist.xml 失败：{targetPath}；{ex.Message}");
+                ShowMessage(this, ex.Message, "载入平台 gamelist.xml 失败",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        else
+        {
+            RefreshGameRows();
+            Log($"已切换游戏平台：{platformId}；尚无对应 gamelist.xml，将使用当前 ROM 列表并在保存时创建：{targetPath}");
+            _statusLabel.Text = $"已选择 {platformId}，尚无 gamelist.xml";
+        }
+
+        var settings = await _settingsStore.LoadAsync();
+        settings.LastPlatformId = platformId;
+        await _settingsStore.SaveAsync(settings);
     }
 
     private string GetActiveMetadataProvider()
