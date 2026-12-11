@@ -143,7 +143,7 @@ internal sealed class SourceSettingsForm : UserControl
         };
         var layout = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, RowCount = definitions.Length + 2,
+            Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, RowCount = definitions.Length + 1,
             Padding = new Padding(4, 6, 4, 4), Margin = Padding.Empty
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
@@ -179,9 +179,9 @@ internal sealed class SourceSettingsForm : UserControl
         }
         var note = provider switch
         {
-            "ScreenScraper" => "个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。Developer 凭据由 GMM 提供。",
+            "ScreenScraper" => "个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。",
             "TheGamesDB" => "需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。",
-            "IGDB" => "需要 Twitch Developer 应用的 Client ID 和 Client Secret，使用 OAuth Client Credentials 获取访问令牌。",
+            "IGDB" => "",
             "MobyGames" => "需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。",
             "ArcadeDB" => "无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。",
             "GitHub Raw" => "无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。",
@@ -193,23 +193,29 @@ internal sealed class SourceSettingsForm : UserControl
             "HFSDB" => "HFSDB 尚未接入实际查询和媒体下载功能。",
             _ => "请填写该来源提供的 API 凭据。"
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
-        var noteLabel = new Label
+        layout.RowCount = definitions.Length + (string.IsNullOrWhiteSpace(note) ? 1 : 2);
+        var testButtonRow = definitions.Length;
+        if (!string.IsNullOrWhiteSpace(note))
         {
-            Text = UiText.Display(note), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
-            Font = new Font("Microsoft YaHei UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft,
-            AutoEllipsis = false, Padding = new Padding(2, 2, 2, 2)
-        };
-        layout.Controls.Add(noteLabel, 0, definitions.Length);
-        void UpdateNoteWidth()
-        {
-            var width = _credentialFieldsHost.ClientSize.Width - 28;
-            if (width > 0) noteLabel.MaximumSize = new Size(width, 0);
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+            var noteLabel = new Label
+            {
+                Text = UiText.Display(note), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
+                Font = new Font("Microsoft YaHei UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft,
+                AutoEllipsis = false, Padding = new Padding(2, 2, 2, 2)
+            };
+            layout.Controls.Add(noteLabel, 0, testButtonRow);
+            void UpdateNoteWidth()
+            {
+                var width = _credentialFieldsHost.ClientSize.Width - 28;
+                if (width > 0) noteLabel.MaximumSize = new Size(width, 0);
+            }
+            _credentialFieldsHost.SizeChanged += (_, _) => UpdateNoteWidth();
+            layout.SizeChanged += (_, _) => UpdateNoteWidth();
+            UpdateNoteWidth();
+            layout.SetColumnSpan(noteLabel, 2);
+            testButtonRow++;
         }
-        _credentialFieldsHost.SizeChanged += (_, _) => UpdateNoteWidth();
-        layout.SizeChanged += (_, _) => UpdateNoteWidth();
-        UpdateNoteWidth();
-        layout.SetColumnSpan(layout.GetControlFromPosition(0, definitions.Length)!, 2);
 
         var testButton = new Button
         {
@@ -221,7 +227,7 @@ internal sealed class SourceSettingsForm : UserControl
         };
         testButton.Click += async (_, _) => await TestActiveProviderAsync(testButton);
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
-        layout.Controls.Add(testButton, 1, definitions.Length + 1);
+        layout.Controls.Add(testButton, 1, testButtonRow);
         _credentialFieldsHost.Controls.Add(layout);
         _credentialFieldsHost.ResumeLayout();
         UiText.ApplyLanguage(_credentialFieldsHost);

@@ -330,7 +330,7 @@ internal static class UiText
         ["游戏封面"] = "Box Art",
         ["游戏预览视频"] = "Video Preview",
         ["游戏说明书"] = "Manual",
-        ["个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。Developer 凭据由 GMM 提供。"] = "A personal ScreenScraper account is optional; basic scraping can be used without one. Registering a free account is strongly recommended. Registered users receive 20,000 requests per day. Developer credentials are provided by GMM.",
+        ["个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。"] = "A personal ScreenScraper account is optional; basic scraping can be used without one. Registering a free account is strongly recommended. Registered users receive 20,000 requests per day.",
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
