@@ -11,6 +11,7 @@ public sealed class MainForm : Form
     private readonly RomScanner _scanner = new();
     private MediaFoundationPlayer? _activeMediaFoundationPlayer;
     private WebView2VideoPlayer? _activeWebView2Player;
+    private readonly List<WebView2VideoPlayer> _webView2Players = [];
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -2535,13 +2536,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 selectedGames = selectedGames.Take(35).ToList();
             }
 
-            if (activeProvider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
-                ShowMessage(this,
-                    "Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？",
-                    "ArcadeDB 使用确认", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
-                return;
-
             if (!await PrepareProviderWorkspaceAsync(activeProvider, selectedGames)) return;
             using var externalCancellation = new CancellationTokenSource();
             _selectedScrapeCancellation = externalCancellation;
@@ -3937,17 +3931,35 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void StopActiveVideoPlayback()
     {
-        if (_activeWebView2Player is not null)
+        foreach (var player in _webView2Players.ToArray())
         {
-            try { _activeWebView2Player.StopAndDispose(); }
+            try { player.StopAndDispose(); }
             catch (Exception ex) { Log("释放 WebView2 播放器时发生错误：" + ex.Message); }
-            finally { _activeWebView2Player = null; }
         }
+        _webView2Players.Clear();
+        _activeWebView2Player = null;
 
         if (_activeMediaFoundationPlayer is null) return;
         try { _activeMediaFoundationPlayer.Dispose(); }
         catch (Exception ex) { Log("释放 Media Foundation 播放器时发生错误：" + ex.Message); }
         finally { _activeMediaFoundationPlayer = null; }
+    }
+
+    private async Task ToggleVideoPlaybackAsync(WebView2VideoPlayer player)
+    {
+        if (!_webView2Players.Contains(player)) return;
+        if (_activeWebView2Player is not null &&
+            !ReferenceEquals(_activeWebView2Player, player))
+            await _activeWebView2Player.PausePlaybackAsync();
+
+        if (ReferenceEquals(_activeWebView2Player, player))
+        {
+            await player.TogglePlaybackAsync();
+            return;
+        }
+
+        _activeWebView2Player = player;
+        await player.TogglePlaybackAsync();
     }
 
     private void RefreshScrapeResultPreview(GameMetadata game)
@@ -4186,42 +4198,38 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Cursor = Cursors.Hand
             };
             WebView2VideoPlayer? cardPlayer = null;
-            bool initializing = false;
+            Task? initializationTask = null;
 
-            async Task StartWebView2PlaybackAsync()
+            async Task EnsureWebView2ReadyAsync()
             {
-                if (initializing) return;
-                if (cardPlayer is not null &&
-                    ReferenceEquals(cardPlayer, _activeWebView2Player))
-                    return;
+                if (cardPlayer is not null) return;
+                cardPlayer = new WebView2VideoPlayer { Dock = DockStyle.Fill };
+                _webView2Players.Add(cardPlayer);
+                var playerForEvent = cardPlayer;
+                cardPlayer.PlaybackToggleRequested += async (_, _) =>
+                    await ToggleVideoPlaybackAsync(playerForEvent);
+                videoHost.Controls.Clear();
+                videoHost.Controls.Add(cardPlayer);
+                videoHost.Controls.Add(playOverlay);
+                playOverlay.BringToFront();
 
-                initializing = true;
-                StopActiveVideoPlayback();
                 try
                 {
-                    videoHost.Controls.Clear();
-                    cardPlayer = new WebView2VideoPlayer { Dock = DockStyle.Fill };
-                    _activeWebView2Player = cardPlayer;
-                    videoHost.Controls.Add(cardPlayer);
-                    videoHost.Controls.Add(playOverlay);
-                    playOverlay.BringToFront();
-
                     await cardPlayer.InitializeAsync(path);
                     playOverlay.Visible = false;
-                    Log("WebView2：HTML5 视频预览页面已加载。请点击视频画面开始或暂停播放。");
+                    Log("WebView2：视频预览已就绪。");
                 }
                 catch (Exception ex)
                 {
+                    _webView2Players.Remove(cardPlayer);
                     if (ReferenceEquals(cardPlayer, _activeWebView2Player))
-                        StopActiveVideoPlayback();
+                        _activeWebView2Player = null;
+                    cardPlayer.StopAndDispose();
                     cardPlayer = null;
                     videoHost.Controls.Clear();
                     playOverlay.Visible = true;
                     videoHost.Controls.Add(playOverlay);
                     Log("WebView2 视频初始化失败：" + ex.Message);
-
-                    // Keep the previous lightweight MFPlay path available as a
-                    // fallback when WebView2 Runtime is unavailable or fails to initialize.
                     try
                     {
                         videoHost.CreateControl();
@@ -4232,28 +4240,31 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
                     catch (Exception fallbackError)
                     {
-                        StopActiveVideoPlayback();
                         playOverlay.Visible = true;
                         ShowMessage(this,
-                            "WebView2 无法初始化，且 Media Foundation 回退播放也失败。\r\n\r\n" +
-                            "请确认已安装 Microsoft Edge WebView2 Runtime。\r\n\r\n" +
-                            "WebView2：" + ex.Message + "\r\n\r\nMedia Foundation：" + fallbackError.Message,
+                            "WebView2 无法初始化，且 Media Foundation 回退播放也失败。\\r\\n\\r\\n" +
+                            "请确认已安装 Microsoft Edge WebView2 Runtime。\\r\\n\\r\\n" +
+                            "WebView2：" + ex.Message + "\\r\\n\\r\\nMedia Foundation：" + fallbackError.Message,
                             "视频播放初始化失败",
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
-                finally
-                {
-                    initializing = false;
-                }
             }
 
-            // Initialize the WebView2 page while the preview card is created,
-            // not on the first user click. Once ready, the HTML page receives the
-            // click directly and can call video.play() within the browser's user gesture.
+            async Task StartOrTogglePlaybackAsync()
+            {
+                if (initializationTask is null)
+                    initializationTask = EnsureWebView2ReadyAsync();
+                await initializationTask;
+                if (cardPlayer is not null)
+                    await ToggleVideoPlaybackAsync(cardPlayer);
+            }
+
+            playOverlay.Click += async (_, _) => await StartOrTogglePlaybackAsync();
+            videoHost.Click += async (_, _) => await StartOrTogglePlaybackAsync();
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
-            _ = StartWebView2PlaybackAsync();
+            initializationTask = EnsureWebView2ReadyAsync();
         }
         else if (ext == ".pdf")
         {
