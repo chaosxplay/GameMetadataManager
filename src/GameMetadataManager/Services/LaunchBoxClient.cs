@@ -323,6 +323,7 @@ public sealed class LaunchBoxClient : IDisposable
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(title)) title = game.Name;
         var normalized = Normalize(title);
+        var normalizedWithoutRegion = Normalize(RemoveTrailingParenthetical(title));
 
         await using var connection = new SqliteConnection(
             new SqliteConnectionStringBuilder
@@ -341,12 +342,15 @@ public sealed class LaunchBoxClient : IDisposable
                        Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
                 FROM Games
                 WHERE Platform = $platform COLLATE NOCASE
-                  AND (Name = $title COLLATE NOCASE OR CompareName = $normalized COLLATE NOCASE)
+                  AND (Name = $title COLLATE NOCASE
+                       OR CompareName = $normalized COLLATE NOCASE
+                       OR CompareName = $normalizedWithoutRegion COLLATE NOCASE)
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
             command.Parameters.AddWithValue("$title", title);
             command.Parameters.AddWithValue("$normalized", normalized);
+            command.Parameters.AddWithValue("$normalizedWithoutRegion", normalizedWithoutRegion);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
                 match = ReadGame(reader);
@@ -361,11 +365,61 @@ public sealed class LaunchBoxClient : IDisposable
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                 WHERE g.Platform = $platform COLLATE NOCASE
-                  AND a.AlternateName = $title COLLATE NOCASE
+                  AND (a.AlternateName = $title COLLATE NOCASE
+                       OR lower(a.AlternateName) = lower($cleanTitle))
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
             command.Parameters.AddWithValue("$title", title);
+            command.Parameters.AddWithValue("$cleanTitle", RemoveTrailingParenthetical(title));
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+                match = ReadGame(reader);
+        }
+
+        // LaunchBox's platform labels are not always identical to frontend
+        // platform labels. If the strict platform-scoped lookup failed, retry
+        // by normalized title across platforms, preferring the requested
+        // platform when a matching label exists. This avoids false negatives
+        // caused solely by a platform naming mismatch.
+        if (match is null)
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT DatabaseID, Name, Platform, Developer, Publisher, Genres,
+                       Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
+                FROM Games
+                WHERE Name = $title COLLATE NOCASE
+                   OR CompareName = $normalized COLLATE NOCASE
+                   OR CompareName = $normalizedWithoutRegion COLLATE NOCASE
+                ORDER BY CASE WHEN Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END
+                LIMIT 1
+                """;
+            command.Parameters.AddWithValue("$title", title);
+            command.Parameters.AddWithValue("$normalized", normalized);
+            command.Parameters.AddWithValue("$normalizedWithoutRegion", normalizedWithoutRegion);
+            command.Parameters.AddWithValue("$platform", platform);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+                match = ReadGame(reader);
+        }
+
+        if (match is null)
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
+                       g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers
+                FROM Games g
+                JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
+                WHERE a.AlternateName = $title COLLATE NOCASE
+                   OR a.AlternateName = $cleanTitle COLLATE NOCASE
+                ORDER BY CASE WHEN g.Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END
+                LIMIT 1
+                """;
+            command.Parameters.AddWithValue("$title", title);
+            command.Parameters.AddWithValue("$cleanTitle", RemoveTrailingParenthetical(title));
+            command.Parameters.AddWithValue("$platform", platform);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
                 match = ReadGame(reader);
@@ -435,6 +489,15 @@ public sealed class LaunchBoxClient : IDisposable
             "pcengine" => "TurboGrafx-16",
             _ => platform?.DisplayName ?? platformId
         };
+    }
+
+    private static string RemoveTrailingParenthetical(string value)
+    {
+        var trimmed = value.Trim();
+        var opening = trimmed.LastIndexOf('(');
+        if (opening > 0 && trimmed.EndsWith(')'))
+            return trimmed[..opening].TrimEnd();
+        return trimmed;
     }
 
     private static string Normalize(string value) =>
