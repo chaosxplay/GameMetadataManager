@@ -67,6 +67,7 @@ public sealed class MainForm : Form
     {
         AppPaths.EnsureDirectories();
         Text = UiText.Get("AppTitle");
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
         MinimumSize = new Size(1000, 680);
         Size = new Size(1500, 1000);
         StartPosition = FormStartPosition.CenterScreen;
