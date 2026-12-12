@@ -397,20 +397,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         var localizationInfo = new Label
         {
-            Dock = DockStyle.Top, AutoSize = true, Font = new Font("Microsoft YaHei UI", 9F),
+            Dock = DockStyle.Fill, AutoSize = false, Font = new Font("Microsoft YaHei UI", 9F),
             ForeColor = Color.FromArgb(71, 85, 105),
-            Text = "自动下载并使用 RomNameCN 平台 CSV 对照表。\r\n\r\n" +
-                   "目录：" + AppPaths.RomNameCnDirectory + "\r\n\r\n" +
-                   "格式示例（首行是表头）：\r\n" +
-                   "Name EN,Name CN\r\n" +
-                   "The Legend of Zelda (USA),塞尔达传说"
+            Text = "使用随 GMM 发布包提供的 RomNameCN 本地 CSV 对照表，不会下载或联网更新。\r\n\r\n" +
+                   "数据目录：" + AppPaths.RomNameCnDirectory + "\r\n" +
+                   "街机平台将同时查询 arcade.csv、cps1.csv、cps2.csv、cps3.csv。\r\n\r\n" +
+                   "来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。"
         };
         var romNameActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = false, Padding = new Padding(0, 4, 0, 0), Margin = Padding.Empty
         };
-        romNameActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
         romNameActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
         var romNameContent = new TableLayoutPanel
         {
@@ -420,9 +418,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         romNameContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         romNameContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        localizationInfo.Dock = DockStyle.Fill;
         romNameContent.Controls.Add(localizationInfo, 0, 0);
         romNameContent.Controls.Add(romNameActions, 0, 1);
+        var romNameSourceLink = new LinkLabel
+        {
+            Text = "RomNameCN 项目主页：https://github.com/yingw/rom-name-cn",
+            AutoSize = true, Dock = DockStyle.Top, Font = new Font("Microsoft YaHei UI", 8.5F),
+            LinkColor = Color.FromArgb(37, 99, 235), Margin = new Padding(3, 5, 3, 0)
+        };
+        romNameSourceLink.LinkClicked += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://github.com/yingw/rom-name-cn") { UseShellExecute = true }); }
+            catch (Exception ex) { Log("无法打开 RomNameCN 项目主页：" + ex.Message); }
+        };
+        romNameContent.Controls.Add(romNameSourceLink, 0, 2);
+        romNameContent.RowCount = 3;
+        romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         romNamePanel.Controls.Add(romNameContent);
 
         var esDeAdaptPanel = new GroupBox
@@ -1482,13 +1493,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SetBusy(true, "正在检查 RomNameCN 数据…");
         try
         {
-            var settings = await _settingsStore.LoadAsync();
             var platformIds = _games.Select(game => game.PlatformId)
                 .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            Log("RomNameCN：准备加载平台表：" + string.Join("、", platformIds));
-            var downloaded = await _romNameCnStore.EnsureTablesAsync(platformIds, settings);
-            if (downloaded > 0) Log($"首次自动下载 RomNameCN 平台表：{downloaded} 个");
+            Log("RomNameCN：仅使用本地平台表：" + string.Join("、", platformIds));
             var result = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             RefreshGameRows();
             _statusLabel.Text = $"RomNameCN 已应用 {result.Applied} 个中文名称（请保存 gamelist.xml）";
@@ -1497,11 +1505,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 : string.Join("、", result.MissingPlatforms.Select(id =>
                 {
                     if (id == "未识别平台") return "未识别平台（请在顶部选择平台）";
-                    var csvName = RomNameCnStore.GetCsvFileName(id);
+                    var csvNames = RomNameCnStore.GetCsvFileNames(id);
                     var platform = PlatformDefinition.All.FirstOrDefault(item =>
                         item.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
-                    return csvName is not null
-                        ? $"{csvName}（{platform?.DisplayName ?? id}）"
+                    return csvNames.Count > 0
+                        ? $"{string.Join("、", csvNames)}（{platform?.DisplayName ?? id}）"
                         : $"{id}（RomNameCN 暂无对应数据表）";
                 }));
             Log($"RomNameCN 结果：应用 {result.Applied}，读取平台表 {result.TablesLoaded}，缺少平台表 {result.TablesMissing}，未匹配游戏 {result.UnmatchedGames}。");
@@ -1898,38 +1906,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             SetBusy(false);
         }
-    }
-
-    private async Task UpdateRomNameCnAsync()
-    {
-        var selectedPlatformId = ResolvePlatformId(_localizationPlatformBox.Text);
-        var platformIds = selectedPlatformId is not null
-            ? new[] { selectedPlatformId }
-            : _games.Select(game => string.IsNullOrWhiteSpace(game.PlatformId) ? "" : game.PlatformId)
-                .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
-                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        if (platformIds.Length == 0)
-        {
-            ShowMessage(this, "请先载入 gamelist.xml，并在本页顶部选择游戏平台。", "没有平台信息",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-
-        SetBusy(true, "正在更新 RomNameCN CSV 数据…");
-        try
-        {
-            var settings = await _settingsStore.LoadAsync();
-            var count = await _romNameCnStore.UpdateTablesAsync(platformIds, settings);
-            Log($"RomNameCN 更新完成：下载/覆盖 {count} 个平台表");
-            ShowMessage(this, $"RomNameCN 数据更新完成。\r\n更新文件：{count} 个\r\n本地目录：{AppPaths.RomNameCnDirectory}",
-                "更新完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-        catch (Exception ex)
-        {
-            Log("RomNameCN 更新失败：" + ex.Message);
-            ShowMessage(this, ex.Message, "RomNameCN 更新失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-        finally { SetBusy(false); }
     }
 
     private async Task ApplyPlatformToAllGamesAsync()
