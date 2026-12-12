@@ -154,7 +154,7 @@ internal static class UiText
         ["游戏封面（正面盒图）"] = "Game Cover (Front Box Art)", ["游戏截图"] = "Screenshots",
         ["标题画面"] = "Title Screen", ["Wheel 标志"] = "Wheel Logo", ["Marquee 标志"] = "Marquee Logo",
         ["Fan Art 背景图"] = "Fan Art", ["游戏预览视频（MP4）"] = "Game Preview Video (MP4)",
-        ["游戏说明书（PDF）"] = "Game Manual (PDF)", ["游戏简介"] = "Description",
+        ["游戏手册（PDF）"] = "Game Manual (PDF)", ["游戏简介"] = "Description",
         ["开发商"] = "Developer", ["发行商"] = "Publisher", ["发行日期"] = "Release Date",
         ["游戏类型"] = "Genre", ["评分（星级 0–5）"] = "Rating (0–5 Stars)",
          ["ROM 目录"] = "ROM Folder",
@@ -329,7 +329,7 @@ internal static class UiText
         ["游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）"] = "Game Metadata (title, description, developer, publisher, release date, genre, rating, etc.)",
         ["游戏封面"] = "Box Art",
         ["游戏预览视频"] = "Video Preview",
-        ["游戏说明书"] = "Manual",
+        ["游戏手册"] = "Manual",
         ["个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。"] = "A personal ScreenScraper account is optional; basic scraping can be used without one. Registering a free account is strongly recommended. Registered users receive 20,000 requests per day.",
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
