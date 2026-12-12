@@ -331,12 +331,12 @@ internal static class UiText
         ["游戏预览视频"] = "Video Preview",
         ["游戏手册"] = "Manual",
         ["个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。"] = "A personal ScreenScraper account is optional; basic scraping can be used without one. Registering a free account is strongly recommended. Registered users receive 20,000 requests per day.",
-        ["版本：v1.0.0"] = "Version: v1.0.0",
+        
         ["选择一个资料来源，配置其 API 凭据及实际支持的资料类型；刮削来源在“游戏刮削”页面选择。"] = "Select a metadata provider to configure its API credentials and supported categories. Choose the scraping provider on the Metadata Scraping page.",
         ["资料来源凭据与支持的资料类别偏好已保存；媒体输出目录固定为 GameData。"] = "Provider credentials and supported category preferences have been saved. Media output is stored in GameData.",
         ["关于 Game Metadata Manager"] = "About Game Metadata Manager",
-        ["版权与许可"] = "Copyright & License", ["鸣谢资料来源"] = "Metadata Provider Acknowledgements",
-        ["（未验证）"] = "(Unverified)", ["（不可用）"] = "(Unavailable)",
+         
+         ["（不可用）"] = "(Unavailable)",
         ["界面语言将在下次启动时生效。"] = "The interface language will take effect the next time GMM starts.",
         ["设置文件："] = "Settings file: ", ["已保存的上次游戏目录："] = "Previously saved game folder: ", ["（空）"] = "(empty)",
         ["ScreenScraper 个人账号和密码必须同时填写；如无会员账号，请将两项都留空。"] = "Enter both your ScreenScraper username and password, or leave both blank if you do not have an account.",
@@ -429,9 +429,9 @@ internal static class UiText
         ["GameTDB 数据库连接成功。"] = "Connected successfully to GameTDB.",
         ["连接测试"] = "Connection Test",
         ["连接测试失败"] = "Connection Test Failed",
-        ["国家/地区版本"] = "Region",
-        ["语言版本"] = "Language",
-        ["玩家人数"] = "Players",
+        
+        
+        
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
