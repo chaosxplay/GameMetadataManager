@@ -410,6 +410,29 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             WrapContents = false, Padding = new Padding(0, 4, 0, 0), Margin = Padding.Empty
         };
         romNameActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
+        var romNameSourceLink = new LinkLabel
+        {
+            Text = "RomNameCN 项目主页：https://github.com/yingw/rom-name-cn",
+            AutoSize = true, Dock = DockStyle.Top, Font = new Font("Microsoft YaHei UI", 8.5F),
+            LinkColor = Color.FromArgb(37, 99, 235), Margin = new Padding(3, 5, 3, 4)
+        };
+        romNameSourceLink.LinkClicked += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://github.com/yingw/rom-name-cn") { UseShellExecute = true }); }
+            catch (Exception ex) { Log("无法打开 RomNameCN 项目主页：" + ex.Message); }
+        };
+        var romNameInfoPanel = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Padding = Padding.Empty, Margin = Padding.Empty, AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink
+        };
+        romNameInfoPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        romNameInfoPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        romNameInfoPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        romNameInfoPanel.Controls.Add(localizationInfo, 0, 0);
+        romNameInfoPanel.Controls.Add(romNameSourceLink, 0, 1);
+
         var romNameContent = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
@@ -418,23 +441,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         romNameContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         romNameContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        romNameContent.Controls.Add(localizationInfo, 0, 0);
+        romNameContent.Controls.Add(romNameInfoPanel, 0, 0);
         romNameContent.Controls.Add(romNameActions, 0, 1);
-        var romNameSourceLink = new LinkLabel
-        {
-            Text = "RomNameCN 项目主页：https://github.com/yingw/rom-name-cn",
-            AutoSize = true, Dock = DockStyle.Top, Font = new Font("Microsoft YaHei UI", 8.5F),
-            LinkColor = Color.FromArgb(37, 99, 235), Margin = new Padding(3, 5, 3, 0)
-        };
-        romNameSourceLink.LinkClicked += (_, _) =>
-        {
-            try { Process.Start(new ProcessStartInfo("https://github.com/yingw/rom-name-cn") { UseShellExecute = true }); }
-            catch (Exception ex) { Log("无法打开 RomNameCN 项目主页：" + ex.Message); }
-        };
-        romNameContent.Controls.Add(romNameSourceLink, 0, 2);
-        romNameContent.RowCount = 3;
-        romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         romNamePanel.Controls.Add(romNameContent);
 
         var esDeAdaptPanel = new GroupBox
