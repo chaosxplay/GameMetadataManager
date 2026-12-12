@@ -54,7 +54,6 @@ public sealed class ArcadeDbClient : IDisposable
             // Do not synthesize the legacy /decals/{romset}.png path: that
             // endpoint can return HTTP 403 even when other media are accessible.
             CopyUrl(media.RootElement, merged, "wheel", "url_image_decal");
-            CopyUrl(media.RootElement, merged, "bezel", "url_image_bezel");
             CopyUrl(media.RootElement, merged, "manual", "url_manual");
             if (!merged.ContainsKey("screenshot"))
                 CopyUrl(media.RootElement, merged, "screenshot",

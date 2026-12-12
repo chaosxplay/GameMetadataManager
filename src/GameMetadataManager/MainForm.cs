@@ -10,6 +10,7 @@ public sealed class MainForm : Form
 {
     private static readonly Image GameBasicInfoIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png");
     private static readonly Image GameManualIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
+    private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
     private readonly RomScanner _scanner = new();
     private WebView2VideoPlayer? _activeWebView2Player;
     private readonly List<WebView2VideoPlayer> _webView2Players = [];
@@ -26,7 +27,7 @@ public sealed class MainForm : Form
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
         GridLines = true, MultiSelect = true, CheckBoxes = true
     };
-    private readonly FlowLayoutPanel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10), BackColor = Color.White };
+    private readonly FlowLayoutPanel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10), BackColor = Color.FromArgb(235, 238, 242) };
     private readonly LocalizedLabel _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
     private readonly LocalizedStatusLabel _statusLabel = new("就绪");
@@ -206,7 +207,7 @@ public sealed class MainForm : Form
             if (navigation.SelectedTab?.Tag is string key) ShowPage(key);
         };
 
-        var gamePage = CreatePage("game-select", "游戏刮削", "选择游戏目录、识别平台，并执行单个或批量刮削任务。");
+        var gamePage = CreatePage("game-select", "资料刮削", "选择游戏目录、识别平台，并执行单个或批量刮削任务。");
         var gameActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, Height = 42, WrapContents = false, AutoScroll = true,
@@ -591,7 +592,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             BorderStyle = BorderStyle.None, Font = new Font("Microsoft YaHei UI", 10F)
         };
         providerList.Items.AddRange(SourceProviderCatalog.All.Select(source =>
-            new ListViewItem(source.IsAvailable ? source.Name : source.Name + "（不可用）")
+            new ListViewItem(UiText.Display(source.Name + (source.Name is "IGDB" or "MobyGames" ? "（未验证）" : source.IsAvailable ? "" : "（不可用）")))
             {
                 Tag = source,
                 ForeColor = source.IsAvailable ? SystemColors.WindowText : SystemColors.GrayText,
@@ -756,6 +757,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             "支持扫描和识别 ROM、通过多个在线资料来源获取游戏信息与媒体、管理封面/截图/Logo/背景图等资源，" +
             "并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译，" +
             "以及网络代理和本地资料管理功能。\r\n\r\n" +
+            "版本：v1.0.0\r\n\r\n" +
             "作者信息\r\n" +
             "作者 / 项目维护者：chaosxplay\r\n" +
             "项目：Game Metadata Manager（GMM）\r\n\r\n" +
@@ -773,6 +775,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         authorLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
             "https://github.com/chaosxplay/GameMetadataManager") { UseShellExecute = true });
         overviewSection.Controls.Add(authorLink);
+        var authorLogo = new PictureBox
+        {
+            Image = AuthorLogo, SizeMode = PictureBoxSizeMode.Zoom,
+            Size = new Size(112, 56), Location = new Point(748, 54),
+            BackColor = Color.Transparent
+        };
+        overviewSection.Controls.Add(authorLogo);
         var licenseLink = new LinkLabel
         {
             Text = "查看 GPL-3.0 许可证",
@@ -831,8 +840,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         aboutPage.Controls.Add(aboutScroll);
 
         AddNavigation("game-select", UiText.Get("Nav_GameScrape"));
-        AddNavigation("localization", UiText.Get("Nav_Localization"));
         AddNavigation("list", UiText.Get("Nav_GameList"));
+        AddNavigation("localization", UiText.Get("Nav_Localization"));
         AddNavigation("source", UiText.Get("Nav_Sources"));
         AddNavigation("network", UiText.Get("Nav_OtherSettings"));
         AddNavigation("about", UiText.Get("Nav_About"));
