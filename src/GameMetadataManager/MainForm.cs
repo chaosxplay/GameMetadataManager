@@ -2906,7 +2906,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var settings = await _settingsStore.LoadAsync();
             using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
             using var tgdb = provider == "TheGamesDB" ? new TheGamesDbClient(settings) : null;
-            using var arcade = provider is "ArcadeDB" or "SteamGridDB" ? new ArcadeDbClient(settings) : null;
+            using var arcade = provider is "ArcadeDB" or "SteamGridDB" or "LaunchBox" ? new ArcadeDbClient(settings) : null;
             using var igdb = provider == "IGDB" ? new IgdbClient(settings) : null;
             using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
             using var pcStore = provider is "GOG" or "Steam" or "SteamGridDB" ? new PcStoreClient(settings) : null;
@@ -3070,7 +3070,38 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (provider == "LaunchBox")
         {
-            var detail = await launchBox!.LookupAsync(original, mediaHttp, cancellationToken);
+            string? launchBoxSearchTitle = null;
+            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+            {
+                // LaunchBox stores arcade games under their display titles, while
+                // MAME ROM filenames are short set names such as "19xxj".
+                // Resolve the canonical title through ArcadeDB before searching
+                // the LaunchBox index; fall back to the original ROM name on a miss.
+                try
+                {
+                    var arcadeMatch = await arcade!.LookupRomSetAsync(
+                        platformId,
+                        string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
+                        cancellationToken: cancellationToken);
+                    if (!string.IsNullOrWhiteSpace(arcadeMatch?.Title))
+                    {
+                        launchBoxSearchTitle = arcadeMatch.Title;
+                        Log($"LaunchBox 街机名称解析成功：{searchTerm} → {launchBoxSearchTitle}（ArcadeDB）");
+                    }
+                    else
+                    {
+                        Log($"LaunchBox 街机名称解析未命中：{searchTerm}；回退原始 ROM 名称。");
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    Log($"LaunchBox 街机名称解析失败：{searchTerm} - {ex.Message}；回退原始 ROM 名称。");
+                }
+            }
+
+            var detail = await launchBox!.LookupAsync(
+                original, mediaHttp, cancellationToken, launchBoxSearchTitle);
             if (detail is null) return null;
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
