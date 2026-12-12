@@ -67,8 +67,8 @@ public static class MameMachineIndex
 
         foreach (var candidate in candidates.ToArray())
         {
-            var cleaned = Regex.Replace(candidate, @"\\s*[\\(\\[].*?[\\)\\]]", " ");
-            cleaned = Regex.Replace(cleaned, @"\\s+", " ").Trim(' ', '-', ':');
+            var cleaned = Regex.Replace(candidate, @"\s*[\(\[].*?[\)\]]", " ");
+            cleaned = Regex.Replace(cleaned, @"\s+", " ").Trim(' ', '-', ':');
             Add(cleaned);
         }
         return candidates;
