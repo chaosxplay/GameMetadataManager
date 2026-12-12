@@ -86,14 +86,14 @@ internal static class GmmTheme
                     group.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular);
                     break;
 
-                case Label label:
-                    label.ForeColor = label.Enabled ? TextPrimary : TextDisabled;
-                    break;
-
                 case LinkLabel link:
                     link.LinkColor = ColorTranslator.FromHtml("#A8C7E8");
                     link.ActiveLinkColor = ColorTranslator.FromHtml("#D0E2F5");
                     link.VisitedLinkColor = ColorTranslator.FromHtml("#B5A6D8");
+                    break;
+
+                case Label label:
+                    label.ForeColor = label.Enabled ? TextPrimary : TextDisabled;
                     break;
 
                 case TextBox textBox:
