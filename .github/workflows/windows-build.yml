@@ -29,22 +29,37 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Shared offline datasets are maintained on main by the repository owner.
+      - name: Checkout bundled datasets
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: bundled-datasets
+          sparse-checkout: |
+            src/GameMetadataManager/Resources/MameMachineIndex.json.gz
+            RomNameCN
+
+      - name: Prepare bundled datasets
+        shell: pwsh
+        run: |
+          $sourceIndex = "bundled-datasets/src/GameMetadataManager/Resources/MameMachineIndex.json.gz"
+          if (-not (Test-Path -LiteralPath $sourceIndex -PathType Leaf)) {
+            throw "The repository's embedded MAME index is missing: $sourceIndex"
+          }
+          New-Item -ItemType Directory -Force -Path "src/GameMetadataManager/Resources" | Out-Null
+          Copy-Item -LiteralPath $sourceIndex -Destination "src/GameMetadataManager/Resources/MameMachineIndex.json.gz" -Force
+          $romNameSource = "bundled-datasets/RomNameCN"
+          if (-not (Test-Path -LiteralPath $romNameSource -PathType Container)) {
+            throw "The repository's RomNameCN dataset directory is missing."
+          }
+          $csvFiles = @(Get-ChildItem -LiteralPath $romNameSource -Filter "*.csv" -File)
+          if ($csvFiles.Count -lt 1) { throw "No RomNameCN CSV files were found in the repository." }
+          Write-Host "Prepared embedded MAME index and $($csvFiles.Count) RomNameCN CSV files."
+
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-
-      - name: Generate embedded MAME name index
-        shell: pwsh
-        run: |
-          $archive = Join-Path $env:RUNNER_TEMP "mame0289lx.zip"
-          $url = "https://github.com/mamedev/mame/releases/download/mame0289/mame0289lx.zip"
-          Invoke-WebRequest -Uri $url -OutFile $archive
-          $expected = "d5d8f40223aef8afddbb846c003402d4e348d07d3a867e6686267895ddbd2817"
-          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -ne $expected) { throw "Official MAME listxml archive SHA-256 mismatch." }
-          New-Item -ItemType Directory -Force -Path "src/GameMetadataManager/Resources" | Out-Null
-          python tools/build_mame_index.py $archive "src/GameMetadataManager/Resources/MameMachineIndex.json.gz" "0.289"
 
       - name: Restore
         run: dotnet restore GameMetadataManager.sln
@@ -160,7 +175,8 @@ jobs:
           Keep the complete App folder next to the launcher.
           '@ | Set-Content -Path "publish/使用说明.txt" -Encoding UTF8
           New-Item -ItemType Directory -Force -Path "publish/conf", "publish/GameData", "publish/RomNameCN" | Out-Null
-          New-Item -ItemType File -Force -Path "publish/conf/.keep", "publish/GameData/.keep", "publish/RomNameCN/.keep" | Out-Null
+          Copy-Item -Path "bundled-datasets/RomNameCN/*.csv" -Destination "publish/RomNameCN/" -Force
+          New-Item -ItemType File -Force -Path "publish/conf/.keep", "publish/GameData/.keep" | Out-Null
 
       - name: Generate SHA-256 checksums
         shell: pwsh
