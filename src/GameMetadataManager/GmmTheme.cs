@@ -35,6 +35,9 @@ internal static class GmmTheme
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int valueSize);
 
+    public static void Apply(Control.ControlCollection controls) =>
+        ApplyControls(controls, mainWindow: false);
+
     public static void Apply(Form form, bool mainWindow = false)
     {
         form.Font = new Font("Microsoft YaHei UI", 9F);
@@ -78,6 +81,11 @@ internal static class GmmTheme
 
                 case Button button:
                     ApplyButton(button);
+                    break;
+
+                case TabPage tabPage:
+                    tabPage.BackColor = PageBackground;
+                    tabPage.ForeColor = TextPrimary;
                     break;
 
                 case GroupBox group:
