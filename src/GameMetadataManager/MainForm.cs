@@ -397,21 +397,42 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         var localizationInfo = new Label
         {
-            Dock = DockStyle.Top, AutoSize = true, Font = new Font("Microsoft YaHei UI", 9F),
+            Dock = DockStyle.Fill, AutoSize = false, Font = new Font("Microsoft YaHei UI", 9F),
             ForeColor = Color.FromArgb(71, 85, 105),
-            Text = "自动下载并使用 RomNameCN 平台 CSV 对照表。\r\n\r\n" +
-                   "目录：" + AppPaths.RomNameCnDirectory + "\r\n\r\n" +
-                   "格式示例（首行是表头）：\r\n" +
-                   "Name EN,Name CN\r\n" +
-                   "The Legend of Zelda (USA),塞尔达传说"
+            Text = "数据来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。\r\n\r\n" +
+                   "数据目录：" + AppPaths.RomNameCnDirectory + "\r\n" +
+                   "街机平台将同时查询 arcade.csv、cps1.csv、cps2.csv、cps3.csv。\r\n\r\n" +
+                   "来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。"
         };
         var romNameActions = new FlowLayoutPanel
         {
             Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = false, Padding = new Padding(0, 4, 0, 0), Margin = Padding.Empty
         };
-        romNameActions.Controls.Add(CreateActionButton("更新 RomNameCN 对照表", async () => await UpdateRomNameCnAsync()));
         romNameActions.Controls.Add(CreateActionButton("匹配中文名称", async () => await ApplyRomNameCnAsync()));
+        var romNameSourceLink = new LinkLabel
+        {
+            Text = "RomNameCN 项目主页：https://github.com/yingw/rom-name-cn",
+            AutoSize = true, Dock = DockStyle.Top, Font = new Font("Microsoft YaHei UI", 8.5F),
+            LinkColor = Color.FromArgb(37, 99, 235), Margin = new Padding(3, 5, 3, 4)
+        };
+        romNameSourceLink.LinkClicked += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://github.com/yingw/rom-name-cn") { UseShellExecute = true }); }
+            catch (Exception ex) { Log("无法打开 RomNameCN 项目主页：" + ex.Message); }
+        };
+        var romNameInfoPanel = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            Padding = Padding.Empty, Margin = Padding.Empty, AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink
+        };
+        romNameInfoPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        romNameInfoPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        romNameInfoPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        romNameInfoPanel.Controls.Add(localizationInfo, 0, 0);
+        romNameInfoPanel.Controls.Add(romNameSourceLink, 0, 1);
+
         var romNameContent = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
@@ -420,8 +441,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         romNameContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         romNameContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        localizationInfo.Dock = DockStyle.Fill;
-        romNameContent.Controls.Add(localizationInfo, 0, 0);
+        romNameContent.Controls.Add(romNameInfoPanel, 0, 0);
         romNameContent.Controls.Add(romNameActions, 0, 1);
         romNamePanel.Controls.Add(romNameContent);
 
@@ -1479,16 +1499,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
-        SetBusy(true, "正在检查 RomNameCN 数据…");
+        SetBusy(true, "正在匹配本地 RomNameCN 数据…");
         try
         {
-            var settings = await _settingsStore.LoadAsync();
             var platformIds = _games.Select(game => game.PlatformId)
                 .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            Log("RomNameCN：准备加载平台表：" + string.Join("、", platformIds));
-            var downloaded = await _romNameCnStore.EnsureTablesAsync(platformIds, settings);
-            if (downloaded > 0) Log($"首次自动下载 RomNameCN 平台表：{downloaded} 个");
+            Log("RomNameCN：仅使用本地平台表：" + string.Join("、", platformIds));
             var result = await Task.Run(() => _romNameCnStore.ApplyLocalTables(_games));
             RefreshGameRows();
             _statusLabel.Text = $"RomNameCN 已应用 {result.Applied} 个中文名称（请保存 gamelist.xml）";
@@ -1497,16 +1514,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 : string.Join("、", result.MissingPlatforms.Select(id =>
                 {
                     if (id == "未识别平台") return "未识别平台（请在顶部选择平台）";
-                    var csvName = RomNameCnStore.GetCsvFileName(id);
+                    var csvNames = RomNameCnStore.GetCsvFileNames(id);
                     var platform = PlatformDefinition.All.FirstOrDefault(item =>
                         item.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
-                    return csvName is not null
-                        ? $"{csvName}（{platform?.DisplayName ?? id}）"
+                    return csvNames.Count > 0
+                        ? $"{string.Join("、", csvNames)}（{platform?.DisplayName ?? id}）"
                         : $"{id}（RomNameCN 暂无对应数据表）";
                 }));
             Log($"RomNameCN 结果：应用 {result.Applied}，读取平台表 {result.TablesLoaded}，缺少平台表 {result.TablesMissing}，未匹配游戏 {result.UnmatchedGames}。");
-            var saveAnswer = ShowMessage(this,                $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
-                $"缺少的数据表：{missingDetails}\r\n\r\n数据目录：{AppPaths.RomNameCnDirectory}\r\n数据格式：RomNameCN 上游 CSV（Name EN、Name CN）\r\n\r\n是否现在保存 gamelist.xml？",
+            var saveAnswer = ShowMessage(this, $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取本地数据表：{result.TablesLoaded}\r\n缺少平台数据表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
+                $"缺少的数据表：{missingDetails}\r\n\r\n数据来源：RomNameCN 开源项目（https://github.com/yingw/rom-name-cn）\r\n数据目录：{AppPaths.RomNameCnDirectory}\r\n\r\n是否现在保存 gamelist.xml？",
                 "中文名称匹配结果", MessageBoxButtons.YesNo,
                 result.TablesMissing > 0 || result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information,
                 MessageBoxDefaultButton.Button1);
@@ -1898,38 +1915,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             SetBusy(false);
         }
-    }
-
-    private async Task UpdateRomNameCnAsync()
-    {
-        var selectedPlatformId = ResolvePlatformId(_localizationPlatformBox.Text);
-        var platformIds = selectedPlatformId is not null
-            ? new[] { selectedPlatformId }
-            : _games.Select(game => string.IsNullOrWhiteSpace(game.PlatformId) ? "" : game.PlatformId)
-                .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
-                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        if (platformIds.Length == 0)
-        {
-            ShowMessage(this, "请先载入 gamelist.xml，并在本页顶部选择游戏平台。", "没有平台信息",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-
-        SetBusy(true, "正在更新 RomNameCN CSV 数据…");
-        try
-        {
-            var settings = await _settingsStore.LoadAsync();
-            var count = await _romNameCnStore.UpdateTablesAsync(platformIds, settings);
-            Log($"RomNameCN 更新完成：下载/覆盖 {count} 个平台表");
-            ShowMessage(this, $"RomNameCN 数据更新完成。\r\n更新文件：{count} 个\r\n本地目录：{AppPaths.RomNameCnDirectory}",
-                "更新完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-        catch (Exception ex)
-        {
-            Log("RomNameCN 更新失败：" + ex.Message);
-            ShowMessage(this, ex.Message, "RomNameCN 更新失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-        finally { SetBusy(false); }
     }
 
     private async Task ApplyPlatformToAllGamesAsync()
@@ -2906,7 +2891,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var settings = await _settingsStore.LoadAsync();
             using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
             using var tgdb = provider == "TheGamesDB" ? new TheGamesDbClient(settings) : null;
-            using var arcade = provider is "ArcadeDB" or "SteamGridDB" or "LaunchBox" ? new ArcadeDbClient(settings) : null;
+            using var arcade = provider == "ArcadeDB" ? new ArcadeDbClient(settings) : null;
             using var igdb = provider == "IGDB" ? new IgdbClient(settings) : null;
             using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
             using var pcStore = provider is "GOG" or "Steam" or "SteamGridDB" ? new PcStoreClient(settings) : null;
@@ -3075,33 +3060,44 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 // LaunchBox stores arcade games under their display titles, while
                 // MAME ROM filenames are short set names such as "19xxj".
-                // Resolve the canonical title through ArcadeDB before searching
-                // the LaunchBox index; fall back to the original ROM name on a miss.
-                try
+                // Resolve MAME short names from the embedded offline index.
+                // This requires no ArcadeDB request and works without network access.
+                var mameRomName = string.IsNullOrWhiteSpace(original.FileName)
+                    ? original.RomPath : original.FileName;
+                if (MameMachineIndex.TryResolveTitle(mameRomName, out var mameTitle))
                 {
-                    var arcadeMatch = await arcade!.LookupRomSetAsync(
-                        platformId,
-                        string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
-                        cancellationToken: cancellationToken);
-                    if (!string.IsNullOrWhiteSpace(arcadeMatch?.Title))
-                    {
-                        launchBoxSearchTitle = arcadeMatch.Title;
-                        Log($"LaunchBox 街机名称解析成功：{searchTerm} → {launchBoxSearchTitle}（ArcadeDB）");
-                    }
-                    else
-                    {
-                        Log($"LaunchBox 街机名称解析未命中：{searchTerm}；回退原始 ROM 名称。");
-                    }
+                    launchBoxSearchTitle = mameTitle;
+                    Log($"LaunchBox 街机名称解析成功：{searchTerm} → {launchBoxSearchTitle}（本地 MAME {MameMachineIndex.Version}，{MameMachineIndex.Count:N0} 条记录）");
                 }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex)
+                else
                 {
-                    Log($"LaunchBox 街机名称解析失败：{searchTerm} - {ex.Message}；回退原始 ROM 名称。");
+                    Log($"LaunchBox 街机名称解析未命中：{searchTerm}；回退原始 ROM 名称。");
                 }
             }
 
-            var detail = await launchBox!.LookupAsync(
-                original, mediaHttp, cancellationToken, launchBoxSearchTitle);
+            LaunchBoxGame? detail = null;
+            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(launchBoxSearchTitle))
+            {
+                var candidates = MameMachineIndex.GetSearchTitleCandidates(
+                    string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName);
+                foreach (var candidate in candidates)
+                {
+                    detail = await launchBox!.LookupAsync(
+                        original, mediaHttp, cancellationToken, candidate);
+                    if (detail is not null)
+                    {
+                        if (!candidate.Equals(launchBoxSearchTitle, StringComparison.OrdinalIgnoreCase))
+                            Log($"LaunchBox 街机名称回退匹配成功：{searchTerm} → {candidate} → {detail.Name}");
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                detail = await launchBox!.LookupAsync(
+                    original, mediaHttp, cancellationToken, launchBoxSearchTitle);
+            }
             if (detail is null) return null;
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
@@ -3147,27 +3143,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var steamGridSearchTitle = searchTerm;
             if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
             {
-                // Arcade ROM filenames are MAME short names (for example, "altbeastj"),
-                // not display titles. Resolve the short name through ArcadeDB before
-                // querying SteamGridDB so autocomplete can find the canonical title.
-                try
+                // Arcade ROM filenames are MAME short names. Resolve them from
+                // the embedded offline index before querying SteamGridDB.
+                if (MameMachineIndex.TryResolveTitle(original.FileName, out var mameTitle))
                 {
-                    var arcadeMatch = await arcade!.LookupRomSetAsync(
-                        platformId, original.FileName, cancellationToken: cancellationToken);
-                    if (!string.IsNullOrWhiteSpace(arcadeMatch?.Title))
-                    {
-                        steamGridSearchTitle = arcadeMatch.Title;
-                        Log($"SteamGridDB 街机名称解析：{searchTerm} → {steamGridSearchTitle}（ArcadeDB）");
-                    }
-                    else
-                    {
-                        Log($"SteamGridDB 街机名称解析未命中：{searchTerm}；将尝试原始 ROM 名称。");
-                    }
+                    steamGridSearchTitle = mameTitle;
+                    Log($"SteamGridDB 街机名称解析：{searchTerm} → {steamGridSearchTitle}（本地 MAME {MameMachineIndex.Version}）");
                 }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex)
+                else
                 {
-                    Log($"SteamGridDB 街机名称解析失败：{searchTerm} - {ex.Message}；将尝试原始 ROM 名称。");
+                    Log($"SteamGridDB 街机名称解析未命中：{searchTerm}；将尝试原始 ROM 名称。");
                 }
             }
 
