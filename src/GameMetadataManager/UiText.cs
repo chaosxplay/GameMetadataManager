@@ -44,9 +44,9 @@ internal static class UiText
     private static readonly Dictionary<string, string> English = new(StringComparer.Ordinal)
     {
         ["游戏资料管理器 - Game Metadata Manager"] = "Game Metadata Manager",
-        ["游戏刮削"] = "Game Scraping", ["简介翻译"] = "Description Translation",
+        ["资料刮削"] = "Metadata Scraping", ["游戏刮削"] = "Game Scraping", ["简介翻译"] = "Description Translation",
         ["关于"] = "About", ["软件简介"] = "About the Software",
-        ["作者信息"] = "Author", ["版权与许可"] = "Copyright & License",
+        ["作者信息"] = "Author", ["版本：v1.0.0"] = "Version: v1.0.0", ["（未验证）"] = "(Unverified)", ["版权与许可"] = "Copyright & License",
         ["鸣谢资料来源"] = "Acknowledgements",
         ["Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。"] = "Game Metadata Manager (GMM) is a free and open-source game metadata management tool for Windows x64.",
         ["支持扫描和识别 ROM、通过多个在线资料来源获取游戏信息与媒体、管理封面/截图/Logo/背景图等资源，"] = "It scans and identifies ROMs, retrieves game information and media from multiple online providers, and manages covers, screenshots, logos, and backgrounds. ",
@@ -74,7 +74,7 @@ internal static class UiText
         ["HFSDB — HFS-Play / HFS-DB 社区（当前版本尚未接入，暂不可用）"] = "HFSDB — HFS-Play / HFS-DB community (not yet integrated; unavailable in this version)",
         ["感谢所有资料库维护者、开发者和社区成员长期整理、维护并分享游戏资料与媒体。各来源的使用均应遵守其自身服务条款及内容授权要求。"] = "Thank you to all database maintainers, developers, and community members who organize, maintain, and share game data and media. Use of each provider must comply with its own terms of service and content licensing requirements.",
         ["列表编辑"] = "Game List", ["资料来源"] = "Metadata Sources", ["其他设置"] = "Settings",
-        ["选择游戏目录、识别平台，并执行单个或批量刮削任务。"] = "Select a game folder, identify the platform, and scrape one or multiple games.",
+        ["选择游戏目录、识别平台，并执行单个或批量刮削任务。"] = "Select a game folder, identify the platform, and scrape one or multiple games.", ["尚未完成正式验证，暂不可用于刮削。"] = "Not yet fully verified; unavailable for scraping.",
         ["ROM 目录："] = "ROM Folder:", ["选择目录并扫描"] = "Select Folder & Scan",
         ["平台："] = "Platform:", ["刮削来源："] = "Scraping Source:",
         ["全选"] = "Select All", ["清空选择"] = "Clear Selection",
