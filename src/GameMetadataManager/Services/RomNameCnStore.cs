@@ -1,5 +1,4 @@
 using GameMetadataManager.Domain;
-using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -40,58 +39,13 @@ public sealed class RomNameCnStore
             ["wsc"] = CsvFiles[27], ["wonderswancolor"] = CsvFiles[27], ["ngp"] = CsvFiles[28], ["ngpc"] = CsvFiles[29]
         };
 
-    public static string? GetCsvFileName(string platformId) =>
-        PlatformFiles.TryGetValue(platformId.Trim(), out var fileName) ? fileName : null;
+    private static readonly string[] ArcadeCsvFiles = ["arcade.csv", "cps1.csv", "cps2.csv", "cps3.csv"];
 
-    public async Task<int> EnsureTablesAsync(IEnumerable<string> platformIds, AppSettings settings, CancellationToken token = default)
-    {
-        Directory.CreateDirectory(AppPaths.RomNameCnDirectory);
-        var required = platformIds
-            .Where(id => !string.IsNullOrWhiteSpace(id))
-            .Select(id => PlatformFiles.TryGetValue(id.Trim(), out var file) ? file : null)
-            .Where(file => file is not null)
-            .Cast<string>()
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        var missing = required.Where(file =>
-            !File.Exists(Path.Combine(AppPaths.RomNameCnDirectory, file))).ToArray();
-        if (missing.Length == 0) return 0;
-        return await DownloadTablesAsync(missing, settings, token);
-    }
-
-    public Task<int> UpdateTablesAsync(IEnumerable<string> platformIds, AppSettings settings, CancellationToken token = default) =>
-        DownloadTablesAsync(CsvFiles, settings, token);
-
-    private static async Task<int> DownloadTablesAsync(IEnumerable<string> files, AppSettings settings, CancellationToken token)
-    {
-        Directory.CreateDirectory(AppPaths.RomNameCnDirectory);
-        using var http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromSeconds(45));
-        var downloaded = 0;
-        var failures = new List<string>();
-        foreach (var fileName in files.Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            token.ThrowIfCancellationRequested();
-            var destination = Path.Combine(AppPaths.RomNameCnDirectory, fileName);
-            var temporary = destination + ".download";
-            try
-            {
-                var url = "https://raw.githubusercontent.com/yingw/rom-name-cn/master/" + Uri.EscapeDataString(fileName);
-                var csv = await http.GetStringAsync(url, token);
-                if (string.IsNullOrWhiteSpace(csv) || !csv.Contains(',')) throw new InvalidDataException("CSV 内容为空或格式无效。");
-                await File.WriteAllTextAsync(temporary, csv, new UTF8Encoding(false), token);
-                File.Move(temporary, destination, true);
-                downloaded++;
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                failures.Add(fileName + "：" + ex.Message);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
-        }
-        if (failures.Count > 0)
-            throw new InvalidOperationException($"ROM Name CN 下载完成，但有 {failures.Count} 个文件失败。\n" + string.Join("\n", failures));
-        return downloaded;
-    }
+    public static IReadOnlyList<string> GetCsvFileNames(string platformId) =>
+        platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase)
+            ? ArcadeCsvFiles
+            : PlatformFiles.TryGetValue(platformId.Trim(), out var fileName)
+                ? [fileName] : [];
 
     public RomNameCnResult ApplyLocalTables(IList<GameMetadata> games)
     {
@@ -109,21 +63,29 @@ public sealed class RomNameCnStore
                 unmatched += group.Count();
                 continue;
             }
-            if (!PlatformFiles.TryGetValue(group.Key, out var fileName))
+            var fileNames = GetCsvFileNames(group.Key);
+            if (fileNames.Count == 0)
             {
                 missingPlatforms.Add(group.Key);
                 unmatched += group.Count();
                 continue;
             }
-            var path = Path.Combine(AppPaths.RomNameCnDirectory, fileName);
-            if (!File.Exists(path))
+            var existingPaths = fileNames
+                .Select(fileName => Path.Combine(AppPaths.RomNameCnDirectory, fileName))
+                .Where(File.Exists).ToArray();
+            if (existingPaths.Length == 0)
             {
                 missingPlatforms.Add(group.Key);
                 unmatched += group.Count();
                 continue;
             }
-            var table = LoadTable(path);
-            loaded++;
+            var table = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var path in existingPaths)
+            {
+                foreach (var entry in LoadTable(path))
+                    table.TryAdd(entry.Key, entry.Value);
+                loaded++;
+            }
             foreach (var game in group)
             {
                 // Prefer the scanner's explicit filename, then fall back to the ROM path.
