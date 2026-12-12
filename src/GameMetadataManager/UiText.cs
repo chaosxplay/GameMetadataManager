@@ -432,6 +432,38 @@ internal static class UiText
         
         
         
+        ["以下游戏的平台尚未明确识别，批量刮削不会猜测平台 ID：\\r\\n"] = "The platforms for the following games have not been identified. Batch scraping will not guess platform IDs:\\r\\n",
+        ["\\r\\n\\r\\n请在“游戏选择”页的目录平台输入框中填写该目录对应的平台名称，再重新刮削。"] = "\\r\\n\\r\\nEnter the correct platform for this folder in the Platform field on the Metadata Scraping page, then scrape again.",
+        ["已匹配的游戏将跳过；每个平台只解析一次系统 ID；请求之间会加入间隔。\\r\\n\\r\\n"] = "Already matched games will be skipped. Each platform system ID is resolved once, with a delay between requests.\\r\\n\\r\\n",
+        ["如果 ScreenScraper 返回频率或每日额度限制（HTTP 429/430/431），任务会立即停止，避免继续消耗额度。\\r\\n\\r\\n是否继续？"] = "If ScreenScraper reports a rate or daily quota limit (HTTP 429/430/431), the task stops immediately to avoid further quota usage.\\r\\n\\r\\nContinue?",
+        ["未填写 ScreenScraper 个人账号：跳过个人配额读取，媒体下载使用单线程和保守请求频率。"] = "No personal ScreenScraper account was entered. Personal quota checks are skipped; media downloads use a single thread and conservative request pacing.",
+        ["\\r\\n\\r\\n已检测到 ScreenScraper 配额或频率限制，任务已提前停止。"] = "\\r\\n\\r\\nA ScreenScraper quota or rate limit was detected. The task was stopped early.",
+        ["\\r\\n\\r\\n请保存 gamelist.xml 以保留匹配资料和游戏 ID。"] = "\\r\\n\\r\\nSave gamelist.xml to keep the matched metadata and game IDs.",
+        ["MobyGames 按 Skyscraper 的策略，每批最多处理 35 个 ROM。\\r\\n\\r\\n"] = "Following Skyscraper's strategy, MobyGames processes up to 35 ROMs per batch.\\r\\n\\r\\n",
+        ["其余游戏可在下一批中继续刮削。"] = "The remaining games can be scraped in the next batch.",
+        ["MobyGames 批次数量限制"] = "MobyGames Batch Limit",
+        ["额度"] = "Quota",
+        ["频率限制"] = "Rate Limit",
+        ["请求过于频繁"] = "Too Many Requests",
+        ["批量任务："] = "Batch task: ",
+        ["多选刮削任务失败："] = "Multi-selection scraping failed: ",
+        ["ScreenScraper 已停止"] = "ScreenScraper stopped",
+        ["多选刮削结果"] = "Multi-selection Scraping Results",
+        ["ScreenScraper 未找到匹配游戏"] = "ScreenScraper found no matching game",
+        ["ScreenScraper 刮削失败"] = "ScreenScraper scraping failed",
+        ["切换资料来源"] = "Switch Metadata Source",
+        ["切换资料来源前已保存当前 gamelist.xml："] = "The current gamelist.xml was saved before switching metadata sources: ",
+        ["SteamGridDB 需要 API Key。请先在「资料来源」页面填写 API Key，再开始刮削。"] = "SteamGridDB requires an API key. Enter it on the Metadata Sources page before scraping.",
+        ["SteamGridDB 尚未配置"] = "SteamGridDB Not Configured",
+        ["正在准备 LaunchBox 本地资料索引（首次运行需要下载并导入 XML）…"] = "Preparing the local LaunchBox metadata index (the XML package must be downloaded and imported on first run)…",
+        ["LaunchBox 本地资料索引已就绪："] = "The local LaunchBox metadata index is ready: ",
+        ["任务初始化失败："] = "Task initialization failed: ",
+        ["\\r\\n\\r\\n详情：\\r\\n"] = "\\r\\n\\r\\nDetails:\\r\\n",
+        ["任务会逐项执行，已存在的文件默认跳过；可在媒体选择窗口勾选覆盖。遇到 API 配额限制会自动停止。\\r\\n\\r\\n是否继续？"] = "Tasks run one item at a time. Existing files are skipped by default; select overwrite in the media dialog to replace them. Processing stops automatically if an API quota limit is reached.\\r\\n\\r\\nContinue?",
+        ["\\r\\n\\r\\n详细信息：\\r\\n"] = "\\r\\n\\r\\nDetails:\\r\\n",
+        ["\\r\\n\\r\\n请保存 gamelist.xml 以保留下载后的媒体路径。"] = "\\r\\n\\r\\nSave gamelist.xml to retain the downloaded media paths.",
+        ["已在默认浏览器搜索游戏名称（"] = "Searched for the game title in the default browser (",
+        ["释放 WebView2 播放器时发生错误："] = "Error while disposing the WebView2 player: ",
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
