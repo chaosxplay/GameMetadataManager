@@ -2154,7 +2154,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             try
             {
                 var result = await client.DownloadMediaAsync(
-                    media, mediaFolder, fileBaseName, game.ScreenScraperMediaAssets, cancellationToken);
+                    media, mediaFolder, fileBaseName, game.ScreenScraperMediaAssets,
+                    cancellationToken, overwriteExisting: false);
                 if (result.Downloaded)
                 {
                     game.Media[media.Key] = result.FilePath;
@@ -3611,7 +3612,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                                 mediaFolder,
                                 fileBaseName,
                                 game.ScreenScraperMediaAssets,
-                                token);
+                                token,
+                                selection.OverwriteExisting);
                             if (result.Downloaded)
                             {
                                 lock (mediaStateLock) game.Media[media.Key] = result.FilePath;
@@ -3756,7 +3758,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     media,
                     mediaFolder,
                     fileBaseName,
-                    game.ScreenScraperMediaAssets);
+                    game.ScreenScraperMediaAssets,
+                    overwriteExisting: selection.OverwriteExisting);
                 results.Add(result);
                 if (result.Downloaded)
                     game.Media[media.Key] = result.FilePath;
@@ -3954,6 +3957,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var order = new[] { "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw", "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB", "HFSDB" };
             var entries = DiscoverGameMediaFiles(game)
                 .OrderBy(x => { var i = Array.FindIndex(order, p => p.Equals(x.Provider, StringComparison.OrdinalIgnoreCase)); return i < 0 ? int.MaxValue : i; })
+                .ThenBy(x => x.Key.Equals("manual", StringComparison.OrdinalIgnoreCase) || x.Key.Equals("game_manual", StringComparison.OrdinalIgnoreCase) ? 0 :
+                    x.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || x.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
                 .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
 
             var metadataEntries = DiscoverGameInfoEntries(game);
@@ -3974,7 +3979,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     AddScrapeTextCard("游戏基本资料", gameInfo);
 
                 foreach (var item in entries.Where(item =>
-                    item.Provider.Equals(provider, StringComparison.OrdinalIgnoreCase)))
+                    item.Provider.Equals(provider, StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(item => item.Key.Equals("manual", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("game_manual", StringComparison.OrdinalIgnoreCase) ? 0 :
+                        item.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
+                    .ThenBy(item => item.Key, StringComparer.OrdinalIgnoreCase))
                     AddScrapeMediaCard(item.Key, item.Path);
             }
 
@@ -4065,7 +4073,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             "covers" => "cover", "screenshots" => "screenshot", "titlescreens" => "titlescreen",
             "wheels" => "wheel", "marquees" => "marquee", "fanart" => "fanart",
-            "bezels" => "bezel", "videos" => "video", "manuals" => "manual",
+            "bezels" => Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-4-3", StringComparison.OrdinalIgnoreCase) ? "bezel-4-3" :
+                Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-16-9", StringComparison.OrdinalIgnoreCase) ? "bezel-16-9" : "bezel",
+            "videos" => "video", "manuals" => "manual",
             _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
                  Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
         };
@@ -4240,7 +4250,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             void OpenPdf(object? sender, EventArgs e)
             {
                 try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-                catch (Exception ex) { ShowMessage(this, ex.Message, "无法打开 PDF 说明书", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch (Exception ex) { ShowMessage(this, ex.Message, "无法打开 PDF 游戏手册", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
             manualIcon.Click += OpenPdf;
             preview.Controls.Add(manualIcon);
@@ -4259,7 +4269,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         "image" or "cover" => "游戏封面", "screenshot" => "游戏截图",
         "titlescreen" or "title" => "标题画面", "wheel" or "logo" => "Wheel 标志",
         "fanart" or "background" => "FanArt 背景图", "video" or "mixvideo" => "视频",
-        "manual" or "game_manual" => "游戏说明书", "bezel" => "Bezel 模拟边框",
+        "manual" or "game_manual" => "游戏手册",
+        "bezel-4-3" => "Bezel（4:3）", "bezel-16-9" => "Bezel（16:9）", "bezel" => "Bezel 模拟边框",
         "marquee" or "banner" => "Banner 标志", _ => key
     };
 
@@ -4479,8 +4490,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
         var safeMediaKey = new string(mediaKey.Select(ch =>
             invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
-        var pattern = (string.IsNullOrWhiteSpace(safeBaseName) ? "game" : safeBaseName) +
-            "-" + (string.IsNullOrWhiteSpace(safeMediaKey) ? "media" : safeMediaKey) + ".*";
+        var safeName = string.IsNullOrWhiteSpace(safeBaseName) ? "game" : safeBaseName;
+        if (mediaKey.Equals("bezel", StringComparison.OrdinalIgnoreCase))
+        {
+            var fourByThree = Directory.EnumerateFiles(mediaFolder, safeName + "-bezel-4-3.*")
+                .FirstOrDefault(path => new FileInfo(path).Length > 0);
+            var sixteenByNine = Directory.EnumerateFiles(mediaFolder, safeName + "-bezel-16-9.*")
+                .FirstOrDefault(path => new FileInfo(path).Length > 0);
+            return fourByThree is not null && sixteenByNine is not null ? fourByThree : null;
+        }
+        var pattern = safeName + "-" + (string.IsNullOrWhiteSpace(safeMediaKey) ? "media" : safeMediaKey) + ".*";
         return Directory.EnumerateFiles(mediaFolder, pattern)
             .Where(path => new FileInfo(path).Length > 0)
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
