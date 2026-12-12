@@ -14,6 +14,7 @@ public sealed class LaunchBoxClient : IDisposable
 {
     private readonly string _configuredDatabasePath;
     private string? _resolvedDatabasePath;
+    private static readonly SemaphoreSlim DatabaseInitializationGate = new(1, 1);
 
     public LaunchBoxClient(AppSettings settings)
     {
@@ -28,6 +29,27 @@ public sealed class LaunchBoxClient : IDisposable
     {
         if (!string.IsNullOrWhiteSpace(_configuredDatabasePath))
             return _resolvedDatabasePath = Path.GetFullPath(_configuredDatabasePath);
+
+        await DatabaseInitializationGate.WaitAsync(cancellationToken);
+        try
+        {
+            var cacheDirectory = Path.Combine(AppPaths.ConfDirectory, "Cache", "LaunchBox");
+            Directory.CreateDirectory(cacheDirectory);
+            // A file-system lock also protects the shared cache when two GMM
+            // processes are started at the same time.
+            using var processLock = await AcquireCacheLockAsync(
+                Path.Combine(cacheDirectory, "LaunchBox.Metadata.lock"), cancellationToken);
+            return await EnsureCachedDatabaseAsync(http, cancellationToken);
+        }
+        finally
+        {
+            DatabaseInitializationGate.Release();
+        }
+    }
+
+    private async Task<string> EnsureCachedDatabaseAsync(
+        HttpClient http, CancellationToken cancellationToken)
+    {
         if (!string.IsNullOrWhiteSpace(_resolvedDatabasePath) && File.Exists(_resolvedDatabasePath))
             return _resolvedDatabasePath;
 
@@ -95,6 +117,25 @@ public sealed class LaunchBoxClient : IDisposable
         finally
         {
             if (File.Exists(temporaryDatabasePath)) File.Delete(temporaryDatabasePath);
+        }
+    }
+
+    private static async Task<FileStream> AcquireCacheLockAsync(
+        string lockPath, CancellationToken cancellationToken)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(60);
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                return new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                    FileShare.None, 1, FileOptions.Asynchronous);
+            }
+            catch (IOException) when (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(250, cancellationToken);
+            }
         }
     }
 
