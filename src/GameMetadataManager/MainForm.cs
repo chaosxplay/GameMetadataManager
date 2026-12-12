@@ -8,6 +8,8 @@ namespace GameMetadataManager;
 
 public sealed class MainForm : Form
 {
+    private static readonly Image GameBasicInfoIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png");
+    private static readonly Image GameManualIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
     private readonly RomScanner _scanner = new();
     private WebView2VideoPlayer? _activeWebView2Player;
     private readonly List<WebView2VideoPlayer> _webView2Players = [];
@@ -4099,7 +4101,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var iconArea = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(242, 244, 247), Cursor = Cursors.Hand };
         var gameIcon = new PictureBox
         {
-            Image = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png"),
+            Image = GameBasicInfoIcon,
             SizeMode = PictureBoxSizeMode.Zoom, Dock = DockStyle.Fill,
             BackColor = Color.Transparent, Cursor = Cursors.Hand
         };
@@ -4511,7 +4513,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            var image = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
+            var image = GameManualIcon;
             var bounds = ClientRectangle;
             bounds.Inflate(-8, -8);
             e.Graphics.DrawImage(image, bounds);
