@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace GameMetadataManager.Services;
 
@@ -40,6 +41,37 @@ public static class MameMachineIndex
         if (string.IsNullOrWhiteSpace(romFileName)) return false;
         var shortName = Path.GetFileNameWithoutExtension(romFileName.Trim());
         return Data.Value.Machines.TryGetValue(shortName, out machine);
+    }
+
+    /// <summary>
+    /// Returns LaunchBox search candidates in descending confidence:
+    /// exact MAME description, parent-set description, then a cleaned title
+    /// with region/revision annotations removed.
+    /// </summary>
+    public static IReadOnlyList<string> GetSearchTitleCandidates(string? romFileName)
+    {
+        if (!TryGetMachine(romFileName, out var machine) || machine is null)
+            return [];
+        var candidates = new List<string>();
+        void Add(string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value) &&
+                !candidates.Contains(value.Trim(), StringComparer.OrdinalIgnoreCase))
+                candidates.Add(value.Trim());
+        }
+
+        Add(machine.Description);
+        if (!string.IsNullOrWhiteSpace(machine.CloneOf) &&
+            Data.Value.Machines.TryGetValue(machine.CloneOf, out var parent))
+            Add(parent.Description);
+
+        foreach (var candidate in candidates.ToArray())
+        {
+            var cleaned = Regex.Replace(candidate, @"\\s*[\\(\\[].*?[\\)\\]]", " ");
+            cleaned = Regex.Replace(cleaned, @"\\s+", " ").Trim(' ', '-', ':');
+            Add(cleaned);
+        }
+        return candidates;
     }
 
     private static IndexData Load()
