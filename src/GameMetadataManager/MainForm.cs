@@ -399,7 +399,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             Dock = DockStyle.Fill, AutoSize = false, Font = new Font("Microsoft YaHei UI", 9F),
             ForeColor = Color.FromArgb(71, 85, 105),
-            Text = "使用随 GMM 发布包提供的 RomNameCN 本地 CSV 对照表，不会下载或联网更新。\r\n\r\n" +
+            Text = "数据来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。\r\n\r\n" +
                    "数据目录：" + AppPaths.RomNameCnDirectory + "\r\n" +
                    "街机平台将同时查询 arcade.csv、cps1.csv、cps2.csv、cps3.csv。\r\n\r\n" +
                    "来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。"
