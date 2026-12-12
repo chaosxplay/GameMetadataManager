@@ -428,12 +428,44 @@ public sealed class ScreenScraperClient : IDisposable
         string destinationDirectory,
         string fileBaseName,
         IReadOnlyList<ScreenScraperMediaAsset> mediaAssets,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool overwriteExisting = true)
     {
         ArgumentNullException.ThrowIfNull(media);
         ArgumentNullException.ThrowIfNull(mediaAssets);
         if (string.IsNullOrWhiteSpace(destinationDirectory))
             throw new ArgumentException("媒体输出目录不能为空。", nameof(destinationDirectory));
+
+        if (media.Key.Equals("bezel", StringComparison.OrdinalIgnoreCase))
+        {
+            var variantResults = new List<ScreenScraperMediaResult>();
+            var safeBaseName = SanitizeFileName(fileBaseName);
+            foreach (var variant in new[] { ("bezel-4-3", "4:3"), ("bezel-16-9", "16:9") })
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var existing = Directory.Exists(destinationDirectory)
+                    ? Directory.EnumerateFiles(destinationDirectory, safeBaseName + "-" + variant.Item1 + ".*")
+                        .FirstOrDefault(path => new FileInfo(path).Length > 0)
+                    : null;
+                if (!overwriteExisting && existing is not null)
+                {
+                    variantResults.Add(new ScreenScraperMediaResult(variant.Item1, false, "本地文件已存在，已跳过。", existing));
+                    continue;
+                }
+
+                var variantDefinition = media with { Key = variant.Item1, ApiName = variant.Item1 };
+                var result = await DownloadMediaAsync(variantDefinition, destinationDirectory,
+                    fileBaseName, mediaAssets, cancellationToken, overwriteExisting);
+                variantResults.Add(result);
+            }
+
+            var downloadedVariants = variantResults.Where(result => result.Downloaded).ToArray();
+            var summary = string.Join("；", variantResults.Select(result =>
+                $"{(result.Key.EndsWith("4-3", StringComparison.Ordinal) ? "4:3" : "16:9")}：{result.Message}"));
+            return new ScreenScraperMediaResult(media.Key, downloadedVariants.Length > 0,
+                summary, downloadedVariants.FirstOrDefault()?.FilePath ??
+                    variantResults.FirstOrDefault(result => !string.IsNullOrWhiteSpace(result.FilePath))?.FilePath ?? "");
+        }
 
         var asset = SelectMediaAsset(media, mediaAssets);
         if (asset is null)
@@ -906,6 +938,8 @@ public sealed class ScreenScraperClient : IDisposable
             "marquee" => new[] { "screenmarquee", "marquee" },
             "fanart" => new[] { "fanart" },
             "bezel" => new[] { "bezel-4-3", "bezel-16-9", "bezel-4-3-v", "bezel-16-9-v", "bezel-4-3-cocktail", "bezel-16-9-cocktail" },
+            "bezel-4-3" => new[] { "bezel-4-3", "bezel-4-3-v", "bezel-4-3-cocktail" },
+            "bezel-16-9" => new[] { "bezel-16-9", "bezel-16-9-v", "bezel-16-9-cocktail" },
             "video" => new[] { "video-normalized", "video" },
             "manual" => new[] { "manuel" },
             _ => Array.Empty<string>()
