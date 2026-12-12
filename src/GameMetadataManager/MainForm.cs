@@ -757,6 +757,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             "支持扫描和识别 ROM、通过多个在线资料来源获取游戏信息与媒体、管理封面/截图/Logo/背景图等资源，" +
             "并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译，" +
             "以及网络代理和本地资料管理功能。\r\n\r\n" +
+            "版本：v1.0.0\r\n\r\n" +
             "作者信息\r\n" +
             "作者 / 项目维护者：chaosxplay\r\n" +
             "项目：Game Metadata Manager（GMM）\r\n\r\n" +
