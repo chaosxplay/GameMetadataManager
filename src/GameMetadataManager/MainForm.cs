@@ -4080,6 +4080,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void AddScrapePreviewHeader(string title) =>
         _scrapeResultsPanel.Controls.Add(new Label { Text = title, AutoSize = false, Width = Math.Max(260, _scrapeResultsPanel.ClientSize.Width - 35), Height = 28, Margin = new Padding(2, 8, 2, 4), Font = new Font(Font, FontStyle.Bold) });
 
+    private static Image LoadEmbeddedIcon(string resourceName)
+    {
+        using var stream = typeof(MainForm).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException($"找不到内嵌图标资源：{resourceName}");
+        using var source = Image.FromStream(stream);
+        return new Bitmap(source);
+    }
+
     private void AddScrapeTextCard(string title, string content)
     {
         var card = new Panel
@@ -4089,28 +4097,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Padding = new Padding(8)
         };
         var iconArea = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(242, 244, 247), Cursor = Cursors.Hand };
-        var gameIcon = new Label
+        var gameIcon = new PictureBox
         {
-            Text = "🎮", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI Emoji", 42F), ForeColor = Color.FromArgb(37, 99, 235),
+            Image = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png"),
+            SizeMode = PictureBoxSizeMode.Zoom, Dock = DockStyle.Fill,
             BackColor = Color.Transparent, Cursor = Cursors.Hand
         };
-        var infoBadge = new Label
-        {
-            Text = "📋", Size = new Size(42, 42), TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI Emoji", 20F), BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle, Cursor = Cursors.Hand
-        };
-        void PositionInfoBadge()
-        {
-            infoBadge.Location = new Point(Math.Max(0, iconArea.ClientSize.Width - infoBadge.Width - 8),
-                Math.Max(0, iconArea.ClientSize.Height - infoBadge.Height - 8));
-        }
-        iconArea.Resize += (_, _) => PositionInfoBadge();
         iconArea.Controls.Add(gameIcon);
-        iconArea.Controls.Add(infoBadge);
-        PositionInfoBadge();
-        infoBadge.BringToFront();
         var caption = new Label
         {
             Text = title, Dock = DockStyle.Bottom, Height = 28,
@@ -4518,31 +4511,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            var g = e.Graphics;
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            var blue = Color.FromArgb(37, 99, 235);
-            var pageFill = Color.FromArgb(219, 234, 254);
-            var pen = new Pen(blue, 4F) { LineJoin = System.Drawing.Drawing2D.LineJoin.Round };
-            using var fill = new SolidBrush(pageFill);
-            var cx = ClientSize.Width / 2F;
-            var cy = ClientSize.Height / 2F - 2F;
-            var w = Math.Min(104F, ClientSize.Width * 0.54F);
-            var h = Math.Min(76F, ClientSize.Height * 0.58F);
-            var top = cy - h / 2F;
-            var bottom = cy + h / 2F;
-            var leftPage = new[] { new PointF(cx, top + 7), new PointF(cx - w / 2, top), new PointF(cx - w / 2, bottom - 5), new PointF(cx, bottom + 2) };
-            var rightPage = new[] { new PointF(cx, top + 7), new PointF(cx + w / 2, top), new PointF(cx + w / 2, bottom - 5), new PointF(cx, bottom + 2) };
-            g.FillPolygon(fill, leftPage);
-            g.FillPolygon(fill, rightPage);
-            g.DrawPolygon(pen, leftPage);
-            g.DrawPolygon(pen, rightPage);
-            g.DrawLine(pen, cx, top + 7, cx, bottom + 2);
-            using var detailPen = new Pen(Color.FromArgb(96, 165, 250), 2F);
-            g.DrawLine(detailPen, cx - w * 0.34F, cy - 9, cx - 8, cy - 5);
-            g.DrawLine(detailPen, cx - w * 0.34F, cy + 5, cx - 8, cy + 9);
-            g.DrawLine(detailPen, cx + 8, cy - 5, cx + w * 0.34F, cy - 9);
-            g.DrawLine(detailPen, cx + 8, cy + 9, cx + w * 0.34F, cy + 5);
-            pen.Dispose();
+            var image = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
+            var bounds = ClientRectangle;
+            bounds.Inflate(-8, -8);
+            e.Graphics.DrawImage(image, bounds);
         }
     }
 
