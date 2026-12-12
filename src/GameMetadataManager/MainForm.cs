@@ -4229,9 +4229,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (ext == ".pdf")
         {
-            var manualIcon = new ManualIconPanel
+            var manualIcon = new PictureBox
             {
-                Dock = DockStyle.Fill, BackColor = tileBackColor, Cursor = Cursors.Hand
+                Image = GameManualIcon,
+                SizeMode = PictureBoxSizeMode.CenterImage,
+                Dock = DockStyle.Fill,
+                BackColor = tileBackColor,
+                Cursor = Cursors.Hand
             };
             void OpenPdf(object? sender, EventArgs e)
             {
@@ -4492,24 +4496,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     };
     private void ShowNotReady(string feature) =>
         ShowMessage(this, $"{feature}正在开发中。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-    private sealed class ManualIconPanel : Panel
-    {
-        public ManualIconPanel()
-        {
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
-                     ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            base.OnPaint(e);
-            var image = GameManualIcon;
-            var x = (ClientSize.Width - image.Width) / 2;
-            var y = (ClientSize.Height - image.Height) / 2;
-            e.Graphics.DrawImageUnscaled(image, x, y);
-        }
-    }
 
     private sealed record PlatformChoice(string Id, string Name)
     {
