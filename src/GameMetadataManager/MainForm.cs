@@ -3067,8 +3067,29 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
             }
 
-            var detail = await launchBox!.LookupAsync(
-                original, mediaHttp, cancellationToken, launchBoxSearchTitle);
+            LaunchBoxGame? detail = null;
+            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(launchBoxSearchTitle))
+            {
+                var candidates = MameMachineIndex.GetSearchTitleCandidates(
+                    string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName);
+                foreach (var candidate in candidates)
+                {
+                    detail = await launchBox!.LookupAsync(
+                        original, mediaHttp, cancellationToken, candidate);
+                    if (detail is not null)
+                    {
+                        if (!candidate.Equals(launchBoxSearchTitle, StringComparison.OrdinalIgnoreCase))
+                            Log($"LaunchBox 街机名称回退匹配成功：{searchTerm} → {candidate} → {detail.Name}");
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                detail = await launchBox!.LookupAsync(
+                    original, mediaHttp, cancellationToken, launchBoxSearchTitle);
+            }
             if (detail is null) return null;
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
