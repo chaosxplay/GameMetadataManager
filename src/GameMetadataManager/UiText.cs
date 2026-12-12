@@ -476,6 +476,7 @@ internal static class UiText
         ["请先联系 Arcade Database 维护者，再测试或使用该资料来源。"] = "Please contact the Arcade Database maintainer before testing or using this provider.",
         ["ArcadeDB 服务连接成功，但未返回 pacman 测试记录。"] = "Connected to ArcadeDB, but no test record was returned for pacman.",
         ["ArcadeDB 连接成功，已取得 pacman 测试记录。"] = "Connected to ArcadeDB and retrieved the pacman test record.",
+        ["WebView2 视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\\\\r\\\\n\\\\r\\\\n"] = "WebView2 video player initialization failed. Make sure Microsoft Edge WebView2 Runtime is installed.\\\\r\\\\n\\\\r\\\\n",
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
