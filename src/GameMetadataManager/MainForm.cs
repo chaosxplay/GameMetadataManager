@@ -4350,7 +4350,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void ShowScrapeText(string title, string content)
     {
         using var viewer = new Form { Text = title, StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
-        viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = content, BackColor = Color.White });
+        viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = content, BackColor = GmmTheme.InputBackground });
+        GmmTheme.Apply(viewer);
         viewer.ShowDialog(this);
     }
 
