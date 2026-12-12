@@ -169,8 +169,10 @@ internal static class GmmTheme
                     ApplyToolStrip(strip);
                     break;
 
-                case Panel panel:
-                    panel.BackColor = mainWindow ? PageBackground : DialogBackground;
+                case SplitContainer split:
+                    split.BackColor = PageBackground;
+                    split.Panel1.BackColor = PageBackground;
+                    split.Panel2.BackColor = PageBackground;
                     break;
 
                 case FlowLayoutPanel flow:
@@ -181,10 +183,8 @@ internal static class GmmTheme
                     table.BackColor = mainWindow ? PageBackground : DialogBackground;
                     break;
 
-                case SplitContainer split:
-                    split.BackColor = PageBackground;
-                    split.Panel1.BackColor = PageBackground;
-                    split.Panel2.BackColor = PageBackground;
+                case Panel panel:
+                    panel.BackColor = mainWindow ? PageBackground : DialogBackground;
                     break;
             }
 
