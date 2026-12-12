@@ -2906,7 +2906,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var settings = await _settingsStore.LoadAsync();
             using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
             using var tgdb = provider == "TheGamesDB" ? new TheGamesDbClient(settings) : null;
-            using var arcade = provider is "ArcadeDB" or "SteamGridDB" or "LaunchBox" ? new ArcadeDbClient(settings) : null;
+            using var arcade = provider == "ArcadeDB" ? new ArcadeDbClient(settings) : null;
             using var igdb = provider == "IGDB" ? new IgdbClient(settings) : null;
             using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
             using var pcStore = provider is "GOG" or "Steam" or "SteamGridDB" ? new PcStoreClient(settings) : null;
@@ -3075,28 +3075,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 // LaunchBox stores arcade games under their display titles, while
                 // MAME ROM filenames are short set names such as "19xxj".
-                // Resolve the canonical title through ArcadeDB before searching
-                // the LaunchBox index; fall back to the original ROM name on a miss.
-                try
+                // Resolve MAME short names from the embedded offline index.
+                // This requires no ArcadeDB request and works without network access.
+                var mameRomName = string.IsNullOrWhiteSpace(original.FileName)
+                    ? original.RomPath : original.FileName;
+                if (MameMachineIndex.TryResolveTitle(mameRomName, out var mameTitle))
                 {
-                    var arcadeMatch = await arcade!.LookupRomSetAsync(
-                        platformId,
-                        string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
-                        cancellationToken: cancellationToken);
-                    if (!string.IsNullOrWhiteSpace(arcadeMatch?.Title))
-                    {
-                        launchBoxSearchTitle = arcadeMatch.Title;
-                        Log($"LaunchBox 街机名称解析成功：{searchTerm} → {launchBoxSearchTitle}（ArcadeDB）");
-                    }
-                    else
-                    {
-                        Log($"LaunchBox 街机名称解析未命中：{searchTerm}；回退原始 ROM 名称。");
-                    }
+                    launchBoxSearchTitle = mameTitle;
+                    Log($"LaunchBox 街机名称解析成功：{searchTerm} → {launchBoxSearchTitle}（本地 MAME {MameMachineIndex.Version}，{MameMachineIndex.Count:N0} 条记录）");
                 }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex)
+                else
                 {
-                    Log($"LaunchBox 街机名称解析失败：{searchTerm} - {ex.Message}；回退原始 ROM 名称。");
+                    Log($"LaunchBox 街机名称解析未命中：{searchTerm}；回退原始 ROM 名称。");
                 }
             }
 
@@ -3147,27 +3137,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var steamGridSearchTitle = searchTerm;
             if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
             {
-                // Arcade ROM filenames are MAME short names (for example, "altbeastj"),
-                // not display titles. Resolve the short name through ArcadeDB before
-                // querying SteamGridDB so autocomplete can find the canonical title.
-                try
+                // Arcade ROM filenames are MAME short names. Resolve them from
+                // the embedded offline index before querying SteamGridDB.
+                if (MameMachineIndex.TryResolveTitle(original.FileName, out var mameTitle))
                 {
-                    var arcadeMatch = await arcade!.LookupRomSetAsync(
-                        platformId, original.FileName, cancellationToken: cancellationToken);
-                    if (!string.IsNullOrWhiteSpace(arcadeMatch?.Title))
-                    {
-                        steamGridSearchTitle = arcadeMatch.Title;
-                        Log($"SteamGridDB 街机名称解析：{searchTerm} → {steamGridSearchTitle}（ArcadeDB）");
-                    }
-                    else
-                    {
-                        Log($"SteamGridDB 街机名称解析未命中：{searchTerm}；将尝试原始 ROM 名称。");
-                    }
+                    steamGridSearchTitle = mameTitle;
+                    Log($"SteamGridDB 街机名称解析：{searchTerm} → {steamGridSearchTitle}（本地 MAME {MameMachineIndex.Version}）");
                 }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex)
+                else
                 {
-                    Log($"SteamGridDB 街机名称解析失败：{searchTerm} - {ex.Message}；将尝试原始 ROM 名称。");
+                    Log($"SteamGridDB 街机名称解析未命中：{searchTerm}；将尝试原始 ROM 名称。");
                 }
             }
 
