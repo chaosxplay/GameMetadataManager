@@ -2,7 +2,7 @@ name: "Windows Build"
 
 "on":
   push:
-    branches: [ main, experiment/windows-media-foundation ]
+    branches: [ main, experiment/windows-media-foundation, feature/embedded-mame-name-index ]
     tags: [ 'v*' ]
   pull_request:
     branches: [ main, experiment/windows-media-foundation ]
