@@ -39,7 +39,7 @@ internal static class GmmTheme
             if (!form.IsHandleCreated) return;
             var caption = ColorToDwm(mainWindow ? TitleBar : DialogTitleBar);
             var text = ColorToDwm(mainWindow ? TextPrimary : PageBackground);
-            var border = ColorToDwm(DialogTitleBar);
+            var border = ColorToDwm(mainWindow ? Border : DialogTitleBar);
             try
             {
                 DwmSetWindowAttribute(form.Handle, DwmwaCaptionColor, ref caption, sizeof(int));
