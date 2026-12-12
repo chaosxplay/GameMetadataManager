@@ -3024,7 +3024,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         catch (Exception ex)
         {
             failures.Add("任务初始化失败：" + ex.Message);
-            Log($"{provider} 刮削任务无法继续：" + ex.Message);
+            // Keep the concise message in the result dialog, but write the full
+            // exception (including stack and inner exceptions) to the run log.
+            Log($"{provider} 刮削任务无法继续：{ex}");
+
         }
         finally
         {
