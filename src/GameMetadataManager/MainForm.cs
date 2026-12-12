@@ -418,6 +418,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         romNameContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         romNameContent.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        romNameContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         romNameContent.Controls.Add(localizationInfo, 0, 0);
         romNameContent.Controls.Add(romNameActions, 0, 1);
         var romNameSourceLink = new LinkLabel
@@ -1490,7 +1491,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
-        SetBusy(true, "正在检查 RomNameCN 数据…");
+        SetBusy(true, "正在匹配本地 RomNameCN 数据…");
         try
         {
             var platformIds = _games.Select(game => game.PlatformId)
@@ -1513,8 +1514,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         : $"{id}（RomNameCN 暂无对应数据表）";
                 }));
             Log($"RomNameCN 结果：应用 {result.Applied}，读取平台表 {result.TablesLoaded}，缺少平台表 {result.TablesMissing}，未匹配游戏 {result.UnmatchedGames}。");
-            var saveAnswer = ShowMessage(this,                $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
-                $"缺少的数据表：{missingDetails}\r\n\r\n数据目录：{AppPaths.RomNameCnDirectory}\r\n数据格式：RomNameCN 上游 CSV（Name EN、Name CN）\r\n\r\n是否现在保存 gamelist.xml？",
+            var saveAnswer = ShowMessage(this, $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取本地数据表：{result.TablesLoaded}\r\n缺少平台数据表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
+                $"缺少的数据表：{missingDetails}\r\n\r\n数据来源：RomNameCN 开源项目（https://github.com/yingw/rom-name-cn）\r\n数据目录：{AppPaths.RomNameCnDirectory}\r\n\r\n是否现在保存 gamelist.xml？",
                 "中文名称匹配结果", MessageBoxButtons.YesNo,
                 result.TablesMissing > 0 || result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information,
                 MessageBoxDefaultButton.Button1);
