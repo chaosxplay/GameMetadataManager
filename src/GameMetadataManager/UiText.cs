@@ -352,7 +352,7 @@ internal static class UiText
         ["是否保存平台 gamelist.xml"] = "Save the platform gamelist.xml?", ["刮削后保存 gamelist.xml 失败："] = "Failed to save gamelist.xml after scraping: ",
         ["请先扫描 ROM 目录。"] = "Scan a ROM folder first.", ["找不到 ROM 文件："] = "ROM file not found: ",
         ["移除游戏记录"] = "Remove Game Entry", ["已从列表移除："] = "Removed from the list: ", ["（ROM 文件未删除）"] = "(ROM file was not deleted)",
-        ["网络设置"] = "Network Settings", ["国家/地区版本"] = "Region", ["语言版本"] = "Language", ["玩家人数"] = "Players"
+        ["网络设置"] = "Network Settings", ["国家/地区版本"] = "Region", ["语言版本"] = "Language", ["玩家人数"] = "Players",
         ["主窗口 Shown 事件触发，开始加载设置。"] = "Main window shown; loading settings.",
         ["设置加载及启动时初始化完成。"] = "Settings loaded and startup initialization completed.",
         ["主窗口启动初始化失败（LoadSettingsAsync）。"] = "Main window initialization failed during LoadSettingsAsync.",
