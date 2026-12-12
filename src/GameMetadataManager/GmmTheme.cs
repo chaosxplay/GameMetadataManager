@@ -7,19 +7,26 @@ namespace GameMetadataManager;
 
 internal static class GmmTheme
 {
-    public static readonly Color TitleBar = ColorTranslator.FromHtml("#535353");
-    public static readonly Color TextPrimary = ColorTranslator.FromHtml("#f0f0f0");
+    // Neutral graphite palette. The supplied colors guide the overall tone;
+    // individual controls use layered shades for clearer visual hierarchy.
+    public static readonly Color TitleBar = ColorTranslator.FromHtml("#303030");
+    public static readonly Color TextPrimary = ColorTranslator.FromHtml("#F0F0F0");
+    public static readonly Color TextSecondary = ColorTranslator.FromHtml("#B8B8B8");
     public static readonly Color TextDisabled = ColorTranslator.FromHtml("#878787");
-    public static readonly Color TabSelected = ColorTranslator.FromHtml("#535353");
-    public static readonly Color TabUnselected = ColorTranslator.FromHtml("#424242");
     public static readonly Color PageBackground = ColorTranslator.FromHtml("#262626");
-    public static readonly Color InputBackground = ColorTranslator.FromHtml("#454545");
-    public static readonly Color ButtonBackground = ColorTranslator.FromHtml("#535353");
-    public static readonly Color ButtonHover = ColorTranslator.FromHtml("#454545");
-    public static readonly Color Border = ColorTranslator.FromHtml("#7a7a7a");
-    public static readonly Color MediaBackground = ColorTranslator.FromHtml("#424242");
-    public static readonly Color DialogTitleBar = ColorTranslator.FromHtml("#c9c9c9");
-    public static readonly Color DialogBackground = ColorTranslator.FromHtml("#535353");
+    public static readonly Color Surface = ColorTranslator.FromHtml("#2E2E2E");
+    public static readonly Color SurfaceRaised = ColorTranslator.FromHtml("#383838");
+    public static readonly Color InputBackground = ColorTranslator.FromHtml("#353535");
+    public static readonly Color ButtonBackground = ColorTranslator.FromHtml("#414141");
+    public static readonly Color ButtonHover = ColorTranslator.FromHtml("#4A4A4A");
+    public static readonly Color ButtonPressed = ColorTranslator.FromHtml("#363636");
+    public static readonly Color Border = ColorTranslator.FromHtml("#555555");
+    public static readonly Color Divider = ColorTranslator.FromHtml("#3D3D3D");
+    public static readonly Color Selection = ColorTranslator.FromHtml("#505050");
+    public static readonly Color SelectionText = TextPrimary;
+    public static readonly Color MediaBackground = ColorTranslator.FromHtml("#303030");
+    public static readonly Color DialogTitleBar = TitleBar;
+    public static readonly Color DialogBackground = ColorTranslator.FromHtml("#2B2B2B");
 
     private const int DwmwaBorderColor = 34;
     private const int DwmwaCaptionColor = 35;
@@ -38,8 +45,8 @@ internal static class GmmTheme
         {
             if (!form.IsHandleCreated) return;
             var caption = ColorToDwm(mainWindow ? TitleBar : DialogTitleBar);
-            var text = ColorToDwm(mainWindow ? TextPrimary : PageBackground);
-            var border = ColorToDwm(mainWindow ? Border : DialogTitleBar);
+            var text = ColorToDwm(TextPrimary);
+            var border = ColorToDwm(Border);
             try
             {
                 DwmSetWindowAttribute(form.Handle, DwmwaCaptionColor, ref caption, sizeof(int));
@@ -53,9 +60,7 @@ internal static class GmmTheme
         form.HandleCreated += (_, _) => ApplyCaption();
         ApplyCaption();
         ApplyControls(form.Controls, mainWindow);
-
-        if (form.ContextMenuStrip is not null)
-            ApplyToolStrip(form.ContextMenuStrip);
+        if (form.ContextMenuStrip is not null) ApplyToolStrip(form.ContextMenuStrip);
     }
 
     private static int ColorToDwm(Color color) =>
@@ -65,73 +70,55 @@ internal static class GmmTheme
     {
         foreach (Control control in controls)
         {
-            control.ForeColor = TextPrimary;
-
             switch (control)
             {
                 case TabControl tabs:
-                    tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
-                    tabs.SizeMode = TabSizeMode.Fixed;
-                    tabs.DrawItem += (_, e) =>
-                    {
-                        var selected = e.Index == tabs.SelectedIndex;
-                        using var brush = new SolidBrush(selected ? TabSelected : TabUnselected);
-                        e.Graphics.FillRectangle(brush, e.Bounds);
-                        TextRenderer.DrawText(e.Graphics, tabs.TabPages[e.Index].Text, tabs.Font,
-                            e.Bounds, TextPrimary, TextFormatFlags.HorizontalCenter |
-                            TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-                    };
-                    tabs.BackColor = PageBackground;
+                    ApplyTabs(tabs);
                     break;
 
                 case Button button:
-                    button.FlatStyle = FlatStyle.Flat;
-                    button.FlatAppearance.BorderSize = 1;
-                    button.FlatAppearance.BorderColor = Border;
-                    button.FlatAppearance.MouseOverBackColor = ButtonHover;
-                    button.FlatAppearance.MouseDownBackColor = InputBackground;
-                    button.BackColor = ButtonBackground;
-                    button.ForeColor = TextPrimary;
-                    button.Cursor = Cursors.Hand;
-                    button.Font = new Font("Microsoft YaHei UI", 9F);
-                    button.MouseEnter += (_, _) => { if (button.Enabled) button.BackColor = ButtonHover; };
-                    button.MouseLeave += (_, _) => button.BackColor = ButtonBackground;
-                    button.EnabledChanged += (_, _) => button.ForeColor = button.Enabled ? TextPrimary : TextDisabled;
-                    button.Resize += (_, _) => SetRoundedRegion(button);
-                    SetRoundedRegion(button);
+                    ApplyButton(button);
                     break;
 
                 case GroupBox group:
-                    group.BackColor = mainWindow ? PageBackground : DialogBackground;
+                    group.BackColor = Surface;
                     group.ForeColor = TextPrimary;
-                    group.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
+                    group.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular);
                     break;
 
                 case Label label:
                     label.ForeColor = label.Enabled ? TextPrimary : TextDisabled;
-                    if (label.BackColor == Color.Transparent)
-                        label.BackColor = Color.Transparent;
+                    break;
+
+                case LinkLabel link:
+                    link.LinkColor = ColorTranslator.FromHtml("#A8C7E8");
+                    link.ActiveLinkColor = ColorTranslator.FromHtml("#D0E2F5");
+                    link.VisitedLinkColor = ColorTranslator.FromHtml("#B5A6D8");
                     break;
 
                 case TextBox textBox:
                     textBox.BackColor = InputBackground;
                     textBox.ForeColor = TextPrimary;
                     textBox.BorderStyle = BorderStyle.FixedSingle;
-                    textBox.EnabledChanged += (_, _) => textBox.ForeColor = textBox.Enabled ? TextPrimary : TextDisabled;
+                    textBox.EnabledChanged += (_, _) =>
+                        textBox.ForeColor = textBox.Enabled ? TextPrimary : TextDisabled;
                     break;
 
                 case ComboBox combo:
                     combo.BackColor = InputBackground;
                     combo.ForeColor = TextPrimary;
                     combo.FlatStyle = FlatStyle.Flat;
-                    combo.EnabledChanged += (_, _) => combo.ForeColor = combo.Enabled ? TextPrimary : TextDisabled;
+                    combo.DrawMode = DrawMode.OwnerDrawFixed;
+                    combo.DrawItem += (_, e) => DrawComboItem(combo, e);
+                    combo.EnabledChanged += (_, _) =>
+                        combo.ForeColor = combo.Enabled ? TextPrimary : TextDisabled;
                     break;
 
                 case ListView list:
                     list.BackColor = InputBackground;
                     list.ForeColor = TextPrimary;
                     list.BorderStyle = BorderStyle.FixedSingle;
-                    list.OwnerDraw = false;
+                    list.HideSelection = false;
                     break;
 
                 case CheckedListBox checkedList:
@@ -143,20 +130,11 @@ internal static class GmmTheme
                 case TreeView tree:
                     tree.BackColor = InputBackground;
                     tree.ForeColor = TextPrimary;
+                    tree.BorderStyle = BorderStyle.FixedSingle;
                     break;
 
                 case DataGridView grid:
-                    grid.BackgroundColor = PageBackground;
-                    grid.GridColor = Border;
-                    grid.EnableHeadersVisualStyles = false;
-                    grid.ColumnHeadersDefaultCellStyle.BackColor = TabUnselected;
-                    grid.ColumnHeadersDefaultCellStyle.ForeColor = TextPrimary;
-                    grid.DefaultCellStyle.BackColor = InputBackground;
-                    grid.DefaultCellStyle.ForeColor = TextPrimary;
-                    grid.DefaultCellStyle.SelectionBackColor = TabSelected;
-                    grid.DefaultCellStyle.SelectionForeColor = TextPrimary;
-                    grid.RowHeadersDefaultCellStyle.BackColor = TabUnselected;
-                    grid.RowHeadersDefaultCellStyle.ForeColor = TextPrimary;
+                    ApplyGrid(grid);
                     break;
 
                 case RichTextBox richText:
@@ -170,47 +148,154 @@ internal static class GmmTheme
                     break;
 
                 case SplitContainer split:
-                    split.BackColor = PageBackground;
-                    split.Panel1.BackColor = PageBackground;
-                    split.Panel2.BackColor = PageBackground;
+                    split.BackColor = Divider;
+                    split.Panel1.BackColor = Surface;
+                    split.Panel2.BackColor = Surface;
                     break;
 
                 case FlowLayoutPanel flow:
-                    flow.BackColor = mainWindow ? PageBackground : DialogBackground;
+                    flow.BackColor = Surface;
                     break;
 
                 case TableLayoutPanel table:
-                    table.BackColor = mainWindow ? PageBackground : DialogBackground;
+                    table.BackColor = Surface;
                     break;
 
                 case Panel panel:
-                    panel.BackColor = mainWindow ? PageBackground : DialogBackground;
+                    panel.BackColor = Surface;
+                    break;
+
+                case CheckBox checkBox:
+                    checkBox.ForeColor = TextPrimary;
+                    checkBox.BackColor = Color.Transparent;
+                    checkBox.EnabledChanged += (_, _) =>
+                        checkBox.ForeColor = checkBox.Enabled ? TextPrimary : TextDisabled;
+                    break;
+
+                case RadioButton radio:
+                    radio.ForeColor = TextPrimary;
+                    radio.BackColor = Color.Transparent;
+                    radio.EnabledChanged += (_, _) =>
+                        radio.ForeColor = radio.Enabled ? TextPrimary : TextDisabled;
+                    break;
+
+                case ProgressBar:
+                    // Keep the native progress indicator; its colors are controlled by Windows.
+                    break;
+
+                default:
+                    if (control.BackColor != Color.Transparent)
+                        control.BackColor = Surface;
+                    control.ForeColor = TextPrimary;
                     break;
             }
 
-            if (control is not Button && control is not TextBox && control is not ComboBox &&
-                control is not ListView && control is not CheckedListBox && control is not TreeView &&
-                control is not DataGridView && control is not RichTextBox &&
-                control is not TabControl && control is not GroupBox &&
-                control is not Label && control is not ToolStrip)
+            if (control.ContextMenuStrip is not null) ApplyToolStrip(control.ContextMenuStrip);
+            if (control.HasChildren) ApplyControls(control.Controls, mainWindow);
+        }
+    }
+
+    private static void ApplyButton(Button button)
+    {
+        button.FlatStyle = FlatStyle.Flat;
+        button.FlatAppearance.BorderSize = 1;
+        button.FlatAppearance.BorderColor = Border;
+        button.FlatAppearance.MouseOverBackColor = ButtonHover;
+        button.FlatAppearance.MouseDownBackColor = ButtonPressed;
+        button.BackColor = ButtonBackground;
+        button.ForeColor = TextPrimary;
+        button.Cursor = Cursors.Hand;
+        button.Font = new Font("Microsoft YaHei UI", 9F);
+        button.Padding = new Padding(8, 2, 8, 2);
+        button.UseVisualStyleBackColor = false;
+        button.EnabledChanged += (_, _) =>
+        {
+            button.ForeColor = button.Enabled ? TextPrimary : TextDisabled;
+            button.BackColor = button.Enabled ? ButtonBackground : SurfaceRaised;
+        };
+        button.MouseEnter += (_, _) =>
+        {
+            if (button.Enabled) button.BackColor = ButtonHover;
+        };
+        button.MouseLeave += (_, _) =>
+            button.BackColor = button.Enabled ? ButtonBackground : SurfaceRaised;
+    }
+
+    private static void ApplyTabs(TabControl tabs)
+    {
+        tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
+        tabs.SizeMode = TabSizeMode.Fixed;
+        tabs.ItemSize = new Size(124, 36);
+        tabs.Multiline = false;
+        tabs.Padding = new Point(14, 5);
+        tabs.BackColor = PageBackground;
+        tabs.DrawItem += (_, e) =>
+        {
+            if (e.Index < 0 || e.Index >= tabs.TabPages.Count) return;
+            var selected = e.Index == tabs.SelectedIndex;
+            var bounds = e.Bounds;
+            using var background = new SolidBrush(selected ? SurfaceRaised : Surface);
+            e.Graphics.FillRectangle(background, bounds);
+
+            if (selected)
             {
-                if (control is not Panel && control is not FlowLayoutPanel && control is not TableLayoutPanel &&
-                    control is not SplitContainer && control.BackColor != Color.Transparent)
-                    control.BackColor = mainWindow ? PageBackground : DialogBackground;
+                using var marker = new SolidBrush(ColorTranslator.FromHtml("#B0B0B0"));
+                e.Graphics.FillRectangle(marker, bounds.Left + 12, bounds.Bottom - 3,
+                    Math.Max(1, bounds.Width - 24), 2);
             }
 
-            if (control.ContextMenuStrip is not null)
-                ApplyToolStrip(control.ContextMenuStrip);
-            if (control.HasChildren)
-                ApplyControls(control.Controls, mainWindow);
-        }
+            var textColor = selected ? TextPrimary : TextSecondary;
+            TextRenderer.DrawText(e.Graphics, tabs.TabPages[e.Index].Text, tabs.Font,
+                Rectangle.Inflate(bounds, -4, -1), textColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+        };
+    }
+
+    private static void DrawComboItem(ComboBox combo, DrawItemEventArgs e)
+    {
+        if (e.Index < 0) return;
+        var selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+        using var background = new SolidBrush(selected ? Selection : InputBackground);
+        e.Graphics.FillRectangle(background, e.Bounds);
+        var text = combo.GetItemText(combo.Items[e.Index]);
+        TextRenderer.DrawText(e.Graphics, text, combo.Font,
+            Rectangle.Inflate(e.Bounds, -5, 0),
+            combo.Enabled ? SelectionText : TextDisabled,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        e.DrawFocusRectangle();
+    }
+
+    private static void ApplyGrid(DataGridView grid)
+    {
+        grid.BackgroundColor = Surface;
+        grid.BorderStyle = BorderStyle.FixedSingle;
+        grid.GridColor = Divider;
+        grid.EnableHeadersVisualStyles = false;
+        grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+        grid.RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+        grid.ColumnHeadersDefaultCellStyle.BackColor = SurfaceRaised;
+        grid.ColumnHeadersDefaultCellStyle.ForeColor = TextPrimary;
+        grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = SurfaceRaised;
+        grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextPrimary;
+        grid.DefaultCellStyle.BackColor = InputBackground;
+        grid.DefaultCellStyle.ForeColor = TextPrimary;
+        grid.DefaultCellStyle.SelectionBackColor = Selection;
+        grid.DefaultCellStyle.SelectionForeColor = SelectionText;
+        grid.RowHeadersDefaultCellStyle.BackColor = SurfaceRaised;
+        grid.RowHeadersDefaultCellStyle.ForeColor = TextSecondary;
+        grid.RowHeadersDefaultCellStyle.SelectionBackColor = SurfaceRaised;
+        grid.RowHeadersDefaultCellStyle.SelectionForeColor = TextPrimary;
+        grid.AlternatingRowsDefaultCellStyle.BackColor = Surface;
+        grid.AlternatingRowsDefaultCellStyle.ForeColor = TextPrimary;
     }
 
     private static void ApplyToolStrip(ToolStrip strip)
     {
         strip.RenderMode = ToolStripRenderMode.Professional;
-        strip.BackColor = TabUnselected;
+        strip.BackColor = Surface;
         strip.ForeColor = TextPrimary;
+        strip.GripStyle = ToolStripGripStyle.Hidden;
         strip.Renderer = new ToolStripProfessionalRenderer(new DarkColorTable());
         foreach (ToolStripItem item in strip.Items)
         {
@@ -221,35 +306,28 @@ internal static class GmmTheme
         }
     }
 
-    private static void SetRoundedRegion(Button button)
-    {
-        if (button.Width < 2 || button.Height < 2) return;
-        using var path = new GraphicsPath();
-        const int radius = 7;
-        var d = radius * 2;
-        path.AddArc(0, 0, d, d, 180, 90);
-        path.AddArc(button.Width - d - 1, 0, d, d, 270, 90);
-        path.AddArc(button.Width - d - 1, button.Height - d - 1, d, d, 0, 90);
-        path.AddArc(0, button.Height - d - 1, d, d, 90, 90);
-        path.CloseFigure();
-        button.Region?.Dispose();
-        button.Region = new Region(path);
-    }
-
     private sealed class DarkColorTable : ProfessionalColorTable
     {
         public override Color ToolStripDropDownBackground => DialogBackground;
-        public override Color ImageMarginGradientBegin => TabUnselected;
-        public override Color ImageMarginGradientMiddle => TabUnselected;
-        public override Color ImageMarginGradientEnd => TabUnselected;
+        public override Color ImageMarginGradientBegin => DialogBackground;
+        public override Color ImageMarginGradientMiddle => DialogBackground;
+        public override Color ImageMarginGradientEnd => DialogBackground;
         public override Color MenuBorder => Border;
         public override Color MenuItemBorder => Border;
-        public override Color MenuItemSelected => InputBackground;
-        public override Color MenuItemSelectedGradientBegin => InputBackground;
-        public override Color MenuItemSelectedGradientEnd => InputBackground;
-        public override Color MenuItemPressedGradientBegin => ButtonBackground;
-        public override Color MenuItemPressedGradientEnd => ButtonBackground;
-        public override Color SeparatorDark => Border;
-        public override Color SeparatorLight => TabUnselected;
+        public override Color MenuItemSelected => Selection;
+        public override Color MenuItemSelectedGradientBegin => Selection;
+        public override Color MenuItemSelectedGradientEnd => Selection;
+        public override Color MenuItemPressedGradientBegin => ButtonPressed;
+        public override Color MenuItemPressedGradientEnd => ButtonPressed;
+        public override Color SeparatorDark => Divider;
+        public override Color SeparatorLight => Divider;
+        public override Color ToolStripGradientBegin => Surface;
+        public override Color ToolStripGradientMiddle => Surface;
+        public override Color ToolStripGradientEnd => Surface;
+        public override Color ToolStripBorder => Divider;
+        public override Color ButtonSelectedHighlight => Selection;
+        public override Color ButtonSelectedHighlightBorder => Border;
+        public override Color ButtonPressedHighlight => ButtonPressed;
+        public override Color ButtonPressedHighlightBorder => Border;
     }
 }
