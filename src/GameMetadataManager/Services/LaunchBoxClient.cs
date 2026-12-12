@@ -57,7 +57,10 @@ public sealed class LaunchBoxClient : IDisposable
         Directory.CreateDirectory(cacheDirectory);
         var databasePath = Path.Combine(cacheDirectory, "LaunchBox.Metadata.db");
         var archivePath = Path.Combine(cacheDirectory, "Metadata.zip");
-        var temporaryDatabasePath = databasePath + ".tmp";
+        // Use a unique staging file for every initializer. A fixed .tmp name can
+        // still collide with stale files or processes that do not participate in
+        // the new cache lock (for example, an older GMM instance or antivirus).
+        var temporaryDatabasePath = databasePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
         if (File.Exists(databasePath) && new FileInfo(databasePath).Length > 0)
         {
@@ -108,16 +111,47 @@ public sealed class LaunchBoxClient : IDisposable
             if (metadataEntry.Length <= 0 || metadataEntry.Length > 2L * 1024 * 1024 * 1024)
                 throw new InvalidDataException("LaunchBox Metadata.xml 文件大小异常。");
 
-            if (File.Exists(temporaryDatabasePath)) File.Delete(temporaryDatabasePath);
             await CreateDatabaseFromXmlAsync(metadataEntry, temporaryDatabasePath, cancellationToken);
             await ValidateDatabaseAsync(temporaryDatabasePath, cancellationToken);
-            File.Move(temporaryDatabasePath, databasePath, true);
+            await ReplaceDatabaseFileAsync(temporaryDatabasePath, databasePath, cancellationToken);
             return _resolvedDatabasePath = databasePath;
         }
         finally
         {
-            if (File.Exists(temporaryDatabasePath)) File.Delete(temporaryDatabasePath);
+            // Cleanup must not hide the original import/validation exception.
+            TryDeleteTemporaryFile(temporaryDatabasePath);
         }
+    }
+
+    private static async Task ReplaceDatabaseFileAsync(
+        string temporaryPath, string destinationPath, CancellationToken cancellationToken)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                File.Move(temporaryPath, destinationPath, true);
+                return;
+            }
+            catch (IOException) when (DateTime.UtcNow < deadline)
+            {
+                // Windows antivirus/indexing services may briefly open a newly
+                // created SQLite file. Retry the atomic same-volume replacement.
+                await Task.Delay(250, cancellationToken);
+            }
+        }
+    }
+
+    private static void TryDeleteTemporaryFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private static async Task<FileStream> AcquireCacheLockAsync(
