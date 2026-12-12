@@ -315,12 +315,15 @@ public sealed class LaunchBoxClient : IDisposable
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
 
     public async Task<LaunchBoxGame?> LookupAsync(
-        GameMetadata game, HttpClient http, CancellationToken cancellationToken = default)
+        GameMetadata game, HttpClient http, CancellationToken cancellationToken = default,
+        string? searchTitleOverride = null)
     {
         var databasePath = await EnsureDatabaseAsync(http, cancellationToken);
         var platform = ResolvePlatformName(game.PlatformId);
-        var title = Path.GetFileNameWithoutExtension(
-            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+        var title = !string.IsNullOrWhiteSpace(searchTitleOverride)
+            ? searchTitleOverride.Trim()
+            : Path.GetFileNameWithoutExtension(
+                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(title)) title = game.Name;
         var normalized = Normalize(title);
         var normalizedWithoutRegion = Normalize(RemoveTrailingParenthetical(title));
