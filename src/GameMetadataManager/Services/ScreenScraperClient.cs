@@ -517,8 +517,11 @@ public sealed class ScreenScraperClient : IDisposable
 
             var extension = DetectMediaExtension(prefix, contentType, media);
             var safeBaseName = SanitizeFileName(fileBaseName);
-            var safePlatformName = SanitizeFileName(media.Key);
-            var finalName = safeBaseName + "-" + safePlatformName + extension;
+            var mediaSuffix = media.Key.Equals("bezel-4-3", StringComparison.OrdinalIgnoreCase) ||
+                media.Key.Equals("bezel-16-9", StringComparison.OrdinalIgnoreCase)
+                    ? "-" + SanitizeFileName(media.Key)
+                    : "";
+            var finalName = safeBaseName + mediaSuffix + extension;
             var finalPath = Path.Combine(tempDirectory, finalName);
             File.Move(tempPath, finalPath, true);
             return new ScreenScraperMediaResult(media.Key, true, "下载完成", finalPath);

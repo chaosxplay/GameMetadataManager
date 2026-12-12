@@ -3360,9 +3360,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         "application/pdf" => ".pdf",
                         _ => ".bin"
                     };
+                var mediaSuffix = mediaKey.Equals("bezel-4-3", StringComparison.OrdinalIgnoreCase) ||
+                    mediaKey.Equals("bezel-16-9", StringComparison.OrdinalIgnoreCase)
+                        ? "-" + SanitizeExternalFileName(mediaKey)
+                        : "";
                 var path = Path.Combine(folder,
-                    SanitizeExternalFileName(fileBaseName) + "-" +
-                    SanitizeExternalFileName(mediaKey) + extension);
+                    SanitizeExternalFileName(fileBaseName) + mediaSuffix + extension);
                 await File.WriteAllBytesAsync(path, bytes, cancellationToken);
                 game.Media[mediaKey] = path;
                 Log($"{provider} 媒体下载完成：{game.Name} / {mediaKey}");
@@ -4499,8 +4502,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .FirstOrDefault(path => new FileInfo(path).Length > 0);
             return fourByThree is not null && sixteenByNine is not null ? fourByThree : null;
         }
-        var pattern = safeName + "-" + (string.IsNullOrWhiteSpace(safeMediaKey) ? "media" : safeMediaKey) + ".*";
-        return Directory.EnumerateFiles(mediaFolder, pattern)
+        var mediaSuffix = mediaKey.Equals("bezel-4-3", StringComparison.OrdinalIgnoreCase) ||
+            mediaKey.Equals("bezel-16-9", StringComparison.OrdinalIgnoreCase)
+                ? "-" + safeMediaKey
+                : "";
+        var currentPattern = safeName + mediaSuffix + ".*";
+        var currentMatch = Directory.EnumerateFiles(mediaFolder, currentPattern)
+            .Where(path => new FileInfo(path).Length > 0)
+            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault();
+        if (currentMatch is not null) return currentMatch;
+
+        // Backward compatibility: recognize files created by older GMM builds
+        // that appended the media category to the ROM filename.
+        var legacyPattern = safeName + "-" + (string.IsNullOrWhiteSpace(safeMediaKey) ? "media" : safeMediaKey) + ".*";
+        return Directory.EnumerateFiles(mediaFolder, legacyPattern)
             .Where(path => new FileInfo(path).Length > 0)
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
             .FirstOrDefault();
