@@ -497,8 +497,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             WrapContents = false, Padding = new Padding(2, 7, 0, 8), Margin = Padding.Empty
         };
         translationLanguageRow.Controls.Add(new Label
-        {
-            Text = "翻译目标语言：", AutoSize = true, Margin = new Padding(0, 5, 8, 0)
+        {            Text = "翻译目标语言：", AutoSize = true, Margin = new Padding(0, 5, 8, 0)
         });
         _translationLanguageBox.Items.AddRange(new object[]
         {
@@ -997,8 +996,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private void ApplyNetworkSettingsToOpenPanels(AppSettings settings)
-    {
-        if (_sourceSettingsHost?.Controls.Count > 0 &&
+    {        if (_sourceSettingsHost?.Controls.Count > 0 &&
             _sourceSettingsHost.Controls[0] is SourceSettingsForm sourceSettings)
         {
             sourceSettings.ApplyNetworkSettings(settings);
@@ -1497,8 +1495,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         : $"{id}（RomNameCN 暂无对应数据表）";
                 }));
             Log($"RomNameCN 结果：应用 {result.Applied}，读取平台表 {result.TablesLoaded}，缺少平台表 {result.TablesMissing}，未匹配游戏 {result.UnmatchedGames}。");
-            var saveAnswer = ShowMessage(this,
-                $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
+            var saveAnswer = ShowMessage(this,                $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
                 $"缺少的数据表：{missingDetails}\r\n\r\n数据目录：{AppPaths.RomNameCnDirectory}\r\n数据格式：RomNameCN 上游 CSV（Name EN、Name CN）\r\n\r\n是否现在保存 gamelist.xml？",
                 "中文名称匹配结果", MessageBoxButtons.YesNo,
                 result.TablesMissing > 0 || result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information,
@@ -1997,8 +1994,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .Where(group => group.Count() == 1)
                 .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
             var loaded = await _xmlStore.LoadAsync(dialog.FileName);
-            foreach (var game in loaded)
-            {
+            foreach (var game in loaded)            {
                 if (previous.TryGetValue(game.RomPath, out var existing))
                 {
                     game.PlatformId = existing.PlatformId;
@@ -2497,8 +2493,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         // The ROM checklist is the selection authority on the Game Selection page.
         // Do not read _gamesList.SelectedItems here: that list belongs to another tab
         // and its highlighted rows can be out of sync with the checked ROM entries.
-        var selectedGames = _romFilesList.CheckedItems.Cast<ListViewItem>()
-            .Select(item => item.Tag as GameMetadata)
+        var selectedGames = _romFilesList.CheckedItems.Cast<ListViewItem>()            .Select(item => item.Tag as GameMetadata)
             .Where(game => game is not null)
             .Cast<GameMetadata>()
             .Distinct()
@@ -2997,8 +2992,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     failures.Add($"{game.Name}：{ex.Message}");
                     Log($"{provider} 刮削失败：{game.Name} - {ex.Message}");
                     if (ex is HttpRequestException http &&
-                        http.StatusCode is System.Net.HttpStatusCode.Unauthorized or
-                            System.Net.HttpStatusCode.Forbidden or
+                        http.StatusCode is System.Net.HttpStatusCode.Unauthorized or                            System.Net.HttpStatusCode.Forbidden or
                             System.Net.HttpStatusCode.TooManyRequests or
                             System.Net.HttpStatusCode.ServiceUnavailable)
                         break;
@@ -3497,8 +3491,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _batchLookupCancellation = batchCancellation;
 
         var downloaded = 0;
-        var skipped = 0;
-        var failed = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var skipped = 0;        var failed = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var stoppedByQuota = false;
         var completed = 0;
         var delayMilliseconds = 6000;
@@ -3997,8 +3990,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         foreach (var item in game.Media)
         {
             if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value))
-            {
-                var provider = GetMediaProviderFromPath(item.Value, game, GetScrapePlatformId(game));
+            {                var provider = GetMediaProviderFromPath(item.Value, game, GetScrapePlatformId(game));
                 found[item.Value] = (item.Key, item.Value, provider);
             }
         }
@@ -4114,7 +4106,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         void Open(object? sender, EventArgs e) => ShowScrapeText(title, content);
         card.Click += Open; iconArea.Click += Open; gameIcon.Click += Open;
-        infoBadge.Click += Open; caption.Click += Open;
+        caption.Click += Open;
         card.Controls.Add(iconArea); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
@@ -4498,7 +4490,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         >= 1024 => $"{bytes / 1024d:0.##} KB",
         _ => $"{bytes} B"
     };
-
     private void ShowNotReady(string feature) =>
         ShowMessage(this, $"{feature}正在开发中。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
