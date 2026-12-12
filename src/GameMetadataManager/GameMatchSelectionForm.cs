@@ -84,6 +84,7 @@ public sealed class GameMatchSelectionForm : Form
         Controls.Add(heading);
         AcceptButton = _acceptButton;
         CancelButton = cancelButton;
+        GmmTheme.Apply(this);
         UiText.ApplyLanguage(this);
     }
 
