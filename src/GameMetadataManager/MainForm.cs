@@ -4094,7 +4094,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var gameIcon = new PictureBox
         {
             Image = GameBasicInfoIcon,
-            SizeMode = PictureBoxSizeMode.Zoom, Dock = DockStyle.Fill,
+            SizeMode = PictureBoxSizeMode.CenterImage, Dock = DockStyle.Fill,
             BackColor = Color.Transparent, Cursor = Cursors.Hand
         };
         iconArea.Controls.Add(gameIcon);
@@ -4505,9 +4505,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             base.OnPaint(e);
             var image = GameManualIcon;
-            var bounds = ClientRectangle;
-            bounds.Inflate(-8, -8);
-            e.Graphics.DrawImage(image, bounds);
+            var x = (ClientSize.Width - image.Width) / 2;
+            var y = (ClientSize.Height - image.Height) / 2;
+            e.Graphics.DrawImageUnscaled(image, x, y);
         }
     }
 
