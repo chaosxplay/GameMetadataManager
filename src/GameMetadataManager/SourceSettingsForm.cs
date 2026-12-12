@@ -230,6 +230,7 @@ internal sealed class SourceSettingsForm : UserControl
         layout.Controls.Add(testButton, 1, testButtonRow);
         _credentialFieldsHost.Controls.Add(layout);
         _credentialFieldsHost.ResumeLayout();
+        GmmTheme.Apply(_credentialFieldsHost.Controls);
         UiText.ApplyLanguage(_credentialFieldsHost);
     }
 
