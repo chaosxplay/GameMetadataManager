@@ -55,25 +55,40 @@ public sealed class LaunchBoxClient : IDisposable
 
         var cacheDirectory = Path.Combine(AppPaths.ConfDirectory, "Cache", "LaunchBox");
         Directory.CreateDirectory(cacheDirectory);
-        var databasePath = Path.Combine(cacheDirectory, "LaunchBox.Metadata.db");
         var archivePath = Path.Combine(cacheDirectory, "Metadata.zip");
-        // Use a unique staging file for every initializer. A fixed .tmp name can
-        // still collide with stale files or processes that do not participate in
-        // the new cache lock (for example, an older GMM instance or antivirus).
-        var temporaryDatabasePath = databasePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
-        if (File.Exists(databasePath) && new FileInfo(databasePath).Length > 0)
+        // Reuse any previously published immutable database. Never replace a
+        // database file in place: SQLite readers, antivirus scanners, or indexers
+        // may keep the old destination open on Windows.
+        var cachedDatabases = Directory.GetFiles(cacheDirectory, "LaunchBox.Metadata*.db")
+            .OrderByDescending(File.GetLastWriteTimeUtc)
+            .ToList();
+        foreach (var candidate in cachedDatabases)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                await ValidateDatabaseAsync(databasePath, cancellationToken);
-                return _resolvedDatabasePath = databasePath;
+                await ValidateDatabaseAsync(candidate, cancellationToken);
+                return _resolvedDatabasePath = candidate;
             }
-            catch
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
             {
-                File.Delete(databasePath);
+                // Leave invalid/locked candidates untouched. A new immutable
+                // database can be published alongside them without deleting them.
+                System.Diagnostics.Debug.WriteLine(
+                    $"Ignoring invalid LaunchBox cache '{candidate}': {ex}");
             }
         }
+
+        // Each build uses a unique staging file and a unique final filename.
+        // File.Move is therefore a same-directory move to a destination that
+        // does not already exist; no overwrite/delete race is required.
+        var cacheId = Guid.NewGuid().ToString("N");
+        var temporaryDatabasePath = Path.Combine(cacheDirectory,
+            $"LaunchBox.Metadata.{cacheId}.tmp");
+        var publishedDatabasePath = Path.Combine(cacheDirectory,
+            $"LaunchBox.Metadata.{cacheId}.db");
 
         // Keep the source archive in the cache. A parse/schema failure must not
         // cause a full re-download for every ROM on the next attempt.
@@ -113,34 +128,15 @@ public sealed class LaunchBoxClient : IDisposable
 
             await CreateDatabaseFromXmlAsync(metadataEntry, temporaryDatabasePath, cancellationToken);
             await ValidateDatabaseAsync(temporaryDatabasePath, cancellationToken);
-            await ReplaceDatabaseFileAsync(temporaryDatabasePath, databasePath, cancellationToken);
-            return _resolvedDatabasePath = databasePath;
+
+            // Destination is deliberately new and unique: do not overwrite a
+            // potentially open LaunchBox.Metadata.db file.
+            File.Move(temporaryDatabasePath, publishedDatabasePath);
+            return _resolvedDatabasePath = publishedDatabasePath;
         }
         finally
         {
-            // Cleanup must not hide the original import/validation exception.
             TryDeleteTemporaryFile(temporaryDatabasePath);
-        }
-    }
-
-    private static async Task ReplaceDatabaseFileAsync(
-        string temporaryPath, string destinationPath, CancellationToken cancellationToken)
-    {
-        var deadline = DateTime.UtcNow.AddSeconds(30);
-        while (true)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            try
-            {
-                File.Move(temporaryPath, destinationPath, true);
-                return;
-            }
-            catch (IOException) when (DateTime.UtcNow < deadline)
-            {
-                // Windows antivirus/indexing services may briefly open a newly
-                // created SQLite file. Retry the atomic same-volume replacement.
-                await Task.Delay(250, cancellationToken);
-            }
         }
     }
 
