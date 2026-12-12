@@ -173,7 +173,14 @@ public sealed class LaunchBoxClient : IDisposable
         ZipArchiveEntry metadataEntry, string databasePath, CancellationToken cancellationToken)
     {
         await using var connection = new SqliteConnection(
-            new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString());
+            new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                // SQLite pooling can keep the database file handle alive after
+                // Dispose(). The staging database must be fully released before
+                // Windows can rename it to its published cache filename.
+                Pooling = false
+            }.ToString());
         await connection.OpenAsync(cancellationToken);
         await using (var schema = connection.CreateCommand())
         {
@@ -287,7 +294,15 @@ public sealed class LaunchBoxClient : IDisposable
     private static async Task ValidateDatabaseAsync(string path, CancellationToken cancellationToken)
     {
         await using var validation = new SqliteConnection(
-            new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadOnly }.ToString());
+            new SqliteConnectionStringBuilder
+            {
+                DataSource = path,
+                Mode = SqliteOpenMode.ReadOnly,
+                // Do not return a handle to the SQLite pool: this file is moved
+                // immediately after validation, and Windows may reject a move
+                // while a pooled connection still holds it open.
+                Pooling = false
+            }.ToString());
         await validation.OpenAsync(cancellationToken);
         await using var command = validation.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM Games";
