@@ -464,6 +464,18 @@ internal static class UiText
         ["\\r\\n\\r\\n请保存 gamelist.xml 以保留下载后的媒体路径。"] = "\\r\\n\\r\\nSave gamelist.xml to retain the downloaded media paths.",
         ["已在默认浏览器搜索游戏名称（"] = "Searched for the game title in the default browser (",
         ["释放 WebView2 播放器时发生错误："] = "Error while disposing the WebView2 player: ",
+        ["游戏记录：扫描 ROM 目录后显示\\r\\n中文名称表：RomNameCN\\\\<平台 ID>.csv（例如 3ds.csv）\\r\\n导入和导出：保存到 GameData\\\\<平台>\\\\gamelist.xml\\r\\n提示：修改后请保存 gamelist.xml，才能写回 ES-DE 数据。"] = "Game entries: shown after scanning a ROM folder\\r\\nChinese title table: RomNameCN\\\\<platform ID>.csv (e.g. 3ds.csv)\\r\\nImport/export: saved to GameData\\\\<platform>\\\\gamelist.xml\\r\\nTip: Save gamelist.xml after editing to apply changes in ES-DE.",
+        ["确定从当前游戏列表中移除“"] = "Remove this entry from the current game list: “",
+        ["”吗？\\r\\n\\r\\n只移除资料管理器中的记录，不会删除 ROM 文件。"] = "”?\\r\\n\\r\\nOnly the entry will be removed from GMM. The ROM file will not be deleted.",
+        ["：ROM 精确匹配未找到结果；请单独刮削以使用名称候选匹配。"] = ": no exact ROM match was found. Scrape this game individually to use title-based candidate matching.",
+        [" 刮削结果"] = " Scraping Results",
+        ["\\r\\n\\r\\n已检测到 ScreenScraper 频率或每日额度限制，任务已提前停止。"] = "\\r\\n\\r\\nA ScreenScraper rate or daily quota limit was detected. The task was stopped early.",
+        ["WebView2 视频初始化失败："] = "WebView2 video initialization failed: ",
+        ["LaunchBox Metadata 数据库|LaunchBox.Metadata.db;*.db|SQLite 数据库|*.db|所有文件|*.*"] = "LaunchBox Metadata Database|LaunchBox.Metadata.db;*.db|SQLite Database|*.db|All Files|*.*",
+        ["Arcade Database 维护者要求软件作者在使用前先联系维护者。\\r\\n\\r\\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？"] = "The Arcade Database maintainer asks software authors to make contact before using the service.\\r\\n\\r\\nHave you contacted arcadedatabase@gmail.com and informed them that GMM will use this service?",
+        ["请先联系 Arcade Database 维护者，再测试或使用该资料来源。"] = "Please contact the Arcade Database maintainer before testing or using this provider.",
+        ["ArcadeDB 服务连接成功，但未返回 pacman 测试记录。"] = "Connected to ArcadeDB, but no test record was returned for pacman.",
+        ["ArcadeDB 连接成功，已取得 pacman 测试记录。"] = "Connected to ArcadeDB and retrieved the pacman test record.",
         ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
     };
 
