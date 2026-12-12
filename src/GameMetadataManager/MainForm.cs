@@ -860,6 +860,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         Log("GMM 启动完成。");
         navigation.SelectedIndex = 0;
         ShowPage("game-select");
+        GmmTheme.Apply(this, mainWindow: true);
     }
 
 
