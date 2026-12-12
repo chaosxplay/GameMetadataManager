@@ -26,7 +26,7 @@ public sealed class MainForm : Form
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
         GridLines = true, MultiSelect = true, CheckBoxes = true
     };
-    private readonly FlowLayoutPanel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10), BackColor = Color.White };
+    private readonly FlowLayoutPanel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10), BackColor = GmmTheme.MediaBackground };
     private readonly LocalizedLabel _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
     private readonly LocalizedStatusLabel _statusLabel = new("就绪");
@@ -861,6 +861,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         navigation.SelectedIndex = 0;
         ShowPage("game-select");
         GmmTheme.Apply(this, mainWindow: true);
+        _scrapeResultsPanel.BackColor = GmmTheme.MediaBackground;
     }
 
 
@@ -4129,7 +4130,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var video = ext is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm";
         var image = ext is ".png" or ".jpg" or ".jpeg" or ".webp" or ".bmp" or ".gif";
-        var tileBackColor = Color.FromArgb(242, 244, 247);
+        var tileBackColor = GmmTheme.MediaBackground;
         var card = new Panel
         {
             Width = 240, Height = 200, Margin = new Padding(6),
