@@ -17,6 +17,10 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Resources/game-basic-info.png" LogicalName="GameMetadataManager.Resources.game-basic-info.png" />
+    <EmbeddedResource Include="Resources/game-manual.png" LogicalName="GameMetadataManager.Resources.game-manual.png" />
+  </ItemGroup>
+  <ItemGroup>
     <AssemblyMetadata Include="GMM.ScreenScraper.DeveloperId" Value="$(ScreenScraperDeveloperId)" />
     <AssemblyMetadata Include="GMM.ScreenScraper.DeveloperPassword" Value="$(ScreenScraperDeveloperPassword)" />
   </ItemGroup>

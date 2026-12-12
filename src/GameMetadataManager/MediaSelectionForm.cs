@@ -45,7 +45,7 @@ internal sealed class MediaSelectionForm : Form
             ["marquee"] = "Marquee 标志",
             ["fanart"] = "Fan Art 背景图",
             ["video"] = "游戏预览视频（MP4）",
-            ["manual"] = "游戏说明书（PDF）"
+            ["manual"] = "游戏手册（PDF）"
         };
         var selected = selectedKeys?
             .Select(key => key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key)

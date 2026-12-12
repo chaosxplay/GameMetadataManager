@@ -8,6 +8,8 @@ namespace GameMetadataManager;
 
 public sealed class MainForm : Form
 {
+    private static readonly Image GameBasicInfoIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png");
+    private static readonly Image GameManualIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
     private readonly RomScanner _scanner = new();
     private WebView2VideoPlayer? _activeWebView2Player;
     private readonly List<WebView2VideoPlayer> _webView2Players = [];
@@ -495,8 +497,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             WrapContents = false, Padding = new Padding(2, 7, 0, 8), Margin = Padding.Empty
         };
         translationLanguageRow.Controls.Add(new Label
-        {
-            Text = "翻译目标语言：", AutoSize = true, Margin = new Padding(0, 5, 8, 0)
+        {            Text = "翻译目标语言：", AutoSize = true, Margin = new Padding(0, 5, 8, 0)
         });
         _translationLanguageBox.Items.AddRange(new object[]
         {
@@ -995,8 +996,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private void ApplyNetworkSettingsToOpenPanels(AppSettings settings)
-    {
-        if (_sourceSettingsHost?.Controls.Count > 0 &&
+    {        if (_sourceSettingsHost?.Controls.Count > 0 &&
             _sourceSettingsHost.Controls[0] is SourceSettingsForm sourceSettings)
         {
             sourceSettings.ApplyNetworkSettings(settings);
@@ -1495,8 +1495,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         : $"{id}（RomNameCN 暂无对应数据表）";
                 }));
             Log($"RomNameCN 结果：应用 {result.Applied}，读取平台表 {result.TablesLoaded}，缺少平台表 {result.TablesMissing}，未匹配游戏 {result.UnmatchedGames}。");
-            var saveAnswer = ShowMessage(this,
-                $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
+            var saveAnswer = ShowMessage(this,                $"中文名称匹配完成。\r\n已应用：{result.Applied}\r\n已读取平台表：{result.TablesLoaded}\r\n缺少平台表：{result.TablesMissing}\r\n未匹配游戏：{result.UnmatchedGames}\r\n名称冲突：{result.AmbiguousRows}\r\n\r\n" +
                 $"缺少的数据表：{missingDetails}\r\n\r\n数据目录：{AppPaths.RomNameCnDirectory}\r\n数据格式：RomNameCN 上游 CSV（Name EN、Name CN）\r\n\r\n是否现在保存 gamelist.xml？",
                 "中文名称匹配结果", MessageBoxButtons.YesNo,
                 result.TablesMissing > 0 || result.AmbiguousRows > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information,
@@ -1995,8 +1994,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .Where(group => group.Count() == 1)
                 .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
             var loaded = await _xmlStore.LoadAsync(dialog.FileName);
-            foreach (var game in loaded)
-            {
+            foreach (var game in loaded)            {
                 if (previous.TryGetValue(game.RomPath, out var existing))
                 {
                     game.PlatformId = existing.PlatformId;
@@ -2156,7 +2154,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             try
             {
                 var result = await client.DownloadMediaAsync(
-                    media, mediaFolder, fileBaseName, game.ScreenScraperMediaAssets, cancellationToken);
+                    media, mediaFolder, fileBaseName, game.ScreenScraperMediaAssets,
+                    cancellationToken, overwriteExisting: false);
                 if (result.Downloaded)
                 {
                     game.Media[media.Key] = result.FilePath;
@@ -2495,8 +2494,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         // The ROM checklist is the selection authority on the Game Selection page.
         // Do not read _gamesList.SelectedItems here: that list belongs to another tab
         // and its highlighted rows can be out of sync with the checked ROM entries.
-        var selectedGames = _romFilesList.CheckedItems.Cast<ListViewItem>()
-            .Select(item => item.Tag as GameMetadata)
+        var selectedGames = _romFilesList.CheckedItems.Cast<ListViewItem>()            .Select(item => item.Tag as GameMetadata)
             .Where(game => game is not null)
             .Cast<GameMetadata>()
             .Distinct()
@@ -2995,8 +2993,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     failures.Add($"{game.Name}：{ex.Message}");
                     Log($"{provider} 刮削失败：{game.Name} - {ex.Message}");
                     if (ex is HttpRequestException http &&
-                        http.StatusCode is System.Net.HttpStatusCode.Unauthorized or
-                            System.Net.HttpStatusCode.Forbidden or
+                        http.StatusCode is System.Net.HttpStatusCode.Unauthorized or                            System.Net.HttpStatusCode.Forbidden or
                             System.Net.HttpStatusCode.TooManyRequests or
                             System.Net.HttpStatusCode.ServiceUnavailable)
                         break;
@@ -3495,8 +3492,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _batchLookupCancellation = batchCancellation;
 
         var downloaded = 0;
-        var skipped = 0;
-        var failed = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var skipped = 0;        var failed = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var stoppedByQuota = false;
         var completed = 0;
         var delayMilliseconds = 6000;
@@ -3616,7 +3612,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                                 mediaFolder,
                                 fileBaseName,
                                 game.ScreenScraperMediaAssets,
-                                token);
+                                token,
+                                selection.OverwriteExisting);
                             if (result.Downloaded)
                             {
                                 lock (mediaStateLock) game.Media[media.Key] = result.FilePath;
@@ -3761,7 +3758,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     media,
                     mediaFolder,
                     fileBaseName,
-                    game.ScreenScraperMediaAssets);
+                    game.ScreenScraperMediaAssets,
+                    overwriteExisting: selection.OverwriteExisting);
                 results.Add(result);
                 if (result.Downloaded)
                     game.Media[media.Key] = result.FilePath;
@@ -3959,6 +3957,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var order = new[] { "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw", "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB", "HFSDB" };
             var entries = DiscoverGameMediaFiles(game)
                 .OrderBy(x => { var i = Array.FindIndex(order, p => p.Equals(x.Provider, StringComparison.OrdinalIgnoreCase)); return i < 0 ? int.MaxValue : i; })
+                .ThenBy(x => x.Key.Equals("manual", StringComparison.OrdinalIgnoreCase) || x.Key.Equals("game_manual", StringComparison.OrdinalIgnoreCase) ? 0 :
+                    x.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || x.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
                 .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
 
             var metadataEntries = DiscoverGameInfoEntries(game);
@@ -3979,7 +3979,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     AddScrapeTextCard("游戏基本资料", gameInfo);
 
                 foreach (var item in entries.Where(item =>
-                    item.Provider.Equals(provider, StringComparison.OrdinalIgnoreCase)))
+                    item.Provider.Equals(provider, StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(item => item.Key.Equals("manual", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("game_manual", StringComparison.OrdinalIgnoreCase) ? 0 :
+                        item.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
+                    .ThenBy(item => item.Key, StringComparer.OrdinalIgnoreCase))
                     AddScrapeMediaCard(item.Key, item.Path);
             }
 
@@ -3995,8 +3998,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         foreach (var item in game.Media)
         {
             if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value))
-            {
-                var provider = GetMediaProviderFromPath(item.Value, game, GetScrapePlatformId(game));
+            {                var provider = GetMediaProviderFromPath(item.Value, game, GetScrapePlatformId(game));
                 found[item.Value] = (item.Key, item.Value, provider);
             }
         }
@@ -4071,7 +4073,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             "covers" => "cover", "screenshots" => "screenshot", "titlescreens" => "titlescreen",
             "wheels" => "wheel", "marquees" => "marquee", "fanart" => "fanart",
-            "bezels" => "bezel", "videos" => "video", "manuals" => "manual",
+            "bezels" => Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-4-3", StringComparison.OrdinalIgnoreCase) ? "bezel-4-3" :
+                Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-16-9", StringComparison.OrdinalIgnoreCase) ? "bezel-16-9" : "bezel",
+            "videos" => "video", "manuals" => "manual",
             _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
                  Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
         };
@@ -4079,6 +4083,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void AddScrapePreviewHeader(string title) =>
         _scrapeResultsPanel.Controls.Add(new Label { Text = title, AutoSize = false, Width = Math.Max(260, _scrapeResultsPanel.ClientSize.Width - 35), Height = 28, Margin = new Padding(2, 8, 2, 4), Font = new Font(Font, FontStyle.Bold) });
+
+    private static Image LoadEmbeddedIcon(string resourceName)
+    {
+        using var stream = typeof(MainForm).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException($"找不到内嵌图标资源：{resourceName}");
+        using var source = Image.FromStream(stream);
+        return new Bitmap(source);
+    }
 
     private void AddScrapeTextCard(string title, string content)
     {
@@ -4089,28 +4101,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Padding = new Padding(8)
         };
         var iconArea = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(242, 244, 247), Cursor = Cursors.Hand };
-        var gameIcon = new Label
+        var gameIcon = new PictureBox
         {
-            Text = "🎮", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI Emoji", 42F), ForeColor = Color.FromArgb(37, 99, 235),
+            Image = GameBasicInfoIcon,
+            SizeMode = PictureBoxSizeMode.CenterImage, Dock = DockStyle.Fill,
             BackColor = Color.Transparent, Cursor = Cursors.Hand
         };
-        var infoBadge = new Label
-        {
-            Text = "📋", Size = new Size(42, 42), TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI Emoji", 20F), BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle, Cursor = Cursors.Hand
-        };
-        void PositionInfoBadge()
-        {
-            infoBadge.Location = new Point(Math.Max(0, iconArea.ClientSize.Width - infoBadge.Width - 8),
-                Math.Max(0, iconArea.ClientSize.Height - infoBadge.Height - 8));
-        }
-        iconArea.Resize += (_, _) => PositionInfoBadge();
         iconArea.Controls.Add(gameIcon);
-        iconArea.Controls.Add(infoBadge);
-        PositionInfoBadge();
-        infoBadge.BringToFront();
         var caption = new Label
         {
             Text = title, Dock = DockStyle.Bottom, Height = 28,
@@ -4119,7 +4116,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         };
         void Open(object? sender, EventArgs e) => ShowScrapeText(title, content);
         card.Click += Open; iconArea.Click += Open; gameIcon.Click += Open;
-        infoBadge.Click += Open; caption.Click += Open;
+        caption.Click += Open;
         card.Controls.Add(iconArea); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
@@ -4242,14 +4239,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         else if (ext == ".pdf")
         {
-            var manualIcon = new ManualIconPanel
+            var manualIcon = new PictureBox
             {
-                Dock = DockStyle.Fill, BackColor = tileBackColor, Cursor = Cursors.Hand
+                Image = GameManualIcon,
+                SizeMode = PictureBoxSizeMode.CenterImage,
+                Dock = DockStyle.Fill,
+                BackColor = tileBackColor,
+                Cursor = Cursors.Hand
             };
             void OpenPdf(object? sender, EventArgs e)
             {
                 try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-                catch (Exception ex) { ShowMessage(this, ex.Message, "无法打开 PDF 说明书", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch (Exception ex) { ShowMessage(this, ex.Message, "无法打开 PDF 游戏手册", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
             manualIcon.Click += OpenPdf;
             preview.Controls.Add(manualIcon);
@@ -4268,7 +4269,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         "image" or "cover" => "游戏封面", "screenshot" => "游戏截图",
         "titlescreen" or "title" => "标题画面", "wheel" or "logo" => "Wheel 标志",
         "fanart" or "background" => "FanArt 背景图", "video" or "mixvideo" => "视频",
-        "manual" or "game_manual" => "游戏说明书", "bezel" => "Bezel 模拟边框",
+        "manual" or "game_manual" => "游戏手册",
+        "bezel-4-3" => "Bezel（4:3）", "bezel-16-9" => "Bezel（16:9）", "bezel" => "Bezel 模拟边框",
         "marquee" or "banner" => "Banner 标志", _ => key
     };
 
@@ -4488,8 +4490,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
         var safeMediaKey = new string(mediaKey.Select(ch =>
             invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
-        var pattern = (string.IsNullOrWhiteSpace(safeBaseName) ? "game" : safeBaseName) +
-            "-" + (string.IsNullOrWhiteSpace(safeMediaKey) ? "media" : safeMediaKey) + ".*";
+        var safeName = string.IsNullOrWhiteSpace(safeBaseName) ? "game" : safeBaseName;
+        if (mediaKey.Equals("bezel", StringComparison.OrdinalIgnoreCase))
+        {
+            var fourByThree = Directory.EnumerateFiles(mediaFolder, safeName + "-bezel-4-3.*")
+                .FirstOrDefault(path => new FileInfo(path).Length > 0);
+            var sixteenByNine = Directory.EnumerateFiles(mediaFolder, safeName + "-bezel-16-9.*")
+                .FirstOrDefault(path => new FileInfo(path).Length > 0);
+            return fourByThree is not null && sixteenByNine is not null ? fourByThree : null;
+        }
+        var pattern = safeName + "-" + (string.IsNullOrWhiteSpace(safeMediaKey) ? "media" : safeMediaKey) + ".*";
         return Directory.EnumerateFiles(mediaFolder, pattern)
             .Where(path => new FileInfo(path).Length > 0)
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
@@ -4503,48 +4513,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         >= 1024 => $"{bytes / 1024d:0.##} KB",
         _ => $"{bytes} B"
     };
-
     private void ShowNotReady(string feature) =>
         ShowMessage(this, $"{feature}正在开发中。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-    private sealed class ManualIconPanel : Panel
-    {
-        public ManualIconPanel()
-        {
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
-                     ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            base.OnPaint(e);
-            var g = e.Graphics;
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            var blue = Color.FromArgb(37, 99, 235);
-            var pageFill = Color.FromArgb(219, 234, 254);
-            var pen = new Pen(blue, 4F) { LineJoin = System.Drawing.Drawing2D.LineJoin.Round };
-            using var fill = new SolidBrush(pageFill);
-            var cx = ClientSize.Width / 2F;
-            var cy = ClientSize.Height / 2F - 2F;
-            var w = Math.Min(104F, ClientSize.Width * 0.54F);
-            var h = Math.Min(76F, ClientSize.Height * 0.58F);
-            var top = cy - h / 2F;
-            var bottom = cy + h / 2F;
-            var leftPage = new[] { new PointF(cx, top + 7), new PointF(cx - w / 2, top), new PointF(cx - w / 2, bottom - 5), new PointF(cx, bottom + 2) };
-            var rightPage = new[] { new PointF(cx, top + 7), new PointF(cx + w / 2, top), new PointF(cx + w / 2, bottom - 5), new PointF(cx, bottom + 2) };
-            g.FillPolygon(fill, leftPage);
-            g.FillPolygon(fill, rightPage);
-            g.DrawPolygon(pen, leftPage);
-            g.DrawPolygon(pen, rightPage);
-            g.DrawLine(pen, cx, top + 7, cx, bottom + 2);
-            using var detailPen = new Pen(Color.FromArgb(96, 165, 250), 2F);
-            g.DrawLine(detailPen, cx - w * 0.34F, cy - 9, cx - 8, cy - 5);
-            g.DrawLine(detailPen, cx - w * 0.34F, cy + 5, cx - 8, cy + 9);
-            g.DrawLine(detailPen, cx + 8, cy - 5, cx + w * 0.34F, cy - 9);
-            g.DrawLine(detailPen, cx + 8, cy + 9, cx + w * 0.34F, cy + 5);
-            pen.Dispose();
-        }
-    }
 
     private sealed record PlatformChoice(string Id, string Name)
     {
