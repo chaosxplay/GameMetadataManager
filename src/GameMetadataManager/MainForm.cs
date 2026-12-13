@@ -67,7 +67,7 @@ public sealed class MainForm : Form
     public MainForm()
     {
         AppPaths.EnsureDirectories();
-        Text = "Game Metadata Manager v1.0.0";
+        UpdateWindowTitle();
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
         MinimumSize = new Size(1000, 680);
         Size = new Size(1500, 1000);
@@ -76,6 +76,7 @@ public sealed class MainForm : Form
         BuildInterface();
         FormClosed += (_, _) => StopActiveVideoPlayback();
         UiText.ApplyLanguage(this);
+        UpdateWindowTitle(); // Keep the title independent from general control localization.
         Shown += async (_, _) =>
         {
             Program.WriteStartupTrace("主窗口 Shown 事件触发，开始加载设置。");
@@ -90,6 +91,12 @@ public sealed class MainForm : Form
                 Close();
             }
         };
+    }
+
+    private void UpdateWindowTitle()
+    {
+        var isChinese = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
+        Text = isChinese ? "游戏资料管理器 v1.0.0" : "Game Metadata Manager v1.0.0";
     }
 
     private void BuildInterface()
@@ -801,6 +808,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             BackColor = Color.Transparent
         };
         overviewSection.Controls.Add(authorLogo);
+        authorLogo.BringToFront(); // The fill-docked description label otherwise covers this image.
         var licenseLink = new LinkLabel
         {
             Text = "查看 GPL-3.0 许可证",
