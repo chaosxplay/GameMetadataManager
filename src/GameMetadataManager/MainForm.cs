@@ -67,7 +67,7 @@ public sealed class MainForm : Form
     public MainForm()
     {
         AppPaths.EnsureDirectories();
-        Text = UiText.Get("AppTitle");
+        Text = "Game Metadata Manager v1.0.0";
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
         MinimumSize = new Size(1000, 680);
         Size = new Size(1500, 1000);
@@ -777,7 +777,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             "支持扫描和识别 ROM、通过多个在线资料来源获取游戏信息与媒体、管理封面/截图/Logo/背景图等资源，" +
             "并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译，" +
             "以及网络代理和本地资料管理功能。\r\n\r\n" +
-            "版本：v1.0.0\r\n\r\n" +
             "作者信息\r\n" +
             "作者 / 项目维护者：chaosxplay\r\n" +
             "项目：Game Metadata Manager（GMM）\r\n\r\n" +
@@ -798,7 +797,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var authorLogo = new PictureBox
         {
             Image = AuthorLogo, SizeMode = PictureBoxSizeMode.Zoom,
-            Size = new Size(112, 56), Location = new Point(748, 54),
+            Size = new Size(152, 76), Location = new Point(724, 48),
             BackColor = Color.Transparent
         };
         overviewSection.Controls.Add(authorLogo);
@@ -2909,7 +2908,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
             if (provider == "LaunchBox")
             {
-                _statusLabel.Text = "正在准备 LaunchBox 本地资料索引（首次运行需要下载并导入 XML）…";
+                _statusLabel.Text = "正在检查 LaunchBox 本地资料库；如尚无缓存，将自动下载并导入官方 XML…";
                 var databasePath = await launchBox!.EnsureDatabaseAsync(mediaHttp, cancellationToken);
                 Log("LaunchBox 本地资料索引已就绪：" + databasePath);
             }
@@ -4157,7 +4156,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var video = ext is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm";
         var image = ext is ".png" or ".jpg" or ".jpeg" or ".webp" or ".bmp" or ".gif";
-        var tileBackColor = Color.FromArgb(242, 244, 247);
+        var tileBackColor = Color.FromArgb(211, 218, 228);
         var card = new Panel
         {
             Width = 240, Height = 200, Margin = new Padding(6),
