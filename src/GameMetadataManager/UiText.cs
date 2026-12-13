@@ -88,7 +88,7 @@ internal static class UiText
         ["选择 gamelist.xml"] = "Select gamelist.xml", ["游戏平台："] = "Platform:",
         ["选择 gamelist.xml 后请确认平台；无法自动识别时可在此手动指定。"] = "Confirm the platform after selecting gamelist.xml. If it cannot be detected automatically, select it here.",
         ["中文区辅助功能"] = "Chinese-Language Helpers", ["RomNameCN 中文名称匹配"] = "RomNameCN Chinese Name Matching",
-        ["自动下载并使用 RomNameCN 平台 CSV 对照表。"] = "Automatically download and use RomNameCN platform CSV lookup tables.",
+        ["自动下载并使用 RomNameCN 平台 CSV 对照表。"] = "Use the RomNameCN platform CSV lookup tables bundled with GMM. No download is required.",
         ["目录："] = "Folder:", ["格式示例（首行是表头）："] = "Format example (the first row is the header):",
         ["更新 RomNameCN 对照表"] = "Update RomNameCN Tables", ["匹配中文名称"] = "Match Chinese Names",
         ["中文简介适配 ES-DE 显示问题"] = "Chinese Description Display Compatibility for ES-DE",
@@ -501,6 +501,7 @@ internal static class UiText
         ["中文简介适配 ES-DE 显示问题"] = "ES-DE Chinese Description Display Compatibility",
         ["适配会在连续中文字符间加入不可见换行控制字符，并保护中英文标点，改善 ES-DE 简介自动换行；不改变可见文字。原文件会自动备份。适配后不建议继续在 GMM 中编辑简介，以免不可见字符影响编辑。"] = "Adds invisible line-break control characters between consecutive Chinese characters while preserving Chinese and English punctuation, improving automatic line wrapping in ES-DE without changing visible text. The original file is backed up automatically. Editing descriptions in GMM after adaptation is not recommended because invisible characters may affect editing.",
         ["正在准备 LaunchBox 本地资料索引（首次运行需要下载并导入 XML）…"] = "Checking the LaunchBox local database. If no local cache exists, the official XML package will be downloaded and imported…",
+        ["正在检查 LaunchBox 本地资料库；如尚无缓存，将自动下载并导入官方 XML…"] = "Checking the LaunchBox local database. If no cache exists, the official XML package will be downloaded and imported…",
         ["关于 Game Metadata Manager"] = "About Game Metadata Manager"
 
     };
