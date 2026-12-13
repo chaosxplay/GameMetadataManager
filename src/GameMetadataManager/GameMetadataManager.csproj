@@ -21,6 +21,7 @@
     <EmbeddedResource Include="Resources/game-basic-info.png" LogicalName="GameMetadataManager.Resources.game-basic-info.png" />
     <EmbeddedResource Include="Resources/game-manual.png" LogicalName="GameMetadataManager.Resources.game-manual.png" />
     <EmbeddedResource Include="Resources/ChaosXplay-logo.png" LogicalName="GameMetadataManager.Resources.ChaosXplay-logo.png" />
+    <EmbeddedResource Include="Resources/MameMachineIndex.json.gz" LogicalName="GameMetadataManager.Resources.MameMachineIndex.json.gz" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyMetadata Include="GMM.ScreenScraper.DeveloperId" Value="$(ScreenScraperDeveloperId)" />

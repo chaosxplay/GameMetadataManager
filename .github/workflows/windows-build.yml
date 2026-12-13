@@ -2,7 +2,7 @@ name: "Windows Build"
 
 "on":
   push:
-    branches: [ main, experiment/windows-media-foundation ]
+    branches: [ main, experiment/windows-media-foundation, feature/embedded-mame-name-index ]
     tags: [ 'v*' ]
   pull_request:
     branches: [ main, experiment/windows-media-foundation ]
@@ -28,6 +28,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Shared offline datasets are maintained on main by the repository owner.
+      - name: Checkout bundled datasets
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: bundled-datasets
+          sparse-checkout: |
+            src/GameMetadataManager/Resources/MameMachineIndex.json.gz
+            RomNameCN
+
+      - name: Prepare bundled datasets
+        shell: pwsh
+        run: |
+          $sourceIndex = "bundled-datasets/src/GameMetadataManager/Resources/MameMachineIndex.json.gz"
+          if (-not (Test-Path -LiteralPath $sourceIndex -PathType Leaf)) {
+            throw "The repository's embedded MAME index is missing: $sourceIndex"
+          }
+          New-Item -ItemType Directory -Force -Path "src/GameMetadataManager/Resources" | Out-Null
+          Copy-Item -LiteralPath $sourceIndex -Destination "src/GameMetadataManager/Resources/MameMachineIndex.json.gz" -Force
+          $romNameSource = "bundled-datasets/RomNameCN"
+          if (-not (Test-Path -LiteralPath $romNameSource -PathType Container)) {
+            throw "The repository's RomNameCN dataset directory is missing."
+          }
+          $csvFiles = @(Get-ChildItem -LiteralPath $romNameSource -Filter "*.csv" -File)
+          if ($csvFiles.Count -lt 1) { throw "No RomNameCN CSV files were found in the repository." }
+          Write-Host "Prepared embedded MAME index and $($csvFiles.Count) RomNameCN CSV files."
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
@@ -148,7 +175,8 @@ jobs:
           Keep the complete App folder next to the launcher.
           '@ | Set-Content -Path "publish/使用说明.txt" -Encoding UTF8
           New-Item -ItemType Directory -Force -Path "publish/conf", "publish/GameData", "publish/RomNameCN" | Out-Null
-          New-Item -ItemType File -Force -Path "publish/conf/.keep", "publish/GameData/.keep", "publish/RomNameCN/.keep" | Out-Null
+          Copy-Item -Path "bundled-datasets/RomNameCN/*.csv" -Destination "publish/RomNameCN/" -Force
+          New-Item -ItemType File -Force -Path "publish/conf/.keep", "publish/GameData/.keep" | Out-Null
 
       - name: Generate SHA-256 checksums
         shell: pwsh

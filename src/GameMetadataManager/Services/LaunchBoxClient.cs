@@ -14,6 +14,7 @@ public sealed class LaunchBoxClient : IDisposable
 {
     private readonly string _configuredDatabasePath;
     private string? _resolvedDatabasePath;
+    private static readonly SemaphoreSlim DatabaseInitializationGate = new(1, 1);
 
     public LaunchBoxClient(AppSettings settings)
     {
@@ -28,27 +29,66 @@ public sealed class LaunchBoxClient : IDisposable
     {
         if (!string.IsNullOrWhiteSpace(_configuredDatabasePath))
             return _resolvedDatabasePath = Path.GetFullPath(_configuredDatabasePath);
+
+        await DatabaseInitializationGate.WaitAsync(cancellationToken);
+        try
+        {
+            var cacheDirectory = Path.Combine(AppPaths.ConfDirectory, "Cache", "LaunchBox");
+            Directory.CreateDirectory(cacheDirectory);
+            // A file-system lock also protects the shared cache when two GMM
+            // processes are started at the same time.
+            using var processLock = await AcquireCacheLockAsync(
+                Path.Combine(cacheDirectory, "LaunchBox.Metadata.lock"), cancellationToken);
+            return await EnsureCachedDatabaseAsync(http, cancellationToken);
+        }
+        finally
+        {
+            DatabaseInitializationGate.Release();
+        }
+    }
+
+    private async Task<string> EnsureCachedDatabaseAsync(
+        HttpClient http, CancellationToken cancellationToken)
+    {
         if (!string.IsNullOrWhiteSpace(_resolvedDatabasePath) && File.Exists(_resolvedDatabasePath))
             return _resolvedDatabasePath;
 
         var cacheDirectory = Path.Combine(AppPaths.ConfDirectory, "Cache", "LaunchBox");
         Directory.CreateDirectory(cacheDirectory);
-        var databasePath = Path.Combine(cacheDirectory, "LaunchBox.Metadata.db");
         var archivePath = Path.Combine(cacheDirectory, "Metadata.zip");
-        var temporaryDatabasePath = databasePath + ".tmp";
 
-        if (File.Exists(databasePath) && new FileInfo(databasePath).Length > 0)
+        // Reuse any previously published immutable database. Never replace a
+        // database file in place: SQLite readers, antivirus scanners, or indexers
+        // may keep the old destination open on Windows.
+        var cachedDatabases = Directory.GetFiles(cacheDirectory, "LaunchBox.Metadata*.db")
+            .OrderByDescending(File.GetLastWriteTimeUtc)
+            .ToList();
+        foreach (var candidate in cachedDatabases)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                await ValidateDatabaseAsync(databasePath, cancellationToken);
-                return _resolvedDatabasePath = databasePath;
+                await ValidateDatabaseAsync(candidate, cancellationToken);
+                return _resolvedDatabasePath = candidate;
             }
-            catch
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
             {
-                File.Delete(databasePath);
+                // Leave invalid/locked candidates untouched. A new immutable
+                // database can be published alongside them without deleting them.
+                System.Diagnostics.Debug.WriteLine(
+                    $"Ignoring invalid LaunchBox cache '{candidate}': {ex}");
             }
         }
+
+        // Each build uses a unique staging file and a unique final filename.
+        // File.Move is therefore a same-directory move to a destination that
+        // does not already exist; no overwrite/delete race is required.
+        var cacheId = Guid.NewGuid().ToString("N");
+        var temporaryDatabasePath = Path.Combine(cacheDirectory,
+            $"LaunchBox.Metadata.{cacheId}.tmp");
+        var publishedDatabasePath = Path.Combine(cacheDirectory,
+            $"LaunchBox.Metadata.{cacheId}.db");
 
         // Keep the source archive in the cache. A parse/schema failure must not
         // cause a full re-download for every ROM on the next attempt.
@@ -86,15 +126,46 @@ public sealed class LaunchBoxClient : IDisposable
             if (metadataEntry.Length <= 0 || metadataEntry.Length > 2L * 1024 * 1024 * 1024)
                 throw new InvalidDataException("LaunchBox Metadata.xml 文件大小异常。");
 
-            if (File.Exists(temporaryDatabasePath)) File.Delete(temporaryDatabasePath);
             await CreateDatabaseFromXmlAsync(metadataEntry, temporaryDatabasePath, cancellationToken);
             await ValidateDatabaseAsync(temporaryDatabasePath, cancellationToken);
-            File.Move(temporaryDatabasePath, databasePath, true);
-            return _resolvedDatabasePath = databasePath;
+
+            // Destination is deliberately new and unique: do not overwrite a
+            // potentially open LaunchBox.Metadata.db file.
+            File.Move(temporaryDatabasePath, publishedDatabasePath);
+            return _resolvedDatabasePath = publishedDatabasePath;
         }
         finally
         {
-            if (File.Exists(temporaryDatabasePath)) File.Delete(temporaryDatabasePath);
+            TryDeleteTemporaryFile(temporaryDatabasePath);
+        }
+    }
+
+    private static void TryDeleteTemporaryFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    private static async Task<FileStream> AcquireCacheLockAsync(
+        string lockPath, CancellationToken cancellationToken)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(60);
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                return new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                    FileShare.None, 1, FileOptions.Asynchronous);
+            }
+            catch (IOException) when (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(250, cancellationToken);
+            }
         }
     }
 
@@ -102,7 +173,14 @@ public sealed class LaunchBoxClient : IDisposable
         ZipArchiveEntry metadataEntry, string databasePath, CancellationToken cancellationToken)
     {
         await using var connection = new SqliteConnection(
-            new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString());
+            new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                // SQLite pooling can keep the database file handle alive after
+                // Dispose(). The staging database must be fully released before
+                // Windows can rename it to its published cache filename.
+                Pooling = false
+            }.ToString());
         await connection.OpenAsync(cancellationToken);
         await using (var schema = connection.CreateCommand())
         {
@@ -216,7 +294,15 @@ public sealed class LaunchBoxClient : IDisposable
     private static async Task ValidateDatabaseAsync(string path, CancellationToken cancellationToken)
     {
         await using var validation = new SqliteConnection(
-            new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadOnly }.ToString());
+            new SqliteConnectionStringBuilder
+            {
+                DataSource = path,
+                Mode = SqliteOpenMode.ReadOnly,
+                // Do not return a handle to the SQLite pool: this file is moved
+                // immediately after validation, and Windows may reject a move
+                // while a pooled connection still holds it open.
+                Pooling = false
+            }.ToString());
         await validation.OpenAsync(cancellationToken);
         await using var command = validation.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM Games";
@@ -229,14 +315,18 @@ public sealed class LaunchBoxClient : IDisposable
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
 
     public async Task<LaunchBoxGame?> LookupAsync(
-        GameMetadata game, HttpClient http, CancellationToken cancellationToken = default)
+        GameMetadata game, HttpClient http, CancellationToken cancellationToken = default,
+        string? searchTitleOverride = null)
     {
         var databasePath = await EnsureDatabaseAsync(http, cancellationToken);
         var platform = ResolvePlatformName(game.PlatformId);
-        var title = Path.GetFileNameWithoutExtension(
-            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+        var title = !string.IsNullOrWhiteSpace(searchTitleOverride)
+            ? searchTitleOverride.Trim()
+            : Path.GetFileNameWithoutExtension(
+                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(title)) title = game.Name;
         var normalized = Normalize(title);
+        var normalizedWithoutRegion = Normalize(RemoveTrailingParenthetical(title));
 
         await using var connection = new SqliteConnection(
             new SqliteConnectionStringBuilder
@@ -255,12 +345,15 @@ public sealed class LaunchBoxClient : IDisposable
                        Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
                 FROM Games
                 WHERE Platform = $platform COLLATE NOCASE
-                  AND (Name = $title COLLATE NOCASE OR CompareName = $normalized COLLATE NOCASE)
+                  AND (Name = $title COLLATE NOCASE
+                       OR CompareName = $normalized COLLATE NOCASE
+                       OR CompareName = $normalizedWithoutRegion COLLATE NOCASE)
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
             command.Parameters.AddWithValue("$title", title);
             command.Parameters.AddWithValue("$normalized", normalized);
+            command.Parameters.AddWithValue("$normalizedWithoutRegion", normalizedWithoutRegion);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
                 match = ReadGame(reader);
@@ -275,11 +368,61 @@ public sealed class LaunchBoxClient : IDisposable
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                 WHERE g.Platform = $platform COLLATE NOCASE
-                  AND a.AlternateName = $title COLLATE NOCASE
+                  AND (a.AlternateName = $title COLLATE NOCASE
+                       OR lower(a.AlternateName) = lower($cleanTitle))
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
             command.Parameters.AddWithValue("$title", title);
+            command.Parameters.AddWithValue("$cleanTitle", RemoveTrailingParenthetical(title));
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+                match = ReadGame(reader);
+        }
+
+        // LaunchBox's platform labels are not always identical to frontend
+        // platform labels. If the strict platform-scoped lookup failed, retry
+        // by normalized title across platforms, preferring the requested
+        // platform when a matching label exists. This avoids false negatives
+        // caused solely by a platform naming mismatch.
+        if (match is null)
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT DatabaseID, Name, Platform, Developer, Publisher, Genres,
+                       Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
+                FROM Games
+                WHERE Name = $title COLLATE NOCASE
+                   OR CompareName = $normalized COLLATE NOCASE
+                   OR CompareName = $normalizedWithoutRegion COLLATE NOCASE
+                ORDER BY CASE WHEN Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END
+                LIMIT 1
+                """;
+            command.Parameters.AddWithValue("$title", title);
+            command.Parameters.AddWithValue("$normalized", normalized);
+            command.Parameters.AddWithValue("$normalizedWithoutRegion", normalizedWithoutRegion);
+            command.Parameters.AddWithValue("$platform", platform);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+                match = ReadGame(reader);
+        }
+
+        if (match is null)
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
+                       g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers
+                FROM Games g
+                JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
+                WHERE a.AlternateName = $title COLLATE NOCASE
+                   OR a.AlternateName = $cleanTitle COLLATE NOCASE
+                ORDER BY CASE WHEN g.Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END
+                LIMIT 1
+                """;
+            command.Parameters.AddWithValue("$title", title);
+            command.Parameters.AddWithValue("$cleanTitle", RemoveTrailingParenthetical(title));
+            command.Parameters.AddWithValue("$platform", platform);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
                 match = ReadGame(reader);
@@ -349,6 +492,15 @@ public sealed class LaunchBoxClient : IDisposable
             "pcengine" => "TurboGrafx-16",
             _ => platform?.DisplayName ?? platformId
         };
+    }
+
+    private static string RemoveTrailingParenthetical(string value)
+    {
+        var trimmed = value.Trim();
+        var opening = trimmed.LastIndexOf('(');
+        if (opening > 0 && trimmed.EndsWith(')'))
+            return trimmed[..opening].TrimEnd();
+        return trimmed;
     }
 
     private static string Normalize(string value) =>
