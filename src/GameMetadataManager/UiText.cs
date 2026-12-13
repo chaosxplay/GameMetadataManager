@@ -477,7 +477,7 @@ internal static class UiText
         ["ArcadeDB 服务连接成功，但未返回 pacman 测试记录。"] = "Connected to ArcadeDB, but no test record was returned for pacman.",
         ["ArcadeDB 连接成功，已取得 pacman 测试记录。"] = "Connected to ArcadeDB and retrieved the pacman test record.",
         ["WebView2 视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\\\\r\\\\n\\\\r\\\\n"] = "WebView2 video player initialization failed. Make sure Microsoft Edge WebView2 Runtime is installed.\\\\r\\\\n\\\\r\\\\n",
-        ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
+        ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port",
 
         ["数据来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。"] = "Data source: RomNameCN open-source project. Thanks to its authors and contributors for maintaining Chinese game titles.",
         ["街机平台将同时查询 arcade.csv、cps1.csv、cps2.csv、cps3.csv。"] = "Arcade platforms also search arcade.csv, cps1.csv, cps2.csv, and cps3.csv.",
