@@ -2968,8 +2968,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         try
                         {
                             var game = selectedGames[index];
-                            igdbCandidatesByGame[index] = await igdb!.SearchGamesAsync(
-                                GetExternalSearchTerm(game), GetScrapePlatformId(game), token);
+                            var platformId = GetScrapePlatformId(game);
+                            igdbCandidatesByGame[index] = await SearchProviderCandidatesAsync(
+                                game, GetExternalSearchTerm(game), platformId,
+                                (term, ct) => igdb!.SearchGamesAsync(term, platformId, ct),
+                                candidate => candidate.Id, token);
                         }
                         catch (OperationCanceledException) { throw; }
                         catch (Exception ex) { igdbSearchErrors[index] = ex; }
@@ -2992,7 +2995,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             throw searchError;
                         result = CreateIgdbExternalProviderResult(
                             igdbCandidatesByGame?[index] ?? Array.Empty<IgdbGame>(),
-                            searchTerm, provider);
+                            searchTerm, provider, game, platformId);
                     }
                     else
                     {
@@ -3065,13 +3068,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private ExternalScrapeResult? CreateIgdbExternalProviderResult(
-        IReadOnlyList<IgdbGame> candidates, string searchTerm, string provider)
+        IReadOnlyList<IgdbGame> candidates, string searchTerm, string provider,
+        GameMetadata original, string platformId)
     {
         if (candidates.Count == 0) return null;
         var selected = SelectExternalCandidate(candidates.Select(game =>
             new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
                 "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
-                game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider);
+                game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider,
+            GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
         if (selected is null) return null;
         var detail = candidates.First(game => game.Id == selected.Id);
         return new ExternalScrapeResult(detail.Id, detail.Name,
@@ -3144,7 +3149,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
-                searchTerm, provider);
+                searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var detail = await pcStore.GetGogGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
@@ -3160,7 +3166,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
-                searchTerm, provider);
+                searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var detail = await pcStore.GetSteamGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
@@ -3233,7 +3240,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
                     game.Players, game.Rating, game.Overview, game.ReleaseDate, "", [], [])).ToArray(),
-                searchTerm, provider);
+                searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var selectedCandidate = candidates.First(game => game.Id == selected.Id);
             var includeMetadata = !settings.SourceDataCategories.TryGetValue(provider, out var tgdbDataCategories) ||
