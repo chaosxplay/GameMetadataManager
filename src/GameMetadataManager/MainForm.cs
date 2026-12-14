@@ -803,26 +803,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Margin = new Padding(0, 0, 8, 0), Padding = new Padding(12),
             Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
         };
-        var overviewContent = new TableLayoutPanel
+        var overviewContent = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 0,
-            Padding = new Padding(6, 8, 6, 4), AutoScroll = true,
-            GrowStyle = TableLayoutPanelGrowStyle.AddRows
+            Dock = DockStyle.Fill, AutoSize = false, AutoScroll = false,
+            FlowDirection = FlowDirection.TopDown, WrapContents = false,
+            Padding = new Padding(6, 8, 6, 4), Margin = Padding.Empty
         };
-        overviewContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         void AddOverviewText(string value, bool heading = false)
         {
             var label = new Label
             {
-                AutoSize = true, Dock = DockStyle.Top, Text = value,
+                AutoSize = true, Text = value,
                 MaximumSize = new Size(aboutColumnWidth - 54, 0),
                 Font = heading ? new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold) : new Font("Microsoft YaHei UI", 9F),
                 ForeColor = Color.FromArgb(51, 65, 85),
                 Margin = heading ? new Padding(2, 9, 2, 3) : new Padding(2, 2, 2, 5)
             };
-            overviewContent.RowCount++;
-            overviewContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            overviewContent.Controls.Add(label, 0, overviewContent.RowCount - 1);
+            overviewContent.Controls.Add(label);
         }
         void AddOverviewLink(string caption, string url)
         {
@@ -832,9 +829,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Font = new Font("Microsoft YaHei UI", 9F), Margin = new Padding(2, 5, 2, 4)
             };
             link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-            overviewContent.RowCount++;
-            overviewContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            overviewContent.Controls.Add(link, 0, overviewContent.RowCount - 1);
+            overviewContent.Controls.Add(link);
         }
         AddOverviewText("作者 / 项目维护者：chaosxplay");
         AddOverviewText("项目名称：Game Metadata Manager（GMM）");
