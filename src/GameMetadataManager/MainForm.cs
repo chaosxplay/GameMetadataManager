@@ -781,59 +781,60 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return section;
         }
 
+        var logoPanel = new Panel
+        {
+            Width = 900, Height = 126, Margin = new Padding(4, 2, 4, 8),
+            BackColor = Color.Transparent
+        };
+        var authorLogo = new PictureBox
+        {
+            Image = AuthorLogo, SizeMode = PictureBoxSizeMode.Zoom,
+            Size = new Size(220, 110), BackColor = Color.Transparent,
+            Anchor = AnchorStyles.None
+        };
+        logoPanel.Controls.Add(authorLogo);
+        void CenterAboutLogo()
+        {
+            authorLogo.Location = new Point(
+                Math.Max(0, (logoPanel.ClientSize.Width - authorLogo.Width) / 2),
+                Math.Max(0, (logoPanel.ClientSize.Height - authorLogo.Height) / 2));
+        }
+        logoPanel.Resize += (_, _) => CenterAboutLogo();
+        CenterAboutLogo();
+        aboutLayout.Controls.Add(logoPanel);
+
         var overviewSection = CreateAboutSection(
             "关于 Game Metadata Manager",
-            "软件简介\r\n" +
-            "Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。\r\n" +
+            "作者 / 项目维护者：chaosxplay\\r\\n" +
+            "项目：Game Metadata Manager（GMM）\\r\\n" +
+            "软件简介\\r\\n" +
+            "Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。\\r\\n" +
             "支持扫描和识别 ROM、通过多个在线资料来源获取游戏信息与媒体、管理封面/截图/Logo/背景图等资源，" +
             "并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译，" +
-            "以及网络代理和本地资料管理功能。\r\n\r\n" +
-            "版权与许可\r\n" +
+            "以及网络代理和本地资料管理功能。\\r\\n\\r\\n" +
+            "版权与许可\\r\\n" +
             "Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。" +
-            "用户可依照该许可证的条款使用、研究、修改和再分发本软件。\r\n" +
+            "用户可依照该许可证的条款使用、研究、修改和再分发本软件。\\r\\n" +
             "本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有，" +
             "GMM 与这些服务并无隶属或所有权关系。",
-            430);
-        var authorLabel = new Label
-        {
-            Text = "作者 / 项目维护者：chaosxplay",
-            AutoSize = true, Location = new Point(22, 205),
-            Font = new Font("Microsoft YaHei UI", 9F), ForeColor = Color.FromArgb(51, 65, 85)
-        };
-        overviewSection.Controls.Add(authorLabel);
-        var projectLabel = new Label
-        {
-            Text = "项目：Game Metadata Manager（GMM）",
-            AutoSize = true, Location = new Point(22, 310),
-            Font = new Font("Microsoft YaHei UI", 9F), ForeColor = Color.FromArgb(51, 65, 85)
-        };
-        overviewSection.Controls.Add(projectLabel);
+            310);
         var authorLink = new LinkLabel
         {
             Text = "GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager",
-            AutoSize = true, Location = new Point(22, 356), Font = new Font("Microsoft YaHei UI", 9F)
+            AutoSize = true, Location = new Point(22, 264), Font = new Font("Microsoft YaHei UI", 9F)
         };
         authorLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
             "https://github.com/chaosxplay/GameMetadataManager") { UseShellExecute = true });
         overviewSection.Controls.Add(authorLink);
-        var authorLogo = new PictureBox
-        {
-            Image = AuthorLogo, SizeMode = PictureBoxSizeMode.Zoom,
-            Size = new Size(152, 76), Location = new Point(22, 228),
-            BackColor = Color.Transparent
-        };
-        overviewSection.Controls.Add(authorLogo);
-        authorLogo.BringToFront(); // The fill-docked description label otherwise covers this image.
         var licenseLink = new LinkLabel
         {
             Text = "查看 GPL-3.0 许可证",
-            AutoSize = true, Location = new Point(22, 384), Font = new Font("Microsoft YaHei UI", 9F)
+            AutoSize = true, Location = new Point(22, 288), Font = new Font("Microsoft YaHei UI", 9F)
         };
         licenseLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
             "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE") { UseShellExecute = true });
         overviewSection.Controls.Add(licenseLink);
         aboutLayout.Controls.Add(overviewSection);
-
         var thanksSection = new GroupBox
         {
             Text = "鸣谢资料来源", Width = 900, Height = 340, Padding = new Padding(14),
