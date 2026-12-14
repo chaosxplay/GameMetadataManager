@@ -43,6 +43,10 @@ internal static class UiText
 
     private static readonly Dictionary<string, string> English = new(StringComparer.Ordinal)
     {
+        ["本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。GMM 与这些服务并无隶属或所有权关系。"] = "This software accesses third-party databases and store services. Their names, trademarks, game data, and media remain the property of their respective rights holders or contributors. GMM is not affiliated with or owned by these services.",
+        ["Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证条款使用、研究、修改和再分发本软件。"] = "Copyright © 2026 chaosxplay. GMM is released under the GNU General Public License v3.0 (GPL-3.0). You may use, study, modify, and redistribute this software under the terms of that license.",
+        ["Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。"] = "Game Metadata Manager (GMM) is a free and open-source game metadata manager for Windows x64. It scans and identifies ROMs, retrieves game information and media from multiple online sources, manages covers, screenshots, logos, and backgrounds, and edits ES-DE-compatible gamelist.xml files. It also provides RomNameCN Chinese title matching, Gemini game description translation, network proxy support, and local metadata management.",
+        ["项目名称：Game Metadata Manager（GMM）"] = "Project: Game Metadata Manager (GMM)",
         ["游戏资料管理器 - Game Metadata Manager"] = "Game Metadata Manager",
         ["资料刮削"] = "Metadata Scraping", ["游戏刮削"] = "Game Scraping", ["简介翻译"] = "Description Translation",
         ["关于"] = "About", ["软件简介"] = "About the Software",
