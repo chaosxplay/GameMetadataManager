@@ -120,6 +120,8 @@ public static class ArtworkSourceClient
 
         AddNameCandidate(fileName);
         AddNameCandidate(game.Name);
+        foreach (var searchTerm in GameNameMatcher.BuildSearchTerms(game, fileName, platformId))
+            AddNameCandidate(searchTerm);
 
         // Arcade ROM filenames are MAME short names (for example, 19xxj or aof2).
         // Resolve the full machine description and clone-parent title before querying
