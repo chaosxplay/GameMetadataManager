@@ -3198,12 +3198,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
             }
 
-            var media = await pcStore!.GetSteamGridMediaAsync(
-                steamGridSearchTitle, apiKey, categories, cancellationToken);
+            IReadOnlyDictionary<string, string> media =
+                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var matchedTitle = steamGridSearchTitle;
+            foreach (var titleCandidate in GameNameMatcher.BuildSearchTerms(
+                original, steamGridSearchTitle, platformId))
+            {
+                media = await pcStore!.GetSteamGridMediaAsync(
+                    titleCandidate, apiKey, categories, cancellationToken);
+                if (media.Count == 0) continue;
+                matchedTitle = titleCandidate;
+                if (!titleCandidate.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
+                    Log($"SteamGridDB 模糊标题回退匹配：{steamGridSearchTitle} → {titleCandidate}");
+                break;
+            }
             if (media.Count == 0) return null;
             return new ExternalScrapeResult(
                 "steamgriddb:" + Path.GetFileNameWithoutExtension(original.FileName),
-                steamGridSearchTitle, "", "", "", "", "", "", "", media);
+                matchedTitle, "", "", "", "", "", "", "", media);
         }
 
         if (provider == "GitHub Raw")
