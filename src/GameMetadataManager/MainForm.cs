@@ -3392,6 +3392,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         Func<string, CancellationToken, Task<IReadOnlyList<T>>> search,
         Func<T, string> getId, Func<T, string> getTitle,
         CancellationToken cancellationToken)
+        where T : class
     {
         var terms = GameNameMatcher.BuildSearchTerms(game, fallbackSearchTerm, platformId);
         var results = new List<T>();
