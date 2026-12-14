@@ -3321,7 +3321,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
                     "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
-                    game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider);
+                    game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var detail = candidates.First(game => game.Id == selected.Id);
             return new ExternalScrapeResult(detail.Id, detail.Name,
@@ -3337,7 +3338,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "", "", game.Rating,
-                    game.Description, game.ReleaseDate, game.Genre, [], [])).ToArray(), searchTerm, provider);
+                    game.Description, game.ReleaseDate, game.Genre, [], [])).ToArray(), searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var candidate = candidates.First(game => game.Id == selected.Id);
             var candidatePlatform = candidate.Platforms.FirstOrDefault();
