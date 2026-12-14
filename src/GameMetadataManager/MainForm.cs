@@ -2972,7 +2972,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             igdbCandidatesByGame[index] = await SearchProviderCandidatesAsync(
                                 game, GetExternalSearchTerm(game), platformId,
                                 (term, ct) => igdb!.SearchGamesAsync(term, platformId, ct),
-                                candidate => candidate.Id, token);
+                                candidate => candidate.Id, candidate => candidate.Name, token);
                         }
                         catch (OperationCanceledException) { throw; }
                         catch (Exception ex) { igdbSearchErrors[index] = ex; }
