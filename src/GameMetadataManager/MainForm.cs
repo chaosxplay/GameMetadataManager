@@ -764,23 +764,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         aboutScroll.Resize += (_, _) => CenterAboutContent();
         aboutLayout.SizeChanged += (_, _) => CenterAboutContent();
 
-        GroupBox CreateAboutSection(string title, string body, int height)
-        {
-            var section = new GroupBox
-            {
-                Text = title, Width = 900, Height = height, Padding = new Padding(14),
-                Margin = new Padding(4, 4, 4, 10), Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
-            };
-            var text = new Label
-            {
-                Dock = DockStyle.Fill, AutoSize = false, Text = body,
-                Font = new Font("Microsoft YaHei UI", 9F), ForeColor = Color.FromArgb(51, 65, 85),
-                Padding = new Padding(4, 8, 4, 4)
-            };
-            section.Controls.Add(text);
-            return section;
-        }
-
         var logoPanel = new Panel
         {
             Width = 900, Height = 126, Margin = new Padding(4, 2, 4, 8),
@@ -803,37 +786,68 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         CenterAboutLogo();
         aboutLayout.Controls.Add(logoPanel);
 
-        var overviewSection = CreateAboutSection(
-            "关于 Game Metadata Manager",
-            "作者 / 项目维护者：chaosxplay\\r\\n" +
-            "项目：Game Metadata Manager（GMM）\\r\\n" +
-            "软件简介\\r\\n" +
-            "Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。\\r\\n" +
-            "支持扫描和识别 ROM、通过多个在线资料来源获取游戏信息与媒体、管理封面/截图/Logo/背景图等资源，" +
-            "并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译，" +
-            "以及网络代理和本地资料管理功能。\\r\\n\\r\\n" +
-            "版权与许可\\r\\n" +
+        var overviewSection = new GroupBox
+        {
+            Text = "关于 Game Metadata Manager", Width = 900, Height = 390,
+            Padding = new Padding(14), Margin = new Padding(4, 4, 4, 10),
+            Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
+        };
+        var overviewContent = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 0,
+            Padding = new Padding(8, 8, 8, 4), AutoScroll = true,
+            GrowStyle = TableLayoutPanelGrowStyle.AddRows
+        };
+        overviewContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        void AddOverviewText(string value, bool heading = false)
+        {
+            var label = new Label
+            {
+                AutoSize = true, Dock = DockStyle.Top, Text = value,
+                MaximumSize = new Size(820, 0),
+                Font = heading
+                    ? new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
+                    : new Font("Microsoft YaHei UI", 9F),
+                ForeColor = Color.FromArgb(51, 65, 85),
+                Margin = heading ? new Padding(2, 9, 2, 3) : new Padding(2, 2, 2, 5)
+            };
+            overviewContent.RowCount++;
+            overviewContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            overviewContent.Controls.Add(label, 0, overviewContent.RowCount - 1);
+        }
+        void AddOverviewLink(string caption, string url)
+        {
+            var link = new LinkLabel
+            {
+                Text = caption, AutoSize = true, MaximumSize = new Size(820, 0),
+                Font = new Font("Microsoft YaHei UI", 9F),
+                Margin = new Padding(2, 5, 2, 4)
+            };
+            link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            overviewContent.RowCount++;
+            overviewContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            overviewContent.Controls.Add(link, 0, overviewContent.RowCount - 1);
+        }
+
+        AddOverviewText("作者 / 项目维护者：chaosxplay");
+        AddOverviewText("项目名称：Game Metadata Manager（GMM）");
+        AddOverviewText("软件简介", heading: true);
+        AddOverviewText(
+            "Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，" +
+            "通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。" +
+            "另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。");
+        AddOverviewText("版权与许可", heading: true);
+        AddOverviewText(
             "Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。" +
-            "用户可依照该许可证的条款使用、研究、修改和再分发本软件。\\r\\n" +
-            "本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有，" +
-            "GMM 与这些服务并无隶属或所有权关系。",
-            310);
-        var authorLink = new LinkLabel
-        {
-            Text = "GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager",
-            AutoSize = true, Location = new Point(22, 264), Font = new Font("Microsoft YaHei UI", 9F)
-        };
-        authorLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
-            "https://github.com/chaosxplay/GameMetadataManager") { UseShellExecute = true });
-        overviewSection.Controls.Add(authorLink);
-        var licenseLink = new LinkLabel
-        {
-            Text = "查看 GPL-3.0 许可证",
-            AutoSize = true, Location = new Point(22, 288), Font = new Font("Microsoft YaHei UI", 9F)
-        };
-        licenseLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
-            "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE") { UseShellExecute = true });
-        overviewSection.Controls.Add(licenseLink);
+            "用户可依照该许可证条款使用、研究、修改和再分发本软件。");
+        AddOverviewText(
+            "本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。" +
+            "GMM 与这些服务并无隶属或所有权关系。");
+        AddOverviewLink("GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager",
+            "https://github.com/chaosxplay/GameMetadataManager");
+        AddOverviewLink("查看 GPL-3.0 许可证",
+            "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE");
+        overviewSection.Controls.Add(overviewContent);
         aboutLayout.Controls.Add(overviewSection);
         var thanksSection = new GroupBox
         {
