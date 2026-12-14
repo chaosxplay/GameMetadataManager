@@ -324,21 +324,31 @@ public sealed class ScreenScraperClient : IDisposable
         IReadOnlyDictionary<string, string> credentials, GameMetadata game, string systemId,
         CancellationToken cancellationToken)
     {
-        var raw = Path.GetFileNameWithoutExtension(game.RomPath);
-        var cleaned = System.Text.RegularExpressions.Regex.Replace(raw, @"\[[^\]]*\]|\([^)]*\)", " ");
-        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"[_\.]+", " ");
-        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s+", " ").Trim();
-        if (cleaned.Length < 2) return null;
+        var raw = Path.GetFileNameWithoutExtension(
+            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+        var terms = GameNameMatcher.BuildSearchTerms(game, raw, game.PlatformId);
+        if (terms.Count == 0) return null;
 
-        var candidates = await SearchGamesAsync(credentials, cleaned, systemId, cancellationToken);
-        var ranked = candidates
-            .Select(candidate => (Game: candidate, Score: candidate.AlternateNames
-                .Append(candidate.Name).Where(name => !string.IsNullOrWhiteSpace(name))
-                .Select(name => NameSimilarity(cleaned, name)).DefaultIfEmpty(0).Max()))
-            .Where(item => item.Score >= 0.84)
-            .OrderByDescending(item => item.Score)
-            .ToArray();
-        if (ranked.Length == 0) return null;
+        var candidates = new List<ScreenScraperGame>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var term in terms)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var candidate in await SearchGamesAsync(
+                credentials, term, systemId, cancellationToken))
+                if (seen.Add(candidate.Id)) candidates.Add(candidate);
+        }
+
+        var ranked = candidates.Select(candidate =>
+        {
+            var score = terms.SelectMany(term => candidate.AlternateNames
+                    .Append(candidate.Name).Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Select(name => GameNameMatcher.Score(term, name)))
+                .DefaultIfEmpty(0).Max();
+            return (Game: candidate, Score: score);
+        }).OrderByDescending(item => item.Score).ToArray();
+
+        if (ranked.Length == 0 || ranked[0].Score < 0.84) return null;
         if (ranked.Length > 1 && ranked[0].Score - ranked[1].Score < 0.08)
             return null;
         return ranked[0].Game;

@@ -2661,7 +2661,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             {
                                 Interlocked.Increment(ref notFound);
                                 failures.Enqueue(game.Name +
-                                    "：ROM 精确匹配未找到结果；请单独刮削以使用名称候选匹配。");
+                                    "：哈希匹配及名称模糊匹配均未找到结果。");
                                 Log($"未匹配：{game.Name}");
                                 return;
                             }
@@ -2968,8 +2968,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         try
                         {
                             var game = selectedGames[index];
-                            igdbCandidatesByGame[index] = await igdb!.SearchGamesAsync(
-                                GetExternalSearchTerm(game), GetScrapePlatformId(game), token);
+                            var platformId = GetScrapePlatformId(game);
+                            igdbCandidatesByGame[index] = await SearchProviderCandidatesAsync(
+                                game, GetExternalSearchTerm(game), platformId,
+                                (term, ct) => igdb!.SearchGamesAsync(term, platformId, ct),
+                                candidate => candidate.Id, candidate => candidate.Name, token);
                         }
                         catch (OperationCanceledException) { throw; }
                         catch (Exception ex) { igdbSearchErrors[index] = ex; }
@@ -2992,7 +2995,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             throw searchError;
                         result = CreateIgdbExternalProviderResult(
                             igdbCandidatesByGame?[index] ?? Array.Empty<IgdbGame>(),
-                            searchTerm, provider);
+                            searchTerm, provider, game, platformId);
                     }
                     else
                     {
@@ -3065,13 +3068,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private ExternalScrapeResult? CreateIgdbExternalProviderResult(
-        IReadOnlyList<IgdbGame> candidates, string searchTerm, string provider)
+        IReadOnlyList<IgdbGame> candidates, string searchTerm, string provider,
+        GameMetadata original, string platformId)
     {
         if (candidates.Count == 0) return null;
         var selected = SelectExternalCandidate(candidates.Select(game =>
             new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
                 "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
-                game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider);
+                game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider,
+            GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
         if (selected is null) return null;
         var detail = candidates.First(game => game.Id == selected.Id);
         return new ExternalScrapeResult(detail.Id, detail.Name,
@@ -3139,11 +3144,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "GOG")
         {
-            var candidates = await pcStore!.SearchGogAsync(searchTerm, cancellationToken);
+            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
+                (term, token) => pcStore!.SearchGogAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
-                searchTerm, provider);
+                searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var detail = await pcStore.GetGogGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
@@ -3154,11 +3161,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "Steam")
         {
-            var candidates = await pcStore!.SearchSteamAsync(searchTerm, cancellationToken);
+            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
+                (term, token) => pcStore!.SearchSteamAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
-                searchTerm, provider);
+                searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var detail = await pcStore.GetSteamGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
@@ -3189,12 +3198,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
             }
 
-            var media = await pcStore!.GetSteamGridMediaAsync(
-                steamGridSearchTitle, apiKey, categories, cancellationToken);
+            IReadOnlyDictionary<string, string> media =
+                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var matchedTitle = steamGridSearchTitle;
+            foreach (var titleCandidate in GameNameMatcher.BuildSearchTerms(
+                original, steamGridSearchTitle, platformId))
+            {
+                media = await pcStore!.GetSteamGridMediaAsync(
+                    titleCandidate, apiKey, categories, cancellationToken);
+                if (media.Count == 0) continue;
+                matchedTitle = titleCandidate;
+                if (!titleCandidate.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
+                    Log($"SteamGridDB 模糊标题回退匹配：{steamGridSearchTitle} → {titleCandidate}");
+                break;
+            }
             if (media.Count == 0) return null;
             return new ExternalScrapeResult(
                 "steamgriddb:" + Path.GetFileNameWithoutExtension(original.FileName),
-                steamGridSearchTitle, "", "", "", "", "", "", "", media);
+                matchedTitle, "", "", "", "", "", "", "", media);
         }
 
         if (provider == "GitHub Raw")
@@ -3225,12 +3246,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "TheGamesDB")
         {
-            var candidates = await tgdb!.SearchGamesAsync(searchTerm, platformId, cancellationToken);
+            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
+                (term, token) => tgdb!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
                     game.Players, game.Rating, game.Overview, game.ReleaseDate, "", [], [])).ToArray(),
-                searchTerm, provider);
+                searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var selectedCandidate = candidates.First(game => game.Id == selected.Id);
             var includeMetadata = !settings.SourceDataCategories.TryGetValue(provider, out var tgdbDataCategories) ||
@@ -3264,6 +3287,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var result = await arcade!.LookupRomSetAsync(platformId,
                 string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
                 needsExtendedMedia, cancellationToken);
+            if (result is null && MameMachineIndex.TryGetMachine(
+                    string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
+                    out var mameMachine) &&
+                !string.IsNullOrWhiteSpace(mameMachine?.CloneOf))
+            {
+                Log($"ArcadeDB 原始 ROM Set 未命中，尝试 MAME 父 ROM Set：{mameMachine.CloneOf}");
+                result = await arcade!.LookupRomSetAsync(platformId, mameMachine.CloneOf,
+                    needsExtendedMedia, cancellationToken);
+            }
             if (result is null) return null;
             var arcadeDescription = CleanArcadeHistory(result.Description);
             if (!string.IsNullOrWhiteSpace(result.CopyrightNotice))
@@ -3283,12 +3315,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "IGDB")
         {
-            var candidates = await igdb!.SearchGamesAsync(searchTerm, platformId, cancellationToken);
+            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
+                (term, token) => igdb!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Name, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
                     "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
-                    game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider);
+                    game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var detail = candidates.First(game => game.Id == selected.Id);
             return new ExternalScrapeResult(detail.Id, detail.Name,
@@ -3299,11 +3333,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "MobyGames")
         {
-            var candidates = await moby!.SearchGamesAsync(searchTerm, platformId, cancellationToken);
+            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
+                (term, token) => moby!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "", "", game.Rating,
-                    game.Description, game.ReleaseDate, game.Genre, [], [])).ToArray(), searchTerm, provider);
+                    game.Description, game.ReleaseDate, game.Genre, [], [])).ToArray(), searchTerm, provider,
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var candidate = candidates.First(game => game.Id == selected.Id);
             var candidatePlatform = candidate.Platforms.FirstOrDefault();
@@ -3322,11 +3358,67 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private ScreenScraperGame? SelectExternalCandidate(
-        IReadOnlyList<ScreenScraperGame> candidates, string searchTerm, string provider)
+        IReadOnlyList<ScreenScraperGame> candidates, string searchTerm, string provider,
+        IReadOnlyList<string>? searchTerms = null)
     {
-        if (candidates.Count == 1) return candidates[0];
-        using var picker = new GameMatchSelectionForm(candidates, searchTerm, provider);
+        if (candidates.Count == 0) return null;
+
+        var terms = searchTerms ?? [searchTerm];
+        var ranked = candidates
+            .Select(candidate => new
+            {
+                Game = candidate,
+                Score = terms.Select(term => GameNameMatcher.Score(term, candidate.Name))
+                    .DefaultIfEmpty(0).Max()
+            })
+            .OrderByDescending(item => item.Score)
+            .ToArray();
+
+        var clearWinner = ranked.Length == 1 ||
+            ranked[0].Score - ranked[1].Score >= 0.08;
+        if (ranked[0].Score >= 0.90 && clearWinner)
+        {
+            Log($"{provider} 模糊匹配自动确认：{searchTerm} → {ranked[0].Game.Name}（{ranked[0].Score:P0}）");
+            return ranked[0].Game;
+        }
+        if (ranked.Length == 1 && ranked[0].Score >= 0.84)
+        {
+            Log($"{provider} 单一高相似度候选自动确认：{searchTerm} → {ranked[0].Game.Name}（{ranked[0].Score:P0}）");
+            return ranked[0].Game;
+        }
+
+        using var picker = new GameMatchSelectionForm(
+            ranked.Select(item => item.Game).ToArray(), searchTerm, provider);
         return picker.ShowDialog(this) == DialogResult.OK ? picker.SelectedGame : null;
+    }
+
+    private static async Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
+        GameMetadata game, string fallbackSearchTerm, string platformId,
+        Func<string, CancellationToken, Task<IReadOnlyList<T>>> search,
+        Func<T, string> getId, Func<T, string> getTitle,
+        CancellationToken cancellationToken)
+        where T : class
+    {
+        var terms = GameNameMatcher.BuildSearchTerms(game, fallbackSearchTerm, platformId);
+        var results = new List<T>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var term in terms)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var matches = await search(term, cancellationToken);
+            foreach (var match in matches)
+            {
+                var id = getId(match);
+                if (string.IsNullOrWhiteSpace(id) || seen.Add(id))
+                    results.Add(match);
+            }
+
+            var best = GameNameMatcher.FindBest(results, terms, getTitle);
+            if (best.Candidate is not null && best.Score >= 0.90 &&
+                (best.RunnerUpScore == 0 || best.Score - best.RunnerUpScore >= 0.08))
+                break;
+        }
+        return results;
     }
 
     private void ApplyExternalProviderResult(
@@ -3489,10 +3581,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var raw = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
-        var value = System.Text.RegularExpressions.Regex.Replace(raw, @"\[[^\]]*\]|\([^)]*\)", " ");
-        value = System.Text.RegularExpressions.Regex.Replace(value, @"[_\.]+", " ");
-        value = System.Text.RegularExpressions.Regex.Replace(value, @"\s+", " ").Trim();
-        return value.Length == 0 ? raw.Trim() : value;
+        var terms = GameNameMatcher.BuildSearchTerms(game, raw, game.PlatformId);
+        return terms.FirstOrDefault() ?? raw.Trim();
     }
 
     private static string NormalizeExternalRating(string value)
