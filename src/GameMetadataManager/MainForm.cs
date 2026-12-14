@@ -95,8 +95,12 @@ public sealed class MainForm : Form
 
     private void UpdateWindowTitle()
     {
-        var isChinese = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
-        Text = isChinese ? "游戏资料管理器 v1.0.0" : "Game Metadata Manager v1.0.0";
+        var language = CultureInfo.CurrentUICulture.Name;
+        Text = language.Equals("zh-TW", StringComparison.OrdinalIgnoreCase)
+            ? "遊戲資料管理器 - Game Metadata Manager v1.0.0"
+            : language.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+                ? "游戏资料管理器 - Game Metadata Manager v1.0.0"
+                : "Game Metadata Manager v1.0.0";
     }
 
     private void BuildInterface()
@@ -785,18 +789,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             "并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译，" +
             "以及网络代理和本地资料管理功能。\r\n\r\n" +
             "作者信息\r\n" +
-            "作者 / 项目维护者：chaosxplay\r\n" +
-            "项目：Game Metadata Manager（GMM）\r\n\r\n" +
+            "作者 / 项目维护者：chaosxplay\r\n\r\n" +
             "版权与许可\r\n" +
             "Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。" +
             "用户可依照该许可证的条款使用、研究、修改和再分发本软件。\r\n" +
             "本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有，" +
             "GMM 与这些服务并无隶属或所有权关系。",
-            310);
+            370);
+        var projectLabel = new Label
+        {
+            Text = "项目：Game Metadata Manager（GMM）",
+            AutoSize = true, Location = new Point(22, 270),
+            Font = new Font("Microsoft YaHei UI", 9F), ForeColor = Color.FromArgb(51, 65, 85)
+        };
+        overviewSection.Controls.Add(projectLabel);
         var authorLink = new LinkLabel
         {
             Text = "GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager",
-            AutoSize = true, Location = new Point(22, 236), Font = new Font("Microsoft YaHei UI", 9F)
+            AutoSize = true, Location = new Point(22, 318), Font = new Font("Microsoft YaHei UI", 9F)
         };
         authorLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
             "https://github.com/chaosxplay/GameMetadataManager") { UseShellExecute = true });
@@ -804,7 +814,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var authorLogo = new PictureBox
         {
             Image = AuthorLogo, SizeMode = PictureBoxSizeMode.Zoom,
-            Size = new Size(152, 76), Location = new Point(724, 48),
+            Size = new Size(152, 76), Location = new Point(22, 184),
             BackColor = Color.Transparent
         };
         overviewSection.Controls.Add(authorLogo);
@@ -812,7 +822,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var licenseLink = new LinkLabel
         {
             Text = "查看 GPL-3.0 许可证",
-            AutoSize = true, Location = new Point(22, 264), Font = new Font("Microsoft YaHei UI", 9F)
+            AutoSize = true, Location = new Point(22, 344), Font = new Font("Microsoft YaHei UI", 9F)
         };
         licenseLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(
             "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE") { UseShellExecute = true });
@@ -4133,13 +4143,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void AddScrapeTextCard(string title, string content)
     {
+        var tileBackColor = Color.FromArgb(211, 218, 228);
         var card = new Panel
         {
             Width = 240, Height = 200, Margin = new Padding(6),
-            BackColor = Color.FromArgb(242, 244, 247), Cursor = Cursors.Hand,
+            BackColor = tileBackColor, Cursor = Cursors.Hand,
             Padding = new Padding(8)
         };
-        var iconArea = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(242, 244, 247), Cursor = Cursors.Hand };
+        var iconArea = new Panel { Dock = DockStyle.Fill, BackColor = tileBackColor, Cursor = Cursors.Hand };
         var gameIcon = new PictureBox
         {
             Image = GameBasicInfoIcon,
@@ -4151,7 +4162,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             Text = title, Dock = DockStyle.Bottom, Height = 28,
             TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand,
-            BackColor = Color.FromArgb(242, 244, 247)
+            BackColor = tileBackColor
         };
         void Open(object? sender, EventArgs e) => ShowScrapeText(title, content);
         card.Click += Open; iconArea.Click += Open; gameIcon.Click += Open;
