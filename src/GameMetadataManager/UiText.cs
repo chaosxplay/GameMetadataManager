@@ -43,6 +43,10 @@ internal static class UiText
 
     private static readonly Dictionary<string, string> English = new(StringComparer.Ordinal)
     {
+        ["本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。GMM 与这些服务并无隶属或所有权关系。"] = "This software accesses third-party databases and store services. Their names, trademarks, game data, and media remain the property of their respective rights holders or contributors. GMM is not affiliated with or owned by these services.",
+        ["Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证条款使用、研究、修改和再分发本软件。"] = "Copyright © 2026 chaosxplay. GMM is released under the GNU General Public License v3.0 (GPL-3.0). You may use, study, modify, and redistribute this software under the terms of that license.",
+        ["Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。"] = "Game Metadata Manager (GMM) is a free and open-source game metadata manager for Windows x64. It scans and identifies ROMs, retrieves game information and media from multiple online sources, manages covers, screenshots, logos, and backgrounds, and edits ES-DE-compatible gamelist.xml files. It also provides RomNameCN Chinese title matching, Gemini game description translation, network proxy support, and local metadata management.",
+        ["项目名称：Game Metadata Manager（GMM）"] = "Project: Game Metadata Manager (GMM)",
         ["游戏资料管理器 - Game Metadata Manager"] = "Game Metadata Manager",
         ["资料刮削"] = "Metadata Scraping", ["游戏刮削"] = "Game Scraping", ["简介翻译"] = "Description Translation",
         ["关于"] = "About", ["软件简介"] = "About the Software",
@@ -88,7 +92,7 @@ internal static class UiText
         ["选择 gamelist.xml"] = "Select gamelist.xml", ["游戏平台："] = "Platform:",
         ["选择 gamelist.xml 后请确认平台；无法自动识别时可在此手动指定。"] = "Confirm the platform after selecting gamelist.xml. If it cannot be detected automatically, select it here.",
         ["中文区辅助功能"] = "Chinese-Language Helpers", ["RomNameCN 中文名称匹配"] = "RomNameCN Chinese Name Matching",
-        ["自动下载并使用 RomNameCN 平台 CSV 对照表。"] = "Automatically download and use RomNameCN platform CSV lookup tables.",
+        ["自动下载并使用 RomNameCN 平台 CSV 对照表。"] = "Use the RomNameCN platform CSV lookup tables bundled with GMM. No download is required.",
         ["目录："] = "Folder:", ["格式示例（首行是表头）："] = "Format example (the first row is the header):",
         ["更新 RomNameCN 对照表"] = "Update RomNameCN Tables", ["匹配中文名称"] = "Match Chinese Names",
         ["中文简介适配 ES-DE 显示问题"] = "Chinese Description Display Compatibility for ES-DE",
@@ -477,7 +481,33 @@ internal static class UiText
         ["ArcadeDB 服务连接成功，但未返回 pacman 测试记录。"] = "Connected to ArcadeDB, but no test record was returned for pacman.",
         ["ArcadeDB 连接成功，已取得 pacman 测试记录。"] = "Connected to ArcadeDB and retrieved the pacman test record.",
         ["WebView2 视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\\\\r\\\\n\\\\r\\\\n"] = "WebView2 video player initialization failed. Make sure Microsoft Edge WebView2 Runtime is installed.\\\\r\\\\n\\\\r\\\\n",
-        ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port"
+        ["代理服务器 IP 或域名"] = "Proxy server IP or hostname", ["端口"] = "Port",
+
+        ["数据来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。"] = "Data source: RomNameCN open-source project. Thanks to its authors and contributors for maintaining Chinese game titles.",
+        ["街机平台将同时查询 arcade.csv、cps1.csv、cps2.csv、cps3.csv。"] = "Arcade platforms also search arcade.csv, cps1.csv, cps2.csv, and cps3.csv.",
+        ["来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。"] = "Source: RomNameCN open-source project. Thanks to its authors and contributors for maintaining Chinese game titles.",
+        ["RomNameCN 项目主页："] = "RomNameCN Project: ",
+        ["RomNameCN\\<平台 ID>.csv"] = "RomNameCN\\<platform ID>.csv",
+        ["数据目录："] = "Data folder: ",
+        ["游戏基本资料"] = "Basic Game Metadata",
+        ["游戏封面"] = "Game Cover", ["游戏截图"] = "Screenshots", ["标题画面"] = "Title Screen",
+        ["Wheel 标志"] = "Wheel Logo", ["Marquee 标志"] = "Marquee Logo",
+        ["Fan Art 背景图"] = "Fan Art Background", ["Bezel 模拟器边框"] = "Bezel",
+        ["游戏预览视频"] = "Game Preview Video", ["游戏手册"] = "Game Manual",
+        ["Clear Logo 标志"] = "Clear Logo", ["Banner 标志"] = "Banner",
+        ["Decal / Wheel 标志"] = "Decal / Wheel Logo", ["机台 / Fan Art 图片"] = "Cabinet / Fan Art",
+        ["Logo 标志"] = "Logo", ["Icon 图标"] = "Icon", ["Artwork 背景图"] = "Artwork Background",
+        ["背景图"] = "Background", ["Grid 封面"] = "Grid Cover", ["Hero 背景图"] = "Hero Background",
+        ["游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）"] = "Basic game metadata (title, description, developer, publisher, release date, genre, rating, etc.)",
+        ["游戏基本资料（名称、简介、开发商、发行商、日期、类型、玩家人数、评分等）"] = "Basic game metadata (title, description, developer, publisher, release date, genre, players, rating, etc.)",
+        ["游戏基本资料（名称、简介、制造商、年份、类型、玩家人数、评分等）"] = "Basic game metadata (title, description, manufacturer, year, genre, players, rating, etc.)",
+        ["游戏基本资料（名称、简介、开发商、发行商、日期、类型等）"] = "Basic game metadata (title, description, developer, publisher, release date, genre, etc.)",
+        ["中文简介适配 ES-DE 显示问题"] = "ES-DE Chinese Description Display Compatibility",
+        ["适配会在连续中文字符间加入不可见换行控制字符，并保护中英文标点，改善 ES-DE 简介自动换行；不改变可见文字。原文件会自动备份。适配后不建议继续在 GMM 中编辑简介，以免不可见字符影响编辑。"] = "Adds invisible line-break control characters between consecutive Chinese characters while preserving Chinese and English punctuation, improving automatic line wrapping in ES-DE without changing visible text. The original file is backed up automatically. Editing descriptions in GMM after adaptation is not recommended because invisible characters may affect editing.",
+        ["正在准备 LaunchBox 本地资料索引（首次运行需要下载并导入 XML）…"] = "Checking the LaunchBox local database. If no local cache exists, the official XML package will be downloaded and imported…",
+        ["正在检查 LaunchBox 本地资料库；如尚无缓存，将自动下载并导入官方 XML…"] = "Checking the LaunchBox local database. If no cache exists, the official XML package will be downloaded and imported…",
+        ["关于 Game Metadata Manager"] = "About Game Metadata Manager"
+
     };
 
     public static string Display(string? value)
