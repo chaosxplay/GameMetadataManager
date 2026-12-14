@@ -89,15 +89,60 @@ public static class ArtworkSourceClient
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(fileName)) return new Dictionary<string, string>();
 
-        var nameCandidates = new List<string> { fileName, SanitizeLibretroName(fileName) };
-        var articleMatch = Regex.Match(fileName, @"^(The|A|An)\s+(.+)$", RegexOptions.IgnoreCase);
-        if (articleMatch.Success)
+        var nameCandidates = new List<string>();
+
+        void AddNameCandidate(string? value)
         {
-            var movedArticle = articleMatch.Groups[2].Value + ", " + articleMatch.Groups[1].Value;
-            nameCandidates.Add(movedArticle);
-            nameCandidates.Add(SanitizeLibretroName(movedArticle));
+            if (string.IsNullOrWhiteSpace(value)) return;
+            value = value.Trim();
+            void Add(string candidate)
+            {
+                if (!string.IsNullOrWhiteSpace(candidate) &&
+                    !nameCandidates.Contains(candidate, StringComparer.OrdinalIgnoreCase))
+                    nameCandidates.Add(candidate);
+            }
+
+            Add(value);
+            Add(SanitizeLibretroName(value));
+
+            // Libretro uses both comma and dash separators in some long PSP titles.
+            if (value.Contains(", ", StringComparison.Ordinal))
+                Add(value.Replace(", ", " - ", StringComparison.Ordinal));
+
+            var article = Regex.Match(value, @"^(The|A|An)\s+(.+)$", RegexOptions.IgnoreCase);
+            if (article.Success)
+            {
+                var movedArticle = article.Groups[2].Value + ", " + article.Groups[1].Value;
+                Add(movedArticle);
+                Add(SanitizeLibretroName(movedArticle));
+            }
         }
-        var names = nameCandidates.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+        AddNameCandidate(fileName);
+        AddNameCandidate(game.Name);
+
+        // Arcade ROM filenames are MAME short names (for example, 19xxj or aof2).
+        // Resolve the full machine description and clone-parent title before querying
+        // the Libretro MAME thumbnail repository, whose files use descriptive names.
+        if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var title in MameMachineIndex.GetSearchTitleCandidates(fileName))
+                AddNameCandidate(title);
+        }
+
+        // Libretro console artwork is normally region-qualified. Try common region
+        // variants after the exact title so a title-only ROM name can still match.
+        var titleCandidates = nameCandidates.ToArray();
+        foreach (var title in titleCandidates)
+        {
+            foreach (var region in new[] { "USA", "Europe", "Japan", "Asia", "World" })
+                AddNameCandidate($"{title} ({region})");
+            AddNameCandidate($"{title} (USA) (En)");
+            AddNameCandidate($"{title} (Europe) (En)");
+            AddNameCandidate($"{title} (Japan) (En)");
+        }
+
+        var names = nameCandidates.ToArray();
         var categories = selectedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (categories.Contains("cover")) categories.Add("image");
 
