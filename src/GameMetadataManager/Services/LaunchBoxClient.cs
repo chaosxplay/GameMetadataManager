@@ -428,6 +428,40 @@ public sealed class LaunchBoxClient : IDisposable
                 match = ReadGame(reader);
         }
 
+        if (match is null)
+        {
+            // Last-resort fuzzy title lookup, still scoped to the requested
+            // platform. Use a short normalized prefix to keep the local scan
+            // bounded, then score actual titles and reject ambiguous winners.
+            var prefix = normalized.Length >= 4 ? normalized[..4] : normalized;
+            if (prefix.Length >= 3)
+            {
+                var fuzzyMatches = new List<(LaunchBoxGame Game, double Score)>();
+                await using var command = connection.CreateCommand();
+                command.CommandText = """
+                    SELECT DatabaseID, Name, Platform, Developer, Publisher, Genres,
+                           Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
+                    FROM Games
+                    WHERE Platform = $platform COLLATE NOCASE
+                      AND CompareName LIKE $pattern
+                    LIMIT 200
+                    """;
+                command.Parameters.AddWithValue("$platform", platform);
+                command.Parameters.AddWithValue("$pattern", "%" + prefix + "%");
+                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    var candidate = ReadGame(reader);
+                    fuzzyMatches.Add((candidate, GameNameMatcher.Score(title, candidate.Name)));
+                }
+
+                var ranked = fuzzyMatches.OrderByDescending(item => item.Score).ToArray();
+                if (ranked.Length > 0 && ranked[0].Score >= 0.82 &&
+                    (ranked.Length == 1 || ranked[0].Score - ranked[1].Score >= 0.08))
+                    match = ranked[0].Game;
+            }
+        }
+
         if (match is null) return null;
 
         var media = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
