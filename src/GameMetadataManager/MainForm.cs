@@ -799,7 +799,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var overviewSection = new GroupBox
         {
-            Text = "关于 Game Metadata Manager", Dock = DockStyle.Fill,
+            Text = UiText.Get("关于 Game Metadata Manager"), Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 8, 0), Padding = new Padding(12),
             Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
         };
@@ -831,21 +831,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             overviewContent.Controls.Add(link);
         }
-        AddOverviewText("作者 / 项目维护者：chaosxplay");
-        AddOverviewText("项目名称：Game Metadata Manager（GMM）");
-        AddOverviewText("软件简介", heading: true);
-        AddOverviewText("Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。");
-        AddOverviewText("版权与许可", heading: true);
-        AddOverviewText("Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证条款使用、研究、修改和再分发本软件。");
-        AddOverviewText("本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。GMM 与这些服务并无隶属或所有权关系。");
-        AddOverviewLink("GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager", "https://github.com/chaosxplay/GameMetadataManager");
-        AddOverviewLink("查看 GPL-3.0 许可证", "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE");
+        AddOverviewText(UiText.Get("作者 / 项目维护者：chaosxplay"));
+        AddOverviewText(UiText.Get("项目名称：Game Metadata Manager（GMM）"));
+        AddOverviewText(UiText.Get("软件简介"), heading: true);
+        AddOverviewText(UiText.Get("Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。"));
+        AddOverviewText(UiText.Get("版权与许可"), heading: true);
+        AddOverviewText(UiText.Get("Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证条款使用、研究、修改和再分发本软件。"));
+        AddOverviewText(UiText.Get("本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。GMM 与这些服务并无隶属或所有权关系。"));
+        AddOverviewLink(UiText.Get("GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager"), "https://github.com/chaosxplay/GameMetadataManager");
+        AddOverviewLink(UiText.Get("查看 GPL-3.0 许可证"), "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE");
         overviewSection.Controls.Add(overviewContent);
         aboutColumns.Controls.Add(overviewSection, 0, 0);
 
         var thanksSection = new GroupBox
         {
-            Text = "鸣谢资料来源", Dock = DockStyle.Fill,
+            Text = UiText.Get("鸣谢资料来源"), Dock = DockStyle.Fill,
             Margin = new Padding(8, 0, 0, 0), Padding = new Padding(12),
             Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
         };
@@ -864,19 +864,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             thanksLayout.Controls.Add(link);
         }
-        AddThanksLink("Skyscraper — 原始作者 Lars Muldjord；当前源代码由 Gemba 维护；感谢 Skyscraper 项目贡献者（github.com/Gemba/Skyscraper）", "https://github.com/Gemba/Skyscraper");
-        AddThanksLink("ScreenScraper — ScreenScraper 团队及社区贡献者（screenscraper.fr）", "https://www.screenscraper.fr/");
-        AddThanksLink("TheGamesDB — TheGamesDB 维护团队及社区贡献者（thegamesdb.net）", "https://thegamesdb.net/");
-        AddThanksLink("LaunchBox Games Database — LaunchBox 团队及资料库贡献者（gamesdb.launchbox-app.com）", "https://gamesdb.launchbox-app.com/");
-        AddThanksLink("ArcadeDB — Arcade Italia / Michele 及社区贡献者（adb.arcadeitalia.net）", "https://adb.arcadeitalia.net/");
-        AddThanksLink("GitHub Raw / libretro-thumbnails — Libretro 项目及仓库贡献者（github.com/libretro）", "https://github.com/libretro-thumbnails");
-        AddThanksLink("SteamGridDB — SteamGridDB 团队及玩家社区贡献者（steamgriddb.com）", "https://www.steamgriddb.com/");
-        AddThanksLink("IGDB — Twitch（Amazon）及游戏资料贡献者（igdb.com）", "https://www.igdb.com/");
-        AddThanksLink("MobyGames — Atari 团队及 MobyGames 社区贡献者（mobygames.com）", "https://www.mobygames.com/");
-        AddThanksLink("Steam — Valve Corporation（store.steampowered.com）", "https://store.steampowered.com/");
-        AddThanksLink("GOG — GOG 团队（gog.com）", "https://www.gog.com/");
-        AddThanksLink("GameTDB — GameTDB 社区及资料贡献者（gametdb.com）", "https://www.gametdb.com/");
-        AddThanksLink("HFSDB — HFS-Play / HFS-DB 社区（当前版本尚未接入，暂不可用）", "https://db.hfsplay.fr/");
+        AddThanksLink(UiText.Get("Skyscraper — 原始作者 Lars Muldjord；当前源代码由 Gemba 维护；感谢 Skyscraper 项目贡献者（github.com/Gemba/Skyscraper）"), "https://github.com/Gemba/Skyscraper");
+        AddThanksLink(UiText.Get("ScreenScraper — ScreenScraper 团队及社区贡献者（screenscraper.fr）"), "https://www.screenscraper.fr/");
+        AddThanksLink(UiText.Get("TheGamesDB — TheGamesDB 维护团队及社区贡献者（thegamesdb.net）"), "https://thegamesdb.net/");
+        AddThanksLink(UiText.Get("LaunchBox Games Database — LaunchBox 团队及资料库贡献者（gamesdb.launchbox-app.com）"), "https://gamesdb.launchbox-app.com/");
+        AddThanksLink(UiText.Get("ArcadeDB — Arcade Italia / Michele 及社区贡献者（adb.arcadeitalia.net）"), "https://adb.arcadeitalia.net/");
+        AddThanksLink(UiText.Get("GitHub Raw / libretro-thumbnails — Libretro 项目及仓库贡献者（github.com/libretro）"), "https://github.com/libretro-thumbnails");
+        AddThanksLink(UiText.Get("SteamGridDB — SteamGridDB 团队及玩家社区贡献者（steamgriddb.com）"), "https://www.steamgriddb.com/");
+        AddThanksLink(UiText.Get("IGDB — Twitch（Amazon）及游戏资料贡献者（igdb.com）"), "https://www.igdb.com/");
+        AddThanksLink(UiText.Get("MobyGames — Atari 团队及 MobyGames 社区贡献者（mobygames.com）"), "https://www.mobygames.com/");
+        AddThanksLink(UiText.Get("Steam — Valve Corporation（store.steampowered.com）"), "https://store.steampowered.com/");
+        AddThanksLink(UiText.Get("GOG — GOG 团队（gog.com）"), "https://www.gog.com/");
+        AddThanksLink(UiText.Get("GameTDB — GameTDB 社区及资料贡献者（gametdb.com）"), "https://www.gametdb.com/");
+        AddThanksLink(UiText.Get("HFSDB — HFS-Play / HFS-DB 社区（当前版本尚未接入，暂不可用）"), "https://db.hfsplay.fr/");
         thanksSection.Controls.Add(thanksLayout);
         aboutColumns.Controls.Add(thanksSection, 1, 0);
         aboutLayout.Controls.Add(aboutColumns);
@@ -884,7 +884,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var thanksNote = new Label
         {
             AutoSize = true, MaximumSize = new Size(880, 0), Margin = new Padding(8, 0, 8, 12),
-            Text = "感谢所有资料库维护者、开发者和社区成员长期整理、维护并分享游戏资料与媒体。各来源的使用均应遵守其自身服务条款及内容授权要求。",
+            Text = UiText.Get("感谢所有资料库维护者、开发者和社区成员长期整理、维护并分享游戏资料与媒体。各来源的使用均应遵守其自身服务条款及内容授权要求。"),
             ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F)
         };
         aboutLayout.Controls.Add(thanksNote);
