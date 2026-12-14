@@ -3144,15 +3144,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "GOG")
         {
+            var client = pcStore;
+            if (client is null) return null;
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => pcStore!.SearchGogAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
+                (term, token) => client.SearchGogAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
                 searchTerm, provider,
                 GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
-            var detail = await pcStore.GetGogGameAsync(selected.Id, cancellationToken);
+            var detail = await client.GetGogGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
@@ -3161,15 +3163,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "Steam")
         {
+            var client = pcStore;
+            if (client is null) return null;
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => pcStore!.SearchSteamAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
+                (term, token) => client.SearchSteamAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
                 searchTerm, provider,
                 GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
-            var detail = await pcStore.GetSteamGameAsync(selected.Id, cancellationToken);
+            var detail = await client.GetSteamGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
@@ -3178,6 +3182,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "SteamGridDB")
         {
+            var client = pcStore;
+            if (client is null) return null;
             var apiKey = settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var savedKey)
                 ? savedKey : "";
             var categories = settings.SourceMediaCategories.TryGetValue(provider, out var selectedCategories)
@@ -3204,7 +3210,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             foreach (var titleCandidate in GameNameMatcher.BuildSearchTerms(
                 original, steamGridSearchTitle, platformId))
             {
-                media = await pcStore!.GetSteamGridMediaAsync(
+                media = await client.GetSteamGridMediaAsync(
                     titleCandidate, apiKey, categories, cancellationToken);
                 if (media.Count == 0) continue;
                 matchedTitle = titleCandidate;
@@ -3246,8 +3252,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "TheGamesDB")
         {
+            var client = tgdb;
+            if (client is null) return null;
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => tgdb!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
+                (term, token) => client.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
@@ -3259,13 +3267,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var includeMetadata = !settings.SourceDataCategories.TryGetValue(provider, out var tgdbDataCategories) ||
                 tgdbDataCategories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
             var detail = includeMetadata
-                ? await tgdb.ResolveGameNamesAsync(selectedCandidate, cancellationToken)
+                ? await client.ResolveGameNamesAsync(selectedCandidate, cancellationToken)
                 : selectedCandidate;
             var wantsImages = !settings.SourceMediaCategories.TryGetValue(provider, out var tgdbMediaCategories) ||
                 tgdbMediaCategories.Any(category =>
                     category is "image" or "cover" or "screenshot" or "titlescreen" or "wheel" or "marquee" or "fanart");
             var images = wantsImages
-                ? await tgdb.GetImagesAsync(detail.Id, cancellationToken)
+                ? await client.GetImagesAsync(detail.Id, cancellationToken)
                 : Array.Empty<TheGamesDbImage>();
             var media = MapTheGamesDbImages(images).ToDictionary(
                 item => item.Key, item => item.Value, StringComparer.OrdinalIgnoreCase);
@@ -3333,8 +3341,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "MobyGames")
         {
+            var client = moby;
+            if (client is null) return null;
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => moby!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
+                (term, token) => client.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "", "", game.Rating,
@@ -3345,7 +3355,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var candidatePlatform = candidate.Platforms.FirstOrDefault();
             var selectedPlatform = candidatePlatform?.Id ?? "";
             var selectedPlatformName = candidatePlatform?.Name ?? "";
-            var detail = await moby.GetGameAsync(
+            var detail = await client.GetGameAsync(
                 selected.Id, selectedPlatform, selectedPlatformName, cancellationToken);
             if (detail is null) return null;
             var mobyReleaseDate = FirstNonEmpty(candidatePlatform?.ReleaseDate ?? "", detail.ReleaseDate);
