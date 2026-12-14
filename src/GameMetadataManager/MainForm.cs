@@ -753,7 +753,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Anchor = AnchorStyles.Top, FlowDirection = FlowDirection.TopDown,
             WrapContents = false, Padding = Padding.Empty, Margin = Padding.Empty
         };
-        // Keep the fixed-width About content centered horizontally as the window resizes.
         void CenterAboutContent()
         {
             var availableWidth = Math.Max(0, aboutScroll.ClientSize.Width - aboutScroll.Padding.Horizontal);
@@ -764,16 +763,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         aboutScroll.Resize += (_, _) => CenterAboutContent();
         aboutLayout.SizeChanged += (_, _) => CenterAboutContent();
 
+        const int aboutColumnsWidth = 1160;
+        const int aboutColumnWidth = 570;
+        const int aboutColumnHeight = 470;
         var logoPanel = new Panel
         {
-            Width = 900, Height = 126, Margin = new Padding(4, 2, 4, 8),
+            Width = aboutColumnsWidth, Height = 126, Margin = new Padding(4, 2, 4, 8),
             BackColor = Color.Transparent
         };
         var authorLogo = new PictureBox
         {
             Image = AuthorLogo, SizeMode = PictureBoxSizeMode.Zoom,
-            Size = new Size(220, 110), BackColor = Color.Transparent,
-            Anchor = AnchorStyles.None
+            Size = new Size(220, 110), BackColor = Color.Transparent, Anchor = AnchorStyles.None
         };
         logoPanel.Controls.Add(authorLogo);
         void CenterAboutLogo()
@@ -786,16 +787,26 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         CenterAboutLogo();
         aboutLayout.Controls.Add(logoPanel);
 
+        var aboutColumns = new TableLayoutPanel
+        {
+            Width = aboutColumnsWidth, Height = aboutColumnHeight,
+            ColumnCount = 2, RowCount = 1,
+            Margin = new Padding(4, 4, 4, 10), Padding = Padding.Empty
+        };
+        aboutColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        aboutColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        aboutColumns.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
         var overviewSection = new GroupBox
         {
-            Text = "关于 Game Metadata Manager", Width = 900, Height = 390,
-            Padding = new Padding(14), Margin = new Padding(4, 4, 4, 10),
+            Text = "关于 Game Metadata Manager", Dock = DockStyle.Fill,
+            Margin = new Padding(0, 0, 8, 0), Padding = new Padding(12),
             Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
         };
         var overviewContent = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 0,
-            Padding = new Padding(8, 8, 8, 4), AutoScroll = true,
+            Padding = new Padding(6, 8, 6, 4), AutoScroll = true,
             GrowStyle = TableLayoutPanelGrowStyle.AddRows
         };
         overviewContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -804,10 +815,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var label = new Label
             {
                 AutoSize = true, Dock = DockStyle.Top, Text = value,
-                MaximumSize = new Size(820, 0),
-                Font = heading
-                    ? new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
-                    : new Font("Microsoft YaHei UI", 9F),
+                MaximumSize = new Size(aboutColumnWidth - 54, 0),
+                Font = heading ? new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold) : new Font("Microsoft YaHei UI", 9F),
                 ForeColor = Color.FromArgb(51, 65, 85),
                 Margin = heading ? new Padding(2, 9, 2, 3) : new Padding(2, 2, 2, 5)
             };
@@ -819,51 +828,42 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var link = new LinkLabel
             {
-                Text = caption, AutoSize = true, MaximumSize = new Size(820, 0),
-                Font = new Font("Microsoft YaHei UI", 9F),
-                Margin = new Padding(2, 5, 2, 4)
+                Text = caption, AutoSize = true, MaximumSize = new Size(aboutColumnWidth - 54, 0),
+                Font = new Font("Microsoft YaHei UI", 9F), Margin = new Padding(2, 5, 2, 4)
             };
             link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             overviewContent.RowCount++;
             overviewContent.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             overviewContent.Controls.Add(link, 0, overviewContent.RowCount - 1);
         }
-
         AddOverviewText("作者 / 项目维护者：chaosxplay");
         AddOverviewText("项目名称：Game Metadata Manager（GMM）");
         AddOverviewText("软件简介", heading: true);
-        AddOverviewText(
-            "Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，" +
-            "通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。" +
-            "另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。");
+        AddOverviewText("Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。");
         AddOverviewText("版权与许可", heading: true);
-        AddOverviewText(
-            "Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。" +
-            "用户可依照该许可证条款使用、研究、修改和再分发本软件。");
-        AddOverviewText(
-            "本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。" +
-            "GMM 与这些服务并无隶属或所有权关系。");
-        AddOverviewLink("GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager",
-            "https://github.com/chaosxplay/GameMetadataManager");
-        AddOverviewLink("查看 GPL-3.0 许可证",
-            "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE");
+        AddOverviewText("Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证条款使用、研究、修改和再分发本软件。");
+        AddOverviewText("本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。GMM 与这些服务并无隶属或所有权关系。");
+        AddOverviewLink("GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager", "https://github.com/chaosxplay/GameMetadataManager");
+        AddOverviewLink("查看 GPL-3.0 许可证", "https://github.com/chaosxplay/GameMetadataManager/blob/main/LICENSE");
         overviewSection.Controls.Add(overviewContent);
-        aboutLayout.Controls.Add(overviewSection);
+        aboutColumns.Controls.Add(overviewSection, 0, 0);
+
         var thanksSection = new GroupBox
         {
-            Text = "鸣谢资料来源", Width = 900, Height = 340, Padding = new Padding(14),
-            Margin = new Padding(4, 4, 4, 10), Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
+            Text = "鸣谢资料来源", Dock = DockStyle.Fill,
+            Margin = new Padding(8, 0, 0, 0), Padding = new Padding(12),
+            Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold)
         };
         var thanksLayout = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill, AutoScroll = true, FlowDirection = FlowDirection.TopDown,
+            Dock = DockStyle.Fill, AutoScroll = false, FlowDirection = FlowDirection.TopDown,
             WrapContents = false, Padding = new Padding(4, 4, 4, 4)
         };
         void AddThanksLink(string text, string url)
         {
             var link = new LinkLabel
             {
-                Text = text, AutoSize = true, MaximumSize = new Size(830, 0),
+                Text = text, AutoSize = true, MaximumSize = new Size(aboutColumnWidth - 54, 0),
                 Font = new Font("Microsoft YaHei UI", 9F), Margin = new Padding(2, 5, 2, 5)
             };
             link.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
@@ -883,8 +883,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         AddThanksLink("GameTDB — GameTDB 社区及资料贡献者（gametdb.com）", "https://www.gametdb.com/");
         AddThanksLink("HFSDB — HFS-Play / HFS-DB 社区（当前版本尚未接入，暂不可用）", "https://db.hfsplay.fr/");
         thanksSection.Controls.Add(thanksLayout);
-        aboutLayout.Controls.Add(thanksSection);
-
+        aboutColumns.Controls.Add(thanksSection, 1, 0);
+        aboutLayout.Controls.Add(aboutColumns);
+        aboutLayout.Width = aboutColumnsWidth;
         var thanksNote = new Label
         {
             AutoSize = true, MaximumSize = new Size(880, 0), Margin = new Padding(8, 0, 8, 12),
