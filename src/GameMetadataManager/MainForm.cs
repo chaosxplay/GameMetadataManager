@@ -2661,7 +2661,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             {
                                 Interlocked.Increment(ref notFound);
                                 failures.Enqueue(game.Name +
-                                    "：ROM 精确匹配未找到结果；请单独刮削以使用名称候选匹配。");
+                                    "：哈希匹配及名称模糊匹配均未找到结果。");
                                 Log($"未匹配：{game.Name}");
                                 return;
                             }
