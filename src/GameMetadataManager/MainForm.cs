@@ -3362,7 +3362,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         IReadOnlyList<string>? searchTerms = null)
     {
         if (candidates.Count == 0) return null;
-        if (candidates.Count == 1) return candidates[0];
 
         var terms = searchTerms ?? [searchTerm];
         var ranked = candidates
@@ -3375,10 +3374,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             .OrderByDescending(item => item.Score)
             .ToArray();
 
-        if (ranked[0].Score >= 0.90 &&
-            (ranked.Length == 1 || ranked[0].Score - ranked[1].Score >= 0.08))
+        var clearWinner = ranked.Length == 1 ||
+            ranked[0].Score - ranked[1].Score >= 0.08;
+        if (ranked[0].Score >= 0.90 && clearWinner)
         {
             Log($"{provider} 模糊匹配自动确认：{searchTerm} → {ranked[0].Game.Name}（{ranked[0].Score:P0}）");
+            return ranked[0].Game;
+        }
+        if (ranked.Length == 1 && ranked[0].Score >= 0.84)
+        {
+            Log($"{provider} 单一高相似度候选自动确认：{searchTerm} → {ranked[0].Game.Name}（{ranked[0].Score:P0}）");
             return ranked[0].Game;
         }
 
