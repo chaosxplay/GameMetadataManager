@@ -3145,7 +3145,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (provider == "GOG")
         {
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => pcStore!.SearchGogAsync(term, token), candidate => candidate.Id, cancellationToken);
+                (term, token) => pcStore!.SearchGogAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
@@ -3162,7 +3162,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (provider == "Steam")
         {
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => pcStore!.SearchSteamAsync(term, token), candidate => candidate.Id, cancellationToken);
+                (term, token) => pcStore!.SearchSteamAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
@@ -3247,7 +3247,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (provider == "TheGamesDB")
         {
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => tgdb!.SearchGamesAsync(term, platformId, token), game => game.Id, cancellationToken);
+                (term, token) => tgdb!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
@@ -3316,7 +3316,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (provider == "IGDB")
         {
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => igdb!.SearchGamesAsync(term, platformId, token), game => game.Id, cancellationToken);
+                (term, token) => igdb!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Name, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
@@ -3334,7 +3334,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (provider == "MobyGames")
         {
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => moby!.SearchGamesAsync(term, platformId, token), game => game.Id, cancellationToken);
+                (term, token) => moby!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "", "", game.Rating,
@@ -3390,7 +3390,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private static async Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
         GameMetadata game, string fallbackSearchTerm, string platformId,
         Func<string, CancellationToken, Task<IReadOnlyList<T>>> search,
-        Func<T, string> getId, CancellationToken cancellationToken)
+        Func<T, string> getId, Func<T, string> getTitle,
+        CancellationToken cancellationToken)
     {
         var terms = GameNameMatcher.BuildSearchTerms(game, fallbackSearchTerm, platformId);
         var results = new List<T>();
@@ -3405,6 +3406,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (string.IsNullOrWhiteSpace(id) || seen.Add(id))
                     results.Add(match);
             }
+
+            var best = GameNameMatcher.FindBest(results, terms, getTitle);
+            if (best.Candidate is not null && best.Score >= 0.90 &&
+                (best.RunnerUpScore == 0 || best.Score - best.RunnerUpScore >= 0.08))
+                break;
         }
         return results;
     }
