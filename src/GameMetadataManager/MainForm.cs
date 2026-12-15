@@ -4562,16 +4562,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             System.Globalization.CultureInfo.InvariantCulture, out var rating)
             ? Math.Clamp(rating, 0, 1) * 5.0 : 0.0;
         string Value(string name) => element.Element(name)?.Value ?? "";
-        return $"游戏名称：{Value("name")}{Environment.NewLine}ROM 文件：{fileName}{Environment.NewLine}" +
-               $"发行日期：{Value("releasedate")}{Environment.NewLine}开发商：{Value("developer")}{Environment.NewLine}" +
-               $"发行商：{Value("publisher")}{Environment.NewLine}游戏类型：{Value("genre")}{Environment.NewLine}" +
-               $"评分：{ratingStars:0.0}/5{Environment.NewLine}{Environment.NewLine}游戏简介：{Value("desc")}";
+        var text = $"游戏名称：{Value("name")}{Environment.NewLine}ROM 文件：{fileName}{Environment.NewLine}" +
+                   $"发行日期：{Value("releasedate")}{Environment.NewLine}开发商：{Value("developer")}{Environment.NewLine}" +
+                   $"发行商：{Value("publisher")}{Environment.NewLine}游戏类型：{Value("genre")}{Environment.NewLine}" +
+                   $"评分：{ratingStars:0.0}/5{Environment.NewLine}{Environment.NewLine}游戏简介：{Value("desc")}";
+        return UiText.Display(text);
     }
 
     private void ShowScrapeText(string title, string content)
     {
         using var viewer = new Form { Text = UiText.Display(title), StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
-        viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = content, BackColor = Color.White });
+        viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = UiText.Display(content), BackColor = Color.White });
         viewer.ShowDialog(this);
     }
 
