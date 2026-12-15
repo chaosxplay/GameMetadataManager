@@ -126,7 +126,7 @@ public static class GameNameMatcher
         };
         return titleCandidates
             .Where(value => !string.IsNullOrWhiteSpace(value))
-            .SelectMany(value => Regex.Split(CleanTitle(value), @"[^\\p{L}\\p{N}]+"))
+            .SelectMany(value => Regex.Split(CleanTitle(value), @"[^\p{L}\p{N}]+"))
             .Where(token => token.Length >= minimumTokenLength && !ignored.Contains(token))
             .Select(token => NormalizeTitle(token))
             .Where(token => token.Length >= minimumTokenLength)
