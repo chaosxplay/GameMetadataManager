@@ -2803,7 +2803,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
                 result = picker.SelectedGame with
                 {
-                    MatchMethod = "ManualTitleSelection",
+                    MatchMethod = "人工名称选择",
                     MatchedTitle = picker.SelectedGame.Name,
                     MatchScore = 1d
                 };
@@ -3162,7 +3162,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     break;
                 }
             }
-            if (detail is null) return null;
+            if (detail is null)
+            {
+                Log($"LaunchBox 未匹配：ROM={searchTerm}；平台={platformId}；已尝试候选={string.Join(" / ", GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId))}");
+                return null;
+            }
             Log($"LaunchBox 匹配诊断：ROM={searchTerm}；平台={platformId}；方式={detail.MatchMethod}；命中标题={detail.MatchedTitle}；结果={detail.Name}；评分={detail.MatchScore:P0}；次优={detail.RunnerUpScore:P0}。");
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
