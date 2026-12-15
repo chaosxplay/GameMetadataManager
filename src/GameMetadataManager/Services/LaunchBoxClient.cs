@@ -479,7 +479,7 @@ public sealed class LaunchBoxClient : IDisposable
                     JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                     WHERE g.Platform = $platform COLLATE NOCASE
                       AND ({string.Join(" OR ", aliasPrefixes.Select((_, i) => $"a.AlternateName LIKE $aliasPattern{i} COLLATE NOCASE"))})
-                    LIMIT 1000
+                    LIMIT 2000
                     """;
                 command.Parameters.AddWithValue("$platform", platform);
                 for (var i = 0; i < aliasPrefixes.Length; i++)
