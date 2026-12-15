@@ -2447,9 +2447,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (result is null)
                     {
                         notFound++;
+                        Log($"ScreenScraper 未匹配：ROM={game.Name}；平台={GetScrapePlatformId(game)}；尝试方式=ROM 哈希及名称/别名搜索。");
                     }
                     else
                     {
+                        Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={GetScrapePlatformId(game)}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
                         ApplyScreenScraperResult(game, result, systemId, settings);
                         succeeded++;
                     }
@@ -2662,10 +2664,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                                 Interlocked.Increment(ref notFound);
                                 failures.Enqueue(game.Name +
                                     "：哈希匹配及名称模糊匹配均未找到结果。");
-                                Log($"未匹配：{game.Name}");
+                                Log($"ScreenScraper 未匹配：ROM={game.Name}；平台={platformId}；尝试方式=ROM 哈希及名称/别名搜索。");
                                 return;
                             }
 
+                            Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={platformId}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
                             ApplyScreenScraperResult(game, result, systemId, settings);
                             Interlocked.Increment(ref matched);
                             await DownloadConfiguredMediaAsync(game, settings, client, token);
@@ -2766,6 +2769,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 GetScrapePlatformId(game), settings.ApiCredentials, cancellationToken);
             var result = await client.LookupGameAsync(
                 settings.ApiCredentials, game, systemId, cancellationToken);
+            if (result is not null)
+                Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={GetScrapePlatformId(game)}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
             if (result is null)
             {
                 var rawName = Path.GetFileNameWithoutExtension(
@@ -2788,13 +2793,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     return;
                 }
 
+                Log($"ScreenScraper 名称回退候选：ROM={game.Name}；搜索词={searchTerm}；候选数={candidates.Count}；候选={string.Join("；", candidates.Take(5).Select(item => item.Name))}");
                 using var picker = new GameMatchSelectionForm(candidates, searchTerm);
                 if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null)
                 {
+                    Log($"ScreenScraper 人工名称匹配已取消：{game.Name}");
                     _statusLabel.Text = "已取消名称匹配选择";
                     return;
                 }
-                result = picker.SelectedGame;
+                result = picker.SelectedGame with
+                {
+                    MatchMethod = "ManualTitleSelection",
+                    MatchedTitle = picker.SelectedGame.Name,
+                    MatchScore = 1d
+                };
+                Log($"ScreenScraper 人工确认匹配：{game.Name} → {result.Name}");
             }
 
             cancellationToken.ThrowIfCancellationRequested();
