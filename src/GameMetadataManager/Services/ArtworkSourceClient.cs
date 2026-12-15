@@ -198,11 +198,11 @@ public static class ArtworkSourceClient
         {
             // GameTDB combines Wii and GameCube artwork in the Wii database.
             console = "wii";
-            gameId = await ReadWiiOrGameCubeDiscIdAsync(game.RomPath, cancellationToken);
+            gameId = await ReadWiiOrGameCubeDiscIdAsync(game.RomPath, platformId, cancellationToken);
         }
         else
         {
-            throw new NotSupportedException("GameTDB 封面目前支持 NDS、3DS、Wii 和 GameCube；Wii U、Switch 正在评估可靠的 Title ID 读取方式。");
+            throw new NotSupportedException("GameTDB 封面目前支持 NDS、3DS、Wii 和 GameCube；Wii/GameCube 支持 ISO、GCM、WBFS、WIA、RVZ。Wii U、Switch 暂无经过验证的本地 ID 解析方式。");
         }
 
         if (string.IsNullOrWhiteSpace(gameId))
@@ -242,33 +242,64 @@ public static class ArtworkSourceClient
     }
 
     private static async Task<string> ReadWiiOrGameCubeDiscIdAsync(
-        string romPath, CancellationToken cancellationToken)
+        string romPath, string platformId, CancellationToken cancellationToken)
     {
         if (!File.Exists(romPath)) return "";
         var extension = Path.GetExtension(romPath);
-        if (!new[] { ".iso", ".gcm", ".wbfs" }.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        var isGameCube = platformId.Equals("gc", StringComparison.OrdinalIgnoreCase) ||
+                         platformId.Equals("gamecube", StringComparison.OrdinalIgnoreCase);
+        if (!new[] { ".iso", ".gcm", ".wbfs", ".wia", ".rvz" }
+            .Contains(extension, StringComparer.OrdinalIgnoreCase))
             return "";
 
         await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
             4096, FileOptions.Asynchronous | FileOptions.RandomAccess);
-        if (stream.Length < 6) return "";
 
-        // Raw Wii/GameCube disc images start with the six-character disc ID.
-        // A WBFS container stores the first disc data block after its 0x200-byte header.
+        // Dolphin WIA/RVZ stores the original 0x80-byte disc header verbatim
+        // at file offset 0x58, after the 0x48-byte file header and 0x10-byte
+        // fixed portion of the disc structure.
+        if (extension.Equals(".wia", StringComparison.OrdinalIgnoreCase) ||
+            extension.Equals(".rvz", StringComparison.OrdinalIgnoreCase))
+        {
+            const int discHeaderOffset = 0x58;
+            const int minimumHeaderLength = discHeaderOffset + 0x80;
+            if (stream.Length < minimumHeaderLength) return "";
+            var header = new byte[minimumHeaderLength];
+            await stream.ReadExactlyAsync(header, cancellationToken);
+            var magic = System.Text.Encoding.ASCII.GetString(header, 0, 4);
+            if (magic is not ("WIA\\x01" or "RVZ\\x01")) return "";
+            var discType = BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(0x48, 4));
+            var expectedType = isGameCube ? 1u : 2u;
+            if (discType != expectedType) return "";
+            var compressedHeaderId = System.Text.Encoding.ASCII.GetString(
+                header, discHeaderOffset, 6).ToUpperInvariant();
+            return Regex.IsMatch(compressedHeaderId, "^[A-Z0-9]{6}$")
+                ? compressedHeaderId : "";
+        }
+
+        if (stream.Length < 0x20) return "";
         long headerOffset = 0;
         if (extension.Equals(".wbfs", StringComparison.OrdinalIgnoreCase))
         {
+            if (isGameCube) return "";
             var wbfsMagic = new byte[4];
             await stream.ReadExactlyAsync(wbfsMagic, cancellationToken);
             if (System.Text.Encoding.ASCII.GetString(wbfsMagic) != "WBFS") return "";
             headerOffset = 0x200;
         }
 
-        if (headerOffset + 6 > stream.Length) return "";
+        var discHeaderLength = 0x20;
+        if (headerOffset + discHeaderLength > stream.Length) return "";
         stream.Position = headerOffset;
-        var idBytes = new byte[6];
-        await stream.ReadExactlyAsync(idBytes, cancellationToken);
-        var gameId = System.Text.Encoding.ASCII.GetString(idBytes).ToUpperInvariant();
+        var discHeader = new byte[discHeaderLength];
+        await stream.ReadExactlyAsync(discHeader, cancellationToken);
+        var expectedMagic = isGameCube
+            ? new byte[] { 0xC2, 0x33, 0x9F, 0x3D }
+            : new byte[] { 0x5D, 0x1C, 0x9E, 0xA3 };
+        var magicOffset = isGameCube ? 0x1C : 0x18;
+        if (!discHeader.AsSpan(magicOffset, 4).SequenceEqual(expectedMagic)) return "";
+
+        var gameId = System.Text.Encoding.ASCII.GetString(discHeader, 0, 6).ToUpperInvariant();
         return Regex.IsMatch(gameId, "^[A-Z0-9]{6}$") ? gameId : "";
     }
 
