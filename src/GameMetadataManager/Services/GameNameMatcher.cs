@@ -111,6 +111,30 @@ public static class GameNameMatcher
         return WhitespaceRegex.Replace(cleaned, " ").Trim();
     }
 
+    /// <summary>
+    /// Builds bounded fuzzy-search prefixes from every meaningful title token.
+    /// This avoids missing candidates when the first word is a generic article
+    /// or when the database title begins with a subtitle/alternate ordering.
+    /// </summary>
+    public static IReadOnlyList<string> BuildTokenPrefixes(
+        IEnumerable<string> titleCandidates, int minimumTokenLength = 3, int maximumPrefixLength = 4)
+    {
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "and", "for", "with", "from", "into", "onto", "over",
+            "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
+        };
+        return titleCandidates
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .SelectMany(value => Regex.Split(CleanTitle(value), @"[^\\p{L}\\p{N}]+"))
+            .Where(token => token.Length >= minimumTokenLength && !ignored.Contains(token))
+            .Select(token => NormalizeTitle(token))
+            .Where(token => token.Length >= minimumTokenLength)
+            .Select(token => token[..Math.Min(maximumPrefixLength, token.Length)])
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+    }
+
     /// <summary>Canonical comparison key used by local indexes and providers.</summary>
     public static string NormalizeTitle(string value)
     {
