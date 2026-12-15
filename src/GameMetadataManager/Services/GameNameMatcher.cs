@@ -139,7 +139,12 @@ public static class GameNameMatcher
     public static string NormalizeTitle(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return "";
-        var normalized = value.Normalize(NormalizationForm.FormKC);
+        var normalized = value.Normalize(NormalizationForm.FormKC)
+            .Replace("ō", "ou", StringComparison.OrdinalIgnoreCase)
+            .Replace("ū", "uu", StringComparison.OrdinalIgnoreCase)
+            .Replace("ā", "aa", StringComparison.OrdinalIgnoreCase)
+            .Replace("ē", "ei", StringComparison.OrdinalIgnoreCase)
+            .Replace("ī", "ii", StringComparison.OrdinalIgnoreCase);
         return new string(normalized.Where(char.IsLetterOrDigit)
             .Select(char.ToLowerInvariant).ToArray());
     }
