@@ -4266,7 +4266,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         iconArea.Controls.Add(gameIcon);
         var caption = new Label
         {
-            Text = title, Dock = DockStyle.Bottom, Height = 28,
+            Text = UiText.Display(title), Dock = DockStyle.Bottom, Height = 28,
             TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand,
             BackColor = tileBackColor
         };
@@ -4420,7 +4420,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         card.Controls.Add(preview); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
-    private static string GetMediaDisplayName(string key) => key.ToLowerInvariant() switch
+    private static string GetMediaDisplayName(string key) => UiText.Display(key.ToLowerInvariant() switch
     {
         "image" or "cover" => "游戏封面", "screenshot" => "游戏截图",
         "titlescreen" or "title" => "标题画面", "wheel" or "logo" => "Wheel 标志",
@@ -4428,7 +4428,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         "manual" or "game_manual" => "游戏手册",
         "bezel-4-3" => "Bezel（4:3）", "bezel-16-9" => "Bezel（16:9）", "bezel" => "Bezel 模拟边框",
         "marquee" or "banner" => "Banner 标志", _ => key
-    };
+    });
 
     private Dictionary<string, string> DiscoverGameInfoEntries(GameMetadata game)
     {
@@ -4500,7 +4500,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void ShowScrapeText(string title, string content)
     {
-        using var viewer = new Form { Text = title, StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
+        using var viewer = new Form { Text = UiText.Display(title), StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
         viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = content, BackColor = Color.White });
         viewer.ShowDialog(this);
     }

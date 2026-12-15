@@ -412,7 +412,7 @@ internal static class UiText
         ["无法打开资料"] = "Unable to Open Media",
         ["FanArt 背景图"] = "Fan Art Background",
         ["视频"] = "Video",
-        ["Bezel 模拟边框"] = "Bezel",
+        ["Bezel 模拟边框"] = "Bezel", ["Bezel（4:3）"] = "Bezel (4:3)", ["Bezel（16:9）"] = "Bezel (16:9)",
         ["Banner 标志"] = "Banner Logo",
         ["Metadata DB 路径"] = "Metadata DB Path",
         ["双击选择 LaunchBox\\\\Metadata\\\\LaunchBox.Metadata.db"] = "Double-click to select LaunchBox\\\\Metadata\\\\LaunchBox.Metadata.db",
