@@ -256,7 +256,7 @@ public sealed class LaunchBoxClient : IDisposable
                     id, name, FirstNonEmpty(Value("Platform"), Value("DatabaseName")),
                     Value("Developer"), Value("Publisher"), Value("Genres"), FirstNonEmpty(Value("Overview"), Value("Notes")),
                     Value("ReleaseDate"), Value("ReleaseYear"), FirstNonEmpty(Value("CommunityStarRating"), Value("CommunityRating")),
-                    Value("MaxPlayers"), Normalize(name)
+                    Value("MaxPlayers"), GameNameMatcher.NormalizeTitle(name)
                 };
                 for (var i = 0; i < values.Length; i++) gameCommand.Parameters[i].Value = values[i];
                 await gameCommand.ExecuteNonQueryAsync(cancellationToken);
@@ -325,8 +325,24 @@ public sealed class LaunchBoxClient : IDisposable
             : Path.GetFileNameWithoutExtension(
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(title)) title = game.Name;
-        var normalized = Normalize(title);
-        var normalizedWithoutRegion = Normalize(RemoveTrailingParenthetical(title));
+
+        var titleCandidates = GameNameMatcher.BuildTitleCandidates(title);
+        var normalizedCandidates = titleCandidates
+            .Select(GameNameMatcher.NormalizeTitle)
+            .Where(value => value.Length >= 2)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        var searchPrefixes = normalizedCandidates
+            .Where(value => value.Length >= 3)
+            .Select(value => value[..Math.Min(4, value.Length)])
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        var aliasPrefixes = titleCandidates
+            .Select(GameNameMatcher.CleanTitle)
+            .Where(value => value.Length >= 3)
+            .Select(value => value[..Math.Min(4, value.Length)])
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 
         await using var connection = new SqliteConnection(
             new SqliteConnectionStringBuilder
@@ -336,130 +352,170 @@ public sealed class LaunchBoxClient : IDisposable
                 Cache = SqliteCacheMode.Shared
             }.ToString());
         await connection.OpenAsync(cancellationToken);
-
         LaunchBoxGame? match = null;
-        await using (var command = connection.CreateCommand())
+
+        // 1. Exact canonical title lookup, including every safe normalized
+        // candidate generated from the ROM name.
+        if (normalizedCandidates.Length > 0)
         {
-            command.CommandText = """
+            await using var command = connection.CreateCommand();
+            var placeholders = BuildParameterList("$name", normalizedCandidates.Length);
+            command.CommandText = $"""
                 SELECT DatabaseID, Name, Platform, Developer, Publisher, Genres,
                        Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
                 FROM Games
                 WHERE Platform = $platform COLLATE NOCASE
-                  AND (Name = $title COLLATE NOCASE
-                       OR CompareName = $normalized COLLATE NOCASE
-                       OR CompareName = $normalizedWithoutRegion COLLATE NOCASE)
+                  AND (Name = $title COLLATE NOCASE OR CompareName IN ({placeholders}))
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
             command.Parameters.AddWithValue("$title", title);
-            command.Parameters.AddWithValue("$normalized", normalized);
-            command.Parameters.AddWithValue("$normalizedWithoutRegion", normalizedWithoutRegion);
+            AddParameters(command, "$name", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
                 match = ReadGame(reader);
         }
 
-        if (match is null)
+        // 2. Exact alternate-title lookup. Region and language suffixes are
+        // retained as the first candidate and then progressively removed.
+        if (match is null && titleCandidates.Count > 0)
         {
             await using var command = connection.CreateCommand();
-            command.CommandText = """
+            var placeholders = BuildParameterList("$alias", titleCandidates.Count);
+            command.CommandText = $"""
                 SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
                        g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                 WHERE g.Platform = $platform COLLATE NOCASE
-                  AND (a.AlternateName = $title COLLATE NOCASE
-                       OR lower(a.AlternateName) = lower($cleanTitle))
+                  AND a.AlternateName COLLATE NOCASE IN ({placeholders})
+                ORDER BY CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
-            command.Parameters.AddWithValue("$title", title);
-            command.Parameters.AddWithValue("$cleanTitle", RemoveTrailingParenthetical(title));
+            AddParameters(command, "$alias", titleCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
                 match = ReadGame(reader);
         }
 
-        // LaunchBox's platform labels are not always identical to frontend
-        // platform labels. If the strict platform-scoped lookup failed, retry
-        // by normalized title across platforms, preferring the requested
-        // platform when a matching label exists. This avoids false negatives
-        // caused solely by a platform naming mismatch.
-        if (match is null)
+        // 3. Retry canonical names across platforms only after the strict
+        // platform lookup failed; requested-platform records retain priority.
+        if (match is null && normalizedCandidates.Length > 0)
         {
             await using var command = connection.CreateCommand();
-            command.CommandText = """
+            var placeholders = BuildParameterList("$name", normalizedCandidates.Length);
+            command.CommandText = $"""
                 SELECT DatabaseID, Name, Platform, Developer, Publisher, Genres,
                        Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
                 FROM Games
-                WHERE Name = $title COLLATE NOCASE
-                   OR CompareName = $normalized COLLATE NOCASE
-                   OR CompareName = $normalizedWithoutRegion COLLATE NOCASE
+                WHERE Name = $title COLLATE NOCASE OR CompareName IN ({placeholders})
                 ORDER BY CASE WHEN Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$title", title);
-            command.Parameters.AddWithValue("$normalized", normalized);
-            command.Parameters.AddWithValue("$normalizedWithoutRegion", normalizedWithoutRegion);
             command.Parameters.AddWithValue("$platform", platform);
+            AddParameters(command, "$name", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
                 match = ReadGame(reader);
         }
 
-        if (match is null)
+        // 4. Retry alternate titles across platforms, preferring the requested
+        // platform if the same alias exists on more than one system.
+        if (match is null && titleCandidates.Count > 0)
         {
             await using var command = connection.CreateCommand();
-            command.CommandText = """
+            var placeholders = BuildParameterList("$alias", titleCandidates.Count);
+            command.CommandText = $"""
                 SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
                        g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
-                WHERE a.AlternateName = $title COLLATE NOCASE
-                   OR a.AlternateName = $cleanTitle COLLATE NOCASE
-                ORDER BY CASE WHEN g.Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END
+                WHERE a.AlternateName COLLATE NOCASE IN ({placeholders})
+                ORDER BY CASE WHEN g.Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END,
+                         CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 LIMIT 1
                 """;
-            command.Parameters.AddWithValue("$title", title);
-            command.Parameters.AddWithValue("$cleanTitle", RemoveTrailingParenthetical(title));
             command.Parameters.AddWithValue("$platform", platform);
+            AddParameters(command, "$alias", titleCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
                 match = ReadGame(reader);
         }
 
-        if (match is null)
+        // 5. Last-resort fuzzy matching searches both canonical names and
+        // alternate titles. Results are grouped by DatabaseID so multiple
+        // aliases for one game cannot make the runner-up margin misleading.
+        if (match is null && (searchPrefixes.Length > 0 || aliasPrefixes.Length > 0))
         {
-            // Last-resort fuzzy title lookup, still scoped to the requested
-            // platform. Use a short normalized prefix to keep the local scan
-            // bounded, then score actual titles and reject ambiguous winners.
-            var prefix = normalized.Length >= 4 ? normalized[..4] : normalized;
-            if (prefix.Length >= 3)
+            var fuzzyMatches = new Dictionary<string, (LaunchBoxGame Game, HashSet<string> Titles)>(
+                StringComparer.OrdinalIgnoreCase);
+
+            if (searchPrefixes.Length > 0)
             {
-                var fuzzyMatches = new List<(LaunchBoxGame Game, double Score)>();
                 await using var command = connection.CreateCommand();
-                command.CommandText = """
+                command.CommandText = $"""
                     SELECT DatabaseID, Name, Platform, Developer, Publisher, Genres,
                            Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
                     FROM Games
                     WHERE Platform = $platform COLLATE NOCASE
-                      AND CompareName LIKE $pattern
-                    LIMIT 200
+                      AND ({string.Join(" OR ", searchPrefixes.Select((_, i) => $"CompareName LIKE $pattern{i}"))})
+                    LIMIT 500
                     """;
                 command.Parameters.AddWithValue("$platform", platform);
-                command.Parameters.AddWithValue("$pattern", "%" + prefix + "%");
+                for (var i = 0; i < searchPrefixes.Length; i++)
+                    command.Parameters.AddWithValue($"$pattern{i}", "%" + searchPrefixes[i] + "%");
                 await using var reader = await command.ExecuteReaderAsync(cancellationToken);
                 while (await reader.ReadAsync(cancellationToken))
                 {
                     var candidate = ReadGame(reader);
-                    fuzzyMatches.Add((candidate, GameNameMatcher.Score(title, candidate.Name)));
+                    if (!fuzzyMatches.TryGetValue(candidate.Id, out var entry))
+                        entry = (candidate, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                    entry.Titles.Add(candidate.Name);
+                    fuzzyMatches[candidate.Id] = entry;
                 }
-
-                var ranked = fuzzyMatches.OrderByDescending(item => item.Score).ToArray();
-                if (ranked.Length > 0 && ranked[0].Score >= 0.82 &&
-                    (ranked.Length == 1 || ranked[0].Score - ranked[1].Score >= 0.08))
-                    match = ranked[0].Game;
             }
+
+            if (aliasPrefixes.Length > 0)
+            {
+                await using var command = connection.CreateCommand();
+                command.CommandText = $"""
+                    SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
+                           g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers,
+                           a.AlternateName
+                    FROM Games g
+                    JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
+                    WHERE g.Platform = $platform COLLATE NOCASE
+                      AND ({string.Join(" OR ", aliasPrefixes.Select((_, i) => $"a.AlternateName LIKE $aliasPattern{i} COLLATE NOCASE"))})
+                    LIMIT 1000
+                    """;
+                command.Parameters.AddWithValue("$platform", platform);
+                for (var i = 0; i < aliasPrefixes.Length; i++)
+                    command.Parameters.AddWithValue($"$aliasPattern{i}", "%" + aliasPrefixes[i] + "%");
+                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    var candidate = ReadGame(reader);
+                    if (!fuzzyMatches.TryGetValue(candidate.Id, out var entry))
+                        entry = (candidate, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                    entry.Titles.Add(candidate.Name);
+                    if (!reader.IsDBNull(11))
+                    {
+                        var alias = reader.GetString(11);
+                        if (!string.IsNullOrWhiteSpace(alias)) entry.Titles.Add(alias);
+                    }
+                    fuzzyMatches[candidate.Id] = entry;
+                }
+            }
+
+            var ranked = fuzzyMatches.Values
+                .Select(item => (item.Game, Score: GameNameMatcher.ScoreBest(titleCandidates, item.Titles)))
+                .OrderByDescending(item => item.Score)
+                .ToArray();
+            if (ranked.Length > 0 && ranked[0].Score >= 0.82 &&
+                (ranked.Length == 1 || ranked[0].Score - ranked[1].Score >= 0.08))
+                match = ranked[0].Game;
         }
 
         if (match is null) return null;
@@ -486,6 +542,16 @@ public sealed class LaunchBoxClient : IDisposable
         }
 
         return match with { MediaUrls = media };
+    }
+
+    private static string BuildParameterList(string prefix, int count) =>
+        string.Join(", ", Enumerable.Range(0, count).Select(index => $"{prefix}{index}"));
+
+    private static void AddParameters(
+        SqliteCommand command, string prefix, IReadOnlyList<string> values)
+    {
+        for (var i = 0; i < values.Count; i++)
+            command.Parameters.AddWithValue($"{prefix}{i}", values[i]);
     }
 
     private static LaunchBoxGame ReadGame(SqliteDataReader reader)
@@ -536,9 +602,6 @@ public sealed class LaunchBoxClient : IDisposable
             return trimmed[..opening].TrimEnd();
         return trimmed;
     }
-
-    private static string Normalize(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     public void Dispose() { }
 

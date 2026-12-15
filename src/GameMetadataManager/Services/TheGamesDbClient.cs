@@ -356,8 +356,16 @@ public sealed class TheGamesDbClient : IDisposable
         var developers = FindProperty(item, "developers");
         var publishers = FindProperty(item, "publishers");
         var genres = FindProperty(item, "genres");
+        var alternates = EnumerateCollection(FindProperty(item, "alternates"))
+            .Select(value => value.ValueKind == JsonValueKind.String
+                ? value.GetString() ?? ""
+                : FirstNonEmpty(ReadString(value, "name"), ReadString(value, "alternate_name"),
+                    ReadString(value, "game_title")))
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
         var title = FirstNonEmpty(ReadString(item, "game_title"), ReadString(item, "name"));
-        title = System.Text.RegularExpressions.Regex.Replace(title, @"\\s+\\(\\d{4}\\)$", "").Trim();
+        title = System.Text.RegularExpressions.Regex.Replace(title, @"\s+\(\d{4}\)$", "").Trim();
         return new TheGamesDbGame(
             ReadString(item, "id"),
             title,
@@ -368,7 +376,8 @@ public sealed class TheGamesDbClient : IDisposable
             platformId,
             JoinIds(developers),
             JoinIds(publishers),
-            JoinIds(genres));
+            JoinIds(genres),
+            alternates);
     }
 
     private static string JoinIds(JsonElement element) =>
@@ -523,7 +532,8 @@ public sealed record TheGamesDbPlatform(string Id, string Name);
 
 public sealed record TheGamesDbGame(
     string Id, string Title, string Overview, string ReleaseDate, string Players,
-    string Rating, string PlatformId, string DeveloperIds, string PublisherIds, string GenreIds);
+    string Rating, string PlatformId, string DeveloperIds, string PublisherIds, string GenreIds,
+    IReadOnlyList<string>? AlternateTitles = null);
 
 public sealed record TheGamesDbImage(
     string Type, string Side, string Url, string Resolution, string FileName);

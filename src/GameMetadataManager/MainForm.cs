@@ -3272,7 +3272,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
-                    game.Players, game.Rating, game.Overview, game.ReleaseDate, "", [], [])).ToArray(),
+                    game.Players, game.Rating, game.Overview, game.ReleaseDate, "",
+                    game.AlternateTitles?.ToArray() ?? [], [])).ToArray(),
                 searchTerm, provider,
                 GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
@@ -3342,7 +3343,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
                     "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
-                    game.ReleaseDate, game.Genres, [], [])).ToArray(), searchTerm, provider,
+                    game.ReleaseDate, game.Genres, game.AlternateNames?.ToArray() ?? [], [])).ToArray(), searchTerm, provider,
                 GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
             var detail = candidates.First(game => game.Id == selected.Id);
@@ -3391,7 +3392,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             .Select(candidate => new
             {
                 Game = candidate,
-                Score = GameNameMatcher.ScoreBest(terms, [candidate.Name])
+                Score = GameNameMatcher.ScoreBest(
+                    terms, candidate.AlternateNames.Append(candidate.Name)
+                        .Where(name => !string.IsNullOrWhiteSpace(name)))
             })
             .OrderByDescending(item => item.Score)
             .ToArray();
