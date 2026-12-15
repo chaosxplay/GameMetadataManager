@@ -57,10 +57,40 @@ public sealed class LaunchBoxClient : IDisposable
         Directory.CreateDirectory(cacheDirectory);
         var archivePath = Path.Combine(cacheDirectory, "Metadata.zip");
 
-        // Reuse any previously published immutable database. Never replace a
-        // database file in place: SQLite readers, antivirus scanners, or indexers
-        // may keep the old destination open on Windows.
+        // Refresh the source archive weekly so community database updates are
+        // not hidden indefinitely behind a valid but stale local SQLite index.
+        var archiveIsStale = !File.Exists(archivePath) ||
+            new FileInfo(archivePath).Length == 0 ||
+            File.GetLastWriteTimeUtc(archivePath) < DateTime.UtcNow.AddDays(-7);
+        if (archiveIsStale)
+        {
+            using var response = await http.GetAsync(
+                "https://gamesdb.launchbox-app.com/Metadata.zip",
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            response.EnsureSuccessStatusCode();
+            if (response.Content.Headers.ContentLength is long length && length > 512L * 1024 * 1024)
+                throw new InvalidDataException($"LaunchBox Metadata.zip 体积异常（{length} bytes），已取消下载。");
+
+            var partialArchive = archivePath + ".download";
+            try
+            {
+                await using (var output = new FileStream(partialArchive, FileMode.Create, FileAccess.Write,
+                    FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
+                    await input.CopyToAsync(output, cancellationToken);
+                File.Move(partialArchive, archivePath, true);
+            }
+            finally
+            {
+                if (File.Exists(partialArchive)) File.Delete(partialArchive);
+            }
+        }
+
+        // Reuse only an index built from the current archive. Published databases
+        // remain immutable because SQLite readers and Windows scanners may hold them.
+        var archiveTimestamp = File.GetLastWriteTimeUtc(archivePath);
         var cachedDatabases = Directory.GetFiles(cacheDirectory, "LaunchBox.Metadata.v2.*.db")
+            .Where(path => File.GetLastWriteTimeUtc(path) >= archiveTimestamp)
             .OrderByDescending(File.GetLastWriteTimeUtc)
             .ToList();
         foreach (var candidate in cachedDatabases)
@@ -89,32 +119,6 @@ public sealed class LaunchBoxClient : IDisposable
             $"LaunchBox.Metadata.v2.{cacheId}.tmp");
         var publishedDatabasePath = Path.Combine(cacheDirectory,
             $"LaunchBox.Metadata.v2.{cacheId}.db");
-
-        // Keep the source archive in the cache. A parse/schema failure must not
-        // cause a full re-download for every ROM on the next attempt.
-        if (!File.Exists(archivePath) || new FileInfo(archivePath).Length == 0)
-        {
-            using var response = await http.GetAsync(
-                "https://gamesdb.launchbox-app.com/Metadata.zip",
-                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            response.EnsureSuccessStatusCode();
-            if (response.Content.Headers.ContentLength is long length && length > 512L * 1024 * 1024)
-                throw new InvalidDataException($"LaunchBox Metadata.zip 体积异常（{length} bytes），已取消下载。");
-
-            var partialArchive = archivePath + ".download";
-            try
-            {
-                await using (var output = new FileStream(partialArchive, FileMode.Create, FileAccess.Write,
-                    FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
-                await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
-                    await input.CopyToAsync(output, cancellationToken);
-                File.Move(partialArchive, archivePath, true);
-            }
-            finally
-            {
-                if (File.Exists(partialArchive)) File.Delete(partialArchive);
-            }
-        }
 
         try
         {
@@ -333,7 +337,18 @@ public sealed class LaunchBoxClient : IDisposable
         if (string.IsNullOrWhiteSpace(title)) title = game.Name;
 
         var titleCandidates = GameNameMatcher.BuildTitleCandidates(title);
-        var normalizedCandidates = titleCandidates
+        // Japanese romanizations may use macrons (taiyō) while ROM sets
+        // often spell the same long vowel as "you". Try short leading title
+        // phrases as well, for filenames that append a descriptive subtitle.
+        var aliasCandidates = titleCandidates.SelectMany(candidate =>
+        {
+            var words = Regex.Split(GameNameMatcher.CleanTitle(candidate), @"\s+")
+                .Where(word => word.Length > 0).ToArray();
+            var max = Math.Min(4, words.Length);
+            return Enumerable.Range(2, Math.Max(0, max - 1))
+                .Select(count => string.Join(" ", words.Take(count)));
+        });
+        var normalizedCandidates = titleCandidates.Concat(aliasCandidates)
             .Select(GameNameMatcher.NormalizeTitle)
             .Where(value => value.Length >= 2)
             .Distinct(StringComparer.Ordinal)
