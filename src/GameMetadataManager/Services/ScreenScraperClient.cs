@@ -231,7 +231,7 @@ public sealed class ScreenScraperClient : IDisposable
             var hashMatch = ParseGame(gameElement);
             return hashMatch with
             {
-                MatchMethod = "ROMHash",
+                MatchMethod = "ROM 哈希精确匹配",
                 MatchedTitle = hashMatch.Name,
                 MatchScore = 1d
             };
@@ -276,7 +276,7 @@ public sealed class ScreenScraperClient : IDisposable
             return null;
         return ranked[0].Game with
         {
-            MatchMethod = "FilenameFuzzyTitleOrAlias",
+            MatchMethod = "文件名模糊匹配（主标题/别名）",
             MatchedTitle = ranked[0].MatchedTitle ?? "",
             MatchScore = ranked[0].Score,
             RunnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0d
