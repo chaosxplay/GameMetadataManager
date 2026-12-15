@@ -207,6 +207,14 @@ public static class GameNameMatcher
     {
         var tag = WhitespaceRegex.Replace(value.Trim(), " ");
         if (RegionTags.Contains(tag) || DumpTags.Contains(tag)) return true;
+
+        // ROM sets may list multiple regions in one parenthetical tag,
+        // for example "(USA, Australia)". Remove the group only when every
+        // comma-separated item is a known region; meaningful subtitles such
+        // as "(Black Hole Rising)" remain untouched.
+        var regionParts = tag.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (regionParts.Length > 1 && regionParts.All(RegionTags.Contains)) return true;
+
         if (IsLanguageTag(tag)) return true;
         if (Regex.IsMatch(tag, @"^(?:Rev(?:ision)?\s*[A-Z0-9]+|v(?:ersion)?\s*\d+(?:[._-]\d+)*|Disc?\s*\d+|Disk\s*\d+|CD\s*\d+|Side\s*[AB])$", RegexOptions.IgnoreCase))
             return true;
