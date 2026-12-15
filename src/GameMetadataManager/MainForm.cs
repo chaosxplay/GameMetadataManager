@@ -927,17 +927,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
 
     private static DialogResult ShowMessage(IWin32Window? owner, string text) =>
-        owner is null
-            ? MessageBox.Show(UiText.Display(text))
-            : MessageBox.Show(owner, UiText.Display(text));
+        LocalizedMessageBox.Show(owner, text, "Game Metadata Manager",
+            MessageBoxButtons.OK, MessageBoxIcon.None);
 
     private static DialogResult ShowMessage(IWin32Window? owner, string text, string caption,
         MessageBoxButtons buttons, MessageBoxIcon icon) =>
-        MessageBox.Show(owner, UiText.Display(text), UiText.Display(caption), buttons, icon);
+        LocalizedMessageBox.Show(owner, text, caption, buttons, icon);
 
     private static DialogResult ShowMessage(IWin32Window? owner, string text, string caption,
         MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton) =>
-        MessageBox.Show(owner, UiText.Display(text), UiText.Display(caption), buttons, icon, defaultButton);
+        LocalizedMessageBox.Show(owner, text, caption, buttons, icon, defaultButton);
 
     private sealed class LocalizedLabel : Label
     {
