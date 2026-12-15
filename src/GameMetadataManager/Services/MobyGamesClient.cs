@@ -66,7 +66,7 @@ public sealed class MobyGamesClient : IDisposable
             .ToArray();
 
         var aliases = ProviderPlatformMappings.GetAliases("MobyGames", platform.Id, platform.DisplayName)
-            .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+            .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
         return games.Select(game => game with
             {
                 Platforms = game.Platforms.Where(p =>
