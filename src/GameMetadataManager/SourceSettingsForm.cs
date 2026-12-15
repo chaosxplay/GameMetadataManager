@@ -314,7 +314,7 @@ internal sealed class SourceSettingsForm : UserControl
                     }
                     break;
                 case "ArcadeDB":
-                    if (MessageBox.Show(this,
+                    if (LocalizedMessageBox.Show(this,
                         UiText.Display("Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？"),
                         UiText.Display("ArcadeDB 使用确认"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     {
@@ -333,12 +333,12 @@ internal sealed class SourceSettingsForm : UserControl
                     throw new NotSupportedException($"{provider} 尚未接入可用的连接测试。");
             }
 
-            MessageBox.Show(this, UiText.Display(message), provider + " " + UiText.Display("连接测试"),
+            MessageBox.Show(this, message, provider + " " + UiText.Display("连接测试"),
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, UiText.Display(ex.Message), provider + " " + UiText.Display("连接测试失败"),
+            MessageBox.Show(this, ex.Message, provider + " " + UiText.Display("连接测试失败"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
