@@ -68,14 +68,14 @@ public sealed class IgdbClient : IDisposable
                    $"search \"{escaped}\"; where {where}; limit 25;";
         using var response = await SendIgdbQueryAsync("games", body, cancellationToken);
         var games = ParseGames(response.RootElement);
-        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
-            .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+        var aliases = ProviderPlatformMappings.GetAliases("IGDB", platform.Id, platform.DisplayName)
+            .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
         return games.Where(game => game.Platforms.Any(name =>
-                aliases.Contains(NormalizeName(name))))
+                aliases.Contains(ProviderPlatformMappings.NormalizeName(name))))
             .Select(game =>
             {
                 var platformDate = game.PlatformReleaseDates
-                    .FirstOrDefault(item => aliases.Contains(NormalizeName(item.Key))).Value;
+                    .FirstOrDefault(item => aliases.Contains(ProviderPlatformMappings.NormalizeName(item.Key))).Value;
                 return string.IsNullOrWhiteSpace(platformDate)
                     ? game : game with { ReleaseDate = platformDate };
             })
@@ -87,16 +87,16 @@ public sealed class IgdbClient : IDisposable
     {
         var platforms = await GetPlatformsAsync(cancellationToken);
         var exact = platforms.Where(item =>
-            NormalizeName(item.Name) == NormalizeName(platform.DisplayName))
+            ProviderPlatformMappings.NormalizeName(item.Name) == ProviderPlatformMappings.NormalizeName(platform.DisplayName))
             .Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
         if (exact.Length == 1) return exact[0];
         if (exact.Length > 1)
             throw new InvalidOperationException(
                 $"IGDB 平台目录中有多个项目与“{platform.DisplayName}”完全匹配，为避免跨平台误刮削已停止。");
 
-        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
-            .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
-        var matches = platforms.Where(item => aliases.Contains(NormalizeName(item.Name)))
+        var aliases = ProviderPlatformMappings.GetAliases("IGDB", platform.Id, platform.DisplayName)
+            .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
+        var matches = platforms.Where(item => aliases.Contains(ProviderPlatformMappings.NormalizeName(item.Name)))
             .Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
         if (matches.Length == 1) return matches[0];
         if (matches.Length > 1)
@@ -353,78 +353,8 @@ public sealed class IgdbClient : IDisposable
     private static string EscapeApicalypse(string value) =>
         value.Replace("\\", "\\\\").Replace("\"", "\\\"")
             .Replace("\r", " ").Replace("\n", " ").Trim();
-    private static string NormalizeName(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
     private static string TrimError(string value) =>
         value.Length > 500 ? value[..500] : value;
-
-    private static IEnumerable<string> GetPlatformAliases(string id, string name)
-    {
-        yield return name;
-        switch (id.ToLowerInvariant())
-        {
-            case "nes": yield return "Nintendo Entertainment System"; yield return "Nintendo NES"; break;
-            case "snes": yield return "Super Nintendo Entertainment System"; yield return "SNES"; break;
-            case "n64": yield return "Nintendo 64"; break;
-            case "gc": yield return "Nintendo GameCube"; yield return "GameCube"; break;
-            case "nds": yield return "Nintendo DS"; break;
-            case "3ds": yield return "Nintendo 3DS"; break;
-            case "gb": yield return "Game Boy"; break;
-            case "gbc": yield return "Game Boy Color"; break;
-            case "gba": yield return "Game Boy Advance"; break;
-            case "psx": yield return "PlayStation"; yield return "PlayStation (PS1)"; break;
-            case "ps2": yield return "PlayStation 2"; break;
-            case "ps3": yield return "PlayStation 3"; break;
-            case "ps4": yield return "PlayStation 4"; break;
-            case "psp": yield return "PlayStation Portable"; break;
-            case "psvita": yield return "PlayStation Vita"; yield return "PS Vita"; break;
-            case "megadrive": yield return "Mega Drive"; yield return "Genesis"; break;
-            case "mastersystem": yield return "Master System"; break;
-            case "gamegear": yield return "Game Gear"; break;
-            case "saturn": yield return "Sega Saturn"; break;
-            case "dreamcast": yield return "Dreamcast"; yield return "Sega Dreamcast"; break;
-            case "naomi": yield return "Sega NAOMI"; yield return "Sega Naomi"; break;
-            case "segacd": yield return "Sega CD"; break;
-            case "32x": yield return "Sega 32X"; break;
-            case "switch": yield return "Nintendo Switch"; break;
-            case "wii": yield return "Nintendo Wii"; yield return "Wii"; break;
-            case "wiiu": yield return "Wii U"; break;
-            case "neogeo": yield return "Neo Geo"; break;
-            case "neogeocd": yield return "Neo Geo CD"; break;
-            case "pcengine": yield return "PC Engine"; yield return "TurboGrafx-16"; break;
-            case "pcenginecd": yield return "TurboGrafx CD"; break;
-            case "atari2600": yield return "Atari 2600"; break;
-            case "atari5200": yield return "Atari 5200"; break;
-            case "atari7800": yield return "Atari 7800"; break;
-            case "atarilynx": yield return "Atari Lynx"; yield return "Lynx"; break;
-            case "atarijaguar": yield return "Atari Jaguar"; yield return "Jaguar"; break;
-            case "atarijaguarcd": yield return "Atari Jaguar CD"; break;
-            case "atarist": yield return "Atari ST"; break;
-            case "amiga": yield return "Amiga"; break;
-            case "vic20": yield return "Commodore VIC-20"; break;
-            case "amigacd32": yield return "Amiga CD32"; break;
-            case "c64": yield return "Commodore 64"; break;
-            case "amstradcpc": yield return "Amstrad CPC"; break;
-            case "zxspectrum": yield return "ZX Spectrum"; break;
-            case "msx": yield return "MSX"; break;
-            case "msx2": yield return "MSX2"; break;
-            case "dos": yield return "DOS"; break;
-            case "3do": yield return "3DO"; break;
-            case "cdimono1": yield return "CD-i"; yield return "Philips CD-i"; break;
-            case "wonderswan": yield return "WonderSwan"; break;
-            case "gameandwatch": yield return "Game & Watch"; break;
-            case "pokemonmini": yield return "Pokémon mini"; break;
-            case "wonderswancolor": yield return "WonderSwan Color"; break;
-            case "ngp": yield return "Neo Geo Pocket"; break;
-            case "ngpc": yield return "Neo Geo Pocket Color"; break;
-            case "colecovision": yield return "ColecoVision"; break;
-            case "intellivision": yield return "Intellivision"; break;
-            case "vectrex": yield return "Vectrex"; break;
-            case "xbox": yield return "Xbox"; break;
-            case "xbox360": yield return "Xbox 360"; break;
-            case "arcade": yield return "Arcade"; break;
-        }
-    }
 
     public void Dispose() => _http.Dispose();
 }

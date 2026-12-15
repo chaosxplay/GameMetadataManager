@@ -136,20 +136,12 @@ public sealed class ScreenScraperClient : IDisposable
             throw new InvalidOperationException($"GMM 平台“{platformId}”尚无 ScreenScraper 平台识别规则。");
 
         // Keep the same authoritative platform IDs used by Skyscraper's ScreenScraper module.
-        var knownIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["megadrive"] = "1", ["mastersystem"] = "2", ["nes"] = "3", ["snes"] = "4",
-            ["gb"] = "9", ["gbc"] = "10", ["gba"] = "12", ["gc"] = "13", ["n64"] = "14",
-            ["nds"] = "15", ["wii"] = "16", ["3ds"] = "17", ["psx"] = "57", ["ps2"] = "58",
-            ["psp"] = "61", ["arcade"] = "75", ["gamegear"] = "21", ["pcengine"] = "31",
-            ["neogeo"] = "142", ["switch"] = "225"
-        };
-        if (knownIds.TryGetValue(platform.Id, out var knownId)) return knownId;
+        if (ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var knownId)) return knownId;
 
         var systems = await GetCachedSystemsAsync(credentials, cancellationToken);
-        var exactName = NormalizeSystemName(platform.DisplayName);
+        var exactName = ProviderPlatformMappings.NormalizeName(platform.DisplayName);
         var exactMatches = systems
-            .Where(system => NormalizeSystemName(system.Name) == exactName)
+            .Where(system => ProviderPlatformMappings.NormalizeName(system.Name) == exactName)
             .GroupBy(system => system.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
@@ -159,12 +151,12 @@ public sealed class ScreenScraperClient : IDisposable
             throw new InvalidOperationException(
                 $"ScreenScraper 系统目录中“{platform.DisplayName}”存在多个同名系统，GMM 暂不能安全地自动选择。");
 
-        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
-            .Select(NormalizeSystemName)
+        var aliases = ProviderPlatformMappings.GetAliases("ScreenScraper", platform.Id, platform.DisplayName)
+            .Select(ProviderPlatformMappings.NormalizeName)
             .Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
         var matches = systems
-            .Where(system => aliases.Contains(NormalizeSystemName(system.Name)))
+            .Where(system => aliases.Contains(ProviderPlatformMappings.NormalizeName(system.Name)))
             .GroupBy(system => system.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
@@ -198,85 +190,8 @@ public sealed class ScreenScraperClient : IDisposable
         finally { SystemsCacheGate.Release(); }
     }
 
-    private static IEnumerable<string> GetPlatformAliases(string platformId, string displayName)
-    {
-        yield return displayName;
-        switch (platformId.ToLowerInvariant())
-        {
-            case "nes":
-                yield return "Nintendo NES";
-                yield return "NES";
-                break;
-            case "snes":
-                yield return "Super Nintendo Entertainment System";
-                yield return "SNES";
-                break;
-            case "nds":
-                yield return "Nintendo DS";
-                break;
-            case "n64":
-                yield return "Nintendo 64";
-                break;
-            case "gc":
-                yield return "GameCube";
-                yield return "Nintendo GameCube";
-                break;
-            case "wii":
-                yield return "Nintendo Wii";
-                yield return "Wii";
-                break;
-            case "ps2":
-                yield return "PlayStation 2";
-                yield return "Sony PlayStation 2";
-                break;
-            case "psp":
-                yield return "PlayStation Portable";
-                yield return "Sony PSP";
-                yield return "PSP";
-                break;
-            case "mastersystem":
-                yield return "Sega Master System";
-                break;
-            case "gamegear":
-                yield return "Sega Game Gear";
-                break;
-            case "switch":
-                yield return "Nintendo Switch";
-                break;
-            case "3ds":
-                yield return "Nintendo 3DS";
-                yield return "3DS";
-                break;
-            case "megadrive":
-                yield return "Sega Genesis";
-                yield return "Genesis";
-                yield return "Sega Megadrive";
-                yield return "Megadrive";
-                yield return "Mega Drive";
-                break;
-            case "pcengine":
-                yield return "PC Engine";
-                yield return "TurboGrafx-16";
-                yield return "TurboGrafx 16";
-                break;
-            case "psx":
-                yield return "PlayStation";
-                yield return "Sony PlayStation";
-                break;
-            case "gb":
-                yield return "Game Boy";
-                break;
-            case "gbc":
-                yield return "Game Boy Color";
-                break;
-            case "gba":
-                yield return "Game Boy Advance";
-                break;
-        }
-    }
-
-    private static string NormalizeSystemName(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+    private static IEnumerable<string> GetPlatformAliases(string platformId, string displayName) =>
+        ProviderPlatformMappings.GetAliases("ScreenScraper", platformId, displayName);
 
     /// <summary>Looks up a ROM using automatically calculated hashes, then falls back to filename search.</summary>
     public async Task<ScreenScraperGame?> LookupGameAsync(

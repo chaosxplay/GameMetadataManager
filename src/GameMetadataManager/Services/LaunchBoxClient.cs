@@ -319,7 +319,10 @@ public sealed class LaunchBoxClient : IDisposable
         string? searchTitleOverride = null)
     {
         var databasePath = await EnsureDatabaseAsync(http, cancellationToken);
-        var platform = ResolvePlatformName(game.PlatformId);
+        var platformDefinition = PlatformDefinition.All.FirstOrDefault(item =>
+            item.Id.Equals(game.PlatformId, StringComparison.OrdinalIgnoreCase));
+        var platform = ProviderPlatformMappings.GetLaunchBoxName(
+            game.PlatformId, platformDefinition?.DisplayName ?? game.PlatformId);
         var title = !string.IsNullOrWhiteSpace(searchTitleOverride)
             ? searchTitleOverride.Trim()
             : Path.GetFileNameWithoutExtension(
@@ -559,30 +562,6 @@ public sealed class LaunchBoxClient : IDisposable
             rating = (score / 5d).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         return new LaunchBoxGame(S(0), S(1), S(2), S(3), S(4), S(5), S(6), date, S(10),
             rating, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
-    }
-
-    private static string ResolvePlatformName(string platformId)
-    {
-        var platform = PlatformDefinition.All.FirstOrDefault(p =>
-            p.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase));
-        return platformId.ToLowerInvariant() switch
-        {
-            "nes" => "Nintendo Entertainment System",
-            "snes" => "Super Nintendo Entertainment System",
-            "n64" => "Nintendo 64",
-            "gc" => "Nintendo GameCube",
-            "wii" => "Nintendo Wii",
-            "wiiu" => "Nintendo Wii U",
-            "switch" => "Nintendo Switch",
-            "psx" => "Sony PlayStation",
-            "ps2" => "Sony PlayStation 2",
-            "ps3" => "Sony PlayStation 3",
-            "ps4" => "Sony PlayStation 4",
-            "megadrive" => "Sega Genesis",
-            "mastersystem" => "Sega Master System",
-            "pcengine" => "TurboGrafx-16",
-            _ => platform?.DisplayName ?? platformId
-        };
     }
 
     private static string RemoveTrailingParenthetical(string value)

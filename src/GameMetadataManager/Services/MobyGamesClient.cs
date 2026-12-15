@@ -11,29 +11,6 @@ public sealed class MobyGamesClient : IDisposable
     private const string ApiBase = "https://api.mobygames.com/v2";
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
     private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
-    private static readonly IReadOnlyDictionary<string, string> PlatformIds =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["3do"] = "35", ["amiga"] = "19", ["amigacd32"] = "56",
-            ["amstradcpc"] = "60", ["arcade"] = "143", ["atari2600"] = "28",
-            ["atari5200"] = "33", ["atari7800"] = "34", ["atarilynx"] = "18",
-            ["atarijaguar"] = "17", ["atarist"] = "24", ["c64"] = "27",
-            ["vic20"] = "43", ["cdimono1"] = "73", ["colecovision"] = "29",
-            ["intellivision"] = "30", ["odyssey2"] = "78", ["vectrex"] = "37",
-            ["nes"] = "22", ["snes"] = "15", ["n64"] = "9", ["gc"] = "14",
-            ["wii"] = "82", ["wiiu"] = "132", ["switch"] = "203",
-            ["gb"] = "10", ["gbc"] = "11", ["gba"] = "12", ["nds"] = "44",
-            ["3ds"] = "101", ["virtualboy"] = "38", ["gamegear"] = "25",
-            ["megadrive"] = "16", ["mastersystem"] = "26", ["saturn"] = "23",
-            ["dreamcast"] = "8", ["segacd"] = "20", ["32x"] = "21",
-            ["psx"] = "6", ["ps2"] = "7", ["ps3"] = "81", ["ps4"] = "141",
-            ["psp"] = "46", ["psvita"] = "105", ["xbox"] = "13", ["xbox360"] = "69",
-            ["neogeo"] = "36", ["neogeocd"] = "54", ["pcengine"] = "40",
-            ["pcenginecd"] = "45", ["wonderswan"] = "48", ["wonderswancolor"] = "49",
-            ["ngp"] = "52", ["ngpc"] = "53", ["msx"] = "57",
-            ["zxspectrum"] = "41", ["dos"] = "2", ["j2me"] = "64",
-            ["android"] = "91", ["pokemonmini"] = "152"
-        };
     private readonly HttpClient _http;
     private readonly string _apiKey;
 
@@ -81,19 +58,19 @@ public sealed class MobyGamesClient : IDisposable
             ["include"] = "platforms,release_date",
             ["limit"] = "100"
         };
-        if (PlatformIds.TryGetValue(platform.Id, out var mobyPlatformId))
+        if (ProviderPlatformMappings.TryGetMobyGamesId(platform.Id, out var mobyPlatformId))
             query["platform"] = mobyPlatformId;
         using var document = await GetJsonAsync("games", query, cancellationToken);
         var games = Enumerate(FindProperty(document.RootElement, "games"))
             .Select(ParseSearchGame).Where(game => !string.IsNullOrWhiteSpace(game.Id))
             .ToArray();
 
-        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
-            .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+        var aliases = ProviderPlatformMappings.GetAliases("MobyGames", platform.Id, platform.DisplayName)
+            .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
         return games.Select(game => game with
             {
                 Platforms = game.Platforms.Where(p =>
-                    aliases.Contains(NormalizeName(p.Name))).ToArray()
+                    aliases.Contains(ProviderPlatformMappings.NormalizeName(p.Name))).ToArray()
             })
             .Where(game => game.Platforms.Count > 0)
             .ToArray();
@@ -285,76 +262,7 @@ public sealed class MobyGamesClient : IDisposable
     private static string FirstNonEmpty(params string[] values) =>
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
 
-    private static string NormalizeName(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
-
     private static string TrimError(string value) => value.Length > 500 ? value[..500] : value;
-
-    private static IEnumerable<string> GetPlatformAliases(string id, string name)
-    {
-        yield return name;
-        switch (id.ToLowerInvariant())
-        {
-            case "nes": yield return "NES"; break;
-            case "snes": yield return "SNES"; yield return "Super Nintendo Entertainment System"; break;
-            case "gb": yield return "Game Boy"; break;
-            case "gbc": yield return "Game Boy Color"; break;
-            case "gba": yield return "Game Boy Advance"; break;
-            case "n64": yield return "Nintendo 64"; break;
-            case "gc": yield return "GameCube"; break;
-            case "nds": yield return "Nintendo DS"; break;
-            case "3ds": yield return "Nintendo 3DS"; break;
-            case "psx": yield return "PlayStation"; break;
-            case "ps2": yield return "PlayStation 2"; break;
-            case "ps3": yield return "PlayStation 3"; break;
-            case "ps4": yield return "PlayStation 4"; break;
-            case "psp": yield return "PSP"; yield return "PlayStation Portable"; break;
-            case "psvita": yield return "PlayStation Vita"; yield return "PS Vita"; break;
-            case "megadrive": yield return "Genesis"; yield return "Mega Drive"; break;
-            case "mastersystem": yield return "Master System"; break;
-            case "gamegear": yield return "Game Gear"; break;
-            case "pcengine": yield return "TurboGrafx-16"; break;
-            case "pcenginecd": yield return "TurboGrafx CD"; break;
-            case "neogeo": yield return "Neo Geo"; break;
-            case "neogeocd": yield return "Neo Geo CD"; break;
-            case "ngp": yield return "Neo Geo Pocket"; break;
-            case "ngpc": yield return "Neo Geo Pocket Color"; break;
-            case "virtualboy": yield return "Virtual Boy"; break;
-            case "atari2600": yield return "Atari 2600"; break;
-            case "atari5200": yield return "Atari 5200"; break;
-            case "atari7800": yield return "Atari 7800"; break;
-            case "atarilynx": yield return "Lynx"; break;
-            case "atarijaguar": yield return "Jaguar"; break;
-            case "atarijaguarcd": yield return "Atari Jaguar CD"; break;
-            case "amiga": yield return "Amiga"; break;
-            case "amigacd32": yield return "Amiga CD32"; break;
-            case "c64": yield return "Commodore 64"; break;
-            case "vic20": yield return "Commodore VIC-20"; break;
-            case "amstradcpc": yield return "Amstrad CPC"; break;
-            case "zxspectrum": yield return "ZX Spectrum"; break;
-            case "msx": yield return "MSX"; break;
-            case "dos": yield return "DOS"; break;
-            case "3do": yield return "3DO"; break;
-            case "cdimono1": yield return "CD-i"; break;
-            case "wonderswan": yield return "WonderSwan"; break;
-            case "wonderswancolor": yield return "WonderSwan Color"; break;
-            case "gameandwatch": yield return "Game & Watch"; break;
-            case "pokemonmini": yield return "Pokémon mini"; break;
-            case "odyssey2": yield return "Magnavox Odyssey 2"; break;
-            case "colecovision": yield return "ColecoVision"; break;
-            case "intellivision": yield return "Intellivision"; break;
-            case "vectrex": yield return "Vectrex"; break;
-            case "saturn": yield return "SEGA Saturn"; break;
-            case "dreamcast": yield return "Dreamcast"; break;
-            case "segacd": yield return "SEGA CD"; break;
-            case "32x": yield return "SEGA 32X"; break;
-            case "wii": yield return "Wii"; yield return "Nintendo Wii"; break;
-            case "wiiu": yield return "Wii U"; break;
-            case "xbox": yield return "Xbox"; break;
-            case "xbox360": yield return "Xbox 360"; break;
-            case "arcade": yield return "Arcade"; break;
-        }
-    }
 
     public void Dispose() => _http.Dispose();
 }
