@@ -443,20 +443,20 @@ public sealed class LaunchBoxClient : IDisposable
         if (match is null && titleCandidates.Count > 0)
         {
             await using var command = connection.CreateCommand();
-            var placeholders = BuildParameterList("$alias", titleCandidates.Count);
+            var placeholders = BuildParameterList("$alias", normalizedCandidates.Length);
             command.CommandText = $"""
                 SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
                        g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers,
                        a.AlternateName
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
-                WHERE a.AlternateName COLLATE NOCASE IN ({placeholders})
+                WHERE a.CompareName IN ({placeholders})
                 ORDER BY CASE WHEN g.Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END,
                          CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
-            AddParameters(command, "$alias", titleCandidates);
+            AddParameters(command, "$alias", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
