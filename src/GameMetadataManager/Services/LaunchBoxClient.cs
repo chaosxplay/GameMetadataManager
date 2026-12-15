@@ -437,7 +437,7 @@ public sealed class LaunchBoxClient : IDisposable
                        g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
-                WHERE a.AlternateName COLLATE NOCASE IN ({placeholders})
+                WHERE a.AlternateName COLLATE GMM_TITLE IN ({placeholders})
                 ORDER BY CASE WHEN g.Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END,
                          CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 LIMIT 1
