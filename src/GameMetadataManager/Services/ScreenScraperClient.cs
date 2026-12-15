@@ -228,6 +228,7 @@ public sealed class ScreenScraperClient : IDisposable
         if (gameElement.ValueKind == JsonValueKind.Object &&
             (!string.IsNullOrWhiteSpace(ReadPreferredName(gameElement)) ||
              !string.IsNullOrWhiteSpace(ReadText(gameElement, "nom"))))
+        {
             var hashMatch = ParseGame(gameElement);
             return hashMatch with
             {
@@ -235,6 +236,7 @@ public sealed class ScreenScraperClient : IDisposable
                 MatchedTitle = hashMatch.Name,
                 MatchScore = 1d
             };
+        }
 
         // Hash lookup can miss renamed, patched, archived, or non-standard ROM images.
         // Fall back to filename search, accepting only a clear high-confidence result.
