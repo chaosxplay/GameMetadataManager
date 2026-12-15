@@ -3439,7 +3439,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
 
             var best = GameNameMatcher.FindBest(results, terms, getTitle);
-            if (best.Candidate is not null && best.Score >= 0.90 &&
+            if (best.Candidate is not null && best.Score >= 0.999 &&
                 (best.RunnerUpScore == 0 || best.Score - best.RunnerUpScore >= 0.08))
                 break;
         }
