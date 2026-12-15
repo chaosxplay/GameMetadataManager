@@ -332,17 +332,8 @@ public sealed class LaunchBoxClient : IDisposable
             .Where(value => value.Length >= 2)
             .Distinct(StringComparer.Ordinal)
             .ToArray();
-        var searchPrefixes = normalizedCandidates
-            .Where(value => value.Length >= 3)
-            .Select(value => value[..Math.Min(4, value.Length)])
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
-        var aliasPrefixes = titleCandidates
-            .Select(GameNameMatcher.CleanTitle)
-            .Where(value => value.Length >= 3)
-            .Select(value => value[..Math.Min(4, value.Length)])
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+        var searchPrefixes = GameNameMatcher.BuildTokenPrefixes(titleCandidates);
+        var aliasPrefixes = searchPrefixes;
 
         await using var connection = new SqliteConnection(
             new SqliteConnectionStringBuilder
@@ -461,7 +452,7 @@ public sealed class LaunchBoxClient : IDisposable
                     FROM Games
                     WHERE Platform = $platform COLLATE NOCASE
                       AND ({string.Join(" OR ", searchPrefixes.Select((_, i) => $"CompareName LIKE $pattern{i}"))})
-                    LIMIT 500
+                    LIMIT 1000
                     """;
                 command.Parameters.AddWithValue("$platform", platform);
                 for (var i = 0; i < searchPrefixes.Length; i++)
