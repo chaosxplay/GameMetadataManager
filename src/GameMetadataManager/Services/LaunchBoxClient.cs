@@ -456,7 +456,6 @@ public sealed class LaunchBoxClient : IDisposable
             if (searchPrefixes.Length > 0)
             {
                 await using var command = connection.CreateCommand();
-                var placeholders = BuildParameterList("$pattern", searchPrefixes.Length);
                 command.CommandText = $"""
                     SELECT DatabaseID, Name, Platform, Developer, Publisher, Genres,
                            Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
