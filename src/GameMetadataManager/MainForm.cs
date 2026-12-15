@@ -4266,7 +4266,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         iconArea.Controls.Add(gameIcon);
         var caption = new Label
         {
-            Text = title, Dock = DockStyle.Bottom, Height = 28,
+            Text = UiText.Display(title), Dock = DockStyle.Bottom, Height = 28,
             TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand,
             BackColor = tileBackColor
         };
@@ -4500,7 +4500,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private void ShowScrapeText(string title, string content)
     {
-        using var viewer = new Form { Text = title, StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
+        using var viewer = new Form { Text = UiText.Display(title), StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
         viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = content, BackColor = Color.White });
         viewer.ShowDialog(this);
     }
