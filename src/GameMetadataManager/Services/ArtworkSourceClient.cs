@@ -266,8 +266,11 @@ public static class ArtworkSourceClient
             if (stream.Length < minimumHeaderLength) return "";
             var header = new byte[minimumHeaderLength];
             await stream.ReadExactlyAsync(header, cancellationToken);
-            var magic = System.Text.Encoding.ASCII.GetString(header, 0, 4);
-            if (magic is not ("WIA\\x01" or "RVZ\\x01")) return "";
+            var isWia = header.AsSpan(0, 4).SequenceEqual(
+                new byte[] { (byte)'W', (byte)'I', (byte)'A', 0x01 });
+            var isRvz = header.AsSpan(0, 4).SequenceEqual(
+                new byte[] { (byte)'R', (byte)'V', (byte)'Z', 0x01 });
+            if (!isWia && !isRvz) return "";
             var discType = BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(0x48, 4));
             var expectedType = isGameCube ? 1u : 2u;
             if (discType != expectedType) return "";
