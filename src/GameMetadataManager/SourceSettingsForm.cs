@@ -314,7 +314,7 @@ internal sealed class SourceSettingsForm : UserControl
                     }
                     break;
                 case "ArcadeDB":
-                    if (LocalizedLocalizedMessageBox.Show(this,
+                    if (LocalizedMessageBox.Show(this,
                         "Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？",
                         UiText.Display("ArcadeDB 使用确认"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     {
