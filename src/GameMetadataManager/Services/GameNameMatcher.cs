@@ -12,16 +12,16 @@ namespace GameMetadataManager.Services;
 public static class GameNameMatcher
 {
     private static readonly Regex TitleDecorationRegex =
-        new(@"[\\[\\(]([^\\]\\)]*)[\\]\\)]", RegexOptions.Compiled);
+        new(@"[\[\(]([^\]\)]*)[\]\)]", RegexOptions.Compiled);
 
     private static readonly Regex SeparatorsRegex =
-        new(@"[_\\.]+", RegexOptions.Compiled);
+        new(@"[_\.]+", RegexOptions.Compiled);
 
     private static readonly Regex NonTitleCharactersRegex =
-        new(@"[^\\p{L}\\p{N}]+", RegexOptions.Compiled);
+        new(@"[^\p{L}\p{N}]+", RegexOptions.Compiled);
 
     private static readonly Regex WhitespaceRegex =
-        new(@"\\s+", RegexOptions.Compiled);
+        new(@"\s+", RegexOptions.Compiled);
 
     private static readonly HashSet<string> RegionTags = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -179,7 +179,7 @@ public static class GameNameMatcher
         var tag = WhitespaceRegex.Replace(value.Trim(), " ");
         if (RegionTags.Contains(tag) || DumpTags.Contains(tag)) return true;
         if (IsLanguageTag(tag)) return true;
-        if (Regex.IsMatch(tag, @"^(?:Rev(?:ision)?\\s*[A-Z0-9]+|v(?:ersion)?\\s*\\d+(?:[._-]\\d+)*|Disc?\\s*\\d+|Disk\\s*\\d+|CD\\s*\\d+|Side\\s*[AB])$", RegexOptions.IgnoreCase))
+        if (Regex.IsMatch(tag, @"^(?:Rev(?:ision)?\s*[A-Z0-9]+|v(?:ersion)?\s*\d+(?:[._-]\d+)*|Disc?\s*\d+|Disk\s*\d+|CD\s*\d+|Side\s*[AB])$", RegexOptions.IgnoreCase))
             return true;
         return false;
     }
@@ -199,7 +199,7 @@ public static class GameNameMatcher
     }
 
     private static HashSet<string> Tokenize(string value) =>
-        Regex.Split(value.ToLowerInvariant(), @"[^\\p{L}\\p{N}]+")
+        Regex.Split(value.ToLowerInvariant(), @"[^\p{L}\p{N}]+")
             .Where(token => token.Length >= 2).ToHashSet(StringComparer.Ordinal);
 
     private static int LevenshteinDistance(string a, string b)
