@@ -2174,12 +2174,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             cancellationToken.ThrowIfCancellationRequested();
             var mediaFolder = AppPaths.GetMediaDirectory(GetScrapePlatformId(game), "ScreenScraper", media.Key);
             Directory.CreateDirectory(mediaFolder);
-            var existingPath = game.Media.TryGetValue(media.Key, out var storedPath) &&
-                File.Exists(storedPath) && new FileInfo(storedPath).Length > 0
-                    ? storedPath
-                    : FindExistingMediaFile(mediaFolder,
-                        string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
-                        media.Key);
+            // A gamelist may currently point to media downloaded by another provider.
+            // Only files inside ScreenScraper's own media directory count as its cache.
+            var existingPath = game.Media.TryGetValue(media.Key, out var storedPath)
+                ? FindStoredMediaFile(mediaFolder, storedPath)
+                : null;
+            existingPath ??= FindExistingMediaFile(mediaFolder,
+                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
+                media.Key);
+            if (game.Media.TryGetValue(media.Key, out storedPath) && existingPath is null &&
+                !string.IsNullOrWhiteSpace(storedPath))
+                Log($"忽略其他位置的同类媒体，继续检查 ScreenScraper 下载：{game.Name} / {media.Key}");
             if (existingPath is not null)
             {
                 game.Media[media.Key] = existingPath;
@@ -3538,11 +3543,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
             var folder = AppPaths.GetMediaDirectory(GetScrapePlatformId(game), provider, mediaKey);
             Directory.CreateDirectory(folder);
-            var existing = game.Media.TryGetValue(mediaKey, out var stored) &&
-                File.Exists(stored) && new FileInfo(stored).Length > 0 &&
-                Path.GetFullPath(stored).StartsWith(
-                    Path.GetFullPath(folder), StringComparison.OrdinalIgnoreCase)
-                    ? stored : FindExistingMediaFile(folder, fileBaseName, mediaKey);
+            var existing = game.Media.TryGetValue(mediaKey, out var stored)
+                ? FindStoredMediaFile(folder, stored)
+                : null;
+            existing ??= FindExistingMediaFile(folder, fileBaseName, mediaKey);
             if (existing is not null)
             {
                 game.Media[mediaKey] = existing;
@@ -3793,12 +3797,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game));
                             var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
                             Directory.CreateDirectory(mediaFolder);
-                            var existingPath = game.Media.TryGetValue(media.Key, out var savedPath) &&
-                                File.Exists(savedPath) && new FileInfo(savedPath).Length > 0
-                                    ? savedPath
-                                    : FindExistingMediaFile(mediaFolder,
-                                        string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
-                                        media.Key);
+                            var existingPath = game.Media.TryGetValue(media.Key, out var savedPath)
+                                ? FindStoredMediaFile(mediaFolder, savedPath)
+                                : null;
+                            existingPath ??= FindExistingMediaFile(mediaFolder,
+                                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
+                                media.Key);
                             if (existingPath is not null)
                             {
                                 lock (mediaStateLock) game.Media[media.Key] = existingPath;
@@ -3959,12 +3963,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = $"正在下载媒体 ({completed}/{selectedMedia.Count})：{media.Key}";
                 var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
                 Directory.CreateDirectory(mediaFolder);
-                var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath) &&
-                    File.Exists(savedMediaPath) && new FileInfo(savedMediaPath).Length > 0
-                        ? savedMediaPath
-                        : FindExistingMediaFile(mediaFolder,
-                                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
-                                    media.Key);
+                var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath)
+                    ? FindStoredMediaFile(mediaFolder, savedMediaPath)
+                    : null;
+                existingMediaPath ??= FindExistingMediaFile(mediaFolder,
+                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
+                    media.Key);
                 if (existingMediaPath is not null)
                     game.Media[media.Key] = existingMediaPath;
 
@@ -4701,6 +4705,35 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         control.Enabled = true;
         foreach (Control child in control.Controls)
             ApplyBusyControlState(child, busy);
+    }
+
+    // game.Media is a shared per-game dictionary, but media files are stored in
+    // provider-specific directories. A path from LaunchBox/IGDB/etc. must never
+    // satisfy ScreenScraper's local-cache check (or vice versa).
+    private static string? FindStoredMediaFile(string mediaFolder, string storedPath)
+    {
+        if (string.IsNullOrWhiteSpace(mediaFolder) || string.IsNullOrWhiteSpace(storedPath))
+            return null;
+
+        try
+        {
+            var fullFolder = Path.GetFullPath(mediaFolder);
+            var fullPath = Path.GetFullPath(storedPath);
+            var relativePath = Path.GetRelativePath(fullFolder, fullPath);
+            if (Path.IsPathRooted(relativePath) ||
+                relativePath.Equals("..", StringComparison.Ordinal) ||
+                relativePath.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                relativePath.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                return null;
+
+            return File.Exists(fullPath) && new FileInfo(fullPath).Length > 0
+                ? fullPath
+                : null;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private static string? FindExistingMediaFile(string mediaFolder, string romFileName, string mediaKey)
