@@ -436,4 +436,5 @@ public sealed record IgdbGame(
     string Genres, string Developers, string Publishers, string Rating,
     IReadOnlyList<string> Platforms,
     IReadOnlyDictionary<string, string> PlatformReleaseDates,
-    IReadOnlyDictionary<string, string> MediaUrls);
+    IReadOnlyDictionary<string, string> MediaUrls,
+    IReadOnlyList<string>? AlternateNames = null);
