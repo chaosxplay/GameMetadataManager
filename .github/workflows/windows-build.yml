@@ -27,11 +27,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Shared offline datasets are maintained on main by the repository owner.
       - name: Checkout bundled datasets
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           path: bundled-datasets
@@ -57,7 +57,7 @@ jobs:
           Write-Host "Prepared embedded MAME index and $($csvFiles.Count) RomNameCN CSV files."
 
       - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
@@ -222,7 +222,7 @@ jobs:
 
       - name: Upload Sigstore test bundle
         if: github.event_name == 'workflow_dispatch' && inputs.test_sigstore == true && inputs.release_tag == ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: GMM-Sigstore-signature-test
           path: |
@@ -233,7 +233,7 @@ jobs:
           retention-days: 1
 
       - name: Upload unpacked application package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: GameMetadataManager-win-x64-zip
           # upload-artifact creates its own ZIP container. Upload the package
