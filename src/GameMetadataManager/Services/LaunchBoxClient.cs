@@ -60,7 +60,7 @@ public sealed class LaunchBoxClient : IDisposable
         // Reuse any previously published immutable database. Never replace a
         // database file in place: SQLite readers, antivirus scanners, or indexers
         // may keep the old destination open on Windows.
-        var cachedDatabases = Directory.GetFiles(cacheDirectory, "LaunchBox.Metadata*.db")
+        var cachedDatabases = Directory.GetFiles(cacheDirectory, "LaunchBox.Metadata.v2.*.db")
             .OrderByDescending(File.GetLastWriteTimeUtc)
             .ToList();
         foreach (var candidate in cachedDatabases)
@@ -86,9 +86,9 @@ public sealed class LaunchBoxClient : IDisposable
         // does not already exist; no overwrite/delete race is required.
         var cacheId = Guid.NewGuid().ToString("N");
         var temporaryDatabasePath = Path.Combine(cacheDirectory,
-            $"LaunchBox.Metadata.{cacheId}.tmp");
+            $"LaunchBox.Metadata.v2.{cacheId}.tmp");
         var publishedDatabasePath = Path.Combine(cacheDirectory,
-            $"LaunchBox.Metadata.{cacheId}.db");
+            $"LaunchBox.Metadata.v2.{cacheId}.db");
 
         // Keep the source archive in the cache. A parse/schema failure must not
         // cause a full re-download for every ROM on the next attempt.
@@ -192,11 +192,12 @@ public sealed class LaunchBoxClient : IDisposable
                     Publisher TEXT, Genres TEXT, Overview TEXT, ReleaseDate TEXT,
                     ReleaseYear TEXT, CommunityRating TEXT, MaxPlayers TEXT, CompareName TEXT
                 );
-                CREATE TABLE GameAlternateTitles (DatabaseID TEXT, AlternateName TEXT, Region TEXT);
+                CREATE TABLE GameAlternateTitles (DatabaseID TEXT, AlternateName TEXT, Region TEXT, CompareName TEXT);
                 CREATE TABLE GameImages (DatabaseID TEXT, FileName TEXT, Type TEXT, Region TEXT);
                 CREATE INDEX IX_Games_Platform_Name ON Games(Platform, Name);
                 CREATE INDEX IX_Games_CompareName ON Games(Platform, CompareName);
-                CREATE INDEX IX_AlternateTitles_Name ON GameAlternateTitles(AlternateName);
+                CREATE INDEX IX_AlternateTitles_Name ON GameAlternateTitles(AlternateName COLLATE NOCASE);
+                CREATE INDEX IX_AlternateTitles_CompareName ON GameAlternateTitles(CompareName);
                 CREATE INDEX IX_GameImages_Id ON GameImages(DatabaseID);
                 """;
             await schema.ExecuteNonQueryAsync(cancellationToken);
@@ -217,10 +218,11 @@ public sealed class LaunchBoxClient : IDisposable
             gameCommand.Parameters.Add(new SqliteParameter(parameter, ""));
         await using var alternateCommand = connection.CreateCommand();
         alternateCommand.Transaction = (SqliteTransaction)transaction;
-        alternateCommand.CommandText = "INSERT INTO GameAlternateTitles(DatabaseID, AlternateName, Region) VALUES ($id,$name,$region)";
+        alternateCommand.CommandText = "INSERT INTO GameAlternateTitles(DatabaseID, AlternateName, Region, CompareName) VALUES ($id,$name,$region,$compareName)";
         alternateCommand.Parameters.AddWithValue("$id", "");
         alternateCommand.Parameters.AddWithValue("$name", "");
         alternateCommand.Parameters.AddWithValue("$region", "");
+        alternateCommand.Parameters.AddWithValue("$compareName", "");
         await using var imageCommand = connection.CreateCommand();
         imageCommand.Transaction = (SqliteTransaction)transaction;
         imageCommand.CommandText = "INSERT INTO GameImages(DatabaseID, FileName, Type, Region) VALUES ($id,$file,$type,$region)";
@@ -270,6 +272,7 @@ public sealed class LaunchBoxClient : IDisposable
                 alternateCommand.Parameters["$id"].Value = id;
                 alternateCommand.Parameters["$name"].Value = name;
                 alternateCommand.Parameters["$region"].Value = Value("Region");
+                alternateCommand.Parameters["$compareName"].Value = GameNameMatcher.NormalizeTitle(name);
                 await alternateCommand.ExecuteNonQueryAsync(cancellationToken);
             }
             else
@@ -384,7 +387,7 @@ public sealed class LaunchBoxClient : IDisposable
         if (match is null && titleCandidates.Count > 0)
         {
             await using var command = connection.CreateCommand();
-            var placeholders = BuildParameterList("$alias", titleCandidates.Count);
+            var placeholders = BuildParameterList("$alias", normalizedCandidates.Length);
             command.CommandText = $"""
                 SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
                        g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers,
@@ -392,12 +395,12 @@ public sealed class LaunchBoxClient : IDisposable
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                 WHERE g.Platform = $platform COLLATE NOCASE
-                  AND a.AlternateName COLLATE NOCASE IN ({placeholders})
+                  AND a.CompareName IN ({placeholders})
                 ORDER BY CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
-            AddParameters(command, "$alias", titleCandidates);
+            AddParameters(command, "$alias", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
