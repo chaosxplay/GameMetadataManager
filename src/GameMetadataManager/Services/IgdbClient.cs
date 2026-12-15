@@ -63,7 +63,7 @@ public sealed class IgdbClient : IDisposable
         var where = "version_parent = null & platforms = " + platformId;
         var body = "fields id,name,summary,storyline,first_release_date,rating," +
                    "genres.name,platforms.id,platforms.name,release_dates.date,release_dates.platform," +
-                   "cover.image_id,screenshots.image_id,artworks.image_id," +
+                   "cover.image_id,screenshots.image_id,artworks.image_id,alternative_names.name," +
                    "involved_companies.company.name,involved_companies.developer,involved_companies.publisher;" +
                    $"search \"{escaped}\"; where {where}; limit 25;";
         using var response = await SendIgdbQueryAsync("games", body, cancellationToken);
@@ -264,6 +264,12 @@ public sealed class IgdbClient : IDisposable
                 catch (ArgumentOutOfRangeException) { }
             }
 
+            var alternateNames = Enumerate(FindProperty(item, "alternative_names"))
+                .Select(value => ReadString(value, "name"))
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
             var score = ReadDouble(item, "rating");
             var rating = score > 0 && score <= 100
                 ? (score / 100d).ToString("0.0", CultureInfo.InvariantCulture) : "";
@@ -296,7 +302,8 @@ public sealed class IgdbClient : IDisposable
                 rating,
                 platformNames.Select(x => x.Name).ToArray(),
                 platformReleaseDates,
-                media));
+                media,
+                alternateNames));
         }
         return results;
     }
