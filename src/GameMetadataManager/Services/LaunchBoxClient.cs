@@ -349,7 +349,16 @@ public sealed class LaunchBoxClient : IDisposable
             return Enumerable.Range(2, Math.Max(0, max - 1))
                 .Select(count => string.Join(" ", words.Take(count)));
         });
-        var normalizedCandidates = titleCandidates.Concat(aliasCandidates)
+        // Only complete ROM-title variants may match a canonical game name.
+        // Short leading phrases are useful for alternate-title lookup, but must
+        // never turn "CT Special Forces 3: Bioterror" into the first game
+        // "CT Special Forces" through a false exact main-title match.
+        var normalizedCandidates = titleCandidates
+            .Select(GameNameMatcher.NormalizeTitle)
+            .Where(value => value.Length >= 2)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        var alternateNormalizedCandidates = titleCandidates.Concat(aliasCandidates)
             .Select(GameNameMatcher.NormalizeTitle)
             .Where(value => value.Length >= 2)
             .Distinct(StringComparer.Ordinal)
@@ -403,7 +412,7 @@ public sealed class LaunchBoxClient : IDisposable
         if (match is null && titleCandidates.Count > 0)
         {
             await using var command = connection.CreateCommand();
-            var placeholders = BuildParameterList("$alias", normalizedCandidates.Length);
+            var placeholders = BuildParameterList("$alias", alternateNormalizedCandidates.Length);
             command.CommandText = $"""
                 SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
                        g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers,
@@ -416,7 +425,7 @@ public sealed class LaunchBoxClient : IDisposable
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
-            AddParameters(command, "$alias", normalizedCandidates);
+            AddParameters(command, "$alias", alternateNormalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -459,7 +468,7 @@ public sealed class LaunchBoxClient : IDisposable
         if (match is null && titleCandidates.Count > 0)
         {
             await using var command = connection.CreateCommand();
-            var placeholders = BuildParameterList("$alias", normalizedCandidates.Length);
+            var placeholders = BuildParameterList("$alias", alternateNormalizedCandidates.Length);
             command.CommandText = $"""
                 SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
                        g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers,
@@ -472,7 +481,7 @@ public sealed class LaunchBoxClient : IDisposable
                 LIMIT 1
                 """;
             command.Parameters.AddWithValue("$platform", platform);
-            AddParameters(command, "$alias", normalizedCandidates);
+            AddParameters(command, "$alias", alternateNormalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
