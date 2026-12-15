@@ -4420,7 +4420,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         card.Controls.Add(preview); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
-    private static string GetMediaDisplayName(string key) => key.ToLowerInvariant() switch
+    private static string GetMediaDisplayName(string key) => UiText.Display(key.ToLowerInvariant() switch
     {
         "image" or "cover" => "游戏封面", "screenshot" => "游戏截图",
         "titlescreen" or "title" => "标题画面", "wheel" or "logo" => "Wheel 标志",
@@ -4428,7 +4428,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         "manual" or "game_manual" => "游戏手册",
         "bezel-4-3" => "Bezel（4:3）", "bezel-16-9" => "Bezel（16:9）", "bezel" => "Bezel 模拟边框",
         "marquee" or "banner" => "Banner 标志", _ => key
-    };
+    });
 
     private Dictionary<string, string> DiscoverGameInfoEntries(GameMetadata game)
     {
