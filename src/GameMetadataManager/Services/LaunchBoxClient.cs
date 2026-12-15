@@ -352,6 +352,10 @@ public sealed class LaunchBoxClient : IDisposable
                 Cache = SqliteCacheMode.Shared
             }.ToString());
         await connection.OpenAsync(cancellationToken);
+        connection.CreateCollation("GMM_TITLE", (left, right) =>
+            StringComparer.Ordinal.Compare(
+                GameNameMatcher.NormalizeTitle(left ?? ""),
+                GameNameMatcher.NormalizeTitle(right ?? "")));
 
         LaunchBoxGame? match = null;
 
@@ -389,7 +393,7 @@ public sealed class LaunchBoxClient : IDisposable
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                 WHERE g.Platform = $platform COLLATE NOCASE
-                  AND a.AlternateName COLLATE NOCASE IN ({placeholders})
+                  AND a.AlternateName COLLATE GMM_TITLE IN ({placeholders})
                 ORDER BY CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 LIMIT 1
                 """;
