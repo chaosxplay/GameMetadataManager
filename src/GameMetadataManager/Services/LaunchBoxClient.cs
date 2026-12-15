@@ -352,11 +352,6 @@ public sealed class LaunchBoxClient : IDisposable
                 Cache = SqliteCacheMode.Shared
             }.ToString());
         await connection.OpenAsync(cancellationToken);
-        connection.CreateCollation("GMM_TITLE", (left, right) =>
-            StringComparer.Ordinal.Compare(
-                GameNameMatcher.NormalizeTitle(left ?? ""),
-                GameNameMatcher.NormalizeTitle(right ?? "")));
-
         LaunchBoxGame? match = null;
 
         // 1. Exact canonical title lookup, including every safe normalized
@@ -393,7 +388,7 @@ public sealed class LaunchBoxClient : IDisposable
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                 WHERE g.Platform = $platform COLLATE NOCASE
-                  AND a.AlternateName COLLATE GMM_TITLE IN ({placeholders})
+                  AND a.AlternateName COLLATE NOCASE IN ({placeholders})
                 ORDER BY CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 LIMIT 1
                 """;
@@ -437,7 +432,7 @@ public sealed class LaunchBoxClient : IDisposable
                        g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
-                WHERE a.AlternateName COLLATE GMM_TITLE IN ({placeholders})
+                WHERE a.AlternateName COLLATE NOCASE IN ({placeholders})
                 ORDER BY CASE WHEN g.Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END,
                          CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 LIMIT 1
