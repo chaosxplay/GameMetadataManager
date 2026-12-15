@@ -210,7 +210,7 @@ public static class ArtworkSourceClient
             {
                 "nds" => "无法从 NDS ROM 头部读取有效的 4 字符 Game Code。",
                 "3ds" => "无法从 3DS ROM 头部读取有效的 16 位 Title ID；CIA/3DS 文件可能不受支持或格式异常。",
-                "wii" or "gc" or "gamecube" => "无法从 Wii/GameCube 光盘镜像头部读取有效的 6 字符 Game ID。请确认使用未加密的 ISO/WBFS/GCM 镜像。",
+                "wii" or "gc" or "gamecube" => "无法从 Wii/GameCube 光盘镜像头部读取有效的 6 字符 Game ID。请确认使用有效的 ISO/GCM/WBFS/WIA/RVZ 镜像。",
                 _ => "无法读取有效的 GameTDB 游戏 ID。"
             });
 
