@@ -152,7 +152,7 @@ public sealed class ScreenScraperClient : IDisposable
                 $"ScreenScraper 系统目录中“{platform.DisplayName}”存在多个同名系统，GMM 暂不能安全地自动选择。");
 
         var aliases = ProviderPlatformMappings.GetAliases("ScreenScraper", platform.Id, platform.DisplayName)
-            .Select(NormalizeSystemName)
+            .Select(ProviderPlatformMappings.NormalizeName)
             .Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
         var matches = systems
@@ -192,9 +192,6 @@ public sealed class ScreenScraperClient : IDisposable
 
     private static IEnumerable<string> GetPlatformAliases(string platformId, string displayName) =>
         ProviderPlatformMappings.GetAliases("ScreenScraper", platformId, displayName);
-
-    private static string ProviderPlatformMappings.NormalizeName(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     /// <summary>Looks up a ROM using automatically calculated hashes, then falls back to filename search.</summary>
     public async Task<ScreenScraperGame?> LookupGameAsync(
