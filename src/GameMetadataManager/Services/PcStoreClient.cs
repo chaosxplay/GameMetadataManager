@@ -166,9 +166,9 @@ public sealed class PcStoreClient : IDisposable
             return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         var candidates = data.EnumerateArray().ToArray();
-        var normalizedTitle = Normalize(title);
+        var normalizedTitle = GameNameMatcher.NormalizeTitle(title);
         var exactMatches = candidates.Where(item =>
-            Normalize(ReadString(item, "name")) == normalizedTitle).ToArray();
+            GameNameMatcher.NormalizeTitle(ReadString(item, "name")) == normalizedTitle).ToArray();
         if (exactMatches.Length == 0 && candidates.Length > 1)
             throw new InvalidOperationException("SteamGridDB 返回多个相似游戏，但没有标题完全匹配项。为避免下载错误游戏的图片，请先确认 ROM 对应的游戏名称。");
         var selected = exactMatches.Length > 0 ? exactMatches[0] : candidates[0];
@@ -255,9 +255,6 @@ public sealed class PcStoreClient : IDisposable
 
     private static string First(params string[] values) =>
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
-
-    private static string Normalize(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     private static string StripHtml(string value) =>
         Regex.Replace(System.Net.WebUtility.HtmlDecode(value), "<[^>]+>", " ").Trim();
