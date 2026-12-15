@@ -347,6 +347,10 @@ public sealed class LaunchBoxClient : IDisposable
             }.ToString());
         await connection.OpenAsync(cancellationToken);
         LaunchBoxGame? match = null;
+        var matchMethod = "";
+        var matchedTitle = "";
+        var matchScore = 0d;
+        var runnerUpScore = 0d;
 
         // 1. Exact canonical title lookup, including every safe normalized
         // candidate generated from the ROM name.
@@ -367,7 +371,12 @@ public sealed class LaunchBoxClient : IDisposable
             AddParameters(command, "$name", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
+            {
                 match = ReadGame(reader);
+                matchMethod = "平台内主标题精确匹配";
+                matchedTitle = match.Name;
+                matchScore = 1d;
+            }
         }
 
         // 2. Exact alternate-title lookup. Region and language suffixes are
@@ -378,7 +387,8 @@ public sealed class LaunchBoxClient : IDisposable
             var placeholders = BuildParameterList("$alias", titleCandidates.Count);
             command.CommandText = $"""
                 SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
-                       g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers
+                       g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers,
+                       a.AlternateName
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                 WHERE g.Platform = $platform COLLATE NOCASE
@@ -390,7 +400,12 @@ public sealed class LaunchBoxClient : IDisposable
             AddParameters(command, "$alias", titleCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
+            {
                 match = ReadGame(reader);
+                matchMethod = "平台内别名精确匹配";
+                matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
+                matchScore = 1d;
+            }
         }
 
         // 3. Retry canonical names across platforms only after the strict
@@ -412,7 +427,12 @@ public sealed class LaunchBoxClient : IDisposable
             AddParameters(command, "$name", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
+            {
                 match = ReadGame(reader);
+                matchMethod = "跨平台主标题精确匹配";
+                matchedTitle = match.Name;
+                matchScore = 1d;
+            }
         }
 
         // 4. Retry alternate titles across platforms, preferring the requested
@@ -423,7 +443,8 @@ public sealed class LaunchBoxClient : IDisposable
             var placeholders = BuildParameterList("$alias", titleCandidates.Count);
             command.CommandText = $"""
                 SELECT g.DatabaseID, g.Name, g.Platform, g.Developer, g.Publisher, g.Genres,
-                       g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers
+                       g.Overview, g.ReleaseDate, g.ReleaseYear, g.CommunityRating, g.MaxPlayers,
+                       a.AlternateName
                 FROM Games g
                 JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                 WHERE a.AlternateName COLLATE NOCASE IN ({placeholders})
@@ -435,7 +456,12 @@ public sealed class LaunchBoxClient : IDisposable
             AddParameters(command, "$alias", titleCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
+            {
                 match = ReadGame(reader);
+                matchMethod = "跨平台别名精确匹配";
+                matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
+                matchScore = 1d;
+            }
         }
 
         // 5. Last-resort fuzzy matching searches both canonical names and
@@ -504,12 +530,26 @@ public sealed class LaunchBoxClient : IDisposable
             }
 
             var ranked = fuzzyMatches.Values
-                .Select(item => (item.Game, Score: GameNameMatcher.ScoreBest(titleCandidates, item.Titles)))
+                .Select(item =>
+                {
+                    var bestTitle = item.Titles
+                        .Select(candidateTitle => (Title: candidateTitle,
+                            Score: GameNameMatcher.ScoreBest(titleCandidates, [candidateTitle])))
+                        .OrderByDescending(candidate => candidate.Score)
+                        .FirstOrDefault();
+                    return (item.Game, bestTitle.Title, bestTitle.Score);
+                })
                 .OrderByDescending(item => item.Score)
                 .ToArray();
             if (ranked.Length > 0 && ranked[0].Score >= 0.82 &&
                 (ranked.Length == 1 || ranked[0].Score - ranked[1].Score >= 0.08))
+            {
                 match = ranked[0].Game;
+                matchMethod = "模糊匹配（主标题/别名）";
+                matchedTitle = ranked[0].Title ?? "";
+                matchScore = ranked[0].Score;
+                runnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0d;
+            }
         }
 
         if (match is null) return null;
@@ -535,7 +575,7 @@ public sealed class LaunchBoxClient : IDisposable
             }
         }
 
-        return match with { MediaUrls = media };
+        return match with { MediaUrls = media, MatchMethod = matchMethod, MatchedTitle = matchedTitle, MatchScore = matchScore, RunnerUpScore = runnerUpScore };
     }
 
     private static string BuildParameterList(string prefix, int count) =>
@@ -590,4 +630,5 @@ public sealed class LaunchBoxClient : IDisposable
 public sealed record LaunchBoxGame(
     string Id, string Name, string Platform, string Developer, string Publisher,
     string Genre, string Description, string ReleaseDate, string Players, string Rating,
-    IReadOnlyDictionary<string, string> MediaUrls);
+    IReadOnlyDictionary<string, string> MediaUrls,
+    string MatchMethod = "", string MatchedTitle = "", double MatchScore = 0d, double RunnerUpScore = 0d);

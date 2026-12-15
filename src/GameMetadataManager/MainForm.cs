@@ -2447,9 +2447,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (result is null)
                     {
                         notFound++;
+                        Log($"ScreenScraper 未匹配：ROM={game.Name}；平台={GetScrapePlatformId(game)}；尝试方式=ROM 哈希及名称/别名搜索。");
                     }
                     else
                     {
+                        Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={GetScrapePlatformId(game)}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
                         ApplyScreenScraperResult(game, result, systemId, settings);
                         succeeded++;
                     }
@@ -2662,10 +2664,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                                 Interlocked.Increment(ref notFound);
                                 failures.Enqueue(game.Name +
                                     "：哈希匹配及名称模糊匹配均未找到结果。");
-                                Log($"未匹配：{game.Name}");
+                                Log($"ScreenScraper 未匹配：ROM={game.Name}；平台={platformId}；尝试方式=ROM 哈希及名称/别名搜索。");
                                 return;
                             }
 
+                            Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={platformId}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
                             ApplyScreenScraperResult(game, result, systemId, settings);
                             Interlocked.Increment(ref matched);
                             await DownloadConfiguredMediaAsync(game, settings, client, token);
@@ -2766,6 +2769,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 GetScrapePlatformId(game), settings.ApiCredentials, cancellationToken);
             var result = await client.LookupGameAsync(
                 settings.ApiCredentials, game, systemId, cancellationToken);
+            if (result is not null)
+                Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={GetScrapePlatformId(game)}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
             if (result is null)
             {
                 var rawName = Path.GetFileNameWithoutExtension(
@@ -2788,13 +2793,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     return;
                 }
 
+                Log($"ScreenScraper 名称回退候选：ROM={game.Name}；搜索词={searchTerm}；候选数={candidates.Count}；候选={string.Join("；", candidates.Take(5).Select(item => item.Name))}");
                 using var picker = new GameMatchSelectionForm(candidates, searchTerm);
                 if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null)
                 {
+                    Log($"ScreenScraper 人工名称匹配已取消：{game.Name}");
                     _statusLabel.Text = "已取消名称匹配选择";
                     return;
                 }
-                result = picker.SelectedGame;
+                result = picker.SelectedGame with
+                {
+                    MatchMethod = "人工名称选择",
+                    MatchedTitle = picker.SelectedGame.Name,
+                    MatchScore = 1d
+                };
+                Log($"ScreenScraper 人工确认匹配：{game.Name} → {result.Name}");
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -3149,7 +3162,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     break;
                 }
             }
-            if (detail is null) return null;
+            if (detail is null)
+            {
+                Log($"LaunchBox 未匹配：ROM={searchTerm}；平台={platformId}；已尝试候选={string.Join(" / ", GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId))}");
+                return null;
+            }
+            Log($"LaunchBox 匹配诊断：ROM={searchTerm}；平台={platformId}；方式={detail.MatchMethod}；命中标题={detail.MatchedTitle}；结果={detail.Name}；评分={detail.MatchScore:P0}；次优={detail.RunnerUpScore:P0}。");
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
                 detail.Players, detail.Rating, detail.MediaUrls);
@@ -3389,15 +3407,26 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var terms = searchTerms ?? [searchTerm];
         var ranked = candidates
-            .Select(candidate => new
+            .Select(candidate =>
             {
-                Game = candidate,
-                Score = GameNameMatcher.ScoreBest(
-                    terms, candidate.AlternateNames.Append(candidate.Name)
-                        .Where(name => !string.IsNullOrWhiteSpace(name)))
+                var bestTitle = candidate.AlternateNames.Append(candidate.Name)
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Select(name => (Title: name, Score: GameNameMatcher.ScoreBest(terms, [name])))
+                    .OrderByDescending(item => item.Score)
+                    .FirstOrDefault();
+                return new
+                {
+                    Game = candidate,
+                    Score = bestTitle.Score,
+                    MatchedTitle = bestTitle.Title ?? ""
+                };
             })
             .OrderByDescending(item => item.Score)
             .ToArray();
+
+        var rankingSummary = string.Join("；", ranked.Take(3).Select((item, index) =>
+            $"{index + 1}. {item.Game.Name}（{item.Score:P0}；命中标题={item.MatchedTitle}）"));
+        Log($"{provider} 候选排名：输入={searchTerm}；候选数={ranked.Length}；{rankingSummary}");
 
         var clearWinner = ranked.Length == 1 ||
             ranked[0].Score - ranked[1].Score >= 0.08;
@@ -3412,12 +3441,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return ranked[0].Game;
         }
 
+        Log($"{provider} 未达到自动匹配条件（最低 90%，领先差距 8%），转入人工确认。");
         using var picker = new GameMatchSelectionForm(
             ranked.Select(item => item.Game).ToArray(), searchTerm, provider);
-        return picker.ShowDialog(this) == DialogResult.OK ? picker.SelectedGame : null;
+        if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null)
+        {
+            Log($"{provider} 人工匹配未确认：{searchTerm}");
+            return null;
+        }
+        Log($"{provider} 人工确认匹配：{searchTerm} → {picker.SelectedGame.Name}");
+        return picker.SelectedGame;
     }
 
-    private static async Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
+    private async Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
         GameMetadata game, string fallbackSearchTerm, string platformId,
         Func<string, CancellationToken, Task<IReadOnlyList<T>>> search,
         Func<T, string> getId, Func<T, string> getTitle,
@@ -3431,17 +3467,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             cancellationToken.ThrowIfCancellationRequested();
             var matches = await search(term, cancellationToken);
+            var beforeCount = results.Count;
             foreach (var match in matches)
             {
                 var id = getId(match);
                 if (string.IsNullOrWhiteSpace(id) || seen.Add(id))
                     results.Add(match);
             }
+            Log($"{platformId} 名称检索：{term}；API 返回 {matches.Count} 条；新增 {results.Count - beforeCount} 条；累计唯一候选 {results.Count} 条。");
 
             var best = GameNameMatcher.FindBest(results, terms, getTitle);
             if (best.Candidate is not null && best.Score >= 0.999 &&
                 (best.RunnerUpScore == 0 || best.Score - best.RunnerUpScore >= 0.08))
+            {
+                Log($"{platformId} 已取得精确标题候选，停止后续搜索：{getTitle(best.Candidate)}（{best.Score:P0}）。");
                 break;
+            }
         }
         return results;
     }

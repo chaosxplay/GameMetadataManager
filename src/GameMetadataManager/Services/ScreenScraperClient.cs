@@ -228,7 +228,15 @@ public sealed class ScreenScraperClient : IDisposable
         if (gameElement.ValueKind == JsonValueKind.Object &&
             (!string.IsNullOrWhiteSpace(ReadPreferredName(gameElement)) ||
              !string.IsNullOrWhiteSpace(ReadText(gameElement, "nom"))))
-            return ParseGame(gameElement);
+        {
+            var hashMatch = ParseGame(gameElement);
+            return hashMatch with
+            {
+                MatchMethod = "ROM 哈希精确匹配",
+                MatchedTitle = hashMatch.Name,
+                MatchScore = 1d
+            };
+        }
 
         // Hash lookup can miss renamed, patched, archived, or non-standard ROM images.
         // Fall back to filename search, accepting only a clear high-confidence result.
@@ -256,17 +264,25 @@ public sealed class ScreenScraperClient : IDisposable
 
         var ranked = candidates.Select(candidate =>
         {
-            var score = terms.SelectMany(term => candidate.AlternateNames
-                    .Append(candidate.Name).Where(name => !string.IsNullOrWhiteSpace(name))
-                    .Select(name => GameNameMatcher.Score(term, name)))
-                .DefaultIfEmpty(0).Max();
-            return (Game: candidate, Score: score);
+            var names = candidate.AlternateNames.Append(candidate.Name)
+                .Where(name => !string.IsNullOrWhiteSpace(name)).ToArray();
+            var bestName = names.Select(name => (Name: name,
+                    Score: GameNameMatcher.ScoreBest(terms, [name])))
+                .OrderByDescending(item => item.Score)
+                .FirstOrDefault();
+            return (Game: candidate, Score: bestName.Score, MatchedTitle: bestName.Name);
         }).OrderByDescending(item => item.Score).ToArray();
 
         if (ranked.Length == 0 || ranked[0].Score < 0.84) return null;
         if (ranked.Length > 1 && ranked[0].Score - ranked[1].Score < 0.08)
             return null;
-        return ranked[0].Game;
+        return ranked[0].Game with
+        {
+            MatchMethod = "文件名模糊匹配（主标题/别名）",
+            MatchedTitle = ranked[0].MatchedTitle ?? "",
+            MatchScore = ranked[0].Score,
+            RunnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0d
+        };
     }
 
     private static double NameSimilarity(string left, string right)
@@ -989,7 +1005,9 @@ public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
     string Rating, string Synopsis, string ReleaseDate, string Genre, string[] AlternateNames,
     IReadOnlyList<ScreenScraperMediaAsset> MediaAssets,
-    string CountryVersion = "", string LanguageVersion = "");
+    string CountryVersion = "", string LanguageVersion = "",
+    string MatchMethod = "", string MatchedTitle = "", double MatchScore = 0d,
+    double RunnerUpScore = 0d);
 
 public enum ScreenScraperMediaKind { Image, Video, Manual }
 
