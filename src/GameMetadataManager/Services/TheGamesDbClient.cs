@@ -25,31 +25,6 @@ public sealed class TheGamesDbClient : IDisposable
 
     // Exact TheGamesDB platform IDs maintained from the Skyscraper platform
     // mapping catalogue. Some systems intentionally map to multiple TGDB IDs.
-    private static readonly IReadOnlyDictionary<string, string[]> PlatformIdMap =
-        new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["3do"] = ["25"], ["amiga"] = ["4911"], ["amigacd32"] = ["4947"],
-            ["amstradcpc"] = ["4914"], ["android"] = ["4916"], ["arcade"] = ["23"],
-            ["atari2600"] = ["22"], ["atari5200"] = ["26"], ["atari7800"] = ["27"],
-            ["atarijaguar"] = ["28"], ["atarijaguarcd"] = ["29"], ["atarilynx"] = ["4924"],
-            ["atarist"] = ["4937"], ["c64"] = ["40"], ["cdimono1"] = ["4917"],
-            ["colecovision"] = ["31"], ["dreamcast"] = ["16"], ["gameandwatch"] = ["4950"],
-            ["gamegear"] = ["20"], ["gb"] = ["4"], ["gba"] = ["5"], ["gbc"] = ["41"],
-            ["gc"] = ["2"], ["j2me"] = ["5018"], ["mastersystem"] = ["35"],
-            ["megadrive"] = ["18", "36"], ["msx"] = ["4929"], ["n64"] = ["3"],
-            ["nds"] = ["8"], ["neogeo"] = ["24"], ["neogeocd"] = ["4956"],
-            ["ngp"] = ["4922"], ["ngpc"] = ["4923"], ["nes"] = ["7"],
-            ["odyssey2"] = ["4927"], ["pcengine"] = ["34"], ["pcenginecd"] = ["4955"],
-            ["ps2"] = ["11"], ["ps3"] = ["12"], ["ps4"] = ["4919"], ["psp"] = ["13"],
-            ["psvita"] = ["39"], ["psx"] = ["10"], ["pokemonmini"] = ["4957"],
-            ["saturn"] = ["17"], ["scummvm"] = ["1"], ["segacd"] = ["21"],
-            ["snes"] = ["6"], ["switch"] = ["4971"], ["32x"] = ["33"],
-            ["vic20"] = ["4945"], ["vectrex"] = ["4939"], ["virtualboy"] = ["4918"],
-            ["wii"] = ["9"], ["wiiu"] = ["38"], ["wonderswan"] = ["4925"],
-            ["wonderswancolor"] = ["4926"], ["xbox"] = ["14"], ["xbox360"] = ["15"],
-            ["zxspectrum"] = ["4913"]
-        };
-
     public TheGamesDbClient(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -89,7 +64,8 @@ public sealed class TheGamesDbClient : IDisposable
 
         // Prefer Skyscraper's exact source-specific IDs over display-name matching.
         // This avoids false negatives when TGDB's official name differs from GMM's.
-        if (PlatformIdMap.TryGetValue(platform.Id, out var mappedIds))
+        var mappedIds = ProviderPlatformMappings.GetTheGamesDbIds(platform.Id);
+        if (mappedIds.Length > 0)
         {
             var availableIds = mappedIds.Where(catalogueIds.Contains).Distinct().ToArray();
             if (availableIds.Length > 0)
@@ -97,7 +73,7 @@ public sealed class TheGamesDbClient : IDisposable
         }
 
         var exactMatches = catalogue.Where(item =>
-                NormalizeName(item.Name) == NormalizeName(platform.DisplayName))
+                ProviderPlatformMappings.NormalizeName(item.Name) == ProviderPlatformMappings.NormalizeName(platform.DisplayName))
             .GroupBy(item => item.Id, StringComparer.Ordinal)
             .Select(group => group.First()).ToArray();
         if (exactMatches.Length == 1) return exactMatches[0].Id;
@@ -105,10 +81,10 @@ public sealed class TheGamesDbClient : IDisposable
             throw new InvalidOperationException(
                 $"TheGamesDB 平台目录中有多个项目与“{platform.DisplayName}”完全匹配，为避免误刮削已停止。");
 
-        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
+        var aliases = ProviderPlatformMappings.GetAliases("TheGamesDB", platform.Id, platform.DisplayName)
             .Select(NormalizeName).Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
-        var matches = catalogue.Where(item => aliases.Contains(NormalizeName(item.Name)))
+        var matches = catalogue.Where(item => aliases.Contains(ProviderPlatformMappings.NormalizeName(item.Name)))
             .GroupBy(item => item.Id, StringComparer.Ordinal)
             .Select(group => group.First()).ToArray();
 
@@ -449,80 +425,6 @@ public sealed class TheGamesDbClient : IDisposable
             return ReadString(document.RootElement, "status");
         }
         catch (JsonException) { return ""; }
-    }
-
-    private static string NormalizeName(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
-
-    private static IEnumerable<string> GetPlatformAliases(string id, string name)
-    {
-        yield return name;
-        switch (id.ToLowerInvariant())
-        {
-            case "nes": yield return "Nintendo NES"; yield return "NES"; break;
-            case "snes": yield return "Super Nintendo Entertainment System"; yield return "SNES"; break;
-            case "n64": yield return "Nintendo 64"; break;
-            case "gc": yield return "GameCube"; yield return "Nintendo GameCube"; break;
-            case "nds": yield return "Nintendo DS"; break;
-            case "3ds": yield return "Nintendo 3DS"; yield return "3DS"; break;
-            case "gb": yield return "Game Boy"; break;
-            case "gbc": yield return "Game Boy Color"; break;
-            case "gba": yield return "Game Boy Advance"; break;
-            case "psx": yield return "PlayStation"; yield return "Sony PlayStation"; break;
-            case "ps2": yield return "PlayStation 2"; yield return "Sony PlayStation 2"; break;
-            case "ps3": yield return "PlayStation 3"; break;
-            case "ps4": yield return "PlayStation 4"; break;
-            case "psp": yield return "PlayStation Portable"; yield return "PSP"; break;
-            case "psvita": yield return "PlayStation Vita"; yield return "PS Vita"; break;
-            case "megadrive": yield return "Sega Genesis"; yield return "Mega Drive"; yield return "Genesis"; break;
-            case "mastersystem": yield return "Sega Master System"; break;
-            case "gamegear": yield return "Sega Game Gear"; break;
-            case "saturn": yield return "Sega Saturn"; break;
-            case "dreamcast": yield return "Sega Dreamcast"; break;
-            case "segacd": yield return "Sega CD"; yield return "Mega-CD"; break;
-            case "32x": yield return "Sega 32X"; break;
-            case "naomi": yield return "Sega Naomi"; break;
-            case "wii": yield return "Nintendo Wii"; yield return "Wii"; break;
-            case "switch": yield return "Nintendo Switch"; break;
-            case "wiiu": yield return "Wii U"; yield return "Nintendo Wii U"; break;
-            case "arcade": yield return "Arcade"; yield return "Arcade Systems"; break;
-            case "neogeo": yield return "Neo Geo"; yield return "SNK Neo Geo"; break;
-            case "neogeocd": yield return "Neo Geo CD"; break;
-            case "pcengine": yield return "PC Engine"; yield return "TurboGrafx-16"; break;
-            case "pcenginecd": yield return "TurboGrafx CD"; break;
-            case "atari2600": yield return "Atari 2600"; break;
-            case "atari5200": yield return "Atari 5200"; break;
-            case "atari7800": yield return "Atari 7800"; break;
-            case "atarilynx": yield return "Atari Lynx"; yield return "Lynx"; break;
-            case "atarijaguar": yield return "Atari Jaguar"; yield return "Jaguar"; break;
-            case "atarijaguarcd": yield return "Atari Jaguar CD"; break;
-            case "atarist": yield return "Atari ST"; break;
-            case "amiga": yield return "Commodore Amiga"; yield return "Amiga"; break;
-            case "amigacd32": yield return "Amiga CD32"; break;
-            case "c64": yield return "Commodore 64"; break;
-            case "vic20": yield return "Commodore VIC-20"; break;
-            case "amstradcpc": yield return "Amstrad CPC"; break;
-            case "zxspectrum": yield return "ZX Spectrum"; break;
-            case "msx": yield return "MSX"; break;
-            case "msx2": yield return "MSX2"; break;
-            case "dos": yield return "DOS"; break;
-            case "3do": yield return "3DO"; break;
-            case "cdimono1": yield return "Philips CD-i"; yield return "CD-i"; break;
-            case "wonderswan": yield return "WonderSwan"; break;
-            case "gameandwatch": yield return "Game & Watch"; break;
-            case "pokemonmini": yield return "Pokémon mini"; break;
-            case "wonderswancolor": yield return "WonderSwan Color"; break;
-            case "ngp": yield return "Neo Geo Pocket"; break;
-            case "ngpc": yield return "Neo Geo Pocket Color"; break;
-            case "colecovision": yield return "ColecoVision"; break;
-            case "intellivision": yield return "Intellivision"; break;
-            case "vectrex": yield return "Vectrex"; break;
-            case "odyssey2": yield return "Magnavox Odyssey 2"; break;
-            case "scummvm": yield return "ScummVM"; break;
-            case "pspminis": yield return "PlayStation Minis"; break;
-            case "xbox": yield return "Xbox"; yield return "Microsoft Xbox"; break;
-            case "xbox360": yield return "Xbox 360"; yield return "Microsoft Xbox 360"; break;
-        }
     }
 
     public void Dispose() => _http.Dispose();
