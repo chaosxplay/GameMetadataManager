@@ -69,7 +69,7 @@ public sealed class IgdbClient : IDisposable
         using var response = await SendIgdbQueryAsync("games", body, cancellationToken);
         var games = ParseGames(response.RootElement);
         var aliases = ProviderPlatformMappings.GetAliases("IGDB", platform.Id, platform.DisplayName)
-            .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+            .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
         return games.Where(game => game.Platforms.Any(name =>
                 aliases.Contains(ProviderPlatformMappings.NormalizeName(name))))
             .Select(game =>
@@ -94,8 +94,8 @@ public sealed class IgdbClient : IDisposable
             throw new InvalidOperationException(
                 $"IGDB 平台目录中有多个项目与“{platform.DisplayName}”完全匹配，为避免跨平台误刮削已停止。");
 
-        var aliases = GetPlatformAliases(platform.Id, platform.DisplayName)
-            .Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+        var aliases = ProviderPlatformMappings.GetAliases("IGDB", platform.Id, platform.DisplayName)
+            .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
         var matches = platforms.Where(item => aliases.Contains(ProviderPlatformMappings.NormalizeName(item.Name)))
             .Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
         if (matches.Length == 1) return matches[0];
@@ -353,8 +353,6 @@ public sealed class IgdbClient : IDisposable
     private static string EscapeApicalypse(string value) =>
         value.Replace("\\", "\\\\").Replace("\"", "\\\"")
             .Replace("\r", " ").Replace("\n", " ").Trim();
-    private static string ProviderPlatformMappings.NormalizeName(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
     private static string TrimError(string value) =>
         value.Length > 500 ? value[..500] : value;
 
