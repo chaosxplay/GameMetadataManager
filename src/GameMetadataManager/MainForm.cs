@@ -3403,18 +3403,25 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var terms = searchTerms ?? [searchTerm];
         var ranked = candidates
-            .Select(candidate => new
+            .Select(candidate =>
             {
-                Game = candidate,
-                Score = GameNameMatcher.ScoreBest(
-                    terms, candidate.AlternateNames.Append(candidate.Name)
-                        .Where(name => !string.IsNullOrWhiteSpace(name)))
+                var bestTitle = candidate.AlternateNames.Append(candidate.Name)
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Select(name => (Title: name, Score: GameNameMatcher.ScoreBest(terms, [name])))
+                    .OrderByDescending(item => item.Score)
+                    .FirstOrDefault();
+                return new
+                {
+                    Game = candidate,
+                    Score = bestTitle.Score,
+                    MatchedTitle = bestTitle.Title ?? ""
+                };
             })
             .OrderByDescending(item => item.Score)
             .ToArray();
 
         var rankingSummary = string.Join("；", ranked.Take(3).Select((item, index) =>
-            $"{index + 1}. {item.Game.Name}（{item.Score:P0}）"));
+            $"{index + 1}. {item.Game.Name}（{item.Score:P0}；命中标题={item.MatchedTitle}）"));
         Log($"{provider} 候选排名：输入={searchTerm}；候选数={ranked.Length}；{rankingSummary}");
 
         var clearWinner = ranked.Length == 1 ||
