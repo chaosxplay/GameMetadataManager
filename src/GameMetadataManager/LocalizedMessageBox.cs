@@ -119,7 +119,7 @@ internal static class LocalizedMessageBox
         };
         if (createdButtons.Count > 0)
         {
-            var selected = createdButtons[Math.Clamp(defaultIndex, 0, createdButtons.Count - 1)];
+            var selected = createdButtons[createdButtons.Count - 1 - Math.Clamp(defaultIndex, 0, createdButtons.Count - 1)];
             form.AcceptButton = selected;
             form.Shown += (_, _) => selected.Focus();
         }
@@ -133,10 +133,10 @@ internal static class LocalizedMessageBox
 
     private static Icon? GetIcon(MessageBoxIcon icon) => icon switch
     {
-        MessageBoxIcon.Error or MessageBoxIcon.Hand or MessageBoxIcon.Stop => SystemIcons.Error,
+        MessageBoxIcon.Error => SystemIcons.Error,
         MessageBoxIcon.Question => SystemIcons.Question,
-        MessageBoxIcon.Warning or MessageBoxIcon.Exclamation => SystemIcons.Warning,
-        MessageBoxIcon.Information or MessageBoxIcon.Asterisk => SystemIcons.Information,
+        MessageBoxIcon.Warning => SystemIcons.Warning,
+        MessageBoxIcon.Information => SystemIcons.Information,
         _ => null
     };
 
