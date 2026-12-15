@@ -228,10 +228,11 @@ public sealed class ScreenScraperClient : IDisposable
         if (gameElement.ValueKind == JsonValueKind.Object &&
             (!string.IsNullOrWhiteSpace(ReadPreferredName(gameElement)) ||
              !string.IsNullOrWhiteSpace(ReadText(gameElement, "nom"))))
-            return ParseGame(gameElement) with
+            var hashMatch = ParseGame(gameElement);
+            return hashMatch with
             {
                 MatchMethod = "ROMHash",
-                MatchedTitle = ReadPreferredName(gameElement),
+                MatchedTitle = hashMatch.Name,
                 MatchScore = 1d
             };
 
