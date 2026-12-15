@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using GameMetadataManager.Domain;
 
@@ -5,11 +6,42 @@ namespace GameMetadataManager.Services;
 
 /// <summary>
 /// Shared title normalization, candidate expansion and fuzzy scoring used by
-/// every metadata provider. MAME short names are expanded through the bundled
-/// offline machine index before remote title searches.
+/// metadata providers. Original titles are retained; only recognized ROM
+/// release tags are removed when generating additional search candidates.
 /// </summary>
 public static class GameNameMatcher
 {
+    private static readonly Regex TitleDecorationRegex =
+        new(@"[\[\(]([^\]\)]*)[\]\)]", RegexOptions.Compiled);
+
+    private static readonly Regex SeparatorsRegex =
+        new(@"[_\.]+", RegexOptions.Compiled);
+
+    private static readonly Regex NonTitleCharactersRegex =
+        new(@"[^\p{L}\p{N}]+", RegexOptions.Compiled);
+
+    private static readonly Regex WhitespaceRegex =
+        new(@"\s+", RegexOptions.Compiled);
+
+    private static readonly HashSet<string> RegionTags = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "USA", "US", "Europe", "EUR", "Japan", "JP", "World", "Asia", "Korea", "KR",
+        "Australia", "AUS", "Brazil", "Canada", "China", "Taiwan", "France", "Germany",
+        "Italy", "Spain", "Netherlands", "Sweden", "United Kingdom", "UK"
+    };
+
+    private static readonly HashSet<string> DumpTags = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "!", "b", "h", "o", "p", "t", "f", "a", "tr", " overdump", "bad dump",
+        "good dump", "unlicensed", "unl", "pirate", "hack", "proto", "prototype",
+        "beta", "sample", "demo", "preview", "aftermarket"
+    };
+
+    /// <summary>
+    /// Creates ordered search terms. The original title is kept first so
+    /// providers can prefer exact regional/revision matches; cleaned variants
+    /// follow as fallbacks.
+    /// </summary>
     public static IReadOnlyList<string> BuildSearchTerms(
         GameMetadata game, string fallbackSearchTerm, string platformId)
     {
@@ -17,10 +49,12 @@ public static class GameNameMatcher
         void Add(string? value)
         {
             if (string.IsNullOrWhiteSpace(value)) return;
-            var cleaned = CleanTitle(value);
-            if (cleaned.Length >= 2 &&
-                !terms.Contains(cleaned, StringComparer.OrdinalIgnoreCase))
-                terms.Add(cleaned);
+            foreach (var candidate in BuildTitleCandidates(value))
+            {
+                if (candidate.Length >= 2 &&
+                    !terms.Contains(candidate, StringComparer.OrdinalIgnoreCase))
+                    terms.Add(candidate);
+            }
         }
 
         var romName = Path.GetFileNameWithoutExtension(
@@ -38,18 +72,58 @@ public static class GameNameMatcher
         return terms;
     }
 
+    /// <summary>
+    /// Returns the original title in a search-friendly form followed by
+    /// variants with recognized release metadata removed. Meaningful
+    /// parenthetical subtitles are deliberately preserved.
+    /// </summary>
+    public static IReadOnlyList<string> BuildTitleCandidates(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return [];
+        var candidates = new List<string>();
+        void Add(string candidate)
+        {
+            var cleaned = CleanTitle(candidate);
+            if (cleaned.Length >= 2 &&
+                !candidates.Contains(cleaned, StringComparer.OrdinalIgnoreCase))
+                candidates.Add(cleaned);
+        }
+
+        Add(value);
+        var withoutReleaseTags = TitleDecorationRegex.Replace(value, match =>
+            IsReleaseTag(match.Groups[1].Value) ? " " : match.Value);
+        Add(withoutReleaseTags);
+
+        // Language packs are often written as (En,Fr,De,Es,It,Nl).
+        // Remove only groups made entirely of recognized language codes.
+        var withoutLanguageTags = TitleDecorationRegex.Replace(withoutReleaseTags, match =>
+            IsLanguageTag(match.Groups[1].Value) ? " " : match.Value);
+        Add(withoutLanguageTags);
+
+        return candidates;
+    }
+
+    /// <summary>Normalizes punctuation and spacing without deleting subtitles.</summary>
     public static string CleanTitle(string value)
     {
-        var cleaned = Regex.Replace(value, @"\[[^\]]*\]|\([^)]*\)", " ");
-        cleaned = Regex.Replace(cleaned, @"[_\.]+", " ");
-        cleaned = Regex.Replace(cleaned, @"[^\p{L}\p{N}]+", " ");
-        return Regex.Replace(cleaned, @"\s+", " ").Trim();
+        var cleaned = SeparatorsRegex.Replace(value, " ");
+        cleaned = NonTitleCharactersRegex.Replace(cleaned, " ");
+        return WhitespaceRegex.Replace(cleaned, " ").Trim();
+    }
+
+    /// <summary>Canonical comparison key used by local indexes and providers.</summary>
+    public static string NormalizeTitle(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        var normalized = value.Normalize(NormalizationForm.FormKC);
+        return new string(normalized.Where(char.IsLetterOrDigit)
+            .Select(char.ToLowerInvariant).ToArray());
     }
 
     public static double Score(string left, string right)
     {
-        var a = Normalize(left);
-        var b = Normalize(right);
+        var a = NormalizeTitle(left);
+        var b = NormalizeTitle(right);
         if (a.Length == 0 || b.Length == 0) return 0;
         if (a == b) return 1;
         if (Math.Min(a.Length, b.Length) < 4) return 0;
@@ -70,6 +144,19 @@ public static class GameNameMatcher
         return Math.Max(edit, Math.Max(token * 0.92, containment * 0.94));
     }
 
+    /// <summary>
+    /// Scores a candidate against every generated query term and every known
+    /// title/alias, returning the strongest comparison.
+    /// </summary>
+    public static double ScoreBest(
+        IEnumerable<string> searchTerms, IEnumerable<string> candidateTitles)
+    {
+        var terms = searchTerms.Where(value => !string.IsNullOrWhiteSpace(value)).ToArray();
+        var titles = candidateTitles.Where(value => !string.IsNullOrWhiteSpace(value)).ToArray();
+        if (terms.Length == 0 || titles.Length == 0) return 0;
+        return terms.SelectMany(term => titles, Score).DefaultIfEmpty(0).Max();
+    }
+
     public static (T? Candidate, double Score, double RunnerUpScore) FindBest<T>(
         IEnumerable<T> candidates, IEnumerable<string> searchTerms, Func<T, string> getTitle)
         where T : class
@@ -77,8 +164,7 @@ public static class GameNameMatcher
         var terms = searchTerms.Where(term => !string.IsNullOrWhiteSpace(term)).ToArray();
         var ranked = candidates.Select(candidate =>
         {
-            var title = getTitle(candidate);
-            var score = terms.Select(term => Score(term, title)).DefaultIfEmpty(0).Max();
+            var score = ScoreBest(terms, [getTitle(candidate)]);
             return (Candidate: candidate, Score: score);
         }).OrderByDescending(item => item.Score).ToArray();
 
@@ -88,8 +174,29 @@ public static class GameNameMatcher
                 ranked.Length > 1 ? ranked[1].Score : 0);
     }
 
-    private static string Normalize(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+    private static bool IsReleaseTag(string value)
+    {
+        var tag = WhitespaceRegex.Replace(value.Trim(), " ");
+        if (RegionTags.Contains(tag) || DumpTags.Contains(tag)) return true;
+        if (IsLanguageTag(tag)) return true;
+        if (Regex.IsMatch(tag, @"^(?:Rev(?:ision)?\s*[A-Z0-9]+|v(?:ersion)?\s*\d+(?:[._-]\d+)*|Disc?\s*\d+|Disk\s*\d+|CD\s*\d+|Side\s*[AB])$", RegexOptions.IgnoreCase))
+            return true;
+        return false;
+    }
+
+    private static bool IsLanguageTag(string value)
+    {
+        var tokens = Regex.Split(value.Trim(), @"[,/ +]+")
+            .Where(token => token.Length > 0).ToArray();
+        if (tokens.Length == 0) return false;
+        var languages = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "En", "Fr", "De", "Es", "It", "Nl", "Pt", "Ru", "Ja", "Jp",
+            "Zh", "Ko", "Sv", "No", "Da", "Fi", "Pl", "Cs", "Hu", "El",
+            "Ar", "He", "Th", "Tr", "Ca", "Hr", "Sk", "Ro", "Bg", "Uk"
+        };
+        return tokens.All(languages.Contains);
+    }
 
     private static HashSet<string> Tokenize(string value) =>
         Regex.Split(value.ToLowerInvariant(), @"[^\p{L}\p{N}]+")

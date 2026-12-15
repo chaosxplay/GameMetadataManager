@@ -3133,8 +3133,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             else
             {
-                detail = await launchBox!.LookupAsync(
-                    original, mediaHttp, cancellationToken, launchBoxSearchTitle);
+                var launchBoxTerms = GameNameMatcher.BuildSearchTerms(
+                    original, searchTerm, platformId);
+                if (!string.IsNullOrWhiteSpace(launchBoxSearchTitle))
+                    launchBoxTerms = GameNameMatcher.BuildTitleCandidates(launchBoxSearchTitle)
+                        .Concat(launchBoxTerms).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+                foreach (var titleCandidate in launchBoxTerms)
+                {
+                    detail = await launchBox!.LookupAsync(
+                        original, mediaHttp, cancellationToken, titleCandidate);
+                    if (detail is null) continue;
+                    if (!titleCandidate.Equals(searchTerm, StringComparison.OrdinalIgnoreCase))
+                        Log($"LaunchBox 名称回退匹配成功：{searchTerm} → {titleCandidate} → {detail.Name}");
+                    break;
+                }
             }
             if (detail is null) return null;
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
@@ -3378,8 +3391,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             .Select(candidate => new
             {
                 Game = candidate,
-                Score = terms.Select(term => GameNameMatcher.Score(term, candidate.Name))
-                    .DefaultIfEmpty(0).Max()
+                Score = GameNameMatcher.ScoreBest(terms, [candidate.Name])
             })
             .OrderByDescending(item => item.Score)
             .ToArray();
