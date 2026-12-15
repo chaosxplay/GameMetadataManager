@@ -82,7 +82,7 @@ public sealed class TheGamesDbClient : IDisposable
                 $"TheGamesDB 平台目录中有多个项目与“{platform.DisplayName}”完全匹配，为避免误刮削已停止。");
 
         var aliases = ProviderPlatformMappings.GetAliases("TheGamesDB", platform.Id, platform.DisplayName)
-            .Select(NormalizeName).Where(value => value.Length > 0)
+            .Select(ProviderPlatformMappings.NormalizeName).Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
         var matches = catalogue.Where(item => aliases.Contains(ProviderPlatformMappings.NormalizeName(item.Name)))
             .GroupBy(item => item.Id, StringComparer.Ordinal)
