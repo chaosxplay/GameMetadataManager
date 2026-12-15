@@ -373,7 +373,7 @@ public sealed class LaunchBoxClient : IDisposable
             if (await reader.ReadAsync(cancellationToken))
             {
                 match = ReadGame(reader);
-                matchMethod = "PlatformExactTitle";
+                matchMethod = "平台内主标题精确匹配";
                 matchedTitle = match.Name;
                 matchScore = 1d;
             }
@@ -402,7 +402,7 @@ public sealed class LaunchBoxClient : IDisposable
             if (await reader.ReadAsync(cancellationToken))
             {
                 match = ReadGame(reader);
-                matchMethod = "PlatformAlternateTitle";
+                matchMethod = "平台内别名精确匹配";
                 matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
                 matchScore = 1d;
             }
@@ -429,7 +429,7 @@ public sealed class LaunchBoxClient : IDisposable
             if (await reader.ReadAsync(cancellationToken))
             {
                 match = ReadGame(reader);
-                matchMethod = "CrossPlatformExactTitle";
+                matchMethod = "跨平台主标题精确匹配";
                 matchedTitle = match.Name;
                 matchScore = 1d;
             }
@@ -458,7 +458,7 @@ public sealed class LaunchBoxClient : IDisposable
             if (await reader.ReadAsync(cancellationToken))
             {
                 match = ReadGame(reader);
-                matchMethod = "CrossPlatformAlternateTitle";
+                matchMethod = "跨平台别名精确匹配";
                 matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
                 matchScore = 1d;
             }
@@ -545,7 +545,7 @@ public sealed class LaunchBoxClient : IDisposable
                 (ranked.Length == 1 || ranked[0].Score - ranked[1].Score >= 0.08))
             {
                 match = ranked[0].Game;
-                matchMethod = "FuzzyTitleOrAlternateTitle";
+                matchMethod = "模糊匹配（主标题/别名）";
                 matchedTitle = ranked[0].Title ?? "";
                 matchScore = ranked[0].Score;
                 runnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0d;
