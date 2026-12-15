@@ -332,17 +332,8 @@ public sealed class LaunchBoxClient : IDisposable
             .Where(value => value.Length >= 2)
             .Distinct(StringComparer.Ordinal)
             .ToArray();
-        var searchPrefixes = normalizedCandidates
-            .Where(value => value.Length >= 3)
-            .Select(value => value[..Math.Min(4, value.Length)])
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
-        var aliasPrefixes = titleCandidates
-            .Select(GameNameMatcher.CleanTitle)
-            .Where(value => value.Length >= 3)
-            .Select(value => value[..Math.Min(4, value.Length)])
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+        var searchPrefixes = GameNameMatcher.BuildTokenPrefixes(titleCandidates);
+        var aliasPrefixes = searchPrefixes;
 
         await using var connection = new SqliteConnection(
             new SqliteConnectionStringBuilder
@@ -447,12 +438,12 @@ public sealed class LaunchBoxClient : IDisposable
         // 5. Last-resort fuzzy matching searches both canonical names and
         // alternate titles. Results are grouped by DatabaseID so multiple
         // aliases for one game cannot make the runner-up margin misleading.
-        if (match is null && (searchPrefixes.Length > 0 || aliasPrefixes.Length > 0))
+        if (match is null && (searchPrefixes.Count > 0 || aliasPrefixes.Count > 0))
         {
             var fuzzyMatches = new Dictionary<string, (LaunchBoxGame Game, HashSet<string> Titles)>(
                 StringComparer.OrdinalIgnoreCase);
 
-            if (searchPrefixes.Length > 0)
+            if (searchPrefixes.Count > 0)
             {
                 await using var command = connection.CreateCommand();
                 command.CommandText = $"""
@@ -461,10 +452,10 @@ public sealed class LaunchBoxClient : IDisposable
                     FROM Games
                     WHERE Platform = $platform COLLATE NOCASE
                       AND ({string.Join(" OR ", searchPrefixes.Select((_, i) => $"CompareName LIKE $pattern{i}"))})
-                    LIMIT 500
+                    LIMIT 1000
                     """;
                 command.Parameters.AddWithValue("$platform", platform);
-                for (var i = 0; i < searchPrefixes.Length; i++)
+                for (var i = 0; i < searchPrefixes.Count; i++)
                     command.Parameters.AddWithValue($"$pattern{i}", "%" + searchPrefixes[i] + "%");
                 await using var reader = await command.ExecuteReaderAsync(cancellationToken);
                 while (await reader.ReadAsync(cancellationToken))
@@ -477,7 +468,7 @@ public sealed class LaunchBoxClient : IDisposable
                 }
             }
 
-            if (aliasPrefixes.Length > 0)
+            if (aliasPrefixes.Count > 0)
             {
                 await using var command = connection.CreateCommand();
                 command.CommandText = $"""
@@ -488,10 +479,10 @@ public sealed class LaunchBoxClient : IDisposable
                     JOIN GameAlternateTitles a ON a.DatabaseID = g.DatabaseID
                     WHERE g.Platform = $platform COLLATE NOCASE
                       AND ({string.Join(" OR ", aliasPrefixes.Select((_, i) => $"a.AlternateName LIKE $aliasPattern{i} COLLATE NOCASE"))})
-                    LIMIT 1000
+                    LIMIT 2000
                     """;
                 command.Parameters.AddWithValue("$platform", platform);
-                for (var i = 0; i < aliasPrefixes.Length; i++)
+                for (var i = 0; i < aliasPrefixes.Count; i++)
                     command.Parameters.AddWithValue($"$aliasPattern{i}", "%" + aliasPrefixes[i] + "%");
                 await using var reader = await command.ExecuteReaderAsync(cancellationToken);
                 while (await reader.ReadAsync(cancellationToken))
