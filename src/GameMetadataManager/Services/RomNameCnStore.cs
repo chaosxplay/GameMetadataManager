@@ -59,7 +59,7 @@ public sealed class RomNameCnStore
         {
             if (group.Key.Equals("unknown", StringComparison.OrdinalIgnoreCase))
             {
-                missingPlatforms.Add("未识别平台");
+                missingPlatforms.Add(GameMetadataManager.UiText.Get("Legacy_0578"));
                 unmatched += group.Count();
                 continue;
             }
