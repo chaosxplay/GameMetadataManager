@@ -84,7 +84,9 @@ foreach ($sourceText in $legacyMap.Keys) {
     if (-not $base.Entries.ContainsKey($key) -or -not $english.Entries.ContainsKey($key)) {
         throw "Legacy map entry '$sourceText' refers to missing resource '$key'."
     }
-    if ($base.Entries[$key] -cne $sourceText) {
+    $normalizedSource = $sourceText -replace "\`r\`n?", "\`n"
+    $normalizedResource = $base.Entries[$key] -replace "\`r\`n?", "\`n"
+    if ($normalizedResource -cne $normalizedSource) {
         throw "Legacy source text does not match Strings.resx for key '$key'."
     }
 }
