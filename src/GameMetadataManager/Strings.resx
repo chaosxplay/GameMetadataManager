@@ -1027,4 +1027,6 @@ Content-Type：{1}
   <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>当前工作列表为：</value></data>
   <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>是否先保存当前列表？</value></data>
   <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>当前工作列表为：&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;即将切换到 {1} 独立资料列表：&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;是否先保存当前列表？</value></data>
+  <data name="Runtime_SaveLastRomFolderFailed" xml:space="preserve"><value>保存上次 ROM 目录失败：{0}</value></data>
+  <data name="Runtime_SaveSettingsFailedTitle" xml:space="preserve"><value>保存设置失败</value></data>
 </root>
