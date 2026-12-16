@@ -203,12 +203,23 @@ public static class ArtworkSourceClient
                     var folder = folders[category];
                     var ranked = tree
                         .Where(path => path.StartsWith(folder + "/", StringComparison.Ordinal))
-                        .Select(path => new
+                        .Select(path =>
                         {
-                            Path = path,
-                            Title = Path.GetFileNameWithoutExtension(path),
-                            Score = GameNameMatcher.ScoreBest(searchTerms,
-                                [Path.GetFileNameWithoutExtension(path)])
+                            var title = Path.GetFileNameWithoutExtension(path);
+                            // Normalize release metadata on BOTH sides. PSP DAT
+                            // filenames often differ only by region, language or
+                            // revision tags (e.g. ROM "(USA)" vs thumbnail
+                            // "(Europe) (En,Fr,De,Es,It)").
+                            var candidateTerms = GameNameMatcher.BuildTitleCandidates(title).ToList();
+                            var leadingArticle = Regex.Match(title, @"^(The|A|An)\\s+(.+)$", RegexOptions.IgnoreCase);
+                            if (leadingArticle.Success)
+                                candidateTerms.Add(leadingArticle.Groups[2].Value + ", " + leadingArticle.Groups[1].Value);
+                            return new
+                            {
+                                Path = path,
+                                Title = title,
+                                Score = GameNameMatcher.ScoreBest(searchTerms, candidateTerms)
+                            };
                         })
                         .Where(item => item.Score >= 0.76)
                         .OrderByDescending(item => item.Score)
