@@ -44,7 +44,7 @@ public sealed class IgdbClient : IDisposable
     {
         await EnsureTokenAsync(cancellationToken);
         using var response = await SendIgdbQueryAsync("games", "fields id; limit 1;", cancellationToken);
-        return "IGDB OAuth 验证成功，API 已返回游戏查询响应。";
+        return GameMetadataManager.UiText.Get("Legacy_0820");
     }
 
     public async Task<IReadOnlyList<IgdbGame>> SearchGamesAsync(
@@ -128,7 +128,7 @@ public sealed class IgdbClient : IDisposable
                 .Where(item => item.Id.Length > 0 && item.Name.Length > 0)
                 .ToArray();
             if (parsed.Length == 0)
-                throw new InvalidOperationException("IGDB 平台目录为空或响应格式不符合预期。");
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0823"));
 
             _platformCache = parsed;
             _platformCacheTime = DateTimeOffset.UtcNow;
@@ -168,7 +168,7 @@ public sealed class IgdbClient : IDisposable
             _accessToken = ReadString(document.RootElement, "access_token");
             var expiresIn = ReadInt(document.RootElement, "expires_in");
             if (string.IsNullOrWhiteSpace(_accessToken) || expiresIn <= 0)
-                throw new InvalidOperationException("Twitch OAuth 响应缺少 access_token 或 expires_in。");
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0825"));
             _tokenExpiresAt = DateTimeOffset.UtcNow.AddSeconds(expiresIn);
         }
         finally { TokenGate.Release(); }
