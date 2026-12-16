@@ -12,8 +12,12 @@ public sealed class MainForm : Form
     private static readonly Image GameManualIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
     private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
     private readonly RomScanner _scanner = new();
-    private WebView2VideoPlayer? _activeWebView2Player;
-    private readonly List<WebView2VideoPlayer> _webView2Players = [];
+    private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
+    private readonly WebView2VideoPlayer _videoPlayer = new() { Dock = DockStyle.Fill };
+    private Task? _videoPlayerInitializationTask;
+    private string? _activeVideoPath;
+    private Panel? _activeVideoHost;
+    private Label? _activeVideoOverlay;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly RomNameCnStore _romNameCnStore = new();
@@ -74,7 +78,7 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
-        FormClosed += (_, _) => StopActiveVideoPlayback();
+        FormClosed += (_, _) => DisposeVideoPlayer();
         UiText.ApplyLanguage(this);
         UpdateWindowTitle(); // Keep the title independent from general control localization.
         Shown += async (_, _) =>
@@ -84,6 +88,7 @@ public sealed class MainForm : Form
             {
                 await LoadSettingsAsync();
                 Program.WriteStartupTrace(UiText.Get("Startup_SettingsInitialized"));
+                await EnsureVideoPlayerInitializedAsync();
             }
             catch (Exception ex)
             {
@@ -909,6 +914,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         root.Controls.Add(pageHost);
         root.Controls.Add(navigation);
+        _videoPlayerParkingHost.Controls.Add(_videoPlayer);
+        root.Controls.Add(_videoPlayerParkingHost);
+        _videoPlayerParkingHost.SendToBack();
         var logPanel = new Panel { Dock = DockStyle.Bottom, Height = 142, Padding = new Padding(12, 6, 12, 8), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
         var logHeader = new Label { Text = UiText.Get("Legacy_0560"), Dock = DockStyle.Top, Height = 24, ForeColor = Color.Black, BackColor = Color.White, Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
         logPanel.Controls.Add(_runtimeLog);
@@ -4163,25 +4171,105 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _metadataEditor.Controls.Add(editor);
     }
 
-    private void StopActiveVideoPlayback()
+    private async Task EnsureVideoPlayerInitializedAsync()
     {
-        foreach (var player in _webView2Players.ToArray())
+        if (_videoPlayer.IsInitialized) return;
+        _videoPlayerInitializationTask ??= _videoPlayer.InitializeAsync();
+        try
         {
-            try { player.StopAndDispose(); }
-            catch (Exception ex) { Log(UiText.Get("Legacy_0500") + ex.Message); }
+            await _videoPlayerInitializationTask;
+            Log(UiText.Get("Legacy_0441"));
         }
-        _webView2Players.Clear();
-        _activeWebView2Player = null;
-
+        catch (Exception ex)
+        {
+            _videoPlayerInitializationTask = null;
+            Log(UiText.Get("Legacy_0507") + ex.Message);
+            ShowMessage(this,
+                UiText.Get("Legacy_0513") + ex.Message,
+                UiText.Get("Legacy_0443"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
-    private async Task ActivateVideoPlaybackAsync(WebView2VideoPlayer player)
+    private async Task PlayVideoAsync(string path, Panel videoHost, Label playOverlay)
     {
-        if (!_webView2Players.Contains(player)) return;
-        if (_activeWebView2Player is not null &&
-            !ReferenceEquals(_activeWebView2Player, player))
-            await _activeWebView2Player.PausePlaybackAsync();
-        _activeWebView2Player = player;
+        await EnsureVideoPlayerInitializedAsync();
+        if (!_videoPlayer.IsInitialized) return;
+
+        var sameVideoInSameHost =
+            string.Equals(_activeVideoPath, path, StringComparison.OrdinalIgnoreCase) &&
+            ReferenceEquals(_activeVideoHost, videoHost);
+
+        if (sameVideoInSameHost)
+        {
+            await _videoPlayer.TogglePlaybackAsync();
+            return;
+        }
+
+        if (_activeVideoOverlay is not null && !_activeVideoOverlay.IsDisposed)
+            _activeVideoOverlay.Visible = true;
+
+        if (!ReferenceEquals(_videoPlayer.Parent, videoHost))
+        {
+            _videoPlayer.Parent?.Controls.Remove(_videoPlayer);
+            videoHost.Controls.Add(_videoPlayer);
+        }
+
+        _videoPlayer.Dock = DockStyle.Fill;
+        _videoPlayer.Visible = true;
+        _videoPlayer.BringToFront();
+        _activeVideoPath = path;
+        _activeVideoHost = videoHost;
+        _activeVideoOverlay = playOverlay;
+        playOverlay.Visible = false;
+
+        try
+        {
+            await _videoPlayer.LoadVideoAsync(path);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Get("Legacy_0507") + ex.Message);
+            _activeVideoPath = null;
+            _activeVideoHost = null;
+            _activeVideoOverlay = null;
+            if (!playOverlay.IsDisposed) playOverlay.Visible = true;
+            _videoPlayer.Parent?.Controls.Remove(_videoPlayer);
+            if (!_videoPlayerParkingHost.IsDisposed)
+                _videoPlayerParkingHost.Controls.Add(_videoPlayer);
+            ShowMessage(this,
+                UiText.Get("Legacy_0513") + ex.Message,
+                UiText.Get("Legacy_0443"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void StopActiveVideoPlayback()
+    {
+        if (_activeVideoOverlay is not null && !_activeVideoOverlay.IsDisposed)
+            _activeVideoOverlay.Visible = true;
+        _activeVideoPath = null;
+        _activeVideoHost = null;
+        _activeVideoOverlay = null;
+
+        if (!_videoPlayer.IsDisposed && !ReferenceEquals(_videoPlayer.Parent, _videoPlayerParkingHost))
+        {
+            _videoPlayer.Parent?.Controls.Remove(_videoPlayer);
+            if (!_videoPlayerParkingHost.IsDisposed)
+                _videoPlayerParkingHost.Controls.Add(_videoPlayer);
+        }
+
+        if (_videoPlayer.IsInitialized)
+            _ = _videoPlayer.StopPlaybackAsync();
+    }
+
+    private void DisposeVideoPlayer()
+    {
+        _activeVideoPath = null;
+        _activeVideoHost = null;
+        _activeVideoOverlay = null;
+        try { _videoPlayer.StopAndDispose(); }
+        catch (Exception ex) { Log(UiText.Get("Legacy_0500") + ex.Message); }
     }
 
     private void RefreshScrapeResultPreview(GameMetadata game)
@@ -4419,74 +4507,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ForeColor = Color.White, BackColor = Color.Black,
                 Cursor = Cursors.Hand
             };
-            WebView2VideoPlayer? cardPlayer = null;
-            Task? initializationTask = null;
-
-            async Task EnsureWebView2ReadyAsync()
-            {
-                if (cardPlayer is not null) return;
-                cardPlayer = new WebView2VideoPlayer { Dock = DockStyle.Fill };
-                _webView2Players.Add(cardPlayer);
-                var playerForEvent = cardPlayer;
-                cardPlayer.PlaybackToggleRequested += async (_, _) =>
-                    await ActivateVideoPlaybackAsync(playerForEvent);
-                videoHost.Controls.Clear();
-                videoHost.Controls.Add(cardPlayer);
-                videoHost.Controls.Add(playOverlay);
-                playOverlay.BringToFront();
-
-                try
-                {
-                    // Initialize only after the user opens this preview. Starting WebView2
-                    // while every media card is being constructed can race parent-handle
-                    // creation or a subsequent card refresh and surface E_ABORT.
-                    await Task.Yield();
-                    if (cardPlayer.IsStopped || videoHost.IsDisposed) return;
-                    await cardPlayer.InitializeAsync(path);
-                    if (cardPlayer.IsStopped || videoHost.IsDisposed) return;
-                    playOverlay.Visible = false;
-                    Log(UiText.Get("Legacy_0441"));
-                }
-                catch (Exception ex)
-                {
-                    var initializationWasAborted =
-                        ex.HResult == unchecked((int)0x80004004) &&
-                        (cardPlayer.IsStopped || videoHost.IsDisposed || !videoHost.IsHandleCreated);
-
-                    _webView2Players.Remove(cardPlayer);
-                    if (ReferenceEquals(cardPlayer, _activeWebView2Player))
-                        _activeWebView2Player = null;
-                    cardPlayer.StopAndDispose();
-                    cardPlayer = null;
-                    videoHost.Controls.Clear();
-                    playOverlay.Visible = true;
-                    videoHost.Controls.Add(playOverlay);
-
-                    // E_ABORT is expected when a preview is torn down during navigation.
-                    // It is a lifecycle cancellation, not evidence of a missing runtime.
-                    if (initializationWasAborted) return;
-
-                    initializationTask = null;
-                    Log(UiText.Get("Legacy_0507") + ex.Message);
-                    ShowMessage(this,
-                        UiText.Get("Legacy_0513") +
-                        ex.Message,
-                        UiText.Get("Legacy_0443"),
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
-            }
-
-            async Task StartOrTogglePlaybackAsync()
-            {
-                if (initializationTask is null)
-                    initializationTask = EnsureWebView2ReadyAsync();
-                await initializationTask;
-                if (cardPlayer is not null && !cardPlayer.IsStopped)
-                    await cardPlayer.TogglePlaybackAsync();
-            }
-
-            playOverlay.Click += async (_, _) => await StartOrTogglePlaybackAsync();
-            videoHost.Click += async (_, _) => await StartOrTogglePlaybackAsync();
+            playOverlay.Click += async (_, _) => await PlayVideoAsync(path, videoHost, playOverlay);
+            videoHost.Click += async (_, _) => await PlayVideoAsync(path, videoHost, playOverlay);
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
         }
