@@ -275,6 +275,7 @@ public static class ArtworkSourceClient
                 {
                     var treeUrl = $"https://api.github.com/repos/libretro-thumbnails/{repository}/git/trees/master?recursive=1";
                     using var treeRequest = new HttpRequestMessage(HttpMethod.Get, treeUrl);
+                    treeRequest.Headers.UserAgent.ParseAdd("GameMetadataManager/1.0");
                     treeRequest.Headers.Accept.ParseAdd("application/vnd.github+json");
                     using var treeResponse = await http.SendAsync(treeRequest,
                         HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -308,6 +309,7 @@ public static class ArtworkSourceClient
 
             var url = $"https://api.github.com/repos/libretro-thumbnails/{repository}/contents/{Uri.EscapeDataString(folder)}?ref=master";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.UserAgent.ParseAdd("GameMetadataManager/1.0");
             request.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var response = await http.SendAsync(request,
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
