@@ -304,4 +304,16 @@ Content-Type：{1}
   <data name="Startup_LogUnavailable" xml:space="preserve"><value>\r\n\r\n日志文件也无法创建，请检查程序目录权限。</value></data>
   <data name="Startup_MainTag" xml:space="preserve"><value>主程序</value></data>
   <data name="Startup_FatalCaption" xml:space="preserve"><value>游戏资料管理器 - 启动错误</value></data>
+  <data name="PropertyCategory_BasicInfo" xml:space="preserve"><value>基本资料</value></data>
+  <data name="PropertyCategory_Source" xml:space="preserve"><value>资料来源</value></data>
+  <data name="Property_Name" xml:space="preserve"><value>游戏名称</value></data>
+  <data name="Property_Description" xml:space="preserve"><value>游戏简介</value></data>
+  <data name="Property_Developer" xml:space="preserve"><value>开发商</value></data>
+  <data name="Property_Publisher" xml:space="preserve"><value>发行商</value></data>
+  <data name="Property_ReleaseDate" xml:space="preserve"><value>发行日期</value></data>
+  <data name="Property_Genre" xml:space="preserve"><value>游戏类型</value></data>
+  <data name="Property_Players" xml:space="preserve"><value>玩家人数</value></data>
+  <data name="Property_RatingStars" xml:space="preserve"><value>评分（星级，0–5）</value></data>
+  <data name="Property_RatingStars_Description" xml:space="preserve"><value>按半颗星递增；保存时自动换算为 ES-DE 的 0.0–1.0 评分。</value></data>
+  <data name="Property_Source" xml:space="preserve"><value>资料来源</value></data>
 </root>
