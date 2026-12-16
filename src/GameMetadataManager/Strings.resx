@@ -1143,4 +1143,22 @@ Content-Type：{1}
   <data name="Credential_ClientId" xml:space="preserve"><value>Credential_ClientId</value></data>
   <data name="Credential_ClientSecret" xml:space="preserve"><value>Credential_ClientSecret</value></data>
   <data name="Credential_ApiKey" xml:space="preserve"><value>Credential_ApiKey</value></data>
+  <data name="Startup_Entry" xml:space="preserve"><value>Startup_Entry</value></data>
+  <data name="Startup_FirstRunLanguage" xml:space="preserve"><value>Startup_FirstRunLanguage</value></data>
+  <data name="Startup_ConfiguredLanguage" xml:space="preserve"><value>Startup_ConfiguredLanguage</value></data>
+  <data name="Startup_InitializeWinForms" xml:space="preserve"><value>Startup_InitializeWinForms</value></data>
+  <data name="Startup_WinFormsInitialized" xml:space="preserve"><value>Startup_WinFormsInitialized</value></data>
+  <data name="Startup_MessageLoopEnded" xml:space="preserve"><value>Startup_MessageLoopEnded</value></data>
+  <data name="Startup_ReadLanguageFailed" xml:space="preserve"><value>Startup_ReadLanguageFailed</value></data>
+  <data name="Startup_MainWindowShown" xml:space="preserve"><value>Startup_MainWindowShown</value></data>
+  <data name="Startup_SettingsInitialized" xml:space="preserve"><value>Startup_SettingsInitialized</value></data>
+  <data name="Startup_MainWindowInitializationFailed" xml:space="preserve"><value>Startup_MainWindowInitializationFailed</value></data>
+  <data name="Startup_UnhandledException" xml:space="preserve"><value>Startup_UnhandledException</value></data>
+  <data name="Startup_MainUnhandledException" xml:space="preserve"><value>Startup_MainUnhandledException</value></data>
+  <data name="Startup_LogWriteFailed" xml:space="preserve"><value>Startup_LogWriteFailed</value></data>
+  <data name="Startup_FatalMessage" xml:space="preserve"><value>Startup_FatalMessage</value></data>
+  <data name="Startup_LogPath" xml:space="preserve"><value>Startup_LogPath</value></data>
+  <data name="Startup_LogUnavailable" xml:space="preserve"><value>Startup_LogUnavailable</value></data>
+  <data name="Startup_MainTag" xml:space="preserve"><value>Startup_MainTag</value></data>
+  <data name="Startup_FatalCaption" xml:space="preserve"><value>Startup_FatalCaption</value></data>
 </root>
