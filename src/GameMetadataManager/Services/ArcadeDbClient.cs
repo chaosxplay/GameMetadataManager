@@ -33,7 +33,7 @@ public sealed class ArcadeDbClient : IDisposable
         var romSet = Path.GetFileNameWithoutExtension(romFileName ?? "").Trim();
         if (string.IsNullOrWhiteSpace(romSet) ||
             romSet.Any(ch => !(char.IsAsciiLetterOrDigit(ch) || ch is '_' or '-')))
-            throw new ArgumentException("ArcadeDB 查询需要有效的 MAME ROM-set 文件名。", nameof(romFileName));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0757"), nameof(romFileName));
 
         using var main = await GetResultAsync("query_mame", romSet, cancellationToken);
         if (main is null || main.RootElement.ValueKind == JsonValueKind.Null) return null;
