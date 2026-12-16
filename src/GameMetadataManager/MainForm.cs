@@ -29,7 +29,7 @@ public sealed class MainForm : Form
     };
     private readonly FlowLayoutPanel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10), BackColor = Color.FromArgb(235, 238, 242) };
     private readonly LocalizedLabel _folderLabel = new() { AutoSize = true, Text = UiText.Get("Runtime_FolderNotSelected") };
-    private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
+    private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly LocalizedStatusLabel _statusLabel = new(UiText.Get("Legacy_0530"));
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
     private readonly TextBox _runtimeLog = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, ForeColor = Color.Black, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 8.5F) };
@@ -106,7 +106,7 @@ public sealed class MainForm : Form
         _platformBox.FormattingEnabled = true;
         _platformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Normalize(choice.Name); };
         _platformBox.SelectedIndex = 0;
-        _platformBox.TextChanged += async (_, _) =>
+        _platformBox.SelectedIndexChanged += async (_, _) =>
         {
             await ApplySelectedPlatformToGamesAsync();
             RefreshScrapeProviderChoices();
@@ -1179,8 +1179,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (!string.IsNullOrEmpty(settings.LastPlatformId))
         {
             var savedPlatform = PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(settings.LastPlatformId, StringComparison.OrdinalIgnoreCase));
-            _platformBox.Text = savedPlatform?.DisplayName ?? settings.LastPlatformId;
-            _directoryScrapePlatformId = settings.LastPlatformId;
+            if (savedPlatform is not null)
+            {
+                _platformBox.SelectedItem = _platformBox.Items.Cast<PlatformChoice>()
+                    .FirstOrDefault(choice => choice.Id.Equals(savedPlatform.Id, StringComparison.OrdinalIgnoreCase));
+                _directoryScrapePlatformId = savedPlatform.Id;
+            }
         }
 
         if (restoreLastFolder)
@@ -1457,10 +1461,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
                 ? _directoryScrapePlatformId : null;
             _directoryScrapePlatformId = requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? previouslySelectedPlatform ?? "";
-            if (string.IsNullOrWhiteSpace(_platformBox.Text) || _platformBox.Text == UiText.Normalize(UiText.Get("Legacy_0533")))
-                _platformBox.Text = _directoryScrapePlatformId.Length > 0
-                    ? PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? _directoryScrapePlatformId
-                    : UiText.Normalize(UiText.Get("Legacy_0533"));
+            if (_platformBox.SelectedItem is not PlatformChoice currentPlatform || string.IsNullOrWhiteSpace(currentPlatform.Id))
+            {
+                var detectedChoice = _platformBox.Items.Cast<PlatformChoice>()
+                    .FirstOrDefault(choice => choice.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+                _platformBox.SelectedItem = detectedChoice ?? _platformBox.Items[0];
+            }
             Log(UiText.Get("Legacy_0572") + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? UiText.Get("Runtime_PlatformUndetermined") : _directoryScrapePlatformId));
             _games.AddRange(found);
 

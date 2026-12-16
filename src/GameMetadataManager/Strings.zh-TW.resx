@@ -686,9 +686,9 @@ Content-Type：{1}
 <data name="Legacy_0099" xml:space="preserve"><value>上次游戏目录不存在，等待选择新的目录。</value></data>
 <data name="Legacy_0100" xml:space="preserve"><value>已手动指定目录平台：</value></data>
 <data name="Legacy_0101" xml:space="preserve"><value>；刮削输出目录已确定。</value></data>
-<data name="Legacy_0102" xml:space="preserve"><value>当前目录的平台无法识别。请先在游戏刮削页的平台输入框中选择或输入正确的平台名称；确认前不会创建 unknown 文件夹。</value></data>
+<data name="Legacy_0102" xml:space="preserve"><value>目前目錄的平台無法識別。請先在遊戲刮削頁面頂部的「平台」下拉式選單中選擇對應平台；確認前不會建立 unknown 資料夾。</value></data>
 <data name="Legacy_0103" xml:space="preserve"><value>扫描完成：平台待手动选择</value></data>
-<data name="Legacy_0104" xml:space="preserve"><value>未能自动识别平台。请在上方平台输入框中选择或输入平台名称，确认后才可刮削。</value></data>
+<data name="Legacy_0104" xml:space="preserve"><value>未能自動識別平台。請在上方「平台」下拉式選單中選擇對應的平台，選擇後即可刮削。</value></data>
 <data name="Legacy_0105" xml:space="preserve"><value>正在检查 RomNameCN 数据…</value></data>
 <data name="Legacy_0106" xml:space="preserve"><value>RomNameCN：准备加载平台表：</value></data>
 <data name="Legacy_0107" xml:space="preserve"><value>首次自动下载 RomNameCN 平台表：</value></data>
