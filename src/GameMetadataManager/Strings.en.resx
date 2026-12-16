@@ -1351,4 +1351,20 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Gemini_Error_EmptyOrTruncated" xml:space="preserve"><value>Model {0} returned an empty translation or was truncated due to MAX_TOKENS (finishReason={1}).</value></data>
   <data name="Gemini_Error_Api" xml:space="preserve"><value>Gemini model {0} API error {1}: {2}</value></data>
   <data name="Gemini_Error_Http" xml:space="preserve"><value>Model {0} ultimately returned HTTP {1}.</value></data>
+  <data name="MobyGamesClient_Message_001" xml:space="preserve"><value>Enter the MobyGames API Key on the Metadata Sources page first. This API requires an active subscription.</value></data>
+  <data name="MobyGamesClient_Message_002" xml:space="preserve"><value>The MobyGames search title cannot be empty.</value></data>
+  <data name="MobyGamesClient_Message_003" xml:space="preserve"><value>GMM platform &quot;{0}&quot; has no definition.</value></data>
+  <data name="MobyGamesClient_Message_004" xml:space="preserve"><value>MobyGames API v2 request failed (HTTP {0}): {1}</value></data>
+  <data name="NetworkHttpClientFactory_Message_001" xml:space="preserve"><value>SOCKS5 proxy is enabled. Enter the proxy server address.</value></data>
+  <data name="NetworkHttpClientFactory_Message_002" xml:space="preserve"><value>The SOCKS5 proxy port must be an integer between 1 and 65535.</value></data>
+  <data name="NetworkHttpClientFactory_Message_003" xml:space="preserve"><value>Network proxy is enabled. Enter the proxy server address.</value></data>
+  <data name="NetworkHttpClientFactory_Message_004" xml:space="preserve"><value>Supported proxy types are SOCKS5, HTTP, HTTPS, or no proxy.</value></data>
+  <data name="NetworkHttpClientFactory_Message_005" xml:space="preserve"><value>The SOCKS5 proxy requires username and password authentication.</value></data>
+  <data name="NetworkHttpClientFactory_Message_006" xml:space="preserve"><value>The SOCKS5 username or password exceeds the protocol length limit.</value></data>
+  <data name="NetworkHttpClientFactory_Message_007" xml:space="preserve"><value>SOCKS5 username or password authentication failed.</value></data>
+  <data name="NetworkHttpClientFactory_Message_008" xml:space="preserve"><value>SOCKS5 returned an unsupported authentication method: {0}.</value></data>
+  <data name="NetworkHttpClientFactory_Message_009" xml:space="preserve"><value>SOCKS5 could not connect to the destination; reply code: {0}.</value></data>
+  <data name="NetworkHttpClientFactory_Message_010" xml:space="preserve"><value>SOCKS5 returned an invalid address type.</value></data>
+  <data name="PcStoreClient_Message_001" xml:space="preserve"><value>The SteamGridDB API Key is invalid or expired (HTTP 401).</value></data>
+  <data name="PcStoreClient_Message_002" xml:space="preserve"><value>SteamGridDB returned multiple similar games but no exact title match. Confirm the game title for this ROM before downloading artwork to avoid incorrect images.</value></data>
 </root>
