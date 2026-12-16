@@ -130,6 +130,97 @@ public sealed class GamelistXmlStore
         return imported;
     }
 
+    public async Task<int> ImportLocalizedDescriptionsAsync(string xmlPath,
+        IList<GameMetadata> games, CancellationToken token = default)
+    {
+        if (!File.Exists(xmlPath)) return 0;
+
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            Async = true
+        };
+        XDocument document;
+        await using (var stream = File.OpenRead(xmlPath))
+        using (var reader = XmlReader.Create(stream, settings))
+            document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
+
+        var root = document.Root;
+        if (root is null || root.Name != "gameList")
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
+
+        // Match by ROM filename because provider gamelists are stored separately
+        // from the ROM directory. Ambiguous duplicate filenames are deliberately
+        // skipped rather than applying a translation to the wrong game.
+        var byFileName = games
+            .GroupBy(game => NormalizeFileName(string.IsNullOrWhiteSpace(game.FileName)
+                ? game.RomPath : game.FileName), StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Key.Length > 0 && group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single(),
+                StringComparer.OrdinalIgnoreCase);
+
+        var imported = 0;
+        foreach (var element in root.Elements("game"))
+        {
+            token.ThrowIfCancellationRequested();
+            var rom = Value(element, "path");
+            var description = Value(element, "desc");
+            if (string.IsNullOrWhiteSpace(rom) || string.IsNullOrWhiteSpace(description))
+                continue;
+
+            if (!byFileName.TryGetValue(NormalizeFileName(rom), out var game))
+                continue;
+
+            game.Description = description;
+            game.HasLocalizedDescription = true;
+            imported++;
+        }
+
+        return imported;
+    }
+
+    public async Task ExportLocalizedDescriptionsAsync(string xmlPath,
+        IEnumerable<GameMetadata> games, CancellationToken token = default)
+    {
+        var root = new XElement("gameList");
+        foreach (var game in games.Where(game => game.HasLocalizedDescription &&
+                     !string.IsNullOrWhiteSpace(game.Description)))
+        {
+            token.ThrowIfCancellationRequested();
+            var romFileName = Path.GetFileName(string.IsNullOrWhiteSpace(game.RomPath)
+                ? game.FileName
+                : game.RomPath.Replace('\\', '/'));
+            if (string.IsNullOrWhiteSpace(romFileName)) continue;
+
+            root.Add(new XElement("game",
+                new XElement("path", "./" + romFileName),
+                new XElement("desc", game.Description)));
+        }
+
+        var document = new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root);
+        var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        Directory.CreateDirectory(directory);
+        var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var writerSettings = new XmlWriterSettings
+            {
+                Async = true,
+                Indent = true,
+                Encoding = new System.Text.UTF8Encoding(false)
+            };
+            await using (var writer = XmlWriter.Create(temp, writerSettings))
+                document.Save(writer);
+            await BackupExistingGamelistAsync(xmlPath, token);
+            File.Move(temp, xmlPath, true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+    }
+
     public async Task ExportAsync(string xmlPath, IEnumerable<GameMetadata> games,
         CancellationToken token = default)
     {
