@@ -826,4 +826,9 @@ Failed: </value></data>
 Log location: </value></data>
   <data name="Legacy_0750" xml:space="preserve"><value>Log location: </value></data>
   <data name="Legacy_0751" xml:space="preserve"><value>Main application</value></data>
+  <data name="Legacy_0752" xml:space="preserve"><value>Select </value></data>
+  <data name="Legacy_0753" xml:space="preserve"><value> Game Match</value></data>
+  <data name="Legacy_0754" xml:space="preserve"><value>Bezel Frame</value></data>
+  <data name="Legacy_0755" xml:space="preserve"><value>Logo</value></data>
+  <data name="Legacy_0756" xml:space="preserve"><value>Clear Logo</value></data>
 </root>
