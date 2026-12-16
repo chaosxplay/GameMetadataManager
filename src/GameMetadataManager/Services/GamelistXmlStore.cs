@@ -44,7 +44,7 @@ public sealed class GamelistXmlStore
                 Genre = Value(element, "genre") ?? "",
                 Players = Value(element, "players") ?? "",
                 Rating = Value(element, "rating") ?? "",
-                HasProviderMetadata = string.Equals(Value(element, "gmm_metadata"), "true", StringComparison.OrdinalIgnoreCase),
+                HasProviderMetadata = string.Equals(Value(element, "gmm_metadata"), "true", StringComparison.OrdinalIgnoreCase) || HasMetadataContent(element),
                 PlatformId = ResolvePlatformId(xmlDirectory)
             };
             foreach (var field in ImportMediaFields)
@@ -119,7 +119,7 @@ public sealed class GamelistXmlStore
             game.Genre = OrCurrent(Value(element, "genre"), game.Genre);
             game.Players = OrCurrent(Value(element, "players"), game.Players);
             game.Rating = OrCurrent(Value(element, "rating"), game.Rating);
-            game.HasProviderMetadata |= string.Equals(Value(element, "gmm_metadata"), "true", StringComparison.OrdinalIgnoreCase);
+            game.HasProviderMetadata |= string.Equals(Value(element, "gmm_metadata"), "true", StringComparison.OrdinalIgnoreCase) || HasMetadataContent(element);
             foreach (var field in ImportMediaFields)
             {
                 var media = Value(element, field);
@@ -525,6 +525,10 @@ public sealed class GamelistXmlStore
         return PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(parent, StringComparison.OrdinalIgnoreCase))?.Id ?? "unknown";
     }
+
+    private static bool HasMetadataContent(XElement element) =>
+        new[] { "desc", "developer", "publisher", "releasedate", "genre", "players", "rating" }
+            .Any(field => !string.IsNullOrWhiteSpace(Value(element, field)));
 
     private static bool IsChineseCharacter(char value) => value is >= '\u3400' and <= '\u9FFF';
 
