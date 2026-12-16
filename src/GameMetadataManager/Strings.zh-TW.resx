@@ -464,4 +464,28 @@ Content-Type：{1}
   <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM 檔案不存在</value></data>
   <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB 需要 API Key。請先在「資料來源」頁面填寫 API Key，再開始刮削。</value></data>
   <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>尚未載入 gamelist.xml</value></data>
+  <data name="ArcadeDbClient_Message_001" xml:space="preserve"><value>ArcadeDB 仅支持使用官方 MAME ROM-set 名称查询。请将游戏平台指定为 Arcade，并确认 ROM 文件名与 MAME 短名称一致。</value></data>
+  <data name="ArcadeDbClient_Message_002" xml:space="preserve"><value>ArcadeDB 请求过于频繁（HTTP 429）。本次不会自动重试，请稍后再试。</value></data>
+  <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB 服务暂时不可用（HTTP 503），请稍后重试。</value></data>
+  <data name="ArcadeDbClient_Message_004" xml:space="preserve"><value>ArcadeDB 请求失败（HTTP {0}）。</value></data>
+  <data name="ArtworkSourceClient_Message_001" xml:space="preserve"><value>libretro thumbnails 尚未配置平台映射：{0}</value></data>
+  <data name="ArtworkSourceClient_Message_002" xml:space="preserve"><value>GameTDB 标识解析：平台={0}，ROM={1}，Game ID / Title ID={2}</value></data>
+  <data name="ArtworkSourceClient_Message_003" xml:space="preserve"><value>GameTDB 找到封面：{0}（HTTP {1}）</value></data>
+  <data name="ArtworkSourceClient_Message_004" xml:space="preserve"><value>GameTDB 未找到封面：{0}；测试结果：{1}</value></data>
+  <data name="ArtworkSourceClient_Message_005" xml:space="preserve"><value>NDS ROM 文件不存在。</value></data>
+  <data name="ArtworkSourceClient_Message_006" xml:space="preserve"><value>NDS ROM 文件过短，无法读取 0x0C 位置的 Game Code：{0}（扩展名 {1}，长度 {2} bytes）。</value></data>
+  <data name="ArtworkSourceClient_Message_007" xml:space="preserve"><value>无法从 NDS ROM 头部读取有效 Game Code：{0}（扩展名 {1}，文件长度 {2} bytes，偏移 0x0C 原始字节 {3}，ASCII 值 '{4}'）。请确认该文件是未损坏的原始 .nds ROM。</value></data>
+  <data name="IgdbClient_Message_001" xml:space="preserve"><value>请先在“资料来源”中填写 IGDB 的 Twitch Client ID 和 Client Secret。</value></data>
+  <data name="IgdbClient_Message_002" xml:space="preserve"><value>IGDB 搜索名称不能为空。</value></data>
+  <data name="IgdbClient_Message_003" xml:space="preserve"><value>GMM 平台“{0}”尚无定义。</value></data>
+  <data name="IgdbClient_Message_004" xml:space="preserve"><value>IGDB 平台目录中有多个项目与“{0}”完全匹配，为避免跨平台误刮削已停止。</value></data>
+  <data name="IgdbClient_Message_005" xml:space="preserve"><value>IGDB 平台目录中有多个项目匹配“{0}”，无法安全确定平台 ID。</value></data>
+  <data name="IgdbClient_Message_006" xml:space="preserve"><value>IGDB 无法识别 GMM 平台“{0}”（{1}）。已检查平台目录和别名；为避免返回其他平台的游戏，已停止查询。</value></data>
+  <data name="IgdbClient_Message_007" xml:space="preserve"><value>Twitch OAuth 获取 IGDB 访问令牌失败（HTTP {0}）。</value></data>
+  <data name="IgdbClient_Message_008" xml:space="preserve"><value>IGDB 请求频率超过限制（HTTP 429）。官方限制为每秒 4 次，请稍后重试。</value></data>
+  <data name="IgdbClient_Message_009" xml:space="preserve"><value>IGDB API 请求失败（HTTP {0}）：{1}</value></data>
+  <data name="LaunchBoxClient_Message_001" xml:space="preserve"><value>指定的 LaunchBox Metadata 数据库文件不存在：</value></data>
+  <data name="LaunchBoxClient_Message_002" xml:space="preserve"><value>LaunchBox Metadata.zip 体积异常（{0} bytes），已取消下载。</value></data>
+  <data name="LaunchBoxClient_Message_003" xml:space="preserve"><value>LaunchBox Metadata.zip 中没有 Metadata.xml，无法导入游戏资料。</value></data>
+  <data name="LaunchBoxClient_Message_004" xml:space="preserve"><value>LaunchBox 本地索引没有游戏记录。</value></data>
 </root>
