@@ -1140,4 +1140,7 @@ Content-Type：{1}
   <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>SourceSettings_Error_TestNotSupported</value></data>
   <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>SourceSettings_Title_ConnectionTest</value></data>
   <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>SourceSettings_Title_ConnectionTestFailed</value></data>
+  <data name="Credential_ClientId" xml:space="preserve"><value>Credential_ClientId</value></data>
+  <data name="Credential_ClientSecret" xml:space="preserve"><value>Credential_ClientSecret</value></data>
+  <data name="Credential_ApiKey" xml:space="preserve"><value>Credential_ApiKey</value></data>
 </root>
