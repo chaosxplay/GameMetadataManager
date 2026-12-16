@@ -64,6 +64,12 @@ $legacyKeys = @($legacyMap.Values)
 if ($legacyKeys.Count -ne ($legacyKeys | Select-Object -Unique).Count) {
     throw "The legacy localization map contains duplicate resource keys."
 }
+$legacyResourceKeys = @($base.Entries.Keys | Where-Object { $_.StartsWith("Legacy_", [StringComparison]::Ordinal) })
+$unmappedLegacy = @($legacyResourceKeys | Where-Object { -not ($legacyKeys -contains $_) })
+if ($unmappedLegacy.Count -gt 0) {
+    throw "Unmapped legacy resource keys: $($unmappedLegacy -join ', ')"
+}
+
 foreach ($sourceText in $legacyMap.Keys) {
     $key = [string]$legacyMap[$sourceText]
     if (-not $key.StartsWith("Legacy_", [StringComparison]::Ordinal)) {
