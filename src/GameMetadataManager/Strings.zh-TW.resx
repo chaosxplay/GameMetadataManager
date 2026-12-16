@@ -494,4 +494,20 @@ Content-Type：{1}
   <data name="Gemini_Error_EmptyOrTruncated" xml:space="preserve"><value>模型 {0} 傳回空譯文或因 MAX_TOKENS 截斷（finishReason={1}）。</value></data>
   <data name="Gemini_Error_Api" xml:space="preserve"><value>Gemini 模型 {0} API {1}: {2}</value></data>
   <data name="Gemini_Error_Http" xml:space="preserve"><value>模型 {0} 最終傳回 HTTP {1}。</value></data>
+  <data name="MobyGamesClient_Message_001" xml:space="preserve"><value>请先在“资料来源”中填写 MobyGames API Key。该 API 需要有效订阅。</value></data>
+  <data name="MobyGamesClient_Message_002" xml:space="preserve"><value>MobyGames 搜索名称不能为空。</value></data>
+  <data name="MobyGamesClient_Message_003" xml:space="preserve"><value>GMM 平台“{0}”尚无定义。</value></data>
+  <data name="MobyGamesClient_Message_004" xml:space="preserve"><value>MobyGames API v2 请求失败（HTTP {0}）：{1}</value></data>
+  <data name="NetworkHttpClientFactory_Message_001" xml:space="preserve"><value>已启用 SOCKS5 代理，请填写代理服务器地址。</value></data>
+  <data name="NetworkHttpClientFactory_Message_002" xml:space="preserve"><value>SOCKS5 代理端口必须是 1 到 65535 之间的整数。</value></data>
+  <data name="NetworkHttpClientFactory_Message_003" xml:space="preserve"><value>已启用网络代理，请填写代理服务器地址。</value></data>
+  <data name="NetworkHttpClientFactory_Message_004" xml:space="preserve"><value>代理类型仅支持 SOCKS5、HTTP、HTTPS 或不使用代理。</value></data>
+  <data name="NetworkHttpClientFactory_Message_005" xml:space="preserve"><value>SOCKS5 代理要求用户名和密码认证。</value></data>
+  <data name="NetworkHttpClientFactory_Message_006" xml:space="preserve"><value>SOCKS5 用户名或密码长度超出协议限制。</value></data>
+  <data name="NetworkHttpClientFactory_Message_007" xml:space="preserve"><value>SOCKS5 用户名或密码认证失败。</value></data>
+  <data name="NetworkHttpClientFactory_Message_008" xml:space="preserve"><value>SOCKS5 返回不支持的认证方式：{0}。</value></data>
+  <data name="NetworkHttpClientFactory_Message_009" xml:space="preserve"><value>SOCKS5 连接目标失败，返回代码：{0}。</value></data>
+  <data name="NetworkHttpClientFactory_Message_010" xml:space="preserve"><value>SOCKS5 返回了无效的地址类型。</value></data>
+  <data name="PcStoreClient_Message_001" xml:space="preserve"><value>SteamGridDB API Key 无效或已失效（HTTP 401）。</value></data>
+  <data name="PcStoreClient_Message_002" xml:space="preserve"><value>SteamGridDB 返回多个相似游戏，但没有标题完全匹配项。为避免下载错误游戏的图片，请先确认 ROM 对应的游戏名称。</value></data>
 </root>
