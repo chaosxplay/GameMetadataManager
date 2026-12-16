@@ -1321,4 +1321,28 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM file does not exist</value></data>
   <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB requires an API Key. Enter it on the Metadata Sources page before scraping.</value></data>
   <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>No gamelist.xml loaded yet</value></data>
+  <data name="ArcadeDbClient_Message_001" xml:space="preserve"><value>ArcadeDB only supports lookups by official MAME ROM-set names. Set the platform to Arcade and make sure the ROM filename matches the MAME short name.</value></data>
+  <data name="ArcadeDbClient_Message_002" xml:space="preserve"><value>ArcadeDB request rate limit exceeded (HTTP 429). This request will not be retried automatically; try again later.</value></data>
+  <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB is temporarily unavailable (HTTP 503). Try again later.</value></data>
+  <data name="ArcadeDbClient_Message_004" xml:space="preserve"><value>ArcadeDB request failed (HTTP {0}).</value></data>
+  <data name="ArtworkSourceClient_Message_001" xml:space="preserve"><value>No platform mapping is configured for libretro thumbnails: {0}</value></data>
+  <data name="ArtworkSourceClient_Message_002" xml:space="preserve"><value>GameTDB identifier parsing: platform={0}; ROM={1}; Game ID / Title ID={2}</value></data>
+  <data name="ArtworkSourceClient_Message_003" xml:space="preserve"><value>GameTDB cover found: {0} (HTTP {1})</value></data>
+  <data name="ArtworkSourceClient_Message_004" xml:space="preserve"><value>GameTDB cover not found: {0}; test result: {1}</value></data>
+  <data name="ArtworkSourceClient_Message_005" xml:space="preserve"><value>NDS ROM file does not exist.</value></data>
+  <data name="ArtworkSourceClient_Message_006" xml:space="preserve"><value>NDS ROM file is too short to read the Game Code at offset 0x0C: {0} (extension {1}, length {2} bytes).</value></data>
+  <data name="ArtworkSourceClient_Message_007" xml:space="preserve"><value>Could not read a valid Game Code from the NDS ROM header: {0} (extension {1}, file length {2} bytes, raw bytes at offset 0x0C: {3}, ASCII value '{4}'). Make sure this is an intact original .nds ROM.</value></data>
+  <data name="IgdbClient_Message_001" xml:space="preserve"><value>Enter the IGDB Twitch Client ID and Client Secret on the Metadata Sources page first.</value></data>
+  <data name="IgdbClient_Message_002" xml:space="preserve"><value>The IGDB search title cannot be empty.</value></data>
+  <data name="IgdbClient_Message_003" xml:space="preserve"><value>GMM platform &quot;{0}&quot; has no definition.</value></data>
+  <data name="IgdbClient_Message_004" xml:space="preserve"><value>Multiple entries in the IGDB platform catalog exactly match &quot;{0}&quot;. Scraping has been stopped to avoid a cross-platform mismatch.</value></data>
+  <data name="IgdbClient_Message_005" xml:space="preserve"><value>Multiple entries in the IGDB platform catalog match &quot;{0}&quot;; the platform ID cannot be determined safely.</value></data>
+  <data name="IgdbClient_Message_006" xml:space="preserve"><value>IGDB does not recognize GMM platform &quot;{0}&quot; ({1}). The platform catalog and aliases were checked; the query was stopped to avoid returning games from another platform.</value></data>
+  <data name="IgdbClient_Message_007" xml:space="preserve"><value>Twitch OAuth failed to obtain an IGDB access token (HTTP {0}).</value></data>
+  <data name="IgdbClient_Message_008" xml:space="preserve"><value>IGDB rate limit exceeded (HTTP 429). The official limit is 4 requests per second; try again later.</value></data>
+  <data name="IgdbClient_Message_009" xml:space="preserve"><value>IGDB API request failed (HTTP {0}): {1}</value></data>
+  <data name="LaunchBoxClient_Message_001" xml:space="preserve"><value>The specified LaunchBox Metadata database file does not exist: </value></data>
+  <data name="LaunchBoxClient_Message_002" xml:space="preserve"><value>LaunchBox Metadata.zip has an unexpected size ({0} bytes); the download was cancelled.</value></data>
+  <data name="LaunchBoxClient_Message_003" xml:space="preserve"><value>Metadata.xml was not found in LaunchBox Metadata.zip; game metadata cannot be imported.</value></data>
+  <data name="LaunchBoxClient_Message_004" xml:space="preserve"><value>The local LaunchBox index contains no game records.</value></data>
 </root>
