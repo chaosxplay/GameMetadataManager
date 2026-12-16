@@ -538,4 +538,6 @@ Content-Type：{1}
   <data name="TheGamesDbClient_Message_009" xml:space="preserve"><value>TheGamesDB 请求频率或月度额度已达到限制（HTTP 429）。请检查 API 配额后再试。</value></data>
   <data name="TheGamesDbClient_Message_010" xml:space="preserve"><value>TheGamesDB API 请求失败（HTTP {0}）。{1}</value></data>
   <data name="RomScanner_Message_001" xml:space="preserve"><value>目录不存在：{0}</value></data>
+  <data name="AppPaths_InvalidProviderOrPlatformFolder" xml:space="preserve"><value>平台或來源名稱無效，無法建立 unknown 或空名稱資料夾。</value></data>
+  <data name="AppPaths_InvalidFolderName" xml:space="preserve"><value>資料夾名稱無效。</value></data>
 </root>
