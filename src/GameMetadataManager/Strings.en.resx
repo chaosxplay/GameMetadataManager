@@ -15,8 +15,8 @@
   <data name="Page_OtherSettings_Description" xml:space="preserve"><value>Configure the interface language and global network connection.</value></data>
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>General &amp; Network</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>Interface Language:</value></data>
-  <data name="Language_Simplified" xml:space="preserve"><value>Simplified Chinese</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>Traditional Chinese (Taiwan)</value></data>
+  <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
   <data name="Language_English" xml:space="preserve"><value>English</value></data>
   <data name="Label_ProxyType" xml:space="preserve"><value>Proxy Type:</value></data>
   <data name="Label_ProxyAddress" xml:space="preserve"><value>Server Address:</value></data>
@@ -928,4 +928,56 @@ Log location: </value></data>
   <data name="Legacy_0851" xml:space="preserve"><value>Basic Metadata</value></data>
   <data name="Legacy_0852" xml:space="preserve"><value>Rating (0–5 stars)</value></data>
   <data name="Legacy_0853" xml:space="preserve"><value>Delete</value></data>
+  
+  
+  
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Select {0} match</value></data>
+  <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>Game name</value></data>
+  <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>Country / region</value></data>
+  <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
+  <data name="Dialog_MatchSelection_Column_Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>Use this match</value></data>
+  <data name="Dialog_MatchSelection_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Dialog_MatchSelection_Heading" xml:space="preserve"><value>The name search for “{0}” returned {1} candidates. Verify the game name, country/region, and language before selecting one.</value></data>
+  <data name="Group_ChineseHelpers" xml:space="preserve"><value>Chinese-language helpers</value></data>
+  <data name="Group_RomNameCN" xml:space="preserve"><value>RomNameCN Chinese title matching</value></data>
+  <data name="RomNameCN_Description" xml:space="preserve"><value>Data source: RomNameCN open-source project. Thanks to its authors and contributors for maintaining Chinese game titles.
+
+Data directory: {0}
+Arcade platforms also check arcade.csv, cps1.csv, cps2.csv, and cps3.csv.</value></data>
+  <data name="RomNameCN_Button_Match" xml:space="preserve"><value>Match Chinese titles</value></data>
+  <data name="RomNameCN_ProjectLink" xml:space="preserve"><value>RomNameCN project page</value></data>
+  <data name="RomNameCN_NoGames_Title" xml:space="preserve"><value>No game records</value></data>
+  <data name="RomNameCN_NoGames_Prompt" xml:space="preserve"><value>Scan a ROM folder or import a gamelist.xml first.</value></data>
+  <data name="RomNameCN_UnknownPlatform_Title" xml:space="preserve"><value>Platform required</value></data>
+  <data name="RomNameCN_UnknownPlatform_Prompt" xml:space="preserve"><value>{0} game(s) still have an unknown platform, so GMM cannot determine which RomNameCN data table to load.
+
+Select the platform from the Platform list at the top of this page, then click Match Chinese titles. GMM will not try to download or look for unknown.csv.</value></data>
+  <data name="RomNameCN_Status_Matching" xml:space="preserve"><value>Matching local RomNameCN data…</value></data>
+  <data name="RomNameCN_Log_AssignUnknown" xml:space="preserve"><value>RomNameCN: assigning {0} game(s) with an unknown platform to the current platform {1}.</value></data>
+  <data name="RomNameCN_Log_UsingLocalTables" xml:space="preserve"><value>RomNameCN: using local platform tables only: {0}</value></data>
+  <data name="RomNameCN_Status_Applied" xml:space="preserve"><value>RomNameCN applied {0} Chinese title(s) (save gamelist.xml)</value></data>
+  <data name="RomNameCN_Missing_None" xml:space="preserve"><value>None</value></data>
+  <data name="RomNameCN_Missing_UnknownPlatform" xml:space="preserve"><value>Unknown platform (select a platform above)</value></data>
+  <data name="RomNameCN_Missing_NoTable" xml:space="preserve"><value>{0} (no RomNameCN table available for this platform)</value></data>
+  <data name="RomNameCN_Missing_WithFiles" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="RomNameCN_Log_Result" xml:space="preserve"><value>RomNameCN results: applied {0}, loaded platform tables {1}, missing platform tables {2}, unmatched games {3}.</value></data>
+  <data name="RomNameCN_Result_Prompt" xml:space="preserve"><value>Chinese title matching completed.
+Applied: {0}
+Local data tables loaded: {1}
+Platform tables missing: {2}
+Unmatched games: {3}
+Name conflicts: {4}
+
+Missing data tables: {5}
+
+Data source: RomNameCN open-source project (https://github.com/yingw/rom-name-cn)
+Data directory: {6}
+
+Save gamelist.xml now?</value></data>
+  <data name="RomNameCN_Result_Title" xml:space="preserve"><value>Chinese title matching results</value></data>
+  <data name="RomNameCN_Status_Failed" xml:space="preserve"><value>Failed to apply RomNameCN Chinese titles</value></data>
+  <data name="RomNameCN_Log_Error" xml:space="preserve"><value>RomNameCN error: </value></data>
+  <data name="RomNameCN_Error_Title" xml:space="preserve"><value>RomNameCN error</value></data>
 </root>

@@ -16,7 +16,7 @@
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>常规与网络</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>界面语言：</value></data>
   <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文（台灣）</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
   <data name="Label_ProxyType" xml:space="preserve"><value>代理类型：</value></data>
   <data name="Label_ProxyAddress" xml:space="preserve"><value>服务器地址：</value></data>
   <data name="Label_ProxyPort" xml:space="preserve"><value>端口：</value></data>
@@ -928,4 +928,56 @@
   <data name="Legacy_0851" xml:space="preserve"><value>基本资料</value></data>
   <data name="Legacy_0852" xml:space="preserve"><value>评分（星级，0–5）</value></data>
   <data name="Legacy_0853" xml:space="preserve"><value>删除</value></data>
+  
+  
+  
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>选择 {0} 匹配</value></data>
+  <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>游戏名称</value></data>
+  <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>国家/地区版本</value></data>
+  <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>语言版本</value></data>
+  <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>发行日期</value></data>
+  <data name="Dialog_MatchSelection_Column_Players" xml:space="preserve"><value>玩家人数</value></data>
+  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>使用此匹配</value></data>
+  <data name="Dialog_MatchSelection_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Dialog_MatchSelection_Heading" xml:space="preserve"><value>名称搜索“{0}”返回 {1} 个候选项。请核对游戏名称、国家/地区版本和语言版本后再选择。</value></data>
+  <data name="Group_ChineseHelpers" xml:space="preserve"><value>中文区辅助功能</value></data>
+  <data name="Group_RomNameCN" xml:space="preserve"><value>RomNameCN 中文名称匹配</value></data>
+  <data name="RomNameCN_Description" xml:space="preserve"><value>数据来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。
+
+数据目录：{0}
+街机平台将同时查询 arcade.csv、cps1.csv、cps2.csv、cps3.csv。</value></data>
+  <data name="RomNameCN_Button_Match" xml:space="preserve"><value>匹配中文名称</value></data>
+  <data name="RomNameCN_ProjectLink" xml:space="preserve"><value>RomNameCN 项目主页</value></data>
+  <data name="RomNameCN_NoGames_Title" xml:space="preserve"><value>没有游戏记录</value></data>
+  <data name="RomNameCN_NoGames_Prompt" xml:space="preserve"><value>请先扫描 ROM 目录或导入 gamelist.xml。</value></data>
+  <data name="RomNameCN_UnknownPlatform_Title" xml:space="preserve"><value>需要指定游戏平台</value></data>
+  <data name="RomNameCN_UnknownPlatform_Prompt" xml:space="preserve"><value>当前有 {0} 个游戏的平台仍为 unknown，程序无法判断应加载哪一份 RomNameCN 数据。
+
+请先在本页顶部“游戏平台”下拉框中明确选择游戏平台，然后再点击“匹配中文名称”。不会再尝试下载或查找 unknown.csv。</value></data>
+  <data name="RomNameCN_Status_Matching" xml:space="preserve"><value>正在匹配本地 RomNameCN 数据…</value></data>
+  <data name="RomNameCN_Log_AssignUnknown" xml:space="preserve"><value>RomNameCN：将 {0} 个未识别平台的游戏按当前平台设置为 {1}。</value></data>
+  <data name="RomNameCN_Log_UsingLocalTables" xml:space="preserve"><value>RomNameCN：仅使用本地平台表：{0}</value></data>
+  <data name="RomNameCN_Status_Applied" xml:space="preserve"><value>RomNameCN 已应用 {0} 个中文名称（请保存 gamelist.xml）</value></data>
+  <data name="RomNameCN_Missing_None" xml:space="preserve"><value>无</value></data>
+  <data name="RomNameCN_Missing_UnknownPlatform" xml:space="preserve"><value>未识别平台（请在顶部选择平台）</value></data>
+  <data name="RomNameCN_Missing_NoTable" xml:space="preserve"><value>{0}（RomNameCN 暂无对应数据表）</value></data>
+  <data name="RomNameCN_Missing_WithFiles" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="RomNameCN_Log_Result" xml:space="preserve"><value>RomNameCN 结果：应用 {0}，读取平台表 {1}，缺少平台表 {2}，未匹配游戏 {3}。</value></data>
+  <data name="RomNameCN_Result_Prompt" xml:space="preserve"><value>中文名称匹配完成。
+已应用：{0}
+已读取本地数据表：{1}
+缺少平台数据表：{2}
+未匹配游戏：{3}
+名称冲突：{4}
+
+缺少的数据表：{5}
+
+数据来源：RomNameCN 开源项目（https://github.com/yingw/rom-name-cn）
+数据目录：{6}
+
+是否现在保存 gamelist.xml？</value></data>
+  <data name="RomNameCN_Result_Title" xml:space="preserve"><value>中文名称匹配结果</value></data>
+  <data name="RomNameCN_Status_Failed" xml:space="preserve"><value>RomNameCN 中文名称应用失败</value></data>
+  <data name="RomNameCN_Log_Error" xml:space="preserve"><value>RomNameCN 应用异常：</value></data>
+  <data name="RomNameCN_Error_Title" xml:space="preserve"><value>中文名称应用失败</value></data>
 </root>
