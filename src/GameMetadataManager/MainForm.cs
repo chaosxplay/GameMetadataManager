@@ -2203,9 +2203,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             existingPath ??= FindExistingMediaFile(mediaFolder,
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
                 media.Key);
-            if (game.Media.TryGetValue(media.Key, out storedPath) && existingPath is null &&
-                !string.IsNullOrWhiteSpace(storedPath))
-                Log(UiText.Format("MainForm_Message_051", game.Name, media.Key));
             if (existingPath is not null)
             {
                 game.Media[media.Key] = existingPath;
