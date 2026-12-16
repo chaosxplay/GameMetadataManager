@@ -17,7 +17,7 @@ public sealed class RomScanner
         CancellationToken cancellationToken = default)
     {
         if (!Directory.Exists(folder))
-            throw new DirectoryNotFoundException($"目录不存在：{folder}");
+            throw new DirectoryNotFoundException(GameMetadataManager.UiText.Format("RomScanner_Message_001", folder));
 
         var platform = PlatformDefinition.All.FirstOrDefault(p =>
             string.Equals(p.Id, platformId, StringComparison.OrdinalIgnoreCase));
