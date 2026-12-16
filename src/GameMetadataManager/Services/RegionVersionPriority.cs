@@ -26,7 +26,7 @@ public static class RegionVersionPriority
     {
         var key = NormalizeRegion(region);
         var order = GetOrder(settings, provider);
-        var index = order.IndexOf(key);
+        var index = Array.IndexOf(order.ToArray(), key);
         return index >= 0 ? index : order.Count;
     }
 
