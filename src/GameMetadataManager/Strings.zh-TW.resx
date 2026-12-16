@@ -169,4 +169,5 @@ Content-Type：{1}
   <data name="Runtime_PlatformUndetermined" xml:space="preserve"><value>未能確定</value></data>
   <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>目前工作清單為：</value></data>
   <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>是否先儲存目前清單？</value></data>
+  <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>目前工作清單為：&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;即將切換至 {1} 獨立資料清單：&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;是否先儲存目前清單？</value></data>
 </root>
