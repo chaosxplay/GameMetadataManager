@@ -1043,4 +1043,63 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>Unable to read a valid 6-character Game ID from the Wii/GameCube disc image header. Verify that the image is a valid ISO/GCM/WBFS/WIA/RVZ file.</value></data>
   <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>The ROM file extension {0} does not match the selected 3DS platform. Check the platform selection; GameTDB does not support GBA games.</value></data>
   <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key validation failed: {0}</value></data>
+  <data name="MediaSelection_OverwriteExisting" xml:space="preserve"><value>覆蓋已存在的本機媒體檔案</value></data>
+  <data name="MediaSelection_Title" xml:space="preserve"><value>選擇要下載的遊戲媒體</value></data>
+  <data name="MediaSelection_Category_Image" xml:space="preserve"><value>遊戲封面（正面盒圖）</value></data>
+  <data name="MediaSelection_Category_Screenshot" xml:space="preserve"><value>遊戲截圖</value></data>
+  <data name="MediaSelection_Category_Titlescreen" xml:space="preserve"><value>標題畫面</value></data>
+  <data name="MediaSelection_Category_Wheel" xml:space="preserve"><value>Wheel 標誌</value></data>
+  <data name="MediaSelection_Category_Marquee" xml:space="preserve"><value>Marquee 標誌</value></data>
+  <data name="MediaSelection_Category_Fanart" xml:space="preserve"><value>Fan Art 背景圖</value></data>
+  <data name="MediaSelection_Category_Video" xml:space="preserve"><value>遊戲預覽影片（MP4）</value></data>
+  <data name="MediaSelection_Category_Manual" xml:space="preserve"><value>遊戲手冊（PDF）</value></data>
+  <data name="MediaSelection_Button_Download" xml:space="preserve"><value>開始下載</value></data>
+  <data name="MediaSelection_Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="MediaSelection_Button_SelectAll" xml:space="preserve"><value>全選</value></data>
+  <data name="MediaSelection_Button_Clear" xml:space="preserve"><value>清空</value></data>
+  <data name="Network_Title" xml:space="preserve"><value>網路設定</value></data>
+  <data name="Network_Placeholder_Address" xml:space="preserve"><value>例如：127.0.0.1 或 proxy.example.com</value></data>
+  <data name="Network_Placeholder_Port" xml:space="preserve"><value>例如：7890</value></data>
+  <data name="Network_Placeholder_Optional" xml:space="preserve"><value>選填</value></data>
+  <data name="Network_Placeholder_OptionalEncrypted" xml:space="preserve"><value>選填，儲存時加密</value></data>
+  <data name="Network_Group_ProxyServer" xml:space="preserve"><value>Proxy 伺服器</value></data>
+  <data name="Network_Hint_Protocols" xml:space="preserve"><value>HTTP / HTTPS / SOCKS5</value></data>
+  <data name="Network_Hint_Host" xml:space="preserve"><value>IP 或網域名稱</value></data>
+  <data name="Network_Hint_PortRange" xml:space="preserve"><value>1–65535</value></data>
+  <data name="Network_Button_Save" xml:space="preserve"><value>儲存</value></data>
+  <data name="Network_Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SourceCategory_Metadata" xml:space="preserve"><value>遊戲基本資料（名稱、簡介、開發商、發行商、日期、類型、評分等）</value></data>
+  <data name="SourceCategory_MetadataPlayers" xml:space="preserve"><value>遊戲基本資料（名稱、簡介、開發商、發行商、日期、類型、玩家人數、評分等）</value></data>
+  <data name="SourceCategory_MetadataArcade" xml:space="preserve"><value>遊戲基本資料（名稱、簡介、製造商、年份、類型、玩家人數、評分等）</value></data>
+  <data name="SourceCategory_Image" xml:space="preserve"><value>遊戲封面</value></data>
+  <data name="SourceCategory_Screenshot" xml:space="preserve"><value>遊戲截圖</value></data>
+  <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>標題畫面</value></data>
+  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel 標誌</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee 標誌</value></data>
+  <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan Art 背景圖</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Bezel 模擬器邊框</value></data>
+  <data name="SourceCategory_Video" xml:space="preserve"><value>遊戲預覽影片</value></data>
+  <data name="SourceCategory_Manual" xml:space="preserve"><value>遊戲手冊</value></data>
+  <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo 標誌</value></data>
+  <data name="SourceCategory_Banner" xml:space="preserve"><value>Banner 標誌</value></data>
+  <data name="SourceCategory_Decal" xml:space="preserve"><value>Decal / Wheel 標誌</value></data>
+  <data name="SourceCategory_MachineFanart" xml:space="preserve"><value>機台 / Fan Art 圖片</value></data>
+  <data name="SourceCategory_Artwork" xml:space="preserve"><value>Artwork 背景圖</value></data>
+  <data name="SourceCategory_Grid" xml:space="preserve"><value>Grid 封面</value></data>
+  <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero 背景圖</value></data>
+  <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon 圖示</value></data>
+  <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>涵蓋眾多復古遊戲平台，優先透過 ROM 雜湊識別遊戲；提供文字資料及多種遊戲媒體。</value></data>
+  <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>由社群維護的多平台遊戲資料庫，依遊戲名稱和平台查詢，提供基本資料及常見封面、截圖等媒體。</value></data>
+  <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>大型社群遊戲資料庫，涵蓋家用主機、掌機和 PC 遊戲；下載官方 XML 資料包並在本機建立索引後進行比對。</value></data>
+  <data name="SourceProvider_ArcadeDB" xml:space="preserve"><value>專注街機和 MAME 遊戲，使用 ROM-set 短檔名比對，可提供街機資料、機台圖片及相關媒體。</value></data>
+  <data name="SourceProvider_GitHub_Raw" xml:space="preserve"><value>直接搜尋 libretro-thumbnails 官方縮圖儲存庫，依平台和 ROM 檔名取得封面、截圖、標題畫面及 Logo；不提供文字資料。</value></data>
+  <data name="SourceProvider_SteamGridDB" xml:space="preserve"><value>由玩家社群維護的高品質遊戲美術資源庫，提供 Grid 封面、Hero 背景、Logo 和 Icon；僅提供圖片資源。</value></data>
+  <data name="SourceProvider_IGDB" xml:space="preserve"><value>涵蓋現代及經典遊戲的綜合資料庫，提供豐富的文字資料、評分和遊戲美術；需要 Twitch Developer OAuth 憑據。</value></data>
+  <data name="SourceProvider_MobyGames" xml:space="preserve"><value>著重遊戲歷史檔案和詳細發行資訊，提供基本資料、封面與截圖；API 存取需要有效訂閱。</value></data>
+  <data name="SourceProvider_Steam" xml:space="preserve"><value>使用 Valve Steam 商店介面查詢 PC 遊戲資料、封面和截圖；僅適用於 Steam 商店收錄的 PC 遊戲。</value></data>
+  <data name="SourceProvider_GOG" xml:space="preserve"><value>面向 GOG 商店及經典 PC 遊戲，查詢商品資料、封面和截圖；使用的公開商店介面可能隨服務調整。</value></data>
+  <data name="SourceProvider_GameTDB" xml:space="preserve"><value>專注 Nintendo 遊戲封面，依據 NDS、3DS、Wii 和 GameCube ROM 中的遊戲識別碼精確查找；目前僅提供封面。</value></data>
+  <data name="SourceProvider_HFSDB" xml:space="preserve"><value>HFSDB 尚未整合實際查詢和媒體下載功能，目前無法使用。</value></data>
+  <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>尚未完成正式驗證，目前無法用於刮削。</value></data>
+  <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>尚未整合實際查詢和媒體下載功能。</value></data>
 </root>
