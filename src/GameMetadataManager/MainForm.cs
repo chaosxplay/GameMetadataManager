@@ -624,7 +624,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 Tag = source,
                 ForeColor = source.IsAvailable ? SystemColors.WindowText : SystemColors.GrayText,
-                ToolTipText = source.IsAvailable ? source.Name : source.UnavailableReason
+                ToolTipText = source.IsAvailable ? source.Name : UiText.Get(source.UnavailableReason)
             }).ToArray());
         var providerGroup = new GroupBox
         {
