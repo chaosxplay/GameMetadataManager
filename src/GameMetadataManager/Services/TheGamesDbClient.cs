@@ -30,7 +30,7 @@ public sealed class TheGamesDbClient : IDisposable
         ArgumentNullException.ThrowIfNull(settings);
         if (!settings.ApiCredentials.TryGetValue("TheGamesDB.ApiKey", out var apiKey) ||
             string.IsNullOrWhiteSpace(apiKey))
-            throw new InvalidOperationException("请先在“资料来源”中填写 TheGamesDB API Key。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("ExternalScrape_TheGamesDB_ApiKeyRequired"));
         _apiKey = apiKey.Trim();
         _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
     }
