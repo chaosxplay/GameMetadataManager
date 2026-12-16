@@ -16,7 +16,7 @@
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>常规与网络</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>界面语言：</value></data>
   <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文（台灣）</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
   <data name="Label_ProxyType" xml:space="preserve"><value>代理类型：</value></data>
   <data name="Label_ProxyAddress" xml:space="preserve"><value>服务器地址：</value></data>
   <data name="Label_ProxyPort" xml:space="preserve"><value>端口：</value></data>
@@ -928,9 +928,9 @@
   <data name="Legacy_0851" xml:space="preserve"><value>基本资料</value></data>
   <data name="Legacy_0852" xml:space="preserve"><value>评分（星级，0–5）</value></data>
   <data name="Legacy_0853" xml:space="preserve"><value>删除</value></data>
-  <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
-  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  
+  
+  
   <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>选择 {0} 匹配</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>游戏名称</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>国家/地区版本</value></data>
