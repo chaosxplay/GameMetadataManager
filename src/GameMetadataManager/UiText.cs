@@ -38,6 +38,9 @@ internal static class UiText
     public static string GetInvariant(string key) =>
         Resources.GetString(key, CultureInfo.GetCultureInfo("zh-CN")) ?? key;
 
+    public static string FormatInvariant(string key, params object?[] args) =>
+        string.Format(CultureInfo.InvariantCulture, GetInvariant(key), args);
+
     public static string ToTraditionalChinese(string? value)
     {
         if (string.IsNullOrEmpty(value) || !value.Any(ch => ch is >= '\u3400' and <= '\u9fff'))
