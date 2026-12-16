@@ -3815,7 +3815,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         try
                         {
                             token.ThrowIfCancellationRequested();
-                            var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game));
+                            var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game), "ScreenScraper");
                             var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
                             Directory.CreateDirectory(mediaFolder);
                             var existingPath = game.Media.TryGetValue(media.Key, out var savedPath)
@@ -3970,7 +3970,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 await _settingsStore.SaveAsync(settings);
             }
 
-            var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game));
+            var platformFolder = Path.Combine(settings.OutputFolder, GetScrapePlatformId(game), "ScreenScraper");
             Directory.CreateDirectory(platformFolder);
             var fileBaseName = Path.GetFileNameWithoutExtension(
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
