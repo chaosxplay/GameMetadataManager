@@ -275,7 +275,7 @@ internal sealed class SourceSettingsForm : UserControl
                     using (var launchBoxHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(10)))
                     {
                         var databasePath = await launchBox.EnsureDatabaseAsync(launchBoxHttp);
-                        message = "LaunchBox Metadata 数据库可读取。\r\n" + databasePath;
+                        message = UiText.Format("SourceSettings_Result_LaunchBoxDb", databasePath);
                     }
                     break;
                 case "GOG":
@@ -316,7 +316,7 @@ internal sealed class SourceSettingsForm : UserControl
                     break;
                 case "ArcadeDB":
                     if (LocalizedMessageBox.Show(this,
-                        "Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？",
+                        UiText.Get("SourceSettings_ArcadeDB_Consent"),
                         UiText.Get("SourceSettings_ArcadeDB_ConsentTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     {
                         message = UiText.Get("SourceSettings_ArcadeDB_ContactFirst");
