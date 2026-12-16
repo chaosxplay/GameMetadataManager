@@ -33,7 +33,7 @@ public sealed class IgdbClient : IDisposable
             string.IsNullOrWhiteSpace(clientId) ||
             !settings.ApiCredentials.TryGetValue("IGDB.ClientSecret", out var clientSecret) ||
             string.IsNullOrWhiteSpace(clientSecret))
-            throw new InvalidOperationException("请先在“资料来源”中填写 IGDB 的 Twitch Client ID 和 Client Secret。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("IgdbClient_Message_001"));
 
         _clientId = clientId.Trim();
         _clientSecret = clientSecret.Trim();
@@ -51,12 +51,12 @@ public sealed class IgdbClient : IDisposable
         string searchName, string gmmPlatformId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(searchName))
-            throw new ArgumentException("IGDB 搜索名称不能为空。", nameof(searchName));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("IgdbClient_Message_002"), nameof(searchName));
 
         var platform = PlatformDefinition.All.FirstOrDefault(item =>
             item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
         if (platform is null)
-            throw new InvalidOperationException($"GMM 平台“{gmmPlatformId}”尚无定义。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Format("IgdbClient_Message_003", gmmPlatformId));
 
         var escaped = EscapeApicalypse(searchName);
         var platformId = await ResolvePlatformIdAsync(platform, cancellationToken);
@@ -92,7 +92,7 @@ public sealed class IgdbClient : IDisposable
         if (exact.Length == 1) return exact[0];
         if (exact.Length > 1)
             throw new InvalidOperationException(
-                $"IGDB 平台目录中有多个项目与“{platform.DisplayName}”完全匹配，为避免跨平台误刮削已停止。");
+                GameMetadataManager.UiText.Format("IgdbClient_Message_004", platform.DisplayName));
 
         var aliases = ProviderPlatformMappings.GetAliases("IGDB", platform.Id, platform.DisplayName)
             .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
@@ -101,9 +101,9 @@ public sealed class IgdbClient : IDisposable
         if (matches.Length == 1) return matches[0];
         if (matches.Length > 1)
             throw new InvalidOperationException(
-                $"IGDB 平台目录中有多个项目匹配“{platform.DisplayName}”，无法安全确定平台 ID。");
+                GameMetadataManager.UiText.Format("IgdbClient_Message_005", platform.DisplayName));
         throw new InvalidOperationException(
-            $"IGDB 无法识别 GMM 平台“{platform.DisplayName}”（{platform.Id}）。已检查平台目录和别名；为避免返回其他平台的游戏，已停止查询。");
+            GameMetadataManager.UiText.Format("IgdbClient_Message_006", platform.DisplayName, platform.Id));
     }
 
     private async Task<IReadOnlyList<IgdbPlatform>> GetPlatformsAsync(
@@ -161,7 +161,7 @@ public sealed class IgdbClient : IDisposable
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
                 throw new HttpRequestException(
-                    $"Twitch OAuth 获取 IGDB 访问令牌失败（HTTP {(int)response.StatusCode}）。",
+                    GameMetadataManager.UiText.Format("IgdbClient_Message_007", (int)response.StatusCode),
                     null, response.StatusCode);
 
             using var document = JsonDocument.Parse(body);
@@ -211,11 +211,11 @@ public sealed class IgdbClient : IDisposable
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new HttpRequestException(
-                    "IGDB 请求频率超过限制（HTTP 429）。官方限制为每秒 4 次，请稍后重试。",
+                    GameMetadataManager.UiText.Get("IgdbClient_Message_008"),
                     null, response.StatusCode);
             if (!response.IsSuccessStatusCode)
                 throw new HttpRequestException(
-                    $"IGDB API 请求失败（HTTP {(int)response.StatusCode}）：{TrimError(body)}",
+                    GameMetadataManager.UiText.Format("IgdbClient_Message_009", (int)response.StatusCode, TrimError(body)),
                     null, response.StatusCode);
             return JsonDocument.Parse(body);
         }
