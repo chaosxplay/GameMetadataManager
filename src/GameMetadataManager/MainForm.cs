@@ -3043,7 +3043,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
-                    failures.Add(UiText.Format("ExternalScrape_Detail_Game", game.Name, ex.Message));
+                    failures.Add(UiText.Format("ExternalScrape_Detail_Game", game.Name, UiText.Display(ex.Message)));
                     Log($"{provider} 刮削失败：{game.Name} - {ex.Message}");
                     if (ex is HttpRequestException http &&
                         http.StatusCode is System.Net.HttpStatusCode.Unauthorized or                            System.Net.HttpStatusCode.Forbidden or
@@ -3066,7 +3066,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         catch (Exception ex)
         {
-            failures.Add(UiText.Format("ExternalScrape_Detail_TaskInitializationFailed", ex.Message));
+            failures.Add(UiText.Format("ExternalScrape_Detail_TaskInitializationFailed", UiText.Display(ex.Message)));
             // Keep the concise message in the result dialog, but write the full
             // exception (including stack and inner exceptions) to the run log.
             Log($"{provider} 刮削任务无法继续：{ex}");
