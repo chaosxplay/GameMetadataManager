@@ -100,4 +100,20 @@ foreach ($file in $codeFiles) {
     }
 }
 
+foreach ($file in $codeFiles) {
+    $source = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+    $formatMatches = [regex]::Matches($source, 'UiText\.Format\(\s*"([^"]+)"')
+    foreach ($match in $formatMatches) {
+        $key = $match.Groups[1].Value
+        $placeholderPattern = '\{(\d+)(?:,[^}]*)?\}'
+        $sourcePlaceholders = @([regex]::Matches($base.Entries[$key], $placeholderPattern) | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        $englishPlaceholders = @([regex]::Matches($english.Entries[$key], $placeholderPattern) | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        $traditionalPlaceholders = @([regex]::Matches($localized.Entries[$key], $placeholderPattern) | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        if (($sourcePlaceholders -join ",") -ne ($englishPlaceholders -join ",") -or
+            ($sourcePlaceholders -join ",") -ne ($traditionalPlaceholders -join ",")) {
+            throw "Format placeholders do not match across languages for resource '$key'."
+        }
+    }
+}
+
 Write-Host "Localization validation passed: $($base.Entries.Count) source/English keys, $($legacyKeys.Count) legacy mappings, $($languageFiles.Count + 1) localized resource files."
