@@ -572,7 +572,11 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Button_Retry" xml:space="preserve"><value>Retry</value></data>
   <data name="Button_Ignore" xml:space="preserve"><value>Ignore</value></data>
   <data name="Button_Abort" xml:space="preserve"><value>Abort</value></data>
-  <data name="Dialog_ScrapeCompleted_SavePlatform" xml:space="preserve"><value>Scraping completed successfully: {0} games.\r\n\r\nWould you like to update and save this platform's gamelist.xml now?\r\n\r\n{1}</value></data>
+  <data name="Dialog_ScrapeCompleted_SavePlatform" xml:space="preserve"><value>Scraping completed successfully: {0} games.
+
+Would you like to update and save this platform's gamelist.xml now?
+
+{1}</value></data>
   <data name="Dialog_SavePlatformGamelist_Title" xml:space="preserve"><value>Save Platform gamelist.xml</value></data>
   <data name="Dialog_SavePlatformGamelist_PathPending" xml:space="preserve"><value>The save path has not been determined yet.</value></data>
 </root>
