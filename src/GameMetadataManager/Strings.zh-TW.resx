@@ -36,4 +36,7 @@
   <data name="Button_Retry" xml:space="preserve"><value>重試</value></data>
   <data name="Button_Ignore" xml:space="preserve"><value>忽略</value></data>
   <data name="Button_Abort" xml:space="preserve"><value>中止</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>關於</value></data>
+  <data name="Page_About_Description" xml:space="preserve"><value>查看 GMM 的功能簡介、作者、版權許可及第三方資料來源致謝。</value></data>
+  <data name="Language_English" xml:space="preserve"><value>英文</value></data>
 </root>
