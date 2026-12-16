@@ -1027,4 +1027,19 @@ Content-Type：{1}
   <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>当前工作列表为：</value></data>
   <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>是否先保存当前列表？</value></data>
   <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>当前工作列表为：&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;即将切换到 {1} 独立资料列表：&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;是否先保存当前列表？</value></data>
+  <data name="ExternalScrape_Status_Starting" xml:space="preserve"><value>正在使用 {0} 刮削 {1} 个游戏…</value></data>
+  <data name="ExternalScrape_Status_Game" xml:space="preserve"><value>{0} 刮削：{1}/{2} · {3}</value></data>
+  <data name="ExternalScrape_Detail_TaskInitializationFailed" xml:space="preserve"><value>任务初始化失败：{0}</value></data>
+  <data name="ExternalScrape_Detail_Game" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="ExternalScrape_Report" xml:space="preserve"><value>{0} 刮削结束。&#xD;&#xA;成功：{1}&#xD;&#xA;未找到：{2}&#xD;&#xA;失败：{3}</value></data>
+  <data name="ExternalScrape_Report_Details" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;详情：&#xD;&#xA;{0}</value></data>
+  <data name="ExternalScrape_Title" xml:space="preserve"><value>{0} 刮削结果</value></data>
+  <data name="ExternalScrape_TheGamesDB_ApiKeyRequired" xml:space="preserve"><value>请先在“资料来源”页面填写 TheGamesDB API Key。</value></data>
+  <data name="ScrapePreview_EmptyState" xml:space="preserve"><value>未在本地找到该 ROM 的游戏资料或媒体文件。完成刮削并保存 gamelist.xml 后会自动显示。</value></data>
+  <data name="ScrapePreview_BasicInfo" xml:space="preserve"><value>游戏基本资料</value></data>
+  <data name="GameTDB_UnsupportedPlatform" xml:space="preserve"><value>GameTDB 封面目前支持 NDS、3DS、Wii 和 GameCube；Wii/GameCube 支持 ISO、GCM、WBFS、WIA、RVZ。</value></data>
+  <data name="GameTDB_InvalidNdsGameCode" xml:space="preserve"><value>无法从 NDS ROM 头部读取有效的 4 字符 Game Code。</value></data>
+  <data name="GameTDB_Invalid3dsTitleId" xml:space="preserve"><value>无法从 3DS ROM 头部读取有效的 16 位 Title ID；CIA/3DS 文件可能不受支持或格式异常。</value></data>
+  <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>无法从 Wii/GameCube 光盘镜像头部读取有效的 6 字符 Game ID。请确认使用有效的 ISO/GCM/WBFS/WIA/RVZ 镜像。</value></data>
+  <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>ROM 文件扩展名 {0} 与当前选择的 3DS 平台不匹配。请检查平台选择；GameTDB 不支持 GBA 游戏。</value></data>
 </root>
