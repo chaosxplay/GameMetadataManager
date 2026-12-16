@@ -213,9 +213,11 @@ internal sealed class SourceSettingsForm : UserControl
         var target = index + offset;
         if (index < 0 || target < 0 || target >= _regionPriorityList.Items.Count) return;
         var selected = _regionPriorityList.Items[index];
-        _regionPriorityList.Items[index] = _regionPriorityList.Items[target];
-        _regionPriorityList.Items[target] = selected;
+        _regionPriorityList.BeginUpdate();
+        _regionPriorityList.Items.RemoveAt(target);
+        _regionPriorityList.Items.Insert(target, selected);
         _regionPriorityList.SelectedIndex = target;
+        _regionPriorityList.EndUpdate();
         SaveRegionPriority();
     }
 
