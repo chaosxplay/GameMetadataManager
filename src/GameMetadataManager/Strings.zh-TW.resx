@@ -510,4 +510,32 @@ Content-Type：{1}
   <data name="NetworkHttpClientFactory_Message_010" xml:space="preserve"><value>SOCKS5 返回了无效的地址类型。</value></data>
   <data name="PcStoreClient_Message_001" xml:space="preserve"><value>SteamGridDB API Key 无效或已失效（HTTP 401）。</value></data>
   <data name="PcStoreClient_Message_002" xml:space="preserve"><value>SteamGridDB 返回多个相似游戏，但没有标题完全匹配项。为避免下载错误游戏的图片，请先确认 ROM 对应的游戏名称。</value></data>
+  <data name="ScreenScraperClient_Message_001" xml:space="preserve"><value>ScreenScraper API 连接成功（未使用个人会员账号）；已读取 {0} 个平台。</value></data>
+  <data name="ScreenScraperClient_Message_002" xml:space="preserve"><value>请同时填写 ScreenScraper 个人账号和密码，或将两项都留空以使用无会员账号模式。</value></data>
+  <data name="ScreenScraperClient_Message_003" xml:space="preserve"><value>API 已响应，但未返回 ssuser 用户资料。请检查账号凭据及 API 响应。</value></data>
+  <data name="ScreenScraperClient_Message_004" xml:space="preserve"><value>ScreenScraper 连接成功，账号凭据已通过 API 验证。</value></data>
+  <data name="ScreenScraperClient_Message_005" xml:space="preserve"><value>请先在“资料来源设置”中填写 ScreenScraper 个人账号和密码，再读取 API 配额。</value></data>
+  <data name="ScreenScraperClient_Message_006" xml:space="preserve"><value>ScreenScraper 未返回个人账号配额信息，请检查账号凭据。</value></data>
+  <data name="ScreenScraperClient_Message_007" xml:space="preserve"><value>GMM 平台“{0}”尚无 ScreenScraper 平台识别规则。</value></data>
+  <data name="ScreenScraperClient_Message_008" xml:space="preserve"><value>ScreenScraper 系统目录中“{0}”存在多个同名系统，GMM 暂不能安全地自动选择。</value></data>
+  <data name="ScreenScraperClient_Message_009" xml:space="preserve"><value>ScreenScraper 系统目录中存在多个与“{0}”匹配的系统，GMM 暂不能安全地选择。</value></data>
+  <data name="ScreenScraperClient_Message_010" xml:space="preserve"><value>ScreenScraper 系统目录中暂未找到“{0}”的唯一对应项。为避免查询错误，GMM 已停止本次请求；该平台映射规则需要在后续版本中补充。</value></data>
+  <data name="ScreenScraperClient_Message_011" xml:space="preserve"><value>找不到要查询的 ROM 文件。</value></data>
+  <data name="ScreenScraperClient_Message_012" xml:space="preserve"><value>游戏名称不能为空。</value></data>
+  <data name="ScreenScraperClient_Message_013" xml:space="preserve"><value>API 返回的媒体地址无效。</value></data>
+  <data name="ScreenScraperClient_Message_014" xml:space="preserve"><value>服务器媒体与本地文件校验一致，无需更新。</value></data>
+  <data name="ScreenScraperClient_Message_015" xml:space="preserve"><value>ScreenScraper 请求频率或并发额度已达到限制（HTTP 429）。请稍后重试。</value></data>
+  <data name="ScreenScraperClient_Message_016" xml:space="preserve"><value>ScreenScraper 今日抓取额度已用完（HTTP 430）。</value></data>
+  <data name="ScreenScraperClient_Message_017" xml:space="preserve"><value>ScreenScraper 今日未匹配 ROM 的额度已用完（HTTP 431）。</value></data>
+  <data name="TheGamesDbClient_Message_001" xml:space="preserve"><value>TheGamesDB 连接成功；本月剩余请求额度：{0}。</value></data>
+  <data name="TheGamesDbClient_Message_002" xml:space="preserve"><value>TheGamesDB API 已响应。请注意检查账号的月度请求额度。</value></data>
+  <data name="TheGamesDbClient_Message_003" xml:space="preserve"><value>GMM 平台“{0}”尚无定义，不能安全地映射到 TheGamesDB。</value></data>
+  <data name="TheGamesDbClient_Message_004" xml:space="preserve"><value>TheGamesDB 平台目录中有多个项目与“{0}”完全匹配，为避免误刮削已停止。</value></data>
+  <data name="TheGamesDbClient_Message_005" xml:space="preserve"><value>TheGamesDB 平台目录中有多个项目匹配“{0}”，为避免误刮削已停止。</value></data>
+  <data name="TheGamesDbClient_Message_006" xml:space="preserve"><value>TheGamesDB 无法识别 GMM 平台“{0}”（{1}）。</value></data>
+  <data name="TheGamesDbClient_Message_007" xml:space="preserve"><value>已检查 Skyscraper 平台 ID 映射及名称别名；TGDB 当前目录共 {0} 个平台。</value></data>
+  <data name="TheGamesDbClient_Message_008" xml:space="preserve"><value>游戏搜索名称不能为空。</value></data>
+  <data name="TheGamesDbClient_Message_009" xml:space="preserve"><value>TheGamesDB 请求频率或月度额度已达到限制（HTTP 429）。请检查 API 配额后再试。</value></data>
+  <data name="TheGamesDbClient_Message_010" xml:space="preserve"><value>TheGamesDB API 请求失败（HTTP {0}）。{1}</value></data>
+  <data name="RomScanner_Message_001" xml:space="preserve"><value>目录不存在：{0}</value></data>
 </root>
