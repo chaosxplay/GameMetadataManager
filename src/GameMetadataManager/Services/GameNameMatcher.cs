@@ -125,7 +125,7 @@ public static class GameNameMatcher
 
         while (true)
         {
-            var match = Regex.Match(result, @"(?:[\\s._-]+)(?<tag>[\\p{L}0-9]+)$");
+            var match = Regex.Match(result, @"(?:[\s._-]+)(?<tag>[\p{L}0-9]+)$");
             if (!match.Success || !suffixTags.Contains(match.Groups["tag"].Value))
                 break;
             result = result[..match.Index].TrimEnd();
