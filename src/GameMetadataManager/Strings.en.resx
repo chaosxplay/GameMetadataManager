@@ -1027,4 +1027,19 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>Current working list:</value></data>
   <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>Save the current list first?</value></data>
   <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>The current working list is:&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;The application is about to switch to the {1} provider-specific game list:&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;Save the current list first?</value></data>
+  <data name="ExternalScrape_Status_Starting" xml:space="preserve"><value>Scraping {1} games with {0}…</value></data>
+  <data name="ExternalScrape_Status_Game" xml:space="preserve"><value>{0} scraping: {1}/{2} · {3}</value></data>
+  <data name="ExternalScrape_Detail_TaskInitializationFailed" xml:space="preserve"><value>Task initialization failed: {0}</value></data>
+  <data name="ExternalScrape_Detail_Game" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="ExternalScrape_Report" xml:space="preserve"><value>{0} scraping completed.&#xD;&#xA;Success: {1}&#xD;&#xA;Not found: {2}&#xD;&#xA;Failed: {3}</value></data>
+  <data name="ExternalScrape_Report_Details" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Details:&#xD;&#xA;{0}</value></data>
+  <data name="ExternalScrape_Title" xml:space="preserve"><value>{0} Scraping Results</value></data>
+  <data name="ExternalScrape_TheGamesDB_ApiKeyRequired" xml:space="preserve"><value>Please enter the TheGamesDB API Key on the Metadata Sources page first.</value></data>
+  <data name="ScrapePreview_EmptyState" xml:space="preserve"><value>No game metadata or media files were found locally for this ROM. They will appear here after scraping and saving gamelist.xml.</value></data>
+  <data name="ScrapePreview_BasicInfo" xml:space="preserve"><value>Basic Game Metadata</value></data>
+  <data name="GameTDB_UnsupportedPlatform" xml:space="preserve"><value>GameTDB covers are supported only for NDS, 3DS, Wii, and GameCube. Wii/GameCube images must use ISO, GCM, WBFS, WIA, or RVZ.</value></data>
+  <data name="GameTDB_InvalidNdsGameCode" xml:space="preserve"><value>Unable to read a valid 4-character Game Code from the NDS ROM header.</value></data>
+  <data name="GameTDB_Invalid3dsTitleId" xml:space="preserve"><value>Unable to read a valid 16-digit Title ID from the 3DS ROM header. The CIA/3DS file may be unsupported or malformed.</value></data>
+  <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>Unable to read a valid 6-character Game ID from the Wii/GameCube disc image header. Verify that the image is a valid ISO/GCM/WBFS/WIA/RVZ file.</value></data>
+  <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>The ROM file extension {0} does not match the selected 3DS platform. Check the platform selection; GameTDB does not support GBA games.</value></data>
 </root>
