@@ -79,15 +79,15 @@ public sealed class MainForm : Form
         UpdateWindowTitle(); // Keep the title independent from general control localization.
         Shown += async (_, _) =>
         {
-            Program.WriteStartupTrace("主窗口 Shown 事件触发，开始加载设置。");
+            Program.WriteStartupTrace(UiText.Get("Startup_MainWindowShown"));
             try
             {
                 await LoadSettingsAsync();
-                Program.WriteStartupTrace("设置加载及启动时初始化完成。");
+                Program.WriteStartupTrace(UiText.Get("Startup_SettingsInitialized"));
             }
             catch (Exception ex)
             {
-                Program.ReportFatalError(new InvalidOperationException("主窗口启动初始化失败（LoadSettingsAsync）。", ex));
+                Program.ReportFatalError(new InvalidOperationException(UiText.Get("Startup_MainWindowInitializationFailed"), ex));
                 Close();
             }
         };
