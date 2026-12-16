@@ -132,9 +132,9 @@
   <data name="Legacy_0099" xml:space="preserve"><value>The previous game folder no longer exists. Select a new folder.</value></data>
   <data name="Legacy_0100" xml:space="preserve"><value>Manually selected folder platform: </value></data>
   <data name="Legacy_0101" xml:space="preserve"><value>; scraping output folder is set.</value></data>
-  <data name="Legacy_0102" xml:space="preserve"><value>The platform for this folder could not be identified. Select or enter the correct platform on the Game Scraping page. No unknown folder will be created until you confirm.</value></data>
+  <data name="Legacy_0102" xml:space="preserve"><value>The platform for this folder could not be identified. Select the appropriate platform from the “Platform” dropdown at the top of the Game Scraping page. No unknown folder will be created until a platform is selected.</value></data>
   <data name="Legacy_0103" xml:space="preserve"><value>Scan complete: platform selection required</value></data>
-  <data name="Legacy_0104" xml:space="preserve"><value>The platform could not be detected automatically. Select or enter a platform above before scraping.</value></data>
+  <data name="Legacy_0104" xml:space="preserve"><value>The platform could not be detected automatically. Select the appropriate platform from the “Platform” dropdown above before scraping.</value></data>
   <data name="Legacy_0105" xml:space="preserve"><value>Checking RomNameCN data…</value></data>
   <data name="Legacy_0106" xml:space="preserve"><value>RomNameCN: preparing platform tables: </value></data>
   <data name="Legacy_0107" xml:space="preserve"><value>First-time automatic download of RomNameCN platform tables: </value></data>
