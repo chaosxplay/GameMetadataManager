@@ -407,7 +407,7 @@ internal sealed class StartupForm : Form
             WriteLog("启动主程序时发生异常：" + ex);
             MessageBox.Show(
                 "无法启动游戏资料管理器。\r\n\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath,
-                "启动失败",
+                LauncherText.Display("启动失败"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
             Close();
@@ -469,7 +469,7 @@ internal sealed class StartupForm : Form
                 WriteLog("等待主窗口超时（45 秒）。进程仍在运行。");
                 MessageBox.Show(
                     "游戏资料管理器仍未显示主窗口。请检查启动日志：\r\n" + _logPath,
-                    "启动时间过长",
+                    LauncherText.Display("启动时间过长"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 Close();
