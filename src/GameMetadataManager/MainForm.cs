@@ -2651,7 +2651,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         if (!IsDisposed && IsHandleCreated)
                             BeginInvoke(new Action(() =>
                             {
-                                _statusLabel.Text = $"ScreenScraper 多选刮削：{current}/{selectedGames.Count} · {game.Name}";
+                                _statusLabel.Text = UiText.Format("BatchScrape_Status_Progress", current, selectedGames.Count, game.Name);
                                 _progressBar.Value = Math.Min(_progressBar.Maximum, current);
                             }));
 
@@ -2671,8 +2671,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             if (result is null)
                             {
                                 Interlocked.Increment(ref notFound);
-                                failures.Enqueue(game.Name +
-                                    "：哈希匹配及名称模糊匹配均未找到结果。");
+                                failures.Enqueue(UiText.Format("BatchScrape_Detail_Unmatched", game.Name));
                                 Log($"ScreenScraper 未匹配：ROM={game.Name}；平台={platformId}；尝试方式=ROM 哈希及名称/别名搜索。");
                                 return;
                             }
@@ -2687,7 +2686,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         catch (OperationCanceledException) { throw; }
                         catch (ScreenScraperQuotaException ex)
                         {
-                            failures.Enqueue(game.Name + "：" + ex.Message);
+                            failures.Enqueue(UiText.Format("BatchScrape_Detail_GameFailed", game.Name, ex.Message));
                             Interlocked.Exchange(ref stoppedByQuota, 1);
                             workerCancellation.Cancel();
                         }
@@ -2696,13 +2695,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             (System.Net.HttpStatusCode)430 or
                             (System.Net.HttpStatusCode)431)
                         {
-                            failures.Enqueue(game.Name + "：" + ex.Message);
+                            failures.Enqueue(UiText.Format("BatchScrape_Detail_GameFailed", game.Name, ex.Message));
                             Interlocked.Exchange(ref stoppedByQuota, 1);
                             workerCancellation.Cancel();
                         }
                         catch (Exception ex)
                         {
-                            failures.Enqueue(game.Name + "：" + ex.Message);
+                            failures.Enqueue(UiText.Format("BatchScrape_Detail_GameFailed", game.Name, ex.Message));
                             var quotaError = ex.Message.Contains("额度", StringComparison.OrdinalIgnoreCase) ||
                                 ex.Message.Contains("频率限制", StringComparison.OrdinalIgnoreCase) ||
                                 ex.Message.Contains("请求过于频繁", StringComparison.OrdinalIgnoreCase) ||
@@ -2735,8 +2734,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         catch (Exception ex)
         {
-            failures.Enqueue("批量任务：" + ex.Message);
-            Log("多选刮削任务失败：" + ex.Message);
+            failures.Enqueue(UiText.Format("BatchScrape_Detail_BatchTask", ex.Message));
+            Log(UiText.Format("BatchScrape_Log_Failed", ex.Message));
         }
         finally
         {
@@ -2746,22 +2745,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         _statusLabel.Text = stoppedByQuota != 0
-            ? $"ScreenScraper 已因额度/频率限制停止：已完成 {matched}/{selectedGames.Count}"
+            ? UiText.Format("BatchScrape_Status_QuotaStopped", matched, selectedGames.Count)
             : cancelled
-                ? $"刮削已终止：已完成 {matched}/{selectedGames.Count}"
-                : $"多选刮削完成：成功 {succeeded}，未匹配 {notFound}，失败 {failures.Count}";
-        var newLine = Environment.NewLine;
+                ? UiText.Format("BatchScrape_Status_Cancelled", matched, selectedGames.Count)
+                : UiText.Format("BatchScrape_Status_Completed", succeeded, notFound, failures.Count);
         var report = stoppedByQuota != 0
-            ? $"ScreenScraper 检测到频率或额度限制，已停止后续请求。{newLine}已匹配资料：{matched}{newLine}完整处理：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}{newLine}已完成结果保留。"
+            ? UiText.Format("BatchScrape_Report_QuotaStopped", matched, succeeded, notFound, failures.Count)
             : cancelled
-                ? $"所选游戏刮削已终止。{newLine}已匹配资料：{matched}{newLine}完整处理：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}{newLine}已完成结果保留在当前列表。"
-                : $"所选游戏刮削完成。{newLine}成功：{succeeded}{newLine}未匹配：{notFound}{newLine}失败：{failures.Count}";
+                ? UiText.Format("BatchScrape_Report_Cancelled", matched, succeeded, notFound, failures.Count)
+                : UiText.Format("BatchScrape_Report_Completed", succeeded, notFound, failures.Count);
         if (!failures.IsEmpty)
-            report += $"{newLine}{newLine}详情：{newLine}" + string.Join(newLine, failures.Take(20));
+            report += Environment.NewLine + Environment.NewLine +
+                UiText.Get("BatchScrape_Report_Details") + Environment.NewLine +
+                string.Join(Environment.NewLine, failures.Take(20));
         if (matched > 0)
             await PromptSavePlatformGamelistAsync(matched, report);
         else
-            ShowMessage(this, report, stoppedByQuota != 0 ? "ScreenScraper 已停止" : cancelled ? "刮削已终止" : "多选刮削结果",
+            ShowMessage(this, report, stoppedByQuota != 0 ? UiText.Get("BatchScrape_Title_QuotaStopped") : cancelled ? UiText.Get("BatchScrape_Title_Cancelled") : UiText.Get("BatchScrape_Title_Results"),
                 MessageBoxButtons.OK, stoppedByQuota != 0 || cancelled || !failures.IsEmpty
                     ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
