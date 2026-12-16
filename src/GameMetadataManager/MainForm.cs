@@ -695,7 +695,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             if (!string.IsNullOrWhiteSpace(_currentFolder) &&
                 PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
-                _currentGamelistPath = AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider());
+                SetCurrentGamelistPath(AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider()));
         };
 
         var networkPage = CreatePage("network", UiText.Get("Nav_OtherSettings"), UiText.Get("Page_OtherSettings_Description"));
@@ -1229,8 +1229,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         _directoryScrapePlatformId = "";
         _platformBox.SelectedIndex = 0;
-        _currentGamelistPath = "";
-        _localizationPathLabel.Text = UiText.Get("Legacy_0033");
+        SetCurrentGamelistPath("");
         _folderLabel.Text = _currentFolder;
         Log(UiText.Get("Dialog_SelectRomFolderTitle") + _currentFolder);
         await ScanAsync();
@@ -1325,8 +1324,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         SetLocalizationPlatform(platformId);
         var targetPath = AppPaths.GetGamelistPath(platformId, GetActiveMetadataProvider());
-        _currentGamelistPath = targetPath;
-        _localizationPathLabel.Text = UiText.Get("Legacy_0570") + targetPath;
+        SetCurrentGamelistPath(targetPath);
 
         if (File.Exists(targetPath))
         {
@@ -1484,11 +1482,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             SetLocalizationPlatform(_directoryScrapePlatformId);
             ApplyLocalizationPlatformSelection();
 
-            _currentGamelistPath = PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
-                ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider()) : "";
-            _localizationPathLabel.Text = string.IsNullOrWhiteSpace(_currentGamelistPath)
-                ? UiText.Get("Legacy_0033")
-                : UiText.Get("Legacy_0570") + _currentGamelistPath;
+            SetCurrentGamelistPath(PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+                ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider()) : "");
             var imported = 0;
             if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
             {
@@ -1607,6 +1602,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
 
+    private void SetCurrentGamelistPath(string? path)
+    {
+        _currentGamelistPath = path?.Trim() ?? "";
+        _localizationPathLabel.Text = string.IsNullOrWhiteSpace(_currentGamelistPath)
+            ? UiText.Get("Legacy_0033")
+            : UiText.Get("Legacy_0570") + _currentGamelistPath;
+    }
+
     private void SetLocalizationPlatform(string? platformId)
     {
         var index = 0;
@@ -1656,7 +1659,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _games.Clear();
             _games.AddRange(loaded);
             _originalMetadataValues.Clear();
-            _currentGamelistPath = dialog.FileName;
+            SetCurrentGamelistPath(dialog.FileName);
             _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
             _folderLabel.Text = UiText.Get("Legacy_0097") + Path.GetFileName(dialog.FileName);
 
@@ -1823,7 +1826,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .FirstOrDefault(id => PlatformDefinition.All.Any(platform =>
                     platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
             if (!string.IsNullOrWhiteSpace(platformId))
-                _currentGamelistPath = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
+                SetCurrentGamelistPath(AppPaths.GetGamelistPath(platformId, GetActiveMetadataProvider()));
         }
 
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
@@ -1835,7 +1838,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory
             };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            _currentGamelistPath = dialog.FileName;
+            SetCurrentGamelistPath(dialog.FileName);
         }
 
         try
@@ -2064,9 +2067,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             _games.Clear();
             _games.AddRange(loaded);
-            _currentGamelistPath = dialog.FileName;
+            SetCurrentGamelistPath(dialog.FileName);
             _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
-            _localizationPathLabel.Text = UiText.Get("Legacy_0570") + _currentGamelistPath;
             _originalMetadataValues.Clear();
             _folderLabel.Text = _currentFolder;
             RefreshGameRows();
@@ -2119,7 +2121,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             await _xmlStore.ExportAsync(path, _games);
-            _currentGamelistPath = path;
+            SetCurrentGamelistPath(path);
             _statusLabel.Text = UiText.Format("MainForm_Message_047", scrapedCount);
             Log(UiText.Format("MainForm_Message_048", path, _games.Count));
         }
@@ -2139,7 +2141,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             using var dialog = new SaveFileDialog { Filter = UiText.Get("Legacy_0410"), FileName = "gamelist.xml", InitialDirectory = _currentFolder };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            _currentGamelistPath = dialog.FileName;
+            SetCurrentGamelistPath(dialog.FileName);
         }
         try
         {
@@ -2956,7 +2958,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Log(UiText.Format("MainForm_Message_086", provider));
         }
 
-        _currentGamelistPath = targetPath;
+        SetCurrentGamelistPath(targetPath);
         RefreshGameRows();
         return true;
     }
