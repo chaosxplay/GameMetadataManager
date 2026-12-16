@@ -165,4 +165,8 @@ Content-Type：{1}
   <data name="ScreenScraper_ResponseType_MalformedJson" xml:space="preserve"><value>看似 JSON，但格式不完整或無效</value></data>
   <data name="ScreenScraper_ResponseType_PlainText" xml:space="preserve"><value>純文字或其他非 JSON 回應</value></data>
   <data name="ScreenScraper_ResponsePreview_Empty" xml:space="preserve"><value>（沒有可顯示的內容）</value></data>
+  <data name="Runtime_FolderNotSelected" xml:space="preserve"><value>尚未選擇 ROM 目錄</value></data>
+  <data name="Runtime_PlatformUndetermined" xml:space="preserve"><value>未能確定</value></data>
+  <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>目前工作清單為：</value></data>
+  <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>是否先儲存目前清單？</value></data>
 </root>
