@@ -31,11 +31,11 @@ public static class AppPaths
     private static string SanitizeDirectoryName(string value)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Equals("unknown", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("平台或来源名称无效，不能创建 unknown 或空名称目录。", nameof(value));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("AppPaths_InvalidProviderOrPlatformFolder"), nameof(value));
         var safe = new string(value.Trim().Select(ch =>
             Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray());
         if (string.IsNullOrWhiteSpace(safe))
-            throw new ArgumentException("目录名称无效。", nameof(value));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("AppPaths_InvalidFolderName"), nameof(value));
         return safe;
     }
 
