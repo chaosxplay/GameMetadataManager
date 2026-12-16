@@ -240,7 +240,7 @@ public static class ArtworkSourceClient
             }
         }
         var summary = statusCounts.Count == 0
-            ? "没有收到 HTTP 状态码（可能是网络或代理连接失败）"
+            ? GameMetadataManager.UiText.Get("Legacy_0766")
             : string.Join(", ", statusCounts.OrderBy(pair => pair.Key).Select(pair => $"HTTP {pair.Key} × {pair.Value}"));
         diagnostic?.Invoke($"GameTDB 未找到封面：{gameId}；测试结果：{summary}");
         return null;
