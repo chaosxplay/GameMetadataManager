@@ -125,4 +125,39 @@ internal static class UiText
     public static void ApplyTraditional(Control root) => ApplyLanguage(root);
 
 
+    public static string Normalize(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return value ?? string.Empty;
+        return CultureInfo.CurrentUICulture.Name.Equals("zh-TW", StringComparison.OrdinalIgnoreCase)
+            ? ToTraditionalChinese(value)
+            : value;
+    }
+
+    public static void ApplyLanguage(Control root)
+    {
+        if (root is not ComboBox)
+            root.Text = Normalize(root.Text);
+        if (root is TextBox textBox)
+            textBox.PlaceholderText = Normalize(textBox.PlaceholderText);
+        if (root is ListView listView)
+            foreach (ColumnHeader column in listView.Columns)
+                column.Text = Normalize(column.Text);
+        if (root.ContextMenuStrip is not null)
+            ApplyLanguage(root.ContextMenuStrip);
+        if (root is ToolStrip toolStrip)
+            foreach (ToolStripItem item in toolStrip.Items)
+                ApplyLanguage(item);
+        foreach (Control child in root.Controls)
+            ApplyLanguage(child);
+    }
+
+    private static void ApplyLanguage(ToolStripItem item)
+    {
+        item.Text = Normalize(item.Text);
+        if (item is ToolStripDropDownItem dropDown)
+            foreach (ToolStripItem child in dropDown.DropDownItems)
+                ApplyLanguage(child);
+    }
+
+    public static void ApplyTraditional(Control root) => ApplyLanguage(root);
 }
