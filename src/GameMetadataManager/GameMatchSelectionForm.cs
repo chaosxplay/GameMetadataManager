@@ -14,7 +14,7 @@ public sealed class GameMatchSelectionForm : Form
     };
     private readonly Button _acceptButton = new()
     {
-        Text = "使用此匹配",
+        Text = UiText.Get("Dialog_MatchSelection_Accept"),
         DialogResult = DialogResult.None,
         AutoSize = true,
         Enabled = false
@@ -27,18 +27,16 @@ public sealed class GameMatchSelectionForm : Form
 
     public GameMatchSelectionForm(IReadOnlyList<ScreenScraperGame> games, string searchTerm, string provider = "ScreenScraper")
     {
-        Text = $"选择 {provider} 游戏匹配";
+        Text = UiText.Format("Dialog_MatchSelection_Title", provider);
         StartPosition = FormStartPosition.CenterParent;
         MinimumSize = new Size(820, 420);
         Size = new Size(1050, 560);
         Font = new Font("Microsoft YaHei UI", 9F);
-
-        _results.Columns.Add("游戏名称", 300);
-        _results.Columns.Add("国家/地区版本", 150);
-        _results.Columns.Add("语言版本", 130);
-        _results.Columns.Add("发行日期", 120);
-        _results.Columns.Add("玩家人数", 90);
-
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_GameName"), 300);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Country"), 150);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Language"), 130);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_ReleaseDate"), 120);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Players"), 90);
         foreach (var game in games)
         {
             var item = new ListViewItem(game.Name) { Tag = game };
@@ -48,43 +46,27 @@ public sealed class GameMatchSelectionForm : Form
             item.SubItems.Add(game.Players);
             _results.Items.Add(item);
         }
-
-        _results.SelectedIndexChanged += (_, _) =>
-            _acceptButton.Enabled = _results.SelectedItems.Count > 0;
+        _results.SelectedIndexChanged += (_, _) => _acceptButton.Enabled = _results.SelectedItems.Count > 0;
         _results.DoubleClick += (_, _) => AcceptSelection();
-
         var heading = new Label
         {
-            Dock = DockStyle.Top,
-            Height = 42,
-            Padding = new Padding(10, 12, 8, 4),
-            Text = $"名称搜索“{searchTerm}”返回 {games.Count} 个候选项。请核对游戏名称、国家/地区版本和语言版本后再选择。",
-            AutoEllipsis = true
+            Dock = DockStyle.Top, Height = 42, Padding = new Padding(10, 12, 8, 4),
+            Text = UiText.Format("Dialog_MatchSelection_Heading", searchTerm, games.Count), AutoEllipsis = true
         };
         var buttons = new FlowLayoutPanel
         {
-            Dock = DockStyle.Bottom,
-            Height = 52,
-            FlowDirection = FlowDirection.RightToLeft,
-            Padding = new Padding(8),
-            WrapContents = false
+            Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.RightToLeft,
+            Padding = new Padding(8), WrapContents = false
         };
         _acceptButton.Click += (_, _) => AcceptSelection();
-        var cancelButton = new Button
-        {
-            Text = "取消",
-            DialogResult = DialogResult.Cancel,
-            AutoSize = true
-        };
+        var cancelButton = new Button { Text = UiText.Get("Dialog_MatchSelection_Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true };
         buttons.Controls.Add(cancelButton);
         buttons.Controls.Add(_acceptButton);
-
         Controls.Add(_results);
         Controls.Add(buttons);
         Controls.Add(heading);
         AcceptButton = _acceptButton;
         CancelButton = cancelButton;
-        UiText.ApplyLanguage(this);
     }
 
     private void AcceptSelection()
