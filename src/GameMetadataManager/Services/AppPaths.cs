@@ -13,13 +13,11 @@ public static class AppPaths
     public static string GetPlatformDirectory(string platformId) =>
         Path.Combine(GameDataDirectory, SanitizeDirectoryName(platformId));
 
-    // ScreenScraper owns the platform root; every secondary source gets an isolated folder.
+    // Every metadata provider stores its gamelist and media in an isolated folder.
     public static string GetSourceDirectory(string platformId, string sourceName)
     {
         var platformDirectory = GetPlatformDirectory(platformId);
-        return sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
-            ? platformDirectory
-            : Path.Combine(platformDirectory, SanitizeDirectoryName(sourceName));
+        return Path.Combine(platformDirectory, SanitizeDirectoryName(sourceName));
     }
 
     public static string GetGamelistPath(string platformId, string sourceName = "ScreenScraper") =>
