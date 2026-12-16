@@ -22,10 +22,6 @@ internal static class UiText
     public static string Get(string key)
     {
         var value = Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
-        // Language names are intentionally displayed in their own native scripts,
-        // regardless of the currently selected UI language.
-        if (key is "Language_Simplified" or "Language_TraditionalTaiwan" or "Language_English")
-            return value;
         return CultureInfo.CurrentUICulture.Name.Equals("zh-TW", StringComparison.OrdinalIgnoreCase)
             ? ToTraditionalChinese(value)
             : value;
