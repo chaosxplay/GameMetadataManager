@@ -23,6 +23,11 @@ public static class AppPaths
     public static string GetGamelistPath(string platformId, string sourceName = "ScreenScraper") =>
         Path.Combine(GetSourceDirectory(platformId, sourceName), "gamelist.xml");
 
+    // Shared translated descriptions are stored once per platform, independently
+    // of provider-specific gamelists.
+    public static string GetLocalizedDescriptionsPath(string platformId) =>
+        Path.Combine(GetPlatformDirectory(platformId), "Translations", "gamelist.xml");
+
     public static string GetMediaDirectory(string platformId, string sourceName, string mediaKey) =>
         Path.Combine(GetSourceDirectory(platformId, sourceName), GetMediaSubdirectory(mediaKey));
 
