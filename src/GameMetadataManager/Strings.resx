@@ -739,4 +739,91 @@
   <data name="Legacy_0670" xml:space="preserve"><value>启动时间过长</value></data>
   <data name="Legacy_0671" xml:space="preserve"><value>检查主程序状态时发生异常：</value></data>
   <data name="Legacy_0672" xml:space="preserve"><value>检查启动状态时发生错误：</value></data>
+  <data name="Legacy_0673" xml:space="preserve"><value>ROM 文件</value></data>
+  <data name="Legacy_0674" xml:space="preserve"><value>ROM 文件名</value></data>
+  <data name="Legacy_0675" xml:space="preserve"><value>在资源管理器中显示 ROM</value></data>
+  <data name="Legacy_0676" xml:space="preserve"><value>打开 ROM 所在文件夹</value></data>
+  <data name="Legacy_0677" xml:space="preserve"><value>复制 ROM 完整路径</value></data>
+  <data name="Legacy_0678" xml:space="preserve"><value>从列表移除（不删除 ROM 文件）</value></data>
+  <data name="Legacy_0679" xml:space="preserve"><value>导入 gamelist.xml</value></data>
+  <data name="Legacy_0680" xml:space="preserve"><value>保存 gamelist.xml</value></data>
+  <data name="Legacy_0681" xml:space="preserve"><value>文件：</value></data>
+  <data name="Legacy_0682" xml:space="preserve"><value>游戏记录：</value></data>
+  <data name="Legacy_0683" xml:space="preserve"><value>选择 gamelist.xml</value></data>
+  <data name="Legacy_0684" xml:space="preserve"><value>适配ES-DE简介显示</value></data>
+  <data name="Legacy_0685" xml:space="preserve"><value>还原ES-DE简介显示适配</value></data>
+  <data name="Legacy_0686" xml:space="preserve"><value>API 密钥：</value></data>
+  <data name="Legacy_0687" xml:space="preserve"><value>已切换至 </value></data>
+  <data name="Legacy_0688" xml:space="preserve"><value>：载入 </value></data>
+  <data name="Legacy_0689" xml:space="preserve"><value> 条游戏资料</value></data>
+  <data name="Legacy_0690" xml:space="preserve"><value>载入平台 gamelist.xml 失败</value></data>
+  <data name="Legacy_0691" xml:space="preserve"><value>已选择 </value></data>
+  <data name="Legacy_0692" xml:space="preserve"><value>，尚无 gamelist.xml</value></data>
+  <data name="Legacy_0693" xml:space="preserve"><value>正在扫描 ROM…</value></data>
+  <data name="Legacy_0694" xml:space="preserve"><value>ROM 扫描完成：</value></data>
+  <data name="Legacy_0695" xml:space="preserve"><value> 个游戏；默认 gamelist：</value></data>
+  <data name="Legacy_0696" xml:space="preserve"><value>扫描完成：找到 </value></data>
+  <data name="Legacy_0697" xml:space="preserve"><value> 个 ROM</value></data>
+  <data name="Legacy_0698" xml:space="preserve"><value>正在匹配本地 RomNameCN 数据…</value></data>
+  <data name="Legacy_0699" xml:space="preserve"><value>无</value></data>
+  <data name="Legacy_0700" xml:space="preserve"><value>RomNameCN 应用异常：</value></data>
+  <data name="Legacy_0701" xml:space="preserve"><value>已载入待中文化 gamelist.xml：</value></data>
+  <data name="Legacy_0702" xml:space="preserve"><value>载入 gamelist.xml 失败</value></data>
+  <data name="Legacy_0703" xml:space="preserve"><value>本地化完成：翻译 </value></data>
+  <data name="Legacy_0704" xml:space="preserve"><value>，跳过 </value></data>
+  <data name="Legacy_0705" xml:space="preserve"><value>，失败 </value></data>
+  <data name="Legacy_0706" xml:space="preserve"><value>适配 ES-DE 简介显示</value></data>
+  <data name="Legacy_0707" xml:space="preserve"><value>
+
+有 </value></data>
+  <data name="Legacy_0708" xml:space="preserve"><value> 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新刮削。</value></data>
+  <data name="Legacy_0709" xml:space="preserve"><value>找不到 ROM 文件：</value></data>
+  <data name="Legacy_0710" xml:space="preserve"><value>找不到 ROM 所在文件夹。</value></data>
+  <data name="Legacy_0711" xml:space="preserve"><value>（ROM 文件未删除）</value></data>
+  <data name="Legacy_0712" xml:space="preserve"><value>准备刮削 </value></data>
+  <data name="Legacy_0713" xml:space="preserve"><value> 个选中游戏…</value></data>
+  <data name="Legacy_0714" xml:space="preserve"><value>ScreenScraper 多选刮削：</value></data>
+  <data name="Legacy_0715" xml:space="preserve"><value>匹配及媒体处理成功：</value></data>
+  <data name="Legacy_0716" xml:space="preserve"><value>多选刮削完成：成功 </value></data>
+  <data name="Legacy_0717" xml:space="preserve"><value>，未匹配 </value></data>
+  <data name="Legacy_0718" xml:space="preserve"><value>正在使用 </value></data>
+  <data name="Legacy_0719" xml:space="preserve"><value> 刮削 </value></data>
+  <data name="Legacy_0720" xml:space="preserve"><value> 个游戏…</value></data>
+  <data name="Legacy_0721" xml:space="preserve"><value>IGDB 正在并行查询 </value></data>
+  <data name="Legacy_0722" xml:space="preserve"><value> 个游戏（最多 4 个 Worker）…</value></data>
+  <data name="Legacy_0723" xml:space="preserve"><value> · </value></data>
+  <data name="Legacy_0724" xml:space="preserve"><value> 刮削结束。
+成功：</value></data>
+  <data name="Legacy_0725" xml:space="preserve"><value>
+未找到：</value></data>
+  <data name="Legacy_0726" xml:space="preserve"><value>
+失败：</value></data>
+  <data name="Legacy_0727" xml:space="preserve"><value>批量媒体下载：</value></data>
+  <data name="Legacy_0728" xml:space="preserve"><value>评分（星级 0–5）</value></data>
+  <data name="Legacy_0729" xml:space="preserve"><value>找不到内嵌图标资源：</value></data>
+  <data name="Legacy_0730" xml:space="preserve"><value>Wheel 标志</value></data>
+  <data name="Legacy_0731" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="Legacy_0732" xml:space="preserve"><value>Bezel 模拟边框</value></data>
+  <data name="Legacy_0733" xml:space="preserve"><value>ROM 文件：</value></data>
+  <data name="Legacy_0734" xml:space="preserve"><value>正在开发中。</value></data>
+  <data name="Legacy_0735" xml:space="preserve"><value>IP 或域名</value></data>
+  <data name="Legacy_0736" xml:space="preserve"><value>国家/地区版本</value></data>
+  <data name="Legacy_0737" xml:space="preserve"><value>双击选择 LaunchBox\Metadata\LaunchBox.Metadata.db</value></data>
+  <data name="Legacy_0738" xml:space="preserve"><value>LaunchBox Metadata 数据库可读取。
+</value></data>
+  <data name="Legacy_0739" xml:space="preserve"><value>ArcadeDB 使用确认</value></data>
+  <data name="Legacy_0740" xml:space="preserve"><value>机台 / Fan Art 图片</value></data>
+  <data name="Legacy_0741" xml:space="preserve"><value>Grid 封面</value></data>
+  <data name="Legacy_0742" xml:space="preserve"><value>Icon 图标</value></data>
+  <data name="Legacy_0743" xml:space="preserve"><value>从 conf/gui-settings.json 读取界面语言：</value></data>
+  <data name="Legacy_0744" xml:space="preserve"><value>正在初始化 WinForms。</value></data>
+  <data name="Legacy_0745" xml:space="preserve"><value>WinForms 初始化完成，正在创建主窗口。</value></data>
+  <data name="Legacy_0746" xml:space="preserve"><value>主程序发生未处理异常：</value></data>
+  <data name="Legacy_0747" xml:space="preserve"><value>写入程序目录日志失败：</value></data>
+  <data name="Legacy_0748" xml:space="preserve"><value>程序遇到错误，无法继续运行。</value></data>
+  <data name="Legacy_0749" xml:space="preserve"><value>
+
+日志位置：</value></data>
+  <data name="Legacy_0750" xml:space="preserve"><value>日志位置：</value></data>
+  <data name="Legacy_0751" xml:space="preserve"><value>主程序</value></data>
 </root>
