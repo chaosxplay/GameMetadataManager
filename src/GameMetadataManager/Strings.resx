@@ -565,4 +565,11 @@
   <data name="Legacy_0527" xml:space="preserve"><value>正在准备 LaunchBox 本地资料索引（首次运行需要下载并导入 XML）…</value></data>
   <data name="Legacy_0528" xml:space="preserve"><value>正在检查 LaunchBox 本地资料库；如尚无缓存，将自动下载并导入官方 XML…</value></data>
   <data name="Legacy_0529" xml:space="preserve"><value>关于 Game Metadata Manager</value></data>
+  <data name="Button_OK" xml:space="preserve"><value>确定</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Button_Yes" xml:space="preserve"><value>是(Y)</value></data>
+  <data name="Button_No" xml:space="preserve"><value>否(N)</value></data>
+  <data name="Button_Retry" xml:space="preserve"><value>重试</value></data>
+  <data name="Button_Ignore" xml:space="preserve"><value>忽略</value></data>
+  <data name="Button_Abort" xml:space="preserve"><value>中止</value></data>
 </root>
