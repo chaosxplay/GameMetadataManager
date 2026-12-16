@@ -1443,4 +1443,13 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Launcher_046" xml:space="preserve"><value>Error while checking startup status:&#xD;&#xA;</value></data>
   <data name="Runtime_SaveLastRomFolderFailed" xml:space="preserve"><value>Failed to save the last ROM folder: {0}</value></data>
   <data name="Runtime_SaveSettingsFailedTitle" xml:space="preserve"><value>Failed to save settings</value></data>
+  <data name="SourceSettings_Group_RegionPriority" xml:space="preserve"><value>Version Priority</value></data>
+  <data name="SourceSettings_Button_MoveUp" xml:space="preserve"><value>Move Up</value></data>
+  <data name="SourceSettings_Button_MoveDown" xml:space="preserve"><value>Move Down</value></data>
+  <data name="SourceSettings_Region_Mainland" xml:space="preserve"><value>Mainland China</value></data>
+  <data name="SourceSettings_Region_Taiwan" xml:space="preserve"><value>Taiwan</value></data>
+  <data name="SourceSettings_Region_Japan" xml:space="preserve"><value>Japan</value></data>
+  <data name="SourceSettings_Region_World" xml:space="preserve"><value>World</value></data>
+  <data name="SourceSettings_Region_USA" xml:space="preserve"><value>USA</value></data>
+  <data name="SourceSettings_Region_Other" xml:space="preserve"><value>Other</value></data>
 </root>
