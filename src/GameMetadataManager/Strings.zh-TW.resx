@@ -71,4 +71,56 @@
   <data name="About_Thanks_GameTDB" xml:space="preserve"><value>GameTDB — GameTDB 社群及資料貢獻者（gametdb.com）</value></data>
   <data name="About_Thanks_HFSDB" xml:space="preserve"><value>HFSDB — HFS-Play / HFS-DB 社群（目前版本尚未整合，暫不可用）</value></data>
   <data name="About_Thanks_Footer" xml:space="preserve"><value>感謝所有資料庫維護者、開發者和社群成員長期整理、維護並分享遊戲資料與媒體。各來源的使用均應遵守其自身服務條款及內容授權要求。</value></data>
+  <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>選擇 {0} 比對結果</value></data>
+  <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>遊戲名稱</value></data>
+  <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>國家／地區版本</value></data>
+  <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>語言版本</value></data>
+  <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>發行日期</value></data>
+  <data name="Dialog_MatchSelection_Column_Players" xml:space="preserve"><value>玩家人數</value></data>
+  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>使用此比對</value></data>
+  <data name="Dialog_MatchSelection_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Dialog_MatchSelection_Heading" xml:space="preserve"><value>名稱搜尋「{0}」傳回 {1} 個候選項目。請核對遊戲名稱、國家／地區版本及語言版本後再選擇。</value></data>
+  <data name="Group_ChineseHelpers" xml:space="preserve"><value>中文輔助功能</value></data>
+  <data name="Group_RomNameCN" xml:space="preserve"><value>RomNameCN 中文名稱比對</value></data>
+  <data name="RomNameCN_Description" xml:space="preserve"><value>資料來源：RomNameCN 開放原始碼專案，感謝專案作者及貢獻者維護遊戲中文名稱資料。
+
+資料目錄：{0}
+街機平台也會同時查詢 arcade.csv、cps1.csv、cps2.csv 及 cps3.csv。</value></data>
+  <data name="RomNameCN_Button_Match" xml:space="preserve"><value>比對中文名稱</value></data>
+  <data name="RomNameCN_ProjectLink" xml:space="preserve"><value>RomNameCN 專案首頁</value></data>
+  <data name="RomNameCN_NoGames_Title" xml:space="preserve"><value>沒有遊戲記錄</value></data>
+  <data name="RomNameCN_NoGames_Prompt" xml:space="preserve"><value>請先掃描 ROM 目錄或匯入 gamelist.xml。</value></data>
+  <data name="RomNameCN_UnknownPlatform_Title" xml:space="preserve"><value>需要指定遊戲平台</value></data>
+  <data name="RomNameCN_UnknownPlatform_Prompt" xml:space="preserve"><value>目前有 {0} 個遊戲的平台仍為 unknown，程式無法判斷應載入哪一份 RomNameCN 資料。
+
+請先在本頁上方的「遊戲平台」下拉式清單中明確選擇平台，再點選「比對中文名稱」。程式不會再嘗試下載或尋找 unknown.csv。</value></data>
+  <data name="RomNameCN_Status_Matching" xml:space="preserve"><value>正在比對本機 RomNameCN 資料…</value></data>
+  <data name="RomNameCN_Log_AssignUnknown" xml:space="preserve"><value>RomNameCN：將 {0} 個未識別平台的遊戲依目前平台設定為 {1}。</value></data>
+  <data name="RomNameCN_Log_UsingLocalTables" xml:space="preserve"><value>RomNameCN：僅使用本機平台資料表：{0}</value></data>
+  <data name="RomNameCN_Status_Applied" xml:space="preserve"><value>RomNameCN 已套用 {0} 個中文名稱（請儲存 gamelist.xml）</value></data>
+  <data name="RomNameCN_Missing_None" xml:space="preserve"><value>無</value></data>
+  <data name="RomNameCN_Missing_UnknownPlatform" xml:space="preserve"><value>未識別平台（請在上方選擇平台）</value></data>
+  <data name="RomNameCN_Missing_NoTable" xml:space="preserve"><value>{0}（RomNameCN 暫無對應資料表）</value></data>
+  <data name="RomNameCN_Missing_WithFiles" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="RomNameCN_Log_Result" xml:space="preserve"><value>RomNameCN 結果：套用 {0}，已載入平台資料表 {1}，缺少平台資料表 {2}，未比對遊戲 {3}。</value></data>
+  <data name="RomNameCN_Result_Prompt" xml:space="preserve"><value>中文名稱比對完成。
+已套用：{0}
+已載入本機資料表：{1}
+缺少平台資料表：{2}
+未比對遊戲：{3}
+名稱衝突：{4}
+
+缺少的資料表：{5}
+
+資料來源：RomNameCN 開放原始碼專案（https://github.com/yingw/rom-name-cn）
+資料目錄：{6}
+
+是否現在儲存 gamelist.xml？</value></data>
+  <data name="RomNameCN_Result_Title" xml:space="preserve"><value>中文名稱比對結果</value></data>
+  <data name="RomNameCN_Status_Failed" xml:space="preserve"><value>RomNameCN 中文名稱套用失敗</value></data>
+  <data name="RomNameCN_Log_Error" xml:space="preserve"><value>RomNameCN 套用例外：</value></data>
+  <data name="RomNameCN_Error_Title" xml:space="preserve"><value>RomNameCN 中文名稱套用失敗</value></data>
 </root>
