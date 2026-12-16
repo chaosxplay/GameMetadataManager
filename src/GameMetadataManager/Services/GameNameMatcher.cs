@@ -194,7 +194,7 @@ public static class GameNameMatcher
             "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
         };
         static string[] MeaningfulTokens(string value, HashSet<string> ignored) =>
-            Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\\p{L}\\p{N}]+")
+            Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\p{L}\p{N}]+")
                 .Where(token => token.Length >= 2 && !ignored.Contains(token))
                 .Distinct(StringComparer.Ordinal).ToArray();
 
