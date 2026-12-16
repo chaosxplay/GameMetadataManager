@@ -507,11 +507,12 @@ public sealed class ScreenScraperClient : IDisposable
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
         if (!response.IsSuccessStatusCode)
             throw CreateApiException(response.StatusCode);
-        if (string.IsNullOrWhiteSpace(body))
-            throw new InvalidOperationException("ScreenScraper API 返回了空响应。");
+        var jsonBody = body.TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
+        if (string.IsNullOrWhiteSpace(jsonBody))
+            throw new InvalidOperationException(UiText.Get("ScreenScraper_EmptyResponse"));
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonDocument.Parse(jsonBody);
             var header = FindObjectProperty(document.RootElement, "header");
             var success = ReadText(header, "success");
             if (!string.IsNullOrWhiteSpace(success) &&
@@ -527,9 +528,51 @@ public sealed class ScreenScraperClient : IDisposable
         }
         catch (JsonException ex)
         {
-            throw new InvalidOperationException("ScreenScraper API 返回内容不是有效的 JSON。", ex);
+            var contentType = response.Content.Headers.ContentType?.MediaType ?? "unknown";
+            var responseType = DescribeNonJsonResponse(jsonBody);
+            var preview = CreateSafeResponsePreview(jsonBody);
+            throw new InvalidOperationException(
+                UiText.Format("ScreenScraper_InvalidJsonResponse",
+                    (int)response.StatusCode, contentType, responseType, preview), ex);
         }
-        return body;
+        return jsonBody;
+    }
+
+    private static string DescribeNonJsonResponse(string body)
+    {
+        var value = body.TrimStart();
+        if (value.StartsWith("<!DOCTYPE html", StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith("<html", StringComparison.OrdinalIgnoreCase) ||
+            value.Contains("<html", StringComparison.OrdinalIgnoreCase))
+        {
+            return value.Contains("cloudflare", StringComparison.OrdinalIgnoreCase) ||
+                   value.Contains("cf-chl-", StringComparison.OrdinalIgnoreCase) ||
+                   value.Contains("captcha", StringComparison.OrdinalIgnoreCase)
+                ? UiText.Get("ScreenScraper_ResponseType_SecurityHtml")
+                : UiText.Get("ScreenScraper_ResponseType_Html");
+        }
+        if (value.StartsWith("<?xml", StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith("<error", StringComparison.OrdinalIgnoreCase))
+            return UiText.Get("ScreenScraper_ResponseType_Xml");
+        if (value.StartsWith("{", StringComparison.Ordinal) ||
+            value.StartsWith("[", StringComparison.Ordinal))
+            return UiText.Get("ScreenScraper_ResponseType_MalformedJson");
+        return UiText.Get("ScreenScraper_ResponseType_PlainText");
+    }
+
+    private static string CreateSafeResponsePreview(string body)
+    {
+        var preview = System.Text.RegularExpressions.Regex.Replace(body, "<[^>]+>", " ");
+        preview = System.Net.WebUtility.HtmlDecode(preview);
+        preview = System.Text.RegularExpressions.Regex.Replace(
+            preview,
+            @"(?i)\b(ssid|sspassword|devid|devpassword|password|token|api[_-]?key)\b\s*[:=]\s*[^&\s,;]+",
+            "$1=[redacted]");
+        preview = System.Text.RegularExpressions.Regex.Replace(preview, @"\s+", " ").Trim();
+        if (preview.Length > 180) preview = preview[..180] + "…";
+        return string.IsNullOrWhiteSpace(preview)
+            ? UiText.Get("ScreenScraper_ResponsePreview_Empty")
+            : preview;
     }
 
     private static bool IsQuotaError(string error)
