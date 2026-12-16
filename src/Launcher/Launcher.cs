@@ -557,7 +557,7 @@ internal static class LauncherText
         if (culture.StartsWith("en", StringComparison.OrdinalIgnoreCase))
         {
             foreach (var pair in EnglishTranslations.OrderByDescending(pair => pair.Key.Length))
-                value = value.Replace(pair.Key, pair.Value, StringComparison.Ordinal);
+                value = value.Replace(pair.Key, pair.Value);
             return value;
         }
         if (culture.Equals("zh-TW", StringComparison.OrdinalIgnoreCase) ||
