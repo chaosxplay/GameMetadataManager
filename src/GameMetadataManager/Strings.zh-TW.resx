@@ -286,4 +286,22 @@ Content-Type：{1}
   <data name="Credential_ClientId" xml:space="preserve"><value>Client ID</value></data>
   <data name="Credential_ClientSecret" xml:space="preserve"><value>Client Secret</value></data>
   <data name="Credential_ApiKey" xml:space="preserve"><value>API Key</value></data>
+  <data name="Startup_Entry" xml:space="preserve"><value>主程序入口已执行。</value></data>
+  <data name="Startup_FirstRunLanguage" xml:space="preserve"><value>首次运行或未设置界面语言，已根据 Windows 用户界面语言自动选择并保存：{0}</value></data>
+  <data name="Startup_ConfiguredLanguage" xml:space="preserve"><value>从 conf/gui-settings.json 读取界面语言：{0}</value></data>
+  <data name="Startup_InitializeWinForms" xml:space="preserve"><value>正在初始化 WinForms。</value></data>
+  <data name="Startup_WinFormsInitialized" xml:space="preserve"><value>WinForms 初始化完成，正在创建主窗口。</value></data>
+  <data name="Startup_MessageLoopEnded" xml:space="preserve"><value>主窗口消息循环已正常结束。</value></data>
+  <data name="Startup_ReadLanguageFailed" xml:space="preserve"><value>读取已保存的界面语言失败，将回退到系统语言检测：{0}</value></data>
+  <data name="Startup_MainWindowShown" xml:space="preserve"><value>主窗口 Shown 事件触发，开始加载设置。</value></data>
+  <data name="Startup_SettingsInitialized" xml:space="preserve"><value>设置加载及启动时初始化完成。</value></data>
+  <data name="Startup_MainWindowInitializationFailed" xml:space="preserve"><value>主窗口启动初始化失败（LoadSettingsAsync）。</value></data>
+  <data name="Startup_UnhandledException" xml:space="preserve"><value>捕获到启动异常：{0}</value></data>
+  <data name="Startup_MainUnhandledException" xml:space="preserve"><value>主程序发生未处理异常：\r\n{0}\r\n\r\n</value></data>
+  <data name="Startup_LogWriteFailed" xml:space="preserve"><value>写入程序目录日志失败：\r\n{0}\r\n\r\n</value></data>
+  <data name="Startup_FatalMessage" xml:space="preserve"><value>程序遇到错误，无法继续运行。\r\n\r\n{0}</value></data>
+  <data name="Startup_LogPath" xml:space="preserve"><value>\r\n\r\n日志位置：{0}</value></data>
+  <data name="Startup_LogUnavailable" xml:space="preserve"><value>\r\n\r\n日志文件也无法创建，请检查程序目录权限。</value></data>
+  <data name="Startup_MainTag" xml:space="preserve"><value>主程序</value></data>
+  <data name="Startup_FatalCaption" xml:space="preserve"><value>游戏资料管理器 - 启动错误</value></data>
 </root>
