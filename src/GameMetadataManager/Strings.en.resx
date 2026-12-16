@@ -540,7 +540,7 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Legacy_0510" xml:space="preserve"><value>Please contact the Arcade Database maintainer before testing or using this provider.</value></data>
   <data name="Legacy_0511" xml:space="preserve"><value>Connected to ArcadeDB, but no test record was returned for pacman.</value></data>
   <data name="Legacy_0512" xml:space="preserve"><value>Connected to ArcadeDB and retrieved the pacman test record.</value></data>
-  <data name="Legacy_0513" xml:space="preserve"><value>WebView2 video player initialization failed. Make sure Microsoft Edge WebView2 Runtime is installed.\&#xD;\&#xA;\&#xD;\&#xA;</value></data>
+  <data name="Legacy_0513" xml:space="preserve"><value>The WebView2 video player could not be initialized or initialization was interrupted. If this keeps happening, repair or reinstall the Microsoft Edge WebView2 Runtime.\&#xD;\&#xA;\&#xD;\&#xA;</value></data>
   <data name="Legacy_0514" xml:space="preserve"><value>Data source: RomNameCN open-source project. Thanks to its authors and contributors for maintaining Chinese game titles.</value></data>
   <data name="Legacy_0515" xml:space="preserve"><value>Arcade platforms also search arcade.csv, cps1.csv, cps2.csv, and cps3.csv.</value></data>
   <data name="Legacy_0516" xml:space="preserve"><value>Source: RomNameCN open-source project. Thanks to its authors and contributors for maintaining Chinese game titles.</value></data>

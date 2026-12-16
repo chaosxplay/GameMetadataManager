@@ -1094,7 +1094,7 @@ Content-Type：{1}
 <data name="Legacy_0510" xml:space="preserve"><value>请先联系 Arcade Database 维护者，再测试或使用该资料来源。</value></data>
 <data name="Legacy_0511" xml:space="preserve"><value>ArcadeDB 服务连接成功，但未返回 pacman 测试记录。</value></data>
 <data name="Legacy_0512" xml:space="preserve"><value>ArcadeDB 连接成功，已取得 pacman 测试记录。</value></data>
-<data name="Legacy_0513" xml:space="preserve"><value>WebView2 视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\&#xD;\&#xA;\&#xD;\&#xA;</value></data>
+<data name="Legacy_0513" xml:space="preserve"><value>WebView2 影片播放器初始化失敗或遭中斷。若反覆發生，請修復或重新安裝 Microsoft Edge WebView2 Runtime。\&#xD;\&#xA;\&#xD;\&#xA;</value></data>
 <data name="Legacy_0514" xml:space="preserve"><value>数据来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。</value></data>
 <data name="Legacy_0515" xml:space="preserve"><value>街机平台将同时查询 arcade.csv、cps1.csv、cps2.csv、cps3.csv。</value></data>
 <data name="Legacy_0516" xml:space="preserve"><value>来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。</value></data>

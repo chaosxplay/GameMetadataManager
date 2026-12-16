@@ -16,6 +16,8 @@ internal sealed class WebView2VideoPlayer : UserControl
     private bool _stopped;
     private string? _mappedFolder;
 
+    public bool IsStopped => _stopped || IsDisposed;
+
     public WebView2VideoPlayer()
     {
         BackColor = Color.Black;

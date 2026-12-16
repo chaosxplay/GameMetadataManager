@@ -4437,12 +4437,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
                 try
                 {
+                    // Initialize only after the user opens this preview. Starting WebView2
+                    // while every media card is being constructed can race parent-handle
+                    // creation or a subsequent card refresh and surface E_ABORT.
+                    await Task.Yield();
+                    if (cardPlayer.IsStopped || videoHost.IsDisposed) return;
                     await cardPlayer.InitializeAsync(path);
+                    if (cardPlayer.IsStopped || videoHost.IsDisposed) return;
                     playOverlay.Visible = false;
                     Log(UiText.Get("Legacy_0441"));
                 }
                 catch (Exception ex)
                 {
+                    var initializationWasAborted =
+                        ex.HResult == unchecked((int)0x80004004) &&
+                        (cardPlayer.IsStopped || videoHost.IsDisposed || !videoHost.IsHandleCreated);
+
                     _webView2Players.Remove(cardPlayer);
                     if (ReferenceEquals(cardPlayer, _activeWebView2Player))
                         _activeWebView2Player = null;
@@ -4451,6 +4461,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     videoHost.Controls.Clear();
                     playOverlay.Visible = true;
                     videoHost.Controls.Add(playOverlay);
+
+                    // E_ABORT is expected when a preview is torn down during navigation.
+                    // It is a lifecycle cancellation, not evidence of a missing runtime.
+                    if (initializationWasAborted) return;
+
+                    initializationTask = null;
                     Log(UiText.Get("Legacy_0507") + ex.Message);
                     ShowMessage(this,
                         UiText.Get("Legacy_0513") +
@@ -4465,7 +4481,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (initializationTask is null)
                     initializationTask = EnsureWebView2ReadyAsync();
                 await initializationTask;
-                if (cardPlayer is not null)
+                if (cardPlayer is not null && !cardPlayer.IsStopped)
                     await cardPlayer.TogglePlaybackAsync();
             }
 
@@ -4473,7 +4489,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             videoHost.Click += async (_, _) => await StartOrTogglePlaybackAsync();
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
-            initializationTask = EnsureWebView2ReadyAsync();
         }
         else if (ext == ".pdf")
         {
