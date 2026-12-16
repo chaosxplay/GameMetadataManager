@@ -83,7 +83,7 @@ public static class ArtworkSourceClient
     {
         var platformId = game.PlatformId;
         if (!LibretroRepositories.TryGetValue(platformId, out var repository))
-            throw new NotSupportedException($"libretro thumbnails 尚未配置平台映射：{platformId}");
+            throw new NotSupportedException(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_001", platformId));
 
         var fileName = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
@@ -219,7 +219,7 @@ public static class ArtworkSourceClient
                     _ => "GameTDB_UnsupportedPlatform"
                 }));
 
-        diagnostic?.Invoke($"GameTDB 标识解析：平台={platformId}，ROM={game.RomPath}，Game ID / Title ID={gameId}");
+        diagnostic?.Invoke(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_002", platformId, game.RomPath, gameId));
         var coverTypes = console == "3ds" ? new[] { "coverHQ", "cover" } : new[] { "cover" };
         var statusCounts = new Dictionary<int, int>();
         foreach (var coverType in coverTypes)
@@ -234,7 +234,7 @@ public static class ArtworkSourceClient
                 statusCounts[code] = statusCounts.TryGetValue(code, out var count) ? count + 1 : 1;
                 if (code is >= 200 and < 300)
                 {
-                    diagnostic?.Invoke($"GameTDB 找到封面：{url}（HTTP {code}）");
+                    diagnostic?.Invoke(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_003", url, code));
                     return url;
                 }
             }
@@ -242,7 +242,7 @@ public static class ArtworkSourceClient
         var summary = statusCounts.Count == 0
             ? GameMetadataManager.UiText.Get("Legacy_0766")
             : string.Join(", ", statusCounts.OrderBy(pair => pair.Key).Select(pair => $"HTTP {pair.Key} × {pair.Value}"));
-        diagnostic?.Invoke($"GameTDB 未找到封面：{gameId}；测试结果：{summary}");
+        diagnostic?.Invoke(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_004", gameId, summary));
         return null;
     }
 
@@ -315,18 +315,18 @@ public static class ArtworkSourceClient
         string romPath, CancellationToken cancellationToken)
     {
         if (!File.Exists(romPath))
-            throw new FileNotFoundException("NDS ROM 文件不存在。", romPath);
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("ArtworkSourceClient_Message_005"), romPath);
         var extension = Path.GetExtension(romPath);
         var header = new byte[0x10];
         await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
             4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
         if (stream.Length < header.Length)
-            throw new InvalidDataException($"NDS ROM 文件过短，无法读取 0x0C 位置的 Game Code：{romPath}（扩展名 {extension}，长度 {stream.Length} bytes）。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_006", romPath, extension, stream.Length));
         await stream.ReadExactlyAsync(header, cancellationToken);
         var raw = Convert.ToHexString(header.AsSpan(0x0C, 4));
         var code = System.Text.Encoding.ASCII.GetString(header, 0x0C, 4).ToUpperInvariant();
         if (!Regex.IsMatch(code, "^[A-Z0-9]{4}$"))
-            throw new InvalidDataException($"无法从 NDS ROM 头部读取有效 Game Code：{romPath}（扩展名 {extension}，文件长度 {stream.Length} bytes，偏移 0x0C 原始字节 {raw}，ASCII 值 '{code}'）。请确认该文件是未损坏的原始 .nds ROM。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_007", romPath, extension, stream.Length, raw, code));
         return code;
     }
 
