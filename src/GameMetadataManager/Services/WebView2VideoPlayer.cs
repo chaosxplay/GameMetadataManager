@@ -45,7 +45,7 @@ internal sealed class WebView2VideoPlayer : UserControl
             {
                 DiagnosticMessage?.Invoke(
                     $"Video resource response: HTTP {args.Response.StatusCode}; " +
-                    $"Content-Type: {args.Response.ContentType}; URL: {args.Request.Uri}");
+                    $"Content-Type: {args.Response.Headers.GetHeader("Content-Type")}; URL: {args.Request.Uri}");
             }
         };
 
