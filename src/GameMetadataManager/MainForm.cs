@@ -761,7 +761,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         const int aboutColumnsWidth = 1160;
         const int aboutColumnWidth = 570;
-        const int aboutColumnHeight = 530;
+        const int aboutColumnHeight = 580;
         var logoPanel = new Panel
         {
             Width = aboutColumnsWidth, Height = 82, Margin = new Padding(4, 0, 4, 4),
@@ -881,7 +881,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             AutoSize = true, MaximumSize = new Size(aboutColumnsWidth, 0), Margin = new Padding(4, 0, 4, 6),
             Text = UiText.Get("About_Thanks_Footer"),
-            ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8F)
+            ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F)
         };
         aboutLayout.Controls.Add(thanksNote);
         aboutScroll.Controls.Add(aboutLayout);
