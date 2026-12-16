@@ -1172,7 +1172,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Property_RatingStars_Description" xml:space="preserve"><value>Uses half-star increments. The value is automatically converted to the ES-DE 0.0–1.0 rating scale when saved.</value></data>
   <data name="Property_Source" xml:space="preserve"><value>Source</value></data>
   <data name="MainForm_Message_001" xml:space="preserve"><value>File: {0}</value></data>
-  <data name="MainForm_Message_002" xml:space="preserve"><value>Game records: {0}  items</value></data>
+  <data name="MainForm_Message_002" xml:space="preserve"><value>Game records: {0} items</value></data>
   <data name="MainForm_Message_003" xml:space="preserve"><value>Switched platform: {0}; loaded {1} records: {2}</value></data>
   <data name="MainForm_Message_004" xml:space="preserve"><value>Switched to {0}; loaded {1} game records</value></data>
   <data name="MainForm_Message_005" xml:space="preserve"><value>Failed to load platform gamelist.xml: {0}; {1}</value></data>
@@ -1182,44 +1182,44 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_Message_009" xml:space="preserve"><value>Scan complete: found {0} ROMs</value></data>
   <data name="MainForm_Message_010" xml:space="preserve"><value>RomNameCN matching platform set to: {0} ({1}).</value></data>
   <data name="MainForm_Message_011" xml:space="preserve"><value>Localization platform: {0}</value></data>
-  <data name="MainForm_Message_012" xml:space="preserve"><value>Loaded gamelist.xml in the Description Translation page: {0}({1}  items)</value></data>
-  <data name="MainForm_Message_013" xml:space="preserve"><value>Loaded gamelist.xml for localization: {0}  records</value></data>
+  <data name="MainForm_Message_012" xml:space="preserve"><value>Loaded gamelist.xml on the Description Translation page: {0} ({1} items)</value></data>
+  <data name="MainForm_Message_013" xml:space="preserve"><value>Loaded gamelist.xml for title localization: {0} records</value></data>
   <data name="MainForm_Message_014" xml:space="preserve"><value>Loaded {0} game records. You can now match Chinese titles or translate descriptions.&#xD;&#xA;Saving updates only game titles and descriptions; media paths and all other metadata in the original file will be preserved.</value></data>
   <data name="MainForm_Message_015" xml:space="preserve"><value>Gemini translation target language: {0}</value></data>
   <data name="MainForm_Message_016" xml:space="preserve"><value>Translating description with Gemini: {0}/{1} · {2}</value></data>
   <data name="MainForm_Message_017" xml:space="preserve"><value>Description Translation Completed: {0}</value></data>
   <data name="MainForm_Message_018" xml:space="preserve"><value>Description Translation Failed: {0} - {1}</value></data>
   <data name="MainForm_Message_019" xml:space="preserve"><value>Localization complete: translated {0}; skipped {1}; failed {2}</value></data>
-  <data name="MainForm_Message_020" xml:space="preserve"><value>Description Translation Completed.&#xD;&#xA;Succeeded: {0}&#xD;&#xA;Skipped (already in target language):{1}&#xD;&#xA;Failed: {2}</value></data>
-  <data name="MainForm_Message_021" xml:space="preserve"><value>Translation Stopped: completed {0}  items</value></data>
+  <data name="MainForm_Message_020" xml:space="preserve"><value>Description translation completed.&#xD;&#xA;Succeeded: {0}&#xD;&#xA;Skipped (already in target language): {1}&#xD;&#xA;Failed: {2}</value></data>
+  <data name="MainForm_Message_021" xml:space="preserve"><value>Translation stopped: completed {0} items</value></data>
   <data name="MainForm_Message_022" xml:space="preserve"><value>Translation cancelled by user: {0} translated; completed translations remain in the current list.</value></data>
-  <data name="MainForm_Message_023" xml:space="preserve"><value>Translation Stopped.&#xD;&#xA;Translated:{0}&#xD;&#xA;&#xD;&#xA;Completed translations remain in the current list. Save now?</value></data>
+  <data name="MainForm_Message_023" xml:space="preserve"><value>Translation stopped.&#xD;&#xA;Translations completed: {0}&#xD;&#xA;&#xD;&#xA;Completed items remain in the current list. Save now?</value></data>
   <data name="MainForm_Message_024" xml:space="preserve"><value>Localized save: updated only {0} game titles and descriptions; all other XML fields were left unchanged.</value></data>
   <data name="MainForm_Message_025" xml:space="preserve"><value>Saved {0} game records</value></data>
-  <data name="MainForm_Message_026" xml:space="preserve"><value>Saved gamelist.xml after localization: {0}({1}  items)</value></data>
+  <data name="MainForm_Message_026" xml:space="preserve"><value>Saved gamelist.xml after localization: {0} ({1} items)</value></data>
   <data name="MainForm_Message_027" xml:space="preserve"><value>Localized results saved.&#xD;&#xA;{0}</value></data>
   <data name="MainForm_Message_028" xml:space="preserve"><value>ES-DE description compatibility: checked {0} descriptions; modified {1}; the original file was backed up automatically.</value></data>
-  <data name="MainForm_Message_029" xml:space="preserve"><value>Adapted {0}  itemsGame Description</value></data>
-  <data name="MainForm_Message_030" xml:space="preserve"><value>Compatibility adjustment completed.&#xD;&#xA;Descriptions checked: {0}  items&#xD;&#xA;Descriptions modified: {1}  items&#xD;&#xA;&#xD;&#xA;The original gamelist.xml was backed up automatically.</value></data>
+  <data name="MainForm_Message_029" xml:space="preserve"><value>Adapted {0} game descriptions</value></data>
+  <data name="MainForm_Message_030" xml:space="preserve"><value>Adaptation completed.&#xD;&#xA;Descriptions checked: {0} items&#xD;&#xA;Descriptions modified: {1} items&#xD;&#xA;&#xD;&#xA;The original gamelist.xml was backed up automatically.</value></data>
   <data name="MainForm_Message_031" xml:space="preserve"><value>ES-DE description compatibility: checked {0} descriptions; no changes were needed.</value></data>
   <data name="MainForm_Message_032" xml:space="preserve"><value>Checked {0} descriptions; no changes were needed.&#xD;&#xA;No backup was created and the file was not modified.</value></data>
   <data name="MainForm_Message_033" xml:space="preserve"><value>ES-DE description compatibility restored: checked {0} descriptions; removed {1}; the original file was backed up automatically.</value></data>
-  <data name="MainForm_Message_034" xml:space="preserve"><value>Restored {0}  itemsGame Description</value></data>
-  <data name="MainForm_Message_035" xml:space="preserve"><value>Restoration completed.&#xD;&#xA;Descriptions checked: {0}  items&#xD;&#xA;Descriptions restored: {1}  items&#xD;&#xA;&#xD;&#xA;The original gamelist.xml was backed up automatically.</value></data>
+  <data name="MainForm_Message_034" xml:space="preserve"><value>Restored {0} game descriptions</value></data>
+  <data name="MainForm_Message_035" xml:space="preserve"><value>Restoration completed.&#xD;&#xA;Descriptions checked: {0} items&#xD;&#xA;Descriptions restored: {1} items&#xD;&#xA;&#xD;&#xA;The original gamelist.xml was backed up automatically.</value></data>
   <data name="MainForm_Message_036" xml:space="preserve"><value>ES-DE description compatibility restore: checked {0} descriptions; no compatibility characters were found.</value></data>
-  <data name="MainForm_Message_037" xml:space="preserve"><value>Checked {0}  descriptions; no adaptation characters were found.&#xD;&#xA;No backup was created and the file was not modified.</value></data>
-  <data name="MainForm_Message_038" xml:space="preserve"><value>in the current list {0}  games already belong to &quot;{1}&quot;, No Changes Needed.</value></data>
-  <data name="MainForm_Message_039" xml:space="preserve"><value>OKSet all games in the current list to {0}  games set to:&#xD;&#xA;&#xD;&#xA;{1} ({2})?&#xD;&#xA;&#xD;&#xA;</value></data>
-  <data name="MainForm_Message_040" xml:space="preserve"><value>Of these, {0}  games will have their platform changed.</value></data>
-  <data name="MainForm_Message_041" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;There are {0} records already have ScreenScraper matches. Changing the platform will clear their game IDs and system IDs; they will need to be scraped again.</value></data>
-  <data name="MainForm_Message_042" xml:space="preserve"><value>Set  {0}  games set to {1}(PleaseSave gamelist.xml)</value></data>
+  <data name="MainForm_Message_037" xml:space="preserve"><value>Checked {0} descriptions; no adaptation characters were found.&#xD;&#xA;No backup was created and the file was not modified.</value></data>
+  <data name="MainForm_Message_038" xml:space="preserve"><value>All {0} games in the current list already belong to &quot;{1}&quot;. No changes are needed.</value></data>
+  <data name="MainForm_Message_039" xml:space="preserve"><value>Set all {0} games in the current list to:&#xD;&#xA;&#xD;&#xA;{1} ({2})?&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_040" xml:space="preserve"><value>Of these, {0} games will have their platform changed.</value></data>
+  <data name="MainForm_Message_041" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;{0} records already have ScreenScraper match data. Changing the platform will clear their game IDs and system IDs; they will need to be scraped again.</value></data>
+  <data name="MainForm_Message_042" xml:space="preserve"><value>Set all {0} games to {1} (save gamelist.xml to keep the changes).</value></data>
   <data name="MainForm_Message_043" xml:space="preserve"><value>Platform assignment completed for {0} games.&#xD;&#xA;Platform:{1} ({2})&#xD;&#xA;&#xD;&#xA;Save gamelist.xml to keep these changes.</value></data>
-  <data name="MainForm_Message_044" xml:space="preserve"><value>Loaded gamelist.xml directly: {0}({1}  items)</value></data>
-  <data name="MainForm_Message_045" xml:space="preserve"><value>Loaded gamelist.xml: {0}  records</value></data>
+  <data name="MainForm_Message_044" xml:space="preserve"><value>Loaded gamelist.xml directly: {0} ({1} items)</value></data>
+  <data name="MainForm_Message_045" xml:space="preserve"><value>Loaded gamelist.xml: {0} records</value></data>
   <data name="MainForm_Message_046" xml:space="preserve"><value>Successfully loaded {0} game records. You can edit and save them on the right.</value></data>
-  <data name="MainForm_Message_047" xml:space="preserve"><value>Updated and Saved gamelist.xml: {0}  game records</value></data>
+  <data name="MainForm_Message_047" xml:space="preserve"><value>Updated and saved gamelist.xml: {0} game records</value></data>
   <data name="MainForm_Message_048" xml:space="preserve"><value>Automatically saved gamelist.xml after scraping: {0}({1} records)</value></data>
-  <data name="MainForm_Message_049" xml:space="preserve"><value>Saved gamelist.xml: {0}({1}  items)</value></data>
+  <data name="MainForm_Message_049" xml:space="preserve"><value>Saved gamelist.xml: {0} ({1} items)</value></data>
   <data name="MainForm_Message_050" xml:space="preserve"><value>Saved {0} records.&#xD;&#xA;{1}</value></data>
   <data name="MainForm_Message_051" xml:space="preserve"><value>Ignoring matching media in other locations; continuing ScreenScraper download check: {0} / {1}</value></data>
   <data name="MainForm_Message_052" xml:space="preserve"><value>Media already exists; skipped: {0} / {1}</value></data>
@@ -1230,14 +1230,14 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_Message_057" xml:space="preserve"><value>Keeping existing Chinese game title: {0}</value></data>
   <data name="MainForm_Message_058" xml:space="preserve"><value>Keeping existing Chinese game description: {0}</value></data>
   <data name="MainForm_Message_059" xml:space="preserve"><value>About to scrape {0} unmatched games in sequence.&#xD;&#xA;</value></data>
-  <data name="MainForm_Message_060" xml:space="preserve"><value>ScreenScraper today API requestsQuotalimit exhausted ({0}/{1}).</value></data>
-  <data name="MainForm_Message_061" xml:space="preserve"><value>ScreenScraper today's unmatched requestsQuotalimit exhausted ({0}/{1}), to avoid triggering HTTP 431, Batch scraping has been stopped.</value></data>
+  <data name="MainForm_Message_060" xml:space="preserve"><value>ScreenScraper daily API request quota exhausted ({0}/{1}).</value></data>
+  <data name="MainForm_Message_061" xml:space="preserve"><value>ScreenScraper daily unmatched-request quota exhausted ({0}/{1}); batch scraping stopped to avoid HTTP 431.</value></data>
   <data name="MainForm_Message_062" xml:space="preserve"><value>ScreenScraper Batch Scraping: {0}/{1} · {2}</value></data>
   <data name="MainForm_Message_063" xml:space="preserve"><value>ScreenScraper no match: ROM={0}; platform={1}; methods attempted: ROM hash and title/alias search.</value></data>
   <data name="MainForm_Message_064" xml:space="preserve"><value>ScreenScraper match diagnostics: ROM={0}; platform={1}; method={2}; matched title={3}; result={4}; score={5:P0}; runner-up={6:P0}.</value></data>
-  <data name="MainForm_Message_065" xml:space="preserve"><value>Batch scraping finished.&#xD;&#xA;Matched:{0}&#xD;&#xA;Not found: {1}&#xD;&#xA;Failed: {2}&#xD;&#xA;Processed:{3}/{4}</value></data>
+  <data name="MainForm_Message_065" xml:space="preserve"><value>Batch scraping finished.&#xD;&#xA;Matched successfully: {0}&#xD;&#xA;Not found: {1}&#xD;&#xA;Failed: {2}&#xD;&#xA;Processed: {3}/{4}</value></data>
   <data name="MainForm_Message_066" xml:space="preserve"><value>&#xD;&#xA;…… plus {0} additional items not shown.</value></data>
-  <data name="MainForm_Message_067" xml:space="preserve"><value>ScreenScraper batch scraping completed: matched  {0} / {1}</value></data>
+  <data name="MainForm_Message_067" xml:space="preserve"><value>ScreenScraper batch scraping completed: matched {0} / {1}</value></data>
   <data name="MainForm_Message_068" xml:space="preserve"><value>&quot;{0}&quot; is currently unavailable. Select another metadata source.</value></data>
   <data name="MainForm_Message_069" xml:space="preserve"><value>You selected {0} games. Process only the first 35 games in the list?&#xD;&#xA;</value></data>
   <data name="MainForm_Message_070" xml:space="preserve"><value>Preparing to scrape {0} selected games…</value></data>
@@ -1251,15 +1251,15 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_Message_078" xml:space="preserve"><value>ScreenScraper title-fallback candidates: ROM={0}; search term={1}; candidate count={2}; candidates={3}</value></data>
   <data name="MainForm_Message_079" xml:space="preserve"><value>ScreenScraper manual title matching cancelled: {0}</value></data>
   <data name="MainForm_Message_080" xml:space="preserve"><value>ScreenScraper manually confirmed match: {0} → {1}</value></data>
-  <data name="MainForm_Message_081" xml:space="preserve"><value>Matched:{0}&#xD;&#xA;ScreenScraper game ID: {1}&#xD;&#xA;&#xD;&#xA;The metadata has been added to the current list. Save gamelist.xml to keep the changes.</value></data>
+  <data name="MainForm_Message_081" xml:space="preserve"><value>Matched: {0}&#xD;&#xA;ScreenScraper Game ID: {1}&#xD;&#xA;&#xD;&#xA;Metadata has been added to the current list. Save gamelist.xml to keep the changes.</value></data>
   <data name="MainForm_Message_082" xml:space="preserve"><value>Scraping cancelled by user: {0}; completed metadata and media files have been retained.</value></data>
   <data name="MainForm_Message_083" xml:space="preserve"><value>Scraping was stopped for &quot;{0}&quot;.Retrieved game metadata and completed media downloads will be retained. Save the current metadata?</value></data>
   <data name="MainForm_Message_084" xml:space="preserve"><value>Scraping was stopped for &quot;{0}&quot; scraping; no new game metadata was retrieved.</value></data>
   <data name="MainForm_Message_085" xml:space="preserve"><value>Switched to {0} provider-specific game list: loaded {1} game records.</value></data>
   <data name="MainForm_Message_086" xml:space="preserve"><value>Switched to {0} provider-specific game list. No gamelist.xml exists yet; scraping will start from the ROM information.</value></data>
   <data name="MainForm_Message_087" xml:space="preserve"><value>IGDB querying in parallel {0} games (up to 4 workers)…</value></data>
-  <data name="MainForm_Message_088" xml:space="preserve"><value>{0}  no match found: {1}({2})</value></data>
-  <data name="MainForm_Message_089" xml:space="preserve"><value>{0}  match succeeded: {1}(ID {2})</value></data>
+  <data name="MainForm_Message_088" xml:space="preserve"><value>{0} no match found: {1}({2})</value></data>
+  <data name="MainForm_Message_089" xml:space="preserve"><value>{0} match succeeded: {1}(ID {2})</value></data>
   <data name="MainForm_Message_090" xml:space="preserve"><value>{0} Scraping failed: {1} - {2}</value></data>
   <data name="MainForm_Message_091" xml:space="preserve"><value>User cancelled {0} scraping; completed metadata and media files will be retained.</value></data>
   <data name="MainForm_Message_092" xml:space="preserve"><value>{0} to scrape task cannot continue: {1}</value></data>
@@ -1272,15 +1272,15 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_Message_099" xml:space="preserve"><value>SteamGridDB arcade title not resolved: {0}; will try the original ROM title.</value></data>
   <data name="MainForm_Message_100" xml:space="preserve"><value>SteamGridDB fuzzy title fallback match: {0} → {1}</value></data>
   <data name="MainForm_Message_101" xml:space="preserve"><value>ArcadeDB original ROM set not found; trying the MAME parent ROM set: {0}</value></data>
-  <data name="MainForm_Message_102" xml:space="preserve"><value>Not implemented yetMetadata Sources: {0}</value></data>
+  <data name="MainForm_Message_102" xml:space="preserve"><value>Metadata source is not implemented yet: {0}</value></data>
   <data name="MainForm_Message_103" xml:space="preserve"><value>{0}. {1}({2:P0}; matched title={3})</value></data>
-  <data name="MainForm_Message_104" xml:space="preserve"><value>{0}  candidate ranking: input={1}; candidate count={2}; {3}</value></data>
-  <data name="MainForm_Message_105" xml:space="preserve"><value>{0}  fuzzy match automatically confirmed: {1} → {2}({3:P0})</value></data>
-  <data name="MainForm_Message_106" xml:space="preserve"><value>{0}  single high-confidence candidate automatically confirmed: {1} → {2}({3:P0})</value></data>
-  <data name="MainForm_Message_107" xml:space="preserve"><value>{0}  did not meet the automatic-match threshold (minimum 90%, lead margin 8%); requesting manual confirmation.</value></data>
-  <data name="MainForm_Message_108" xml:space="preserve"><value>{0}  manual match not confirmed: {1}</value></data>
-  <data name="MainForm_Message_109" xml:space="preserve"><value>{0}  manually confirmed match: {1} → {2}</value></data>
-  <data name="MainForm_Message_110" xml:space="preserve"><value>{0}  title search: {1}; API returned {2} results; added {3}; total unique candidates {4}  items.</value></data>
+  <data name="MainForm_Message_104" xml:space="preserve"><value>{0} candidate ranking: input={1}; candidate count={2}; {3}</value></data>
+  <data name="MainForm_Message_105" xml:space="preserve"><value>{0} fuzzy match automatically confirmed: {1} → {2}({3:P0})</value></data>
+  <data name="MainForm_Message_106" xml:space="preserve"><value>{0} single high-confidence candidate automatically confirmed: {1} → {2}({3:P0})</value></data>
+  <data name="MainForm_Message_107" xml:space="preserve"><value>{0} did not meet the automatic-match threshold (minimum 90%, lead margin 8%); requesting manual confirmation.</value></data>
+  <data name="MainForm_Message_108" xml:space="preserve"><value>{0} manual match not confirmed: {1}</value></data>
+  <data name="MainForm_Message_109" xml:space="preserve"><value>{0} manually confirmed match: {1} → {2}</value></data>
+  <data name="MainForm_Message_110" xml:space="preserve"><value>{0} title search: {1}; API returned {2} results; added {3}; total unique candidates: {4}.</value></data>
   <data name="MainForm_Message_111" xml:space="preserve"><value>{0} found an exact-title candidate; stopping further searches: {1}({2:P0}).</value></data>
   <data name="MainForm_Message_112" xml:space="preserve"><value>{0} Invalid media URL: {1} / {2}</value></data>
   <data name="MainForm_Message_113" xml:space="preserve"><value>{0} Media download failed: {1} / {2}; HTTP {3}</value></data>
@@ -1291,17 +1291,17 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_Message_118" xml:space="preserve"><value>ScreenScraper authorized download threads: {0}; concurrency for this run: {1}.</value></data>
   <data name="MainForm_Message_119" xml:space="preserve"><value>Batch media download: {0}/{1} · {2} · {3}</value></data>
   <data name="MainForm_Message_120" xml:space="preserve"><value>{0} / {1}: This game has no media of this type.</value></data>
-  <data name="MainForm_Message_121" xml:space="preserve"><value>Batch media download finished.&#xD;&#xA;Download complete: {0}&#xD;&#xA;Skipped:{1}&#xD;&#xA;Failed / NoneMedia:{2}</value></data>
-  <data name="MainForm_Message_122" xml:space="preserve"><value>Batch Media download completed: download {0}; skipped {1}; failed {2}</value></data>
+  <data name="MainForm_Message_121" xml:space="preserve"><value>Batch media download finished.&#xD;&#xA;Downloaded: {0}&#xD;&#xA;Skipped: {1}&#xD;&#xA;Failed / no media: {2}</value></data>
+  <data name="MainForm_Message_122" xml:space="preserve"><value>Batch media download completed: downloaded {0}, skipped {1}, failed {2}</value></data>
   <data name="MainForm_Message_123" xml:space="preserve"><value>Downloading media ({0}/{1}): {2}</value></data>
-  <data name="MainForm_Message_124" xml:space="preserve"><value>Media download completed: Succeeded {0} / {1}(PleaseSave gamelist.xml)</value></data>
+  <data name="MainForm_Message_124" xml:space="preserve"><value>Media download completed: {0} / {1} succeeded (save gamelist.xml to keep the changes).</value></data>
   <data name="MainForm_Message_125" xml:space="preserve"><value>Media download completed. Downloaded successfully: {0} items; not downloaded: {1} items.&#xD;&#xA;&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;Media folder: {3}&#xD;&#xA;Save gamelist.xml to retain the media paths.</value></data>
   <data name="MainForm_Message_126" xml:space="preserve"><value>Embedded icon resource not found: {0}</value></data>
   <data name="MainForm_Message_127" xml:space="preserve"><value>Failed to read {0} game information: {1}</value></data>
   <data name="MainForm_Message_128" xml:space="preserve"><value>Game Title: {0}{1}ROM File: {2}{3}</value></data>
   <data name="MainForm_Message_129" xml:space="preserve"><value>Release Date: {0}{1}Developer: {2}{3}</value></data>
   <data name="MainForm_Message_130" xml:space="preserve"><value>Publisher: {0}{1}Genre: {2}{3}</value></data>
-  <data name="MainForm_Message_131" xml:space="preserve"><value>Rating:{0:0.0}/5{1}{2}Game Description: {3}</value></data>
+  <data name="MainForm_Message_131" xml:space="preserve"><value>Rating: {0:0.0}/5{1}{2}Game description: {3}</value></data>
   <data name="MainForm_Message_132" xml:space="preserve"><value>{0} is under development.</value></data>
   <data name="AppTitleVersion" xml:space="preserve"><value>Game Metadata Manager {0}</value></data>
   <data name="MainForm_ProxyAddressPlaceholder" xml:space="preserve"><value>Proxy server IP address or hostname</value></data>
