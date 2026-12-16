@@ -1204,9 +1204,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _currentFolder = Path.GetFullPath(dialog.SelectedPath);
         // Persist the folder immediately, before scanning. This prevents a failed,
         // cancelled, or interrupted scan from losing the user's latest selection.
-        var folderSettings = await _settingsStore.LoadAsync();
-        folderSettings.LastRomFolder = _currentFolder;
-        await _settingsStore.SaveAsync(folderSettings);
+        try
+        {
+            await _settingsStore.SaveLastRomFolderAsync(_currentFolder);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Format("Runtime_SaveLastRomFolderFailed", ex.Message));
+            ShowMessage(this, UiText.Format("Runtime_SaveLastRomFolderFailed", ex.Message),
+                UiText.Get("Runtime_SaveSettingsFailedTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
         _directoryScrapePlatformId = "";
         _platformBox.SelectedIndex = 0;
         _currentGamelistPath = "";
@@ -1487,10 +1494,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _platformBox.Focus();
             }
             _statusLabel.Text = UiText.Format("MainForm_Message_009", _games.Count);
-            var settings = await _settingsStore.LoadAsync();
-            settings.LastRomFolder = _currentFolder;
-            settings.LastPlatformId = _directoryScrapePlatformId;
-            await _settingsStore.SaveAsync(settings);
+            try
+            {
+                await _settingsStore.SaveLastRomFolderAsync(_currentFolder, _directoryScrapePlatformId);
+            }
+            catch (Exception ex)
+            {
+                Log(UiText.Format("Runtime_SaveLastRomFolderFailed", ex.Message));
+            }
         }
         catch (Exception ex) { ShowMessage(this, ex.Message, UiText.Get("Legacy_0575"), MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = UiText.Get("Legacy_0575"); }
         finally { SetBusy(false); }
