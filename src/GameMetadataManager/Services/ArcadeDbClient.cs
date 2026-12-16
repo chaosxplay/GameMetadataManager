@@ -28,7 +28,7 @@ public sealed class ArcadeDbClient : IDisposable
     {
         if (!platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
             throw new NotSupportedException(
-                "ArcadeDB 仅支持使用官方 MAME ROM-set 名称查询。请将游戏平台指定为 Arcade，并确认 ROM 文件名与 MAME 短名称一致。");
+                GameMetadataManager.UiText.Get("ArcadeDbClient_Message_001"));
 
         var romSet = Path.GetFileNameWithoutExtension(romFileName ?? "").Trim();
         if (string.IsNullOrWhiteSpace(romSet) ||
@@ -108,14 +108,14 @@ public sealed class ArcadeDbClient : IDisposable
 
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new HttpRequestException(
-                    "ArcadeDB 请求过于频繁（HTTP 429）。本次不会自动重试，请稍后再试。",
+                    GameMetadataManager.UiText.Get("ArcadeDbClient_Message_002"),
                     null, response.StatusCode);
             if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
                 throw new HttpRequestException(
-                    "ArcadeDB 服务暂时不可用（HTTP 503），请稍后重试。", null, response.StatusCode);
+                    GameMetadataManager.UiText.Get("ArcadeDbClient_Message_003"), null, response.StatusCode);
             if (!response.IsSuccessStatusCode)
                 throw new HttpRequestException(
-                    $"ArcadeDB 请求失败（HTTP {(int)response.StatusCode}）。",
+                    GameMetadataManager.UiText.Format("ArcadeDbClient_Message_004", (int)response.StatusCode),
                     null, response.StatusCode);
 
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
