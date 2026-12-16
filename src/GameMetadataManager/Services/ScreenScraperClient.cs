@@ -31,7 +31,7 @@ public sealed class ScreenScraperClient : IDisposable
         {
             // Verify the API using GMM's packaged developer credentials without requiring a member account.
             var systems = await GetSystemsAsync(credentials, cancellationToken);
-            return $"ScreenScraper API 连接成功（未使用个人会员账号）；已读取 {systems.Count} 个平台。";
+            return GameMetadataManager.UiText.Format("ScreenScraperClient_Message_001", systems.Count);
         }
 
         return await TestAccountAsync(credentials, cancellationToken);
@@ -43,12 +43,12 @@ public sealed class ScreenScraperClient : IDisposable
     {
         var query = BuildQuery(credentials, includeUser: true);
         if (!query.ContainsKey("ssid") || !query.ContainsKey("sspassword"))
-            throw new InvalidOperationException("请同时填写 ScreenScraper 个人账号和密码，或将两项都留空以使用无会员账号模式。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_002"));
         var body = await GetJsonAsync("ssuserInfos.php", query, cancellationToken);
         using var document = JsonDocument.Parse(body);
         if (!ContainsProperty(document.RootElement, "ssuser"))
-            throw new InvalidOperationException("API 已响应，但未返回 ssuser 用户资料。请检查账号凭据及 API 响应。");
-        return "ScreenScraper 连接成功，账号凭据已通过 API 验证。";
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_003"));
+        return GameMetadataManager.UiText.Get("ScreenScraperClient_Message_004");
     }
 
     /// <summary>Reads the authenticated user's current API quota counters.</summary>
@@ -68,13 +68,13 @@ public sealed class ScreenScraperClient : IDisposable
             string.IsNullOrWhiteSpace(userName) ||
             !credentials.TryGetValue("ScreenScraper.UserPassword", out var userPassword) ||
             string.IsNullOrWhiteSpace(userPassword))
-            throw new InvalidOperationException("请先在“资料来源设置”中填写 ScreenScraper 个人账号和密码，再读取 API 配额。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_005"));
 
         var body = await GetJsonAsync("ssuserInfos.php", BuildQuery(credentials, includeUser: true), cancellationToken);
         using var document = JsonDocument.Parse(body);
         var user = FindObjectProperty(document.RootElement, "ssuser");
         if (user.ValueKind != JsonValueKind.Object)
-            throw new InvalidOperationException("ScreenScraper 未返回个人账号配额信息，请检查账号凭据。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_006"));
 
         return new ScreenScraperQuota(
             ReadInt(user, "maxrequestsperdmin"),
@@ -133,7 +133,7 @@ public sealed class ScreenScraperClient : IDisposable
         var platform = PlatformDefinition.All.FirstOrDefault(item =>
             string.Equals(item.Id, platformId, StringComparison.OrdinalIgnoreCase));
         if (platform is null)
-            throw new InvalidOperationException($"GMM 平台“{platformId}”尚无 ScreenScraper 平台识别规则。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Format("ScreenScraperClient_Message_007", platformId));
 
         // Keep the same authoritative platform IDs used by Skyscraper's ScreenScraper module.
         if (ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var knownId)) return knownId;
@@ -149,7 +149,7 @@ public sealed class ScreenScraperClient : IDisposable
             return exactMatches[0].Id;
         if (exactMatches.Length > 1)
             throw new InvalidOperationException(
-                $"ScreenScraper 系统目录中“{platform.DisplayName}”存在多个同名系统，GMM 暂不能安全地自动选择。");
+                GameMetadataManager.UiText.Format("ScreenScraperClient_Message_008", platform.DisplayName));
 
         var aliases = ProviderPlatformMappings.GetAliases("ScreenScraper", platform.Id, platform.DisplayName)
             .Select(ProviderPlatformMappings.NormalizeName)
@@ -165,9 +165,9 @@ public sealed class ScreenScraperClient : IDisposable
             return matches[0].Id;
         if (matches.Length > 1)
             throw new InvalidOperationException(
-                $"ScreenScraper 系统目录中存在多个与“{platform.DisplayName}”匹配的系统，GMM 暂不能安全地选择。");
+                GameMetadataManager.UiText.Format("ScreenScraperClient_Message_009", platform.DisplayName));
         throw new InvalidOperationException(
-            $"ScreenScraper 系统目录中暂未找到“{platform.DisplayName}”的唯一对应项。为避免查询错误，GMM 已停止本次请求；该平台映射规则需要在后续版本中补充。");
+            GameMetadataManager.UiText.Format("ScreenScraperClient_Message_010", platform.DisplayName));
     }
 
     private async Task<IReadOnlyList<ScreenScraperSystem>> GetCachedSystemsAsync(
@@ -203,7 +203,7 @@ public sealed class ScreenScraperClient : IDisposable
         if (string.IsNullOrWhiteSpace(systemId))
             throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0807"), nameof(systemId));
         if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
-            throw new FileNotFoundException("找不到要查询的 ROM 文件。", game.RomPath);
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_011"), game.RomPath);
 
         // Hashes are calculated internally for matching; no standalone hash UI or user action is exposed.
         var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken);
@@ -319,7 +319,7 @@ public sealed class ScreenScraperClient : IDisposable
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(searchTerm))
-            throw new ArgumentException("游戏名称不能为空。", nameof(searchTerm));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_012"), nameof(searchTerm));
 
         var query = BuildQuery(credentials, includeUser: true);
         query["recherche"] = searchTerm.Trim();
@@ -415,7 +415,7 @@ public sealed class ScreenScraperClient : IDisposable
 
         if (!Uri.TryCreate(asset.Url, UriKind.Absolute, out var mediaUri) ||
             mediaUri.Scheme is not ("http" or "https"))
-            return new ScreenScraperMediaResult(media.Key, false, "API 返回的媒体地址无效。", "");
+            return new ScreenScraperMediaResult(media.Key, false, GameMetadataManager.UiText.Get("ScreenScraperClient_Message_013"), "");
 
         await RequestLimiter.WaitAsync(TimeSpan.FromMilliseconds(1200), cancellationToken);
         using var response = await _httpClient.GetAsync(mediaUri,
@@ -449,7 +449,7 @@ public sealed class ScreenScraperClient : IDisposable
             if (textResult.StartsWith("CRCOK", StringComparison.OrdinalIgnoreCase) ||
                 textResult.StartsWith("MD5OK", StringComparison.OrdinalIgnoreCase) ||
                 textResult.StartsWith("SHA1OK", StringComparison.OrdinalIgnoreCase))
-                return new ScreenScraperMediaResult(media.Key, false, "服务器媒体与本地文件校验一致，无需更新。", "");
+                return new ScreenScraperMediaResult(media.Key, false, GameMetadataManager.UiText.Get("ScreenScraperClient_Message_014"), "");
             var contentType = response.Content.Headers.ContentType?.MediaType;
             if (contentType?.StartsWith("text/", StringComparison.OrdinalIgnoreCase) == true ||
                 contentType?.Contains("json", StringComparison.OrdinalIgnoreCase) == true)
@@ -592,9 +592,9 @@ public sealed class ScreenScraperClient : IDisposable
                 403 => GameMetadataManager.UiText.Get("Legacy_0777"),
                 404 => GameMetadataManager.UiText.Get("Legacy_0778"),
                 426 => GameMetadataManager.UiText.Get("Legacy_0779"),
-                429 => "ScreenScraper 请求频率或并发额度已达到限制（HTTP 429）。请稍后重试。",
-                430 => "ScreenScraper 今日抓取额度已用完（HTTP 430）。",
-                431 => "ScreenScraper 今日未匹配 ROM 的额度已用完（HTTP 431）。",
+                429 => GameMetadataManager.UiText.Get("ScreenScraperClient_Message_015"),
+                430 => GameMetadataManager.UiText.Get("ScreenScraperClient_Message_016"),
+                431 => GameMetadataManager.UiText.Get("ScreenScraperClient_Message_017"),
                 _ => GameMetadataManager.UiText.Get("Legacy_0780") + (int)statusCode + "。"
         };
         return new HttpRequestException(message, null, statusCode);
