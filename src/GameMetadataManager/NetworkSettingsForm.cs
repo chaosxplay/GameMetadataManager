@@ -5,7 +5,7 @@ namespace GameMetadataManager;
 internal sealed class NetworkSettingsForm : Form
 {
     private readonly AppSettings _settings;
-    private readonly ComboBox _proxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
+    private readonly ComboBox _proxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill, FormattingEnabled = true };
     private readonly TextBox _proxyAddress = new() { Dock = DockStyle.Fill, PlaceholderText = UiText.Get("Network_Placeholder_Address") };
     private readonly TextBox _proxyPort = new() { Dock = DockStyle.Fill, PlaceholderText = UiText.Get("Network_Placeholder_Port") };
     private readonly TextBox _proxyUsername = new() { Dock = DockStyle.Fill, PlaceholderText = UiText.Get("Network_Placeholder_Optional") };
