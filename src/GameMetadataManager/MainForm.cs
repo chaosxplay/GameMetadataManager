@@ -104,7 +104,7 @@ public sealed class MainForm : Form
             _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
         _platformBox.Items.Insert(0, new PlatformChoice("", UiText.Get("Legacy_0533")));
         _platformBox.FormattingEnabled = true;
-        _platformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Display(choice.Name); };
+        _platformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Normalize(choice.Name); };
         _platformBox.SelectedIndex = 0;
         _platformBox.TextChanged += async (_, _) =>
         {
@@ -115,7 +115,7 @@ public sealed class MainForm : Form
             _localizationPlatformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
         _localizationPlatformBox.Items.Insert(0, new PlatformChoice("", UiText.Get("Platform_AutoDetectOrChoose")));
         _localizationPlatformBox.FormattingEnabled = true;
-        _localizationPlatformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Display(choice.Name); };
+        _localizationPlatformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Normalize(choice.Name); };
         _localizationPlatformBox.SelectedIndex = 0;
         _localizationPlatformBox.SelectedIndexChanged += (_, _) => ApplyLocalizationPlatformSelection();
 
@@ -528,7 +528,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             UiText.Get("Legacy_0550"), UiText.Get("Legacy_0551"), "English", UiText.Get("Legacy_0552"), "한국어", "Español", "Français", "Deutsch", "Português", "Русский", "العربية", "हिन्दी", "ไทย", "Tiếng Việt", "Bahasa Indonesia", "Türkçe", "Italiano", "Nederlands", "Polski", "Українська", "Svenska", "Ελληνικά", "עברית"
         });
-        _translationLanguageBox.Format += (_, e) => { if (e.ListItem is string value) e.Value = UiText.Display(value); };
+        _translationLanguageBox.Format += (_, e) => { if (e.ListItem is string value) e.Value = UiText.Normalize(value); };
         _translationLanguageBox.Margin = new Padding(0, 1, 0, 2);
         _translationLanguageBox.IntegralHeight = false;
         translationLanguageRow.Controls.Add(_translationLanguageBox);
@@ -615,7 +615,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             BorderStyle = BorderStyle.None, Font = new Font("Microsoft YaHei UI", 10F)
         };
         providerList.Items.AddRange(SourceProviderCatalog.All.Select(source =>
-            new ListViewItem(UiText.Display(source.Name + (source.Name is "IGDB" or "MobyGames" ? UiText.Get("Legacy_0557") : source.IsAvailable ? "" : UiText.Get("Legacy_0386"))))
+            new ListViewItem(UiText.Normalize(source.Name + (source.Name is "IGDB" or "MobyGames" ? UiText.Get("Legacy_0557") : source.IsAvailable ? "" : UiText.Get("Legacy_0386"))))
             {
                 Tag = source,
                 ForeColor = source.IsAvailable ? SystemColors.WindowText : SystemColors.GrayText,
@@ -940,7 +940,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         public override string Text
         {
             get => base.Text ?? string.Empty;
-            set => base.Text = UiText.Display(value);
+            set => base.Text = UiText.Normalize(value);
         }
     }
 
@@ -952,13 +952,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         public override string Text
         {
             get => base.Text ?? string.Empty;
-            set => base.Text = UiText.Display(value);
+            set => base.Text = UiText.Normalize(value);
         }
     }
 
     private void Log(string message)
     {
-        message = UiText.Display(message);
+        message = UiText.Normalize(message);
         if (IsDisposed) return;
         var line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         if (_runtimeLog.InvokeRequired)
@@ -1262,7 +1262,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private static string? ResolvePlatformId(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value) || value.Equals(UiText.Display(UiText.Get("Legacy_0533")), StringComparison.OrdinalIgnoreCase)) return null;
+        if (string.IsNullOrWhiteSpace(value) || value.Equals(UiText.Normalize(UiText.Get("Legacy_0533")), StringComparison.OrdinalIgnoreCase)) return null;
         var trimmed = value.Trim();
         if (PlatformAliases.TryGetValue(trimmed, out var aliasId)) return aliasId;
         var match = PlatformDefinition.All.FirstOrDefault(platform =>
@@ -1450,10 +1450,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
                 ? _directoryScrapePlatformId : null;
             _directoryScrapePlatformId = requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? previouslySelectedPlatform ?? "";
-            if (string.IsNullOrWhiteSpace(_platformBox.Text) || _platformBox.Text == UiText.Display(UiText.Get("Legacy_0533")))
+            if (string.IsNullOrWhiteSpace(_platformBox.Text) || _platformBox.Text == UiText.Normalize(UiText.Get("Legacy_0533")))
                 _platformBox.Text = _directoryScrapePlatformId.Length > 0
                     ? PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? _directoryScrapePlatformId
-                    : UiText.Display(UiText.Get("Legacy_0533"));
+                    : UiText.Normalize(UiText.Get("Legacy_0533"));
             Log(UiText.Get("Legacy_0572") + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? UiText.Get("Runtime_PlatformUndetermined") : _directoryScrapePlatformId));
             _games.AddRange(found);
 
@@ -1554,7 +1554,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     var platform = PlatformDefinition.All.FirstOrDefault(item =>
                         item.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
                     return csvNames.Count > 0
-                        ? UiText.Format("RomNameCN_Missing_WithFiles", string.Join(", ", csvNames), UiText.Display(platform?.DisplayName ?? id))
+                        ? UiText.Format("RomNameCN_Missing_WithFiles", string.Join(", ", csvNames), UiText.Normalize(platform?.DisplayName ?? id))
                         : UiText.Format("RomNameCN_Missing_NoTable", id);
                 }));
             Log(UiText.Format("RomNameCN_Log_Result", result.Applied, result.TablesLoaded, result.TablesMissing, result.UnmatchedGames));
@@ -3042,7 +3042,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
-                    failures.Add(UiText.Format("ExternalScrape_Detail_Game", game.Name, UiText.Display(ex.Message)));
+                    failures.Add(UiText.Format("ExternalScrape_Detail_Game", game.Name, UiText.Normalize(ex.Message)));
                     Log(UiText.Format("MainForm_Message_090", provider, game.Name, ex.Message));
                     if (ex is HttpRequestException http &&
                         http.StatusCode is System.Net.HttpStatusCode.Unauthorized or                            System.Net.HttpStatusCode.Forbidden or
@@ -3065,7 +3065,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         catch (Exception ex)
         {
-            failures.Add(UiText.Format("ExternalScrape_Detail_TaskInitializationFailed", UiText.Display(ex.Message)));
+            failures.Add(UiText.Format("ExternalScrape_Detail_TaskInitializationFailed", UiText.Normalize(ex.Message)));
             // Keep the concise message in the result dialog, but write the full
             // exception (including stack and inner exceptions) to the run log.
             Log(UiText.Format("MainForm_Message_092", provider, ex));
@@ -4331,7 +4331,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         iconArea.Controls.Add(gameIcon);
         var caption = new Label
         {
-            Text = UiText.Display(title), Dock = DockStyle.Bottom, Height = 28,
+            Text = UiText.Normalize(title), Dock = DockStyle.Bottom, Height = 28,
             TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand,
             BackColor = tileBackColor
         };
@@ -4485,7 +4485,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         card.Controls.Add(preview); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
-    private static string GetMediaDisplayName(string key) => UiText.Display(key.ToLowerInvariant() switch
+    private static string GetMediaDisplayName(string key) => UiText.Normalize(key.ToLowerInvariant() switch
     {
         "image" or "cover" => UiText.Get("Legacy_0172"), "screenshot" => UiText.Get("Legacy_0622"),
         "titlescreen" or "title" => UiText.Get("Legacy_0623"), "wheel" or "logo" => UiText.Get("Legacy_0730"),
@@ -4561,13 +4561,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                    UiText.Format("MainForm_Message_129", Value("releasedate"), Environment.NewLine, Value("developer"), Environment.NewLine) +
                    UiText.Format("MainForm_Message_130", Value("publisher"), Environment.NewLine, Value("genre"), Environment.NewLine) +
                    UiText.Format("MainForm_Message_131", ratingStars, Environment.NewLine, Environment.NewLine, Value("desc"));
-        return UiText.Display(text);
+        return UiText.Normalize(text);
     }
 
     private void ShowScrapeText(string title, string content)
     {
-        using var viewer = new Form { Text = UiText.Display(title), StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
-        viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = UiText.Display(content), BackColor = Color.White });
+        using var viewer = new Form { Text = UiText.Normalize(title), StartPosition = FormStartPosition.CenterParent, Size = new Size(760, 620), MinimumSize = new Size(480, 360), Font = Font };
+        viewer.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = true, Text = UiText.Normalize(content), BackColor = Color.White });
         viewer.ShowDialog(this);
     }
 
