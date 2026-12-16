@@ -826,4 +826,9 @@
 日志位置：</value></data>
   <data name="Legacy_0750" xml:space="preserve"><value>日志位置：</value></data>
   <data name="Legacy_0751" xml:space="preserve"><value>主程序</value></data>
+  <data name="Legacy_0752" xml:space="preserve"><value>选择 </value></data>
+  <data name="Legacy_0753" xml:space="preserve"><value> 游戏匹配</value></data>
+  <data name="Legacy_0754" xml:space="preserve"><value>Bezel 模拟器边框</value></data>
+  <data name="Legacy_0755" xml:space="preserve"><value>Logo 标志</value></data>
+  <data name="Legacy_0756" xml:space="preserve"><value>Clear Logo 标志</value></data>
 </root>
