@@ -540,4 +540,50 @@ Content-Type：{1}
   <data name="RomScanner_Message_001" xml:space="preserve"><value>目录不存在：{0}</value></data>
   <data name="AppPaths_InvalidProviderOrPlatformFolder" xml:space="preserve"><value>平台或來源名稱無效，無法建立 unknown 或空名稱資料夾。</value></data>
   <data name="AppPaths_InvalidFolderName" xml:space="preserve"><value>資料夾名稱無效。</value></data>
+  <data name="Launcher_001" xml:space="preserve"><value>占用诊断：无法启动 Restart Manager，错误码=</value></data>
+  <data name="Launcher_002" xml:space="preserve"><value>占用诊断：登记文件失败，错误码=</value></data>
+  <data name="Launcher_003" xml:space="preserve"><value>占用诊断：查询失败，错误码=</value></data>
+  <data name="Launcher_004" xml:space="preserve"><value>占用诊断：Restart Manager 未发现登记的占用进程（不代表没有文件锁）。</value></data>
+  <data name="Launcher_005" xml:space="preserve"><value>占用诊断：读取进程列表失败，错误码=</value></data>
+  <data name="Launcher_006" xml:space="preserve"><value>占用诊断：进程=</value></data>
+  <data name="Launcher_007" xml:space="preserve"><value>占用诊断：PID=</value></data>
+  <data name="Launcher_008" xml:space="preserve"><value>（无法读取进程名称）</value></data>
+  <data name="Launcher_009" xml:space="preserve"><value>占用诊断异常：</value></data>
+  <data name="Launcher_010" xml:space="preserve"><value>占用诊断：结束会话失败，错误码=</value></data>
+  <data name="Launcher_011" xml:space="preserve"><value>无法创建透明启动画面位图。</value></data>
+  <data name="Launcher_012" xml:space="preserve"><value>无法应用启动画面的透明通道。</value></data>
+  <data name="Launcher_013" xml:space="preserve"><value>应用启动画面透明通道失败：</value></data>
+  <data name="Launcher_014" xml:space="preserve"><value>无法显示启动画面：&#xD;&#xA;</value></data>
+  <data name="Launcher_015" xml:space="preserve"><value>启动器错误</value></data>
+  <data name="Launcher_016" xml:space="preserve"><value>GMM.exe 内未找到嵌入式启动画面资源。</value></data>
+  <data name="Launcher_017" xml:space="preserve"><value>启动器开始启动主程序。</value></data>
+  <data name="Launcher_018" xml:space="preserve"><value>程序路径：</value></data>
+  <data name="Launcher_019" xml:space="preserve"><value>工作目录：</value></data>
+  <data name="Launcher_020" xml:space="preserve"><value>找不到主程序程序集：</value></data>
+  <data name="Launcher_021" xml:space="preserve"><value>主程序 DLL 已成功打开并保持共享读取句柄：</value></data>
+  <data name="Launcher_022" xml:space="preserve"><value>主程序 DLL 暂时被其他进程占用（Win32 错误 </value></data>
+  <data name="Launcher_023" xml:space="preserve"><value>），500 毫秒后重试：</value></data>
+  <data name="Launcher_024" xml:space="preserve"><value>等待约 10 秒并重试后，主程序 DLL 仍被其他进程占用。请查看启动日志中的占用诊断。</value></data>
+  <data name="Launcher_025" xml:space="preserve"><value>启动主程序尝试 </value></data>
+  <data name="Launcher_026" xml:space="preserve"><value>主程序文件暂时被其他进程占用（Win32 错误 </value></data>
+  <data name="Launcher_027" xml:space="preserve"><value>等待约 10 秒并重试后仍无法启动主程序；请检查启动日志中的 Win32 错误及文件占用进程。</value></data>
+  <data name="Launcher_028" xml:space="preserve"><value>主程序进程已创建，PID=</value></data>
+  <data name="Launcher_029" xml:space="preserve"><value>启动主程序时发生异常：</value></data>
+  <data name="Launcher_030" xml:space="preserve"><value>无法启动游戏资料管理器。&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Launcher_031" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;日志：</value></data>
+  <data name="Launcher_032" xml:space="preserve"><value>启动失败</value></data>
+  <data name="Launcher_033" xml:space="preserve"><value>启动检查失败：进程句柄为空。</value></data>
+  <data name="Launcher_034" xml:space="preserve"><value>主程序在主窗口显示前退出，ExitCode=</value></data>
+  <data name="Launcher_035" xml:space="preserve"><value>，运行时长=</value></data>
+  <data name="Launcher_036" xml:space="preserve"><value>游戏资料管理器启动后立即退出。&#xD;&#xA;请检查启动日志：&#xD;&#xA;</value></data>
+  <data name="Launcher_037" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;退出代码：</value></data>
+  <data name="Launcher_038" xml:space="preserve"><value>主窗口已创建，句柄=</value></data>
+  <data name="Launcher_039" xml:space="preserve"><value>，启动耗时=</value></data>
+  <data name="Launcher_040" xml:space="preserve"><value>启动画面尚未显示满 2 秒，继续显示 </value></data>
+  <data name="Launcher_041" xml:space="preserve"><value>启动画面显示时长=</value></data>
+  <data name="Launcher_042" xml:space="preserve"><value>等待主窗口超时（45 秒）。进程仍在运行。</value></data>
+  <data name="Launcher_043" xml:space="preserve"><value>游戏资料管理器仍未显示主窗口。请检查启动日志：&#xD;&#xA;</value></data>
+  <data name="Launcher_044" xml:space="preserve"><value>启动时间过长</value></data>
+  <data name="Launcher_045" xml:space="preserve"><value>检查主程序状态时发生异常：</value></data>
+  <data name="Launcher_046" xml:space="preserve"><value>检查启动状态时发生错误：&#xD;&#xA;</value></data>
 </root>
