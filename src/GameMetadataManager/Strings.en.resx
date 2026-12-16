@@ -1345,4 +1345,10 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="LaunchBoxClient_Message_002" xml:space="preserve"><value>LaunchBox Metadata.zip has an unexpected size ({0} bytes); the download was cancelled.</value></data>
   <data name="LaunchBoxClient_Message_003" xml:space="preserve"><value>Metadata.xml was not found in LaunchBox Metadata.zip; game metadata cannot be imported.</value></data>
   <data name="LaunchBoxClient_Message_004" xml:space="preserve"><value>The local LaunchBox index contains no game records.</value></data>
+  <data name="Gemini_Prompt_TranslateDescription" xml:space="preserve"><value>Translate the following video game description fully into accurate, natural {0}. If the target is Traditional Chinese (Taiwan), use Traditional Chinese characters and vocabulary commonly used in Taiwan; do not output Simplified Chinese. If the target is Simplified Chinese, use Simplified Chinese. Translate every sentence; do not summarize, omit, or skip any information. Preserve all facts, plot details, people, gameplay, dates, evaluations, and ending. The translation must cover the entire source text. Output one continuous paragraph without line breaks, paragraph breaks, bullets, or extra explanations. Output only the translation.</value></data>
+  <data name="Gemini_Prompt_SourceLabel" xml:space="preserve"><value>&#xA;&#xA;Source text:&#xA;</value></data>
+  <data name="Gemini_Error_NoCandidate" xml:space="preserve"><value>Model {0} returned no candidate translation.</value></data>
+  <data name="Gemini_Error_EmptyOrTruncated" xml:space="preserve"><value>Model {0} returned an empty translation or was truncated due to MAX_TOKENS (finishReason={1}).</value></data>
+  <data name="Gemini_Error_Api" xml:space="preserve"><value>Gemini model {0} API error {1}: {2}</value></data>
+  <data name="Gemini_Error_Http" xml:space="preserve"><value>Model {0} ultimately returned HTTP {1}.</value></data>
 </root>
