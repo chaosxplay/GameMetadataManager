@@ -269,7 +269,7 @@ public static class ArtworkSourceClient
             if (LibretroDirectoryCache.TryGetValue(cacheKey, out cached))
                 return cached;
 
-            if (folder.Equals("MAME", StringComparison.OrdinalIgnoreCase))
+            if (repository.Equals("MAME", StringComparison.OrdinalIgnoreCase))
             {
                 if (!LibretroRepositoryTreeCache.TryGetValue(repository, out var treePaths))
                 {
