@@ -3287,7 +3287,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ? savedCategories
                 : new List<string> { "image", "screenshot", "titlescreen" };
             var media = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
-                original, categories, mediaHttp, cancellationToken);
+                original, categories, mediaHttp, cancellationToken,
+                message => Log(message));
             if (media.Count == 0) return null;
             return new ExternalScrapeResult(Path.GetFileNameWithoutExtension(original.FileName), original.Name,
                 "", "", "", "", "", "", "", media);
