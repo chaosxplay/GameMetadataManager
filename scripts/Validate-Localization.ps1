@@ -51,7 +51,7 @@ foreach ($file in $sourceFiles) {
     $stringLiterals = [regex]::Matches($source, '(?:\$|@|\$@|@\$)?"((?:\\.|[^"\\])*)"')
     foreach ($literalMatch in $stringLiterals) {
         $literal = $literalMatch.Groups[1].Value
-        $literal = $literal.Replace('\r\n', "`n").Replace('\n', "`n").Replace('\r', "`r").Replace('\\"', '"').Replace('\\\\', '\\')
+        $literal = $literal.Replace('\r\n', "`n").Replace('\n', "`n").Replace('\r', "`r")
         if ([regex]::IsMatch($literal, '[\u3400-\u9fff]')) {
             $line = ($source.Substring(0, $literalMatch.Index) -split "`n").Count
             throw "$relativePath contains hard-coded Chinese text at line ${line}: '$literal'. Move it to the shared localization resources."
