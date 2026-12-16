@@ -18,6 +18,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Localization/legacy-map.json" LogicalName="GameMetadataManager.Localization.legacy-map.json" />
     <EmbeddedResource Include="Resources/game-basic-info.png" LogicalName="GameMetadataManager.Resources.game-basic-info.png" />
     <EmbeddedResource Include="Resources/game-manual.png" LogicalName="GameMetadataManager.Resources.game-manual.png" />
     <EmbeddedResource Include="Resources/ChaosXplay-logo.png" LogicalName="GameMetadataManager.Resources.ChaosXplay-logo.png" />

@@ -29,4 +29,46 @@
   <data name="Status_SettingsSaved" xml:space="preserve"><value>設定已儲存</value></data>
   <data name="Prompt_LanguageRestart" xml:space="preserve"><value>介面語言設定已儲存。需要重新啟動 GMM 才能套用語言變更。現在重新啟動嗎？</value></data>
   <data name="Dialog_LanguageRestartTitle" xml:space="preserve"><value>重新啟動 GMM</value></data>
+  <data name="Button_OK" xml:space="preserve"><value>確定</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Button_Yes" xml:space="preserve"><value>是(Y)</value></data>
+  <data name="Button_No" xml:space="preserve"><value>否(N)</value></data>
+  <data name="Button_Retry" xml:space="preserve"><value>重試</value></data>
+  <data name="Button_Ignore" xml:space="preserve"><value>忽略</value></data>
+  <data name="Button_Abort" xml:space="preserve"><value>中止</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>關於</value></data>
+  <data name="Page_About_Description" xml:space="preserve"><value>查看 GMM 的功能簡介、作者、版權許可及第三方資料來源致謝。</value></data>
+  <data name="Language_English" xml:space="preserve"><value>英文</value></data>
+  <data name="Dialog_ScrapeCompleted_SavePlatform" xml:space="preserve"><value>本次刮削成功：{0} 個遊戲。
+
+是否立即更新並儲存此平台的 gamelist.xml？
+
+{1}</value></data>
+  <data name="Dialog_SavePlatformGamelist_Title" xml:space="preserve"><value>儲存平台 gamelist.xml</value></data>
+  <data name="Dialog_SavePlatformGamelist_PathPending" xml:space="preserve"><value>尚未確定儲存路徑。</value></data>
+  <data name="About_Title" xml:space="preserve"><value>關於 Game Metadata Manager</value></data>
+  <data name="About_Author" xml:space="preserve"><value>作者 / 專案維護者：chaosxplay</value></data>
+  <data name="About_Project" xml:space="preserve"><value>專案：Game Metadata Manager（GMM）</value></data>
+  <data name="About_Section_Overview" xml:space="preserve"><value>軟體簡介</value></data>
+  <data name="About_Description" xml:space="preserve"><value>Game Metadata Manager（GMM）是一款面向 Windows x64 的免費開源遊戲資料管理工具。支援掃描和識別 ROM，透過多個線上資料來源取得遊戲資訊與媒體，管理封面、截圖、Logo、背景圖等資源，並編輯相容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名稱匹配、Gemini 遊戲簡介翻譯、網路代理和本機資料管理功能。</value></data>
+  <data name="About_Section_License" xml:space="preserve"><value>版權與授權</value></data>
+  <data name="About_License" xml:space="preserve"><value>Copyright © 2026 chaosxplay。GMM 依 GNU General Public License v3.0（GPL-3.0）發佈。使用者可依照該授權條款使用、研究、修改和再散佈本軟體。</value></data>
+  <data name="About_ThirdPartyDisclaimer" xml:space="preserve"><value>本軟體會存取第三方資料庫或商店服務；其名稱、商標、遊戲資料及媒體版權歸各自權利人或貢獻者所有。GMM 與這些服務並無隸屬或所有權關係。</value></data>
+  <data name="About_GitHubLink" xml:space="preserve"><value>GitHub 專案首頁：https://github.com/chaosxplay/GameMetadataManager</value></data>
+  <data name="About_LicenseLink" xml:space="preserve"><value>檢視 GPL-3.0 授權條款</value></data>
+  <data name="About_Section_Thanks" xml:space="preserve"><value>鳴謝資料來源</value></data>
+  <data name="About_Thanks_Skyscraper" xml:space="preserve"><value>Skyscraper — 原始作者 Lars Muldjord；目前原始碼由 Gemba 維護；感謝 Skyscraper 專案貢獻者（github.com/Gemba/Skyscraper）</value></data>
+  <data name="About_Thanks_ScreenScraper" xml:space="preserve"><value>ScreenScraper — ScreenScraper 團隊及社群貢獻者（screenscraper.fr）</value></data>
+  <data name="About_Thanks_TheGamesDB" xml:space="preserve"><value>TheGamesDB — TheGamesDB 維護團隊及社群貢獻者（thegamesdb.net）</value></data>
+  <data name="About_Thanks_LaunchBox" xml:space="preserve"><value>LaunchBox Games Database — LaunchBox 團隊及資料庫貢獻者（gamesdb.launchbox-app.com）</value></data>
+  <data name="About_Thanks_ArcadeDB" xml:space="preserve"><value>ArcadeDB — Arcade Italia / Michele 及社群貢獻者（adb.arcadeitalia.net）</value></data>
+  <data name="About_Thanks_Libretro" xml:space="preserve"><value>GitHub Raw / libretro-thumbnails — Libretro 專案及儲存庫貢獻者（github.com/libretro）</value></data>
+  <data name="About_Thanks_SteamGridDB" xml:space="preserve"><value>SteamGridDB — SteamGridDB 團隊及玩家社群貢獻者（steamgriddb.com）</value></data>
+  <data name="About_Thanks_IGDB" xml:space="preserve"><value>IGDB — Twitch（Amazon）及遊戲資料貢獻者（igdb.com）</value></data>
+  <data name="About_Thanks_MobyGames" xml:space="preserve"><value>MobyGames — Atari 團隊及 MobyGames 社群貢獻者（mobygames.com）</value></data>
+  <data name="About_Thanks_Steam" xml:space="preserve"><value>Steam — Valve Corporation（store.steampowered.com）</value></data>
+  <data name="About_Thanks_GOG" xml:space="preserve"><value>GOG — GOG 團隊（gog.com）</value></data>
+  <data name="About_Thanks_GameTDB" xml:space="preserve"><value>GameTDB — GameTDB 社群及資料貢獻者（gametdb.com）</value></data>
+  <data name="About_Thanks_HFSDB" xml:space="preserve"><value>HFSDB — HFS-Play / HFS-DB 社群（目前版本尚未整合，暫不可用）</value></data>
+  <data name="About_Thanks_Footer" xml:space="preserve"><value>感謝所有資料庫維護者、開發者和社群成員長期整理、維護並分享遊戲資料與媒體。各來源的使用均應遵守其自身服務條款及內容授權要求。</value></data>
 </root>
