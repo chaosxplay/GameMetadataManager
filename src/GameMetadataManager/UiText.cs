@@ -52,6 +52,15 @@ internal static class UiText
     private static readonly Lazy<IReadOnlyDictionary<string, string>> LegacyMap =
         new(LoadLegacyMap);
 
+    private static readonly Lazy<IReadOnlyList<KeyValuePair<string, string>>> EnglishLegacyTranslations =
+        new(() => LegacyMap.Value
+            .Select(pair => new KeyValuePair<string, string>(
+                pair.Key,
+                Resources.GetString(pair.Value, CultureInfo.GetCultureInfo("en")) ?? string.Empty))
+            .Where(pair => !string.IsNullOrEmpty(pair.Value))
+            .OrderByDescending(pair => pair.Key.Length)
+            .ToArray());
+
     private static IReadOnlyDictionary<string, string> LoadLegacyMap()
     {
         using var stream = typeof(UiText).Assembly.GetManifestResourceStream(
@@ -67,12 +76,8 @@ internal static class UiText
         if (string.Equals(CultureInfo.CurrentUICulture.Name, "en", StringComparison.OrdinalIgnoreCase) ||
             CultureInfo.CurrentUICulture.Name.StartsWith("en-", StringComparison.OrdinalIgnoreCase))
         {
-            foreach (var pair in LegacyMap.Value.OrderByDescending(pair => pair.Key.Length))
-            {
-                var translated = Resources.GetString(pair.Value, CultureInfo.GetCultureInfo("en"));
-                if (!string.IsNullOrEmpty(translated))
-                    value = value.Replace(pair.Key, translated, StringComparison.Ordinal);
-            }
+            foreach (var pair in EnglishLegacyTranslations.Value)
+                value = value.Replace(pair.Key, pair.Value, StringComparison.Ordinal);
             return value;
         }
         if (!string.Equals(CultureInfo.CurrentUICulture.Name, "zh-TW", StringComparison.OrdinalIgnoreCase))
