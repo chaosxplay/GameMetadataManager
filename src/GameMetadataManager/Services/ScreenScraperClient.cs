@@ -344,6 +344,7 @@ public sealed class ScreenScraperClient : IDisposable
             .Where(entry => entry.ValueKind == JsonValueKind.Object)
             .Select(ParseGame)
             .Where(game => !string.IsNullOrWhiteSpace(game.Id) && !string.IsNullOrWhiteSpace(game.Name))
+            .OrderBy(game => RegionVersionPriority.GetRank(_settings, "ScreenScraper", game.CountryVersion))
             .Take(30)
             .ToArray();
     }
