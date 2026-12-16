@@ -1397,4 +1397,50 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="RomScanner_Message_001" xml:space="preserve"><value>Directory does not exist: {0}</value></data>
   <data name="AppPaths_InvalidProviderOrPlatformFolder" xml:space="preserve"><value>The platform or provider name is invalid; an unknown or empty folder cannot be created.</value></data>
   <data name="AppPaths_InvalidFolderName" xml:space="preserve"><value>The folder name is invalid.</value></data>
+  <data name="Launcher_001" xml:space="preserve"><value>File-lock diagnostic: Unable to start Restart Manager, error code=</value></data>
+  <data name="Launcher_002" xml:space="preserve"><value>File-lock diagnostic: Failed to register file, error code=</value></data>
+  <data name="Launcher_003" xml:space="preserve"><value>File-lock diagnostic: Query failed, error code=</value></data>
+  <data name="Launcher_004" xml:space="preserve"><value>File-lock diagnostic: Restart Manager found no registered locking process (this does not rule out a file lock).</value></data>
+  <data name="Launcher_005" xml:space="preserve"><value>File-lock diagnostic: Failed to read the process list, error code=</value></data>
+  <data name="Launcher_006" xml:space="preserve"><value>File-lock diagnostic: Process=</value></data>
+  <data name="Launcher_007" xml:space="preserve"><value>File-lock diagnostic: PID=</value></data>
+  <data name="Launcher_008" xml:space="preserve"><value>(unable to read process name)</value></data>
+  <data name="Launcher_009" xml:space="preserve"><value>File-lock diagnostic exception: </value></data>
+  <data name="Launcher_010" xml:space="preserve"><value>File-lock diagnostic: Failed to end session, error code=</value></data>
+  <data name="Launcher_011" xml:space="preserve"><value>Unable to create the transparent splash-screen bitmap.</value></data>
+  <data name="Launcher_012" xml:space="preserve"><value>Unable to apply the splash-screen alpha channel.</value></data>
+  <data name="Launcher_013" xml:space="preserve"><value>Failed to apply splash-screen transparency: </value></data>
+  <data name="Launcher_014" xml:space="preserve"><value>Unable to display the splash screen:&#xD;&#xA;</value></data>
+  <data name="Launcher_015" xml:space="preserve"><value>Launcher Error</value></data>
+  <data name="Launcher_016" xml:space="preserve"><value>The embedded splash-screen resource was not found in GMM.exe.</value></data>
+  <data name="Launcher_017" xml:space="preserve"><value>Launcher is starting the main application.</value></data>
+  <data name="Launcher_018" xml:space="preserve"><value>Application path: </value></data>
+  <data name="Launcher_019" xml:space="preserve"><value>Working directory: </value></data>
+  <data name="Launcher_020" xml:space="preserve"><value>Main application assembly not found: </value></data>
+  <data name="Launcher_021" xml:space="preserve"><value>Main application DLL opened; shared read handle retained: </value></data>
+  <data name="Launcher_022" xml:space="preserve"><value>Main application DLL is temporarily locked by another process (Win32 error </value></data>
+  <data name="Launcher_023" xml:space="preserve"><value>); retrying in 500 ms: </value></data>
+  <data name="Launcher_024" xml:space="preserve"><value>The main application DLL is still locked after approximately 10 seconds of retries. See the startup log for file-lock diagnostics.</value></data>
+  <data name="Launcher_025" xml:space="preserve"><value>Main application launch attempt </value></data>
+  <data name="Launcher_026" xml:space="preserve"><value>Main application file is temporarily locked by another process (Win32 error </value></data>
+  <data name="Launcher_027" xml:space="preserve"><value>The main application could not be started after approximately 10 seconds of retries; check the startup log for Win32 errors and locking processes.</value></data>
+  <data name="Launcher_028" xml:space="preserve"><value>Main application process created, PID=</value></data>
+  <data name="Launcher_029" xml:space="preserve"><value>Exception while starting the main application: </value></data>
+  <data name="Launcher_030" xml:space="preserve"><value>Unable to start Game Metadata Manager.&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Launcher_031" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Log: </value></data>
+  <data name="Launcher_032" xml:space="preserve"><value>Startup Failed</value></data>
+  <data name="Launcher_033" xml:space="preserve"><value>Startup check failed: process handle is null.</value></data>
+  <data name="Launcher_034" xml:space="preserve"><value>Main application exited before its main window appeared, ExitCode=</value></data>
+  <data name="Launcher_035" xml:space="preserve"><value>, runtime=</value></data>
+  <data name="Launcher_036" xml:space="preserve"><value>Game Metadata Manager exited immediately after startup.&#xD;&#xA;Check the startup log:&#xD;&#xA;</value></data>
+  <data name="Launcher_037" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Exit code: </value></data>
+  <data name="Launcher_038" xml:space="preserve"><value>Main window created, handle=</value></data>
+  <data name="Launcher_039" xml:space="preserve"><value>, startup time=</value></data>
+  <data name="Launcher_040" xml:space="preserve"><value>Splash screen has not been visible for 2 seconds; continuing for </value></data>
+  <data name="Launcher_041" xml:space="preserve"><value>Splash screen display duration=</value></data>
+  <data name="Launcher_042" xml:space="preserve"><value>Timed out waiting for the main window (45 seconds). The process is still running.</value></data>
+  <data name="Launcher_043" xml:space="preserve"><value>Game Metadata Manager has not displayed its main window. Check the startup log:&#xD;&#xA;</value></data>
+  <data name="Launcher_044" xml:space="preserve"><value>Startup Timed Out</value></data>
+  <data name="Launcher_045" xml:space="preserve"><value>Exception while checking main application status: </value></data>
+  <data name="Launcher_046" xml:space="preserve"><value>Error while checking startup status:&#xD;&#xA;</value></data>
 </root>
