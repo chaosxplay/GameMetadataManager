@@ -133,7 +133,7 @@ foreach ($name in $uiSourceNames) {
         }
         if (-not $hasLegacyMapping) {
             $line = ($source.Substring(0, $literalMatch.Index) -split "`n").Count
-            throw "$name contains untranslated hard-coded Chinese UI text at line $line: '$literal'. Add a legacy mapping or use UiText.Get/Format."
+            throw "$name contains untranslated hard-coded Chinese UI text at line ${line}: '$literal'. Add a legacy mapping or use UiText.Get/Format."
         }
     }
 }
