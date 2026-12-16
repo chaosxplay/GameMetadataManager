@@ -25,7 +25,7 @@ public sealed class ScreenScraperClient : IDisposable
             !string.IsNullOrWhiteSpace(userPassword);
 
         if (hasUserName != hasPassword)
-            throw new InvalidOperationException("ScreenScraper 个人账号和密码必须同时填写；如无会员账号，请将两项都留空。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0388"));
 
         if (!hasUserName)
         {
@@ -98,7 +98,7 @@ public sealed class ScreenScraperClient : IDisposable
         using var document = JsonDocument.Parse(body);
         var systemsElement = FindProperty(document.RootElement, "systemes");
         if (systemsElement.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
-            throw new InvalidOperationException("ScreenScraper 系统列表响应中缺少 systemes 字段。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0799"));
 
         var results = new List<ScreenScraperSystem>();
         var entries = systemsElement.ValueKind == JsonValueKind.Array
@@ -116,7 +116,7 @@ public sealed class ScreenScraperClient : IDisposable
         }
 
         if (results.Count == 0)
-            throw new InvalidOperationException("ScreenScraper 系统列表为空，或响应格式与预期不符。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0800"));
         return results.OrderBy(system => system.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
 
@@ -201,7 +201,7 @@ public sealed class ScreenScraperClient : IDisposable
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(systemId))
-            throw new ArgumentException("必须先为平台配置 ScreenScraper 系统 ID。", nameof(systemId));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0807"), nameof(systemId));
         if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
             throw new FileNotFoundException("找不到要查询的 ROM 文件。", game.RomPath);
 
@@ -232,7 +232,7 @@ public sealed class ScreenScraperClient : IDisposable
             var hashMatch = ParseGame(gameElement);
             return hashMatch with
             {
-                MatchMethod = "ROM 哈希精确匹配",
+                MatchMethod = GameMetadataManager.UiText.Get("Legacy_0808"),
                 MatchedTitle = hashMatch.Name,
                 MatchScore = 1d
             };
@@ -278,7 +278,7 @@ public sealed class ScreenScraperClient : IDisposable
             return null;
         return ranked[0].Game with
         {
-            MatchMethod = "文件名模糊匹配（主标题/别名）",
+            MatchMethod = GameMetadataManager.UiText.Get("Legacy_0809"),
             MatchedTitle = ranked[0].MatchedTitle ?? "",
             MatchScore = ranked[0].Score,
             RunnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0d
@@ -375,7 +375,7 @@ public sealed class ScreenScraperClient : IDisposable
         ArgumentNullException.ThrowIfNull(media);
         ArgumentNullException.ThrowIfNull(mediaAssets);
         if (string.IsNullOrWhiteSpace(destinationDirectory))
-            throw new ArgumentException("媒体输出目录不能为空。", nameof(destinationDirectory));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0810"), nameof(destinationDirectory));
 
         if (media.Key.Equals("bezel", StringComparison.OrdinalIgnoreCase))
         {
@@ -390,7 +390,7 @@ public sealed class ScreenScraperClient : IDisposable
                     : null;
                 if (!overwriteExisting && existing is not null)
                 {
-                    variantResults.Add(new ScreenScraperMediaResult(variant.Item1, false, "本地文件已存在，已跳过。", existing));
+                    variantResults.Add(new ScreenScraperMediaResult(variant.Item1, false, GameMetadataManager.UiText.Get("Legacy_0811"), existing));
                     continue;
                 }
 
@@ -411,7 +411,7 @@ public sealed class ScreenScraperClient : IDisposable
         var asset = SelectMediaAsset(media, mediaAssets);
         if (asset is null)
             return new ScreenScraperMediaResult(media.Key, false,
-                "API 游戏资料未提供符合该类别和地区优先级的媒体资源。", "");
+                GameMetadataManager.UiText.Get("Legacy_0769"), "");
 
         if (!Uri.TryCreate(asset.Url, UriKind.Absolute, out var mediaUri) ||
             mediaUri.Scheme is not ("http" or "https"))
@@ -438,14 +438,14 @@ public sealed class ScreenScraperClient : IDisposable
 
             var info = new FileInfo(tempPath);
             if (info.Length == 0)
-                return new ScreenScraperMediaResult(media.Key, false, "API 返回空媒体内容。", "");
+                return new ScreenScraperMediaResult(media.Key, false, GameMetadataManager.UiText.Get("Legacy_0770"), "");
 
             var prefix = new byte[(int)Math.Min(128L, info.Length)];
             await using (var check = File.OpenRead(tempPath))
                 await check.ReadExactlyAsync(prefix, cancellationToken);
             var textResult = System.Text.Encoding.UTF8.GetString(prefix).Trim('\0', '\r', '\n', ' ', '\t');
             if (textResult.StartsWith("NOMEDIA", StringComparison.OrdinalIgnoreCase))
-                return new ScreenScraperMediaResult(media.Key, false, "该游戏没有此类媒体。", "");
+                return new ScreenScraperMediaResult(media.Key, false, GameMetadataManager.UiText.Get("Legacy_0161"), "");
             if (textResult.StartsWith("CRCOK", StringComparison.OrdinalIgnoreCase) ||
                 textResult.StartsWith("MD5OK", StringComparison.OrdinalIgnoreCase) ||
                 textResult.StartsWith("SHA1OK", StringComparison.OrdinalIgnoreCase))
@@ -454,7 +454,7 @@ public sealed class ScreenScraperClient : IDisposable
             if (contentType?.StartsWith("text/", StringComparison.OrdinalIgnoreCase) == true ||
                 contentType?.Contains("json", StringComparison.OrdinalIgnoreCase) == true)
                 return new ScreenScraperMediaResult(media.Key, false,
-                    string.IsNullOrWhiteSpace(textResult) ? "API 返回了文本而不是媒体文件。" : textResult, "");
+                    string.IsNullOrWhiteSpace(textResult) ? GameMetadataManager.UiText.Get("Legacy_0771") : textResult, "");
 
             var extension = DetectMediaExtension(prefix, contentType, media);
             var safeBaseName = SanitizeFileName(fileBaseName);
@@ -465,7 +465,7 @@ public sealed class ScreenScraperClient : IDisposable
             var finalName = safeBaseName + mediaSuffix + extension;
             var finalPath = Path.Combine(tempDirectory, finalName);
             File.Move(tempPath, finalPath, true);
-            return new ScreenScraperMediaResult(media.Key, true, "下载完成", finalPath);
+            return new ScreenScraperMediaResult(media.Key, true, GameMetadataManager.UiText.Get("Legacy_0772"), finalPath);
         }
         finally
         {
@@ -519,8 +519,8 @@ public sealed class ScreenScraperClient : IDisposable
                 !success.Equals("true", StringComparison.OrdinalIgnoreCase))
             {
                 var apiError = ReadText(header, "error");
-                var message = "ScreenScraper API 未成功处理请求：" +
-                    (string.IsNullOrWhiteSpace(apiError) ? "未提供错误说明。" : apiError);
+                var message = GameMetadataManager.UiText.Get("Legacy_0774") +
+                    (string.IsNullOrWhiteSpace(apiError) ? GameMetadataManager.UiText.Get("Legacy_0775") : apiError);
                 if (IsQuotaError(apiError))
                     throw new ScreenScraperQuotaException(message);
                 throw new InvalidOperationException(message);
@@ -581,7 +581,7 @@ public sealed class ScreenScraperClient : IDisposable
         return new[]
         {
             "quota", "limit", "limite", "too many", "rate", "frequence",
-            "fréquence", "429", "430", "431", "额度", "频率限制", "请求过于频繁"
+            "fréquence", "429", "430", "431", GameMetadataManager.UiText.Get("Legacy_0479"), GameMetadataManager.UiText.Get("Legacy_0480"), GameMetadataManager.UiText.Get("Legacy_0481")
         }.Any(term => error.Contains(term, StringComparison.OrdinalIgnoreCase));
     }
 
@@ -589,13 +589,13 @@ public sealed class ScreenScraperClient : IDisposable
     {
         var message = (int)statusCode switch
         {
-                403 => "ScreenScraper 拒绝了开发者凭据（HTTP 403）。请检查 DeveloperId / DeveloperPassword。",
-                404 => "ScreenScraper 未找到匹配的游戏或 ROM（HTTP 404）。",
-                426 => "当前软件版本被 ScreenScraper API 拒绝（HTTP 426）。",
+                403 => GameMetadataManager.UiText.Get("Legacy_0777"),
+                404 => GameMetadataManager.UiText.Get("Legacy_0778"),
+                426 => GameMetadataManager.UiText.Get("Legacy_0779"),
                 429 => "ScreenScraper 请求频率或并发额度已达到限制（HTTP 429）。请稍后重试。",
                 430 => "ScreenScraper 今日抓取额度已用完（HTTP 430）。",
                 431 => "ScreenScraper 今日未匹配 ROM 的额度已用完（HTTP 431）。",
-                _ => "ScreenScraper API 返回 HTTP " + (int)statusCode + "。"
+                _ => GameMetadataManager.UiText.Get("Legacy_0780") + (int)statusCode + "。"
         };
         return new HttpRequestException(message, null, statusCode);
     }
@@ -618,9 +618,9 @@ public sealed class ScreenScraperClient : IDisposable
             return legacyValue.Trim();
 
         throw new InvalidOperationException(
-            "当前 GMM 构建尚未配置 ScreenScraper 应用开发者凭据。请使用官方发布版本，" +
-            "或由构建维护者在 GitHub Actions Secrets 中配置 GMM_SCREENSCRAPER_DEVELOPER_ID " +
-            "和 GMM_SCREENSCRAPER_DEVELOPER_PASSWORD 后重新构建。");
+            GameMetadataManager.UiText.Get("Legacy_0781") +
+            GameMetadataManager.UiText.Get("Legacy_0782") +
+            GameMetadataManager.UiText.Get("Legacy_0783"));
     }
 
     private static Dictionary<string, string> BuildQuery(
@@ -639,7 +639,7 @@ public sealed class ScreenScraperClient : IDisposable
             var hasPassword = credentials.TryGetValue("ScreenScraper.UserPassword", out var userPassword) &&
                 !string.IsNullOrWhiteSpace(userPassword);
             if (hasUserName != hasPassword)
-                throw new InvalidOperationException("ScreenScraper 个人账号和密码必须同时填写；如无会员账号，请将两项都留空。");
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0388"));
             if (hasUserName && hasPassword)
             {
                 query["ssid"] = userName!.Trim();
@@ -1031,7 +1031,7 @@ public sealed class ScreenScraperClient : IDisposable
     private static string Required(IReadOnlyDictionary<string, string> credentials, string key)
     {
         if (!credentials.TryGetValue(key, out var value) || string.IsNullOrWhiteSpace(value))
-            throw new InvalidOperationException("缺少必填凭据：" + key);
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0784") + key);
         return value.Trim();
     }
 
