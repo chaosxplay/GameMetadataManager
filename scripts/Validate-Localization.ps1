@@ -121,7 +121,7 @@ foreach ($name in $uiSourceNames) {
     $stringLiterals = [regex]::Matches($source, '(?:\$|@|\$@|@\$)?"((?:\\.|[^"\\])*)"')
     foreach ($literalMatch in $stringLiterals) {
         $literal = $literalMatch.Groups[1].Value
-        $literal = $literal.Replace('\r\n', "`r`n").Replace('\n', "`n").Replace('\r', "`r").Replace('\"', '"').Replace('\\', '\')
+        $literal = $literal.Replace('\r\n', "`n").Replace('\n', "`n").Replace('\r', "`r").Replace('\"', '"').Replace('\\', '\')
         if (-not [regex]::IsMatch($literal, '[\u3400-\u9fff]')) { continue }
         # The window title is deliberately assembled per culture in UpdateWindowTitle().
         if ($literal -ceq "遊戲資料管理器 - Game Metadata Manager v1.0.0") { continue }
