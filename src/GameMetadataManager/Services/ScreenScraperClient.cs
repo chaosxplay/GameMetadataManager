@@ -9,9 +9,11 @@ public sealed class ScreenScraperClient : IDisposable
     private const string ApiBase = "https://api.screenscraper.fr/api2/";
     private static readonly ScreenScraperRequestLimiter RequestLimiter = new();
     private readonly HttpClient _httpClient;
+    private readonly AppSettings _settings;
 
     public ScreenScraperClient(AppSettings settings)
     {
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _httpClient = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(5));
     }
 
@@ -270,11 +272,13 @@ public sealed class ScreenScraperClient : IDisposable
                     Score: GameNameMatcher.ScoreBest(terms, [name])))
                 .OrderByDescending(item => item.Score)
                 .FirstOrDefault();
-            return (Game: candidate, Score: bestName.Score, MatchedTitle: bestName.Name);
-        }).OrderByDescending(item => item.Score).ToArray();
+            return (Game: candidate, Score: bestName.Score, MatchedTitle: bestName.Name,
+                RegionRank: RegionVersionPriority.GetRank(_settings, "ScreenScraper", candidate.CountryVersion));
+        }).OrderBy(item => item.RegionRank).ThenByDescending(item => item.Score).ToArray();
 
         if (ranked.Length == 0 || ranked[0].Score < 0.84) return null;
-        if (ranked.Length > 1 && ranked[0].Score - ranked[1].Score < 0.08)
+        if (ranked.Length > 1 && ranked[0].RegionRank == ranked[1].RegionRank &&
+            ranked[0].Score - ranked[1].Score < 0.08)
             return null;
         return ranked[0].Game with
         {
@@ -913,7 +917,7 @@ public sealed class ScreenScraperClient : IDisposable
         return "";
     }
 
-    private static ScreenScraperMediaAsset? SelectMediaAsset(
+    private ScreenScraperMediaAsset? SelectMediaAsset(
         ScreenScraperMediaDefinition media, IReadOnlyList<ScreenScraperMediaAsset> assets)
     {
         var acceptedTypes = media.Key.ToLowerInvariant() switch
@@ -939,24 +943,13 @@ public sealed class ScreenScraperClient : IDisposable
             media.Key.Equals("fanart", StringComparison.OrdinalIgnoreCase))
             return matches[0];
 
-        static int RegionRank(string region)
-        {
-            var value = region.Trim().ToUpperInvariant();
-            if (value == "CN") return 0;
-            if (value == "TW") return 1;
-            if (value == "JP") return 2;
-            if (value == "WOR") return 3;
-            if (value == "US") return 4;
-            return 5;
-        }
-
         var typeRanks = acceptedTypes
             .Select((type, index) => (type, index))
             .ToDictionary(item => item.type, item => item.index, StringComparer.OrdinalIgnoreCase);
         return matches.Select((asset, index) => (
                 asset, index,
                 typeRank: typeRanks.TryGetValue(asset.Type, out var rank) ? rank : int.MaxValue,
-                regionRank: RegionRank(asset.Region)))
+                regionRank: RegionVersionPriority.GetRank(_settings, "ScreenScraper", asset.Region)))
             .OrderBy(item => item.typeRank)
             .ThenBy(item => item.regionRank)
             .ThenBy(item => item.index)
