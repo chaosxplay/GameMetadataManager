@@ -1395,4 +1395,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="TheGamesDbClient_Message_009" xml:space="preserve"><value>TheGamesDB request-rate or monthly quota limit was reached (HTTP 429). Check the API quota and try again.</value></data>
   <data name="TheGamesDbClient_Message_010" xml:space="preserve"><value>TheGamesDB API request failed (HTTP {0}). {1}</value></data>
   <data name="RomScanner_Message_001" xml:space="preserve"><value>Directory does not exist: {0}</value></data>
+  <data name="AppPaths_InvalidProviderOrPlatformFolder" xml:space="preserve"><value>The platform or provider name is invalid; an unknown or empty folder cannot be created.</value></data>
+  <data name="AppPaths_InvalidFolderName" xml:space="preserve"><value>The folder name is invalid.</value></data>
 </root>
