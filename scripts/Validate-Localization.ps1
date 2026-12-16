@@ -26,6 +26,7 @@ function Read-ResourceFile([string]$Path) {
 
 $base = Read-ResourceFile $basePath
 $english = Read-ResourceFile $englishPath
+$traditional = Read-ResourceFile (Join-Path $projectRoot "Strings.zh-TW.resx")
 
 $missingEnglish = @($base.Entries.Keys | Where-Object { -not $english.Entries.ContainsKey($_) })
 $extraEnglish = @($english.Entries.Keys | Where-Object { -not $base.Entries.ContainsKey($_) })
@@ -108,7 +109,7 @@ foreach ($file in $codeFiles) {
         $placeholderPattern = '\{(\d+)(?:,[^}]*)?\}'
         $sourcePlaceholders = @([regex]::Matches($base.Entries[$key], $placeholderPattern) | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
         $englishPlaceholders = @([regex]::Matches($english.Entries[$key], $placeholderPattern) | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-        $traditionalPlaceholders = @([regex]::Matches($localized.Entries[$key], $placeholderPattern) | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        $traditionalPlaceholders = @([regex]::Matches($traditional.Entries[$key], $placeholderPattern) | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
         if (($sourcePlaceholders -join ",") -ne ($englishPlaceholders -join ",") -or
             ($sourcePlaceholders -join ",") -ne ($traditionalPlaceholders -join ",")) {
             throw "Format placeholders do not match across languages for resource '$key'."
