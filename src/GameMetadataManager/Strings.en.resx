@@ -565,4 +565,11 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Legacy_0527" xml:space="preserve"><value>Checking the LaunchBox local database. If no local cache exists, the official XML package will be downloaded and imported…</value></data>
   <data name="Legacy_0528" xml:space="preserve"><value>Checking the LaunchBox local database. If no cache exists, the official XML package will be downloaded and imported…</value></data>
   <data name="Legacy_0529" xml:space="preserve"><value>About Game Metadata Manager</value></data>
+  <data name="Button_OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Button_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Button_No" xml:space="preserve"><value>No</value></data>
+  <data name="Button_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Button_Ignore" xml:space="preserve"><value>Ignore</value></data>
+  <data name="Button_Abort" xml:space="preserve"><value>Abort</value></data>
 </root>
