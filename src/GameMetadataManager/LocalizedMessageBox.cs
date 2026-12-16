@@ -13,8 +13,8 @@ internal static class LocalizedMessageBox
         MessageBoxIcon icon,
         MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
     {
-        var message = UiText.Display(text);
-        var title = UiText.Display(caption);
+        var message = UiText.Normalize(text);
+        var title = UiText.Normalize(caption);
         using var form = new Form
         {
             Text = string.IsNullOrWhiteSpace(title) ? "Game Metadata Manager" : title,

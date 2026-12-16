@@ -19,7 +19,7 @@ public sealed class MobyGamesClient : IDisposable
         ArgumentNullException.ThrowIfNull(settings);
         if (!settings.ApiCredentials.TryGetValue("MobyGames.ApiKey", out var apiKey) ||
             string.IsNullOrWhiteSpace(apiKey))
-            throw new InvalidOperationException("请先在“资料来源”中填写 MobyGames API Key。该 API 需要有效订阅。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("MobyGamesClient_Message_001"));
         _apiKey = apiKey.Trim();
         _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
     }
@@ -36,20 +36,20 @@ public sealed class MobyGamesClient : IDisposable
             }, cancellationToken);
         var games = FindProperty(document.RootElement, "games");
         return games.ValueKind == JsonValueKind.Array
-            ? "MobyGames API v2 连接成功。"
-            : "MobyGames API 已响应，但返回格式未包含 games 列表。";
+            ? GameMetadataManager.UiText.Get("Legacy_0834")
+            : GameMetadataManager.UiText.Get("Legacy_0835");
     }
 
     public async Task<IReadOnlyList<MobyGamesGame>> SearchGamesAsync(
         string searchName, string gmmPlatformId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(searchName))
-            throw new ArgumentException("MobyGames 搜索名称不能为空。", nameof(searchName));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("MobyGamesClient_Message_002"), nameof(searchName));
 
         var platform = PlatformDefinition.All.FirstOrDefault(item =>
             item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
         if (platform is null)
-            throw new InvalidOperationException($"GMM 平台“{gmmPlatformId}”尚无定义。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Format("MobyGamesClient_Message_003", gmmPlatformId));
 
         var query = new Dictionary<string, string>
         {
@@ -153,14 +153,14 @@ public sealed class MobyGamesClient : IDisposable
 
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new HttpRequestException(
-                    "MobyGames API 请求频率受限（HTTP 429）。Hobbyist 订阅建议每 5 秒最多请求一次。",
+                    GameMetadataManager.UiText.Get("Legacy_0836"),
                     null, response.StatusCode);
             if (!response.IsSuccessStatusCode)
                 throw new HttpRequestException(
-                    $"MobyGames API v2 请求失败（HTTP {(int)response.StatusCode}）：{TrimError(body)}",
+                    GameMetadataManager.UiText.Format("MobyGamesClient_Message_004", (int)response.StatusCode, TrimError(body)),
                     null, response.StatusCode);
             if (string.IsNullOrWhiteSpace(body))
-                throw new InvalidOperationException("MobyGames API 返回空响应。");
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0838"));
             return JsonDocument.Parse(body);
         }
         finally { RequestGate.Release(); }

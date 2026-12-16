@@ -22,7 +22,7 @@ public sealed class LaunchBoxClient : IDisposable
         _configuredDatabasePath = settings.ApiCredentials.TryGetValue("LaunchBox.DatabasePath", out var path)
             ? path.Trim() : "";
         if (!string.IsNullOrWhiteSpace(_configuredDatabasePath) && !File.Exists(_configuredDatabasePath))
-            throw new FileNotFoundException("指定的 LaunchBox Metadata 数据库文件不存在：" + _configuredDatabasePath);
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("LaunchBoxClient_Message_001") + _configuredDatabasePath);
     }
 
     public async Task<string> EnsureDatabaseAsync(
@@ -70,7 +70,7 @@ public sealed class LaunchBoxClient : IDisposable
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
             if (response.Content.Headers.ContentLength is long length && length > 512L * 1024 * 1024)
-                throw new InvalidDataException($"LaunchBox Metadata.zip 体积异常（{length} bytes），已取消下载。");
+                throw new InvalidDataException(GameMetadataManager.UiText.Format("LaunchBoxClient_Message_002", length));
 
             var partialArchive = archivePath + ".download";
             try
@@ -127,9 +127,9 @@ public sealed class LaunchBoxClient : IDisposable
             var metadataEntry = archive.Entries.FirstOrDefault(item =>
                 Path.GetFileName(item.FullName).Equals("Metadata.xml", StringComparison.OrdinalIgnoreCase));
             if (metadataEntry is null)
-                throw new InvalidDataException("LaunchBox Metadata.zip 中没有 Metadata.xml，无法导入游戏资料。");
+                throw new InvalidDataException(GameMetadataManager.UiText.Get("LaunchBoxClient_Message_003"));
             if (metadataEntry.Length <= 0 || metadataEntry.Length > 2L * 1024 * 1024 * 1024)
-                throw new InvalidDataException("LaunchBox Metadata.xml 文件大小异常。");
+                throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0827"));
 
             await CreateDatabaseFromXmlAsync(metadataEntry, temporaryDatabasePath, cancellationToken);
             await ValidateDatabaseAsync(temporaryDatabasePath, cancellationToken);
@@ -295,7 +295,7 @@ public sealed class LaunchBoxClient : IDisposable
             // the next ReadAsync advances to the next sibling without skipping it.
         }
         if (games == 0)
-            throw new InvalidDataException("LaunchBox Metadata.xml 中没有识别到有效的 Game 记录；原始 ZIP 已保留在缓存中供诊断。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0828"));
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -316,7 +316,7 @@ public sealed class LaunchBoxClient : IDisposable
         command.CommandText = "SELECT COUNT(*) FROM Games";
         var count = Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken),
             System.Globalization.CultureInfo.InvariantCulture);
-        if (count <= 0) throw new InvalidDataException("LaunchBox 本地索引没有游戏记录。");
+        if (count <= 0) throw new InvalidDataException(GameMetadataManager.UiText.Get("LaunchBoxClient_Message_004"));
     }
 
     private static string FirstNonEmpty(params string[] values) =>
@@ -401,7 +401,7 @@ public sealed class LaunchBoxClient : IDisposable
             if (await reader.ReadAsync(cancellationToken))
             {
                 match = ReadGame(reader);
-                matchMethod = "平台内主标题精确匹配";
+                matchMethod = GameMetadataManager.UiText.Get("Legacy_0829");
                 matchedTitle = match.Name;
                 matchScore = 1d;
             }
@@ -430,7 +430,7 @@ public sealed class LaunchBoxClient : IDisposable
             if (await reader.ReadAsync(cancellationToken))
             {
                 match = ReadGame(reader);
-                matchMethod = "平台内别名精确匹配";
+                matchMethod = GameMetadataManager.UiText.Get("Legacy_0830");
                 matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
                 matchScore = 1d;
             }
@@ -457,7 +457,7 @@ public sealed class LaunchBoxClient : IDisposable
             if (await reader.ReadAsync(cancellationToken))
             {
                 match = ReadGame(reader);
-                matchMethod = "跨平台主标题精确匹配";
+                matchMethod = GameMetadataManager.UiText.Get("Legacy_0831");
                 matchedTitle = match.Name;
                 matchScore = 1d;
             }
@@ -486,7 +486,7 @@ public sealed class LaunchBoxClient : IDisposable
             if (await reader.ReadAsync(cancellationToken))
             {
                 match = ReadGame(reader);
-                matchMethod = "跨平台别名精确匹配";
+                matchMethod = GameMetadataManager.UiText.Get("Legacy_0832");
                 matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
                 matchScore = 1d;
             }
@@ -573,7 +573,7 @@ public sealed class LaunchBoxClient : IDisposable
                 (ranked.Length == 1 || ranked[0].Score - ranked[1].Score >= 0.08))
             {
                 match = ranked[0].Game;
-                matchMethod = "模糊匹配（主标题/别名）";
+                matchMethod = GameMetadataManager.UiText.Get("Legacy_0833");
                 matchedTitle = ranked[0].Title ?? "";
                 matchScore = ranked[0].Score;
                 runnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0d;

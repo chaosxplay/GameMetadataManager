@@ -170,4 +170,1277 @@ Content-Type：{1}
   <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>目前工作清單為：</value></data>
   <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>是否先儲存目前清單？</value></data>
   <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>目前工作清單為：&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;即將切換至 {1} 獨立資料清單：&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;是否先儲存目前清單？</value></data>
+  <data name="ExternalScrape_Status_Starting" xml:space="preserve"><value>正在使用 {0} 刮削 {1} 個遊戲…</value></data>
+  <data name="ExternalScrape_Status_Game" xml:space="preserve"><value>{0} 刮削：{1}/{2} · {3}</value></data>
+  <data name="ExternalScrape_Detail_TaskInitializationFailed" xml:space="preserve"><value>任務初始化失敗：{0}</value></data>
+  <data name="ExternalScrape_Detail_Game" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="ExternalScrape_Report" xml:space="preserve"><value>{0} 刮削結束。&#xD;&#xA;成功：{1}&#xD;&#xA;未找到：{2}&#xD;&#xA;失敗：{3}</value></data>
+  <data name="ExternalScrape_Report_Details" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;&#xD;&#xA;詳情：&#xD;&#xA;{0}</value></data>
+  <data name="ExternalScrape_Title" xml:space="preserve"><value>{0} 刮削結果</value></data>
+  <data name="ExternalScrape_TheGamesDB_ApiKeyRequired" xml:space="preserve"><value>請先在「資料來源」頁面填寫 TheGamesDB API Key。</value></data>
+  <data name="ScrapePreview_EmptyState" xml:space="preserve"><value>未在本機找到該 ROM 的遊戲資料或媒體檔案。完成刮削並儲存 gamelist.xml 後會自動顯示。</value></data>
+  <data name="ScrapePreview_BasicInfo" xml:space="preserve"><value>遊戲基本資料</value></data>
+  <data name="GameTDB_UnsupportedPlatform" xml:space="preserve"><value>GameTDB 封面目前支援 NDS、3DS、Wii 和 GameCube；Wii/GameCube 支援 ISO、GCM、WBFS、WIA、RVZ。</value></data>
+  <data name="GameTDB_InvalidNdsGameCode" xml:space="preserve"><value>無法從 NDS ROM 標頭讀取有效的 4 字元 Game Code。</value></data>
+  <data name="GameTDB_Invalid3dsTitleId" xml:space="preserve"><value>無法從 3DS ROM 標頭讀取有效的 16 位元 Title ID；CIA/3DS 檔案可能不受支援或格式異常。</value></data>
+  <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>無法從 Wii/GameCube 光碟映像標頭讀取有效的 6 字元 Game ID。請確認使用有效的 ISO/GCM/WBFS/WIA/RVZ 映像。</value></data>
+  <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>ROM 檔案副檔名 {0} 與目前選擇的 3DS 平台不相符。請檢查平台選擇；GameTDB 不支援 GBA 遊戲。</value></data>
+  <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key 驗證失敗：{0}</value></data>
+  <data name="MediaSelection_OverwriteExisting" xml:space="preserve"><value>覆盖已存在的本地媒体文件</value></data>
+  <data name="MediaSelection_Title" xml:space="preserve"><value>选择要下载的游戏媒体</value></data>
+  <data name="MediaSelection_Category_Image" xml:space="preserve"><value>游戏封面（正面盒图）</value></data>
+  <data name="MediaSelection_Category_Screenshot" xml:space="preserve"><value>游戏截图</value></data>
+  <data name="MediaSelection_Category_Titlescreen" xml:space="preserve"><value>标题画面</value></data>
+  <data name="MediaSelection_Category_Wheel" xml:space="preserve"><value>Wheel 标志</value></data>
+  <data name="MediaSelection_Category_Marquee" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="MediaSelection_Category_Fanart" xml:space="preserve"><value>Fan Art 背景图</value></data>
+  <data name="MediaSelection_Category_Video" xml:space="preserve"><value>游戏预览视频（MP4）</value></data>
+  <data name="MediaSelection_Category_Manual" xml:space="preserve"><value>游戏手册（PDF）</value></data>
+  <data name="MediaSelection_Button_Download" xml:space="preserve"><value>开始下载</value></data>
+  <data name="MediaSelection_Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="MediaSelection_Button_SelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="MediaSelection_Button_Clear" xml:space="preserve"><value>清空</value></data>
+  <data name="Network_Title" xml:space="preserve"><value>网络设置</value></data>
+  <data name="Network_Placeholder_Address" xml:space="preserve"><value>例如：127.0.0.1 或 proxy.example.com</value></data>
+  <data name="Network_Placeholder_Port" xml:space="preserve"><value>例如：7890</value></data>
+  <data name="Network_Placeholder_Optional" xml:space="preserve"><value>可选</value></data>
+  <data name="Network_Placeholder_OptionalEncrypted" xml:space="preserve"><value>可选，保存时加密</value></data>
+  <data name="Network_Group_ProxyServer" xml:space="preserve"><value>代理服务器</value></data>
+  <data name="Network_Hint_Protocols" xml:space="preserve"><value>HTTP / HTTPS / SOCKS5</value></data>
+  <data name="Network_Hint_Host" xml:space="preserve"><value>IP 或域名</value></data>
+  <data name="Network_Hint_PortRange" xml:space="preserve"><value>1–65535</value></data>
+  <data name="Network_Button_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Network_Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SourceCategory_Metadata" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）</value></data>
+  <data name="SourceCategory_MetadataPlayers" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、玩家人数、评分等）</value></data>
+  <data name="SourceCategory_MetadataArcade" xml:space="preserve"><value>游戏基本资料（名称、简介、制造商、年份、类型、玩家人数、评分等）</value></data>
+  <data name="SourceCategory_Image" xml:space="preserve"><value>游戏封面</value></data>
+  <data name="SourceCategory_Screenshot" xml:space="preserve"><value>游戏截图</value></data>
+  <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>标题画面</value></data>
+  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel 标志</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan Art 背景图</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Bezel 模拟器边框</value></data>
+  <data name="SourceCategory_Video" xml:space="preserve"><value>游戏预览视频</value></data>
+  <data name="SourceCategory_Manual" xml:space="preserve"><value>游戏手册</value></data>
+  <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo 标志</value></data>
+  <data name="SourceCategory_Banner" xml:space="preserve"><value>Banner 标志</value></data>
+  <data name="SourceCategory_Decal" xml:space="preserve"><value>Decal / Wheel 标志</value></data>
+  <data name="SourceCategory_MachineFanart" xml:space="preserve"><value>机台 / Fan Art 图片</value></data>
+  <data name="SourceCategory_Artwork" xml:space="preserve"><value>Artwork 背景图</value></data>
+  <data name="SourceCategory_Grid" xml:space="preserve"><value>Grid 封面</value></data>
+  <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero 背景图</value></data>
+  <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon 图标</value></data>
+  <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>覆盖众多复古游戏平台，优先通过 ROM 哈希识别游戏；提供文字资料及多种游戏媒体。</value></data>
+  <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。</value></data>
+  <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>大型社区游戏资料库，覆盖家用机、掌机和 PC 游戏；下载官方 XML 资料包并在本机建立索引后进行匹配。</value></data>
+  <data name="SourceProvider_ArcadeDB" xml:space="preserve"><value>专注街机和 MAME 游戏，使用 ROM-set 短文件名匹配，可提供街机资料、机台图片及相关媒体。</value></data>
+  <data name="SourceProvider_GitHub_Raw" xml:space="preserve"><value>直接检索 libretro-thumbnails 官方缩略图仓库，按平台和 ROM 文件名获取封面、截图、标题画面及 Logo；不提供文字资料。</value></data>
+  <data name="SourceProvider_SteamGridDB" xml:space="preserve"><value>由玩家社区维护的高质量游戏美术资源库，提供 Grid 封面、Hero 背景、Logo 和 Icon；仅提供图片资源。</value></data>
+  <data name="SourceProvider_IGDB" xml:space="preserve"><value>覆盖现代及经典游戏的综合数据库，提供较丰富的文字资料、评分和游戏美术；需要 Twitch Developer OAuth 凭据。</value></data>
+  <data name="SourceProvider_MobyGames" xml:space="preserve"><value>侧重游戏历史档案和详细发行信息，提供基本资料、封面与截图；API 访问需要有效订阅。</value></data>
+  <data name="SourceProvider_Steam" xml:space="preserve"><value>使用 Valve Steam 商店接口查询 PC 游戏资料、封面和截图；仅适用于 Steam 商店收录的 PC 游戏。</value></data>
+  <data name="SourceProvider_GOG" xml:space="preserve"><value>面向 GOG 商店及经典 PC 游戏，查询商品资料、封面和截图；使用的公开商店接口可能随服务调整。</value></data>
+  <data name="SourceProvider_GameTDB" xml:space="preserve"><value>专注 Nintendo 游戏封面，依据 NDS、3DS、Wii 和 GameCube ROM 中的游戏标识精确查找；目前仅提供封面。</value></data>
+  <data name="SourceProvider_HFSDB" xml:space="preserve"><value>HFSDB 尚未接入实际查询和媒体下载功能，暂时不可使用。</value></data>
+  <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>尚未完成正式验证，暂不可用于刮削。</value></data>
+  <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>尚未接入实际查询和媒体下载功能。</value></data>
+  <data name="SourceSettings_Group_Categories" xml:space="preserve"><value>资料类别（仅对当前来源生效）</value></data>
+  <data name="SourceSettings_CategoryHint" xml:space="preserve"><value>仅显示当前来源实际支持的资料类型；勾选需要获取的项目。</value></data>
+  <data name="SourceSettings_Group_Credentials" xml:space="preserve"><value>当前来源凭据</value></data>
+  <data name="Credential_Username" xml:space="preserve"><value>账号</value></data>
+  <data name="Credential_Password" xml:space="preserve"><value>密码</value></data>
+  <data name="Credential_MetadataDbPath" xml:space="preserve"><value>Metadata DB 路径</value></data>
+  <data name="SourceSettings_LaunchBoxDbPlaceholder" xml:space="preserve"><value>双击选择 LaunchBox\Metadata\LaunchBox.Metadata.db</value></data>
+  <data name="SourceSettings_LaunchBoxDbDialogTitle" xml:space="preserve"><value>选择 LaunchBox Metadata 数据库</value></data>
+  <data name="SourceSettings_LaunchBoxDbFilter" xml:space="preserve"><value>LaunchBox Metadata 数据库|LaunchBox.Metadata.db;*.db|SQLite 数据库|*.db|所有文件|*.*</value></data>
+  <data name="SourceSettings_Note_ScreenScraper" xml:space="preserve"><value>个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。</value></data>
+  <data name="SourceSettings_Note_TheGamesDB" xml:space="preserve"><value>需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。</value></data>
+  <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。</value></data>
+  <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。</value></data>
+  <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。</value></data>
+  <data name="SourceSettings_Note_GameTDB" xml:space="preserve"><value>无需 API Key。支持 NDS、3DS、Wii 和 GameCube；从 ROM 头部读取 Game Code / Disc ID 后精确查找官方封面。Wii U、Switch 正在评估可靠的 Title ID 读取方式。</value></data>
+  <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>无需账号或 API Key。首次使用时自动下载 LaunchBox 官方 Metadata.zip 并缓存数据库（下载量可能超过 100 MB）；也可双击输入框选择本机 LaunchBox.Metadata.db。</value></data>
+  <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>无需 API Key。通过 GOG 商店目录搜索游戏并读取公开商品资料和图片；GOG 未提供面向第三方的正式公开刮削 API，接口可能调整。</value></data>
+  <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>无需 API Key。使用 Valve Steam 商店搜索与 appdetails 接口读取 PC 游戏资料、封面和截图；不是 SteamDB 网页爬取。</value></data>
+  <data name="SourceSettings_Note_SteamGridDB" xml:space="preserve"><value>需要免费的 SteamGridDB API Key。提供 Grid 封面、Hero 背景、Logo 和 Icon 等社区图片；不提供完整游戏文字资料。</value></data>
+  <data name="SourceSettings_Note_HFSDB" xml:space="preserve"><value>HFSDB 尚未接入实际查询和媒体下载功能。</value></data>
+  <data name="SourceSettings_Note_Default" xml:space="preserve"><value>请填写该来源提供的 API 凭据。</value></data>
+  <data name="SourceSettings_Button_TestConnection" xml:space="preserve"><value>测试连接</value></data>
+  <data name="SourceSettings_Button_Testing" xml:space="preserve"><value>正在测试…</value></data>
+  <data name="SourceSettings_Result_GitHubRaw" xml:space="preserve"><value>libretro-thumbnails 官方 GitHub Raw 服务连接成功。</value></data>
+  <data name="SourceSettings_Result_LaunchBoxDb" xml:space="preserve"><value>LaunchBox Metadata 数据库可读取。&#xD;&#xA;{0}</value></data>
+  <data name="SourceSettings_Result_GOG" xml:space="preserve"><value>GOG 商店目录连接成功。</value></data>
+  <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>Steam 商店搜索接口连接成功。</value></data>
+  <data name="SourceSettings_Error_SteamGridDBKey" xml:space="preserve"><value>请先填写 SteamGridDB API Key。</value></data>
+  <data name="SourceSettings_Result_SteamGridDB" xml:space="preserve"><value>SteamGridDB API Key 有效，接口连接成功。</value></data>
+  <data name="SourceSettings_Result_GameTDB" xml:space="preserve"><value>GameTDB 数据库连接成功。</value></data>
+  <data name="SourceSettings_ArcadeDB_Consent" xml:space="preserve"><value>Arcade Database 维护者要求软件作者在使用前先联系维护者。&#xD;&#xA;&#xD;&#xA;你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？</value></data>
+  <data name="SourceSettings_ArcadeDB_ConsentTitle" xml:space="preserve"><value>ArcadeDB 使用确认</value></data>
+  <data name="SourceSettings_ArcadeDB_ContactFirst" xml:space="preserve"><value>请先联系 Arcade Database 维护者，再测试或使用该资料来源。</value></data>
+  <data name="SourceSettings_ArcadeDB_NoTestRecord" xml:space="preserve"><value>ArcadeDB 服务连接成功，但未返回 pacman 测试记录。</value></data>
+  <data name="SourceSettings_ArcadeDB_TestRecord" xml:space="preserve"><value>ArcadeDB 连接成功，已取得 pacman 测试记录。</value></data>
+  <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>{0} 尚未接入可用的连接测试。</value></data>
+  <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>{0} 连接测试</value></data>
+  <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>{0} 连接测试失败</value></data>
+  <data name="Credential_ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="Credential_ClientSecret" xml:space="preserve"><value>Client Secret</value></data>
+  <data name="Credential_ApiKey" xml:space="preserve"><value>API Key</value></data>
+  <data name="Startup_Entry" xml:space="preserve"><value>主程序入口已执行。</value></data>
+  <data name="Startup_FirstRunLanguage" xml:space="preserve"><value>首次运行或未设置界面语言，已根据 Windows 用户界面语言自动选择并保存：{0}</value></data>
+  <data name="Startup_ConfiguredLanguage" xml:space="preserve"><value>从 conf/gui-settings.json 读取界面语言：{0}</value></data>
+  <data name="Startup_InitializeWinForms" xml:space="preserve"><value>正在初始化 WinForms。</value></data>
+  <data name="Startup_WinFormsInitialized" xml:space="preserve"><value>WinForms 初始化完成，正在创建主窗口。</value></data>
+  <data name="Startup_MessageLoopEnded" xml:space="preserve"><value>主窗口消息循环已正常结束。</value></data>
+  <data name="Startup_ReadLanguageFailed" xml:space="preserve"><value>读取已保存的界面语言失败，将回退到系统语言检测：{0}</value></data>
+  <data name="Startup_MainWindowShown" xml:space="preserve"><value>主窗口 Shown 事件触发，开始加载设置。</value></data>
+  <data name="Startup_SettingsInitialized" xml:space="preserve"><value>设置加载及启动时初始化完成。</value></data>
+  <data name="Startup_MainWindowInitializationFailed" xml:space="preserve"><value>主窗口启动初始化失败（LoadSettingsAsync）。</value></data>
+  <data name="Startup_UnhandledException" xml:space="preserve"><value>捕获到启动异常：{0}</value></data>
+  <data name="Startup_MainUnhandledException" xml:space="preserve"><value>主程序发生未处理异常：&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Startup_LogWriteFailed" xml:space="preserve"><value>写入程序目录日志失败：&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Startup_FatalMessage" xml:space="preserve"><value>程序遇到错误，无法继续运行。&#xD;&#xA;&#xD;&#xA;{0}</value></data>
+  <data name="Startup_LogPath" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;日志位置：{0}</value></data>
+  <data name="Startup_LogUnavailable" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;日志文件也无法创建，请检查程序目录权限。</value></data>
+  <data name="Startup_MainTag" xml:space="preserve"><value>主程序</value></data>
+  <data name="Startup_FatalCaption" xml:space="preserve"><value>游戏资料管理器 - 启动错误</value></data>
+  <data name="PropertyCategory_BasicInfo" xml:space="preserve"><value>基本资料</value></data>
+  <data name="PropertyCategory_Source" xml:space="preserve"><value>资料来源</value></data>
+  <data name="Property_Name" xml:space="preserve"><value>游戏名称</value></data>
+  <data name="Property_Description" xml:space="preserve"><value>游戏简介</value></data>
+  <data name="Property_Developer" xml:space="preserve"><value>开发商</value></data>
+  <data name="Property_Publisher" xml:space="preserve"><value>发行商</value></data>
+  <data name="Property_ReleaseDate" xml:space="preserve"><value>发行日期</value></data>
+  <data name="Property_Genre" xml:space="preserve"><value>游戏类型</value></data>
+  <data name="Property_Players" xml:space="preserve"><value>玩家人数</value></data>
+  <data name="Property_RatingStars" xml:space="preserve"><value>评分（星级，0–5）</value></data>
+  <data name="Property_RatingStars_Description" xml:space="preserve"><value>按半颗星递增；保存时自动换算为 ES-DE 的 0.0–1.0 评分。</value></data>
+  <data name="Property_Source" xml:space="preserve"><value>资料来源</value></data>
+  <data name="MainForm_Message_001" xml:space="preserve"><value>文件：{0}</value></data>
+  <data name="MainForm_Message_002" xml:space="preserve"><value>游戏记录：{0} 条</value></data>
+  <data name="MainForm_Message_003" xml:space="preserve"><value>已切换游戏平台：{0}；简介翻译和列表编辑已同步载入 {1} 条记录：{2}</value></data>
+  <data name="MainForm_Message_004" xml:space="preserve"><value>已切换至 {0}：载入 {1} 条游戏资料</value></data>
+  <data name="MainForm_Message_005" xml:space="preserve"><value>载入平台 gamelist.xml 失败：{0}；{1}</value></data>
+  <data name="MainForm_Message_006" xml:space="preserve"><value>已切换游戏平台：{0}；尚无对应 gamelist.xml，将使用当前 ROM 列表并在保存时创建：{1}</value></data>
+  <data name="MainForm_Message_007" xml:space="preserve"><value>已选择 {0}，尚无 gamelist.xml</value></data>
+  <data name="MainForm_Message_008" xml:space="preserve"><value>自动载入现有 gamelist.xml：导入 {0} 条游戏资料</value></data>
+  <data name="MainForm_Message_009" xml:space="preserve"><value>扫描完成：找到 {0} 个 ROM</value></data>
+  <data name="MainForm_Message_010" xml:space="preserve"><value>RomNameCN 匹配平台已指定为：{0} ({1})。</value></data>
+  <data name="MainForm_Message_011" xml:space="preserve"><value>中文化平台：{0}</value></data>
+  <data name="MainForm_Message_012" xml:space="preserve"><value>简介翻译页面载入 gamelist.xml：{0}（{1} 条）</value></data>
+  <data name="MainForm_Message_013" xml:space="preserve"><value>已载入待中文化 gamelist.xml：{0} 条记录</value></data>
+  <data name="MainForm_Message_014" xml:space="preserve"><value>已载入 {0} 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。&#xD;&#xA;保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。</value></data>
+  <data name="MainForm_Message_015" xml:space="preserve"><value>Gemini 翻译目标语言：{0}</value></data>
+  <data name="MainForm_Message_016" xml:space="preserve"><value>Gemini 翻译简介：{0}/{1} · {2}</value></data>
+  <data name="MainForm_Message_017" xml:space="preserve"><value>简介翻译完成：{0}</value></data>
+  <data name="MainForm_Message_018" xml:space="preserve"><value>简介翻译失败：{0} - {1}</value></data>
+  <data name="MainForm_Message_019" xml:space="preserve"><value>本地化完成：翻译 {0}，跳过 {1}，失败 {2}</value></data>
+  <data name="MainForm_Message_020" xml:space="preserve"><value>简介翻译完成。&#xD;&#xA;成功：{0}&#xD;&#xA;跳过（已符合目标语言）：{1}&#xD;&#xA;失败：{2}</value></data>
+  <data name="MainForm_Message_021" xml:space="preserve"><value>翻译已终止：已完成 {0} 条</value></data>
+  <data name="MainForm_Message_022" xml:space="preserve"><value>翻译已由用户终止：已完成翻译 {0} 条；已完成内容保留在当前列表。</value></data>
+  <data name="MainForm_Message_023" xml:space="preserve"><value>翻译已终止。&#xD;&#xA;已完成翻译：{0}&#xD;&#xA;&#xD;&#xA;已完成的内容保留在当前列表。是否现在保存？</value></data>
+  <data name="MainForm_Message_024" xml:space="preserve"><value>中文化保存：仅更新 {0} 条游戏的名称和简介，其他 XML 字段保持不变。</value></data>
+  <data name="MainForm_Message_025" xml:space="preserve"><value>已保存 {0} 条游戏资料</value></data>
+  <data name="MainForm_Message_026" xml:space="preserve"><value>中文化后保存 gamelist.xml：{0}（{1} 条）</value></data>
+  <data name="MainForm_Message_027" xml:space="preserve"><value>已保存中文化结果。&#xD;&#xA;{0}</value></data>
+  <data name="MainForm_Message_028" xml:space="preserve"><value>ES-DE 简介适配完成：检查 {0} 条简介，修改 {1} 条；原文件已自动备份。</value></data>
+  <data name="MainForm_Message_029" xml:space="preserve"><value>已适配 {0} 条游戏简介</value></data>
+  <data name="MainForm_Message_030" xml:space="preserve"><value>适配完成。&#xD;&#xA;检查简介：{0} 条&#xD;&#xA;实际修改：{1} 条&#xD;&#xA;&#xD;&#xA;原 gamelist.xml 已自动备份。</value></data>
+  <data name="MainForm_Message_031" xml:space="preserve"><value>ES-DE 简介适配：检查 {0} 条简介，无需修改。</value></data>
+  <data name="MainForm_Message_032" xml:space="preserve"><value>检查了 {0} 条简介，没有发现需要修改的内容。&#xD;&#xA;未创建备份，也未改写文件。</value></data>
+  <data name="MainForm_Message_033" xml:space="preserve"><value>ES-DE 简介适配已还原：检查 {0} 条简介，清理 {1} 条；原文件已自动备份。</value></data>
+  <data name="MainForm_Message_034" xml:space="preserve"><value>已还原 {0} 条游戏简介</value></data>
+  <data name="MainForm_Message_035" xml:space="preserve"><value>还原完成。&#xD;&#xA;检查简介：{0} 条&#xD;&#xA;实际还原：{1} 条&#xD;&#xA;&#xD;&#xA;原 gamelist.xml 已自动备份。</value></data>
+  <data name="MainForm_Message_036" xml:space="preserve"><value>ES-DE 简介适配还原：检查 {0} 条简介，没有发现适配字符。</value></data>
+  <data name="MainForm_Message_037" xml:space="preserve"><value>检查了 {0} 条简介，没有发现需要清理的适配字符。&#xD;&#xA;未创建备份，也未改写文件。</value></data>
+  <data name="MainForm_Message_038" xml:space="preserve"><value>当前列表中的 {0} 个游戏已经全部属于“{1}”，无需修改。</value></data>
+  <data name="MainForm_Message_039" xml:space="preserve"><value>确定将当前列表中的全部 {0} 个游戏统一设置为：&#xD;&#xA;&#xD;&#xA;{1} ({2})？&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_040" xml:space="preserve"><value>其中 {0} 个游戏的平台将发生变化。</value></data>
+  <data name="MainForm_Message_041" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;有 {0} 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新刮削。</value></data>
+  <data name="MainForm_Message_042" xml:space="preserve"><value>已将 {0} 个游戏统一设置为 {1}（请保存 gamelist.xml）</value></data>
+  <data name="MainForm_Message_043" xml:space="preserve"><value>已完成平台统一修改：{0} 个游戏。&#xD;&#xA;平台：{1} ({2})&#xD;&#xA;&#xD;&#xA;请保存 gamelist.xml 以保留修改。</value></data>
+  <data name="MainForm_Message_044" xml:space="preserve"><value>直接载入 gamelist.xml：{0}（{1} 条）</value></data>
+  <data name="MainForm_Message_045" xml:space="preserve"><value>已载入 gamelist.xml：{0} 条记录</value></data>
+  <data name="MainForm_Message_046" xml:space="preserve"><value>成功载入 {0} 条游戏资料，可在右侧编辑并保存。</value></data>
+  <data name="MainForm_Message_047" xml:space="preserve"><value>已更新并保存 gamelist.xml：{0} 个游戏资料</value></data>
+  <data name="MainForm_Message_048" xml:space="preserve"><value>刮削后自动保存 gamelist.xml：{0}（{1} 条记录）</value></data>
+  <data name="MainForm_Message_049" xml:space="preserve"><value>保存 gamelist.xml：{0}（{1} 条）</value></data>
+  <data name="MainForm_Message_050" xml:space="preserve"><value>已保存 {0} 条记录。&#xD;&#xA;{1}</value></data>
+  <data name="MainForm_Message_051" xml:space="preserve"><value>忽略其他位置的同类媒体，继续检查 ScreenScraper 下载：{0} / {1}</value></data>
+  <data name="MainForm_Message_052" xml:space="preserve"><value>媒体已存在，跳过：{0} / {1}</value></data>
+  <data name="MainForm_Message_053" xml:space="preserve"><value>媒体下载完成：{0} / {1}</value></data>
+  <data name="MainForm_Message_054" xml:space="preserve"><value>媒体跳过：{0} / {1} - {2}</value></data>
+  <data name="MainForm_Message_055" xml:space="preserve"><value>ScreenScraper 配额限制：{0}</value></data>
+  <data name="MainForm_Message_056" xml:space="preserve"><value>媒体下载失败：{0} / {1} - {2}</value></data>
+  <data name="MainForm_Message_057" xml:space="preserve"><value>保留已有中文游戏名称：{0}</value></data>
+  <data name="MainForm_Message_058" xml:space="preserve"><value>保留已有中文游戏简介：{0}</value></data>
+  <data name="MainForm_Message_059" xml:space="preserve"><value>即将依次刮削 {0} 个尚未匹配的游戏。&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_060" xml:space="preserve"><value>ScreenScraper 今日 API 请求额度已用完（{0}/{1}）。</value></data>
+  <data name="MainForm_Message_061" xml:space="preserve"><value>ScreenScraper 今日未匹配请求额度已用完（{0}/{1}），为避免触发 HTTP 431，批量刮削已停止。</value></data>
+  <data name="MainForm_Message_062" xml:space="preserve"><value>ScreenScraper 批量刮削：{0}/{1} · {2}</value></data>
+  <data name="MainForm_Message_063" xml:space="preserve"><value>ScreenScraper 未匹配：ROM={0}；平台={1}；尝试方式=ROM 哈希及名称/别名搜索。</value></data>
+  <data name="MainForm_Message_064" xml:space="preserve"><value>ScreenScraper 匹配诊断：ROM={0}；平台={1}；方式={2}；命中标题={3}；结果={4}；评分={5:P0}；次优={6:P0}。</value></data>
+  <data name="MainForm_Message_065" xml:space="preserve"><value>批量刮削结束。&#xD;&#xA;成功匹配：{0}&#xD;&#xA;未找到：{1}&#xD;&#xA;失败：{2}&#xD;&#xA;已处理：{3}/{4}</value></data>
+  <data name="MainForm_Message_066" xml:space="preserve"><value>&#xD;&#xA;……另有 {0} 项未显示。</value></data>
+  <data name="MainForm_Message_067" xml:space="preserve"><value>ScreenScraper 批量刮削完成：匹配 {0} / {1}</value></data>
+  <data name="MainForm_Message_068" xml:space="preserve"><value>“{0}”当前不可用，请选择其他资料来源。</value></data>
+  <data name="MainForm_Message_069" xml:space="preserve"><value>当前选择了 {0} 个游戏。是否只处理列表中的前 35 个？&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_070" xml:space="preserve"><value>准备刮削 {0} 个选中游戏…</value></data>
+  <data name="MainForm_Message_071" xml:space="preserve"><value>ScreenScraper 授权线程数：{0}；本次 Worker 数：{1}。</value></data>
+  <data name="MainForm_Message_072" xml:space="preserve"><value>匹配及媒体处理成功：{0}</value></data>
+  <data name="MainForm_Message_073" xml:space="preserve"><value>ScreenScraper 返回额度/频率错误，已停止后续请求：{0}</value></data>
+  <data name="MainForm_Message_074" xml:space="preserve"><value>刮削失败：{0} - {1}</value></data>
+  <data name="MainForm_Message_075" xml:space="preserve"><value>所选游戏刮削已由用户终止：完成资料匹配 {0} 个，完整处理 {1} 个。</value></data>
+  <data name="MainForm_Message_076" xml:space="preserve"><value>ROM 精确匹配未命中，正在按名称搜索：{0}</value></data>
+  <data name="MainForm_Message_077" xml:space="preserve"><value>ROM 精确匹配和名称搜索均未找到结果。&#xD;&#xA;搜索名称：{0}&#xD;&#xA;&#xD;&#xA;请确认平台及 ROM 文件名。</value></data>
+  <data name="MainForm_Message_078" xml:space="preserve"><value>ScreenScraper 名称回退候选：ROM={0}；搜索词={1}；候选数={2}；候选={3}</value></data>
+  <data name="MainForm_Message_079" xml:space="preserve"><value>ScreenScraper 人工名称匹配已取消：{0}</value></data>
+  <data name="MainForm_Message_080" xml:space="preserve"><value>ScreenScraper 人工确认匹配：{0} → {1}</value></data>
+  <data name="MainForm_Message_081" xml:space="preserve"><value>已匹配：{0}&#xD;&#xA;ScreenScraper 游戏 ID：{1}&#xD;&#xA;&#xD;&#xA;资料已写入当前列表，请保存 gamelist.xml。</value></data>
+  <data name="MainForm_Message_082" xml:space="preserve"><value>用户终止刮削：{0}；已完成的资料和媒体文件予以保留。</value></data>
+  <data name="MainForm_Message_083" xml:space="preserve"><value>已终止对“{0}”的刮削。已经取得的游戏资料和已完成的媒体下载会保留，是否保存当前资料？</value></data>
+  <data name="MainForm_Message_084" xml:space="preserve"><value>已终止对“{0}”的刮削，尚未取得新的游戏资料。</value></data>
+  <data name="MainForm_Message_085" xml:space="preserve"><value>已切换到 {0} 独立资料列表：载入 {1} 条游戏记录。</value></data>
+  <data name="MainForm_Message_086" xml:space="preserve"><value>已切换到 {0} 独立资料列表；尚无现有 gamelist.xml，将从 ROM 基础信息开始刮削。</value></data>
+  <data name="MainForm_Message_087" xml:space="preserve"><value>IGDB 正在并行查询 {0} 个游戏（最多 4 个 Worker）…</value></data>
+  <data name="MainForm_Message_088" xml:space="preserve"><value>{0} 未找到匹配：{1}（{2}）</value></data>
+  <data name="MainForm_Message_089" xml:space="preserve"><value>{0} 匹配成功：{1}（ID {2}）</value></data>
+  <data name="MainForm_Message_090" xml:space="preserve"><value>{0} 刮削失败：{1} - {2}</value></data>
+  <data name="MainForm_Message_091" xml:space="preserve"><value>用户终止 {0} 刮削；已完成的资料和媒体文件会保留。</value></data>
+  <data name="MainForm_Message_092" xml:space="preserve"><value>{0} 刮削任务无法继续：{1}</value></data>
+  <data name="MainForm_Message_093" xml:space="preserve"><value>LaunchBox 街机名称解析成功：{0} → {1}（本地 MAME {2}，{3:N0} 条记录）</value></data>
+  <data name="MainForm_Message_094" xml:space="preserve"><value>LaunchBox 街机名称解析未命中：{0}；回退原始 ROM 名称。</value></data>
+  <data name="MainForm_Message_095" xml:space="preserve"><value>LaunchBox 街机名称回退匹配成功：{0} → {1} → {2}</value></data>
+  <data name="MainForm_Message_096" xml:space="preserve"><value>LaunchBox 未匹配：ROM={0}；平台={1}；已尝试候选={2}</value></data>
+  <data name="MainForm_Message_097" xml:space="preserve"><value>LaunchBox 匹配诊断：ROM={0}；平台={1}；方式={2}；命中标题={3}；结果={4}；评分={5:P0}；次优={6:P0}。</value></data>
+  <data name="MainForm_Message_098" xml:space="preserve"><value>SteamGridDB 街机名称解析：{0} → {1}（本地 MAME {2}）</value></data>
+  <data name="MainForm_Message_099" xml:space="preserve"><value>SteamGridDB 街机名称解析未命中：{0}；将尝试原始 ROM 名称。</value></data>
+  <data name="MainForm_Message_100" xml:space="preserve"><value>SteamGridDB 模糊标题回退匹配：{0} → {1}</value></data>
+  <data name="MainForm_Message_101" xml:space="preserve"><value>ArcadeDB 原始 ROM Set 未命中，尝试 MAME 父 ROM Set：{0}</value></data>
+  <data name="MainForm_Message_102" xml:space="preserve"><value>尚未实现资料来源：{0}</value></data>
+  <data name="MainForm_Message_103" xml:space="preserve"><value>{0}. {1}（{2:P0}；命中标题={3}）</value></data>
+  <data name="MainForm_Message_104" xml:space="preserve"><value>{0} 候选排名：输入={1}；候选数={2}；{3}</value></data>
+  <data name="MainForm_Message_105" xml:space="preserve"><value>{0} 模糊匹配自动确认：{1} → {2}（{3:P0}）</value></data>
+  <data name="MainForm_Message_106" xml:space="preserve"><value>{0} 单一高相似度候选自动确认：{1} → {2}（{3:P0}）</value></data>
+  <data name="MainForm_Message_107" xml:space="preserve"><value>{0} 未达到自动匹配条件（最低 90%，领先差距 8%），转入人工确认。</value></data>
+  <data name="MainForm_Message_108" xml:space="preserve"><value>{0} 人工匹配未确认：{1}</value></data>
+  <data name="MainForm_Message_109" xml:space="preserve"><value>{0} 人工确认匹配：{1} → {2}</value></data>
+  <data name="MainForm_Message_110" xml:space="preserve"><value>{0} 名称检索：{1}；API 返回 {2} 条；新增 {3} 条；累计唯一候选 {4} 条。</value></data>
+  <data name="MainForm_Message_111" xml:space="preserve"><value>{0} 已取得精确标题候选，停止后续搜索：{1}（{2:P0}）。</value></data>
+  <data name="MainForm_Message_112" xml:space="preserve"><value>{0} 媒体地址无效：{1} / {2}</value></data>
+  <data name="MainForm_Message_113" xml:space="preserve"><value>{0} 媒体下载失败：{1} / {2}，HTTP {3}</value></data>
+  <data name="MainForm_Message_114" xml:space="preserve"><value>{0} 媒体下载完成：{1} / {2}</value></data>
+  <data name="MainForm_Message_115" xml:space="preserve"><value>{0} 媒体下载失败：{1} / {2} - {3}</value></data>
+  <data name="MainForm_Message_116" xml:space="preserve"><value>已保存 ScreenScraper 媒体类别偏好：{0}</value></data>
+  <data name="MainForm_Message_117" xml:space="preserve"><value>将为 {0} 个已匹配游戏下载 {1} 种媒体，最多执行 {2} 项下载。&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_118" xml:space="preserve"><value>ScreenScraper 授权下载线程数：{0}；本次并发数：{1}。</value></data>
+  <data name="MainForm_Message_119" xml:space="preserve"><value>批量媒体下载：{0}/{1} · {2} · {3}</value></data>
+  <data name="MainForm_Message_120" xml:space="preserve"><value>{0} / {1}：该游戏没有此类媒体。</value></data>
+  <data name="MainForm_Message_121" xml:space="preserve"><value>批量媒体下载结束。&#xD;&#xA;下载完成：{0}&#xD;&#xA;跳过：{1}&#xD;&#xA;失败/无媒体：{2}</value></data>
+  <data name="MainForm_Message_122" xml:space="preserve"><value>批量媒体下载完成：下载 {0}，跳过 {1}，失败 {2}</value></data>
+  <data name="MainForm_Message_123" xml:space="preserve"><value>正在下载媒体 ({0}/{1})：{2}</value></data>
+  <data name="MainForm_Message_124" xml:space="preserve"><value>媒体下载完成：成功 {0} / {1}（请保存 gamelist.xml）</value></data>
+  <data name="MainForm_Message_125" xml:space="preserve"><value>媒体下载完成。成功 {0} 项，未下载 {1} 项。&#xD;&#xA;&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;媒体目录：{3}&#xD;&#xA;请保存 gamelist.xml 以保留媒体路径。</value></data>
+  <data name="MainForm_Message_126" xml:space="preserve"><value>找不到内嵌图标资源：{0}</value></data>
+  <data name="MainForm_Message_127" xml:space="preserve"><value>读取 {0} 游戏基本资料失败：{1}</value></data>
+  <data name="MainForm_Message_128" xml:space="preserve"><value>游戏名称：{0}{1}ROM 文件：{2}{3}</value></data>
+  <data name="MainForm_Message_129" xml:space="preserve"><value>发行日期：{0}{1}开发商：{2}{3}</value></data>
+  <data name="MainForm_Message_130" xml:space="preserve"><value>发行商：{0}{1}游戏类型：{2}{3}</value></data>
+  <data name="MainForm_Message_131" xml:space="preserve"><value>评分：{0:0.0}/5{1}{2}游戏简介：{3}</value></data>
+  <data name="MainForm_Message_132" xml:space="preserve"><value>{0}正在开发中。</value></data>
+  <data name="AppTitleVersion" xml:space="preserve"><value>遊戲資料管理器 - Game Metadata Manager {0}</value></data>
+  <data name="MainForm_ProxyAddressPlaceholder" xml:space="preserve"><value>代理伺服器 IP 或網域名稱</value></data>
+  <data name="Platform_AutoDetectOrChoose" xml:space="preserve"><value>自動識別 / 請選擇平台</value></data>
+  <data name="Label_RomFolder" xml:space="preserve"><value>ROM 目錄：</value></data>
+  <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini 遊戲簡介翻譯</value></data>
+  <data name="Button_SaveApiSettings" xml:space="preserve"><value>儲存 API 設定</value></data>
+  <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>選擇 ROM 目錄：</value></data>
+  <data name="Platform_Unrecognized" xml:space="preserve"><value>未識別平台</value></data>
+  <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>儲存 gamelist.xml 失敗</value></data>
+  <data name="ESDE_DescriptionCompatibilityFailedPrefix" xml:space="preserve"><value>ES-DE 簡介相容性調整失敗：</value></data>
+  <data name="ESDE_DescriptionRestoreFailedPrefix" xml:space="preserve"><value>ES-DE 簡介相容性還原失敗：</value></data>
+  <data name="Scrape_SaveGamelistFailedPrefix" xml:space="preserve"><value>刮削後儲存 gamelist.xml 失敗：</value></data>
+  <data name="Prompt_ScanRomFolderFirst" xml:space="preserve"><value>請先掃描 ROM 目錄。</value></data>
+  <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM 檔案不存在</value></data>
+  <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB 需要 API Key。請先在「資料來源」頁面填寫 API Key，再開始刮削。</value></data>
+  <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>尚未載入 gamelist.xml</value></data>
+  <data name="ArcadeDbClient_Message_001" xml:space="preserve"><value>ArcadeDB 仅支持使用官方 MAME ROM-set 名称查询。请将游戏平台指定为 Arcade，并确认 ROM 文件名与 MAME 短名称一致。</value></data>
+  <data name="ArcadeDbClient_Message_002" xml:space="preserve"><value>ArcadeDB 请求过于频繁（HTTP 429）。本次不会自动重试，请稍后再试。</value></data>
+  <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB 服务暂时不可用（HTTP 503），请稍后重试。</value></data>
+  <data name="ArcadeDbClient_Message_004" xml:space="preserve"><value>ArcadeDB 请求失败（HTTP {0}）。</value></data>
+  <data name="ArtworkSourceClient_Message_001" xml:space="preserve"><value>libretro thumbnails 尚未配置平台映射：{0}</value></data>
+  <data name="ArtworkSourceClient_Message_002" xml:space="preserve"><value>GameTDB 标识解析：平台={0}，ROM={1}，Game ID / Title ID={2}</value></data>
+  <data name="ArtworkSourceClient_Message_003" xml:space="preserve"><value>GameTDB 找到封面：{0}（HTTP {1}）</value></data>
+  <data name="ArtworkSourceClient_Message_004" xml:space="preserve"><value>GameTDB 未找到封面：{0}；测试结果：{1}</value></data>
+  <data name="ArtworkSourceClient_Message_005" xml:space="preserve"><value>NDS ROM 文件不存在。</value></data>
+  <data name="ArtworkSourceClient_Message_006" xml:space="preserve"><value>NDS ROM 文件过短，无法读取 0x0C 位置的 Game Code：{0}（扩展名 {1}，长度 {2} bytes）。</value></data>
+  <data name="ArtworkSourceClient_Message_007" xml:space="preserve"><value>无法从 NDS ROM 头部读取有效 Game Code：{0}（扩展名 {1}，文件长度 {2} bytes，偏移 0x0C 原始字节 {3}，ASCII 值 '{4}'）。请确认该文件是未损坏的原始 .nds ROM。</value></data>
+  <data name="IgdbClient_Message_001" xml:space="preserve"><value>请先在“资料来源”中填写 IGDB 的 Twitch Client ID 和 Client Secret。</value></data>
+  <data name="IgdbClient_Message_002" xml:space="preserve"><value>IGDB 搜索名称不能为空。</value></data>
+  <data name="IgdbClient_Message_003" xml:space="preserve"><value>GMM 平台“{0}”尚无定义。</value></data>
+  <data name="IgdbClient_Message_004" xml:space="preserve"><value>IGDB 平台目录中有多个项目与“{0}”完全匹配，为避免跨平台误刮削已停止。</value></data>
+  <data name="IgdbClient_Message_005" xml:space="preserve"><value>IGDB 平台目录中有多个项目匹配“{0}”，无法安全确定平台 ID。</value></data>
+  <data name="IgdbClient_Message_006" xml:space="preserve"><value>IGDB 无法识别 GMM 平台“{0}”（{1}）。已检查平台目录和别名；为避免返回其他平台的游戏，已停止查询。</value></data>
+  <data name="IgdbClient_Message_007" xml:space="preserve"><value>Twitch OAuth 获取 IGDB 访问令牌失败（HTTP {0}）。</value></data>
+  <data name="IgdbClient_Message_008" xml:space="preserve"><value>IGDB 请求频率超过限制（HTTP 429）。官方限制为每秒 4 次，请稍后重试。</value></data>
+  <data name="IgdbClient_Message_009" xml:space="preserve"><value>IGDB API 请求失败（HTTP {0}）：{1}</value></data>
+  <data name="LaunchBoxClient_Message_001" xml:space="preserve"><value>指定的 LaunchBox Metadata 数据库文件不存在：</value></data>
+  <data name="LaunchBoxClient_Message_002" xml:space="preserve"><value>LaunchBox Metadata.zip 体积异常（{0} bytes），已取消下载。</value></data>
+  <data name="LaunchBoxClient_Message_003" xml:space="preserve"><value>LaunchBox Metadata.zip 中没有 Metadata.xml，无法导入游戏资料。</value></data>
+  <data name="LaunchBoxClient_Message_004" xml:space="preserve"><value>LaunchBox 本地索引没有游戏记录。</value></data>
+  <data name="Gemini_Prompt_TranslateDescription" xml:space="preserve"><value>請將以下電子遊戲簡介完整翻譯成準確、自然的{0}。目標為繁體中文（台灣）時，必須使用繁體字及台灣常用詞彙；目標為簡體中文時，使用簡體中文。逐句翻譯，不得摘要、刪減或遺漏資訊；保留所有事實、情節、人物、玩法、時間、評價和結尾。譯文必須涵蓋完整原文。輸出為連續單段文字，不要換行、分段、項目符號或額外解釋。只輸出譯文。</value></data>
+  <data name="Gemini_Prompt_SourceLabel" xml:space="preserve"><value>&#xA;&#xA;原文：&#xA;</value></data>
+  <data name="Gemini_Error_NoCandidate" xml:space="preserve"><value>模型 {0} 未傳回候選譯文。</value></data>
+  <data name="Gemini_Error_EmptyOrTruncated" xml:space="preserve"><value>模型 {0} 傳回空譯文或因 MAX_TOKENS 截斷（finishReason={1}）。</value></data>
+  <data name="Gemini_Error_Api" xml:space="preserve"><value>Gemini 模型 {0} API {1}: {2}</value></data>
+  <data name="Gemini_Error_Http" xml:space="preserve"><value>模型 {0} 最終傳回 HTTP {1}。</value></data>
+  <data name="MobyGamesClient_Message_001" xml:space="preserve"><value>请先在“资料来源”中填写 MobyGames API Key。该 API 需要有效订阅。</value></data>
+  <data name="MobyGamesClient_Message_002" xml:space="preserve"><value>MobyGames 搜索名称不能为空。</value></data>
+  <data name="MobyGamesClient_Message_003" xml:space="preserve"><value>GMM 平台“{0}”尚无定义。</value></data>
+  <data name="MobyGamesClient_Message_004" xml:space="preserve"><value>MobyGames API v2 请求失败（HTTP {0}）：{1}</value></data>
+  <data name="NetworkHttpClientFactory_Message_001" xml:space="preserve"><value>已启用 SOCKS5 代理，请填写代理服务器地址。</value></data>
+  <data name="NetworkHttpClientFactory_Message_002" xml:space="preserve"><value>SOCKS5 代理端口必须是 1 到 65535 之间的整数。</value></data>
+  <data name="NetworkHttpClientFactory_Message_003" xml:space="preserve"><value>已启用网络代理，请填写代理服务器地址。</value></data>
+  <data name="NetworkHttpClientFactory_Message_004" xml:space="preserve"><value>代理类型仅支持 SOCKS5、HTTP、HTTPS 或不使用代理。</value></data>
+  <data name="NetworkHttpClientFactory_Message_005" xml:space="preserve"><value>SOCKS5 代理要求用户名和密码认证。</value></data>
+  <data name="NetworkHttpClientFactory_Message_006" xml:space="preserve"><value>SOCKS5 用户名或密码长度超出协议限制。</value></data>
+  <data name="NetworkHttpClientFactory_Message_007" xml:space="preserve"><value>SOCKS5 用户名或密码认证失败。</value></data>
+  <data name="NetworkHttpClientFactory_Message_008" xml:space="preserve"><value>SOCKS5 返回不支持的认证方式：{0}。</value></data>
+  <data name="NetworkHttpClientFactory_Message_009" xml:space="preserve"><value>SOCKS5 连接目标失败，返回代码：{0}。</value></data>
+  <data name="NetworkHttpClientFactory_Message_010" xml:space="preserve"><value>SOCKS5 返回了无效的地址类型。</value></data>
+  <data name="PcStoreClient_Message_001" xml:space="preserve"><value>SteamGridDB API Key 无效或已失效（HTTP 401）。</value></data>
+  <data name="PcStoreClient_Message_002" xml:space="preserve"><value>SteamGridDB 返回多个相似游戏，但没有标题完全匹配项。为避免下载错误游戏的图片，请先确认 ROM 对应的游戏名称。</value></data>
+  <data name="ScreenScraperClient_Message_001" xml:space="preserve"><value>ScreenScraper API 连接成功（未使用个人会员账号）；已读取 {0} 个平台。</value></data>
+  <data name="ScreenScraperClient_Message_002" xml:space="preserve"><value>请同时填写 ScreenScraper 个人账号和密码，或将两项都留空以使用无会员账号模式。</value></data>
+  <data name="ScreenScraperClient_Message_003" xml:space="preserve"><value>API 已响应，但未返回 ssuser 用户资料。请检查账号凭据及 API 响应。</value></data>
+  <data name="ScreenScraperClient_Message_004" xml:space="preserve"><value>ScreenScraper 连接成功，账号凭据已通过 API 验证。</value></data>
+  <data name="ScreenScraperClient_Message_005" xml:space="preserve"><value>请先在“资料来源设置”中填写 ScreenScraper 个人账号和密码，再读取 API 配额。</value></data>
+  <data name="ScreenScraperClient_Message_006" xml:space="preserve"><value>ScreenScraper 未返回个人账号配额信息，请检查账号凭据。</value></data>
+  <data name="ScreenScraperClient_Message_007" xml:space="preserve"><value>GMM 平台“{0}”尚无 ScreenScraper 平台识别规则。</value></data>
+  <data name="ScreenScraperClient_Message_008" xml:space="preserve"><value>ScreenScraper 系统目录中“{0}”存在多个同名系统，GMM 暂不能安全地自动选择。</value></data>
+  <data name="ScreenScraperClient_Message_009" xml:space="preserve"><value>ScreenScraper 系统目录中存在多个与“{0}”匹配的系统，GMM 暂不能安全地选择。</value></data>
+  <data name="ScreenScraperClient_Message_010" xml:space="preserve"><value>ScreenScraper 系统目录中暂未找到“{0}”的唯一对应项。为避免查询错误，GMM 已停止本次请求；该平台映射规则需要在后续版本中补充。</value></data>
+  <data name="ScreenScraperClient_Message_011" xml:space="preserve"><value>找不到要查询的 ROM 文件。</value></data>
+  <data name="ScreenScraperClient_Message_012" xml:space="preserve"><value>游戏名称不能为空。</value></data>
+  <data name="ScreenScraperClient_Message_013" xml:space="preserve"><value>API 返回的媒体地址无效。</value></data>
+  <data name="ScreenScraperClient_Message_014" xml:space="preserve"><value>服务器媒体与本地文件校验一致，无需更新。</value></data>
+  <data name="ScreenScraperClient_Message_015" xml:space="preserve"><value>ScreenScraper 请求频率或并发额度已达到限制（HTTP 429）。请稍后重试。</value></data>
+  <data name="ScreenScraperClient_Message_016" xml:space="preserve"><value>ScreenScraper 今日抓取额度已用完（HTTP 430）。</value></data>
+  <data name="ScreenScraperClient_Message_017" xml:space="preserve"><value>ScreenScraper 今日未匹配 ROM 的额度已用完（HTTP 431）。</value></data>
+  <data name="TheGamesDbClient_Message_001" xml:space="preserve"><value>TheGamesDB 连接成功；本月剩余请求额度：{0}。</value></data>
+  <data name="TheGamesDbClient_Message_002" xml:space="preserve"><value>TheGamesDB API 已响应。请注意检查账号的月度请求额度。</value></data>
+  <data name="TheGamesDbClient_Message_003" xml:space="preserve"><value>GMM 平台“{0}”尚无定义，不能安全地映射到 TheGamesDB。</value></data>
+  <data name="TheGamesDbClient_Message_004" xml:space="preserve"><value>TheGamesDB 平台目录中有多个项目与“{0}”完全匹配，为避免误刮削已停止。</value></data>
+  <data name="TheGamesDbClient_Message_005" xml:space="preserve"><value>TheGamesDB 平台目录中有多个项目匹配“{0}”，为避免误刮削已停止。</value></data>
+  <data name="TheGamesDbClient_Message_006" xml:space="preserve"><value>TheGamesDB 无法识别 GMM 平台“{0}”（{1}）。</value></data>
+  <data name="TheGamesDbClient_Message_007" xml:space="preserve"><value>已检查 Skyscraper 平台 ID 映射及名称别名；TGDB 当前目录共 {0} 个平台。</value></data>
+  <data name="TheGamesDbClient_Message_008" xml:space="preserve"><value>游戏搜索名称不能为空。</value></data>
+  <data name="TheGamesDbClient_Message_009" xml:space="preserve"><value>TheGamesDB 请求频率或月度额度已达到限制（HTTP 429）。请检查 API 配额后再试。</value></data>
+  <data name="TheGamesDbClient_Message_010" xml:space="preserve"><value>TheGamesDB API 请求失败（HTTP {0}）。{1}</value></data>
+  <data name="RomScanner_Message_001" xml:space="preserve"><value>目录不存在：{0}</value></data>
+  <data name="AppPaths_InvalidProviderOrPlatformFolder" xml:space="preserve"><value>平台或來源名稱無效，無法建立 unknown 或空名稱資料夾。</value></data>
+  <data name="AppPaths_InvalidFolderName" xml:space="preserve"><value>資料夾名稱無效。</value></data>
+  <data name="Launcher_001" xml:space="preserve"><value>占用诊断：无法启动 Restart Manager，错误码=</value></data>
+  <data name="Launcher_002" xml:space="preserve"><value>占用诊断：登记文件失败，错误码=</value></data>
+  <data name="Launcher_003" xml:space="preserve"><value>占用诊断：查询失败，错误码=</value></data>
+  <data name="Launcher_004" xml:space="preserve"><value>占用诊断：Restart Manager 未发现登记的占用进程（不代表没有文件锁）。</value></data>
+  <data name="Launcher_005" xml:space="preserve"><value>占用诊断：读取进程列表失败，错误码=</value></data>
+  <data name="Launcher_006" xml:space="preserve"><value>占用诊断：进程=</value></data>
+  <data name="Launcher_007" xml:space="preserve"><value>占用诊断：PID=</value></data>
+  <data name="Launcher_008" xml:space="preserve"><value>（无法读取进程名称）</value></data>
+  <data name="Launcher_009" xml:space="preserve"><value>占用诊断异常：</value></data>
+  <data name="Launcher_010" xml:space="preserve"><value>占用诊断：结束会话失败，错误码=</value></data>
+  <data name="Launcher_011" xml:space="preserve"><value>无法创建透明启动画面位图。</value></data>
+  <data name="Launcher_012" xml:space="preserve"><value>无法应用启动画面的透明通道。</value></data>
+  <data name="Launcher_013" xml:space="preserve"><value>应用启动画面透明通道失败：</value></data>
+  <data name="Launcher_014" xml:space="preserve"><value>无法显示启动画面：&#xD;&#xA;</value></data>
+  <data name="Launcher_015" xml:space="preserve"><value>启动器错误</value></data>
+  <data name="Launcher_016" xml:space="preserve"><value>GMM.exe 内未找到嵌入式启动画面资源。</value></data>
+  <data name="Launcher_017" xml:space="preserve"><value>启动器开始启动主程序。</value></data>
+  <data name="Launcher_018" xml:space="preserve"><value>程序路径：</value></data>
+  <data name="Launcher_019" xml:space="preserve"><value>工作目录：</value></data>
+  <data name="Launcher_020" xml:space="preserve"><value>找不到主程序程序集：</value></data>
+  <data name="Launcher_021" xml:space="preserve"><value>主程序 DLL 已成功打开并保持共享读取句柄：</value></data>
+  <data name="Launcher_022" xml:space="preserve"><value>主程序 DLL 暂时被其他进程占用（Win32 错误 </value></data>
+  <data name="Launcher_023" xml:space="preserve"><value>），500 毫秒后重试：</value></data>
+  <data name="Launcher_024" xml:space="preserve"><value>等待约 10 秒并重试后，主程序 DLL 仍被其他进程占用。请查看启动日志中的占用诊断。</value></data>
+  <data name="Launcher_025" xml:space="preserve"><value>启动主程序尝试 </value></data>
+  <data name="Launcher_026" xml:space="preserve"><value>主程序文件暂时被其他进程占用（Win32 错误 </value></data>
+  <data name="Launcher_027" xml:space="preserve"><value>等待约 10 秒并重试后仍无法启动主程序；请检查启动日志中的 Win32 错误及文件占用进程。</value></data>
+  <data name="Launcher_028" xml:space="preserve"><value>主程序进程已创建，PID=</value></data>
+  <data name="Launcher_029" xml:space="preserve"><value>启动主程序时发生异常：</value></data>
+  <data name="Launcher_030" xml:space="preserve"><value>无法启动游戏资料管理器。&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Launcher_031" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;日志：</value></data>
+  <data name="Launcher_032" xml:space="preserve"><value>启动失败</value></data>
+  <data name="Launcher_033" xml:space="preserve"><value>启动检查失败：进程句柄为空。</value></data>
+  <data name="Launcher_034" xml:space="preserve"><value>主程序在主窗口显示前退出，ExitCode=</value></data>
+  <data name="Launcher_035" xml:space="preserve"><value>，运行时长=</value></data>
+  <data name="Launcher_036" xml:space="preserve"><value>游戏资料管理器启动后立即退出。&#xD;&#xA;请检查启动日志：&#xD;&#xA;</value></data>
+  <data name="Launcher_037" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;退出代码：</value></data>
+  <data name="Launcher_038" xml:space="preserve"><value>主窗口已创建，句柄=</value></data>
+  <data name="Launcher_039" xml:space="preserve"><value>，启动耗时=</value></data>
+  <data name="Launcher_040" xml:space="preserve"><value>启动画面尚未显示满 2 秒，继续显示 </value></data>
+  <data name="Launcher_041" xml:space="preserve"><value>启动画面显示时长=</value></data>
+  <data name="Launcher_042" xml:space="preserve"><value>等待主窗口超时（45 秒）。进程仍在运行。</value></data>
+  <data name="Launcher_043" xml:space="preserve"><value>游戏资料管理器仍未显示主窗口。请检查启动日志：&#xD;&#xA;</value></data>
+  <data name="Launcher_044" xml:space="preserve"><value>启动时间过长</value></data>
+  <data name="Launcher_045" xml:space="preserve"><value>检查主程序状态时发生异常：</value></data>
+  <data name="Launcher_046" xml:space="preserve"><value>检查启动状态时发生错误：&#xD;&#xA;</value></data>
+<data name="Legacy_0001" xml:space="preserve"><value>本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。GMM 与这些服务并无隶属或所有权关系。</value></data>
+<data name="Legacy_0002" xml:space="preserve"><value>Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证条款使用、研究、修改和再分发本软件。</value></data>
+<data name="Legacy_0003" xml:space="preserve"><value>Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。</value></data>
+<data name="Legacy_0004" xml:space="preserve"><value>项目名称：Game Metadata Manager（GMM）</value></data>
+<data name="Legacy_0005" xml:space="preserve"><value>游戏资料管理器 - Game Metadata Manager</value></data>
+<data name="Legacy_0006" xml:space="preserve"><value>鸣谢资料来源</value></data>
+<data name="Legacy_0007" xml:space="preserve"><value>Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。</value></data>
+<data name="Legacy_0008" xml:space="preserve"><value>支持扫描和识别 ROM、通过多个在线资料来源获取游戏信息与媒体、管理封面/截图/Logo/背景图等资源，</value></data>
+<data name="Legacy_0009" xml:space="preserve"><value>并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译，</value></data>
+<data name="Legacy_0010" xml:space="preserve"><value>以及网络代理和本地资料管理功能。</value></data>
+<data name="Legacy_0011" xml:space="preserve"><value>作者 / 项目维护者：chaosxplay</value></data>
+<data name="Legacy_0012" xml:space="preserve"><value>项目：Game Metadata Manager（GMM）</value></data>
+<data name="Legacy_0013" xml:space="preserve"><value>GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager</value></data>
+<data name="Legacy_0014" xml:space="preserve"><value>GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证的条款使用、研究、修改和再分发本软件。</value></data>
+<data name="Legacy_0015" xml:space="preserve"><value>本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有，</value></data>
+<data name="Legacy_0016" xml:space="preserve"><value>GMM 与这些服务并无隶属或所有权关系。</value></data>
+<data name="Legacy_0017" xml:space="preserve"><value>查看 GPL-3.0 许可证</value></data>
+<data name="Legacy_0018" xml:space="preserve"><value>Skyscraper — 感谢 Lars Muldjord 及 Skyscraper 项目贡献者；GMM 开发过程中参考了其原始代码（github.com/muldjord/skyscraper）</value></data>
+<data name="Legacy_0019" xml:space="preserve"><value>ScreenScraper — ScreenScraper 团队及社区贡献者（screenscraper.fr）</value></data>
+<data name="Legacy_0020" xml:space="preserve"><value>TheGamesDB — TheGamesDB 维护团队及社区贡献者（thegamesdb.net）</value></data>
+<data name="Legacy_0021" xml:space="preserve"><value>LaunchBox Games Database — LaunchBox 团队及资料库贡献者（gamesdb.launchbox-app.com）</value></data>
+<data name="Legacy_0022" xml:space="preserve"><value>ArcadeDB — Arcade Italia / Michele 及社区贡献者（adb.arcadeitalia.net）</value></data>
+<data name="Legacy_0023" xml:space="preserve"><value>GitHub Raw / libretro-thumbnails — Libretro 项目及仓库贡献者（github.com/libretro）</value></data>
+<data name="Legacy_0024" xml:space="preserve"><value>SteamGridDB — SteamGridDB 团队及玩家社区贡献者（steamgriddb.com）</value></data>
+<data name="Legacy_0025" xml:space="preserve"><value>IGDB — Twitch（Amazon）及游戏资料贡献者（igdb.com）</value></data>
+<data name="Legacy_0026" xml:space="preserve"><value>MobyGames — Atari 团队及 MobyGames 社区贡献者（mobygames.com）</value></data>
+<data name="Legacy_0027" xml:space="preserve"><value>Steam — Valve Corporation（store.steampowered.com）</value></data>
+<data name="Legacy_0028" xml:space="preserve"><value>GOG — GOG 团队（gog.com）</value></data>
+<data name="Legacy_0029" xml:space="preserve"><value>GameTDB — GameTDB 社区及资料贡献者（gametdb.com）</value></data>
+<data name="Legacy_0030" xml:space="preserve"><value>HFSDB — HFS-Play / HFS-DB 社区（当前版本尚未接入，暂不可用）</value></data>
+<data name="Legacy_0031" xml:space="preserve"><value>感谢所有资料库维护者、开发者和社区成员长期整理、维护并分享游戏资料与媒体。各来源的使用均应遵守其自身服务条款及内容授权要求。</value></data>
+<data name="Legacy_0032" xml:space="preserve"><value>手工编辑当前游戏目录或指定 gamelist.xml 中的游戏资料。</value></data>
+<data name="Legacy_0033" xml:space="preserve"><value>当前文件：使用游戏列表中已载入的记录</value></data>
+<data name="Legacy_0034" xml:space="preserve"><value>使用 Gemini 翻译游戏简介；RomNameCN 中文名称匹配为独立的中文区辅助功能。</value></data>
+<data name="Legacy_0035" xml:space="preserve"><value>选择 gamelist.xml 后请确认平台；无法自动识别时可在此手动指定。</value></data>
+<data name="Legacy_0036" xml:space="preserve"><value>自动下载并使用 RomNameCN 平台 CSV 对照表。</value></data>
+<data name="Legacy_0038" xml:space="preserve"><value>翻译当前游戏列表中已有的简介内容。请先从资料来源获取游戏资料，再执行翻译。API Key 使用 Windows DPAPI 加密保存在本机。</value></data>
+<data name="Legacy_0039" xml:space="preserve"><value>勾选来源名称左侧的复选框以启用刮削源；点击来源名称可查看和配置对应服务。实际刮削来源在“游戏刮削”页面单独选择。</value></data>
+<data name="Legacy_0040" xml:space="preserve"><value>选择包含游戏 ROM 的目录</value></data>
+<data name="Legacy_0041" xml:space="preserve"><value>请先扫描 ROM 目录或导入 gamelist.xml。</value></data>
+<data name="Legacy_0042" xml:space="preserve"><value>代理端口必须是 1 到 65535 之间的整数。</value></data>
+<data name="Legacy_0043" xml:space="preserve"><value>语言设置已保存，下次启动生效</value></data>
+<data name="Legacy_0044" xml:space="preserve"><value>Windows x64 · 自包含版本</value></data>
+<data name="Legacy_0045" xml:space="preserve"><value>仅显示当前来源实际支持的资料类型；勾选需要获取的项目。</value></data>
+<data name="Legacy_0046" xml:space="preserve"><value>点击来源名称进行配置；灰色来源暂不可用</value></data>
+<data name="Legacy_0047" xml:space="preserve"><value>资料类别（仅对当前来源生效）</value></data>
+<data name="Legacy_0048" xml:space="preserve"><value>各来源独立保存资料和媒体类别偏好；可在下方启用需要使用的刮削源。</value></data>
+<data name="Legacy_0049" xml:space="preserve"><value>当前来源凭据</value></data>
+<data name="Legacy_0050" xml:space="preserve"><value>覆盖众多复古游戏平台，优先通过 ROM 哈希识别游戏；提供文字资料及多种游戏媒体。</value></data>
+<data name="Legacy_0051" xml:space="preserve"><value>社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。</value></data>
+<data name="Legacy_0052" xml:space="preserve"><value>大型社区游戏资料库，覆盖家用机、掌机和 PC 游戏；下载官方 XML 资料包并在本机建立索引后进行匹配。</value></data>
+<data name="Legacy_0053" xml:space="preserve"><value>专注街机和 MAME 游戏，使用 ROM-set 短文件名匹配，可提供街机资料、机台图片及相关媒体。</value></data>
+<data name="Legacy_0054" xml:space="preserve"><value>直接检索 libretro-thumbnails 官方缩略图仓库，按平台和 ROM 文件名获取封面、截图、标题画面及 Logo；不提供文字资料。</value></data>
+<data name="Legacy_0055" xml:space="preserve"><value>由玩家社区维护的高质量游戏美术资源库，提供 Grid 封面、Hero 背景、Logo 和 Icon；仅提供图片资源。</value></data>
+<data name="Legacy_0056" xml:space="preserve"><value>覆盖现代及经典游戏的综合数据库，提供较丰富的文字资料、评分和游戏美术；需要 Twitch Developer OAuth 凭据。</value></data>
+<data name="Legacy_0057" xml:space="preserve"><value>侧重游戏历史档案和详细发行信息，提供基本资料、封面与截图；API 访问需要有效订阅。</value></data>
+<data name="Legacy_0058" xml:space="preserve"><value>使用 Valve Steam 商店接口查询 PC 游戏资料、封面和截图；仅适用于 Steam 商店收录的 PC 游戏。</value></data>
+<data name="Legacy_0059" xml:space="preserve"><value>面向 GOG 商店及经典 PC 游戏，查询商品资料、封面和截图；使用的公开商店接口可能随服务调整。</value></data>
+<data name="Legacy_0060" xml:space="preserve"><value>专注 Nintendo 游戏封面，依据 NDS、3DS、Wii 和 GameCube ROM 中的游戏标识精确查找；目前仅提供封面。</value></data>
+<data name="Legacy_0061" xml:space="preserve"><value>HFSDB 尚未接入实际查询和媒体下载功能，暂时不可使用。</value></data>
+<data name="Legacy_0062" xml:space="preserve"><value>需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。</value></data>
+<data name="Legacy_0063" xml:space="preserve"><value>需要 Twitch Developer 应用的 Client ID 和 Client Secret，使用 OAuth Client Credentials 获取访问令牌。</value></data>
+<data name="Legacy_0064" xml:space="preserve"><value>需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。</value></data>
+<data name="Legacy_0065" xml:space="preserve"><value>无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。</value></data>
+<data name="Legacy_0066" xml:space="preserve"><value>HFSDB 目前仅保留来源配置占位，尚未接入实际查询和媒体下载。</value></data>
+<data name="Legacy_0067" xml:space="preserve"><value>请填写该来源提供的 API 凭据。</value></data>
+<data name="Legacy_0068" xml:space="preserve"><value>例如：127.0.0.1 或 proxy.example.com</value></data>
+<data name="Legacy_0069" xml:space="preserve"><value>例如：7890</value></data>
+<data name="Legacy_0070" xml:space="preserve"><value>ROM 目录</value></data>
+<data name="Legacy_0071" xml:space="preserve"><value>资料来源设置已保存</value></data>
+<data name="Legacy_0072" xml:space="preserve"><value>资料来源凭据、启用状态与类别偏好已保存；媒体输出目录固定为 GameData。</value></data>
+<data name="Legacy_0073" xml:space="preserve"><value>GMM 启动完成。</value></data>
+<data name="Legacy_0074" xml:space="preserve"><value>当前列表没有已匹配 ScreenScraper 游戏 ID 的记录。请先执行 ScreenScraper 刮削。</value></data>
+<data name="Legacy_0075" xml:space="preserve"><value>没有可下载的游戏</value></data>
+<data name="Legacy_0076" xml:space="preserve"><value>请至少选择一种媒体类型。</value></data>
+<data name="Legacy_0077" xml:space="preserve"><value>没有选择媒体</value></data>
+<data name="Legacy_0078" xml:space="preserve"><value>请先载入需要处理的 gamelist.xml。</value></data>
+<data name="Legacy_0079" xml:space="preserve"><value>尚未载入文件</value></data>
+<data name="Legacy_0080" xml:space="preserve"><value>请输入 Gemini API Key。</value></data>
+<data name="Legacy_0081" xml:space="preserve"><value>缺少 API Key</value></data>
+<data name="Legacy_0082" xml:space="preserve"><value>Gemini API 设置已保存</value></data>
+<data name="Legacy_0083" xml:space="preserve"><value>请先在“游戏选择”中扫描 ROM，或载入游戏列表。</value></data>
+<data name="Legacy_0084" xml:space="preserve"><value>没有可翻译内容</value></data>
+<data name="Legacy_0085" xml:space="preserve"><value>正在准备简介翻译任务…</value></data>
+<data name="Legacy_0086" xml:space="preserve"><value>请先在“简介翻译”页面填写并保存 Gemini API Key。</value></data>
+<data name="Legacy_0087" xml:space="preserve"><value>简介翻译结果</value></data>
+<data name="Legacy_0088" xml:space="preserve"><value>简介翻译失败</value></data>
+<data name="Legacy_0089" xml:space="preserve"><value>简介翻译完成</value></data>
+<data name="Legacy_0090" xml:space="preserve"><value>简介翻译任务失败：</value></data>
+<data name="Legacy_0091" xml:space="preserve"><value>游戏记录：扫描 ROM 目录后显示</value></data>
+<data name="Legacy_0092" xml:space="preserve"><value>中文名称表：RomNameCN\&lt;平台 ID&gt;.csv（例如 3ds.csv）</value></data>
+<data name="Legacy_0093" xml:space="preserve"><value>导入和导出：保存到 GameData\&lt;平台&gt;\gamelist.xml</value></data>
+<data name="Legacy_0094" xml:space="preserve"><value>提示：修改后请保存 gamelist.xml，才能写回 ES-DE 数据。</value></data>
+<data name="Legacy_0095" xml:space="preserve"><value>格式示例（首行是表头）：&#xD;&#xA;</value></data>
+<data name="Legacy_0096" xml:space="preserve"><value>选择需要中文化的 gamelist.xml</value></data>
+<data name="Legacy_0097" xml:space="preserve"><value>已载入 gamelist.xml：</value></data>
+<data name="Legacy_0098" xml:space="preserve"><value>自动载入上次游戏目录：</value></data>
+<data name="Legacy_0099" xml:space="preserve"><value>上次游戏目录不存在，等待选择新的目录。</value></data>
+<data name="Legacy_0100" xml:space="preserve"><value>已手动指定目录平台：</value></data>
+<data name="Legacy_0101" xml:space="preserve"><value>；刮削输出目录已确定。</value></data>
+<data name="Legacy_0102" xml:space="preserve"><value>当前目录的平台无法识别。请先在游戏刮削页的平台输入框中选择或输入正确的平台名称；确认前不会创建 unknown 文件夹。</value></data>
+<data name="Legacy_0103" xml:space="preserve"><value>扫描完成：平台待手动选择</value></data>
+<data name="Legacy_0104" xml:space="preserve"><value>未能自动识别平台。请在上方平台输入框中选择或输入平台名称，确认后才可刮削。</value></data>
+<data name="Legacy_0105" xml:space="preserve"><value>正在检查 RomNameCN 数据…</value></data>
+<data name="Legacy_0106" xml:space="preserve"><value>RomNameCN：准备加载平台表：</value></data>
+<data name="Legacy_0107" xml:space="preserve"><value>首次自动下载 RomNameCN 平台表：</value></data>
+<data name="Legacy_0108" xml:space="preserve"><value>个中文名称（请保存 gamelist.xml）</value></data>
+<data name="Legacy_0109" xml:space="preserve"><value>未识别平台（请在顶部选择平台）</value></data>
+<data name="Legacy_0110" xml:space="preserve"><value>（RomNameCN 暂无对应数据表）</value></data>
+<data name="Legacy_0111" xml:space="preserve"><value>RomNameCN 中文名称应用失败</value></data>
+<data name="Legacy_0112" xml:space="preserve"><value>Gemini API 设置已保存（API Key 使用 Windows DPAPI 加密）。</value></data>
+<data name="Legacy_0113" xml:space="preserve"><value>Gemini 翻译目标语言：</value></data>
+<data name="Legacy_0114" xml:space="preserve"><value>Gemini 翻译简介：</value></data>
+<data name="Legacy_0115" xml:space="preserve"><value>是否现在保存 gamelist.xml？</value></data>
+<data name="Legacy_0116" xml:space="preserve"><value>已完成内容保留在当前列表。是否现在保存？</value></data>
+<data name="Legacy_0117" xml:space="preserve"><value>ES-DE 简介适配完成：检查</value></data>
+<data name="Legacy_0119" xml:space="preserve"><value>此操作将处理当前 gamelist.xml 中所有游戏的 &lt;desc&gt; 简介：</value></data>
+<data name="Legacy_0120" xml:space="preserve"><value>不会改变可见文字。原文件会先自动备份，是否继续？</value></data>
+<data name="Legacy_0121" xml:space="preserve"><value>适配后再编辑会在简介编辑区看到多个方格，严重影响手动编辑，建议在最后复制到 ES-DE 软件中之前再做本操作。</value></data>
+<data name="Legacy_0122" xml:space="preserve"><value>还原 ES-DE 简介显示适配</value></data>
+<data name="Legacy_0123" xml:space="preserve"><value>正在适配 ES-DE 简介显示…</value></data>
+<data name="Legacy_0124" xml:space="preserve"><value>正在还原 ES-DE 简介显示适配…</value></data>
+<data name="Legacy_0125" xml:space="preserve"><value>条简介，没有发现需要清理的适配字符。</value></data>
+<data name="Legacy_0126" xml:space="preserve"><value>未创建备份，也未改写文件。</value></data>
+<data name="Legacy_0127" xml:space="preserve"><value>请先载入 gamelist.xml，并在本页顶部选择游戏平台。</value></data>
+<data name="Legacy_0128" xml:space="preserve"><value>正在更新 RomNameCN CSV 数据…</value></data>
+<data name="Legacy_0129" xml:space="preserve"><value>RomNameCN 更新完成：下载/覆盖</value></data>
+<data name="Legacy_0130" xml:space="preserve"><value>请先在顶部“平台”列表中选择一个明确的平台，不能选择“自动识别”。</value></data>
+<data name="Legacy_0131" xml:space="preserve"><value>个游戏的平台将发生变化。</value></data>
+<data name="Legacy_0132" xml:space="preserve"><value>ROM 文件不会改变。</value></data>
+<data name="Legacy_0133" xml:space="preserve"><value>请保存 gamelist.xml 以保留修改。</value></data>
+<data name="Legacy_0134" xml:space="preserve"><value>请选择 ROM 目录并扫描，或载入游戏列表。</value></data>
+<data name="Legacy_0135" xml:space="preserve"><value>已匹配的游戏将跳过；每个平台只解析一次系统 ID；请求之间会加入间隔。</value></data>
+<data name="Legacy_0136" xml:space="preserve"><value>如果 ScreenScraper 返回频率或每日额度限制（HTTP 429/430/431），任务会立即停止，避免继续消耗额度。</value></data>
+<data name="Legacy_0137" xml:space="preserve"><value>请先在 ROM 文件列表中勾选一个或多个游戏。</value></data>
+<data name="Legacy_0138" xml:space="preserve"><value>尚未完成 API 接入，当前不能用于刮削。</value></data>
+<data name="Legacy_0139" xml:space="preserve"><value>尚未启用。请先在“资料来源”页面勾选该来源，再执行刮削。</value></data>
+<data name="Legacy_0140" xml:space="preserve"><value>所选游戏刮削完成。</value></data>
+<data name="Legacy_0141" xml:space="preserve"><value>正在刮削 ScreenScraper 游戏资料…</value></data>
+<data name="Legacy_0142" xml:space="preserve"><value>ROM 精确匹配未命中，正在按名称搜索：</value></data>
+<data name="Legacy_0143" xml:space="preserve"><value>ROM 精确匹配和名称搜索均未找到结果。</value></data>
+<data name="Legacy_0144" xml:space="preserve"><value>请确认平台及 ROM 文件名。</value></data>
+<data name="Legacy_0145" xml:space="preserve"><value>已取消名称匹配选择</value></data>
+<data name="Legacy_0146" xml:space="preserve"><value>ScreenScraper 资料及所选媒体处理完成</value></data>
+<data name="Legacy_0147" xml:space="preserve"><value>批量媒体下载结束。</value></data>
+<data name="Legacy_0148" xml:space="preserve"><value>请保存 gamelist.xml 以保留下载后的媒体路径。</value></data>
+<data name="Legacy_0149" xml:space="preserve"><value>已复制 ROM 完整路径</value></data>
+<data name="Legacy_0150" xml:space="preserve"><value>确定从当前游戏列表中移除</value></data>
+<data name="Legacy_0151" xml:space="preserve"><value>只移除资料管理器中的记录，不会删除 ROM 文件。</value></data>
+<data name="Legacy_0152" xml:space="preserve"><value>当前列表中的游戏都已有 ScreenScraper 匹配信息。</value></data>
+<data name="Legacy_0153" xml:space="preserve"><value>以下游戏的平台尚未明确识别，批量刮削不会猜测平台 ID：</value></data>
+<data name="Legacy_0154" xml:space="preserve"><value>存在未识别平台</value></data>
+<data name="Legacy_0155" xml:space="preserve"><value>ScreenScraper 批量刮削</value></data>
+<data name="Legacy_0156" xml:space="preserve"><value>ScreenScraper 批量刮削完成：匹配</value></data>
+<data name="Legacy_0157" xml:space="preserve"><value>任务会逐项执行，已存在的文件默认跳过；可在媒体选择窗口勾选覆盖。遇到 API 配额限制会自动停止。</value></data>
+<data name="Legacy_0158" xml:space="preserve"><value>批量下载游戏媒体</value></data>
+<data name="Legacy_0159" xml:space="preserve"><value>正在准备批量媒体下载…</value></data>
+<data name="Legacy_0160" xml:space="preserve"><value>正在下载媒体</value></data>
+<data name="Legacy_0161" xml:space="preserve"><value>该游戏没有此类媒体。</value></data>
+<data name="Legacy_0162" xml:space="preserve"><value>用户已手动停止批量媒体下载；已完成的文件和路径会保留。</value></data>
+<data name="Legacy_0163" xml:space="preserve"><value>正在准备媒体下载…</value></data>
+<data name="Legacy_0164" xml:space="preserve"><value>该游戏尚未完成 ScreenScraper 精确匹配。请先使用“刮削所选游戏”获取游戏 ID。</value></data>
+<data name="Legacy_0165" xml:space="preserve"><value>本地媒体已存在，已跳过。</value></data>
+<data name="Legacy_0166" xml:space="preserve"><value>已在默认浏览器搜索游戏中文名称：</value></data>
+<data name="Legacy_0167" xml:space="preserve"><value>中文化平台：</value></data>
+<data name="Legacy_0168" xml:space="preserve"><value>收到终止刮削请求，正在停止当前游戏及其媒体处理…</value></data>
+<data name="Legacy_0169" xml:space="preserve"><value>收到终止翻译请求，正在取消当前 Gemini 翻译任务…</value></data>
+<data name="Legacy_0170" xml:space="preserve"><value>中文化完成</value></data>
+<data name="Legacy_0172" xml:space="preserve"><value>游戏封面</value></data>
+<data name="Legacy_0173" xml:space="preserve"><value>游戏预览视频</value></data>
+<data name="Legacy_0174" xml:space="preserve"><value>游戏手册</value></data>
+<data name="Legacy_0175" xml:space="preserve"><value>个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。</value></data>
+<data name="Legacy_0176" xml:space="preserve"><value>选择一个资料来源，配置其 API 凭据及实际支持的资料类型；刮削来源在“游戏刮削”页面选择。</value></data>
+<data name="Legacy_0177" xml:space="preserve"><value>资料来源凭据与支持的资料类别偏好已保存；媒体输出目录固定为 GameData。</value></data>
+<data name="Legacy_0178" xml:space="preserve"><value>本次刮削成功：</value></data>
+<data name="Legacy_0179" xml:space="preserve"><value> 个游戏。</value></data>
+<data name="Legacy_0180" xml:space="preserve"><value>是否立即更新并保存该平台的 gamelist.xml？</value></data>
+<data name="Legacy_0181" xml:space="preserve"><value>尚未确定保存路径。</value></data>
+<data name="Legacy_0182" xml:space="preserve"><value>确定</value></data>
+<data name="Legacy_0183" xml:space="preserve"><value>是(Y)</value></data>
+<data name="Legacy_0184" xml:space="preserve"><value>否(N)</value></data>
+<data name="Legacy_0185" xml:space="preserve"><value>重试</value></data>
+<data name="Legacy_0186" xml:space="preserve"><value>忽略</value></data>
+<data name="Legacy_0187" xml:space="preserve"><value>中止</value></data>
+<data name="Legacy_0188" xml:space="preserve"><value>当前有 </value></data>
+<data name="Legacy_0189" xml:space="preserve"><value> 个游戏的平台仍为 unknown，程序无法判断应加载哪一份 RomNameCN 数据。</value></data>
+<data name="Legacy_0190" xml:space="preserve"><value>请先在本页顶部“游戏平台”下拉框中明确选择游戏平台，然后再点击“匹配中文名称”。不会再尝试下载或查找 unknown.csv。</value></data>
+<data name="Legacy_0191" xml:space="preserve"><value>中文名称匹配完成。</value></data>
+<data name="Legacy_0192" xml:space="preserve"><value>已应用：</value></data>
+<data name="Legacy_0193" xml:space="preserve"><value>已读取本地数据表：</value></data>
+<data name="Legacy_0194" xml:space="preserve"><value>缺少平台数据表：</value></data>
+<data name="Legacy_0195" xml:space="preserve"><value>未匹配游戏：</value></data>
+<data name="Legacy_0196" xml:space="preserve"><value>名称冲突：</value></data>
+<data name="Legacy_0197" xml:space="preserve"><value>缺少的数据表：</value></data>
+<data name="Legacy_0198" xml:space="preserve"><value>数据来源：RomNameCN 开源项目</value></data>
+<data name="Legacy_0199" xml:space="preserve"><value>• 在连续中文字符之间加入零宽换行点；</value></data>
+<data name="Legacy_0200" xml:space="preserve"><value>• 使用零宽连线符保护中英文标点，减少标点落在行首或行尾；</value></data>
+<data name="Legacy_0201" xml:space="preserve"><value>适配完成。</value></data>
+<data name="Legacy_0202" xml:space="preserve"><value>检查简介：</value></data>
+<data name="Legacy_0203" xml:space="preserve"><value>实际修改：</value></data>
+<data name="Legacy_0204" xml:space="preserve"><value>原 gamelist.xml 已自动备份。</value></data>
+<data name="Legacy_0205" xml:space="preserve"><value>检查了 </value></data>
+<data name="Legacy_0206" xml:space="preserve"><value> 条简介，没有发现需要修改的内容。</value></data>
+<data name="Legacy_0207" xml:space="preserve"><value>此操作将移除当前 gamelist.xml 中所有游戏简介里的 ES-DE 显示适配字符，恢复便于手动编辑的普通文本。</value></data>
+<data name="Legacy_0208" xml:space="preserve"><value>原文件会先自动备份，不会改变可见文字。是否继续？</value></data>
+<data name="Legacy_0209" xml:space="preserve"><value>还原完成。</value></data>
+<data name="Legacy_0210" xml:space="preserve"><value>实际还原：</value></data>
+<data name="Legacy_0211" xml:space="preserve"><value>没有发现需要清理的适配字符。</value></data>
+<data name="Legacy_0212" xml:space="preserve"><value>已完成平台统一修改：</value></data>
+<data name="Legacy_0213" xml:space="preserve"><value>个平台：</value></data>
+<data name="Legacy_0214" xml:space="preserve"><value>成功载入 </value></data>
+<data name="Legacy_0215" xml:space="preserve"><value> 条游戏资料，可在右侧编辑并保存。</value></data>
+<data name="Legacy_0216" xml:space="preserve"><value>已保存 </value></data>
+<data name="Legacy_0217" xml:space="preserve"><value> 条记录。</value></data>
+<data name="Legacy_0218" xml:space="preserve"><value>”吗？</value></data>
+<data name="Legacy_0219" xml:space="preserve"><value>请在“游戏选择”页的目录平台输入框中填写该目录对应的平台名称，再重新刮削。</value></data>
+<data name="Legacy_0220" xml:space="preserve"><value>即将依次刮削 </value></data>
+<data name="Legacy_0221" xml:space="preserve"><value> 个尚未匹配的游戏。</value></data>
+<data name="Legacy_0222" xml:space="preserve"><value>是否继续？</value></data>
+<data name="Legacy_0223" xml:space="preserve"><value>当前不可用，请选择其他资料来源。</value></data>
+<data name="Legacy_0224" xml:space="preserve"><value>MobyGames 按 Skyscraper 的策略，每批最多处理 35 个 ROM。</value></data>
+<data name="Legacy_0225" xml:space="preserve"><value>当前选择了 </value></data>
+<data name="Legacy_0226" xml:space="preserve"><value> 个游戏。是否只处理列表中的前 35 个？</value></data>
+<data name="Legacy_0227" xml:space="preserve"><value>搜索名称：</value></data>
+<data name="Legacy_0228" xml:space="preserve"><value>资料已写入当前列表，请保存 gamelist.xml。</value></data>
+<data name="Legacy_0229" xml:space="preserve"><value>已终止对“</value></data>
+<data name="Legacy_0230" xml:space="preserve"><value>”的刮削。</value></data>
+<data name="Legacy_0231" xml:space="preserve"><value>已经取得的游戏资料和已完成的媒体下载会保留，是否保存当前资料？</value></data>
+<data name="Legacy_0232" xml:space="preserve"><value>尚未取得新的游戏资料。</value></data>
+<data name="Legacy_0233" xml:space="preserve"><value>即将切换到 </value></data>
+<data name="Legacy_0234" xml:space="preserve"><value> 独立资料列表：</value></data>
+<data name="Legacy_0235" xml:space="preserve"><value>将为 </value></data>
+<data name="Legacy_0236" xml:space="preserve"><value> 个已匹配游戏下载 </value></data>
+<data name="Legacy_0237" xml:space="preserve"><value> 种媒体，最多执行 </value></data>
+<data name="Legacy_0238" xml:space="preserve"><value> 项下载。</value></data>
+<data name="Legacy_0239" xml:space="preserve"><value>媒体下载完成。成功 </value></data>
+<data name="Legacy_0240" xml:space="preserve"><value> 项，未下载 </value></data>
+<data name="Legacy_0241" xml:space="preserve"><value> 媒体目录：</value></data>
+<data name="Legacy_0242" xml:space="preserve"><value>视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。</value></data>
+<data name="Legacy_0243" xml:space="preserve"><value>Arcade Database 维护者要求软件作者在使用前先联系维护者。</value></data>
+<data name="Legacy_0244" xml:space="preserve"><value>你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？</value></data>
+<data name="Legacy_0245" xml:space="preserve"><value>尚未接入可用的连接测试。</value></data>
+<data name="Legacy_0246" xml:space="preserve"><value>已成功匹配 </value></data>
+<data name="Legacy_0247" xml:space="preserve"><value>已检测到 ScreenScraper 配额或频率限制，任务已提前停止。</value></data>
+<data name="Legacy_0248" xml:space="preserve"><value>批量刮削结束。</value></data>
+<data name="Legacy_0249" xml:space="preserve"><value>另有 </value></data>
+<data name="Legacy_0250" xml:space="preserve"><value> 项未显示。</value></data>
+<data name="Legacy_0251" xml:space="preserve"><value>请保存 gamelist.xml 以保留匹配资料和游戏 ID。</value></data>
+<data name="Legacy_0252" xml:space="preserve"><value>游戏资料管理器</value></data>
+<data name="Legacy_0254" xml:space="preserve"><value> 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。&#xD;&#xA;保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。</value></data>
+<data name="Legacy_0255" xml:space="preserve"><value>已保存中文化结果。</value></data>
+<data name="Legacy_0256" xml:space="preserve"><value>注意：适配后不建议继续在 GMM 中编辑简介，以免不可见字符影响编辑。</value></data>
+<data name="Legacy_0257" xml:space="preserve"><value>的刮削，尚未取得新的游戏资料。</value></data>
+<data name="Legacy_0258" xml:space="preserve"><value>项，未下载 </value></data>
+<data name="Legacy_0259" xml:space="preserve"><value>媒体目录：</value></data>
+<data name="Legacy_0260" xml:space="preserve"><value>请保存 gamelist.xml 以保留媒体路径。</value></data>
+<data name="Legacy_0261" xml:space="preserve"><value>Scrape Successful:</value></data>
+<data name="Legacy_0262" xml:space="preserve"><value>”的刮削，</value></data>
+<data name="Legacy_0263" xml:space="preserve"><value>已载入 </value></data>
+<data name="Legacy_0264" xml:space="preserve"><value>保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。</value></data>
+<data name="Legacy_0265" xml:space="preserve"><value>现在可以直接执行中文名称匹配或简介翻译。&#xD;&#xA;保存时只更新游戏名称和简介</value></data>
+<data name="Legacy_0266" xml:space="preserve"><value>注意：适配后再编辑会在简介编辑区看到多个方格，严重影响手动编辑，建议在最后复制到 ES-DE 软件中之前再做本操作。</value></data>
+<data name="Legacy_0267" xml:space="preserve"><value> 项。</value></data>
+<data name="Legacy_0268" xml:space="preserve"><value>现在可以直接执行中文名称匹配或简介翻译。
+保存时只更新游戏名称和简介</value></data>
+<data name="Legacy_0269" xml:space="preserve"><value> 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。
+保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。</value></data>
+<data name="Legacy_0270" xml:space="preserve"><value>Arcade Database 维护者要求软件作者在使用前先联系维护者。
+
+你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？</value></data>
+<data name="Legacy_0272" xml:space="preserve"><value>自动载入现有 gamelist.xml：导入 </value></data>
+<data name="Legacy_0273" xml:space="preserve"><value>已切换游戏平台：</value></data>
+<data name="Legacy_0274" xml:space="preserve"><value>；简介翻译和列表编辑已同步载入 </value></data>
+<data name="Legacy_0275" xml:space="preserve"><value> 条记录：</value></data>
+<data name="Legacy_0276" xml:space="preserve"><value>；尚无对应 gamelist.xml，将使用当前 ROM 列表并在保存时创建：</value></data>
+<data name="Legacy_0277" xml:space="preserve"><value>载入平台 gamelist.xml 失败：</value></data>
+<data name="Legacy_0278" xml:space="preserve"><value>已切换到 </value></data>
+<data name="Legacy_0279" xml:space="preserve"><value> 独立资料列表：载入 </value></data>
+<data name="Legacy_0280" xml:space="preserve"><value> 条游戏记录。</value></data>
+<data name="Legacy_0281" xml:space="preserve"><value> 独立资料列表；尚无现有 gamelist.xml，将从 ROM 基础信息开始刮削。</value></data>
+<data name="Legacy_0282" xml:space="preserve"><value>保存 gamelist.xml：</value></data>
+<data name="Legacy_0283" xml:space="preserve"><value>刮削后自动保存 gamelist.xml：</value></data>
+<data name="Legacy_0284" xml:space="preserve"><value>直接载入 gamelist.xml：</value></data>
+<data name="Legacy_0285" xml:space="preserve"><value>中文化保存：仅更新 </value></data>
+<data name="Legacy_0286" xml:space="preserve"><value> 条游戏的名称和简介，其他 XML 字段保持不变。</value></data>
+<data name="Legacy_0287" xml:space="preserve"><value>中文化后保存 gamelist.xml：</value></data>
+<data name="Legacy_0288" xml:space="preserve"><value>简介翻译页面载入 gamelist.xml：</value></data>
+<data name="Legacy_0289" xml:space="preserve"><value>翻译已由用户终止：已完成翻译 </value></data>
+<data name="Legacy_0290" xml:space="preserve"><value> 条；已完成内容保留在当前列表。</value></data>
+<data name="Legacy_0291" xml:space="preserve"><value>所选游戏刮削已由用户终止：完成资料匹配 </value></data>
+<data name="Legacy_0292" xml:space="preserve"><value> 个，完整处理 </value></data>
+<data name="Legacy_0293" xml:space="preserve"><value> 个。</value></data>
+<data name="Legacy_0294" xml:space="preserve"><value>刮削失败：</value></data>
+<data name="Legacy_0295" xml:space="preserve"><value>用户终止刮削：</value></data>
+<data name="Legacy_0296" xml:space="preserve"><value>；已完成的资料和媒体文件予以保留。</value></data>
+<data name="Legacy_0297" xml:space="preserve"><value>用户终止 </value></data>
+<data name="Legacy_0298" xml:space="preserve"><value> 刮削；已完成的资料和媒体文件会保留。</value></data>
+<data name="Legacy_0299" xml:space="preserve"><value>保留已有中文游戏名称：</value></data>
+<data name="Legacy_0300" xml:space="preserve"><value>保留已有中文游戏简介：</value></data>
+<data name="Legacy_0301" xml:space="preserve"><value>媒体已存在，跳过：</value></data>
+<data name="Legacy_0302" xml:space="preserve"><value>媒体下载完成：</value></data>
+<data name="Legacy_0303" xml:space="preserve"><value>媒体跳过：</value></data>
+<data name="Legacy_0304" xml:space="preserve"><value>媒体下载失败：</value></data>
+<data name="Legacy_0305" xml:space="preserve"><value>忽略其他位置的同类媒体，继续检查 ScreenScraper 下载：</value></data>
+<data name="Legacy_0306" xml:space="preserve"><value>ScreenScraper 配额限制：</value></data>
+<data name="Legacy_0307" xml:space="preserve"><value>ScreenScraper 返回额度/频率错误，已停止后续请求：</value></data>
+<data name="Legacy_0308" xml:space="preserve"><value>ScreenScraper 授权线程数：</value></data>
+<data name="Legacy_0309" xml:space="preserve"><value>；本次 Worker 数：</value></data>
+<data name="Legacy_0310" xml:space="preserve"><value>ScreenScraper 授权下载线程数：</value></data>
+<data name="Legacy_0311" xml:space="preserve"><value>；本次并发数：</value></data>
+<data name="Legacy_0312" xml:space="preserve"><value>ScreenScraper 未匹配：ROM=</value></data>
+<data name="Legacy_0313" xml:space="preserve"><value>；平台=</value></data>
+<data name="Legacy_0314" xml:space="preserve"><value>；尝试方式=ROM 哈希及名称/别名搜索。</value></data>
+<data name="Legacy_0315" xml:space="preserve"><value>ScreenScraper 匹配诊断：ROM=</value></data>
+<data name="Legacy_0316" xml:space="preserve"><value>；方式=</value></data>
+<data name="Legacy_0317" xml:space="preserve"><value>；命中标题=</value></data>
+<data name="Legacy_0318" xml:space="preserve"><value>；结果=</value></data>
+<data name="Legacy_0319" xml:space="preserve"><value>；评分=</value></data>
+<data name="Legacy_0320" xml:space="preserve"><value>；次优=</value></data>
+<data name="Legacy_0321" xml:space="preserve"><value>ScreenScraper 名称回退候选：ROM=</value></data>
+<data name="Legacy_0322" xml:space="preserve"><value>；搜索词=</value></data>
+<data name="Legacy_0323" xml:space="preserve"><value>；候选数=</value></data>
+<data name="Legacy_0324" xml:space="preserve"><value>；候选=</value></data>
+<data name="Legacy_0325" xml:space="preserve"><value>ScreenScraper 人工名称匹配已取消：</value></data>
+<data name="Legacy_0326" xml:space="preserve"><value>ScreenScraper 人工确认匹配：</value></data>
+<data name="Legacy_0327" xml:space="preserve"><value>ScreenScraper 未匹配：</value></data>
+<data name="Legacy_0328" xml:space="preserve"><value>ScreenScraper 匹配诊断：</value></data>
+<data name="Legacy_0329" xml:space="preserve"><value>已保存 ScreenScraper 媒体类别偏好：</value></data>
+<data name="Legacy_0330" xml:space="preserve"><value>读取 </value></data>
+<data name="Legacy_0331" xml:space="preserve"><value> 游戏基本资料失败：</value></data>
+<data name="Legacy_0332" xml:space="preserve"><value>RomNameCN 结果：应用 </value></data>
+<data name="Legacy_0333" xml:space="preserve"><value>，读取平台表 </value></data>
+<data name="Legacy_0334" xml:space="preserve"><value>，缺少平台表 </value></data>
+<data name="Legacy_0335" xml:space="preserve"><value>，未匹配游戏 </value></data>
+<data name="Legacy_0336" xml:space="preserve"><value>RomNameCN 匹配平台已指定为：</value></data>
+<data name="Legacy_0337" xml:space="preserve"><value>RomNameCN：将 </value></data>
+<data name="Legacy_0338" xml:space="preserve"><value> 个未识别平台的游戏按当前平台设置为 </value></data>
+<data name="Legacy_0339" xml:space="preserve"><value>RomNameCN：仅使用本地平台表：</value></data>
+<data name="Legacy_0340" xml:space="preserve"><value>RomNameCN：</value></data>
+<data name="Legacy_0341" xml:space="preserve"><value>ArcadeDB 原始 ROM Set 未命中，尝试 MAME 父 ROM Set：</value></data>
+<data name="Legacy_0342" xml:space="preserve"><value>LaunchBox 街机名称解析成功：</value></data>
+<data name="Legacy_0343" xml:space="preserve"><value>（本地 MAME </value></data>
+<data name="Legacy_0344" xml:space="preserve"><value> 条记录）</value></data>
+<data name="Legacy_0345" xml:space="preserve"><value>LaunchBox 街机名称解析未命中：</value></data>
+<data name="Legacy_0346" xml:space="preserve"><value>；回退原始 ROM 名称。</value></data>
+<data name="Legacy_0347" xml:space="preserve"><value>LaunchBox 街机名称回退匹配成功：</value></data>
+<data name="Legacy_0348" xml:space="preserve"><value>LaunchBox 未匹配：ROM=</value></data>
+<data name="Legacy_0349" xml:space="preserve"><value>；已尝试候选=</value></data>
+<data name="Legacy_0350" xml:space="preserve"><value>LaunchBox 匹配诊断：ROM=</value></data>
+<data name="Legacy_0351" xml:space="preserve"><value>SteamGridDB 街机名称解析：</value></data>
+<data name="Legacy_0352" xml:space="preserve"><value>SteamGridDB 街机名称解析未命中：</value></data>
+<data name="Legacy_0353" xml:space="preserve"><value>；将尝试原始 ROM 名称。</value></data>
+<data name="Legacy_0354" xml:space="preserve"><value>SteamGridDB 模糊标题回退匹配：</value></data>
+<data name="Legacy_0355" xml:space="preserve"><value>候选排名：输入=</value></data>
+<data name="Legacy_0356" xml:space="preserve"><value>模糊匹配自动确认：</value></data>
+<data name="Legacy_0357" xml:space="preserve"><value>单一高相似度候选自动确认：</value></data>
+<data name="Legacy_0358" xml:space="preserve"><value>未达到自动匹配条件（最低 90%，领先差距 8%），转入人工确认。</value></data>
+<data name="Legacy_0359" xml:space="preserve"><value>人工匹配未确认：</value></data>
+<data name="Legacy_0360" xml:space="preserve"><value>人工确认匹配：</value></data>
+<data name="Legacy_0361" xml:space="preserve"><value>名称检索：</value></data>
+<data name="Legacy_0362" xml:space="preserve"><value>；API 返回 </value></data>
+<data name="Legacy_0363" xml:space="preserve"><value> 条；新增 </value></data>
+<data name="Legacy_0364" xml:space="preserve"><value> 条；累计唯一候选 </value></data>
+<data name="Legacy_0365" xml:space="preserve"><value> 已取得精确标题候选，停止后续搜索：</value></data>
+<data name="Legacy_0366" xml:space="preserve"><value>保留已有中文游戏名称</value></data>
+<data name="Legacy_0367" xml:space="preserve"><value>保留已有中文游戏简介</value></data>
+<data name="Legacy_0368" xml:space="preserve"><value>媒体地址无效：</value></data>
+<data name="Legacy_0369" xml:space="preserve"><value>，HTTP </value></data>
+<data name="Legacy_0370" xml:space="preserve"><value>未填写 ScreenScraper 个人账号：</value></data>
+<data name="Legacy_0371" xml:space="preserve"><value>RomNameCN 结果：</value></data>
+<data name="Legacy_0372" xml:space="preserve"><value>ES-DE 简介适配完成：检查 </value></data>
+<data name="Legacy_0373" xml:space="preserve"><value> 条简介，修改 </value></data>
+<data name="Legacy_0374" xml:space="preserve"><value> 条；原文件已自动备份。</value></data>
+<data name="Legacy_0375" xml:space="preserve"><value>ES-DE 简介适配：检查 </value></data>
+<data name="Legacy_0376" xml:space="preserve"><value> 条简介，无需修改。</value></data>
+<data name="Legacy_0377" xml:space="preserve"><value>ES-DE 简介适配已还原：检查 </value></data>
+<data name="Legacy_0378" xml:space="preserve"><value> 条简介，清理 </value></data>
+<data name="Legacy_0379" xml:space="preserve"><value>ES-DE 简介适配还原：检查 </value></data>
+<data name="Legacy_0380" xml:space="preserve"><value> 条简介，没有发现适配字符。</value></data>
+<data name="Legacy_0381" xml:space="preserve"><value>无法打开 RomNameCN 项目主页：</value></data>
+<data name="Legacy_0382" xml:space="preserve"><value>未找到匹配：</value></data>
+<data name="Legacy_0383" xml:space="preserve"><value>匹配成功：</value></data>
+<data name="Legacy_0384" xml:space="preserve"><value>任务无法继续：</value></data>
+<data name="Legacy_0386" xml:space="preserve"><value>（不可用）</value></data>
+<data name="Legacy_0387" xml:space="preserve"><value>界面语言将在下次启动时生效。</value></data>
+<data name="Legacy_0388" xml:space="preserve"><value>ScreenScraper 个人账号和密码必须同时填写；如无会员账号，请将两项都留空。</value></data>
+<data name="Legacy_0389" xml:space="preserve"><value>载入中文化 gamelist.xml 失败：</value></data>
+<data name="Legacy_0390" xml:space="preserve"><value>当前游戏列表没有可翻译的简介内容。请先从资料来源获取游戏资料。</value></data>
+<data name="Legacy_0391" xml:space="preserve"><value>中文化保存：目标文件原先不存在，已新建 gamelist.xml。</value></data>
+<data name="Legacy_0392" xml:space="preserve"><value>中文化后保存 gamelist.xml 失败：</value></data>
+<data name="Legacy_0393" xml:space="preserve"><value>请先选择 ROM 目录并扫描，或载入游戏列表。</value></data>
+<data name="Legacy_0394" xml:space="preserve"><value>主窗口 Shown 事件触发，开始加载设置。</value></data>
+<data name="Legacy_0395" xml:space="preserve"><value>设置加载及启动时初始化完成。</value></data>
+<data name="Legacy_0396" xml:space="preserve"><value>主窗口启动初始化失败（LoadSettingsAsync）。</value></data>
+<data name="Legacy_0397" xml:space="preserve"><value>自动下载并使用 RomNameCN 平台 CSV 对照表。&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0398" xml:space="preserve"><value>软件简介&#xD;&#xA;</value></data>
+<data name="Legacy_0399" xml:space="preserve"><value>Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。&#xD;&#xA;</value></data>
+<data name="Legacy_0400" xml:space="preserve"><value>以及网络代理和本地资料管理功能。&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0401" xml:space="preserve"><value>版本：v1.0.0&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0402" xml:space="preserve"><value>作者信息&#xD;&#xA;</value></data>
+<data name="Legacy_0403" xml:space="preserve"><value>作者 / 项目维护者：chaosxplay&#xD;&#xA;</value></data>
+<data name="Legacy_0404" xml:space="preserve"><value>项目：Game Metadata Manager（GMM）&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0405" xml:space="preserve"><value>版权与许可&#xD;&#xA;</value></data>
+<data name="Legacy_0406" xml:space="preserve"><value>Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。</value></data>
+<data name="Legacy_0407" xml:space="preserve"><value>用户可依照该许可证的条款使用、研究、修改和再分发本软件。&#xD;&#xA;</value></data>
+<data name="Legacy_0408" xml:space="preserve"><value>Skyscraper — 原始作者 Lars Muldjord；当前源代码由 Gemba 维护；感谢 Skyscraper 项目贡献者（github.com/Gemba/Skyscraper）</value></data>
+<data name="Legacy_0409" xml:space="preserve"><value>ES-DE 游戏列表 (gamelist.xml)|gamelist.xml;*.xml|XML 文件 (*.xml)|*.xml</value></data>
+<data name="Legacy_0410" xml:space="preserve"><value>ES-DE 游戏列表 (gamelist.xml)|gamelist.xml|XML 文件 (*.xml)|*.xml</value></data>
+<data name="Legacy_0411" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;失败项目：&#xD;&#xA;</value></data>
+<data name="Legacy_0412" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;是否现在保存 gamelist.xml？</value></data>
+<data name="Legacy_0413" xml:space="preserve"><value>此操作将处理当前 gamelist.xml 中所有游戏的 &lt;desc&gt; 简介：&#xD;&#xA;</value></data>
+<data name="Legacy_0414" xml:space="preserve"><value>• 在连续中文字符之间加入零宽换行点；&#xD;&#xA;</value></data>
+<data name="Legacy_0415" xml:space="preserve"><value>• 使用零宽连线符保护中英文标点，减少标点落在行首或行尾；&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0416" xml:space="preserve"><value>不会改变可见文字。原文件会先自动备份，是否继续？&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0417" xml:space="preserve"><value>注意：适配后再编辑会在简介编辑区看到多个方格，严重影响手动编辑，建议在最后复制到 ES-DE 软件中之前再做本操作。&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0418" xml:space="preserve"><value>此操作将移除当前 gamelist.xml 中所有游戏简介里的 ES-DE 显示适配字符，恢复便于手动编辑的普通文本。&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0419" xml:space="preserve"><value>原文件会先自动备份，不会改变可见文字。是否继续？&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0420" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;ROM 文件不会改变。</value></data>
+<data name="Legacy_0421" xml:space="preserve"><value>无需刮削</value></data>
+<data name="Legacy_0422" xml:space="preserve"><value>资料来源不可用</value></data>
+<data name="Legacy_0423" xml:space="preserve"><value>ScreenScraper 批量刮削结果</value></data>
+<data name="Legacy_0424" xml:space="preserve"><value>正在准备 ScreenScraper 批量刮削…</value></data>
+<data name="Legacy_0425" xml:space="preserve"><value>未填写 ScreenScraper 个人账号：跳过个人配额读取，使用 GMM Developer 凭据并按保守频率进行单线程刮削。</value></data>
+<data name="Legacy_0426" xml:space="preserve"><value>用户已手动停止批量刮削；已完成的匹配结果会保留。</value></data>
+<data name="Legacy_0427" xml:space="preserve"><value>批量刮削任务未能继续：</value></data>
+<data name="Legacy_0428" xml:space="preserve"><value>批量媒体任务未能继续：</value></data>
+<data name="Legacy_0429" xml:space="preserve"><value>资料已修改（请保存 gamelist.xml 以导出修改）</value></data>
+<data name="Legacy_0430" xml:space="preserve"><value>请先输入游戏名称。</value></data>
+<data name="Legacy_0431" xml:space="preserve"><value>中文名稱</value></data>
+<data name="Legacy_0432" xml:space="preserve"><value>日本語名</value></data>
+<data name="Legacy_0433" xml:space="preserve"><value>中文名</value></data>
+<data name="Legacy_0435" xml:space="preserve"><value>未在本地找到该 ROM 的游戏资料或媒体文件。完成刮削并保存 gamelist.xml 后会自动显示。</value></data>
+<data name="Legacy_0436" xml:space="preserve"><value>扫描媒体目录失败：</value></data>
+<data name="Legacy_0437" xml:space="preserve"><value>其他资料来源</value></data>
+<data name="Legacy_0438" xml:space="preserve"><value>已使用系统默认图片查看器打开原图：</value></data>
+<data name="Legacy_0439" xml:space="preserve"><value>无法打开原图</value></data>
+<data name="Legacy_0440" xml:space="preserve"><value>图片无法预览</value></data>
+<data name="Legacy_0441" xml:space="preserve"><value>WebView2：视频预览已就绪。</value></data>
+<data name="Legacy_0442" xml:space="preserve"><value>WebView2 视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0443" xml:space="preserve"><value>视频播放初始化失败</value></data>
+<data name="Legacy_0444" xml:space="preserve"><value>无法打开 PDF 游戏手册</value></data>
+<data name="Legacy_0445" xml:space="preserve"><value>📄 打开资料</value></data>
+<data name="Legacy_0446" xml:space="preserve"><value>无法打开资料</value></data>
+<data name="Legacy_0447" xml:space="preserve"><value>FanArt 背景图</value></data>
+<data name="Legacy_0448" xml:space="preserve"><value>视频</value></data>
+<data name="Legacy_0449" xml:space="preserve"><value>Banner 标志</value></data>
+<data name="Legacy_0450" xml:space="preserve"><value>Metadata DB 路径</value></data>
+<data name="Legacy_0451" xml:space="preserve"><value>双击选择 LaunchBox\\Metadata\\LaunchBox.Metadata.db</value></data>
+<data name="Legacy_0452" xml:space="preserve"><value>选择 LaunchBox Metadata 数据库</value></data>
+<data name="Legacy_0453" xml:space="preserve"><value>无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。</value></data>
+<data name="Legacy_0454" xml:space="preserve"><value>无需 API Key。支持 NDS、3DS、Wii 和 GameCube；从 ROM 头部读取 Game Code / Disc ID 后精确查找官方封面。Wii U、Switch 正在评估可靠的 Title ID 读取方式。</value></data>
+<data name="Legacy_0455" xml:space="preserve"><value>无需账号或 API Key。首次使用时自动下载 LaunchBox 官方 Metadata.zip 并缓存数据库（下载量可能超过 100 MB）；也可双击输入框选择本机 LaunchBox.Metadata.db。</value></data>
+<data name="Legacy_0456" xml:space="preserve"><value>无需 API Key。通过 GOG 商店目录搜索游戏并读取公开商品资料和图片；GOG 未提供面向第三方的正式公开刮削 API，接口可能调整。</value></data>
+<data name="Legacy_0457" xml:space="preserve"><value>无需 API Key。使用 Valve Steam 商店搜索与 appdetails 接口读取 PC 游戏资料、封面和截图；不是 SteamDB 网页爬取。</value></data>
+<data name="Legacy_0458" xml:space="preserve"><value>需要免费的 SteamGridDB API Key。提供 Grid 封面、Hero 背景、Logo 和 Icon 等社区图片；不提供完整游戏文字资料。</value></data>
+<data name="Legacy_0459" xml:space="preserve"><value>HFSDB 尚未接入实际查询和媒体下载功能。</value></data>
+<data name="Legacy_0460" xml:space="preserve"><value>libretro-thumbnails 官方 GitHub Raw 服务连接成功。</value></data>
+<data name="Legacy_0461" xml:space="preserve"><value>LaunchBox Metadata 数据库可读取。&#xD;&#xA;</value></data>
+<data name="Legacy_0462" xml:space="preserve"><value>GOG 商店目录连接成功。</value></data>
+<data name="Legacy_0463" xml:space="preserve"><value>Steam 商店搜索接口连接成功。</value></data>
+<data name="Legacy_0464" xml:space="preserve"><value>请先填写 SteamGridDB API Key。</value></data>
+<data name="Legacy_0465" xml:space="preserve"><value>SteamGridDB API Key 有效，接口连接成功。</value></data>
+<data name="Legacy_0466" xml:space="preserve"><value>GameTDB 数据库连接成功。</value></data>
+<data name="Legacy_0467" xml:space="preserve"><value>连接测试</value></data>
+<data name="Legacy_0468" xml:space="preserve"><value>连接测试失败</value></data>
+<data name="Legacy_0469" xml:space="preserve"><value>以下游戏的平台尚未明确识别，批量刮削不会猜测平台 ID：&#xD;&#xA;</value></data>
+<data name="Legacy_0470" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;请在“游戏选择”页的目录平台输入框中填写该目录对应的平台名称，再重新刮削。</value></data>
+<data name="Legacy_0471" xml:space="preserve"><value>已匹配的游戏将跳过；每个平台只解析一次系统 ID；请求之间会加入间隔。&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0472" xml:space="preserve"><value>如果 ScreenScraper 返回频率或每日额度限制（HTTP 429/430/431），任务会立即停止，避免继续消耗额度。&#xD;&#xA;&#xD;&#xA;是否继续？</value></data>
+<data name="Legacy_0473" xml:space="preserve"><value>未填写 ScreenScraper 个人账号：跳过个人配额读取，媒体下载使用单线程和保守请求频率。</value></data>
+<data name="Legacy_0474" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;已检测到 ScreenScraper 配额或频率限制，任务已提前停止。</value></data>
+<data name="Legacy_0475" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;请保存 gamelist.xml 以保留匹配资料和游戏 ID。</value></data>
+<data name="Legacy_0476" xml:space="preserve"><value>MobyGames 按 Skyscraper 的策略，每批最多处理 35 个 ROM。&#xD;&#xA;&#xD;&#xA;</value></data>
+<data name="Legacy_0477" xml:space="preserve"><value>其余游戏可在下一批中继续刮削。</value></data>
+<data name="Legacy_0478" xml:space="preserve"><value>MobyGames 批次数量限制</value></data>
+<data name="Legacy_0479" xml:space="preserve"><value>额度</value></data>
+<data name="Legacy_0480" xml:space="preserve"><value>频率限制</value></data>
+<data name="Legacy_0481" xml:space="preserve"><value>请求过于频繁</value></data>
+<data name="Legacy_0482" xml:space="preserve"><value>批量任务：</value></data>
+<data name="Legacy_0483" xml:space="preserve"><value>多选刮削任务失败：</value></data>
+<data name="Legacy_0484" xml:space="preserve"><value>ScreenScraper 已停止</value></data>
+<data name="Legacy_0485" xml:space="preserve"><value>多选刮削结果</value></data>
+<data name="Legacy_0486" xml:space="preserve"><value>ScreenScraper 未找到匹配游戏</value></data>
+<data name="Legacy_0487" xml:space="preserve"><value>ScreenScraper 刮削失败</value></data>
+<data name="Legacy_0488" xml:space="preserve"><value>切换资料来源</value></data>
+<data name="Legacy_0489" xml:space="preserve"><value>切换资料来源前已保存当前 gamelist.xml：</value></data>
+<data name="Legacy_0490" xml:space="preserve"><value>SteamGridDB 需要 API Key。请先在「资料来源」页面填写 API Key，再开始刮削。</value></data>
+<data name="Legacy_0491" xml:space="preserve"><value>SteamGridDB 尚未配置</value></data>
+<data name="Legacy_0493" xml:space="preserve"><value>LaunchBox 本地资料索引已就绪：</value></data>
+<data name="Legacy_0494" xml:space="preserve"><value>任务初始化失败：</value></data>
+<data name="Legacy_0495" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;详情：&#xD;&#xA;</value></data>
+<data name="Legacy_0496" xml:space="preserve"><value>任务会逐项执行，已存在的文件默认跳过；可在媒体选择窗口勾选覆盖。遇到 API 配额限制会自动停止。&#xD;&#xA;&#xD;&#xA;是否继续？</value></data>
+<data name="Legacy_0497" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;详细信息：&#xD;&#xA;</value></data>
+<data name="Legacy_0498" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;请保存 gamelist.xml 以保留下载后的媒体路径。</value></data>
+<data name="Legacy_0499" xml:space="preserve"><value>已在默认浏览器搜索游戏名称（</value></data>
+<data name="Legacy_0500" xml:space="preserve"><value>释放 WebView2 播放器时发生错误：</value></data>
+<data name="Legacy_0501" xml:space="preserve"><value>游戏记录：扫描 ROM 目录后显示&#xD;&#xA;中文名称表：RomNameCN\\&lt;平台 ID&gt;.csv（例如 3ds.csv）&#xD;&#xA;导入和导出：保存到 GameData\\&lt;平台&gt;\\gamelist.xml&#xD;&#xA;提示：修改后请保存 gamelist.xml，才能写回 ES-DE 数据。</value></data>
+<data name="Legacy_0502" xml:space="preserve"><value>确定从当前游戏列表中移除“</value></data>
+<data name="Legacy_0503" xml:space="preserve"><value>”吗？&#xD;&#xA;&#xD;&#xA;只移除资料管理器中的记录，不会删除 ROM 文件。</value></data>
+<data name="Legacy_0504" xml:space="preserve"><value>：ROM 精确匹配未找到结果；请单独刮削以使用名称候选匹配。</value></data>
+<data name="Legacy_0505" xml:space="preserve"><value> 刮削结果</value></data>
+<data name="Legacy_0506" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;已检测到 ScreenScraper 频率或每日额度限制，任务已提前停止。</value></data>
+<data name="Legacy_0507" xml:space="preserve"><value>WebView2 视频初始化失败：</value></data>
+<data name="Legacy_0508" xml:space="preserve"><value>LaunchBox Metadata 数据库|LaunchBox.Metadata.db;*.db|SQLite 数据库|*.db|所有文件|*.*</value></data>
+<data name="Legacy_0509" xml:space="preserve"><value>Arcade Database 维护者要求软件作者在使用前先联系维护者。&#xD;&#xA;&#xD;&#xA;你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？</value></data>
+<data name="Legacy_0510" xml:space="preserve"><value>请先联系 Arcade Database 维护者，再测试或使用该资料来源。</value></data>
+<data name="Legacy_0511" xml:space="preserve"><value>ArcadeDB 服务连接成功，但未返回 pacman 测试记录。</value></data>
+<data name="Legacy_0512" xml:space="preserve"><value>ArcadeDB 连接成功，已取得 pacman 测试记录。</value></data>
+<data name="Legacy_0513" xml:space="preserve"><value>WebView2 视频播放器初始化失败。请确认已安装 Microsoft Edge WebView2 Runtime。\&#xD;\&#xA;\&#xD;\&#xA;</value></data>
+<data name="Legacy_0514" xml:space="preserve"><value>数据来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。</value></data>
+<data name="Legacy_0515" xml:space="preserve"><value>街机平台将同时查询 arcade.csv、cps1.csv、cps2.csv、cps3.csv。</value></data>
+<data name="Legacy_0516" xml:space="preserve"><value>来源：RomNameCN 开源项目，感谢项目作者及贡献者维护游戏中文名称数据。</value></data>
+<data name="Legacy_0517" xml:space="preserve"><value>RomNameCN 项目主页：</value></data>
+<data name="Legacy_0518" xml:space="preserve"><value>RomNameCN\&lt;平台 ID&gt;.csv</value></data>
+<data name="Legacy_0519" xml:space="preserve"><value>数据目录：</value></data>
+<data name="Legacy_0520" xml:space="preserve"><value>游戏基本资料</value></data>
+<data name="Legacy_0521" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）</value></data>
+<data name="Legacy_0522" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、玩家人数、评分等）</value></data>
+<data name="Legacy_0523" xml:space="preserve"><value>游戏基本资料（名称、简介、制造商、年份、类型、玩家人数、评分等）</value></data>
+<data name="Legacy_0524" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型等）</value></data>
+<data name="Legacy_0525" xml:space="preserve"><value>中文简介适配 ES-DE 显示问题</value></data>
+<data name="Legacy_0526" xml:space="preserve"><value>适配会在连续中文字符间加入不可见换行控制字符，并保护中英文标点，改善 ES-DE 简介自动换行；不改变可见文字。原文件会自动备份。适配后不建议继续在 GMM 中编辑简介，以免不可见字符影响编辑。</value></data>
+<data name="Legacy_0527" xml:space="preserve"><value>正在准备 LaunchBox 本地资料索引（首次运行需要下载并导入 XML）…</value></data>
+<data name="Legacy_0528" xml:space="preserve"><value>正在检查 LaunchBox 本地资料库；如尚无缓存，将自动下载并导入官方 XML…</value></data>
+<data name="Legacy_0529" xml:space="preserve"><value>关于 Game Metadata Manager</value></data>
+<data name="Legacy_0530" xml:space="preserve"><value>就绪</value></data>
+<data name="Legacy_0531" xml:space="preserve"><value>端口</value></data>
+<data name="Legacy_0532" xml:space="preserve"><value>可选</value></data>
+<data name="Legacy_0533" xml:space="preserve"><value>自动识别</value></data>
+<data name="Legacy_0534" xml:space="preserve"><value>游戏名称</value></data>
+<data name="Legacy_0535" xml:space="preserve"><value>资料刮削</value></data>
+<data name="Legacy_0536" xml:space="preserve"><value>选择游戏目录、识别平台，并执行单个或批量刮削任务。</value></data>
+<data name="Legacy_0537" xml:space="preserve"><value>选择目录并扫描</value></data>
+<data name="Legacy_0538" xml:space="preserve"><value>平台：</value></data>
+<data name="Legacy_0539" xml:space="preserve"><value>刮削来源：</value></data>
+<data name="Legacy_0540" xml:space="preserve"><value>全选</value></data>
+<data name="Legacy_0541" xml:space="preserve"><value>清空选择</value></data>
+<data name="Legacy_0542" xml:space="preserve"><value>刮削所选游戏</value></data>
+<data name="Legacy_0543" xml:space="preserve"><value>终止刮削</value></data>
+<data name="Legacy_0544" xml:space="preserve"><value>正在终止刮削…</value></data>
+<data name="Legacy_0545" xml:space="preserve"><value>当前工作集</value></data>
+<data name="Legacy_0546" xml:space="preserve"><value>简介翻译</value></data>
+<data name="Legacy_0547" xml:space="preserve"><value>游戏平台：</value></data>
+<data name="Legacy_0548" xml:space="preserve"><value>中文区辅助功能</value></data>
+<data name="Legacy_0549" xml:space="preserve"><value>翻译目标语言：</value></data>
+<data name="Legacy_0550" xml:space="preserve"><value>简体中文</value></data>
+<data name="Legacy_0551" xml:space="preserve"><value>繁體中文（台灣）</value></data>
+<data name="Legacy_0552" xml:space="preserve"><value>日本語</value></data>
+<data name="Legacy_0553" xml:space="preserve"><value>翻译游戏简介</value></data>
+<data name="Legacy_0554" xml:space="preserve"><value>终止翻译</value></data>
+<data name="Legacy_0555" xml:space="preserve"><value>正在终止翻译…</value></data>
+<data name="Legacy_0556" xml:space="preserve"><value>资料来源</value></data>
+<data name="Legacy_0557" xml:space="preserve"><value>（未验证）</value></data>
+<data name="Legacy_0558" xml:space="preserve"><value>刮削来源</value></data>
+<data name="Legacy_0559" xml:space="preserve"><value>保存来源设置</value></data>
+<data name="Legacy_0560" xml:space="preserve"><value>运行日志</value></data>
+<data name="Legacy_0561" xml:space="preserve"><value>错误：</value></data>
+<data name="Legacy_0562" xml:space="preserve"><value>操作失败</value></data>
+<data name="Legacy_0563" xml:space="preserve"><value>端口无效</value></data>
+<data name="Legacy_0564" xml:space="preserve"><value>不使用代理</value></data>
+<data name="Legacy_0565" xml:space="preserve"><value>网络设置已保存</value></data>
+<data name="Legacy_0566" xml:space="preserve"><value>保存网络设置失败</value></data>
+<data name="Legacy_0567" xml:space="preserve"><value>设置文件：</value></data>
+<data name="Legacy_0568" xml:space="preserve"><value>已保存的上次游戏目录：</value></data>
+<data name="Legacy_0569" xml:space="preserve"><value>（空）</value></data>
+<data name="Legacy_0570" xml:space="preserve"><value>当前文件：</value></data>
+<data name="Legacy_0571" xml:space="preserve"><value>需要手动选择平台</value></data>
+<data name="Legacy_0572" xml:space="preserve"><value>目录刮削平台：</value></data>
+<data name="Legacy_0573" xml:space="preserve"><value>待手动选择平台</value></data>
+<data name="Legacy_0574" xml:space="preserve"><value>请选择游戏平台</value></data>
+<data name="Legacy_0575" xml:space="preserve"><value>扫描失败</value></data>
+<data name="Legacy_0576" xml:space="preserve"><value>没有游戏记录</value></data>
+<data name="Legacy_0577" xml:space="preserve"><value>需要指定游戏平台</value></data>
+<data name="Legacy_0578" xml:space="preserve"><value>未识别平台</value></data>
+<data name="Legacy_0579" xml:space="preserve"><value>载入完成</value></data>
+<data name="Legacy_0580" xml:space="preserve"><value>失败项目：</value></data>
+<data name="Legacy_0581" xml:space="preserve"><value>翻译已终止</value></data>
+<data name="Legacy_0582" xml:space="preserve"><value>保存完成</value></data>
+<data name="Legacy_0583" xml:space="preserve"><value>适配完成</value></data>
+<data name="Legacy_0584" xml:space="preserve"><value>简介已符合适配规则</value></data>
+<data name="Legacy_0585" xml:space="preserve"><value>无需修改</value></data>
+<data name="Legacy_0586" xml:space="preserve"><value>适配失败</value></data>
+<data name="Legacy_0587" xml:space="preserve"><value>还原完成</value></data>
+<data name="Legacy_0588" xml:space="preserve"><value>简介无需还原</value></data>
+<data name="Legacy_0589" xml:space="preserve"><value>无需还原</value></data>
+<data name="Legacy_0590" xml:space="preserve"><value>还原失败</value></data>
+<data name="Legacy_0591" xml:space="preserve"><value>尚未选择目标平台</value></data>
+<data name="Legacy_0592" xml:space="preserve"><value>平台一致</value></data>
+<data name="Legacy_0593" xml:space="preserve"><value>统一修改平台</value></data>
+<data name="Legacy_0594" xml:space="preserve"><value>修改完成</value></data>
+<data name="Legacy_0595" xml:space="preserve"><value>导入失败</value></data>
+<data name="Legacy_0596" xml:space="preserve"><value>导出失败</value></data>
+<data name="Legacy_0597" xml:space="preserve"><value>文件不存在</value></data>
+<data name="Legacy_0598" xml:space="preserve"><value>文件夹不存在</value></data>
+<data name="Legacy_0599" xml:space="preserve"><value>移除游戏记录</value></data>
+<data name="Legacy_0600" xml:space="preserve"><value>已从列表移除：</value></data>
+<data name="Legacy_0601" xml:space="preserve"><value>没有选择游戏</value></data>
+<data name="Legacy_0602" xml:space="preserve"><value>：哈希匹配及名称模糊匹配均未找到结果。</value></data>
+<data name="Legacy_0603" xml:space="preserve"><value>刮削已终止</value></data>
+<data name="Legacy_0604" xml:space="preserve"><value>没有匹配结果</value></data>
+<data name="Legacy_0605" xml:space="preserve"><value>人工名称选择</value></data>
+<data name="Legacy_0606" xml:space="preserve"><value>刮削成功</value></data>
+<data name="Legacy_0607" xml:space="preserve"><value>详情：</value></data>
+<data name="Legacy_0608" xml:space="preserve"><value>刮削结果</value></data>
+<data name="Legacy_0609" xml:space="preserve"><value>详细信息：</value></data>
+<data name="Legacy_0610" xml:space="preserve"><value>批量媒体下载结果</value></data>
+<data name="Legacy_0611" xml:space="preserve"><value>媒体下载结果</value></data>
+<data name="Legacy_0612" xml:space="preserve"><value>媒体下载失败</value></data>
+<data name="Legacy_0613" xml:space="preserve"><value>游戏简介</value></data>
+<data name="Legacy_0614" xml:space="preserve"><value>开发商</value></data>
+<data name="Legacy_0615" xml:space="preserve"><value>发行商</value></data>
+<data name="Legacy_0616" xml:space="preserve"><value>发行日期</value></data>
+<data name="Legacy_0617" xml:space="preserve"><value>游戏类型</value></data>
+<data name="Legacy_0618" xml:space="preserve"><value>搜索</value></data>
+<data name="Legacy_0619" xml:space="preserve"><value>无法搜索</value></data>
+<data name="Legacy_0620" xml:space="preserve"><value>无法打开默认浏览器：</value></data>
+<data name="Legacy_0621" xml:space="preserve"><value>搜索失败</value></data>
+<data name="Legacy_0622" xml:space="preserve"><value>游戏截图</value></data>
+<data name="Legacy_0623" xml:space="preserve"><value>标题画面</value></data>
+<data name="Legacy_0624" xml:space="preserve"><value>提示</value></data>
+<data name="Legacy_0625" xml:space="preserve"><value>可选，保存时加密</value></data>
+<data name="Legacy_0626" xml:space="preserve"><value>网络设置</value></data>
+<data name="Legacy_0627" xml:space="preserve"><value>代理服务器</value></data>
+<data name="Legacy_0628" xml:space="preserve"><value>代理类型：</value></data>
+<data name="Legacy_0629" xml:space="preserve"><value>端口：</value></data>
+<data name="Legacy_0630" xml:space="preserve"><value>代理用户名：</value></data>
+<data name="Legacy_0631" xml:space="preserve"><value>代理密码：</value></data>
+<data name="Legacy_0632" xml:space="preserve"><value>保存</value></data>
+<data name="Legacy_0633" xml:space="preserve"><value>取消</value></data>
+<data name="Legacy_0634" xml:space="preserve"><value>覆盖已存在的本地媒体文件</value></data>
+<data name="Legacy_0635" xml:space="preserve"><value>选择要下载的游戏媒体</value></data>
+<data name="Legacy_0636" xml:space="preserve"><value>开始下载</value></data>
+<data name="Legacy_0637" xml:space="preserve"><value>清空</value></data>
+<data name="Legacy_0638" xml:space="preserve"><value>使用此匹配</value></data>
+<data name="Legacy_0639" xml:space="preserve"><value>语言版本</value></data>
+<data name="Legacy_0640" xml:space="preserve"><value>玩家人数</value></data>
+<data name="Legacy_0641" xml:space="preserve"><value>账号</value></data>
+<data name="Legacy_0642" xml:space="preserve"><value>密码</value></data>
+<data name="Legacy_0643" xml:space="preserve"><value>测试连接</value></data>
+<data name="Legacy_0644" xml:space="preserve"><value>正在测试…</value></data>
+<data name="Legacy_0645" xml:space="preserve"><value>主程序入口已执行。</value></data>
+<data name="Legacy_0646" xml:space="preserve"><value>主窗口消息循环已正常结束。</value></data>
+<data name="Legacy_0647" xml:space="preserve"><value>读取已保存的界面语言失败，将回退到系统语言检测：</value></data>
+<data name="Legacy_0648" xml:space="preserve"><value>捕获到启动异常：</value></data>
+<data name="Legacy_0649" xml:space="preserve"><value>日志文件也无法创建，请检查程序目录权限。</value></data>
+<data name="Legacy_0650" xml:space="preserve"><value>尚未完成正式验证，暂不可用于刮削。</value></data>
+<data name="Legacy_0651" xml:space="preserve"><value>背景图</value></data>
+<data name="Legacy_0652" xml:space="preserve"><value>尚未接入实际查询和媒体下载功能。</value></data>
+<data name="Legacy_0653" xml:space="preserve"><value>（无法读取进程名称）</value></data>
+<data name="Legacy_0654" xml:space="preserve"><value>占用诊断异常：</value></data>
+<data name="Legacy_0655" xml:space="preserve"><value>无法创建透明启动画面位图。</value></data>
+<data name="Legacy_0656" xml:space="preserve"><value>无法应用启动画面的透明通道。</value></data>
+<data name="Legacy_0657" xml:space="preserve"><value>应用启动画面透明通道失败：</value></data>
+<data name="Legacy_0658" xml:space="preserve"><value>无法显示启动画面：</value></data>
+<data name="Legacy_0659" xml:space="preserve"><value>启动器错误</value></data>
+<data name="Legacy_0660" xml:space="preserve"><value>启动器开始启动主程序。</value></data>
+<data name="Legacy_0661" xml:space="preserve"><value>程序路径：</value></data>
+<data name="Legacy_0662" xml:space="preserve"><value>工作目录：</value></data>
+<data name="Legacy_0663" xml:space="preserve"><value>找不到主程序程序集：</value></data>
+<data name="Legacy_0664" xml:space="preserve"><value>启动主程序尝试</value></data>
+<data name="Legacy_0665" xml:space="preserve"><value>启动主程序时发生异常：</value></data>
+<data name="Legacy_0666" xml:space="preserve"><value>日志：</value></data>
+<data name="Legacy_0667" xml:space="preserve"><value>启动失败</value></data>
+<data name="Legacy_0668" xml:space="preserve"><value>启动检查失败：进程句柄为空。</value></data>
+<data name="Legacy_0669" xml:space="preserve"><value>退出代码：</value></data>
+<data name="Legacy_0670" xml:space="preserve"><value>启动时间过长</value></data>
+<data name="Legacy_0671" xml:space="preserve"><value>检查主程序状态时发生异常：</value></data>
+<data name="Legacy_0672" xml:space="preserve"><value>检查启动状态时发生错误：</value></data>
+<data name="Legacy_0673" xml:space="preserve"><value>ROM 文件</value></data>
+<data name="Legacy_0674" xml:space="preserve"><value>ROM 文件名</value></data>
+<data name="Legacy_0675" xml:space="preserve"><value>在资源管理器中显示 ROM</value></data>
+<data name="Legacy_0676" xml:space="preserve"><value>打开 ROM 所在文件夹</value></data>
+<data name="Legacy_0677" xml:space="preserve"><value>复制 ROM 完整路径</value></data>
+<data name="Legacy_0678" xml:space="preserve"><value>从列表移除（不删除 ROM 文件）</value></data>
+<data name="Legacy_0679" xml:space="preserve"><value>导入 gamelist.xml</value></data>
+<data name="Legacy_0680" xml:space="preserve"><value>保存 gamelist.xml</value></data>
+<data name="Legacy_0681" xml:space="preserve"><value>文件：</value></data>
+<data name="Legacy_0682" xml:space="preserve"><value>游戏记录：</value></data>
+<data name="Legacy_0683" xml:space="preserve"><value>选择 gamelist.xml</value></data>
+<data name="Legacy_0684" xml:space="preserve"><value>适配ES-DE简介显示</value></data>
+<data name="Legacy_0685" xml:space="preserve"><value>还原ES-DE简介显示适配</value></data>
+<data name="Legacy_0686" xml:space="preserve"><value>API 密钥：</value></data>
+<data name="Legacy_0687" xml:space="preserve"><value>已切换至 </value></data>
+<data name="Legacy_0688" xml:space="preserve"><value>：载入 </value></data>
+<data name="Legacy_0689" xml:space="preserve"><value> 条游戏资料</value></data>
+<data name="Legacy_0690" xml:space="preserve"><value>载入平台 gamelist.xml 失败</value></data>
+<data name="Legacy_0691" xml:space="preserve"><value>已选择 </value></data>
+<data name="Legacy_0692" xml:space="preserve"><value>，尚无 gamelist.xml</value></data>
+<data name="Legacy_0693" xml:space="preserve"><value>正在扫描 ROM…</value></data>
+<data name="Legacy_0694" xml:space="preserve"><value>ROM 扫描完成：</value></data>
+<data name="Legacy_0695" xml:space="preserve"><value> 个游戏；默认 gamelist：</value></data>
+<data name="Legacy_0696" xml:space="preserve"><value>扫描完成：找到 </value></data>
+<data name="Legacy_0697" xml:space="preserve"><value> 个 ROM</value></data>
+<data name="Legacy_0698" xml:space="preserve"><value>正在匹配本地 RomNameCN 数据…</value></data>
+<data name="Legacy_0699" xml:space="preserve"><value>无</value></data>
+<data name="Legacy_0700" xml:space="preserve"><value>RomNameCN 应用异常：</value></data>
+<data name="Legacy_0701" xml:space="preserve"><value>已载入待中文化 gamelist.xml：</value></data>
+<data name="Legacy_0702" xml:space="preserve"><value>载入 gamelist.xml 失败</value></data>
+<data name="Legacy_0703" xml:space="preserve"><value>本地化完成：翻译 </value></data>
+<data name="Legacy_0704" xml:space="preserve"><value>，跳过 </value></data>
+<data name="Legacy_0705" xml:space="preserve"><value>，失败 </value></data>
+<data name="Legacy_0706" xml:space="preserve"><value>适配 ES-DE 简介显示</value></data>
+<data name="Legacy_0707" xml:space="preserve"><value>
+
+有 </value></data>
+<data name="Legacy_0708" xml:space="preserve"><value> 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新刮削。</value></data>
+<data name="Legacy_0709" xml:space="preserve"><value>找不到 ROM 文件：</value></data>
+<data name="Legacy_0710" xml:space="preserve"><value>找不到 ROM 所在文件夹。</value></data>
+<data name="Legacy_0711" xml:space="preserve"><value>（ROM 文件未删除）</value></data>
+<data name="Legacy_0712" xml:space="preserve"><value>准备刮削 </value></data>
+<data name="Legacy_0713" xml:space="preserve"><value> 个选中游戏…</value></data>
+<data name="Legacy_0714" xml:space="preserve"><value>ScreenScraper 多选刮削：</value></data>
+<data name="Legacy_0715" xml:space="preserve"><value>匹配及媒体处理成功：</value></data>
+<data name="Legacy_0716" xml:space="preserve"><value>多选刮削完成：成功 </value></data>
+<data name="Legacy_0717" xml:space="preserve"><value>，未匹配 </value></data>
+<data name="Legacy_0718" xml:space="preserve"><value>正在使用 </value></data>
+<data name="Legacy_0719" xml:space="preserve"><value> 刮削 </value></data>
+<data name="Legacy_0720" xml:space="preserve"><value> 个游戏…</value></data>
+<data name="Legacy_0721" xml:space="preserve"><value>IGDB 正在并行查询 </value></data>
+<data name="Legacy_0722" xml:space="preserve"><value> 个游戏（最多 4 个 Worker）…</value></data>
+<data name="Legacy_0723" xml:space="preserve"><value> · </value></data>
+<data name="Legacy_0724" xml:space="preserve"><value> 刮削结束。
+成功：</value></data>
+<data name="Legacy_0725" xml:space="preserve"><value>
+未找到：</value></data>
+<data name="Legacy_0726" xml:space="preserve"><value>
+失败：</value></data>
+<data name="Legacy_0727" xml:space="preserve"><value>批量媒体下载：</value></data>
+<data name="Legacy_0728" xml:space="preserve"><value>评分（星级 0–5）</value></data>
+<data name="Legacy_0729" xml:space="preserve"><value>找不到内嵌图标资源：</value></data>
+<data name="Legacy_0730" xml:space="preserve"><value>Wheel 标志</value></data>
+<data name="Legacy_0731" xml:space="preserve"><value>Marquee 标志</value></data>
+<data name="Legacy_0732" xml:space="preserve"><value>Bezel 模拟边框</value></data>
+<data name="Legacy_0733" xml:space="preserve"><value>ROM 文件：</value></data>
+<data name="Legacy_0734" xml:space="preserve"><value>正在开发中。</value></data>
+<data name="Legacy_0735" xml:space="preserve"><value>IP 或域名</value></data>
+<data name="Legacy_0736" xml:space="preserve"><value>国家/地区版本</value></data>
+<data name="Legacy_0737" xml:space="preserve"><value>双击选择 LaunchBox\Metadata\LaunchBox.Metadata.db</value></data>
+<data name="Legacy_0738" xml:space="preserve"><value>LaunchBox Metadata 数据库可读取。
+</value></data>
+<data name="Legacy_0739" xml:space="preserve"><value>ArcadeDB 使用确认</value></data>
+<data name="Legacy_0740" xml:space="preserve"><value>机台 / Fan Art 图片</value></data>
+<data name="Legacy_0741" xml:space="preserve"><value>Grid 封面</value></data>
+<data name="Legacy_0742" xml:space="preserve"><value>Icon 图标</value></data>
+<data name="Legacy_0743" xml:space="preserve"><value>从 conf/gui-settings.json 读取界面语言：</value></data>
+<data name="Legacy_0744" xml:space="preserve"><value>正在初始化 WinForms。</value></data>
+<data name="Legacy_0745" xml:space="preserve"><value>WinForms 初始化完成，正在创建主窗口。</value></data>
+<data name="Legacy_0746" xml:space="preserve"><value>主程序发生未处理异常：</value></data>
+<data name="Legacy_0747" xml:space="preserve"><value>写入程序目录日志失败：</value></data>
+<data name="Legacy_0748" xml:space="preserve"><value>程序遇到错误，无法继续运行。</value></data>
+<data name="Legacy_0749" xml:space="preserve"><value>
+
+日志位置：</value></data>
+<data name="Legacy_0750" xml:space="preserve"><value>日志位置：</value></data>
+<data name="Legacy_0751" xml:space="preserve"><value>主程序</value></data>
+<data name="Legacy_0752" xml:space="preserve"><value>选择 </value></data>
+<data name="Legacy_0753" xml:space="preserve"><value> 游戏匹配</value></data>
+<data name="Legacy_0754" xml:space="preserve"><value>Bezel 模拟器边框</value></data>
+<data name="Legacy_0755" xml:space="preserve"><value>Logo 标志</value></data>
+<data name="Legacy_0756" xml:space="preserve"><value>Clear Logo 标志</value></data>
+<data name="Legacy_0757" xml:space="preserve"><value>ArcadeDB 查询需要有效的 MAME ROM-set 文件名。</value></data>
+<data name="Legacy_0758" xml:space="preserve"><value>ArcadeDB 请求失败（HTTP </value></data>
+<data name="Legacy_0759" xml:space="preserve"><value>libretro thumbnails 尚未配置平台映射：</value></data>
+<data name="Legacy_0760" xml:space="preserve"><value>GameTDB 标识解析：</value></data>
+<data name="Legacy_0761" xml:space="preserve"><value>平台=</value></data>
+<data name="Legacy_0762" xml:space="preserve"><value>，ROM=</value></data>
+<data name="Legacy_0763" xml:space="preserve"><value>，Game ID / Title ID=</value></data>
+<data name="Legacy_0764" xml:space="preserve"><value>GameTDB 找到封面：</value></data>
+<data name="Legacy_0765" xml:space="preserve"><value>（HTTP </value></data>
+<data name="Legacy_0766" xml:space="preserve"><value>没有收到 HTTP 状态码（可能是网络或代理连接失败）</value></data>
+<data name="Legacy_0767" xml:space="preserve"><value>GameTDB 未找到封面：</value></data>
+<data name="Legacy_0768" xml:space="preserve"><value>；测试结果：</value></data>
+<data name="Legacy_0769" xml:space="preserve"><value>API 游戏资料未提供符合该类别和地区优先级的媒体资源。</value></data>
+<data name="Legacy_0770" xml:space="preserve"><value>API 返回空媒体内容。</value></data>
+<data name="Legacy_0771" xml:space="preserve"><value>API 返回了文本而不是媒体文件。</value></data>
+<data name="Legacy_0772" xml:space="preserve"><value>下载完成</value></data>
+<data name="Legacy_0773" xml:space="preserve"><value>ScreenScraper API 返回了空响应。</value></data>
+<data name="Legacy_0774" xml:space="preserve"><value>ScreenScraper API 未成功处理请求：</value></data>
+<data name="Legacy_0775" xml:space="preserve"><value>未提供错误说明。</value></data>
+<data name="Legacy_0776" xml:space="preserve"><value>ScreenScraper API 返回内容不是有效的 JSON。</value></data>
+<data name="Legacy_0777" xml:space="preserve"><value>ScreenScraper 拒绝了开发者凭据（HTTP 403）。请检查 DeveloperId / DeveloperPassword。</value></data>
+<data name="Legacy_0778" xml:space="preserve"><value>ScreenScraper 未找到匹配的游戏或 ROM（HTTP 404）。</value></data>
+<data name="Legacy_0779" xml:space="preserve"><value>当前软件版本被 ScreenScraper API 拒绝（HTTP 426）。</value></data>
+<data name="Legacy_0780" xml:space="preserve"><value>ScreenScraper API 返回 HTTP </value></data>
+<data name="Legacy_0781" xml:space="preserve"><value>当前 GMM 构建尚未配置 ScreenScraper 应用开发者凭据。请使用官方发布版本，</value></data>
+<data name="Legacy_0782" xml:space="preserve"><value>或由构建维护者在 GitHub Actions Secrets 中配置 GMM_SCREENSCRAPER_DEVELOPER_ID </value></data>
+<data name="Legacy_0783" xml:space="preserve"><value>和 GMM_SCREENSCRAPER_DEVELOPER_PASSWORD 后重新构建。</value></data>
+<data name="Legacy_0784" xml:space="preserve"><value>缺少必填凭据：</value></data>
+<data name="Legacy_0785" xml:space="preserve"><value>TheGamesDB API Key 验证失败：</value></data>
+<data name="Legacy_0786" xml:space="preserve"><value>TheGamesDB 平台目录中有多个项目与</value></data>
+<data name="Legacy_0787" xml:space="preserve"><value>完全匹配，为避免误刮削已停止。</value></data>
+<data name="Legacy_0788" xml:space="preserve"><value>TheGamesDB 平台目录中有多个项目匹配</value></data>
+<data name="Legacy_0789" xml:space="preserve"><value>，为避免误刮削已停止。</value></data>
+<data name="Legacy_0790" xml:space="preserve"><value>已检查 Skyscraper 平台 ID 映射及名称别名；TGDB 当前目录共 </value></data>
+<data name="Legacy_0791" xml:space="preserve"><value> 个平台。</value></data>
+<data name="Legacy_0792" xml:space="preserve"><value>TheGamesDB 游戏 ID 不能为空。</value></data>
+<data name="Legacy_0793" xml:space="preserve"><value>TheGamesDB 平台目录为空或响应格式不符合预期。</value></data>
+<data name="Legacy_0794" xml:space="preserve"><value>TheGamesDB API 请求失败（HTTP </value></data>
+<data name="Legacy_0795" xml:space="preserve"><value>TheGamesDB API 返回空响应。</value></data>
+<data name="Legacy_0796" xml:space="preserve"><value>TheGamesDB API 未成功处理请求：</value></data>
+<data name="Legacy_0797" xml:space="preserve"><value>TheGamesDB API 返回的内容不是有效 JSON。</value></data>
+<data name="Legacy_0798" xml:space="preserve"><value>目录不存在：</value></data>
+<data name="Legacy_0799" xml:space="preserve"><value>ScreenScraper 系统列表响应中缺少 systemes 字段。</value></data>
+<data name="Legacy_0800" xml:space="preserve"><value>ScreenScraper 系统列表为空，或响应格式与预期不符。</value></data>
+<data name="Legacy_0801" xml:space="preserve"><value>ScreenScraper 系统目录中</value></data>
+<data name="Legacy_0802" xml:space="preserve"><value>存在多个同名系统，GMM 暂不能安全地自动选择。</value></data>
+<data name="Legacy_0803" xml:space="preserve"><value>存在多个与</value></data>
+<data name="Legacy_0804" xml:space="preserve"><value>匹配的系统，GMM 暂不能安全地选择。</value></data>
+<data name="Legacy_0805" xml:space="preserve"><value>暂未找到</value></data>
+<data name="Legacy_0806" xml:space="preserve"><value>的唯一对应项。为避免查询错误，GMM 已停止本次请求；该平台映射规则需要在后续版本中补充。</value></data>
+<data name="Legacy_0807" xml:space="preserve"><value>必须先为平台配置 ScreenScraper 系统 ID。</value></data>
+<data name="Legacy_0808" xml:space="preserve"><value>ROM 哈希精确匹配</value></data>
+<data name="Legacy_0809" xml:space="preserve"><value>文件名模糊匹配（主标题/别名）</value></data>
+<data name="Legacy_0810" xml:space="preserve"><value>媒体输出目录不能为空。</value></data>
+<data name="Legacy_0811" xml:space="preserve"><value>本地文件已存在，已跳过。</value></data>
+<data name="Legacy_0812" xml:space="preserve"><value>所有 Gemini 候选模型均未能返回可用译文。</value></data>
+<data name="Legacy_0813" xml:space="preserve"><value>请先配置 Gemini API Key。</value></data>
+<data name="Legacy_0814" xml:space="preserve"><value>原文：</value></data>
+<data name="Legacy_0815" xml:space="preserve"><value>未返回候选译文。</value></data>
+<data name="Legacy_0816" xml:space="preserve"><value>返回空译文或因 MAX_TOKENS 截断（finishReason=</value></data>
+<data name="Legacy_0817" xml:space="preserve"><value>Gemini 模型 </value></data>
+<data name="Legacy_0818" xml:space="preserve"><value> API </value></data>
+<data name="Legacy_0819" xml:space="preserve"><value> 最终返回 HTTP </value></data>
+<data name="Legacy_0820" xml:space="preserve"><value>IGDB OAuth 验证成功，API 已返回游戏查询响应。</value></data>
+<data name="Legacy_0821" xml:space="preserve"><value>IGDB 平台目录中有多个项目与</value></data>
+<data name="Legacy_0822" xml:space="preserve"><value>完全匹配，为避免跨平台误刮削已停止。</value></data>
+<data name="Legacy_0823" xml:space="preserve"><value>IGDB 平台目录为空或响应格式不符合预期。</value></data>
+<data name="Legacy_0824" xml:space="preserve"><value>Twitch OAuth 获取 IGDB 访问令牌失败（HTTP </value></data>
+<data name="Legacy_0825" xml:space="preserve"><value>Twitch OAuth 响应缺少 access_token 或 expires_in。</value></data>
+<data name="Legacy_0826" xml:space="preserve"><value>IGDB API 请求失败（HTTP </value></data>
+<data name="Legacy_0827" xml:space="preserve"><value>LaunchBox Metadata.xml 文件大小异常。</value></data>
+<data name="Legacy_0828" xml:space="preserve"><value>LaunchBox Metadata.xml 中没有识别到有效的 Game 记录；原始 ZIP 已保留在缓存中供诊断。</value></data>
+<data name="Legacy_0829" xml:space="preserve"><value>平台内主标题精确匹配</value></data>
+<data name="Legacy_0830" xml:space="preserve"><value>平台内别名精确匹配</value></data>
+<data name="Legacy_0831" xml:space="preserve"><value>跨平台主标题精确匹配</value></data>
+<data name="Legacy_0832" xml:space="preserve"><value>跨平台别名精确匹配</value></data>
+<data name="Legacy_0833" xml:space="preserve"><value>模糊匹配（主标题/别名）</value></data>
+<data name="Legacy_0834" xml:space="preserve"><value>MobyGames API v2 连接成功。</value></data>
+<data name="Legacy_0835" xml:space="preserve"><value>MobyGames API 已响应，但返回格式未包含 games 列表。</value></data>
+<data name="Legacy_0836" xml:space="preserve"><value>MobyGames API 请求频率受限（HTTP 429）。Hobbyist 订阅建议每 5 秒最多请求一次。</value></data>
+<data name="Legacy_0837" xml:space="preserve"><value>MobyGames API v2 请求失败（HTTP </value></data>
+<data name="Legacy_0838" xml:space="preserve"><value>MobyGames API 返回空响应。</value></data>
+<data name="Legacy_0839" xml:space="preserve"><value>SOCKS5 代理未接受支持的认证方式。</value></data>
+<data name="Legacy_0840" xml:space="preserve"><value>SOCKS5 返回不支持的认证方式：</value></data>
+<data name="Legacy_0841" xml:space="preserve"><value>目标域名长度超出 SOCKS5 限制。</value></data>
+<data name="Legacy_0842" xml:space="preserve"><value>SOCKS5 连接目标失败，返回代码：</value></data>
+<data name="Legacy_0843" xml:space="preserve"><value>SOCKS5 代理提前关闭了连接。</value></data>
+<data name="Legacy_0844" xml:space="preserve"><value>SteamGridDB 需要 API Key。请在 SteamGridDB 官网个人设置中创建并填写 API Key。</value></data>
+<data name="Legacy_0845" xml:space="preserve"><value>SteamGridDB 请求频率已达到限制（HTTP 429）。</value></data>
+<data name="Legacy_0846" xml:space="preserve"><value>文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。</value></data>
+<data name="Legacy_0847" xml:space="preserve"><value>找不到要更新的 gamelist.xml。</value></data>
+<data name="Legacy_0848" xml:space="preserve"><value>没有找到可对应的游戏记录，未修改原始 gamelist.xml。</value></data>
+<data name="Legacy_0849" xml:space="preserve"><value>找不到要适配的 gamelist.xml。</value></data>
+<data name="Legacy_0850" xml:space="preserve"><value>找不到要还原的 gamelist.xml。</value></data>
+<data name="Legacy_0851" xml:space="preserve"><value>基本资料</value></data>
+<data name="Legacy_0852" xml:space="preserve"><value>评分（星级，0–5）</value></data>
+<data name="Legacy_0853" xml:space="preserve"><value>删除</value></data>
 </root>

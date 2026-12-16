@@ -13,7 +13,7 @@ internal sealed class MediaSelectionForm : Form
     };
     private readonly CheckBox _overwriteExisting = new()
     {
-        Text = "覆盖已存在的本地媒体文件",
+        Text = UiText.Get("MediaSelection_OverwriteExisting"),
         AutoSize = true,
         Checked = false,
         Left = 10,
@@ -27,7 +27,7 @@ internal sealed class MediaSelectionForm : Form
 
     public MediaSelectionForm(IEnumerable<string>? selectedKeys = null)
     {
-        Text = "选择要下载的游戏媒体";
+        Text = UiText.Get("MediaSelection_Title");
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MinimizeBox = false;
@@ -38,14 +38,14 @@ internal sealed class MediaSelectionForm : Form
 
         var labels = new Dictionary<string, string>
         {
-            ["image"] = "游戏封面（正面盒图）",
-            ["screenshot"] = "游戏截图",
-            ["titlescreen"] = "标题画面",
-            ["wheel"] = "Wheel 标志",
-            ["marquee"] = "Marquee 标志",
-            ["fanart"] = "Fan Art 背景图",
-            ["video"] = "游戏预览视频（MP4）",
-            ["manual"] = "游戏手册（PDF）"
+            ["image"] = "MediaSelection_Category_Image",
+            ["screenshot"] = "MediaSelection_Category_Screenshot",
+            ["titlescreen"] = "MediaSelection_Category_Titlescreen",
+            ["wheel"] = "MediaSelection_Category_Wheel",
+            ["marquee"] = "MediaSelection_Category_Marquee",
+            ["fanart"] = "MediaSelection_Category_Fanart",
+            ["video"] = "MediaSelection_Category_Video",
+            ["manual"] = "MediaSelection_Category_Manual"
         };
         var selected = selectedKeys?
             .Select(key => key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key)
@@ -57,8 +57,8 @@ internal sealed class MediaSelectionForm : Form
 
         _mediaList.Format += (_, e) =>
         {
-            if (e.ListItem is ScreenScraperMediaDefinition media && labels.TryGetValue(media.Key, out var label))
-                e.Value = UiText.Display(label);
+            if (e.ListItem is ScreenScraperMediaDefinition media && labels.TryGetValue(media.Key, out var key))
+                e.Value = UiText.Get(key);
         };
 
         var actions = new FlowLayoutPanel
@@ -66,14 +66,14 @@ internal sealed class MediaSelectionForm : Form
             Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(8),
             FlowDirection = FlowDirection.RightToLeft, WrapContents = false
         };
-        var download = new Button { Text = "开始下载", Width = 110, DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "取消", Width = 90, DialogResult = DialogResult.Cancel };
-        var all = new Button { Text = "全选", Width = 80 };
+        var download = new Button { Text = UiText.Get("MediaSelection_Button_Download"), Width = 110, DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = UiText.Get("MediaSelection_Button_Cancel"), Width = 90, DialogResult = DialogResult.Cancel };
+        var all = new Button { Text = UiText.Get("MediaSelection_Button_SelectAll"), Width = 80 };
         all.Click += (_, _) =>
         {
             for (var i = 0; i < _mediaList.Items.Count; i++) _mediaList.SetItemChecked(i, true);
         };
-        var none = new Button { Text = "清空", Width = 80 };
+        var none = new Button { Text = UiText.Get("MediaSelection_Button_Clear"), Width = 80 };
         none.Click += (_, _) =>
         {
             for (var i = 0; i < _mediaList.Items.Count; i++) _mediaList.SetItemChecked(i, false);

@@ -32,9 +32,9 @@ public static class NetworkHttpClientFactory
         {
             var host = settings.ProxyAddress?.Trim() ?? "";
             if (string.IsNullOrWhiteSpace(host))
-                throw new ArgumentException("已启用 SOCKS5 代理，请填写代理服务器地址。", nameof(settings));
+                throw new ArgumentException(GameMetadataManager.UiText.Get("NetworkHttpClientFactory_Message_001"), nameof(settings));
             if (settings.ProxyPort is < 1 or > 65535)
-                throw new ArgumentException("SOCKS5 代理端口必须是 1 到 65535 之间的整数。", nameof(settings));
+                throw new ArgumentException(GameMetadataManager.UiText.Get("NetworkHttpClientFactory_Message_002"), nameof(settings));
             handler.ConnectCallback = (context, token) => ConnectThroughSocks5(
                 context.DnsEndPoint, host, settings.ProxyPort,
                 settings.ProxyUsername ?? "", settings.ProxyPassword ?? "", token);
@@ -43,9 +43,9 @@ public static class NetworkHttpClientFactory
         {
             var host = settings.ProxyAddress?.Trim() ?? "";
             if (string.IsNullOrWhiteSpace(host))
-                throw new ArgumentException("已启用网络代理，请填写代理服务器地址。", nameof(settings));
+                throw new ArgumentException(GameMetadataManager.UiText.Get("NetworkHttpClientFactory_Message_003"), nameof(settings));
             if (settings.ProxyPort is < 1 or > 65535)
-                throw new ArgumentException("代理端口必须是 1 到 65535 之间的整数。", nameof(settings));
+                throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0042"), nameof(settings));
             var scheme = proxyType == "HTTPS" ? "https" : "http";
             var proxy = new WebProxy(new UriBuilder(scheme, host.Trim('[', ']'), settings.ProxyPort).Uri);
             if (!string.IsNullOrWhiteSpace(settings.ProxyUsername))
@@ -55,7 +55,7 @@ public static class NetworkHttpClientFactory
         }
         else if (proxyType is not ("NONE" or "DIRECT" or ""))
         {
-            throw new ArgumentException("代理类型仅支持 SOCKS5、HTTP、HTTPS 或不使用代理。", nameof(settings));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("NetworkHttpClientFactory_Message_004"), nameof(settings));
         }
 
         return new HttpClient(handler) { Timeout = timeout ?? TimeSpan.FromMinutes(5) };
@@ -78,15 +78,15 @@ public static class NetworkHttpClientFactory
 
             var method = await ReadSocksBytes(stream, 2, token);
             if (method[0] != 0x05 || method[1] == 0xFF)
-                throw new IOException("SOCKS5 代理未接受支持的认证方式。");
+                throw new IOException(GameMetadataManager.UiText.Get("Legacy_0839"));
 
             if (method[1] == 0x02)
             {
-                if (!useAuth) throw new IOException("SOCKS5 代理要求用户名和密码认证。");
+                if (!useAuth) throw new IOException(GameMetadataManager.UiText.Get("NetworkHttpClientFactory_Message_005"));
                 var userBytes = Encoding.UTF8.GetBytes(username);
                 var passBytes = Encoding.UTF8.GetBytes(password);
                 if (userBytes.Length is 0 or > 255 || passBytes.Length > 255)
-                    throw new IOException("SOCKS5 用户名或密码长度超出协议限制。");
+                    throw new IOException(GameMetadataManager.UiText.Get("NetworkHttpClientFactory_Message_006"));
                 var auth = new byte[3 + userBytes.Length + passBytes.Length];
                 auth[0] = 0x01;
                 auth[1] = (byte)userBytes.Length;
@@ -95,10 +95,10 @@ public static class NetworkHttpClientFactory
                 Buffer.BlockCopy(passBytes, 0, auth, 3 + userBytes.Length, passBytes.Length);
                 await stream.WriteAsync(auth, token);
                 var authReply = await ReadSocksBytes(stream, 2, token);
-                if (authReply[1] != 0x00) throw new IOException("SOCKS5 用户名或密码认证失败。");
+                if (authReply[1] != 0x00) throw new IOException(GameMetadataManager.UiText.Get("NetworkHttpClientFactory_Message_007"));
             }
             else if (method[1] != 0x00)
-                throw new IOException($"SOCKS5 返回不支持的认证方式：{method[1]}。");
+                throw new IOException(GameMetadataManager.UiText.Format("NetworkHttpClientFactory_Message_008", method[1]));
 
             byte[] addressBytes;
             byte addressType;
@@ -110,7 +110,7 @@ public static class NetworkHttpClientFactory
             else
             {
                 var domain = Encoding.ASCII.GetBytes(new IdnMapping().GetAscii(destination.Host));
-                if (domain.Length is 0 or > 255) throw new IOException("目标域名长度超出 SOCKS5 限制。");
+                if (domain.Length is 0 or > 255) throw new IOException(GameMetadataManager.UiText.Get("Legacy_0841"));
                 addressBytes = new byte[1 + domain.Length];
                 addressBytes[0] = (byte)domain.Length;
                 Buffer.BlockCopy(domain, 0, addressBytes, 1, domain.Length);
@@ -126,13 +126,13 @@ public static class NetworkHttpClientFactory
 
             var reply = await ReadSocksBytes(stream, 4, token);
             if (reply[0] != 0x05 || reply[1] != 0x00)
-                throw new IOException($"SOCKS5 连接目标失败，返回代码：{reply[1]}。");
+                throw new IOException(GameMetadataManager.UiText.Format("NetworkHttpClientFactory_Message_009", reply[1]));
             var boundAddressLength = reply[3] switch
             {
                 0x01 => 4,
                 0x04 => 16,
                 0x03 => (await ReadSocksBytes(stream, 1, token))[0],
-                _ => throw new IOException("SOCKS5 返回了无效的地址类型。")
+                _ => throw new IOException(GameMetadataManager.UiText.Get("NetworkHttpClientFactory_Message_010"))
             };
             _ = await ReadSocksBytes(stream, boundAddressLength + 2, token);
             return stream;
@@ -151,7 +151,7 @@ public static class NetworkHttpClientFactory
         while (offset < count)
         {
             var read = await stream.ReadAsync(buffer.AsMemory(offset, count - offset), token);
-            if (read == 0) throw new EndOfStreamException("SOCKS5 代理提前关闭了连接。");
+            if (read == 0) throw new EndOfStreamException(GameMetadataManager.UiText.Get("Legacy_0843"));
             offset += read;
         }
         return buffer;

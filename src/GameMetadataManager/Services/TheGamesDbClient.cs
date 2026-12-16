@@ -30,7 +30,7 @@ public sealed class TheGamesDbClient : IDisposable
         ArgumentNullException.ThrowIfNull(settings);
         if (!settings.ApiCredentials.TryGetValue("TheGamesDB.ApiKey", out var apiKey) ||
             string.IsNullOrWhiteSpace(apiKey))
-            throw new InvalidOperationException("请先在“资料来源”中填写 TheGamesDB API Key。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("ExternalScrape_TheGamesDB_ApiKeyRequired"));
         _apiKey = apiKey.Trim();
         _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
     }
@@ -43,12 +43,12 @@ public sealed class TheGamesDbClient : IDisposable
         var status = ReadString(root, "status");
         if (!string.IsNullOrWhiteSpace(status) &&
             !status.Equals("Success", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("TheGamesDB API Key 验证失败：" + status);
+            throw new InvalidOperationException(GameMetadataManager.UiText.Format("TheGamesDB_ApiKeyValidationFailed", status));
         var remaining = ReadInt(root, "remaining_monthly_allowance");
         var extra = ReadInt(root, "extra_allowance");
         return remaining > 0 || extra > 0
-            ? $"TheGamesDB 连接成功；本月剩余请求额度：{Math.Max(remaining, extra)}。"
-            : "TheGamesDB API 已响应。请注意检查账号的月度请求额度。";
+            ? GameMetadataManager.UiText.Format("TheGamesDbClient_Message_001", Math.Max(remaining, extra))
+            : GameMetadataManager.UiText.Get("TheGamesDbClient_Message_002");
     }
 
     public async Task<string> ResolvePlatformIdAsync(
@@ -57,7 +57,7 @@ public sealed class TheGamesDbClient : IDisposable
         var platform = PlatformDefinition.All.FirstOrDefault(item =>
             item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
         if (platform is null)
-            throw new InvalidOperationException($"GMM 平台“{gmmPlatformId}”尚无定义，不能安全地映射到 TheGamesDB。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Format("TheGamesDbClient_Message_003", gmmPlatformId));
 
         var catalogue = await GetPlatformsAsync(cancellationToken);
         var catalogueIds = catalogue.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
@@ -79,7 +79,7 @@ public sealed class TheGamesDbClient : IDisposable
         if (exactMatches.Length == 1) return exactMatches[0].Id;
         if (exactMatches.Length > 1)
             throw new InvalidOperationException(
-                $"TheGamesDB 平台目录中有多个项目与“{platform.DisplayName}”完全匹配，为避免误刮削已停止。");
+                GameMetadataManager.UiText.Format("TheGamesDbClient_Message_004", platform.DisplayName));
 
         var aliases = ProviderPlatformMappings.GetAliases("TheGamesDB", platform.Id, platform.DisplayName)
             .Select(ProviderPlatformMappings.NormalizeName).Where(value => value.Length > 0)
@@ -91,18 +91,18 @@ public sealed class TheGamesDbClient : IDisposable
         if (matches.Length == 1) return matches[0].Id;
         if (matches.Length > 1)
             throw new InvalidOperationException(
-                $"TheGamesDB 平台目录中有多个项目匹配“{platform.DisplayName}”，为避免误刮削已停止。");
+                GameMetadataManager.UiText.Format("TheGamesDbClient_Message_005", platform.DisplayName));
 
         throw new InvalidOperationException(
-            $"TheGamesDB 无法识别 GMM 平台“{platform.DisplayName}”（{platform.Id}）。" +
-            $"已检查 Skyscraper 平台 ID 映射及名称别名；TGDB 当前目录共 {catalogue.Count} 个平台。");
+            GameMetadataManager.UiText.Format("TheGamesDbClient_Message_006", platform.DisplayName, platform.Id) +
+            GameMetadataManager.UiText.Format("TheGamesDbClient_Message_007", catalogue.Count));
     }
 
     public async Task<IReadOnlyList<TheGamesDbGame>> SearchGamesAsync(
         string searchName, string gmmPlatformId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(searchName))
-            throw new ArgumentException("游戏搜索名称不能为空。", nameof(searchName));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("TheGamesDbClient_Message_008"), nameof(searchName));
 
         var platformId = await ResolvePlatformIdAsync(gmmPlatformId, cancellationToken);
         var query = new Dictionary<string, string>
@@ -135,7 +135,7 @@ public sealed class TheGamesDbClient : IDisposable
         string gameId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(gameId))
-            throw new ArgumentException("TheGamesDB 游戏 ID 不能为空。", nameof(gameId));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0792"), nameof(gameId));
 
         var query = new Dictionary<string, string>
         {
@@ -265,7 +265,7 @@ public sealed class TheGamesDbClient : IDisposable
                 .ToArray();
 
             if (parsed.Length == 0)
-                throw new InvalidOperationException("TheGamesDB 平台目录为空或响应格式不符合预期。");
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0793"));
 
             _platformCache = parsed;
             _platformCacheTime = DateTimeOffset.UtcNow;
@@ -295,14 +295,14 @@ public sealed class TheGamesDbClient : IDisposable
 
         if (response.StatusCode == HttpStatusCode.TooManyRequests)
             throw new HttpRequestException(
-                "TheGamesDB 请求频率或月度额度已达到限制（HTTP 429）。请检查 API 配额后再试。",
+                GameMetadataManager.UiText.Get("TheGamesDbClient_Message_009"),
                 null, response.StatusCode);
         if (!response.IsSuccessStatusCode)
             throw new HttpRequestException(
-                $"TheGamesDB API 请求失败（HTTP {(int)response.StatusCode}）。{GetApiError(body)}",
+                GameMetadataManager.UiText.Format("TheGamesDbClient_Message_010", (int)response.StatusCode, GetApiError(body)),
                 null, response.StatusCode);
         if (string.IsNullOrWhiteSpace(body))
-            throw new InvalidOperationException("TheGamesDB API 返回空响应。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0795"));
 
         try
         {
@@ -312,13 +312,13 @@ public sealed class TheGamesDbClient : IDisposable
                 !status.Equals("Success", StringComparison.OrdinalIgnoreCase))
             {
                 document.Dispose();
-                throw new InvalidOperationException("TheGamesDB API 未成功处理请求：" + status);
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0796") + status);
             }
             return document;
         }
         catch (JsonException ex)
         {
-            throw new InvalidOperationException("TheGamesDB API 返回的内容不是有效 JSON。", ex);
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0797"), ex);
         }
         }
         finally { RequestGate.Release(); }

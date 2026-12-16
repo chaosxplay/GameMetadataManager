@@ -125,7 +125,7 @@
   <data name="Legacy_0092" xml:space="preserve"><value>Chinese name table: RomNameCN\&lt;platform ID&gt;.csv (e.g. 3ds.csv)</value></data>
   <data name="Legacy_0093" xml:space="preserve"><value>Import/export: saved to GameData\&lt;platform&gt;\gamelist.xml</value></data>
   <data name="Legacy_0094" xml:space="preserve"><value>Tip: Save gamelist.xml after editing to apply changes in ES-DE.</value></data>
-  <data name="Legacy_0095" xml:space="preserve"><value>Format example (first row is the header):\r\n</value></data>
+  <data name="Legacy_0095" xml:space="preserve"><value>Format example (first row is the header):&#xD;&#xA;</value></data>
   <data name="Legacy_0096" xml:space="preserve"><value>Select the gamelist.xml to process</value></data>
   <data name="Legacy_0097" xml:space="preserve"><value>Loaded gamelist.xml: </value></data>
   <data name="Legacy_0098" xml:space="preserve"><value>Restored previous game folder: </value></data>
@@ -281,7 +281,7 @@
   <data name="Legacy_0250" xml:space="preserve"><value> additional items not shown.</value></data>
   <data name="Legacy_0251" xml:space="preserve"><value>Save gamelist.xml to keep the matched metadata and game IDs.</value></data>
   <data name="Legacy_0252" xml:space="preserve"><value>Game Metadata Manager</value></data>
-  <data name="Legacy_0254" xml:space="preserve"><value> game records. You can now match Chinese titles or translate descriptions.\r\nSaving updates only game titles and descriptions; media paths and all other metadata in the original file will be preserved.</value></data>
+  <data name="Legacy_0254" xml:space="preserve"><value> game records. You can now match Chinese titles or translate descriptions.&#xD;&#xA;Saving updates only game titles and descriptions; media paths and all other metadata in the original file will be preserved.</value></data>
   <data name="Legacy_0255" xml:space="preserve"><value>Localized results saved.</value></data>
   <data name="Legacy_0256" xml:space="preserve"><value>Note: After applying the formatting adjustment, avoid editing descriptions in GMM because invisible characters may affect editing.</value></data>
   <data name="Legacy_0257" xml:space="preserve"><value> scraping; no new game metadata was retrieved.</value></data>
@@ -292,7 +292,7 @@
   <data name="Legacy_0262" xml:space="preserve"><value>"; </value></data>
   <data name="Legacy_0263" xml:space="preserve"><value>Loaded </value></data>
   <data name="Legacy_0264" xml:space="preserve"><value>Saving updates only game titles and descriptions; all other metadata and media paths in the original file are preserved.</value></data>
-  <data name="Legacy_0265" xml:space="preserve"><value>You can now match Chinese titles or translate descriptions.\r\nSaving updates only game titles and descriptions</value></data>
+  <data name="Legacy_0265" xml:space="preserve"><value>You can now match Chinese titles or translate descriptions.&#xD;&#xA;Saving updates only game titles and descriptions</value></data>
   <data name="Legacy_0266" xml:space="preserve"><value>Note: If you edit descriptions after applying this adjustment, multiple placeholder boxes may appear in the description editor and make editing difficult. Apply this adjustment only after all editing is complete, just before copying the data to ES-DE.</value></data>
   <data name="Legacy_0267" xml:space="preserve"><value> items.</value></data>
   <data name="Legacy_0268" xml:space="preserve"><value>You can now match Chinese titles or translate descriptions.
@@ -426,30 +426,30 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Legacy_0394" xml:space="preserve"><value>Main window shown; loading settings.</value></data>
   <data name="Legacy_0395" xml:space="preserve"><value>Settings loaded and startup initialization completed.</value></data>
   <data name="Legacy_0396" xml:space="preserve"><value>Main window initialization failed during LoadSettingsAsync.</value></data>
-  <data name="Legacy_0397" xml:space="preserve"><value>Automatically download and use RomNameCN platform CSV lookup tables.\r\n\r\n</value></data>
-  <data name="Legacy_0398" xml:space="preserve"><value>About the Software\r\n</value></data>
-  <data name="Legacy_0399" xml:space="preserve"><value>Game Metadata Manager (GMM) is a free and open-source game metadata manager for Windows x64.\r\n</value></data>
-  <data name="Legacy_0400" xml:space="preserve"><value>It also provides network proxy and local metadata-management features.\r\n\r\n</value></data>
-  <data name="Legacy_0401" xml:space="preserve"><value>Version: v1.0.0\r\n\r\n</value></data>
-  <data name="Legacy_0402" xml:space="preserve"><value>Author\r\n</value></data>
-  <data name="Legacy_0403" xml:space="preserve"><value>Author / Project Maintainer: chaosxplay\r\n</value></data>
-  <data name="Legacy_0404" xml:space="preserve"><value>Project: Game Metadata Manager (GMM)\r\n\r\n</value></data>
-  <data name="Legacy_0405" xml:space="preserve"><value>Copyright &amp; License\r\n</value></data>
+  <data name="Legacy_0397" xml:space="preserve"><value>Automatically download and use RomNameCN platform CSV lookup tables.&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0398" xml:space="preserve"><value>About the Software&#xD;&#xA;</value></data>
+  <data name="Legacy_0399" xml:space="preserve"><value>Game Metadata Manager (GMM) is a free and open-source game metadata manager for Windows x64.&#xD;&#xA;</value></data>
+  <data name="Legacy_0400" xml:space="preserve"><value>It also provides network proxy and local metadata-management features.&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0401" xml:space="preserve"><value>Version: v1.0.0&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0402" xml:space="preserve"><value>Author&#xD;&#xA;</value></data>
+  <data name="Legacy_0403" xml:space="preserve"><value>Author / Project Maintainer: chaosxplay&#xD;&#xA;</value></data>
+  <data name="Legacy_0404" xml:space="preserve"><value>Project: Game Metadata Manager (GMM)&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0405" xml:space="preserve"><value>Copyright &amp; License&#xD;&#xA;</value></data>
   <data name="Legacy_0406" xml:space="preserve"><value>Copyright © 2026 chaosxplay. GMM is distributed under the GNU General Public License v3.0 (GPL-3.0).</value></data>
-  <data name="Legacy_0407" xml:space="preserve"><value>You may use, study, modify, and redistribute this software under the terms of that license.\r\n</value></data>
+  <data name="Legacy_0407" xml:space="preserve"><value>You may use, study, modify, and redistribute this software under the terms of that license.&#xD;&#xA;</value></data>
   <data name="Legacy_0408" xml:space="preserve"><value>Skyscraper — Originally created by Lars Muldjord; currently maintained by Gemba. Thanks to all Skyscraper contributors (github.com/Gemba/Skyscraper).</value></data>
   <data name="Legacy_0409" xml:space="preserve"><value>ES-DE Game List (gamelist.xml)|gamelist.xml;*.xml|XML Files (*.xml)|*.xml</value></data>
   <data name="Legacy_0410" xml:space="preserve"><value>ES-DE Game List (gamelist.xml)|gamelist.xml|XML Files (*.xml)|*.xml</value></data>
-  <data name="Legacy_0411" xml:space="preserve"><value>\r\n\r\nFailed items:\r\n</value></data>
-  <data name="Legacy_0412" xml:space="preserve"><value>\r\n\r\nSave gamelist.xml now?</value></data>
-  <data name="Legacy_0413" xml:space="preserve"><value>This operation will process the &lt;desc&gt; descriptions of all games in the current gamelist.xml:\r\n</value></data>
-  <data name="Legacy_0414" xml:space="preserve"><value>• Insert zero-width break opportunities between consecutive Chinese characters;\r\n</value></data>
-  <data name="Legacy_0415" xml:space="preserve"><value>• Use zero-width joiners to protect punctuation and reduce punctuation at line starts or ends;\r\n\r\n</value></data>
-  <data name="Legacy_0416" xml:space="preserve"><value>Visible text will not change. The original file will be backed up first. Continue?\r\n\r\n</value></data>
-  <data name="Legacy_0417" xml:space="preserve"><value>Note: Editing after adaptation may show placeholder boxes in the description editor. Apply this only before copying the final list into ES-DE.\r\n\r\n</value></data>
-  <data name="Legacy_0418" xml:space="preserve"><value>This removes ES-DE display-adaptation characters from all game descriptions in the current gamelist.xml and restores plain text for editing.\r\n\r\n</value></data>
-  <data name="Legacy_0419" xml:space="preserve"><value>The original file will be backed up first. Visible text will not change. Continue?\r\n\r\n</value></data>
-  <data name="Legacy_0420" xml:space="preserve"><value>\r\n\r\nROM files will not be changed.</value></data>
+  <data name="Legacy_0411" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Failed items:&#xD;&#xA;</value></data>
+  <data name="Legacy_0412" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Save gamelist.xml now?</value></data>
+  <data name="Legacy_0413" xml:space="preserve"><value>This operation will process the &lt;desc&gt; descriptions of all games in the current gamelist.xml:&#xD;&#xA;</value></data>
+  <data name="Legacy_0414" xml:space="preserve"><value>• Insert zero-width break opportunities between consecutive Chinese characters;&#xD;&#xA;</value></data>
+  <data name="Legacy_0415" xml:space="preserve"><value>• Use zero-width joiners to protect punctuation and reduce punctuation at line starts or ends;&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0416" xml:space="preserve"><value>Visible text will not change. The original file will be backed up first. Continue?&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0417" xml:space="preserve"><value>Note: Editing after adaptation may show placeholder boxes in the description editor. Apply this only before copying the final list into ES-DE.&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0418" xml:space="preserve"><value>This removes ES-DE display-adaptation characters from all game descriptions in the current gamelist.xml and restores plain text for editing.&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0419" xml:space="preserve"><value>The original file will be backed up first. Visible text will not change. Continue?&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0420" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;ROM files will not be changed.</value></data>
   <data name="Legacy_0421" xml:space="preserve"><value>No scraping required</value></data>
   <data name="Legacy_0422" xml:space="preserve"><value>Metadata source unavailable</value></data>
   <data name="Legacy_0423" xml:space="preserve"><value>ScreenScraper Batch Scraping Results</value></data>
@@ -470,7 +470,7 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Legacy_0439" xml:space="preserve"><value>Unable to Open Original Image</value></data>
   <data name="Legacy_0440" xml:space="preserve"><value>Image Preview Unavailable</value></data>
   <data name="Legacy_0441" xml:space="preserve"><value>WebView2: video preview is ready.</value></data>
-  <data name="Legacy_0442" xml:space="preserve"><value>WebView2 video player initialization failed. Make sure Microsoft Edge WebView2 Runtime is installed.\r\n\r\n</value></data>
+  <data name="Legacy_0442" xml:space="preserve"><value>WebView2 video player initialization failed. Make sure Microsoft Edge WebView2 Runtime is installed.&#xD;&#xA;&#xD;&#xA;</value></data>
   <data name="Legacy_0443" xml:space="preserve"><value>Video Initialization Failed</value></data>
   <data name="Legacy_0444" xml:space="preserve"><value>Unable to Open PDF Game Manual</value></data>
   <data name="Legacy_0445" xml:space="preserve"><value>📄 Open Media</value></data>
@@ -489,7 +489,7 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Legacy_0458" xml:space="preserve"><value>A free SteamGridDB API key is required. Provides community artwork such as Grid covers, Hero backgrounds, logos, and icons; it does not provide full text metadata.</value></data>
   <data name="Legacy_0459" xml:space="preserve"><value>HFSDB lookup and media download features are not yet integrated.</value></data>
   <data name="Legacy_0460" xml:space="preserve"><value>Connected successfully to the official libretro-thumbnails GitHub Raw service.</value></data>
-  <data name="Legacy_0461" xml:space="preserve"><value>The LaunchBox Metadata database is readable.\r\n</value></data>
+  <data name="Legacy_0461" xml:space="preserve"><value>The LaunchBox Metadata database is readable.&#xD;&#xA;</value></data>
   <data name="Legacy_0462" xml:space="preserve"><value>Connected successfully to the GOG Store catalogue.</value></data>
   <data name="Legacy_0463" xml:space="preserve"><value>Connected successfully to the Steam Store search interface.</value></data>
   <data name="Legacy_0464" xml:space="preserve"><value>Enter your SteamGridDB API key first.</value></data>
@@ -497,14 +497,14 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Legacy_0466" xml:space="preserve"><value>Connected successfully to GameTDB.</value></data>
   <data name="Legacy_0467" xml:space="preserve"><value>Connection Test</value></data>
   <data name="Legacy_0468" xml:space="preserve"><value>Connection Test Failed</value></data>
-  <data name="Legacy_0469" xml:space="preserve"><value>The platforms for the following games have not been identified. Batch scraping will not guess platform IDs:\r\n</value></data>
-  <data name="Legacy_0470" xml:space="preserve"><value>\r\n\r\nEnter the correct platform for this folder in the Platform field on the Metadata Scraping page, then scrape again.</value></data>
-  <data name="Legacy_0471" xml:space="preserve"><value>Already matched games will be skipped. Each platform system ID is resolved once, with a delay between requests.\r\n\r\n</value></data>
-  <data name="Legacy_0472" xml:space="preserve"><value>If ScreenScraper reports a rate or daily quota limit (HTTP 429/430/431), the task stops immediately to avoid further quota usage.\r\n\r\nContinue?</value></data>
+  <data name="Legacy_0469" xml:space="preserve"><value>The platforms for the following games have not been identified. Batch scraping will not guess platform IDs:&#xD;&#xA;</value></data>
+  <data name="Legacy_0470" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Enter the correct platform for this folder in the Platform field on the Metadata Scraping page, then scrape again.</value></data>
+  <data name="Legacy_0471" xml:space="preserve"><value>Already matched games will be skipped. Each platform system ID is resolved once, with a delay between requests.&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Legacy_0472" xml:space="preserve"><value>If ScreenScraper reports a rate or daily quota limit (HTTP 429/430/431), the task stops immediately to avoid further quota usage.&#xD;&#xA;&#xD;&#xA;Continue?</value></data>
   <data name="Legacy_0473" xml:space="preserve"><value>No personal ScreenScraper account was entered. Personal quota checks are skipped; media downloads use a single thread and conservative request pacing.</value></data>
-  <data name="Legacy_0474" xml:space="preserve"><value>\r\n\r\nA ScreenScraper quota or rate limit was detected. The task was stopped early.</value></data>
-  <data name="Legacy_0475" xml:space="preserve"><value>\r\n\r\nSave gamelist.xml to keep the matched metadata and game IDs.</value></data>
-  <data name="Legacy_0476" xml:space="preserve"><value>Following Skyscraper's strategy, MobyGames processes up to 35 ROMs per batch.\r\n\r\n</value></data>
+  <data name="Legacy_0474" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;A ScreenScraper quota or rate limit was detected. The task was stopped early.</value></data>
+  <data name="Legacy_0475" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Save gamelist.xml to keep the matched metadata and game IDs.</value></data>
+  <data name="Legacy_0476" xml:space="preserve"><value>Following Skyscraper's strategy, MobyGames processes up to 35 ROMs per batch.&#xD;&#xA;&#xD;&#xA;</value></data>
   <data name="Legacy_0477" xml:space="preserve"><value>The remaining games can be scraped in the next batch.</value></data>
   <data name="Legacy_0478" xml:space="preserve"><value>MobyGames Batch Limit</value></data>
   <data name="Legacy_0479" xml:space="preserve"><value>Quota</value></data>
@@ -522,25 +522,25 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Legacy_0491" xml:space="preserve"><value>SteamGridDB Not Configured</value></data>
   <data name="Legacy_0493" xml:space="preserve"><value>The local LaunchBox metadata index is ready: </value></data>
   <data name="Legacy_0494" xml:space="preserve"><value>Task initialization failed: </value></data>
-  <data name="Legacy_0495" xml:space="preserve"><value>\r\n\r\nDetails:\r\n</value></data>
-  <data name="Legacy_0496" xml:space="preserve"><value>Tasks run one item at a time. Existing files are skipped by default; select overwrite in the media dialog to replace them. Processing stops automatically if an API quota limit is reached.\r\n\r\nContinue?</value></data>
-  <data name="Legacy_0497" xml:space="preserve"><value>\r\n\r\nDetails:\r\n</value></data>
-  <data name="Legacy_0498" xml:space="preserve"><value>\r\n\r\nSave gamelist.xml to retain the downloaded media paths.</value></data>
+  <data name="Legacy_0495" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Details:&#xD;&#xA;</value></data>
+  <data name="Legacy_0496" xml:space="preserve"><value>Tasks run one item at a time. Existing files are skipped by default; select overwrite in the media dialog to replace them. Processing stops automatically if an API quota limit is reached.&#xD;&#xA;&#xD;&#xA;Continue?</value></data>
+  <data name="Legacy_0497" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Details:&#xD;&#xA;</value></data>
+  <data name="Legacy_0498" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Save gamelist.xml to retain the downloaded media paths.</value></data>
   <data name="Legacy_0499" xml:space="preserve"><value>Searched for the game title in the default browser (</value></data>
   <data name="Legacy_0500" xml:space="preserve"><value>Error while disposing the WebView2 player: </value></data>
-  <data name="Legacy_0501" xml:space="preserve"><value>Game entries: shown after scanning a ROM folder\r\nChinese title table: RomNameCN\\&lt;platform ID&gt;.csv (e.g. 3ds.csv)\r\nImport/export: saved to GameData\\&lt;platform&gt;\\gamelist.xml\r\nTip: Save gamelist.xml after editing to apply changes in ES-DE.</value></data>
+  <data name="Legacy_0501" xml:space="preserve"><value>Game entries: shown after scanning a ROM folder&#xD;&#xA;Chinese title table: RomNameCN\\&lt;platform ID&gt;.csv (e.g. 3ds.csv)&#xD;&#xA;Import/export: saved to GameData\\&lt;platform&gt;\\gamelist.xml&#xD;&#xA;Tip: Save gamelist.xml after editing to apply changes in ES-DE.</value></data>
   <data name="Legacy_0502" xml:space="preserve"><value>Remove this entry from the current game list: “</value></data>
-  <data name="Legacy_0503" xml:space="preserve"><value>”?\r\n\r\nOnly the entry will be removed from GMM. The ROM file will not be deleted.</value></data>
+  <data name="Legacy_0503" xml:space="preserve"><value>”?&#xD;&#xA;&#xD;&#xA;Only the entry will be removed from GMM. The ROM file will not be deleted.</value></data>
   <data name="Legacy_0504" xml:space="preserve"><value>: no exact ROM match was found. Scrape this game individually to use title-based candidate matching.</value></data>
   <data name="Legacy_0505" xml:space="preserve"><value> Scraping Results</value></data>
-  <data name="Legacy_0506" xml:space="preserve"><value>\r\n\r\nA ScreenScraper rate or daily quota limit was detected. The task was stopped early.</value></data>
+  <data name="Legacy_0506" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;A ScreenScraper rate or daily quota limit was detected. The task was stopped early.</value></data>
   <data name="Legacy_0507" xml:space="preserve"><value>WebView2 video initialization failed: </value></data>
   <data name="Legacy_0508" xml:space="preserve"><value>LaunchBox Metadata Database|LaunchBox.Metadata.db;*.db|SQLite Database|*.db|All Files|*.*</value></data>
-  <data name="Legacy_0509" xml:space="preserve"><value>The Arcade Database maintainer asks software authors to make contact before using the service.\r\n\r\nHave you contacted arcadedatabase@gmail.com and informed them that GMM will use this service?</value></data>
+  <data name="Legacy_0509" xml:space="preserve"><value>The Arcade Database maintainer asks software authors to make contact before using the service.&#xD;&#xA;&#xD;&#xA;Have you contacted arcadedatabase@gmail.com and informed them that GMM will use this service?</value></data>
   <data name="Legacy_0510" xml:space="preserve"><value>Please contact the Arcade Database maintainer before testing or using this provider.</value></data>
   <data name="Legacy_0511" xml:space="preserve"><value>Connected to ArcadeDB, but no test record was returned for pacman.</value></data>
   <data name="Legacy_0512" xml:space="preserve"><value>Connected to ArcadeDB and retrieved the pacman test record.</value></data>
-  <data name="Legacy_0513" xml:space="preserve"><value>WebView2 video player initialization failed. Make sure Microsoft Edge WebView2 Runtime is installed.\\r\\n\\r\\n</value></data>
+  <data name="Legacy_0513" xml:space="preserve"><value>WebView2 video player initialization failed. Make sure Microsoft Edge WebView2 Runtime is installed.\&#xD;\&#xA;\&#xD;\&#xA;</value></data>
   <data name="Legacy_0514" xml:space="preserve"><value>Data source: RomNameCN open-source project. Thanks to its authors and contributors for maintaining Chinese game titles.</value></data>
   <data name="Legacy_0515" xml:space="preserve"><value>Arcade platforms also search arcade.csv, cps1.csv, cps2.csv, and cps3.csv.</value></data>
   <data name="Legacy_0516" xml:space="preserve"><value>Source: RomNameCN open-source project. Thanks to its authors and contributors for maintaining Chinese game titles.</value></data>
@@ -773,9 +773,7 @@ Would you like to update and save this platform's gamelist.xml now?
   <data name="Legacy_0704" xml:space="preserve"><value>; skipped </value></data>
   <data name="Legacy_0705" xml:space="preserve"><value>; failed </value></data>
   <data name="Legacy_0706" xml:space="preserve"><value>Adapt ES-DE Description Display</value></data>
-  <data name="Legacy_0707" xml:space="preserve"><value>
-
-</value></data>
+  <data name="Legacy_0707" xml:space="preserve"><value>&#xA;&#xA;There are </value></data>
   <data name="Legacy_0708" xml:space="preserve"><value> records already have ScreenScraper matches. Changing the platform will clear their game IDs and system IDs; they will need to be scraped again.</value></data>
   <data name="Legacy_0709" xml:space="preserve"><value>ROM file not found: </value></data>
   <data name="Legacy_0710" xml:space="preserve"><value>The ROM folder could not be found.</value></data>
@@ -1027,4 +1025,420 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>Current working list:</value></data>
   <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>Save the current list first?</value></data>
   <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>The current working list is:&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;The application is about to switch to the {1} provider-specific game list:&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;Save the current list first?</value></data>
+  <data name="ExternalScrape_Status_Starting" xml:space="preserve"><value>Scraping {1} games with {0}…</value></data>
+  <data name="ExternalScrape_Status_Game" xml:space="preserve"><value>{0} scraping: {1}/{2} · {3}</value></data>
+  <data name="ExternalScrape_Detail_TaskInitializationFailed" xml:space="preserve"><value>Task initialization failed: {0}</value></data>
+  <data name="ExternalScrape_Detail_Game" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="ExternalScrape_Report" xml:space="preserve"><value>{0} scraping completed.&#xD;&#xA;Success: {1}&#xD;&#xA;Not found: {2}&#xD;&#xA;Failed: {3}</value></data>
+  <data name="ExternalScrape_Report_Details" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Details:&#xD;&#xA;{0}</value></data>
+  <data name="ExternalScrape_Title" xml:space="preserve"><value>{0} Scraping Results</value></data>
+  <data name="ExternalScrape_TheGamesDB_ApiKeyRequired" xml:space="preserve"><value>Please enter the TheGamesDB API Key on the Metadata Sources page first.</value></data>
+  <data name="ScrapePreview_EmptyState" xml:space="preserve"><value>No game metadata or media files were found locally for this ROM. They will appear here after scraping and saving gamelist.xml.</value></data>
+  <data name="ScrapePreview_BasicInfo" xml:space="preserve"><value>Basic Game Metadata</value></data>
+  <data name="GameTDB_UnsupportedPlatform" xml:space="preserve"><value>GameTDB covers are supported only for NDS, 3DS, Wii, and GameCube. Wii/GameCube images must use ISO, GCM, WBFS, WIA, or RVZ.</value></data>
+  <data name="GameTDB_InvalidNdsGameCode" xml:space="preserve"><value>Unable to read a valid 4-character Game Code from the NDS ROM header.</value></data>
+  <data name="GameTDB_Invalid3dsTitleId" xml:space="preserve"><value>Unable to read a valid 16-digit Title ID from the 3DS ROM header. The CIA/3DS file may be unsupported or malformed.</value></data>
+  <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>Unable to read a valid 6-character Game ID from the Wii/GameCube disc image header. Verify that the image is a valid ISO/GCM/WBFS/WIA/RVZ file.</value></data>
+  <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>The ROM file extension {0} does not match the selected 3DS platform. Check the platform selection; GameTDB does not support GBA games.</value></data>
+  <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key validation failed: {0}</value></data>
+  <data name="MediaSelection_OverwriteExisting" xml:space="preserve"><value>Overwrite existing local media files</value></data>
+  <data name="MediaSelection_Title" xml:space="preserve"><value>Select game media to download</value></data>
+  <data name="MediaSelection_Category_Image" xml:space="preserve"><value>Game cover (front box art)</value></data>
+  <data name="MediaSelection_Category_Screenshot" xml:space="preserve"><value>Screenshots</value></data>
+  <data name="MediaSelection_Category_Titlescreen" xml:space="preserve"><value>Title screen</value></data>
+  <data name="MediaSelection_Category_Wheel" xml:space="preserve"><value>Wheel logo</value></data>
+  <data name="MediaSelection_Category_Marquee" xml:space="preserve"><value>Marquee logo</value></data>
+  <data name="MediaSelection_Category_Fanart" xml:space="preserve"><value>Fan art background</value></data>
+  <data name="MediaSelection_Category_Video" xml:space="preserve"><value>Game preview video (MP4)</value></data>
+  <data name="MediaSelection_Category_Manual" xml:space="preserve"><value>Game manual (PDF)</value></data>
+  <data name="MediaSelection_Button_Download" xml:space="preserve"><value>Start Download</value></data>
+  <data name="MediaSelection_Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MediaSelection_Button_SelectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="MediaSelection_Button_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Network_Title" xml:space="preserve"><value>Network Settings</value></data>
+  <data name="Network_Placeholder_Address" xml:space="preserve"><value>e.g. 127.0.0.1 or proxy.example.com</value></data>
+  <data name="Network_Placeholder_Port" xml:space="preserve"><value>e.g. 7890</value></data>
+  <data name="Network_Placeholder_Optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="Network_Placeholder_OptionalEncrypted" xml:space="preserve"><value>Optional; encrypted when saved</value></data>
+  <data name="Network_Group_ProxyServer" xml:space="preserve"><value>Proxy Server</value></data>
+  <data name="Network_Hint_Protocols" xml:space="preserve"><value>HTTP / HTTPS / SOCKS5</value></data>
+  <data name="Network_Hint_Host" xml:space="preserve"><value>IP address or hostname</value></data>
+  <data name="Network_Hint_PortRange" xml:space="preserve"><value>1–65535</value></data>
+  <data name="Network_Button_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Network_Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SourceCategory_Metadata" xml:space="preserve"><value>Game metadata (name, description, developer, publisher, release date, genre, rating, etc.)</value></data>
+  <data name="SourceCategory_MetadataPlayers" xml:space="preserve"><value>Game metadata (name, description, developer, publisher, release date, genre, player count, rating, etc.)</value></data>
+  <data name="SourceCategory_MetadataArcade" xml:space="preserve"><value>Arcade metadata (name, description, manufacturer, year, genre, player count, rating, etc.)</value></data>
+  <data name="SourceCategory_Image" xml:space="preserve"><value>Game cover</value></data>
+  <data name="SourceCategory_Screenshot" xml:space="preserve"><value>Screenshots</value></data>
+  <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>Title screen</value></data>
+  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel logo</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee logo</value></data>
+  <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan art background</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Emulator bezel</value></data>
+  <data name="SourceCategory_Video" xml:space="preserve"><value>Game preview video</value></data>
+  <data name="SourceCategory_Manual" xml:space="preserve"><value>Game manual</value></data>
+  <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo</value></data>
+  <data name="SourceCategory_Banner" xml:space="preserve"><value>Banner</value></data>
+  <data name="SourceCategory_Decal" xml:space="preserve"><value>Decal / wheel logo</value></data>
+  <data name="SourceCategory_MachineFanart" xml:space="preserve"><value>Cabinet / fan art image</value></data>
+  <data name="SourceCategory_Artwork" xml:space="preserve"><value>Artwork background</value></data>
+  <data name="SourceCategory_Grid" xml:space="preserve"><value>Grid cover</value></data>
+  <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero background</value></data>
+  <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon</value></data>
+  <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>Covers a wide range of retro gaming platforms. Identifies games primarily by ROM hash and provides metadata and various media assets.</value></data>
+  <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>A community-maintained multi-platform game database. Searches by game title and platform and provides basic metadata, covers, screenshots, and other common media.</value></data>
+  <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>A large community game database covering consoles, handhelds, and PC games. Downloads the official XML data package and builds a local index for matching.</value></data>
+  <data name="SourceProvider_ArcadeDB" xml:space="preserve"><value>Focused on arcade and MAME games. Matches by ROM-set short name and provides arcade metadata, cabinet artwork, and related media.</value></data>
+  <data name="SourceProvider_GitHub_Raw" xml:space="preserve"><value>Searches the official libretro-thumbnails repository directly by platform and ROM filename for covers, screenshots, title screens, and logos. Does not provide metadata.</value></data>
+  <data name="SourceProvider_SteamGridDB" xml:space="preserve"><value>A high-quality community-maintained game artwork library providing Grid covers, Hero backgrounds, logos, and icons. Images only.</value></data>
+  <data name="SourceProvider_IGDB" xml:space="preserve"><value>A comprehensive database of modern and classic games, with extensive metadata, ratings, and artwork. Requires Twitch Developer OAuth credentials.</value></data>
+  <data name="SourceProvider_MobyGames" xml:space="preserve"><value>Focuses on video game history and detailed release information, providing basic metadata, covers, and screenshots. API access requires an active subscription.</value></data>
+  <data name="SourceProvider_Steam" xml:space="preserve"><value>Uses the Valve Steam Store interface to retrieve PC game metadata, covers, and screenshots. Limited to PC games listed on Steam.</value></data>
+  <data name="SourceProvider_GOG" xml:space="preserve"><value>Focused on the GOG store and classic PC games. Searches product listings and retrieves public product metadata and images; the public store interface may change.</value></data>
+  <data name="SourceProvider_GameTDB" xml:space="preserve"><value>Focused on Nintendo game covers. Finds exact matches using game identifiers in NDS, 3DS, Wii, and GameCube ROMs. Covers only.</value></data>
+  <data name="SourceProvider_HFSDB" xml:space="preserve"><value>HFSDB search and media-download functionality has not been integrated and is currently unavailable.</value></data>
+  <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>Not fully verified; currently unavailable for scraping.</value></data>
+  <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>Search and media-download functionality has not been integrated.</value></data>
+  <data name="SourceSettings_Group_Categories" xml:space="preserve"><value>Metadata Categories (apply to the selected source only)</value></data>
+  <data name="SourceSettings_CategoryHint" xml:space="preserve"><value>Only categories supported by the selected source are shown. Select the items you want to retrieve.</value></data>
+  <data name="SourceSettings_Group_Credentials" xml:space="preserve"><value>Credentials for Selected Source</value></data>
+  <data name="Credential_Username" xml:space="preserve"><value>Username</value></data>
+  <data name="Credential_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Credential_MetadataDbPath" xml:space="preserve"><value>Metadata DB Path</value></data>
+  <data name="SourceSettings_LaunchBoxDbPlaceholder" xml:space="preserve"><value>Double-click to select LaunchBox\Metadata\LaunchBox.Metadata.db</value></data>
+  <data name="SourceSettings_LaunchBoxDbDialogTitle" xml:space="preserve"><value>Select LaunchBox Metadata Database</value></data>
+  <data name="SourceSettings_LaunchBoxDbFilter" xml:space="preserve"><value>LaunchBox Metadata Database|LaunchBox.Metadata.db;*.db|SQLite Database|*.db|All Files|*.*</value></data>
+  <data name="SourceSettings_Note_ScreenScraper" xml:space="preserve"><value>A personal ScreenScraper member username and password are optional; basic scraping remains available if left blank. A free account is recommended. Registered users receive a daily allowance of 20,000 requests.</value></data>
+  <data name="SourceSettings_Note_TheGamesDB" xml:space="preserve"><value>Request an API Key from the official TheGamesDB website. GMM uses its platform catalog to match platform IDs.</value></data>
+  <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>An API Key from a MobyGames API subscription is required. The current integration uses API v2.</value></data>
+  <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>No API Key is required. Supports Arcade/MAME ROM sets only. Contact the maintainer as described by the service before using it.</value></data>
+  <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>No API Key is required. Searches the official libretro-thumbnails GitHub repository for PNG files by platform and ROM filename.</value></data>
+  <data name="SourceSettings_Note_GameTDB" xml:space="preserve"><value>No API Key is required. Supports NDS, 3DS, Wii, and GameCube. Reads the Game Code / Disc ID from the ROM header to find official covers. Reliable Title ID extraction for Wii U and Switch is still under evaluation.</value></data>
+  <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>No account or API Key is required. On first use, GMM automatically downloads the official LaunchBox Metadata.zip and caches its database (the download may exceed 100 MB). You can also double-click the input field to select a local LaunchBox.Metadata.db.</value></data>
+  <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>No API Key is required. Searches the GOG store catalog and retrieves public product data and images. GOG does not provide an official public third-party scraping API, so the interface may change.</value></data>
+  <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>No API Key is required. Uses the Valve Steam Store search and appdetails interfaces to retrieve PC game metadata, covers, and screenshots. It does not scrape the SteamDB website.</value></data>
+  <data name="SourceSettings_Note_SteamGridDB" xml:space="preserve"><value>A free SteamGridDB API Key is required. Provides community artwork such as Grid covers, Hero backgrounds, logos, and icons; it does not provide full game metadata.</value></data>
+  <data name="SourceSettings_Note_HFSDB" xml:space="preserve"><value>HFSDB search and media-download functionality has not been integrated.</value></data>
+  <data name="SourceSettings_Note_Default" xml:space="preserve"><value>Enter the API credentials provided by this source.</value></data>
+  <data name="SourceSettings_Button_TestConnection" xml:space="preserve"><value>Test Connection</value></data>
+  <data name="SourceSettings_Button_Testing" xml:space="preserve"><value>Testing…</value></data>
+  <data name="SourceSettings_Result_GitHubRaw" xml:space="preserve"><value>Connected to the official libretro-thumbnails GitHub Raw service.</value></data>
+  <data name="SourceSettings_Result_LaunchBoxDb" xml:space="preserve"><value>The LaunchBox Metadata database is readable.&#xD;&#xA;{0}</value></data>
+  <data name="SourceSettings_Result_GOG" xml:space="preserve"><value>Connected to the GOG store catalog.</value></data>
+  <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>Connected to the Steam Store search interface.</value></data>
+  <data name="SourceSettings_Error_SteamGridDBKey" xml:space="preserve"><value>Enter the SteamGridDB API Key first.</value></data>
+  <data name="SourceSettings_Result_SteamGridDB" xml:space="preserve"><value>The SteamGridDB API Key is valid and the API is reachable.</value></data>
+  <data name="SourceSettings_Result_GameTDB" xml:space="preserve"><value>Connected to the GameTDB database.</value></data>
+  <data name="SourceSettings_ArcadeDB_Consent" xml:space="preserve"><value>The Arcade Database maintainer requires software authors to contact them before using the service.&#xD;&#xA;&#xD;&#xA;Have you contacted arcadedatabase@gmail.com and informed them that GMM will use this service?</value></data>
+  <data name="SourceSettings_ArcadeDB_ConsentTitle" xml:space="preserve"><value>ArcadeDB Usage Confirmation</value></data>
+  <data name="SourceSettings_ArcadeDB_ContactFirst" xml:space="preserve"><value>Contact the Arcade Database maintainer before testing or using this metadata source.</value></data>
+  <data name="SourceSettings_ArcadeDB_NoTestRecord" xml:space="preserve"><value>The ArcadeDB service is reachable, but it did not return the pacman test record.</value></data>
+  <data name="SourceSettings_ArcadeDB_TestRecord" xml:space="preserve"><value>ArcadeDB connection successful. The pacman test record was retrieved.</value></data>
+  <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>A connection test has not been implemented for {0}.</value></data>
+  <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>{0} Connection Test</value></data>
+  <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>{0} Connection Test Failed</value></data>
+  <data name="Credential_ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="Credential_ClientSecret" xml:space="preserve"><value>Client Secret</value></data>
+  <data name="Credential_ApiKey" xml:space="preserve"><value>API Key</value></data>
+  <data name="Startup_Entry" xml:space="preserve"><value>Main application entry point executed.</value></data>
+  <data name="Startup_FirstRunLanguage" xml:space="preserve"><value>First run or no UI language configured. Automatically selected and saved the language based on the Windows display language: {0}</value></data>
+  <data name="Startup_ConfiguredLanguage" xml:space="preserve"><value>Loaded UI language from conf/gui-settings.json: {0}</value></data>
+  <data name="Startup_InitializeWinForms" xml:space="preserve"><value>Initializing WinForms.</value></data>
+  <data name="Startup_WinFormsInitialized" xml:space="preserve"><value>WinForms initialization completed. Creating the main window.</value></data>
+  <data name="Startup_MessageLoopEnded" xml:space="preserve"><value>The main window message loop exited normally.</value></data>
+  <data name="Startup_ReadLanguageFailed" xml:space="preserve"><value>Failed to read the saved UI language. Falling back to system language detection: {0}</value></data>
+  <data name="Startup_MainWindowShown" xml:space="preserve"><value>Main window Shown event fired. Loading settings.</value></data>
+  <data name="Startup_SettingsInitialized" xml:space="preserve"><value>Settings loading and startup initialization completed.</value></data>
+  <data name="Startup_MainWindowInitializationFailed" xml:space="preserve"><value>Main window startup initialization failed (LoadSettingsAsync).</value></data>
+  <data name="Startup_UnhandledException" xml:space="preserve"><value>Startup exception caught: {0}</value></data>
+  <data name="Startup_MainUnhandledException" xml:space="preserve"><value>Unhandled exception in the main application:&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Startup_LogWriteFailed" xml:space="preserve"><value>Failed to write the application log:&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Startup_FatalMessage" xml:space="preserve"><value>The application encountered an error and cannot continue.&#xD;&#xA;&#xD;&#xA;{0}</value></data>
+  <data name="Startup_LogPath" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Log file location: {0}</value></data>
+  <data name="Startup_LogUnavailable" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;A log file could not be created either. Check the application folder permissions.</value></data>
+  <data name="Startup_MainTag" xml:space="preserve"><value>Main Application</value></data>
+  <data name="Startup_FatalCaption" xml:space="preserve"><value>Game Metadata Manager - Startup Error</value></data>
+  <data name="PropertyCategory_BasicInfo" xml:space="preserve"><value>Basic Information</value></data>
+  <data name="PropertyCategory_Source" xml:space="preserve"><value>Metadata Source</value></data>
+  <data name="Property_Name" xml:space="preserve"><value>Game Title</value></data>
+  <data name="Property_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Property_Developer" xml:space="preserve"><value>Developer</value></data>
+  <data name="Property_Publisher" xml:space="preserve"><value>Publisher</value></data>
+  <data name="Property_ReleaseDate" xml:space="preserve"><value>Release Date</value></data>
+  <data name="Property_Genre" xml:space="preserve"><value>Genre</value></data>
+  <data name="Property_Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Property_RatingStars" xml:space="preserve"><value>Rating (Stars, 0–5)</value></data>
+  <data name="Property_RatingStars_Description" xml:space="preserve"><value>Uses half-star increments. The value is automatically converted to the ES-DE 0.0–1.0 rating scale when saved.</value></data>
+  <data name="Property_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="MainForm_Message_001" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="MainForm_Message_002" xml:space="preserve"><value>Game records: {0} items</value></data>
+  <data name="MainForm_Message_003" xml:space="preserve"><value>Switched platform: {0}; loaded {1} records: {2}</value></data>
+  <data name="MainForm_Message_004" xml:space="preserve"><value>Switched to {0}; loaded {1} game records</value></data>
+  <data name="MainForm_Message_005" xml:space="preserve"><value>Failed to load platform gamelist.xml: {0}; {1}</value></data>
+  <data name="MainForm_Message_006" xml:space="preserve"><value>Switched platform: {0}; no gamelist.xml exists for this platform. The current ROM list will be used and the file will be created when saved: {1}</value></data>
+  <data name="MainForm_Message_007" xml:space="preserve"><value>Selected {0}; no gamelist.xml exists yet</value></data>
+  <data name="MainForm_Message_008" xml:space="preserve"><value>Loaded existing gamelist.xml automatically: imported {0} game records</value></data>
+  <data name="MainForm_Message_009" xml:space="preserve"><value>Scan complete: found {0} ROMs</value></data>
+  <data name="MainForm_Message_010" xml:space="preserve"><value>RomNameCN matching platform set to: {0} ({1}).</value></data>
+  <data name="MainForm_Message_011" xml:space="preserve"><value>Localization platform: {0}</value></data>
+  <data name="MainForm_Message_012" xml:space="preserve"><value>Loaded gamelist.xml on the Description Translation page: {0} ({1} items)</value></data>
+  <data name="MainForm_Message_013" xml:space="preserve"><value>Loaded gamelist.xml for title localization: {0} records</value></data>
+  <data name="MainForm_Message_014" xml:space="preserve"><value>Loaded {0} game records. You can now match Chinese titles or translate descriptions.&#xD;&#xA;Saving updates only game titles and descriptions; media paths and all other metadata in the original file will be preserved.</value></data>
+  <data name="MainForm_Message_015" xml:space="preserve"><value>Gemini translation target language: {0}</value></data>
+  <data name="MainForm_Message_016" xml:space="preserve"><value>Translating description with Gemini: {0}/{1} · {2}</value></data>
+  <data name="MainForm_Message_017" xml:space="preserve"><value>Description Translation Completed: {0}</value></data>
+  <data name="MainForm_Message_018" xml:space="preserve"><value>Description Translation Failed: {0} - {1}</value></data>
+  <data name="MainForm_Message_019" xml:space="preserve"><value>Localization complete: translated {0}; skipped {1}; failed {2}</value></data>
+  <data name="MainForm_Message_020" xml:space="preserve"><value>Description translation completed.&#xD;&#xA;Succeeded: {0}&#xD;&#xA;Skipped (already in target language): {1}&#xD;&#xA;Failed: {2}</value></data>
+  <data name="MainForm_Message_021" xml:space="preserve"><value>Translation stopped: completed {0} items</value></data>
+  <data name="MainForm_Message_022" xml:space="preserve"><value>Translation cancelled by user: {0} translated; completed translations remain in the current list.</value></data>
+  <data name="MainForm_Message_023" xml:space="preserve"><value>Translation stopped.&#xD;&#xA;Translations completed: {0}&#xD;&#xA;&#xD;&#xA;Completed items remain in the current list. Save now?</value></data>
+  <data name="MainForm_Message_024" xml:space="preserve"><value>Localized save: updated only {0} game titles and descriptions; all other XML fields were left unchanged.</value></data>
+  <data name="MainForm_Message_025" xml:space="preserve"><value>Saved {0} game records</value></data>
+  <data name="MainForm_Message_026" xml:space="preserve"><value>Saved gamelist.xml after localization: {0} ({1} items)</value></data>
+  <data name="MainForm_Message_027" xml:space="preserve"><value>Localized results saved.&#xD;&#xA;{0}</value></data>
+  <data name="MainForm_Message_028" xml:space="preserve"><value>ES-DE description compatibility: checked {0} descriptions; modified {1}; the original file was backed up automatically.</value></data>
+  <data name="MainForm_Message_029" xml:space="preserve"><value>Adapted {0} game descriptions</value></data>
+  <data name="MainForm_Message_030" xml:space="preserve"><value>Adaptation completed.&#xD;&#xA;Descriptions checked: {0} items&#xD;&#xA;Descriptions modified: {1} items&#xD;&#xA;&#xD;&#xA;The original gamelist.xml was backed up automatically.</value></data>
+  <data name="MainForm_Message_031" xml:space="preserve"><value>ES-DE description compatibility: checked {0} descriptions; no changes were needed.</value></data>
+  <data name="MainForm_Message_032" xml:space="preserve"><value>Checked {0} descriptions; no changes were needed.&#xD;&#xA;No backup was created and the file was not modified.</value></data>
+  <data name="MainForm_Message_033" xml:space="preserve"><value>ES-DE description compatibility restored: checked {0} descriptions; removed {1}; the original file was backed up automatically.</value></data>
+  <data name="MainForm_Message_034" xml:space="preserve"><value>Restored {0} game descriptions</value></data>
+  <data name="MainForm_Message_035" xml:space="preserve"><value>Restoration completed.&#xD;&#xA;Descriptions checked: {0} items&#xD;&#xA;Descriptions restored: {1} items&#xD;&#xA;&#xD;&#xA;The original gamelist.xml was backed up automatically.</value></data>
+  <data name="MainForm_Message_036" xml:space="preserve"><value>ES-DE description compatibility restore: checked {0} descriptions; no compatibility characters were found.</value></data>
+  <data name="MainForm_Message_037" xml:space="preserve"><value>Checked {0} descriptions; no adaptation characters were found.&#xD;&#xA;No backup was created and the file was not modified.</value></data>
+  <data name="MainForm_Message_038" xml:space="preserve"><value>All {0} games in the current list already belong to &quot;{1}&quot;. No changes are needed.</value></data>
+  <data name="MainForm_Message_039" xml:space="preserve"><value>Set all {0} games in the current list to:&#xD;&#xA;&#xD;&#xA;{1} ({2})?&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_040" xml:space="preserve"><value>Of these, {0} games will have their platform changed.</value></data>
+  <data name="MainForm_Message_041" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;{0} records already have ScreenScraper match data. Changing the platform will clear their game IDs and system IDs; they will need to be scraped again.</value></data>
+  <data name="MainForm_Message_042" xml:space="preserve"><value>Set all {0} games to {1} (save gamelist.xml to keep the changes).</value></data>
+  <data name="MainForm_Message_043" xml:space="preserve"><value>Platform assignment completed for {0} games.&#xD;&#xA;Platform:{1} ({2})&#xD;&#xA;&#xD;&#xA;Save gamelist.xml to keep these changes.</value></data>
+  <data name="MainForm_Message_044" xml:space="preserve"><value>Loaded gamelist.xml directly: {0} ({1} items)</value></data>
+  <data name="MainForm_Message_045" xml:space="preserve"><value>Loaded gamelist.xml: {0} records</value></data>
+  <data name="MainForm_Message_046" xml:space="preserve"><value>Successfully loaded {0} game records. You can edit and save them on the right.</value></data>
+  <data name="MainForm_Message_047" xml:space="preserve"><value>Updated and saved gamelist.xml: {0} game records</value></data>
+  <data name="MainForm_Message_048" xml:space="preserve"><value>Automatically saved gamelist.xml after scraping: {0}({1} records)</value></data>
+  <data name="MainForm_Message_049" xml:space="preserve"><value>Saved gamelist.xml: {0} ({1} items)</value></data>
+  <data name="MainForm_Message_050" xml:space="preserve"><value>Saved {0} records.&#xD;&#xA;{1}</value></data>
+  <data name="MainForm_Message_051" xml:space="preserve"><value>Ignoring matching media in other locations; continuing ScreenScraper download check: {0} / {1}</value></data>
+  <data name="MainForm_Message_052" xml:space="preserve"><value>Media already exists; skipped: {0} / {1}</value></data>
+  <data name="MainForm_Message_053" xml:space="preserve"><value>Media download completed: {0} / {1}</value></data>
+  <data name="MainForm_Message_054" xml:space="preserve"><value>Media skipped: {0} / {1} - {2}</value></data>
+  <data name="MainForm_Message_055" xml:space="preserve"><value>ScreenScraper quota limit: {0}</value></data>
+  <data name="MainForm_Message_056" xml:space="preserve"><value>Media download failed: {0} / {1} - {2}</value></data>
+  <data name="MainForm_Message_057" xml:space="preserve"><value>Keeping existing Chinese game title: {0}</value></data>
+  <data name="MainForm_Message_058" xml:space="preserve"><value>Keeping existing Chinese game description: {0}</value></data>
+  <data name="MainForm_Message_059" xml:space="preserve"><value>About to scrape {0} unmatched games in sequence.&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_060" xml:space="preserve"><value>ScreenScraper daily API request quota exhausted ({0}/{1}).</value></data>
+  <data name="MainForm_Message_061" xml:space="preserve"><value>ScreenScraper daily unmatched-request quota exhausted ({0}/{1}); batch scraping stopped to avoid HTTP 431.</value></data>
+  <data name="MainForm_Message_062" xml:space="preserve"><value>ScreenScraper Batch Scraping: {0}/{1} · {2}</value></data>
+  <data name="MainForm_Message_063" xml:space="preserve"><value>ScreenScraper no match: ROM={0}; platform={1}; methods attempted: ROM hash and title/alias search.</value></data>
+  <data name="MainForm_Message_064" xml:space="preserve"><value>ScreenScraper match diagnostics: ROM={0}; platform={1}; method={2}; matched title={3}; result={4}; score={5:P0}; runner-up={6:P0}.</value></data>
+  <data name="MainForm_Message_065" xml:space="preserve"><value>Batch scraping finished.&#xD;&#xA;Matched successfully: {0}&#xD;&#xA;Not found: {1}&#xD;&#xA;Failed: {2}&#xD;&#xA;Processed: {3}/{4}</value></data>
+  <data name="MainForm_Message_066" xml:space="preserve"><value>&#xD;&#xA;…… plus {0} additional items not shown.</value></data>
+  <data name="MainForm_Message_067" xml:space="preserve"><value>ScreenScraper batch scraping completed: matched {0} / {1}</value></data>
+  <data name="MainForm_Message_068" xml:space="preserve"><value>&quot;{0}&quot; is currently unavailable. Select another metadata source.</value></data>
+  <data name="MainForm_Message_069" xml:space="preserve"><value>You selected {0} games. Process only the first 35 games in the list?&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_070" xml:space="preserve"><value>Preparing to scrape {0} selected games…</value></data>
+  <data name="MainForm_Message_071" xml:space="preserve"><value>ScreenScraper authorized thread count: {0}; workers for this run: {1}.</value></data>
+  <data name="MainForm_Message_072" xml:space="preserve"><value>Matched and processed media successfully: {0}</value></data>
+  <data name="MainForm_Message_073" xml:space="preserve"><value>ScreenScraper returned a quota/rate-limit error. Further requests have been stopped: {0}</value></data>
+  <data name="MainForm_Message_074" xml:space="preserve"><value>Scraping failed: {0} - {1}</value></data>
+  <data name="MainForm_Message_075" xml:space="preserve"><value>Selected-game scraping cancelled by user: matched {0} games; fully processed {1} games.</value></data>
+  <data name="MainForm_Message_076" xml:space="preserve"><value>Exact ROM match not found. Searching by name: {0}</value></data>
+  <data name="MainForm_Message_077" xml:space="preserve"><value>No results found by exact ROM match or name search.&#xD;&#xA;Search title: {0}&#xD;&#xA;&#xD;&#xA;Check the platform and ROM filename.</value></data>
+  <data name="MainForm_Message_078" xml:space="preserve"><value>ScreenScraper title-fallback candidates: ROM={0}; search term={1}; candidate count={2}; candidates={3}</value></data>
+  <data name="MainForm_Message_079" xml:space="preserve"><value>ScreenScraper manual title matching cancelled: {0}</value></data>
+  <data name="MainForm_Message_080" xml:space="preserve"><value>ScreenScraper manually confirmed match: {0} → {1}</value></data>
+  <data name="MainForm_Message_081" xml:space="preserve"><value>Matched: {0}&#xD;&#xA;ScreenScraper Game ID: {1}&#xD;&#xA;&#xD;&#xA;Metadata has been added to the current list. Save gamelist.xml to keep the changes.</value></data>
+  <data name="MainForm_Message_082" xml:space="preserve"><value>Scraping cancelled by user: {0}; completed metadata and media files have been retained.</value></data>
+  <data name="MainForm_Message_083" xml:space="preserve"><value>Scraping was stopped for &quot;{0}&quot;.Retrieved game metadata and completed media downloads will be retained. Save the current metadata?</value></data>
+  <data name="MainForm_Message_084" xml:space="preserve"><value>Scraping was stopped for &quot;{0}&quot; scraping; no new game metadata was retrieved.</value></data>
+  <data name="MainForm_Message_085" xml:space="preserve"><value>Switched to {0} provider-specific game list: loaded {1} game records.</value></data>
+  <data name="MainForm_Message_086" xml:space="preserve"><value>Switched to {0} provider-specific game list. No gamelist.xml exists yet; scraping will start from the ROM information.</value></data>
+  <data name="MainForm_Message_087" xml:space="preserve"><value>IGDB querying in parallel {0} games (up to 4 workers)…</value></data>
+  <data name="MainForm_Message_088" xml:space="preserve"><value>{0} no match found: {1}({2})</value></data>
+  <data name="MainForm_Message_089" xml:space="preserve"><value>{0} match succeeded: {1}(ID {2})</value></data>
+  <data name="MainForm_Message_090" xml:space="preserve"><value>{0} Scraping failed: {1} - {2}</value></data>
+  <data name="MainForm_Message_091" xml:space="preserve"><value>User cancelled {0} scraping; completed metadata and media files will be retained.</value></data>
+  <data name="MainForm_Message_092" xml:space="preserve"><value>{0} to scrape task cannot continue: {1}</value></data>
+  <data name="MainForm_Message_093" xml:space="preserve"><value>LaunchBox arcade title resolved: {0} → {1} (local MAME {2}, {3:N0} records)</value></data>
+  <data name="MainForm_Message_094" xml:space="preserve"><value>LaunchBox arcade title not resolved: {0}; falling back to the original ROM name.</value></data>
+  <data name="MainForm_Message_095" xml:space="preserve"><value>LaunchBox arcade title fallback match succeeded: {0} → {1} → {2}</value></data>
+  <data name="MainForm_Message_096" xml:space="preserve"><value>LaunchBox no match: ROM={0}; platform={1}; candidates tried={2}</value></data>
+  <data name="MainForm_Message_097" xml:space="preserve"><value>LaunchBox match diagnostics: ROM={0}; platform={1}; method={2}; matched title={3}; result={4}; score={5:P0}; runner-up={6:P0}.</value></data>
+  <data name="MainForm_Message_098" xml:space="preserve"><value>SteamGridDB arcade title resolution: {0} → {1} (local MAME {2})</value></data>
+  <data name="MainForm_Message_099" xml:space="preserve"><value>SteamGridDB arcade title not resolved: {0}; will try the original ROM title.</value></data>
+  <data name="MainForm_Message_100" xml:space="preserve"><value>SteamGridDB fuzzy title fallback match: {0} → {1}</value></data>
+  <data name="MainForm_Message_101" xml:space="preserve"><value>ArcadeDB original ROM set not found; trying the MAME parent ROM set: {0}</value></data>
+  <data name="MainForm_Message_102" xml:space="preserve"><value>Metadata source is not implemented yet: {0}</value></data>
+  <data name="MainForm_Message_103" xml:space="preserve"><value>{0}. {1}({2:P0}; matched title={3})</value></data>
+  <data name="MainForm_Message_104" xml:space="preserve"><value>{0} candidate ranking: input={1}; candidate count={2}; {3}</value></data>
+  <data name="MainForm_Message_105" xml:space="preserve"><value>{0} fuzzy match automatically confirmed: {1} → {2}({3:P0})</value></data>
+  <data name="MainForm_Message_106" xml:space="preserve"><value>{0} single high-confidence candidate automatically confirmed: {1} → {2}({3:P0})</value></data>
+  <data name="MainForm_Message_107" xml:space="preserve"><value>{0} did not meet the automatic-match threshold (minimum 90%, lead margin 8%); requesting manual confirmation.</value></data>
+  <data name="MainForm_Message_108" xml:space="preserve"><value>{0} manual match not confirmed: {1}</value></data>
+  <data name="MainForm_Message_109" xml:space="preserve"><value>{0} manually confirmed match: {1} → {2}</value></data>
+  <data name="MainForm_Message_110" xml:space="preserve"><value>{0} title search: {1}; API returned {2} results; added {3}; total unique candidates: {4}.</value></data>
+  <data name="MainForm_Message_111" xml:space="preserve"><value>{0} found an exact-title candidate; stopping further searches: {1}({2:P0}).</value></data>
+  <data name="MainForm_Message_112" xml:space="preserve"><value>{0} Invalid media URL: {1} / {2}</value></data>
+  <data name="MainForm_Message_113" xml:space="preserve"><value>{0} Media download failed: {1} / {2}; HTTP {3}</value></data>
+  <data name="MainForm_Message_114" xml:space="preserve"><value>{0} Media download completed: {1} / {2}</value></data>
+  <data name="MainForm_Message_115" xml:space="preserve"><value>{0} Media download failed: {1} / {2} - {3}</value></data>
+  <data name="MainForm_Message_116" xml:space="preserve"><value>Saved ScreenScraper media category preferences: {0}</value></data>
+  <data name="MainForm_Message_117" xml:space="preserve"><value>The operation will download {0} media types for {1} matched games, for a maximum of {2} downloads.&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_118" xml:space="preserve"><value>ScreenScraper authorized download threads: {0}; concurrency for this run: {1}.</value></data>
+  <data name="MainForm_Message_119" xml:space="preserve"><value>Batch media download: {0}/{1} · {2} · {3}</value></data>
+  <data name="MainForm_Message_120" xml:space="preserve"><value>{0} / {1}: This game has no media of this type.</value></data>
+  <data name="MainForm_Message_121" xml:space="preserve"><value>Batch media download finished.&#xD;&#xA;Downloaded: {0}&#xD;&#xA;Skipped: {1}&#xD;&#xA;Failed / no media: {2}</value></data>
+  <data name="MainForm_Message_122" xml:space="preserve"><value>Batch media download completed: downloaded {0}, skipped {1}, failed {2}</value></data>
+  <data name="MainForm_Message_123" xml:space="preserve"><value>Downloading media ({0}/{1}): {2}</value></data>
+  <data name="MainForm_Message_124" xml:space="preserve"><value>Media download completed: {0} / {1} succeeded (save gamelist.xml to keep the changes).</value></data>
+  <data name="MainForm_Message_125" xml:space="preserve"><value>Media download completed. Downloaded successfully: {0} items; not downloaded: {1} items.&#xD;&#xA;&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;Media folder: {3}&#xD;&#xA;Save gamelist.xml to retain the media paths.</value></data>
+  <data name="MainForm_Message_126" xml:space="preserve"><value>Embedded icon resource not found: {0}</value></data>
+  <data name="MainForm_Message_127" xml:space="preserve"><value>Failed to read {0} game information: {1}</value></data>
+  <data name="MainForm_Message_128" xml:space="preserve"><value>Game Title: {0}{1}ROM File: {2}{3}</value></data>
+  <data name="MainForm_Message_129" xml:space="preserve"><value>Release Date: {0}{1}Developer: {2}{3}</value></data>
+  <data name="MainForm_Message_130" xml:space="preserve"><value>Publisher: {0}{1}Genre: {2}{3}</value></data>
+  <data name="MainForm_Message_131" xml:space="preserve"><value>Rating: {0:0.0}/5{1}{2}Game description: {3}</value></data>
+  <data name="MainForm_Message_132" xml:space="preserve"><value>{0} is under development.</value></data>
+  <data name="AppTitleVersion" xml:space="preserve"><value>Game Metadata Manager {0}</value></data>
+  <data name="MainForm_ProxyAddressPlaceholder" xml:space="preserve"><value>Proxy server IP address or hostname</value></data>
+  <data name="Platform_AutoDetectOrChoose" xml:space="preserve"><value>Auto-detect / select a platform</value></data>
+  <data name="Label_RomFolder" xml:space="preserve"><value>ROM folder:</value></data>
+  <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini Game Description Translation</value></data>
+  <data name="Button_SaveApiSettings" xml:space="preserve"><value>Save API Settings</value></data>
+  <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>Select ROM folder:</value></data>
+  <data name="Platform_Unrecognized" xml:space="preserve"><value>Unrecognized platform</value></data>
+  <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>Failed to save gamelist.xml</value></data>
+  <data name="ESDE_DescriptionCompatibilityFailedPrefix" xml:space="preserve"><value>ES-DE description compatibility failed:</value></data>
+  <data name="ESDE_DescriptionRestoreFailedPrefix" xml:space="preserve"><value>ES-DE description compatibility restoration failed:</value></data>
+  <data name="Scrape_SaveGamelistFailedPrefix" xml:space="preserve"><value>Failed to save gamelist.xml after scraping:</value></data>
+  <data name="Prompt_ScanRomFolderFirst" xml:space="preserve"><value>Scan the ROM folder first.</value></data>
+  <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM file does not exist</value></data>
+  <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB requires an API Key. Enter it on the Metadata Sources page before scraping.</value></data>
+  <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>No gamelist.xml loaded yet</value></data>
+  <data name="ArcadeDbClient_Message_001" xml:space="preserve"><value>ArcadeDB only supports lookups by official MAME ROM-set names. Set the platform to Arcade and make sure the ROM filename matches the MAME short name.</value></data>
+  <data name="ArcadeDbClient_Message_002" xml:space="preserve"><value>ArcadeDB request rate limit exceeded (HTTP 429). This request will not be retried automatically; try again later.</value></data>
+  <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB is temporarily unavailable (HTTP 503). Try again later.</value></data>
+  <data name="ArcadeDbClient_Message_004" xml:space="preserve"><value>ArcadeDB request failed (HTTP {0}).</value></data>
+  <data name="ArtworkSourceClient_Message_001" xml:space="preserve"><value>No platform mapping is configured for libretro thumbnails: {0}</value></data>
+  <data name="ArtworkSourceClient_Message_002" xml:space="preserve"><value>GameTDB identifier parsing: platform={0}; ROM={1}; Game ID / Title ID={2}</value></data>
+  <data name="ArtworkSourceClient_Message_003" xml:space="preserve"><value>GameTDB cover found: {0} (HTTP {1})</value></data>
+  <data name="ArtworkSourceClient_Message_004" xml:space="preserve"><value>GameTDB cover not found: {0}; test result: {1}</value></data>
+  <data name="ArtworkSourceClient_Message_005" xml:space="preserve"><value>NDS ROM file does not exist.</value></data>
+  <data name="ArtworkSourceClient_Message_006" xml:space="preserve"><value>NDS ROM file is too short to read the Game Code at offset 0x0C: {0} (extension {1}, length {2} bytes).</value></data>
+  <data name="ArtworkSourceClient_Message_007" xml:space="preserve"><value>Could not read a valid Game Code from the NDS ROM header: {0} (extension {1}, file length {2} bytes, raw bytes at offset 0x0C: {3}, ASCII value '{4}'). Make sure this is an intact original .nds ROM.</value></data>
+  <data name="IgdbClient_Message_001" xml:space="preserve"><value>Enter the IGDB Twitch Client ID and Client Secret on the Metadata Sources page first.</value></data>
+  <data name="IgdbClient_Message_002" xml:space="preserve"><value>The IGDB search title cannot be empty.</value></data>
+  <data name="IgdbClient_Message_003" xml:space="preserve"><value>GMM platform &quot;{0}&quot; has no definition.</value></data>
+  <data name="IgdbClient_Message_004" xml:space="preserve"><value>Multiple entries in the IGDB platform catalog exactly match &quot;{0}&quot;. Scraping has been stopped to avoid a cross-platform mismatch.</value></data>
+  <data name="IgdbClient_Message_005" xml:space="preserve"><value>Multiple entries in the IGDB platform catalog match &quot;{0}&quot;; the platform ID cannot be determined safely.</value></data>
+  <data name="IgdbClient_Message_006" xml:space="preserve"><value>IGDB does not recognize GMM platform &quot;{0}&quot; ({1}). The platform catalog and aliases were checked; the query was stopped to avoid returning games from another platform.</value></data>
+  <data name="IgdbClient_Message_007" xml:space="preserve"><value>Twitch OAuth failed to obtain an IGDB access token (HTTP {0}).</value></data>
+  <data name="IgdbClient_Message_008" xml:space="preserve"><value>IGDB rate limit exceeded (HTTP 429). The official limit is 4 requests per second; try again later.</value></data>
+  <data name="IgdbClient_Message_009" xml:space="preserve"><value>IGDB API request failed (HTTP {0}): {1}</value></data>
+  <data name="LaunchBoxClient_Message_001" xml:space="preserve"><value>The specified LaunchBox Metadata database file does not exist: </value></data>
+  <data name="LaunchBoxClient_Message_002" xml:space="preserve"><value>LaunchBox Metadata.zip has an unexpected size ({0} bytes); the download was cancelled.</value></data>
+  <data name="LaunchBoxClient_Message_003" xml:space="preserve"><value>Metadata.xml was not found in LaunchBox Metadata.zip; game metadata cannot be imported.</value></data>
+  <data name="LaunchBoxClient_Message_004" xml:space="preserve"><value>The local LaunchBox index contains no game records.</value></data>
+  <data name="Gemini_Prompt_TranslateDescription" xml:space="preserve"><value>Translate the following video game description fully into accurate, natural {0}. If the target is Traditional Chinese (Taiwan), use Traditional Chinese characters and vocabulary commonly used in Taiwan; do not output Simplified Chinese. If the target is Simplified Chinese, use Simplified Chinese. Translate every sentence; do not summarize, omit, or skip any information. Preserve all facts, plot details, people, gameplay, dates, evaluations, and ending. The translation must cover the entire source text. Output one continuous paragraph without line breaks, paragraph breaks, bullets, or extra explanations. Output only the translation.</value></data>
+  <data name="Gemini_Prompt_SourceLabel" xml:space="preserve"><value>&#xA;&#xA;Source text:&#xA;</value></data>
+  <data name="Gemini_Error_NoCandidate" xml:space="preserve"><value>Model {0} returned no candidate translation.</value></data>
+  <data name="Gemini_Error_EmptyOrTruncated" xml:space="preserve"><value>Model {0} returned an empty translation or was truncated due to MAX_TOKENS (finishReason={1}).</value></data>
+  <data name="Gemini_Error_Api" xml:space="preserve"><value>Gemini model {0} API error {1}: {2}</value></data>
+  <data name="Gemini_Error_Http" xml:space="preserve"><value>Model {0} ultimately returned HTTP {1}.</value></data>
+  <data name="MobyGamesClient_Message_001" xml:space="preserve"><value>Enter the MobyGames API Key on the Metadata Sources page first. This API requires an active subscription.</value></data>
+  <data name="MobyGamesClient_Message_002" xml:space="preserve"><value>The MobyGames search title cannot be empty.</value></data>
+  <data name="MobyGamesClient_Message_003" xml:space="preserve"><value>GMM platform &quot;{0}&quot; has no definition.</value></data>
+  <data name="MobyGamesClient_Message_004" xml:space="preserve"><value>MobyGames API v2 request failed (HTTP {0}): {1}</value></data>
+  <data name="NetworkHttpClientFactory_Message_001" xml:space="preserve"><value>SOCKS5 proxy is enabled. Enter the proxy server address.</value></data>
+  <data name="NetworkHttpClientFactory_Message_002" xml:space="preserve"><value>The SOCKS5 proxy port must be an integer between 1 and 65535.</value></data>
+  <data name="NetworkHttpClientFactory_Message_003" xml:space="preserve"><value>Network proxy is enabled. Enter the proxy server address.</value></data>
+  <data name="NetworkHttpClientFactory_Message_004" xml:space="preserve"><value>Supported proxy types are SOCKS5, HTTP, HTTPS, or no proxy.</value></data>
+  <data name="NetworkHttpClientFactory_Message_005" xml:space="preserve"><value>The SOCKS5 proxy requires username and password authentication.</value></data>
+  <data name="NetworkHttpClientFactory_Message_006" xml:space="preserve"><value>The SOCKS5 username or password exceeds the protocol length limit.</value></data>
+  <data name="NetworkHttpClientFactory_Message_007" xml:space="preserve"><value>SOCKS5 username or password authentication failed.</value></data>
+  <data name="NetworkHttpClientFactory_Message_008" xml:space="preserve"><value>SOCKS5 returned an unsupported authentication method: {0}.</value></data>
+  <data name="NetworkHttpClientFactory_Message_009" xml:space="preserve"><value>SOCKS5 could not connect to the destination; reply code: {0}.</value></data>
+  <data name="NetworkHttpClientFactory_Message_010" xml:space="preserve"><value>SOCKS5 returned an invalid address type.</value></data>
+  <data name="PcStoreClient_Message_001" xml:space="preserve"><value>The SteamGridDB API Key is invalid or expired (HTTP 401).</value></data>
+  <data name="PcStoreClient_Message_002" xml:space="preserve"><value>SteamGridDB returned multiple similar games but no exact title match. Confirm the game title for this ROM before downloading artwork to avoid incorrect images.</value></data>
+  <data name="ScreenScraperClient_Message_001" xml:space="preserve"><value>ScreenScraper API connection succeeded (no personal member account used); {0} platforms were read.</value></data>
+  <data name="ScreenScraperClient_Message_002" xml:space="preserve"><value>Enter both your ScreenScraper username and password, or leave both blank to use non-member mode.</value></data>
+  <data name="ScreenScraperClient_Message_003" xml:space="preserve"><value>The API responded but did not return the ssuser profile. Check the account credentials and API response.</value></data>
+  <data name="ScreenScraperClient_Message_004" xml:space="preserve"><value>ScreenScraper connection succeeded; the account credentials were verified by the API.</value></data>
+  <data name="ScreenScraperClient_Message_005" xml:space="preserve"><value>Enter your ScreenScraper username and password in Metadata Source Settings before reading the API quota.</value></data>
+  <data name="ScreenScraperClient_Message_006" xml:space="preserve"><value>ScreenScraper did not return personal account quota information. Check the account credentials.</value></data>
+  <data name="ScreenScraperClient_Message_007" xml:space="preserve"><value>No ScreenScraper platform mapping is defined for GMM platform &quot;{0}&quot;.</value></data>
+  <data name="ScreenScraperClient_Message_008" xml:space="preserve"><value>Multiple systems named &quot;{0}&quot; exist in the ScreenScraper catalog; GMM cannot safely choose one automatically.</value></data>
+  <data name="ScreenScraperClient_Message_009" xml:space="preserve"><value>Multiple systems in the ScreenScraper catalog match &quot;{0}&quot;; GMM cannot safely choose one.</value></data>
+  <data name="ScreenScraperClient_Message_010" xml:space="preserve"><value>No unique ScreenScraper system was found for &quot;{0}&quot;. GMM stopped this request to avoid querying the wrong system; a platform mapping will need to be added in a future version.</value></data>
+  <data name="ScreenScraperClient_Message_011" xml:space="preserve"><value>The ROM file to be queried could not be found.</value></data>
+  <data name="ScreenScraperClient_Message_012" xml:space="preserve"><value>The game title cannot be empty.</value></data>
+  <data name="ScreenScraperClient_Message_013" xml:space="preserve"><value>The API returned an invalid media URL.</value></data>
+  <data name="ScreenScraperClient_Message_014" xml:space="preserve"><value>The server media matches the local file; no update is needed.</value></data>
+  <data name="ScreenScraperClient_Message_015" xml:space="preserve"><value>ScreenScraper request-rate or concurrency limit reached (HTTP 429). Try again later.</value></data>
+  <data name="ScreenScraperClient_Message_016" xml:space="preserve"><value>Today's ScreenScraper scraping quota has been exhausted (HTTP 430).</value></data>
+  <data name="ScreenScraperClient_Message_017" xml:space="preserve"><value>Today's ScreenScraper unmatched-ROM quota has been exhausted (HTTP 431).</value></data>
+  <data name="TheGamesDbClient_Message_001" xml:space="preserve"><value>TheGamesDB connection succeeded; monthly requests remaining: {0}.</value></data>
+  <data name="TheGamesDbClient_Message_002" xml:space="preserve"><value>TheGamesDB API responded. Check the account's monthly request quota.</value></data>
+  <data name="TheGamesDbClient_Message_003" xml:space="preserve"><value>GMM platform &quot;{0}&quot; has no definition and cannot be mapped safely to TheGamesDB.</value></data>
+  <data name="TheGamesDbClient_Message_004" xml:space="preserve"><value>Multiple entries in the TheGamesDB platform catalog exactly match &quot;{0}&quot;; scraping was stopped to avoid an incorrect match.</value></data>
+  <data name="TheGamesDbClient_Message_005" xml:space="preserve"><value>Multiple entries in the TheGamesDB platform catalog match &quot;{0}&quot;; scraping was stopped to avoid an incorrect match.</value></data>
+  <data name="TheGamesDbClient_Message_006" xml:space="preserve"><value>TheGamesDB does not recognize GMM platform &quot;{0}&quot; ({1}).</value></data>
+  <data name="TheGamesDbClient_Message_007" xml:space="preserve"><value>Checked the Skyscraper platform ID mappings and name aliases; the current TGDB catalog contains {0} platforms.</value></data>
+  <data name="TheGamesDbClient_Message_008" xml:space="preserve"><value>The game search title cannot be empty.</value></data>
+  <data name="TheGamesDbClient_Message_009" xml:space="preserve"><value>TheGamesDB request-rate or monthly quota limit was reached (HTTP 429). Check the API quota and try again.</value></data>
+  <data name="TheGamesDbClient_Message_010" xml:space="preserve"><value>TheGamesDB API request failed (HTTP {0}). {1}</value></data>
+  <data name="RomScanner_Message_001" xml:space="preserve"><value>Directory does not exist: {0}</value></data>
+  <data name="AppPaths_InvalidProviderOrPlatformFolder" xml:space="preserve"><value>The platform or provider name is invalid; an unknown or empty folder cannot be created.</value></data>
+  <data name="AppPaths_InvalidFolderName" xml:space="preserve"><value>The folder name is invalid.</value></data>
+  <data name="Launcher_001" xml:space="preserve"><value>File-lock diagnostic: Unable to start Restart Manager, error code=</value></data>
+  <data name="Launcher_002" xml:space="preserve"><value>File-lock diagnostic: Failed to register file, error code=</value></data>
+  <data name="Launcher_003" xml:space="preserve"><value>File-lock diagnostic: Query failed, error code=</value></data>
+  <data name="Launcher_004" xml:space="preserve"><value>File-lock diagnostic: Restart Manager found no registered locking process (this does not rule out a file lock).</value></data>
+  <data name="Launcher_005" xml:space="preserve"><value>File-lock diagnostic: Failed to read the process list, error code=</value></data>
+  <data name="Launcher_006" xml:space="preserve"><value>File-lock diagnostic: Process=</value></data>
+  <data name="Launcher_007" xml:space="preserve"><value>File-lock diagnostic: PID=</value></data>
+  <data name="Launcher_008" xml:space="preserve"><value>(unable to read process name)</value></data>
+  <data name="Launcher_009" xml:space="preserve"><value>File-lock diagnostic exception: </value></data>
+  <data name="Launcher_010" xml:space="preserve"><value>File-lock diagnostic: Failed to end session, error code=</value></data>
+  <data name="Launcher_011" xml:space="preserve"><value>Unable to create the transparent splash-screen bitmap.</value></data>
+  <data name="Launcher_012" xml:space="preserve"><value>Unable to apply the splash-screen alpha channel.</value></data>
+  <data name="Launcher_013" xml:space="preserve"><value>Failed to apply splash-screen transparency: </value></data>
+  <data name="Launcher_014" xml:space="preserve"><value>Unable to display the splash screen:&#xD;&#xA;</value></data>
+  <data name="Launcher_015" xml:space="preserve"><value>Launcher Error</value></data>
+  <data name="Launcher_016" xml:space="preserve"><value>The embedded splash-screen resource was not found in GMM.exe.</value></data>
+  <data name="Launcher_017" xml:space="preserve"><value>Launcher is starting the main application.</value></data>
+  <data name="Launcher_018" xml:space="preserve"><value>Application path: </value></data>
+  <data name="Launcher_019" xml:space="preserve"><value>Working directory: </value></data>
+  <data name="Launcher_020" xml:space="preserve"><value>Main application assembly not found: </value></data>
+  <data name="Launcher_021" xml:space="preserve"><value>Main application DLL opened; shared read handle retained: </value></data>
+  <data name="Launcher_022" xml:space="preserve"><value>Main application DLL is temporarily locked by another process (Win32 error </value></data>
+  <data name="Launcher_023" xml:space="preserve"><value>); retrying in 500 ms: </value></data>
+  <data name="Launcher_024" xml:space="preserve"><value>The main application DLL is still locked after approximately 10 seconds of retries. See the startup log for file-lock diagnostics.</value></data>
+  <data name="Launcher_025" xml:space="preserve"><value>Main application launch attempt </value></data>
+  <data name="Launcher_026" xml:space="preserve"><value>Main application file is temporarily locked by another process (Win32 error </value></data>
+  <data name="Launcher_027" xml:space="preserve"><value>The main application could not be started after approximately 10 seconds of retries; check the startup log for Win32 errors and locking processes.</value></data>
+  <data name="Launcher_028" xml:space="preserve"><value>Main application process created, PID=</value></data>
+  <data name="Launcher_029" xml:space="preserve"><value>Exception while starting the main application: </value></data>
+  <data name="Launcher_030" xml:space="preserve"><value>Unable to start Game Metadata Manager.&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="Launcher_031" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Log: </value></data>
+  <data name="Launcher_032" xml:space="preserve"><value>Startup Failed</value></data>
+  <data name="Launcher_033" xml:space="preserve"><value>Startup check failed: process handle is null.</value></data>
+  <data name="Launcher_034" xml:space="preserve"><value>Main application exited before its main window appeared, ExitCode=</value></data>
+  <data name="Launcher_035" xml:space="preserve"><value>, runtime=</value></data>
+  <data name="Launcher_036" xml:space="preserve"><value>Game Metadata Manager exited immediately after startup.&#xD;&#xA;Check the startup log:&#xD;&#xA;</value></data>
+  <data name="Launcher_037" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;Exit code: </value></data>
+  <data name="Launcher_038" xml:space="preserve"><value>Main window created, handle=</value></data>
+  <data name="Launcher_039" xml:space="preserve"><value>, startup time=</value></data>
+  <data name="Launcher_040" xml:space="preserve"><value>Splash screen has not been visible for 2 seconds; continuing for </value></data>
+  <data name="Launcher_041" xml:space="preserve"><value>Splash screen display duration=</value></data>
+  <data name="Launcher_042" xml:space="preserve"><value>Timed out waiting for the main window (45 seconds). The process is still running.</value></data>
+  <data name="Launcher_043" xml:space="preserve"><value>Game Metadata Manager has not displayed its main window. Check the startup log:&#xD;&#xA;</value></data>
+  <data name="Launcher_044" xml:space="preserve"><value>Startup Timed Out</value></data>
+  <data name="Launcher_045" xml:space="preserve"><value>Exception while checking main application status: </value></data>
+  <data name="Launcher_046" xml:space="preserve"><value>Error while checking startup status:&#xD;&#xA;</value></data>
 </root>

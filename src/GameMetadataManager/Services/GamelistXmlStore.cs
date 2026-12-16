@@ -19,7 +19,7 @@ public sealed class GamelistXmlStore
         var document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
         var root = document.Root;
         if (root is null || root.Name != "gameList")
-            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
 
         var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
         var games = new List<GameMetadata>();
@@ -63,7 +63,7 @@ public sealed class GamelistXmlStore
         var document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
         var root = document.Root;
         if (root is null || root.Name != "gameList")
-            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
 
         // Prefer full-path matching: filename-only matching can attach metadata to the
         // wrong ROM when two games in different subfolders share the same filename.
@@ -176,7 +176,7 @@ public sealed class GamelistXmlStore
         CancellationToken token = default)
     {
         if (!File.Exists(xmlPath))
-            throw new FileNotFoundException("找不到要更新的 gamelist.xml。", xmlPath);
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0847"), xmlPath);
 
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
         XDocument document;
@@ -186,7 +186,7 @@ public sealed class GamelistXmlStore
 
         var root = document.Root;
         if (root is null || root.Name != "gameList")
-            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
 
         var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
         var gameList = games.ToList();
@@ -227,7 +227,7 @@ public sealed class GamelistXmlStore
         }
 
         if (updated == 0)
-            throw new InvalidDataException("没有找到可对应的游戏记录，未修改原始 gamelist.xml。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0848"));
 
         var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
         var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
@@ -261,7 +261,7 @@ public sealed class GamelistXmlStore
         string xmlPath, CancellationToken token = default)
     {
         if (!File.Exists(xmlPath))
-            throw new FileNotFoundException("找不到要适配的 gamelist.xml。", xmlPath);
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0849"), xmlPath);
 
         var settings = new XmlReaderSettings
         {
@@ -276,7 +276,7 @@ public sealed class GamelistXmlStore
 
         var root = document.Root;
         if (root is null || root.Name != "gameList")
-            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
 
         var descriptions = root.Elements("game")
             .SelectMany(game => game.Elements("desc"))
@@ -327,7 +327,7 @@ public sealed class GamelistXmlStore
         string xmlPath, CancellationToken token = default)
     {
         if (!File.Exists(xmlPath))
-            throw new FileNotFoundException("找不到要还原的 gamelist.xml。", xmlPath);
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0850"), xmlPath);
 
         var settings = new XmlReaderSettings
         {
@@ -342,7 +342,7 @@ public sealed class GamelistXmlStore
 
         var root = document.Root;
         if (root is null || root.Name != "gameList")
-            throw new InvalidDataException("文件不是有效的 ES-DE gamelist.xml（缺少 gameList 根节点）。");
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
 
         var descriptions = root.Elements("game")
             .SelectMany(game => game.Elements("desc"))

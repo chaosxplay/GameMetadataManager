@@ -27,7 +27,7 @@ internal sealed class SourceSettingsForm : UserControl
 
     private sealed record SourceCategory(string Key, string Label)
     {
-        public override string ToString() => UiText.Display(Label);
+        public override string ToString() => UiText.Get(Label);
     }
 
     public SourceSettingsForm(AppSettings settings)
@@ -49,7 +49,7 @@ internal sealed class SourceSettingsForm : UserControl
 
         var categoryGroup = new GroupBox
         {
-            Text = "资料类别（仅对当前来源生效）", Dock = DockStyle.Fill,
+            Text = UiText.Get("SourceSettings_Group_Categories"), Dock = DockStyle.Fill,
             Margin = Padding.Empty, Padding = new Padding(8),
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular),
             ForeColor = Color.FromArgb(45, 55, 72)
@@ -68,14 +68,14 @@ internal sealed class SourceSettingsForm : UserControl
         {
             Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8F),
-            Text = "仅显示当前来源实际支持的资料类型；勾选需要获取的项目。",
+            Text = UiText.Get("SourceSettings_CategoryHint"),
             TextAlign = ContentAlignment.MiddleLeft
         }, 0, 2);
         categoryGroup.Controls.Add(categoryLayout);
 
         var credentials = new GroupBox
         {
-            Text = "当前来源凭据", Dock = DockStyle.Fill,
+            Text = UiText.Get("SourceSettings_Group_Credentials"), Dock = DockStyle.Fill,
             Margin = Padding.Empty, Padding = new Padding(8),
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular),
             ForeColor = Color.FromArgb(45, 55, 72)
@@ -127,14 +127,14 @@ internal sealed class SourceSettingsForm : UserControl
         var provider = _activeProvider ?? "ScreenScraper";
         var definitions = provider switch
         {
-            "ScreenScraper" => new[] { ("UserName", "账号", false), ("UserPassword", "密码", true) },
-            "IGDB" => new[] { ("ClientId", "Client ID", false), ("ClientSecret", "Client Secret", true) },
-            "MobyGames" => new[] { ("ApiKey", "API Key", true) },
+            "ScreenScraper" => new[] { ("UserName", "Credential_Username", false), ("UserPassword", "Credential_Password", true) },
+            "IGDB" => new[] { ("ClientId", "Credential_ClientId", false), ("ClientSecret", "Credential_ClientSecret", true) },
+            "MobyGames" => new[] { ("ApiKey", "Credential_ApiKey", true) },
             "TheGamesDB" => new[] { ("ApiKey", "API Key", true) },
             "ArcadeDB" => Array.Empty<(string, string, bool)>(),
             "GitHub Raw" => Array.Empty<(string, string, bool)>(),
             "GameTDB" => Array.Empty<(string, string, bool)>(),
-            "LaunchBox" => new[] { ("DatabasePath", "Metadata DB 路径", false) },
+            "LaunchBox" => new[] { ("DatabasePath", "Credential_MetadataDbPath", false) },
             "GOG" => Array.Empty<(string, string, bool)>(),
             "Steam" => Array.Empty<(string, string, bool)>(),
             "SteamGridDB" => new[] { ("ApiKey", "API Key", true) },
@@ -155,44 +155,45 @@ internal sealed class SourceSettingsForm : UserControl
             var box = new TextBox
             {
                 Dock = DockStyle.Fill, UseSystemPasswordChar = secret,
-                PlaceholderText = UiText.Display(label), Font = new Font("Microsoft YaHei UI", 9F)
+                PlaceholderText = UiText.Get(label), Font = new Font("Microsoft YaHei UI", 9F)
             };
             if (_settings.ApiCredentials.TryGetValue(provider + "." + key, out var saved)) box.Text = saved;
             _credentialBoxes[key] = box;
             if (provider == "LaunchBox" && key == "DatabasePath")
             {
-                box.PlaceholderText = UiText.Display("双击选择 LaunchBox\\Metadata\\LaunchBox.Metadata.db");
+                box.PlaceholderText = UiText.Get("SourceSettings_LaunchBoxDbPlaceholder");
                 box.DoubleClick += (_, _) =>
                 {
                     using var dialog = new OpenFileDialog
                     {
-                        Title = UiText.Display("选择 LaunchBox Metadata 数据库"),
-                        Filter = "LaunchBox Metadata 数据库|LaunchBox.Metadata.db;*.db|SQLite 数据库|*.db|所有文件|*.*",
+                        Title = UiText.Get("SourceSettings_LaunchBoxDbDialogTitle"),
+                        Filter = UiText.Get("SourceSettings_LaunchBoxDbFilter"),
                         CheckFileExists = true
                     };
                     if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
                         box.Text = dialog.FileName;
                 };
             }
-            layout.Controls.Add(new Label { Text = UiText.Display(label + "："), AutoSize = true, Anchor = AnchorStyles.Left }, 0, i);
+            layout.Controls.Add(new Label { Text = UiText.Get(label) + ":", AutoSize = true, Anchor = AnchorStyles.Left }, 0, i);
             layout.Controls.Add(box, 1, i);
         }
-        var note = provider switch
+        var noteKey = provider switch
         {
-            "ScreenScraper" => "个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。",
-            "TheGamesDB" => "需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。",
+            "ScreenScraper" => "SourceSettings_Note_ScreenScraper",
+            "TheGamesDB" => "SourceSettings_Note_TheGamesDB",
             "IGDB" => "",
-            "MobyGames" => "需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。",
-            "ArcadeDB" => "无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。",
-            "GitHub Raw" => "无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。",
-            "GameTDB" => "无需 API Key。支持 NDS、3DS、Wii 和 GameCube；从 ROM 头部读取 Game Code / Disc ID 后精确查找官方封面。Wii U、Switch 正在评估可靠的 Title ID 读取方式。",
-            "LaunchBox" => "无需账号或 API Key。首次使用时自动下载 LaunchBox 官方 Metadata.zip 并缓存数据库（下载量可能超过 100 MB）；也可双击输入框选择本机 LaunchBox.Metadata.db。",
-            "GOG" => "无需 API Key。通过 GOG 商店目录搜索游戏并读取公开商品资料和图片；GOG 未提供面向第三方的正式公开刮削 API，接口可能调整。",
-            "Steam" => "无需 API Key。使用 Valve Steam 商店搜索与 appdetails 接口读取 PC 游戏资料、封面和截图；不是 SteamDB 网页爬取。",
-            "SteamGridDB" => "需要免费的 SteamGridDB API Key。提供 Grid 封面、Hero 背景、Logo 和 Icon 等社区图片；不提供完整游戏文字资料。",
-            "HFSDB" => "HFSDB 尚未接入实际查询和媒体下载功能。",
-            _ => "请填写该来源提供的 API 凭据。"
+            "MobyGames" => "SourceSettings_Note_MobyGames",
+            "ArcadeDB" => "SourceSettings_Note_ArcadeDB",
+            "GitHub Raw" => "SourceSettings_Note_GitHubRaw",
+            "GameTDB" => "SourceSettings_Note_GameTDB",
+            "LaunchBox" => "SourceSettings_Note_LaunchBox",
+            "GOG" => "SourceSettings_Note_GOG",
+            "Steam" => "SourceSettings_Note_Steam",
+            "SteamGridDB" => "SourceSettings_Note_SteamGridDB",
+            "HFSDB" => "SourceSettings_Note_HFSDB",
+            _ => "SourceSettings_Note_Default"
         };
+        var note = noteKey;
         layout.RowCount = definitions.Length + (string.IsNullOrWhiteSpace(note) ? 1 : 2);
         var testButtonRow = definitions.Length;
         if (!string.IsNullOrWhiteSpace(note))
@@ -200,7 +201,7 @@ internal sealed class SourceSettingsForm : UserControl
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
             var noteLabel = new Label
             {
-                Text = UiText.Display(note), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
+                Text = UiText.Get(note), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
                 Font = new Font("Microsoft YaHei UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft,
                 AutoEllipsis = false, Padding = new Padding(2, 2, 2, 2)
             };
@@ -219,7 +220,7 @@ internal sealed class SourceSettingsForm : UserControl
 
         var testButton = new Button
         {
-            Text = UiText.Display("测试连接"),
+            Text = UiText.Get("SourceSettings_Button_TestConnection"),
             Width = 110,
             Height = 30,
             Anchor = AnchorStyles.Left,
@@ -239,7 +240,7 @@ internal sealed class SourceSettingsForm : UserControl
         var provider = _activeProvider ?? "ScreenScraper";
         button.Enabled = false;
         var oldText = button.Text;
-        button.Text = UiText.Display("正在测试…");
+        button.Text = UiText.Get("SourceSettings_Button_Testing");
         try
         {
             string message;
@@ -266,7 +267,7 @@ internal sealed class SourceSettingsForm : UserControl
                     using (var response = await http.GetAsync("https://raw.githubusercontent.com/libretro-thumbnails/libretro-thumbnails/master/README.md", HttpCompletionOption.ResponseHeadersRead))
                     {
                         response.EnsureSuccessStatusCode();
-                        message = "libretro-thumbnails 官方 GitHub Raw 服务连接成功。";
+                        message = UiText.Get("SourceSettings_Result_GitHubRaw");
                     }
                     break;
                 case "LaunchBox":
@@ -274,7 +275,7 @@ internal sealed class SourceSettingsForm : UserControl
                     using (var launchBoxHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(10)))
                     {
                         var databasePath = await launchBox.EnsureDatabaseAsync(launchBoxHttp);
-                        message = "LaunchBox Metadata 数据库可读取。\r\n" + databasePath;
+                        message = UiText.Format("SourceSettings_Result_LaunchBoxDb", databasePath);
                     }
                     break;
                 case "GOG":
@@ -282,7 +283,7 @@ internal sealed class SourceSettingsForm : UserControl
                     using (var gogResponse = await gogHttp.GetAsync("https://embed.gog.com/games/ajax/filtered?mediaType=game&limit=1&search=The%20Witcher", HttpCompletionOption.ResponseHeadersRead))
                     {
                         gogResponse.EnsureSuccessStatusCode();
-                        message = "GOG 商店目录连接成功。";
+                        message = UiText.Get("SourceSettings_Result_GOG");
                     }
                     break;
                 case "Steam":
@@ -290,19 +291,19 @@ internal sealed class SourceSettingsForm : UserControl
                     using (var steamResponse = await steamHttp.GetAsync("https://store.steampowered.com/api/storesearch/?term=Portal&l=english&cc=US", HttpCompletionOption.ResponseHeadersRead))
                     {
                         steamResponse.EnsureSuccessStatusCode();
-                        message = "Steam 商店搜索接口连接成功。";
+                        message = UiText.Get("SourceSettings_Result_Steam");
                     }
                     break;
                 case "SteamGridDB":
                     var steamGridKey = _credentialBoxes.TryGetValue("ApiKey", out var steamGridKeyBox) ? steamGridKeyBox.Text.Trim() : "";
-                    if (string.IsNullOrWhiteSpace(steamGridKey)) throw new InvalidOperationException("请先填写 SteamGridDB API Key。");
+                    if (string.IsNullOrWhiteSpace(steamGridKey)) throw new InvalidOperationException(UiText.Get("SourceSettings_Error_SteamGridDBKey"));
                     using (var gridHttp = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
                     using (var gridRequest = new HttpRequestMessage(HttpMethod.Get, "https://www.steamgriddb.com/api/v2/search/autocomplete/Portal"))
                     {
                         gridRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", steamGridKey);
                         using var gridResponse = await gridHttp.SendAsync(gridRequest);
                         gridResponse.EnsureSuccessStatusCode();
-                        message = "SteamGridDB API Key 有效，接口连接成功。";
+                        message = UiText.Get("SourceSettings_Result_SteamGridDB");
                     }
                     break;
                 case "GameTDB":
@@ -310,35 +311,35 @@ internal sealed class SourceSettingsForm : UserControl
                     using (var response = await http.GetAsync("https://www.gametdb.com/DS", HttpCompletionOption.ResponseHeadersRead))
                     {
                         response.EnsureSuccessStatusCode();
-                        message = "GameTDB 数据库连接成功。";
+                        message = UiText.Get("SourceSettings_Result_GameTDB");
                     }
                     break;
                 case "ArcadeDB":
                     if (LocalizedMessageBox.Show(this,
-                        "Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？",
-                        UiText.Display("ArcadeDB 使用确认"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                        UiText.Get("SourceSettings_ArcadeDB_Consent"),
+                        UiText.Get("SourceSettings_ArcadeDB_ConsentTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     {
-                        message = "请先联系 Arcade Database 维护者，再测试或使用该资料来源。";
+                        message = UiText.Get("SourceSettings_ArcadeDB_ContactFirst");
                         break;
                     }
                     using (var client = new ArcadeDbClient(_settings))
                     {
                         var result = await client.LookupRomSetAsync("arcade", "pacman.zip");
                         message = result is null
-                            ? "ArcadeDB 服务连接成功，但未返回 pacman 测试记录。"
-                            : "ArcadeDB 连接成功，已取得 pacman 测试记录。";
+                            ? UiText.Get("SourceSettings_ArcadeDB_NoTestRecord")
+                            : UiText.Get("SourceSettings_ArcadeDB_TestRecord");
                     }
                     break;
                 default:
-                    throw new NotSupportedException($"{provider} 尚未接入可用的连接测试。");
+                    throw new NotSupportedException(UiText.Format("SourceSettings_Error_TestNotSupported", provider));
             }
 
-            LocalizedMessageBox.Show(this, message, provider + " " + UiText.Display("连接测试"),
+            LocalizedMessageBox.Show(this, message, UiText.Format("SourceSettings_Title_ConnectionTest", provider),
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            LocalizedMessageBox.Show(this, ex.Message, provider + " " + UiText.Display("连接测试失败"),
+            LocalizedMessageBox.Show(this, ex.Message, UiText.Format("SourceSettings_Title_ConnectionTestFailed", provider),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
@@ -376,7 +377,7 @@ internal sealed class SourceSettingsForm : UserControl
                 return;
             }
 
-            _providerDescriptionLabel.Text = UiText.Display(definition.Description);
+            _providerDescriptionLabel.Text = UiText.Get(definition.Description);
             foreach (var category in definition.Categories)
                 _categoryList.Items.Add(new SourceCategory(category.Key, category.Label));
 

@@ -9,7 +9,7 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
-        WriteStartupTrace("主程序入口已执行。");
+        WriteStartupTrace(UiText.Get("Startup_Entry"));
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => ReportFatalError(e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
@@ -26,12 +26,12 @@ internal static class Program
             {
                 savedSettings.UiLanguage = DetectSystemUiLanguage();
                 settingsStore.SaveAsync(savedSettings).GetAwaiter().GetResult();
-                WriteStartupTrace("首次运行或未设置界面语言，已根据 Windows 用户界面语言自动选择并保存：" + savedSettings.UiLanguage);
+                WriteStartupTrace(UiText.Format("Startup_FirstRunLanguage", savedSettings.UiLanguage));
             }
             else
             {
                 savedSettings.UiLanguage = configuredLanguage;
-                WriteStartupTrace("从 conf/gui-settings.json 读取界面语言：" + configuredLanguage);
+                WriteStartupTrace(UiText.Format("Startup_ConfiguredLanguage", configuredLanguage));
             }
 
             var uiCulture = new CultureInfo(savedSettings.UiLanguage switch { "zh-TW" => "zh-TW", "en" => "en", _ => "zh-CN" });
@@ -39,11 +39,11 @@ internal static class Program
             CultureInfo.CurrentUICulture = uiCulture;
             Thread.CurrentThread.CurrentUICulture = uiCulture;
             WriteStartupTrace("UI language: " + uiCulture.Name);
-            WriteStartupTrace("正在初始化 WinForms。");
+            WriteStartupTrace(UiText.Get("Startup_InitializeWinForms"));
             ApplicationConfiguration.Initialize();
-            WriteStartupTrace("WinForms 初始化完成，正在创建主窗口。");
+            WriteStartupTrace(UiText.Get("Startup_WinFormsInitialized"));
             Application.Run(new MainForm());
-            WriteStartupTrace("主窗口消息循环已正常结束。");
+            WriteStartupTrace(UiText.Get("Startup_MessageLoopEnded"));
         }
         catch (Exception ex)
         {
@@ -73,7 +73,7 @@ internal static class Program
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
-            WriteStartupTrace("读取已保存的界面语言失败，将回退到系统语言检测：" + ex.Message);
+            WriteStartupTrace(UiText.Format("Startup_ReadLanguageFailed", ex.Message));
             return null;
         }
     }
@@ -114,7 +114,7 @@ internal static class Program
             var folder = Path.Combine(AppPaths.ConfDirectory, "Logs");
             Directory.CreateDirectory(folder);
             var path = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
-            File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [主程序] {message}{Environment.NewLine}");
+            File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [{UiText.Get("Startup_MainTag")}] {message}{Environment.NewLine}");
         }
         catch
         {
@@ -123,7 +123,7 @@ internal static class Program
                 var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameMetadataManager", "Logs");
                 Directory.CreateDirectory(folder);
                 var path = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
-                File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [主程序] {message}{Environment.NewLine}");
+                File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [{UiText.Get("Startup_MainTag")}] {message}{Environment.NewLine}");
             }
             catch { }
         }
@@ -131,7 +131,7 @@ internal static class Program
 
     internal static void ReportFatalError(Exception exception)
     {
-        WriteStartupTrace("捕获到启动异常：" + exception);
+        WriteStartupTrace(UiText.Format("Startup_UnhandledException", exception));
 
         string? logPath = null;
         try
@@ -140,7 +140,7 @@ internal static class Program
             Directory.CreateDirectory(folder);
             logPath = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
             File.AppendAllText(logPath,
-                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] 主程序发生未处理异常：\r\n{exception}\r\n\r\n");
+                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {UiText.Format("Startup_MainUnhandledException", exception)}");
         }
         catch (Exception logException)
         {
@@ -152,8 +152,8 @@ internal static class Program
                 Directory.CreateDirectory(folder);
                 logPath = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
                 File.AppendAllText(logPath,
-                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] 主程序发生未处理异常：\r\n{exception}\r\n" +
-                    $"写入程序目录日志失败：\r\n{logException}\r\n\r\n");
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {UiText.Format("Startup_MainUnhandledException", exception)}" +
+                    UiText.Format("Startup_LogWriteFailed", logException));
             }
             catch
             {
@@ -161,12 +161,12 @@ internal static class Program
             }
         }
 
-        var message = $"程序遇到错误，无法继续运行。\r\n\r\n{exception.Message}";
+        var message = UiText.Format("Startup_FatalMessage", exception.Message);
         if (!string.IsNullOrWhiteSpace(logPath))
-            message += $"\r\n\r\n日志位置：{logPath}";
+            message += UiText.Format("Startup_LogPath", logPath);
         else
-            message += "\r\n\r\n日志文件也无法创建，请检查程序目录权限。";
-        MessageBox.Show(UiText.Display(message), UiText.Display("游戏资料管理器 - 启动错误"),
+            message += UiText.Get("Startup_LogUnavailable");
+        MessageBox.Show(message, UiText.Get("Startup_FatalCaption"),
             MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 }

@@ -148,16 +148,16 @@ public sealed class PcStoreClient : IDisposable
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
-            throw new InvalidOperationException("SteamGridDB 需要 API Key。请在 SteamGridDB 官网个人设置中创建并填写 API Key。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0844"));
 
         using var request = new HttpRequestMessage(HttpMethod.Get,
             "https://www.steamgriddb.com/api/v2/search/autocomplete/" + Uri.EscapeDataString(title));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
         using var response = await _http.SendAsync(request, cancellationToken);
         if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-            throw new HttpRequestException("SteamGridDB API Key 无效或已失效（HTTP 401）。", null, response.StatusCode);
+            throw new HttpRequestException(GameMetadataManager.UiText.Get("PcStoreClient_Message_001"), null, response.StatusCode);
         if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
-            throw new HttpRequestException("SteamGridDB 请求频率已达到限制（HTTP 429）。", null, response.StatusCode);
+            throw new HttpRequestException(GameMetadataManager.UiText.Get("Legacy_0845"), null, response.StatusCode);
         response.EnsureSuccessStatusCode();
         using var document = await JsonDocument.ParseAsync(
             await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
@@ -170,7 +170,7 @@ public sealed class PcStoreClient : IDisposable
         var exactMatches = candidates.Where(item =>
             GameNameMatcher.NormalizeTitle(ReadString(item, "name")) == normalizedTitle).ToArray();
         if (exactMatches.Length == 0 && candidates.Length > 1)
-            throw new InvalidOperationException("SteamGridDB 返回多个相似游戏，但没有标题完全匹配项。为避免下载错误游戏的图片，请先确认 ROM 对应的游戏名称。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("PcStoreClient_Message_002"));
         var selected = exactMatches.Length > 0 ? exactMatches[0] : candidates[0];
         var gameId = ReadString(selected, "id");
         if (string.IsNullOrWhiteSpace(gameId)) return new Dictionary<string, string>();

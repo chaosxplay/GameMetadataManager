@@ -22,8 +22,7 @@ internal static class UiText
     public static string Get(string key)
     {
         var value = Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
-        // Language names are intentionally displayed in their own native scripts,
-        // regardless of the currently selected UI language.
+        // Language names are intentionally displayed in their own native scripts.
         if (key is "Language_Simplified" or "Language_TraditionalTaiwan" or "Language_English")
             return value;
         return CultureInfo.CurrentUICulture.Name.Equals("zh-TW", StringComparison.OrdinalIgnoreCase)
@@ -33,6 +32,21 @@ internal static class UiText
 
     public static string Format(string key, params object?[] args) =>
         string.Format(CultureInfo.CurrentUICulture, Get(key), args);
+
+    // Used for external payload matching and model prompts whose language must remain stable.
+    public static string GetInvariant(string key) =>
+        Resources.GetString(key, CultureInfo.GetCultureInfo("zh-CN")) ?? key;
+
+    public static string FormatInvariant(string key, params object?[] args) =>
+        string.Format(CultureInfo.InvariantCulture, GetInvariant(key), args);
+
+    public static string Normalize(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return value ?? string.Empty;
+        return CultureInfo.CurrentUICulture.Name.Equals("zh-TW", StringComparison.OrdinalIgnoreCase)
+            ? ToTraditionalChinese(value)
+            : value;
+    }
 
     public static string ToTraditionalChinese(string? value)
     {
@@ -53,51 +67,15 @@ internal static class UiText
         catch (EntryPointNotFoundException) { return value; }
     }
 
-    private static readonly Lazy<IReadOnlyDictionary<string, string>> LegacyMap =
-        new(LoadLegacyMap);
-
-    private static readonly Lazy<IReadOnlyList<KeyValuePair<string, string>>> EnglishLegacyTranslations =
-        new(() => LegacyMap.Value
-            .Select(pair => new KeyValuePair<string, string>(
-                pair.Key,
-                Resources.GetString(pair.Value, CultureInfo.GetCultureInfo("en")) ?? string.Empty))
-            .Where(pair => !string.IsNullOrEmpty(pair.Value))
-            .OrderByDescending(pair => pair.Key.Length)
-            .ToArray());
-
-    private static IReadOnlyDictionary<string, string> LoadLegacyMap()
-    {
-        using var stream = typeof(UiText).Assembly.GetManifestResourceStream(
-            "GameMetadataManager.Localization.legacy-map.json")
-            ?? throw new InvalidOperationException("The embedded localization map is missing.");
-        return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(stream)
-            ?? throw new InvalidOperationException("The embedded localization map is invalid.");
-    }
-
-    public static string Display(string? value)
-    {
-        if (string.IsNullOrEmpty(value)) return value ?? string.Empty;
-        if (string.Equals(CultureInfo.CurrentUICulture.Name, "en", StringComparison.OrdinalIgnoreCase) ||
-            CultureInfo.CurrentUICulture.Name.StartsWith("en-", StringComparison.OrdinalIgnoreCase))
-        {
-            foreach (var pair in EnglishLegacyTranslations.Value)
-                value = value.Replace(pair.Key, pair.Value, StringComparison.Ordinal);
-            return value;
-        }
-        if (!string.Equals(CultureInfo.CurrentUICulture.Name, "zh-TW", StringComparison.OrdinalIgnoreCase))
-            return value;
-        return ToTraditionalChinese(value);
-    }
-
     public static void ApplyLanguage(Control root)
     {
         if (root is not ComboBox)
-            root.Text = Display(root.Text);
+            root.Text = Normalize(root.Text);
         if (root is TextBox textBox)
-            textBox.PlaceholderText = Display(textBox.PlaceholderText);
+            textBox.PlaceholderText = Normalize(textBox.PlaceholderText);
         if (root is ListView listView)
             foreach (ColumnHeader column in listView.Columns)
-                column.Text = Display(column.Text);
+                column.Text = Normalize(column.Text);
         if (root.ContextMenuStrip is not null)
             ApplyLanguage(root.ContextMenuStrip);
         if (root is ToolStrip toolStrip)
@@ -109,13 +87,11 @@ internal static class UiText
 
     private static void ApplyLanguage(ToolStripItem item)
     {
-        item.Text = Display(item.Text);
+        item.Text = Normalize(item.Text);
         if (item is ToolStripDropDownItem dropDown)
             foreach (ToolStripItem child in dropDown.DropDownItems)
                 ApplyLanguage(child);
     }
 
     public static void ApplyTraditional(Control root) => ApplyLanguage(root);
-
-
 }
