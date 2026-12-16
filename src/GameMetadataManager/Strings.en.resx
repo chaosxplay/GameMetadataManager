@@ -1022,4 +1022,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="ScreenScraper_ResponseType_MalformedJson" xml:space="preserve"><value>JSON-like content with invalid or incomplete syntax</value></data>
   <data name="ScreenScraper_ResponseType_PlainText" xml:space="preserve"><value>Plain text or another non-JSON response</value></data>
   <data name="ScreenScraper_ResponsePreview_Empty" xml:space="preserve"><value>(no printable response content)</value></data>
+  <data name="Runtime_FolderNotSelected" xml:space="preserve"><value>No ROM folder selected yet</value></data>
+  <data name="Runtime_PlatformUndetermined" xml:space="preserve"><value>Could not be determined</value></data>
+  <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>Current working list:</value></data>
+  <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>Save the current list first?</value></data>
 </root>
