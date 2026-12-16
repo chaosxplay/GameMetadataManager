@@ -1530,8 +1530,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         else if (unknownGames.Length > 0)
         {
             ShowMessage(this,
-                $"当前有 {unknownGames.Length} 个游戏的平台仍为 unknown，程序无法判断应加载哪一份 RomNameCN 数据。\r\n\r\n请先在本页顶部“游戏平台”下拉框中明确选择游戏平台，然后再点击“匹配中文名称”。不会再尝试下载或查找 unknown.csv。",
-                "需要指定游戏平台", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                UiText.Format("RomNameCN_UnknownPlatform_Prompt", unknownGames.Length),
+                UiText.Get("RomNameCN_UnknownPlatform_Title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             _localizationPlatformBox.Focus();
             return;
         }
