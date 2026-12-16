@@ -463,4 +463,5 @@ Content-Type：{1}
   <data name="Prompt_ScanRomFolderFirst" xml:space="preserve"><value>請先掃描 ROM 目錄。</value></data>
   <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM 檔案不存在</value></data>
   <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB 需要 API Key。請先在「資料來源」頁面填寫 API Key，再開始刮削。</value></data>
+  <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>尚未載入 gamelist.xml</value></data>
 </root>
