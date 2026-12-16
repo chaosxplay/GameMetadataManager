@@ -3311,8 +3311,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var client = tgdb;
             if (client is null) return null;
-            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => client.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
+            var candidates = await SearchTheGamesDbCandidatesAsync(
+                original, searchTerm, platformId, client, cancellationToken);
             if (candidates.Count == 0) return null;
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
@@ -3423,6 +3423,64 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         throw new NotSupportedException(UiText.Format("MainForm_Message_102", provider));
+    }
+
+    private async Task<IReadOnlyList<TheGamesDbGame>> SearchTheGamesDbCandidatesAsync(
+        GameMetadata game, string fallbackSearchTerm, string platformId,
+        TheGamesDbClient client, CancellationToken cancellationToken)
+    {
+        var searchTerms = new List<string>();
+        void AddTerm(string value)
+        {
+            var term = GameNameMatcher.CleanTitle(value);
+            if (term.Length >= 2 && !searchTerms.Contains(term, StringComparer.OrdinalIgnoreCase))
+                searchTerms.Add(term);
+        }
+
+        // Keep the raw ROM title first, then search a canonical title with
+        // release/language suffixes removed. Natural full-text search can
+        // return games matching only one generic word, so add a distinctive
+        // trailing-token phrase as a separate recall query (e.g. "Ghost Sparta").
+        AddTerm(fallbackSearchTerm);
+        var titleVariants = GameNameMatcher.BuildTitleCandidates(fallbackSearchTerm);
+        foreach (var variant in titleVariants) AddTerm(variant);
+        var canonical = titleVariants.LastOrDefault() ?? fallbackSearchTerm;
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "and", "for", "with", "from", "into", "onto", "over",
+            "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
+        };
+        var tokens = System.Text.RegularExpressions.Regex.Split(
+                GameNameMatcher.CleanTitle(canonical), @"[^\p{L}\p{N}]+")
+            .Where(token => token.Length >= 2 && !ignored.Contains(token))
+            .ToArray();
+        if (tokens.Length >= 2) AddTerm(string.Join(" ", tokens));
+        if (tokens.Length >= 3) AddTerm(string.Join(" ", tokens.TakeLast(2)));
+
+        var results = new List<TheGamesDbGame>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var term in searchTerms)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var matches = await client.SearchGamesAsync(term, platformId, cancellationToken);
+            var beforeCount = results.Count;
+            foreach (var match in matches)
+            {
+                if (!string.IsNullOrWhiteSpace(match.Id) && seen.Add(match.Id))
+                    results.Add(match);
+            }
+            Log(UiText.Format("MainForm_Message_110", platformId, term,
+                matches.Count, results.Count - beforeCount, results.Count));
+        }
+
+        var relevant = results.Where(candidate => GameNameMatcher.IsPlausibleCandidate(
+            searchTerms,
+            (candidate.AlternateTitles ?? Array.Empty<string>()).Append(candidate.Title))).ToArray();
+        return relevant
+            .OrderByDescending(candidate => GameNameMatcher.ScoreBest(
+                searchTerms, (candidate.AlternateTitles ?? Array.Empty<string>()).Append(candidate.Title)))
+            .ThenBy(candidate => candidate.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
     }
 
     private ScreenScraperGame? SelectExternalCandidate(

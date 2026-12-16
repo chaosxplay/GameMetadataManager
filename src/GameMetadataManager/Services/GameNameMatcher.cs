@@ -100,7 +100,37 @@ public static class GameNameMatcher
             IsLanguageTag(match.Groups[1].Value) ? " " : match.Value);
         Add(withoutLanguageTags);
 
+        // ROM filenames frequently append release/language markers without
+        // parentheses (for example "Crisis Core Final Fantasy VII Chinese",
+        // "Ridge Racer 2 EU" or "Patapon CN"). Keep the original query first,
+        // then progressively remove only recognized trailing tags so the
+        // provider can still find the canonical database title.
+        var withoutTrailingTags = StripTrailingReleaseTags(withoutLanguageTags);
+        Add(withoutTrailingTags);
+
         return candidates;
+    }
+
+    private static string StripTrailingReleaseTags(string value)
+    {
+        var result = value.Trim();
+        var suffixTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "USA", "US", "EU", "EUR", "Europe", "JP", "Japan", "World",
+            "Asia", "CN", "CHN", "China", "Chinese", "CHS", "CHT",
+            "SimplifiedChinese", "TraditionalChinese", "En", "English",
+            "Fr", "French", "De", "German", "Es", "Spanish", "It",
+            "Italian", "Ja", "Japanese", "Ko", "Korean", "RevA", "RevB"
+        };
+
+        while (true)
+        {
+            var match = Regex.Match(result, @"(?:[\s._-]+|(?<=[0-9]))(?<tag>[\p{L}0-9]+)$");
+            if (!match.Success || !suffixTags.Contains(match.Groups["tag"].Value))
+                break;
+            result = result[..match.Index].TrimEnd();
+        }
+        return result;
     }
 
     /// <summary>Normalizes punctuation and spacing without deleting subtitles.</summary>
@@ -147,6 +177,47 @@ public static class GameNameMatcher
             .Replace("ī", "ii", StringComparison.OrdinalIgnoreCase);
         return new string(normalized.Where(char.IsLetterOrDigit)
             .Select(char.ToLowerInvariant).ToArray());
+    }
+
+    /// <summary>
+    /// Rejects broad full-text search hits that share only a generic word with
+    /// the requested title. A single-token candidate is retained only when
+    /// that complete title token is present in the query (for example "Exit"
+    /// as a related result for "Exit 2").
+    /// </summary>
+    public static bool IsPlausibleCandidate(
+        IEnumerable<string> searchTerms, IEnumerable<string> candidateTitles)
+    {
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "and", "for", "with", "from", "into", "onto", "over",
+            "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
+        };
+        static string[] MeaningfulTokens(string value, HashSet<string> ignored) =>
+            Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\p{L}\p{N}]+")
+                .Where(token => token.Length >= 2 && !ignored.Contains(token))
+                .Distinct(StringComparer.Ordinal).ToArray();
+
+        foreach (var term in searchTerms.Where(value => !string.IsNullOrWhiteSpace(value)))
+        {
+            var queryTokens = MeaningfulTokens(term, ignored);
+            if (queryTokens.Length == 0) continue;
+            var querySet = queryTokens.ToHashSet(StringComparer.Ordinal);
+            foreach (var title in candidateTitles.Where(value => !string.IsNullOrWhiteSpace(value)))
+            {
+                if (Score(term, title) >= 0.88) return true;
+                var candidateTokens = MeaningfulTokens(title, ignored);
+                if (candidateTokens.Length == 0) continue;
+                var overlap = candidateTokens.Count(querySet.Contains);
+                if (candidateTokens.Length == 1 && candidateTokens[0].Length >= 4 && overlap == 1)
+                    return true;
+                if (overlap >= 2 &&
+                    (double)overlap / queryTokens.Length >= 0.40 &&
+                    (double)overlap / candidateTokens.Length >= 0.50)
+                    return true;
+            }
+        }
+        return false;
     }
 
     public static double Score(string left, string right)

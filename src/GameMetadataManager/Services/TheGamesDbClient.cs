@@ -112,6 +112,11 @@ public sealed class TheGamesDbClient : IDisposable
             ["fields"] = GameFields,
             ["include"] = "platform",
             ["filter[platform]"] = platformId,
+            // TGDB's natural mode performs full-text matching and is more
+            // tolerant of ROM-name ordering/wording than its default mode.
+            // Candidate ranking remains local, so broader API results do not
+            // lower the automatic-match confidence threshold.
+            ["mode"] = "natural",
             ["page"] = "0"
         };
 
