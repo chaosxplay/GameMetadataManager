@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Nodes;
 
 namespace GameMetadataManager.Services;
 
@@ -30,6 +31,7 @@ public sealed class AppSettings
 
 public sealed class SettingsStore
 {
+    private static readonly SemaphoreSlim SaveGate = new(1, 1);
     private readonly string _path = AppPaths.SettingsFilePath;
 
     public async Task<AppSettings> LoadAsync()
@@ -119,48 +121,108 @@ public sealed class SettingsStore
         catch (IOException) { return new AppSettings(); }
     }
 
+    public async Task SaveLastRomFolderAsync(string folder, string? platformId = null)
+    {
+        if (string.IsNullOrWhiteSpace(folder))
+            throw new ArgumentException("ROM folder path cannot be empty.", nameof(folder));
+
+        var normalizedFolder = Path.GetFullPath(folder);
+        await SaveGate.WaitAsync();
+        try
+        {
+            JsonObject document;
+            if (File.Exists(_path))
+            {
+                var existingJson = await File.ReadAllTextAsync(_path);
+                document = JsonNode.Parse(existingJson) as JsonObject
+                    ?? throw new InvalidDataException("The settings file root must be a JSON object.");
+            }
+            else
+            {
+                document = JsonSerializer.SerializeToNode(new AppSettings())!.AsObject();
+            }
+
+            document["LastRomFolder"] = normalizedFolder;
+            if (platformId is not null)
+                document["LastPlatformId"] = platformId;
+
+            await WriteJsonAtomicallyAsync(document.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        }
+        finally
+        {
+            SaveGate.Release();
+        }
+    }
+
     public async Task SaveAsync(AppSettings settings)
     {
-        settings.ApiCredentials ??= new Dictionary<string, string>();
-        settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-        settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-        settings.EnabledMetadataSources ??= ["ScreenScraper"];
-        settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
-            ? "ScreenScraper" : settings.LastSelectedMetadataSource;
-        if (settings.ApiCredentials.Count == 0)
-            settings.EncryptedApiCredentials = "";
-        else
+        await SaveGate.WaitAsync();
+        try
         {
-            var plaintext = JsonSerializer.SerializeToUtf8Bytes(settings.ApiCredentials);
-            try
+            // Preserve the latest folder/platform values: UI settings dialogs may save
+            // an older in-memory snapshot after a folder scan has completed.
+            if (File.Exists(_path))
             {
-                settings.EncryptedApiCredentials = Convert.ToBase64String(CredentialProtection.Protect(plaintext));
+                using var existingDocument = JsonDocument.Parse(await File.ReadAllTextAsync(_path));
+                if (existingDocument.RootElement.TryGetProperty("LastRomFolder", out var savedFolder) &&
+                    savedFolder.ValueKind == JsonValueKind.String)
+                    settings.LastRomFolder = savedFolder.GetString() ?? "";
+                if (existingDocument.RootElement.TryGetProperty("LastPlatformId", out var savedPlatform) &&
+                    savedPlatform.ValueKind == JsonValueKind.String)
+                    settings.LastPlatformId = savedPlatform.GetString() ?? "";
             }
-            finally { CryptographicOperations.ZeroMemory(plaintext); }
-        }
 
-        if (string.IsNullOrEmpty(settings.ProxyPassword))
-            settings.EncryptedProxyPassword = "";
-        else
+            settings.ApiCredentials ??= new Dictionary<string, string>();
+            settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            settings.EnabledMetadataSources ??= ["ScreenScraper"];
+            settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
+                ? "ScreenScraper" : settings.LastSelectedMetadataSource;
+            if (settings.ApiCredentials.Count == 0)
+                settings.EncryptedApiCredentials = "";
+            else
+            {
+                var plaintext = JsonSerializer.SerializeToUtf8Bytes(settings.ApiCredentials);
+                try
+                {
+                    settings.EncryptedApiCredentials = Convert.ToBase64String(CredentialProtection.Protect(plaintext));
+                }
+                finally { CryptographicOperations.ZeroMemory(plaintext); }
+            }
+
+            if (string.IsNullOrEmpty(settings.ProxyPassword))
+                settings.EncryptedProxyPassword = "";
+            else
+            {
+                var proxyPasswordBytes = Encoding.UTF8.GetBytes(settings.ProxyPassword);
+                try
+                {
+                    settings.EncryptedProxyPassword = Convert.ToBase64String(CredentialProtection.Protect(proxyPasswordBytes));
+                }
+                finally { CryptographicOperations.ZeroMemory(proxyPasswordBytes); }
+            }
+
+            await WriteJsonAtomicallyAsync(JsonSerializer.Serialize(settings,
+                new JsonSerializerOptions { WriteIndented = true }));
+        }
+        finally
         {
-            var proxyPasswordBytes = Encoding.UTF8.GetBytes(settings.ProxyPassword);
-            try
-            {
-                settings.EncryptedProxyPassword = Convert.ToBase64String(CredentialProtection.Protect(proxyPasswordBytes));
-            }
-            finally { CryptographicOperations.ZeroMemory(proxyPasswordBytes); }
+            SaveGate.Release();
         }
+    }
 
+    private async Task WriteJsonAtomicallyAsync(string json)
+    {
         var directory = Path.GetDirectoryName(_path)!;
         Directory.CreateDirectory(directory);
         var tempPath = Path.Combine(directory, $".settings.{Guid.NewGuid():N}.tmp");
         try
         {
+            var bytes = Encoding.UTF8.GetBytes(json);
             await using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 16 * 1024, FileOptions.Asynchronous | FileOptions.WriteThrough))
             {
-                await JsonSerializer.SerializeAsync(stream, settings,
-                    new JsonSerializerOptions { WriteIndented = true });
+                await stream.WriteAsync(bytes);
                 await stream.FlushAsync();
             }
             File.Move(tempPath, _path, true);
