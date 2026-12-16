@@ -78,6 +78,7 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
+        _videoPlayer.DiagnosticMessage += message => Log(message);
         FormClosed += (_, _) => DisposeVideoPlayer();
         UiText.ApplyLanguage(this);
         UpdateWindowTitle(); // Keep the title independent from general control localization.
