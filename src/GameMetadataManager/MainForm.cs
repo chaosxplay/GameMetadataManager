@@ -3268,7 +3268,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 original, steamGridSearchTitle, platformId))
             {
                 media = await client.GetSteamGridMediaAsync(
-                    titleCandidate, apiKey, categories, cancellationToken);
+                    titleCandidate, apiKey, categories, cancellationToken,
+                    GameNameMatcher.BuildSearchTerms(original, steamGridSearchTitle, platformId));
                 if (media.Count == 0) continue;
                 matchedTitle = titleCandidate;
                 if (!titleCandidate.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
