@@ -2074,8 +2074,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         var answer = ShowMessage(this,
-            $"本次刮削成功：{scrapedCount} 个游戏。\r\n\r\n是否立即更新并保存该平台的 gamelist.xml？\r\n\r\n{(string.IsNullOrWhiteSpace(path) ? "尚未确定保存路径。" : path)}",
-            "是否保存平台 gamelist.xml", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            UiText.Format("Dialog_ScrapeCompleted_SavePlatform", scrapedCount,
+                string.IsNullOrWhiteSpace(path) ? UiText.Get("Dialog_SavePlatformGamelist_PathPending") : path),
+            UiText.Get("Dialog_SavePlatformGamelist_Title"), MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button1);
         if (answer != DialogResult.Yes) return;
 
