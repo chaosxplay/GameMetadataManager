@@ -140,7 +140,7 @@ internal static class Program
             Directory.CreateDirectory(folder);
             logPath = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
             File.AppendAllText(logPath,
-                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] 主程序发生未处理异常：\r\n{exception}\r\n\r\n");
+                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {UiText.Format("Startup_MainUnhandledException", exception)}");
         }
         catch (Exception logException)
         {
@@ -152,8 +152,8 @@ internal static class Program
                 Directory.CreateDirectory(folder);
                 logPath = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
                 File.AppendAllText(logPath,
-                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] 主程序发生未处理异常：\r\n{exception}\r\n" +
-                    $"写入程序目录日志失败：\r\n{logException}\r\n\r\n");
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {UiText.Format("Startup_MainUnhandledException", exception)}" +
+                    UiText.Format("Startup_LogWriteFailed", logException));
             }
             catch
             {
@@ -161,11 +161,11 @@ internal static class Program
             }
         }
 
-        var message = $"程序遇到错误，无法继续运行。\r\n\r\n{exception.Message}";
+        var message = UiText.Format("Startup_FatalMessage", exception.Message);
         if (!string.IsNullOrWhiteSpace(logPath))
-            message += $"\r\n\r\n日志位置：{logPath}";
+            message += UiText.Format("Startup_LogPath", logPath);
         else
-            message += "\r\n\r\n日志文件也无法创建，请检查程序目录权限。";
+            message += UiText.Get("Startup_LogUnavailable");
         MessageBox.Show(message, UiText.Get("Startup_FatalCaption"),
             MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
