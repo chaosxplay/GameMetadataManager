@@ -1102,4 +1102,42 @@ Content-Type：{1}
   <data name="SourceProvider_HFSDB" xml:space="preserve"><value>SourceProvider_HFSDB</value></data>
   <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>SourceProvider_Unavailable_Unverified</value></data>
   <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>SourceProvider_Unavailable_NotIntegrated</value></data>
+  <data name="SourceSettings_Group_Categories" xml:space="preserve"><value>SourceSettings_Group_Categories</value></data>
+  <data name="SourceSettings_CategoryHint" xml:space="preserve"><value>SourceSettings_CategoryHint</value></data>
+  <data name="SourceSettings_Group_Credentials" xml:space="preserve"><value>SourceSettings_Group_Credentials</value></data>
+  <data name="Credential_Username" xml:space="preserve"><value>Credential_Username</value></data>
+  <data name="Credential_Password" xml:space="preserve"><value>Credential_Password</value></data>
+  <data name="Credential_MetadataDbPath" xml:space="preserve"><value>Credential_MetadataDbPath</value></data>
+  <data name="SourceSettings_LaunchBoxDbPlaceholder" xml:space="preserve"><value>SourceSettings_LaunchBoxDbPlaceholder</value></data>
+  <data name="SourceSettings_LaunchBoxDbDialogTitle" xml:space="preserve"><value>SourceSettings_LaunchBoxDbDialogTitle</value></data>
+  <data name="SourceSettings_LaunchBoxDbFilter" xml:space="preserve"><value>SourceSettings_LaunchBoxDbFilter</value></data>
+  <data name="SourceSettings_Note_ScreenScraper" xml:space="preserve"><value>SourceSettings_Note_ScreenScraper</value></data>
+  <data name="SourceSettings_Note_TheGamesDB" xml:space="preserve"><value>SourceSettings_Note_TheGamesDB</value></data>
+  <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>SourceSettings_Note_MobyGames</value></data>
+  <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>SourceSettings_Note_ArcadeDB</value></data>
+  <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>SourceSettings_Note_GitHubRaw</value></data>
+  <data name="SourceSettings_Note_GameTDB" xml:space="preserve"><value>SourceSettings_Note_GameTDB</value></data>
+  <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>SourceSettings_Note_LaunchBox</value></data>
+  <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>SourceSettings_Note_GOG</value></data>
+  <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>SourceSettings_Note_Steam</value></data>
+  <data name="SourceSettings_Note_SteamGridDB" xml:space="preserve"><value>SourceSettings_Note_SteamGridDB</value></data>
+  <data name="SourceSettings_Note_HFSDB" xml:space="preserve"><value>SourceSettings_Note_HFSDB</value></data>
+  <data name="SourceSettings_Note_Default" xml:space="preserve"><value>SourceSettings_Note_Default</value></data>
+  <data name="SourceSettings_Button_TestConnection" xml:space="preserve"><value>SourceSettings_Button_TestConnection</value></data>
+  <data name="SourceSettings_Button_Testing" xml:space="preserve"><value>SourceSettings_Button_Testing</value></data>
+  <data name="SourceSettings_Result_GitHubRaw" xml:space="preserve"><value>SourceSettings_Result_GitHubRaw</value></data>
+  <data name="SourceSettings_Result_LaunchBoxDb" xml:space="preserve"><value>SourceSettings_Result_LaunchBoxDb</value></data>
+  <data name="SourceSettings_Result_GOG" xml:space="preserve"><value>SourceSettings_Result_GOG</value></data>
+  <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>SourceSettings_Result_Steam</value></data>
+  <data name="SourceSettings_Error_SteamGridDBKey" xml:space="preserve"><value>SourceSettings_Error_SteamGridDBKey</value></data>
+  <data name="SourceSettings_Result_SteamGridDB" xml:space="preserve"><value>SourceSettings_Result_SteamGridDB</value></data>
+  <data name="SourceSettings_Result_GameTDB" xml:space="preserve"><value>SourceSettings_Result_GameTDB</value></data>
+  <data name="SourceSettings_ArcadeDB_Consent" xml:space="preserve"><value>SourceSettings_ArcadeDB_Consent</value></data>
+  <data name="SourceSettings_ArcadeDB_ConsentTitle" xml:space="preserve"><value>SourceSettings_ArcadeDB_ConsentTitle</value></data>
+  <data name="SourceSettings_ArcadeDB_ContactFirst" xml:space="preserve"><value>SourceSettings_ArcadeDB_ContactFirst</value></data>
+  <data name="SourceSettings_ArcadeDB_NoTestRecord" xml:space="preserve"><value>SourceSettings_ArcadeDB_NoTestRecord</value></data>
+  <data name="SourceSettings_ArcadeDB_TestRecord" xml:space="preserve"><value>SourceSettings_ArcadeDB_TestRecord</value></data>
+  <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>SourceSettings_Error_TestNotSupported</value></data>
+  <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>SourceSettings_Title_ConnectionTest</value></data>
+  <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>SourceSettings_Title_ConnectionTestFailed</value></data>
 </root>
