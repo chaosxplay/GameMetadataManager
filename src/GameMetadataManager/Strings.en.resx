@@ -1140,4 +1140,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>{0} 尚未整合可用的連線測試。</value></data>
   <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>{0} 連線測試</value></data>
   <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>{0} 連線測試失敗</value></data>
+  <data name="Credential_ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="Credential_ClientSecret" xml:space="preserve"><value>Client Secret</value></data>
+  <data name="Credential_ApiKey" xml:space="preserve"><value>API Key</value></data>
 </root>
