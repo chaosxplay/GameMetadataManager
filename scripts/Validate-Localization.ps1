@@ -107,6 +107,8 @@ foreach ($file in $codeFiles) {
 # compatibility catalog. Dynamic values (game names, ROM paths, provider payloads) are not
 # translated; only literal UI/source fragments are checked here.
 $uiSourceFiles = @(Get-ChildItem -LiteralPath $projectRoot -Filter "*.cs" -File -Recurse | Where-Object { $_.Name -ne "UiText.cs" })
+$launcherSourcePath = Join-Path $repoRoot "src/Launcher/Launcher.cs"
+if (Test-Path -LiteralPath $launcherSourcePath -PathType Leaf) { $uiSourceFiles += Get-Item -LiteralPath $launcherSourcePath }
 
 foreach ($file in $uiSourceFiles) {
     $name = [System.IO.Path]::GetRelativePath($projectRoot, $file.FullName)
