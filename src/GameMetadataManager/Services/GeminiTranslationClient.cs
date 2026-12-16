@@ -21,8 +21,8 @@ public sealed class GeminiTranslationClient : IDisposable
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0813"));
 
-        var promptPrefix = $"请将下面的电子游戏简介完整翻译成准确、自然的{targetLanguage}。当目标为繁體中文（台灣）时，必须使用繁体字及台湾地区常用词汇，不得输出简体中文；当目标为简体中文时，使用简体中文。必须逐句翻译，不能摘要、删减或跳过任何信息；保留所有事实、情节、人物、玩法、时间、评价和结尾。译文应覆盖原文全部内容。输出为连续的单段文字，不要换行、分段、项目符号或额外解释。只输出译文。";
-        var prompt = promptPrefix + "\n\n原文：\n" + description;
+        var promptPrefix = GameMetadataManager.UiText.FormatInvariant("Gemini_Prompt_TranslateDescription", targetLanguage);
+        var prompt = promptPrefix + GameMetadataManager.UiText.GetInvariant("Gemini_Prompt_SourceLabel") + description;
         string[] models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
         int[] delaysSeconds = [2, 5, 10];
         string? lastResponseError = null;
@@ -49,7 +49,7 @@ public sealed class GeminiTranslationClient : IDisposable
                     if (!json.RootElement.TryGetProperty("candidates", out var candidates) ||
                         candidates.ValueKind != JsonValueKind.Array || candidates.GetArrayLength() == 0)
                     {
-                        lastResponseError = $"模型 {candidateModel} 未返回候选译文。";
+                        lastResponseError = GameMetadataManager.UiText.Format("Gemini_Error_NoCandidate", candidateModel);
                         break;
                     }
                     var candidate = candidates[0];
@@ -59,7 +59,7 @@ public sealed class GeminiTranslationClient : IDisposable
                         ? finish.GetString() : null;
                     if (string.IsNullOrWhiteSpace(translated) || finishReason == "MAX_TOKENS")
                     {
-                        lastResponseError = $"模型 {candidateModel} 返回空译文或因 MAX_TOKENS 截断（finishReason={finishReason ?? "未知"}）。";
+                        lastResponseError = GameMetadataManager.UiText.Format("Gemini_Error_EmptyOrTruncated", candidateModel, finishReason ?? "unknown");
                         break;
                     }
                     return NormalizeTranslatedDescription(translated);
@@ -68,11 +68,11 @@ public sealed class GeminiTranslationClient : IDisposable
                 var status = (int)response.StatusCode;
                 var transient = status is 429 or 500 or 502 or 503 or 504;
                 if (!transient)
-                    throw new InvalidOperationException($"Gemini 模型 {candidateModel} API {status}: {responseBody}");
+                    throw new InvalidOperationException(GameMetadataManager.UiText.Format("Gemini_Error_Api", candidateModel, status, responseBody));
 
                 if (transientRetries >= delaysSeconds.Length)
                 {
-                    lastAvailabilityError = $"模型 {candidateModel} 最终返回 HTTP {status}。";
+                    lastAvailabilityError = GameMetadataManager.UiText.Format("Gemini_Error_Http", candidateModel, status);
                     break;
                 }
                 var delay = delaysSeconds[transientRetries++];
