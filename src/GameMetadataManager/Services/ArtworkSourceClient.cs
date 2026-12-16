@@ -300,9 +300,9 @@ public static class ArtworkSourceClient
                 var prefix = folder + "/";
                 var arcadeNames = treePaths
                     .Where(item => item.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                    .Select(Path.GetFileName)
-                    .Where(name => !string.IsNullOrWhiteSpace(name))
-                    .ToArray()!;
+                    .Select(item => Path.GetFileName(item) ?? string.Empty)
+                    .Where(name => name.Length > 0)
+                    .ToArray();
                 LibretroDirectoryCache[cacheKey] = arcadeNames;
                 return arcadeNames;
             }
