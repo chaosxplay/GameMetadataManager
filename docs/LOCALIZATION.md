@@ -6,7 +6,7 @@ GMM uses .NET `.resx` resource files as the source of truth for all new user-fac
 
 - `Strings.resx`: source language (Simplified Chinese).
 - `Strings.en.resx`: English. It must contain exactly the same keys as the source file.
-- `Strings.zh-TW.resx`: Traditional Chinese (Taiwan). Explicit translations are preferred. Missing entries fall back to the Simplified Chinese source and are converted to Traditional Chinese at runtime.
+- `Strings.zh-TW.resx`: Traditional Chinese (Taiwan). Every semantic key must have an explicit Traditional Chinese translation. Only the old `Legacy_####` compatibility entries may fall back to the Simplified Chinese source and be converted to Traditional Chinese at runtime.
 - Add `Strings.<culture>.resx` for any future language. New languages must contain every source key before the build can pass.
 
 Resource keys are semantic identifiers, not translated sentences. Prefer names such as `Dialog_ScrapeCompleted`, `Prompt_SaveGamelist`, and `Button_Cancel`.
@@ -15,7 +15,7 @@ Resource keys are semantic identifiers, not translated sentences. Prefer names s
 
 1. Add a stable key and its Simplified Chinese value to `Strings.resx`.
 2. Add the same key and a reviewed English translation to `Strings.en.resx`.
-3. Add a reviewed Traditional Chinese value to `Strings.zh-TW.resx`. If it is omitted temporarily, runtime conversion is used; the CI build reports the fallback count.
+3. Add a reviewed Traditional Chinese value to `Strings.zh-TW.resx`. Every semantic key must be present; CI fails if one is missing. Legacy compatibility entries may temporarily use runtime conversion.
 4. In C#, retrieve the text by key:
 
 ```csharp
@@ -43,6 +43,6 @@ Do not renumber or manually edit `Legacy_####` keys. New strings must use semant
 - every legacy-map entry points to the matching source and English resource;
 - every literal `UiText.Get` / `UiText.Format` call references an existing key.
 
-A missing English translation fails CI, so a feature cannot be merged and released with an untranslated English resource. Traditional Chinese may temporarily use the documented automatic-conversion fallback, but the build reports how many entries still need a reviewed translation.
+A missing English translation fails CI, so a feature cannot be merged and released with an untranslated English resource. Traditional Chinese must include every semantic key. Only legacy compatibility strings may use automatic conversion, and CI reports their count.
 
 No online translation service, API key, paid service, or network request is used during localization validation or the build.
