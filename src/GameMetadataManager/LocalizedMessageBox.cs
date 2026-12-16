@@ -99,7 +99,7 @@ internal static class LocalizedMessageBox
         {
             var button = new Button
             {
-                Text = UiText.Display(spec.Label),
+                Text = spec.Label,
                 DialogResult = spec.Result,
                 Size = new Size(100, 32),
                 Margin = new Padding(6, 0, 0, 0),
@@ -145,34 +145,34 @@ internal static class LocalizedMessageBox
         {
             MessageBoxButtons.OKCancel =>
             [
-                ("取消", DialogResult.Cancel),
-                ("确定", DialogResult.OK)
+                (UiText.Get("Button_Cancel"), DialogResult.Cancel),
+                (UiText.Get("Button_OK"), DialogResult.OK)
             ],
             MessageBoxButtons.YesNo =>
             [
-                ("否(N)", DialogResult.No),
-                ("是(Y)", DialogResult.Yes)
+                (UiText.Get("Button_No"), DialogResult.No),
+                (UiText.Get("Button_Yes"), DialogResult.Yes)
             ],
             MessageBoxButtons.YesNoCancel =>
             [
-                ("取消", DialogResult.Cancel),
-                ("否(N)", DialogResult.No),
-                ("是(Y)", DialogResult.Yes)
+                (UiText.Get("Button_Cancel"), DialogResult.Cancel),
+                (UiText.Get("Button_No"), DialogResult.No),
+                (UiText.Get("Button_Yes"), DialogResult.Yes)
             ],
             MessageBoxButtons.RetryCancel =>
             [
-                ("取消", DialogResult.Cancel),
-                ("重试", DialogResult.Retry)
+                (UiText.Get("Button_Cancel"), DialogResult.Cancel),
+                (UiText.Get("Button_Retry"), DialogResult.Retry)
             ],
             MessageBoxButtons.AbortRetryIgnore =>
             [
-                ("忽略", DialogResult.Ignore),
-                ("重试", DialogResult.Retry),
-                ("中止", DialogResult.Abort)
+                (UiText.Get("Button_Ignore"), DialogResult.Ignore),
+                (UiText.Get("Button_Retry"), DialogResult.Retry),
+                (UiText.Get("Button_Abort"), DialogResult.Abort)
             ],
             _ =>
             [
-                ("确定", DialogResult.OK)
+                (UiText.Get("Button_OK"), DialogResult.OK)
             ]
         };
 }
