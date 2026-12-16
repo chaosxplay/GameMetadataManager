@@ -1043,136 +1043,136 @@ Content-Type：{1}
   <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>无法从 Wii/GameCube 光盘镜像头部读取有效的 6 字符 Game ID。请确认使用有效的 ISO/GCM/WBFS/WIA/RVZ 镜像。</value></data>
   <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>ROM 文件扩展名 {0} 与当前选择的 3DS 平台不匹配。请检查平台选择；GameTDB 不支持 GBA 游戏。</value></data>
   <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key 验证失败：{0}</value></data>
-  <data name="MediaSelection_OverwriteExisting" xml:space="preserve"><value>MediaSelection_OverwriteExisting</value></data>
-  <data name="MediaSelection_Title" xml:space="preserve"><value>MediaSelection_Title</value></data>
-  <data name="MediaSelection_Category_Image" xml:space="preserve"><value>MediaSelection_Category_Image</value></data>
-  <data name="MediaSelection_Category_Screenshot" xml:space="preserve"><value>MediaSelection_Category_Screenshot</value></data>
-  <data name="MediaSelection_Category_Titlescreen" xml:space="preserve"><value>MediaSelection_Category_Titlescreen</value></data>
-  <data name="MediaSelection_Category_Wheel" xml:space="preserve"><value>MediaSelection_Category_Wheel</value></data>
-  <data name="MediaSelection_Category_Marquee" xml:space="preserve"><value>MediaSelection_Category_Marquee</value></data>
-  <data name="MediaSelection_Category_Fanart" xml:space="preserve"><value>MediaSelection_Category_Fanart</value></data>
-  <data name="MediaSelection_Category_Video" xml:space="preserve"><value>MediaSelection_Category_Video</value></data>
-  <data name="MediaSelection_Category_Manual" xml:space="preserve"><value>MediaSelection_Category_Manual</value></data>
-  <data name="MediaSelection_Button_Download" xml:space="preserve"><value>MediaSelection_Button_Download</value></data>
-  <data name="MediaSelection_Button_Cancel" xml:space="preserve"><value>MediaSelection_Button_Cancel</value></data>
-  <data name="MediaSelection_Button_SelectAll" xml:space="preserve"><value>MediaSelection_Button_SelectAll</value></data>
-  <data name="MediaSelection_Button_Clear" xml:space="preserve"><value>MediaSelection_Button_Clear</value></data>
-  <data name="Network_Title" xml:space="preserve"><value>Network_Title</value></data>
-  <data name="Network_Placeholder_Address" xml:space="preserve"><value>Network_Placeholder_Address</value></data>
-  <data name="Network_Placeholder_Port" xml:space="preserve"><value>Network_Placeholder_Port</value></data>
-  <data name="Network_Placeholder_Optional" xml:space="preserve"><value>Network_Placeholder_Optional</value></data>
-  <data name="Network_Placeholder_OptionalEncrypted" xml:space="preserve"><value>Network_Placeholder_OptionalEncrypted</value></data>
-  <data name="Network_Group_ProxyServer" xml:space="preserve"><value>Network_Group_ProxyServer</value></data>
-  <data name="Network_Hint_Protocols" xml:space="preserve"><value>Network_Hint_Protocols</value></data>
-  <data name="Network_Hint_Host" xml:space="preserve"><value>Network_Hint_Host</value></data>
-  <data name="Network_Hint_PortRange" xml:space="preserve"><value>Network_Hint_PortRange</value></data>
-  <data name="Network_Button_Save" xml:space="preserve"><value>Network_Button_Save</value></data>
-  <data name="Network_Button_Cancel" xml:space="preserve"><value>Network_Button_Cancel</value></data>
-  <data name="SourceCategory_Metadata" xml:space="preserve"><value>SourceCategory_Metadata</value></data>
-  <data name="SourceCategory_MetadataPlayers" xml:space="preserve"><value>SourceCategory_MetadataPlayers</value></data>
-  <data name="SourceCategory_MetadataArcade" xml:space="preserve"><value>SourceCategory_MetadataArcade</value></data>
-  <data name="SourceCategory_Image" xml:space="preserve"><value>SourceCategory_Image</value></data>
-  <data name="SourceCategory_Screenshot" xml:space="preserve"><value>SourceCategory_Screenshot</value></data>
-  <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>SourceCategory_Titlescreen</value></data>
-  <data name="SourceCategory_Wheel" xml:space="preserve"><value>SourceCategory_Wheel</value></data>
-  <data name="SourceCategory_Marquee" xml:space="preserve"><value>SourceCategory_Marquee</value></data>
-  <data name="SourceCategory_Fanart" xml:space="preserve"><value>SourceCategory_Fanart</value></data>
-  <data name="SourceCategory_Bezel" xml:space="preserve"><value>SourceCategory_Bezel</value></data>
-  <data name="SourceCategory_Video" xml:space="preserve"><value>SourceCategory_Video</value></data>
-  <data name="SourceCategory_Manual" xml:space="preserve"><value>SourceCategory_Manual</value></data>
-  <data name="SourceCategory_Logo" xml:space="preserve"><value>SourceCategory_Logo</value></data>
-  <data name="SourceCategory_Banner" xml:space="preserve"><value>SourceCategory_Banner</value></data>
-  <data name="SourceCategory_Decal" xml:space="preserve"><value>SourceCategory_Decal</value></data>
-  <data name="SourceCategory_MachineFanart" xml:space="preserve"><value>SourceCategory_MachineFanart</value></data>
-  <data name="SourceCategory_Artwork" xml:space="preserve"><value>SourceCategory_Artwork</value></data>
-  <data name="SourceCategory_Grid" xml:space="preserve"><value>SourceCategory_Grid</value></data>
-  <data name="SourceCategory_Hero" xml:space="preserve"><value>SourceCategory_Hero</value></data>
-  <data name="SourceCategory_Icon" xml:space="preserve"><value>SourceCategory_Icon</value></data>
-  <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>SourceProvider_ScreenScraper</value></data>
-  <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>SourceProvider_TheGamesDB</value></data>
-  <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>SourceProvider_LaunchBox</value></data>
-  <data name="SourceProvider_ArcadeDB" xml:space="preserve"><value>SourceProvider_ArcadeDB</value></data>
-  <data name="SourceProvider_GitHub_Raw" xml:space="preserve"><value>SourceProvider_GitHub_Raw</value></data>
-  <data name="SourceProvider_SteamGridDB" xml:space="preserve"><value>SourceProvider_SteamGridDB</value></data>
-  <data name="SourceProvider_IGDB" xml:space="preserve"><value>SourceProvider_IGDB</value></data>
-  <data name="SourceProvider_MobyGames" xml:space="preserve"><value>SourceProvider_MobyGames</value></data>
-  <data name="SourceProvider_Steam" xml:space="preserve"><value>SourceProvider_Steam</value></data>
-  <data name="SourceProvider_GOG" xml:space="preserve"><value>SourceProvider_GOG</value></data>
-  <data name="SourceProvider_GameTDB" xml:space="preserve"><value>SourceProvider_GameTDB</value></data>
-  <data name="SourceProvider_HFSDB" xml:space="preserve"><value>SourceProvider_HFSDB</value></data>
-  <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>SourceProvider_Unavailable_Unverified</value></data>
-  <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>SourceProvider_Unavailable_NotIntegrated</value></data>
-  <data name="SourceSettings_Group_Categories" xml:space="preserve"><value>SourceSettings_Group_Categories</value></data>
-  <data name="SourceSettings_CategoryHint" xml:space="preserve"><value>SourceSettings_CategoryHint</value></data>
-  <data name="SourceSettings_Group_Credentials" xml:space="preserve"><value>SourceSettings_Group_Credentials</value></data>
-  <data name="Credential_Username" xml:space="preserve"><value>Credential_Username</value></data>
-  <data name="Credential_Password" xml:space="preserve"><value>Credential_Password</value></data>
-  <data name="Credential_MetadataDbPath" xml:space="preserve"><value>Credential_MetadataDbPath</value></data>
-  <data name="SourceSettings_LaunchBoxDbPlaceholder" xml:space="preserve"><value>SourceSettings_LaunchBoxDbPlaceholder</value></data>
-  <data name="SourceSettings_LaunchBoxDbDialogTitle" xml:space="preserve"><value>SourceSettings_LaunchBoxDbDialogTitle</value></data>
-  <data name="SourceSettings_LaunchBoxDbFilter" xml:space="preserve"><value>SourceSettings_LaunchBoxDbFilter</value></data>
-  <data name="SourceSettings_Note_ScreenScraper" xml:space="preserve"><value>SourceSettings_Note_ScreenScraper</value></data>
-  <data name="SourceSettings_Note_TheGamesDB" xml:space="preserve"><value>SourceSettings_Note_TheGamesDB</value></data>
-  <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>SourceSettings_Note_MobyGames</value></data>
-  <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>SourceSettings_Note_ArcadeDB</value></data>
-  <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>SourceSettings_Note_GitHubRaw</value></data>
-  <data name="SourceSettings_Note_GameTDB" xml:space="preserve"><value>SourceSettings_Note_GameTDB</value></data>
-  <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>SourceSettings_Note_LaunchBox</value></data>
-  <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>SourceSettings_Note_GOG</value></data>
-  <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>SourceSettings_Note_Steam</value></data>
-  <data name="SourceSettings_Note_SteamGridDB" xml:space="preserve"><value>SourceSettings_Note_SteamGridDB</value></data>
-  <data name="SourceSettings_Note_HFSDB" xml:space="preserve"><value>SourceSettings_Note_HFSDB</value></data>
-  <data name="SourceSettings_Note_Default" xml:space="preserve"><value>SourceSettings_Note_Default</value></data>
-  <data name="SourceSettings_Button_TestConnection" xml:space="preserve"><value>SourceSettings_Button_TestConnection</value></data>
-  <data name="SourceSettings_Button_Testing" xml:space="preserve"><value>SourceSettings_Button_Testing</value></data>
-  <data name="SourceSettings_Result_GitHubRaw" xml:space="preserve"><value>SourceSettings_Result_GitHubRaw</value></data>
-  <data name="SourceSettings_Result_LaunchBoxDb" xml:space="preserve"><value>SourceSettings_Result_LaunchBoxDb</value></data>
-  <data name="SourceSettings_Result_GOG" xml:space="preserve"><value>SourceSettings_Result_GOG</value></data>
-  <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>SourceSettings_Result_Steam</value></data>
-  <data name="SourceSettings_Error_SteamGridDBKey" xml:space="preserve"><value>SourceSettings_Error_SteamGridDBKey</value></data>
-  <data name="SourceSettings_Result_SteamGridDB" xml:space="preserve"><value>SourceSettings_Result_SteamGridDB</value></data>
-  <data name="SourceSettings_Result_GameTDB" xml:space="preserve"><value>SourceSettings_Result_GameTDB</value></data>
-  <data name="SourceSettings_ArcadeDB_Consent" xml:space="preserve"><value>SourceSettings_ArcadeDB_Consent</value></data>
-  <data name="SourceSettings_ArcadeDB_ConsentTitle" xml:space="preserve"><value>SourceSettings_ArcadeDB_ConsentTitle</value></data>
-  <data name="SourceSettings_ArcadeDB_ContactFirst" xml:space="preserve"><value>SourceSettings_ArcadeDB_ContactFirst</value></data>
-  <data name="SourceSettings_ArcadeDB_NoTestRecord" xml:space="preserve"><value>SourceSettings_ArcadeDB_NoTestRecord</value></data>
-  <data name="SourceSettings_ArcadeDB_TestRecord" xml:space="preserve"><value>SourceSettings_ArcadeDB_TestRecord</value></data>
-  <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>SourceSettings_Error_TestNotSupported</value></data>
-  <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>SourceSettings_Title_ConnectionTest</value></data>
-  <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>SourceSettings_Title_ConnectionTestFailed</value></data>
-  <data name="Credential_ClientId" xml:space="preserve"><value>Credential_ClientId</value></data>
-  <data name="Credential_ClientSecret" xml:space="preserve"><value>Credential_ClientSecret</value></data>
-  <data name="Credential_ApiKey" xml:space="preserve"><value>Credential_ApiKey</value></data>
-  <data name="Startup_Entry" xml:space="preserve"><value>Startup_Entry</value></data>
-  <data name="Startup_FirstRunLanguage" xml:space="preserve"><value>Startup_FirstRunLanguage</value></data>
-  <data name="Startup_ConfiguredLanguage" xml:space="preserve"><value>Startup_ConfiguredLanguage</value></data>
-  <data name="Startup_InitializeWinForms" xml:space="preserve"><value>Startup_InitializeWinForms</value></data>
-  <data name="Startup_WinFormsInitialized" xml:space="preserve"><value>Startup_WinFormsInitialized</value></data>
-  <data name="Startup_MessageLoopEnded" xml:space="preserve"><value>Startup_MessageLoopEnded</value></data>
-  <data name="Startup_ReadLanguageFailed" xml:space="preserve"><value>Startup_ReadLanguageFailed</value></data>
-  <data name="Startup_MainWindowShown" xml:space="preserve"><value>Startup_MainWindowShown</value></data>
-  <data name="Startup_SettingsInitialized" xml:space="preserve"><value>Startup_SettingsInitialized</value></data>
-  <data name="Startup_MainWindowInitializationFailed" xml:space="preserve"><value>Startup_MainWindowInitializationFailed</value></data>
-  <data name="Startup_UnhandledException" xml:space="preserve"><value>Startup_UnhandledException</value></data>
-  <data name="Startup_MainUnhandledException" xml:space="preserve"><value>Startup_MainUnhandledException</value></data>
-  <data name="Startup_LogWriteFailed" xml:space="preserve"><value>Startup_LogWriteFailed</value></data>
-  <data name="Startup_FatalMessage" xml:space="preserve"><value>Startup_FatalMessage</value></data>
-  <data name="Startup_LogPath" xml:space="preserve"><value>Startup_LogPath</value></data>
-  <data name="Startup_LogUnavailable" xml:space="preserve"><value>Startup_LogUnavailable</value></data>
-  <data name="Startup_MainTag" xml:space="preserve"><value>Startup_MainTag</value></data>
-  <data name="Startup_FatalCaption" xml:space="preserve"><value>Startup_FatalCaption</value></data>
-  <data name="PropertyCategory_BasicInfo" xml:space="preserve"><value>PropertyCategory_BasicInfo</value></data>
-  <data name="PropertyCategory_Source" xml:space="preserve"><value>PropertyCategory_Source</value></data>
-  <data name="Property_Name" xml:space="preserve"><value>Property_Name</value></data>
-  <data name="Property_Description" xml:space="preserve"><value>Property_Description</value></data>
-  <data name="Property_Developer" xml:space="preserve"><value>Property_Developer</value></data>
-  <data name="Property_Publisher" xml:space="preserve"><value>Property_Publisher</value></data>
-  <data name="Property_ReleaseDate" xml:space="preserve"><value>Property_ReleaseDate</value></data>
-  <data name="Property_Genre" xml:space="preserve"><value>Property_Genre</value></data>
-  <data name="Property_Players" xml:space="preserve"><value>Property_Players</value></data>
-  <data name="Property_RatingStars" xml:space="preserve"><value>Property_RatingStars</value></data>
-  <data name="Property_RatingStars_Description" xml:space="preserve"><value>Property_RatingStars_Description</value></data>
-  <data name="Property_Source" xml:space="preserve"><value>Property_Source</value></data>
+  <data name="MediaSelection_OverwriteExisting" xml:space="preserve"><value>覆盖已存在的本地媒体文件</value></data>
+  <data name="MediaSelection_Title" xml:space="preserve"><value>选择要下载的游戏媒体</value></data>
+  <data name="MediaSelection_Category_Image" xml:space="preserve"><value>游戏封面（正面盒图）</value></data>
+  <data name="MediaSelection_Category_Screenshot" xml:space="preserve"><value>游戏截图</value></data>
+  <data name="MediaSelection_Category_Titlescreen" xml:space="preserve"><value>标题画面</value></data>
+  <data name="MediaSelection_Category_Wheel" xml:space="preserve"><value>Wheel 标志</value></data>
+  <data name="MediaSelection_Category_Marquee" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="MediaSelection_Category_Fanart" xml:space="preserve"><value>Fan Art 背景图</value></data>
+  <data name="MediaSelection_Category_Video" xml:space="preserve"><value>游戏预览视频（MP4）</value></data>
+  <data name="MediaSelection_Category_Manual" xml:space="preserve"><value>游戏手册（PDF）</value></data>
+  <data name="MediaSelection_Button_Download" xml:space="preserve"><value>开始下载</value></data>
+  <data name="MediaSelection_Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="MediaSelection_Button_SelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="MediaSelection_Button_Clear" xml:space="preserve"><value>清空</value></data>
+  <data name="Network_Title" xml:space="preserve"><value>网络设置</value></data>
+  <data name="Network_Placeholder_Address" xml:space="preserve"><value>例如：127.0.0.1 或 proxy.example.com</value></data>
+  <data name="Network_Placeholder_Port" xml:space="preserve"><value>例如：7890</value></data>
+  <data name="Network_Placeholder_Optional" xml:space="preserve"><value>可选</value></data>
+  <data name="Network_Placeholder_OptionalEncrypted" xml:space="preserve"><value>可选，保存时加密</value></data>
+  <data name="Network_Group_ProxyServer" xml:space="preserve"><value>代理服务器</value></data>
+  <data name="Network_Hint_Protocols" xml:space="preserve"><value>HTTP / HTTPS / SOCKS5</value></data>
+  <data name="Network_Hint_Host" xml:space="preserve"><value>IP 或域名</value></data>
+  <data name="Network_Hint_PortRange" xml:space="preserve"><value>1–65535</value></data>
+  <data name="Network_Button_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Network_Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SourceCategory_Metadata" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）</value></data>
+  <data name="SourceCategory_MetadataPlayers" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、玩家人数、评分等）</value></data>
+  <data name="SourceCategory_MetadataArcade" xml:space="preserve"><value>游戏基本资料（名称、简介、制造商、年份、类型、玩家人数、评分等）</value></data>
+  <data name="SourceCategory_Image" xml:space="preserve"><value>游戏封面</value></data>
+  <data name="SourceCategory_Screenshot" xml:space="preserve"><value>游戏截图</value></data>
+  <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>标题画面</value></data>
+  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel 标志</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan Art 背景图</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Bezel 模拟器边框</value></data>
+  <data name="SourceCategory_Video" xml:space="preserve"><value>游戏预览视频</value></data>
+  <data name="SourceCategory_Manual" xml:space="preserve"><value>游戏手册</value></data>
+  <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo 标志</value></data>
+  <data name="SourceCategory_Banner" xml:space="preserve"><value>Banner 标志</value></data>
+  <data name="SourceCategory_Decal" xml:space="preserve"><value>Decal / Wheel 标志</value></data>
+  <data name="SourceCategory_MachineFanart" xml:space="preserve"><value>机台 / Fan Art 图片</value></data>
+  <data name="SourceCategory_Artwork" xml:space="preserve"><value>Artwork 背景图</value></data>
+  <data name="SourceCategory_Grid" xml:space="preserve"><value>Grid 封面</value></data>
+  <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero 背景图</value></data>
+  <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon 图标</value></data>
+  <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>覆盖众多复古游戏平台，优先通过 ROM 哈希识别游戏；提供文字资料及多种游戏媒体。</value></data>
+  <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。</value></data>
+  <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>大型社区游戏资料库，覆盖家用机、掌机和 PC 游戏；下载官方 XML 资料包并在本机建立索引后进行匹配。</value></data>
+  <data name="SourceProvider_ArcadeDB" xml:space="preserve"><value>专注街机和 MAME 游戏，使用 ROM-set 短文件名匹配，可提供街机资料、机台图片及相关媒体。</value></data>
+  <data name="SourceProvider_GitHub_Raw" xml:space="preserve"><value>直接检索 libretro-thumbnails 官方缩略图仓库，按平台和 ROM 文件名获取封面、截图、标题画面及 Logo；不提供文字资料。</value></data>
+  <data name="SourceProvider_SteamGridDB" xml:space="preserve"><value>由玩家社区维护的高质量游戏美术资源库，提供 Grid 封面、Hero 背景、Logo 和 Icon；仅提供图片资源。</value></data>
+  <data name="SourceProvider_IGDB" xml:space="preserve"><value>覆盖现代及经典游戏的综合数据库，提供较丰富的文字资料、评分和游戏美术；需要 Twitch Developer OAuth 凭据。</value></data>
+  <data name="SourceProvider_MobyGames" xml:space="preserve"><value>侧重游戏历史档案和详细发行信息，提供基本资料、封面与截图；API 访问需要有效订阅。</value></data>
+  <data name="SourceProvider_Steam" xml:space="preserve"><value>使用 Valve Steam 商店接口查询 PC 游戏资料、封面和截图；仅适用于 Steam 商店收录的 PC 游戏。</value></data>
+  <data name="SourceProvider_GOG" xml:space="preserve"><value>面向 GOG 商店及经典 PC 游戏，查询商品资料、封面和截图；使用的公开商店接口可能随服务调整。</value></data>
+  <data name="SourceProvider_GameTDB" xml:space="preserve"><value>专注 Nintendo 游戏封面，依据 NDS、3DS、Wii 和 GameCube ROM 中的游戏标识精确查找；目前仅提供封面。</value></data>
+  <data name="SourceProvider_HFSDB" xml:space="preserve"><value>HFSDB 尚未接入实际查询和媒体下载功能，暂时不可使用。</value></data>
+  <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>尚未完成正式验证，暂不可用于刮削。</value></data>
+  <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>尚未接入实际查询和媒体下载功能。</value></data>
+  <data name="SourceSettings_Group_Categories" xml:space="preserve"><value>资料类别（仅对当前来源生效）</value></data>
+  <data name="SourceSettings_CategoryHint" xml:space="preserve"><value>仅显示当前来源实际支持的资料类型；勾选需要获取的项目。</value></data>
+  <data name="SourceSettings_Group_Credentials" xml:space="preserve"><value>当前来源凭据</value></data>
+  <data name="Credential_Username" xml:space="preserve"><value>账号</value></data>
+  <data name="Credential_Password" xml:space="preserve"><value>密码</value></data>
+  <data name="Credential_MetadataDbPath" xml:space="preserve"><value>Metadata DB 路径</value></data>
+  <data name="SourceSettings_LaunchBoxDbPlaceholder" xml:space="preserve"><value>双击选择 LaunchBox\Metadata\LaunchBox.Metadata.db</value></data>
+  <data name="SourceSettings_LaunchBoxDbDialogTitle" xml:space="preserve"><value>选择 LaunchBox Metadata 数据库</value></data>
+  <data name="SourceSettings_LaunchBoxDbFilter" xml:space="preserve"><value>LaunchBox Metadata 数据库|LaunchBox.Metadata.db;*.db|SQLite 数据库|*.db|所有文件|*.*</value></data>
+  <data name="SourceSettings_Note_ScreenScraper" xml:space="preserve"><value>个人 ScreenScraper 会员账号和密码为可选项；留空也可使用基础刮削功能。强烈建议注册免费账号，注册用户每天有 20,000 次请求额度。</value></data>
+  <data name="SourceSettings_Note_TheGamesDB" xml:space="preserve"><value>需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。</value></data>
+  <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。</value></data>
+  <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。</value></data>
+  <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。</value></data>
+  <data name="SourceSettings_Note_GameTDB" xml:space="preserve"><value>无需 API Key。支持 NDS、3DS、Wii 和 GameCube；从 ROM 头部读取 Game Code / Disc ID 后精确查找官方封面。Wii U、Switch 正在评估可靠的 Title ID 读取方式。</value></data>
+  <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>无需账号或 API Key。首次使用时自动下载 LaunchBox 官方 Metadata.zip 并缓存数据库（下载量可能超过 100 MB）；也可双击输入框选择本机 LaunchBox.Metadata.db。</value></data>
+  <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>无需 API Key。通过 GOG 商店目录搜索游戏并读取公开商品资料和图片；GOG 未提供面向第三方的正式公开刮削 API，接口可能调整。</value></data>
+  <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>无需 API Key。使用 Valve Steam 商店搜索与 appdetails 接口读取 PC 游戏资料、封面和截图；不是 SteamDB 网页爬取。</value></data>
+  <data name="SourceSettings_Note_SteamGridDB" xml:space="preserve"><value>需要免费的 SteamGridDB API Key。提供 Grid 封面、Hero 背景、Logo 和 Icon 等社区图片；不提供完整游戏文字资料。</value></data>
+  <data name="SourceSettings_Note_HFSDB" xml:space="preserve"><value>HFSDB 尚未接入实际查询和媒体下载功能。</value></data>
+  <data name="SourceSettings_Note_Default" xml:space="preserve"><value>请填写该来源提供的 API 凭据。</value></data>
+  <data name="SourceSettings_Button_TestConnection" xml:space="preserve"><value>测试连接</value></data>
+  <data name="SourceSettings_Button_Testing" xml:space="preserve"><value>正在测试…</value></data>
+  <data name="SourceSettings_Result_GitHubRaw" xml:space="preserve"><value>libretro-thumbnails 官方 GitHub Raw 服务连接成功。</value></data>
+  <data name="SourceSettings_Result_LaunchBoxDb" xml:space="preserve"><value>LaunchBox Metadata 数据库可读取。\r\n{0}</value></data>
+  <data name="SourceSettings_Result_GOG" xml:space="preserve"><value>GOG 商店目录连接成功。</value></data>
+  <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>Steam 商店搜索接口连接成功。</value></data>
+  <data name="SourceSettings_Error_SteamGridDBKey" xml:space="preserve"><value>请先填写 SteamGridDB API Key。</value></data>
+  <data name="SourceSettings_Result_SteamGridDB" xml:space="preserve"><value>SteamGridDB API Key 有效，接口连接成功。</value></data>
+  <data name="SourceSettings_Result_GameTDB" xml:space="preserve"><value>GameTDB 数据库连接成功。</value></data>
+  <data name="SourceSettings_ArcadeDB_Consent" xml:space="preserve"><value>Arcade Database 维护者要求软件作者在使用前先联系维护者。\r\n\r\n你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？</value></data>
+  <data name="SourceSettings_ArcadeDB_ConsentTitle" xml:space="preserve"><value>ArcadeDB 使用确认</value></data>
+  <data name="SourceSettings_ArcadeDB_ContactFirst" xml:space="preserve"><value>请先联系 Arcade Database 维护者，再测试或使用该资料来源。</value></data>
+  <data name="SourceSettings_ArcadeDB_NoTestRecord" xml:space="preserve"><value>ArcadeDB 服务连接成功，但未返回 pacman 测试记录。</value></data>
+  <data name="SourceSettings_ArcadeDB_TestRecord" xml:space="preserve"><value>ArcadeDB 连接成功，已取得 pacman 测试记录。</value></data>
+  <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>{0} 尚未接入可用的连接测试。</value></data>
+  <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>{0} 连接测试</value></data>
+  <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>{0} 连接测试失败</value></data>
+  <data name="Credential_ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="Credential_ClientSecret" xml:space="preserve"><value>Client Secret</value></data>
+  <data name="Credential_ApiKey" xml:space="preserve"><value>API Key</value></data>
+  <data name="Startup_Entry" xml:space="preserve"><value>主程序入口已执行。</value></data>
+  <data name="Startup_FirstRunLanguage" xml:space="preserve"><value>首次运行或未设置界面语言，已根据 Windows 用户界面语言自动选择并保存：{0}</value></data>
+  <data name="Startup_ConfiguredLanguage" xml:space="preserve"><value>从 conf/gui-settings.json 读取界面语言：{0}</value></data>
+  <data name="Startup_InitializeWinForms" xml:space="preserve"><value>正在初始化 WinForms。</value></data>
+  <data name="Startup_WinFormsInitialized" xml:space="preserve"><value>WinForms 初始化完成，正在创建主窗口。</value></data>
+  <data name="Startup_MessageLoopEnded" xml:space="preserve"><value>主窗口消息循环已正常结束。</value></data>
+  <data name="Startup_ReadLanguageFailed" xml:space="preserve"><value>读取已保存的界面语言失败，将回退到系统语言检测：{0}</value></data>
+  <data name="Startup_MainWindowShown" xml:space="preserve"><value>主窗口 Shown 事件触发，开始加载设置。</value></data>
+  <data name="Startup_SettingsInitialized" xml:space="preserve"><value>设置加载及启动时初始化完成。</value></data>
+  <data name="Startup_MainWindowInitializationFailed" xml:space="preserve"><value>主窗口启动初始化失败（LoadSettingsAsync）。</value></data>
+  <data name="Startup_UnhandledException" xml:space="preserve"><value>捕获到启动异常：{0}</value></data>
+  <data name="Startup_MainUnhandledException" xml:space="preserve"><value>主程序发生未处理异常：\r\n{0}\r\n\r\n</value></data>
+  <data name="Startup_LogWriteFailed" xml:space="preserve"><value>写入程序目录日志失败：\r\n{0}\r\n\r\n</value></data>
+  <data name="Startup_FatalMessage" xml:space="preserve"><value>程序遇到错误，无法继续运行。\r\n\r\n{0}</value></data>
+  <data name="Startup_LogPath" xml:space="preserve"><value>\r\n\r\n日志位置：{0}</value></data>
+  <data name="Startup_LogUnavailable" xml:space="preserve"><value>\r\n\r\n日志文件也无法创建，请检查程序目录权限。</value></data>
+  <data name="Startup_MainTag" xml:space="preserve"><value>主程序</value></data>
+  <data name="Startup_FatalCaption" xml:space="preserve"><value>游戏资料管理器 - 启动错误</value></data>
+  <data name="PropertyCategory_BasicInfo" xml:space="preserve"><value>基本资料</value></data>
+  <data name="PropertyCategory_Source" xml:space="preserve"><value>资料来源</value></data>
+  <data name="Property_Name" xml:space="preserve"><value>游戏名称</value></data>
+  <data name="Property_Description" xml:space="preserve"><value>游戏简介</value></data>
+  <data name="Property_Developer" xml:space="preserve"><value>开发商</value></data>
+  <data name="Property_Publisher" xml:space="preserve"><value>发行商</value></data>
+  <data name="Property_ReleaseDate" xml:space="preserve"><value>发行日期</value></data>
+  <data name="Property_Genre" xml:space="preserve"><value>游戏类型</value></data>
+  <data name="Property_Players" xml:space="preserve"><value>玩家人数</value></data>
+  <data name="Property_RatingStars" xml:space="preserve"><value>评分（星级，0–5）</value></data>
+  <data name="Property_RatingStars_Description" xml:space="preserve"><value>按半颗星递增；保存时自动换算为 ES-DE 的 0.0–1.0 评分。</value></data>
+  <data name="Property_Source" xml:space="preserve"><value>资料来源</value></data>
   <data name="MainForm_Message_001" xml:space="preserve"><value>文件：{0}</value></data>
   <data name="MainForm_Message_002" xml:space="preserve"><value>游戏记录：{0} 条</value></data>
   <data name="MainForm_Message_003" xml:space="preserve"><value>已切换游戏平台：{0}；简介翻译和列表编辑已同步载入 {1} 条记录：{2}</value></data>
