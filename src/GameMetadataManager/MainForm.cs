@@ -3451,7 +3451,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
         };
         var tokens = System.Text.RegularExpressions.Regex.Split(
-                GameNameMatcher.CleanTitle(canonical), @"[^\\p{L}\\p{N}]+")
+                GameNameMatcher.CleanTitle(canonical), @"[^\p{L}\p{N}]+")
             .Where(token => token.Length >= 2 && !ignored.Contains(token))
             .ToArray();
         if (tokens.Length >= 2) AddTerm(string.Join(" ", tokens));
