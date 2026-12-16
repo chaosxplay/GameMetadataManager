@@ -22,6 +22,8 @@ public static class ArtworkSourceClient
     private static readonly ConcurrentDictionary<string, string[]> LibretroDirectoryCache =
         new(StringComparer.OrdinalIgnoreCase);
     private static readonly SemaphoreSlim LibretroDirectoryCacheGate = new(1, 1);
+    private static readonly ConcurrentDictionary<string, string[]> LibretroRepositoryTreeCache =
+        new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly IReadOnlyDictionary<string, string> LibretroRepositories =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -266,6 +268,43 @@ public static class ArtworkSourceClient
         {
             if (LibretroDirectoryCache.TryGetValue(cacheKey, out cached))
                 return cached;
+
+            if (folder.Equals("MAME", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!LibretroRepositoryTreeCache.TryGetValue(repository, out var treePaths))
+                {
+                    var treeUrl = $"https://api.github.com/repos/libretro-thumbnails/{repository}/git/trees/master?recursive=1";
+                    using var treeRequest = new HttpRequestMessage(HttpMethod.Get, treeUrl);
+                    treeRequest.Headers.Accept.ParseAdd("application/vnd.github+json");
+                    using var treeResponse = await http.SendAsync(treeRequest,
+                        HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                    if (!treeResponse.IsSuccessStatusCode) return Array.Empty<string>();
+                    using var treeDocument = await JsonDocument.ParseAsync(
+                        await treeResponse.Content.ReadAsStreamAsync(cancellationToken),
+                        cancellationToken: cancellationToken);
+                    var tree = treeDocument.RootElement.TryGetProperty("tree", out var treeElement) &&
+                        treeElement.ValueKind == JsonValueKind.Array
+                        ? treeElement.EnumerateArray()
+                            .Where(item => item.TryGetProperty("type", out var type) &&
+                                type.GetString() == "blob" &&
+                                item.TryGetProperty("path", out var itemPath) &&
+                                itemPath.GetString()?.EndsWith(".png", StringComparison.OrdinalIgnoreCase) == true)
+                            .Select(item => item.GetProperty("path").GetString()!)
+                            .ToArray()
+                        : [];
+                    treePaths = tree;
+                    LibretroRepositoryTreeCache[repository] = treePaths;
+                }
+
+                var prefix = folder + "/";
+                var arcadeNames = treePaths
+                    .Where(item => item.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    .Select(Path.GetFileName)
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .ToArray()!;
+                LibretroDirectoryCache[cacheKey] = arcadeNames;
+                return arcadeNames;
+            }
 
             var url = $"https://api.github.com/repos/libretro-thumbnails/{repository}/contents/{Uri.EscapeDataString(folder)}?ref=master";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
