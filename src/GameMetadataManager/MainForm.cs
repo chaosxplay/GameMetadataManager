@@ -761,16 +761,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         const int aboutColumnsWidth = 1160;
         const int aboutColumnWidth = 570;
-        const int aboutColumnHeight = 470;
+        const int aboutColumnHeight = 530;
         var logoPanel = new Panel
         {
-            Width = aboutColumnsWidth, Height = 126, Margin = new Padding(4, 2, 4, 8),
+            Width = aboutColumnsWidth, Height = 82, Margin = new Padding(4, 0, 4, 4),
             BackColor = Color.Transparent
         };
         var authorLogo = new PictureBox
         {
             Image = AuthorLogo, SizeMode = PictureBoxSizeMode.Zoom,
-            Size = new Size(220, 110), BackColor = Color.Transparent, Anchor = AnchorStyles.None
+            Size = new Size(180, 78), BackColor = Color.Transparent, Anchor = AnchorStyles.None
         };
         logoPanel.Controls.Add(authorLogo);
         void CenterAboutLogo()
@@ -879,9 +879,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         aboutLayout.Width = aboutColumnsWidth;
         var thanksNote = new Label
         {
-            AutoSize = true, MaximumSize = new Size(880, 0), Margin = new Padding(8, 0, 8, 12),
+            AutoSize = true, MaximumSize = new Size(aboutColumnsWidth, 0), Margin = new Padding(4, 0, 4, 6),
             Text = UiText.Get("About_Thanks_Footer"),
-            ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8.5F)
+            ForeColor = Color.FromArgb(100, 116, 139), Font = new Font("Microsoft YaHei UI", 8F)
         };
         aboutLayout.Controls.Add(thanksNote);
         aboutScroll.Controls.Add(aboutLayout);
