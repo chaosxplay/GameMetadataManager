@@ -79,10 +79,14 @@ internal sealed class WebView2VideoPlayer : UserControl
                 document.getElementById('stage').addEventListener('click',async()=>{
                   if(movie.paused){
                     try{await movie.play();}
-                    catch(e){showError('Playback failed: '+e.message+
+                    catch(e){const mediaError=movie.error;
+                      showError('Playback failed: '+e.message+
+                      '\nMedia error code: '+(mediaError?mediaError.code:'none')+
                       '\ncanPlayType(video/mp4): '+movie.canPlayType('video/mp4')+
+                      '\ncanPlayType(H.264): '+movie.canPlayType('video/mp4; codecs="avc1.42E01E"')+
                       '\nreadyState: '+movie.readyState+
-                      '\nnetworkState: '+movie.networkState);}
+                      '\nnetworkState: '+movie.networkState+
+                      '\nsource: '+movie.currentSrc);}
                   }else{movie.pause();}
                 });
                 movie.addEventListener('pause',()=>hint.style.display='block');
