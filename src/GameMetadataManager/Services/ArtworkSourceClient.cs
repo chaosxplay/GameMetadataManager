@@ -189,6 +189,10 @@ public static class ArtworkSourceClient
         }
         else if (platformId.Equals("3ds", StringComparison.OrdinalIgnoreCase))
         {
+            var extension = Path.GetExtension(game.RomPath);
+            if (extension.Equals(".gba", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(GameMetadataManager.UiText.Format(
+                    "GameTDB_PlatformMismatch", extension));
             console = "3ds";
             gameId = await ReadThreeDsTitleIdAsync(game.RomPath, cancellationToken);
         }
@@ -202,17 +206,18 @@ public static class ArtworkSourceClient
         }
         else
         {
-            throw new NotSupportedException("GameTDB 封面目前支持 NDS、3DS、Wii 和 GameCube；Wii/GameCube 支持 ISO、GCM、WBFS、WIA、RVZ。Wii U、Switch 暂无经过验证的本地 ID 解析方式。");
+            throw new NotSupportedException(GameMetadataManager.UiText.Get("GameTDB_UnsupportedPlatform"));
         }
 
         if (string.IsNullOrWhiteSpace(gameId))
-            throw new InvalidDataException(platformId.ToLowerInvariant() switch
-            {
-                "nds" => "无法从 NDS ROM 头部读取有效的 4 字符 Game Code。",
-                "3ds" => "无法从 3DS ROM 头部读取有效的 16 位 Title ID；CIA/3DS 文件可能不受支持或格式异常。",
-                "wii" or "gc" or "gamecube" => "无法从 Wii/GameCube 光盘镜像头部读取有效的 6 字符 Game ID。请确认使用有效的 ISO/GCM/WBFS/WIA/RVZ 镜像。",
-                _ => "无法读取有效的 GameTDB 游戏 ID。"
-            });
+            throw new InvalidDataException(GameMetadataManager.UiText.Get(
+                platformId.ToLowerInvariant() switch
+                {
+                    "nds" => "GameTDB_InvalidNdsGameCode",
+                    "3ds" => "GameTDB_Invalid3dsTitleId",
+                    "wii" or "gc" or "gamecube" => "GameTDB_InvalidDiscId",
+                    _ => "GameTDB_UnsupportedPlatform"
+                }));
 
         diagnostic?.Invoke($"GameTDB 标识解析：平台={platformId}，ROM={game.RomPath}，Game ID / Title ID={gameId}");
         var coverTypes = console == "3ds" ? new[] { "coverHQ", "cover" } : new[] { "cover" };
