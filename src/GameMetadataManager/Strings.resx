@@ -68,7 +68,6 @@
   <data name="Legacy_0034" xml:space="preserve"><value>使用 Gemini 翻译游戏简介；RomNameCN 中文名称匹配为独立的中文区辅助功能。</value></data>
   <data name="Legacy_0035" xml:space="preserve"><value>选择 gamelist.xml 后请确认平台；无法自动识别时可在此手动指定。</value></data>
   <data name="Legacy_0036" xml:space="preserve"><value>自动下载并使用 RomNameCN 平台 CSV 对照表。</value></data>
-  <data name="Legacy_0037" xml:space="preserve"><value>中文简介适配 ES-DE 显示问题</value></data>
   <data name="Legacy_0038" xml:space="preserve"><value>翻译当前游戏列表中已有的简介内容。请先从资料来源获取游戏资料，再执行翻译。API Key 使用 Windows DPAPI 加密保存在本机。</value></data>
   <data name="Legacy_0039" xml:space="preserve"><value>勾选来源名称左侧的复选框以启用刮削源；点击来源名称可查看和配置对应服务。实际刮削来源在“游戏刮削”页面单独选择。</value></data>
   <data name="Legacy_0040" xml:space="preserve"><value>选择包含游戏 ROM 的目录</value></data>
@@ -149,7 +148,6 @@
   <data name="Legacy_0115" xml:space="preserve"><value>是否现在保存 gamelist.xml？</value></data>
   <data name="Legacy_0116" xml:space="preserve"><value>已完成内容保留在当前列表。是否现在保存？</value></data>
   <data name="Legacy_0117" xml:space="preserve"><value>ES-DE 简介适配完成：检查</value></data>
-  <data name="Legacy_0118" xml:space="preserve"><value>适配会在连续中文字符间加入不可见换行控制字符，并保护中英文标点，改善 ES-DE 简介自动换行；不改变可见文字。原文件会自动备份。适配后不建议继续在 GMM 中编辑简介，以免不可见字符影响编辑。</value></data>
   <data name="Legacy_0119" xml:space="preserve"><value>此操作将处理当前 gamelist.xml 中所有游戏的 &lt;desc&gt; 简介：</value></data>
   <data name="Legacy_0120" xml:space="preserve"><value>不会改变可见文字。原文件会先自动备份，是否继续？</value></data>
   <data name="Legacy_0121" xml:space="preserve"><value>适配后再编辑会在简介编辑区看到多个方格，严重影响手动编辑，建议在最后复制到 ES-DE 软件中之前再做本操作。</value></data>
@@ -202,7 +200,6 @@
   <data name="Legacy_0168" xml:space="preserve"><value>收到终止刮削请求，正在停止当前游戏及其媒体处理…</value></data>
   <data name="Legacy_0169" xml:space="preserve"><value>收到终止翻译请求，正在取消当前 Gemini 翻译任务…</value></data>
   <data name="Legacy_0170" xml:space="preserve"><value>中文化完成</value></data>
-  <data name="Legacy_0171" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）</value></data>
   <data name="Legacy_0172" xml:space="preserve"><value>游戏封面</value></data>
   <data name="Legacy_0173" xml:space="preserve"><value>游戏预览视频</value></data>
   <data name="Legacy_0174" xml:space="preserve"><value>游戏手册</value></data>
@@ -284,7 +281,6 @@
   <data name="Legacy_0250" xml:space="preserve"><value> 项未显示。</value></data>
   <data name="Legacy_0251" xml:space="preserve"><value>请保存 gamelist.xml 以保留匹配资料和游戏 ID。</value></data>
   <data name="Legacy_0252" xml:space="preserve"><value>游戏资料管理器</value></data>
-  <data name="Legacy_0253" xml:space="preserve"><value>已载入 </value></data>
   <data name="Legacy_0254" xml:space="preserve"><value> 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。\r\n保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。</value></data>
   <data name="Legacy_0255" xml:space="preserve"><value>已保存中文化结果。</value></data>
   <data name="Legacy_0256" xml:space="preserve"><value>注意：适配后不建议继续在 GMM 中编辑简介，以免不可见字符影响编辑。</value></data>
@@ -306,7 +302,6 @@
   <data name="Legacy_0270" xml:space="preserve"><value>Arcade Database 维护者要求软件作者在使用前先联系维护者。
 
 你是否已经通过 arcadedatabase@gmail.com 联系并告知 GMM 将使用该服务？</value></data>
-  <data name="Legacy_0271" xml:space="preserve"><value>关于 Game Metadata Manager</value></data>
   <data name="Legacy_0272" xml:space="preserve"><value>自动载入现有 gamelist.xml：导入 </value></data>
   <data name="Legacy_0273" xml:space="preserve"><value>已切换游戏平台：</value></data>
   <data name="Legacy_0274" xml:space="preserve"><value>；简介翻译和列表编辑已同步载入 </value></data>
@@ -420,7 +415,6 @@
   <data name="Legacy_0382" xml:space="preserve"><value>未找到匹配：</value></data>
   <data name="Legacy_0383" xml:space="preserve"><value>匹配成功：</value></data>
   <data name="Legacy_0384" xml:space="preserve"><value>任务无法继续：</value></data>
-  <data name="Legacy_0385" xml:space="preserve"><value>游戏基本资料</value></data>
   <data name="Legacy_0386" xml:space="preserve"><value>（不可用）</value></data>
   <data name="Legacy_0387" xml:space="preserve"><value>界面语言将在下次启动时生效。</value></data>
   <data name="Legacy_0388" xml:space="preserve"><value>ScreenScraper 个人账号和密码必须同时填写；如无会员账号，请将两项都留空。</value></data>
@@ -469,7 +463,6 @@
   <data name="Legacy_0431" xml:space="preserve"><value>中文名稱</value></data>
   <data name="Legacy_0432" xml:space="preserve"><value>日本語名</value></data>
   <data name="Legacy_0433" xml:space="preserve"><value>中文名</value></data>
-  <data name="Legacy_0434" xml:space="preserve"><value>游戏基本资料</value></data>
   <data name="Legacy_0435" xml:space="preserve"><value>未在本地找到该 ROM 的游戏资料或媒体文件。完成刮削并保存 gamelist.xml 后会自动显示。</value></data>
   <data name="Legacy_0436" xml:space="preserve"><value>扫描媒体目录失败：</value></data>
   <data name="Legacy_0437" xml:space="preserve"><value>其他资料来源</value></data>
@@ -527,7 +520,6 @@
   <data name="Legacy_0489" xml:space="preserve"><value>切换资料来源前已保存当前 gamelist.xml：</value></data>
   <data name="Legacy_0490" xml:space="preserve"><value>SteamGridDB 需要 API Key。请先在「资料来源」页面填写 API Key，再开始刮削。</value></data>
   <data name="Legacy_0491" xml:space="preserve"><value>SteamGridDB 尚未配置</value></data>
-  <data name="Legacy_0492" xml:space="preserve"><value>正在准备 LaunchBox 本地资料索引（首次运行需要下载并导入 XML）…</value></data>
   <data name="Legacy_0493" xml:space="preserve"><value>LaunchBox 本地资料索引已就绪：</value></data>
   <data name="Legacy_0494" xml:space="preserve"><value>任务初始化失败：</value></data>
   <data name="Legacy_0495" xml:space="preserve"><value>\r\n\r\n详情：\r\n</value></data>
@@ -579,4 +571,29 @@
 {1}</value></data>
   <data name="Dialog_SavePlatformGamelist_Title" xml:space="preserve"><value>保存平台 gamelist.xml</value></data>
   <data name="Dialog_SavePlatformGamelist_PathPending" xml:space="preserve"><value>尚未确定保存路径。</value></data>
+  <data name="About_Title" xml:space="preserve"><value>关于 Game Metadata Manager</value></data>
+  <data name="About_Author" xml:space="preserve"><value>作者 / 项目维护者：chaosxplay</value></data>
+  <data name="About_Project" xml:space="preserve"><value>项目名称：Game Metadata Manager（GMM）</value></data>
+  <data name="About_Section_Overview" xml:space="preserve"><value>软件简介</value></data>
+  <data name="About_Description" xml:space="preserve"><value>Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。</value></data>
+  <data name="About_Section_License" xml:space="preserve"><value>版权与许可</value></data>
+  <data name="About_License" xml:space="preserve"><value>Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证条款使用、研究、修改和再分发本软件。</value></data>
+  <data name="About_ThirdPartyDisclaimer" xml:space="preserve"><value>本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。GMM 与这些服务并无隶属或所有权关系。</value></data>
+  <data name="About_GitHubLink" xml:space="preserve"><value>GitHub 项目主页：https://github.com/chaosxplay/GameMetadataManager</value></data>
+  <data name="About_LicenseLink" xml:space="preserve"><value>查看 GPL-3.0 许可证</value></data>
+  <data name="About_Section_Thanks" xml:space="preserve"><value>鸣谢资料来源</value></data>
+  <data name="About_Thanks_Skyscraper" xml:space="preserve"><value>Skyscraper — 原始作者 Lars Muldjord；当前源代码由 Gemba 维护；感谢 Skyscraper 项目贡献者（github.com/Gemba/Skyscraper）</value></data>
+  <data name="About_Thanks_ScreenScraper" xml:space="preserve"><value>ScreenScraper — ScreenScraper 团队及社区贡献者（screenscraper.fr）</value></data>
+  <data name="About_Thanks_TheGamesDB" xml:space="preserve"><value>TheGamesDB — TheGamesDB 维护团队及社区贡献者（thegamesdb.net）</value></data>
+  <data name="About_Thanks_LaunchBox" xml:space="preserve"><value>LaunchBox Games Database — LaunchBox 团队及资料库贡献者（gamesdb.launchbox-app.com）</value></data>
+  <data name="About_Thanks_ArcadeDB" xml:space="preserve"><value>ArcadeDB — Arcade Italia / Michele 及社区贡献者（adb.arcadeitalia.net）</value></data>
+  <data name="About_Thanks_Libretro" xml:space="preserve"><value>GitHub Raw / libretro-thumbnails — Libretro 项目及仓库贡献者（github.com/libretro）</value></data>
+  <data name="About_Thanks_SteamGridDB" xml:space="preserve"><value>SteamGridDB — SteamGridDB 团队及玩家社区贡献者（steamgriddb.com）</value></data>
+  <data name="About_Thanks_IGDB" xml:space="preserve"><value>IGDB — Twitch（Amazon）及游戏资料贡献者（igdb.com）</value></data>
+  <data name="About_Thanks_MobyGames" xml:space="preserve"><value>MobyGames — Atari 团队及 MobyGames 社区贡献者（mobygames.com）</value></data>
+  <data name="About_Thanks_Steam" xml:space="preserve"><value>Steam — Valve Corporation（store.steampowered.com）</value></data>
+  <data name="About_Thanks_GOG" xml:space="preserve"><value>GOG — GOG 团队（gog.com）</value></data>
+  <data name="About_Thanks_GameTDB" xml:space="preserve"><value>GameTDB — GameTDB 社区及资料贡献者（gametdb.com）</value></data>
+  <data name="About_Thanks_HFSDB" xml:space="preserve"><value>HFSDB — HFS-Play / HFS-DB 社区（当前版本尚未接入，暂不可用）</value></data>
+  <data name="About_Thanks_Footer" xml:space="preserve"><value>感谢所有资料库维护者、开发者和社区成员长期整理、维护并分享游戏资料与媒体。各来源的使用均应遵守其自身服务条款及内容授权要求。</value></data>
 </root>
