@@ -28,7 +28,7 @@ public sealed class MainForm : Form
         GridLines = true, MultiSelect = true, CheckBoxes = true
     };
     private readonly FlowLayoutPanel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10), BackColor = Color.FromArgb(235, 238, 242) };
-    private readonly LocalizedLabel _folderLabel = new() { AutoSize = true, Text = "尚未选择 ROM 目录" };
+    private readonly LocalizedLabel _folderLabel = new() { AutoSize = true, Text = UiText.Get("Runtime_FolderNotSelected") };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDown, Width = 220 };
     private readonly LocalizedStatusLabel _statusLabel = new("就绪");
     private readonly ToolStripProgressBar _progressBar = new() { Visible = false, Width = 180 };
@@ -1192,7 +1192,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         else
         {
             _currentFolder = "";
-            _folderLabel.Text = "尚未选择 ROM 目录";
+            _folderLabel.Text = UiText.Get("Runtime_FolderNotSelected");
             Log("上次游戏目录不存在，等待选择新的目录。");
         }
     }
@@ -1455,7 +1455,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _platformBox.Text = _directoryScrapePlatformId.Length > 0
                     ? PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? _directoryScrapePlatformId
                     : UiText.Display("自动识别");
-            Log("目录刮削平台：" + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? "未能确定" : _directoryScrapePlatformId));
+            Log(UiText.Get("Legacy_0572") + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? UiText.Get("Runtime_PlatformUndetermined") : _directoryScrapePlatformId));
             _games.AddRange(found);
 
             // Keep the localization page bound to the same scanned game set and
@@ -2881,7 +2881,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
         {
             var answer = ShowMessage(this,
-                $"当前工作列表为：\r\n{_currentGamelistPath}\r\n\r\n即将切换到 {provider} 独立资料列表：\r\n{targetPath}\r\n\r\n是否先保存当前列表？",
+                UiText.Format("Runtime_SwitchMetadataSourcePrompt", _currentGamelistPath, provider, targetPath),
                 "切换资料来源", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
                 MessageBoxDefaultButton.Button1);
             if (answer == DialogResult.Cancel) return false;
