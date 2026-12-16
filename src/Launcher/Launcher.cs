@@ -218,7 +218,7 @@ internal sealed class StartupForm : Form
         catch (Exception ex)
         {
             WriteLog("应用启动画面透明通道失败：" + ex);
-            MessageBox.Show("无法显示启动画面：\r\n" + ex.Message, "启动器错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(LauncherText.Display("无法显示启动画面：\r\n" + ex.Message), LauncherText.Display("启动器错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
         finally
@@ -406,7 +406,7 @@ internal sealed class StartupForm : Form
         {
             WriteLog("启动主程序时发生异常：" + ex);
             MessageBox.Show(
-                "无法启动游戏资料管理器。\r\n\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath,
+                LauncherText.Display("无法启动游戏资料管理器。\r\n\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath),
                 LauncherText.Display("启动失败"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
@@ -433,9 +433,9 @@ internal sealed class StartupForm : Form
                 WriteLog("主程序在主窗口显示前退出，ExitCode=" + exitCode + "，运行时长=" +
                     (DateTime.UtcNow - _startedAt).TotalMilliseconds.ToString("0") + " ms。");
                 MessageBox.Show(
-                    "游戏资料管理器启动后立即退出。\r\n请检查启动日志：\r\n" + _logPath +
-                    "\r\n\r\n退出代码：" + exitCode,
-                    "启动失败",
+                    LauncherText.Display("游戏资料管理器启动后立即退出。\r\n请检查启动日志：\r\n" + _logPath +
+                    "\r\n\r\n退出代码：" + exitCode),
+                    LauncherText.Display("启动失败"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 Close();
@@ -468,7 +468,7 @@ internal sealed class StartupForm : Form
                 _timer.Stop();
                 WriteLog("等待主窗口超时（45 秒）。进程仍在运行。");
                 MessageBox.Show(
-                    "游戏资料管理器仍未显示主窗口。请检查启动日志：\r\n" + _logPath,
+                    LauncherText.Display("游戏资料管理器仍未显示主窗口。请检查启动日志：\r\n" + _logPath),
                     LauncherText.Display("启动时间过长"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -479,8 +479,8 @@ internal sealed class StartupForm : Form
         {
             _timer.Stop();
             WriteLog("检查主程序状态时发生异常：" + ex);
-            MessageBox.Show("检查启动状态时发生错误：\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath,
-                "启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(LauncherText.Display("检查启动状态时发生错误：\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath),
+                LauncherText.Display("启动失败"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
     }
