@@ -1367,6 +1367,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
                 _games.Clear();
                 _games.AddRange(loaded);
+                await ApplySharedLocalizedDescriptionsAsync(platformId, _games);
                 _originalMetadataValues.Clear();
                 _romFilesList.BeginUpdate();
                 try
@@ -1495,6 +1496,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games);
                 Log(UiText.Format("MainForm_Message_008", imported));
             }
+            if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                    _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
+                await ApplySharedLocalizedDescriptionsAsync(_directoryScrapePlatformId, _games);
             RefreshGameRows();
             foreach (var game in _games)
             {
@@ -1756,6 +1760,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 {
                     game.Description = await client.TranslateDescriptionAsync(
                         apiKey, model, game.Name, game.Description, targetLanguage, cancellationToken);
+                    game.HasLocalizedDescription = true;
                     translated++;
                     Log(UiText.Format("MainForm_Message_017", game.Name));
                 }
@@ -1847,6 +1852,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 await _xmlStore.ExportAsync(_currentGamelistPath, _games);
                 Log(UiText.Get("Legacy_0391"));
             }
+            await SaveSharedLocalizedDescriptionsAsync();
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
             Log(UiText.Format("MainForm_Message_026", _currentGamelistPath, _games.Count));
@@ -1859,6 +1865,43 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ShowMessage(this, ex.Message, UiText.Get("Dialog_SaveGamelistFailed"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private async Task ApplySharedLocalizedDescriptionsAsync(
+        string platformId, IList<GameMetadata> games)
+    {
+        var sharedPath = AppPaths.GetLocalizedDescriptionsPath(platformId);
+        if (File.Exists(sharedPath))
+        {
+            var imported = await _xmlStore.ImportLocalizedDescriptionsAsync(sharedPath, games);
+            if (imported > 0)
+                Log(UiText.Format("MainForm_Message_112", imported, platformId));
+            return;
+        }
+
+        // Migrate translations saved by older GMM versions from the currently
+        // selected provider gamelist the first time the shared store is needed.
+        if (games.Any(game => game.HasLocalizedDescription &&
+                !string.IsNullOrWhiteSpace(game.Description)))
+        {
+            await _xmlStore.ExportLocalizedDescriptionsAsync(sharedPath, games);
+            Log(UiText.Format("MainForm_Message_113", platformId));
+        }
+    }
+
+    private async Task SaveSharedLocalizedDescriptionsAsync()
+    {
+        var platformId = _games.Select(game => game.PlatformId)
+            .FirstOrDefault(id => PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
+        if (string.IsNullOrWhiteSpace(platformId) ||
+            !_games.Any(game => game.HasLocalizedDescription &&
+                !string.IsNullOrWhiteSpace(game.Description)))
+            return;
+
+        var sharedPath = AppPaths.GetLocalizedDescriptionsPath(platformId);
+        await _xmlStore.ExportLocalizedDescriptionsAsync(sharedPath, _games);
+        Log(UiText.Format("MainForm_Message_114", sharedPath));
     }
 
     private static bool IsDescriptionAlreadyInTargetLanguage(string description, string targetLanguage)
@@ -2944,6 +2987,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Log(UiText.Format("MainForm_Message_086", provider));
         }
 
+        await ApplySharedLocalizedDescriptionsAsync(platformId, _games);
         _currentGamelistPath = targetPath;
         RefreshGameRows();
         return true;
