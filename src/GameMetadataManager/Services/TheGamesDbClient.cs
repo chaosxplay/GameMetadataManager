@@ -135,7 +135,7 @@ public sealed class TheGamesDbClient : IDisposable
         string gameId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(gameId))
-            throw new ArgumentException("TheGamesDB 游戏 ID 不能为空。", nameof(gameId));
+            throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0792"), nameof(gameId));
 
         var query = new Dictionary<string, string>
         {
@@ -265,7 +265,7 @@ public sealed class TheGamesDbClient : IDisposable
                 .ToArray();
 
             if (parsed.Length == 0)
-                throw new InvalidOperationException("TheGamesDB 平台目录为空或响应格式不符合预期。");
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0793"));
 
             _platformCache = parsed;
             _platformCacheTime = DateTimeOffset.UtcNow;
@@ -302,7 +302,7 @@ public sealed class TheGamesDbClient : IDisposable
                 $"TheGamesDB API 请求失败（HTTP {(int)response.StatusCode}）。{GetApiError(body)}",
                 null, response.StatusCode);
         if (string.IsNullOrWhiteSpace(body))
-            throw new InvalidOperationException("TheGamesDB API 返回空响应。");
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0795"));
 
         try
         {
@@ -312,13 +312,13 @@ public sealed class TheGamesDbClient : IDisposable
                 !status.Equals("Success", StringComparison.OrdinalIgnoreCase))
             {
                 document.Dispose();
-                throw new InvalidOperationException("TheGamesDB API 未成功处理请求：" + status);
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0796") + status);
             }
             return document;
         }
         catch (JsonException ex)
         {
-            throw new InvalidOperationException("TheGamesDB API 返回的内容不是有效 JSON。", ex);
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0797"), ex);
         }
         }
         finally { RequestGate.Release(); }
