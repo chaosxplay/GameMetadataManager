@@ -30,13 +30,13 @@ internal static class GmmTheme
                     button.Font = new Font("Microsoft YaHei UI", 9F);
                     button.Cursor = Cursors.Hand;
                     button.Height = Math.Max(button.Height, 34);
-                    if (button.Text.Contains("取消", StringComparison.Ordinal) ||
-                        button.Text.Contains("清空", StringComparison.Ordinal))
+                    if (button.Text.Contains(UiText.Get("Button_Cancel"), StringComparison.Ordinal) ||
+                        button.Text.Contains(UiText.Get("MediaSelection_Button_Clear"), StringComparison.Ordinal))
                     {
                         button.BackColor = Muted;
                         button.ForeColor = TextPrimary;
                     }
-                    else if (button.Text.Contains("删除", StringComparison.Ordinal))
+                    else if (button.Text.Contains(UiText.Get("Legacy_0853"), StringComparison.Ordinal))
                     {
                         button.BackColor = Color.FromArgb(254, 226, 226);
                         button.ForeColor = Color.FromArgb(153, 27, 27);
