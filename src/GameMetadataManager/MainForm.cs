@@ -39,7 +39,7 @@ public sealed class MainForm : Form
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private readonly ComboBox _networkProxyType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly ComboBox _uiLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240 };
-    private readonly TextBox _networkProxyAddress = new() { Width = 300, PlaceholderText = "代理服务器 IP 或域名" };
+    private readonly TextBox _networkProxyAddress = new() { Width = 300, PlaceholderText = UiText.Get("MainForm_ProxyAddressPlaceholder") };
     private readonly TextBox _networkProxyPort = new() { Width = 100, PlaceholderText = UiText.Get("Legacy_0531") };
     private readonly TextBox _networkProxyUsername = new() { Width = 220, PlaceholderText = UiText.Get("Legacy_0532") };
     private readonly TextBox _networkProxyPassword = new() { Width = 220, UseSystemPasswordChar = true, PlaceholderText = UiText.Get("Legacy_0532") };
@@ -118,7 +118,7 @@ public sealed class MainForm : Form
         };
         foreach (var platform in PlatformDefinition.All)
             _localizationPlatformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
-        _localizationPlatformBox.Items.Insert(0, new PlatformChoice("", "自动识别 / 请选择平台"));
+        _localizationPlatformBox.Items.Insert(0, new PlatformChoice("", UiText.Get("Platform_AutoDetectOrChoose")));
         _localizationPlatformBox.FormattingEnabled = true;
         _localizationPlatformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Display(choice.Name); };
         _localizationPlatformBox.SelectedIndex = 0;
@@ -224,7 +224,7 @@ public sealed class MainForm : Form
             Dock = DockStyle.Top, Height = 42, WrapContents = false, AutoScroll = true,
             Padding = new Padding(0, 4, 0, 4), BackColor = Color.Transparent
         };
-        gameActions.Controls.Add(new Label { Text = "ROM 目录：", AutoSize = true, Padding = new Padding(0, 8, 0, 0) });
+        gameActions.Controls.Add(new Label { Text = UiText.Get("Label_RomFolder"), AutoSize = true, Padding = new Padding(0, 8, 0, 0) });
         var chooseFolderButton = CreateActionButton(UiText.Get("Legacy_0537"), async () => await ChooseFolderAndScanAsync());
         chooseFolderButton.AutoSize = false;
         chooseFolderButton.MinimumSize = new Size(124, 24);
@@ -322,16 +322,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var listCountLabel = new LocalizedLabel { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
         listSummary.Controls.Add(listCountLabel);
         listSummary.Controls.Add(listPathLabel);
-        listPathLabel.Text = $"文件：{_currentGamelistPath}";
-        listCountLabel.Text = $"游戏记录：{_games.Count} 条";
+        listPathLabel.Text = UiText.Format("MainForm_Message_001", _currentGamelistPath);
+        listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
         listPageBody.Controls.Add(gameSplit);
         listPageBody.Controls.Add(listSummary);
         listPage.Controls.Add(listPageBody);
         listPage.Controls.Add(listTools);
         void RefreshListSummary()
         {
-            listPathLabel.Text = $"文件：{(string.IsNullOrWhiteSpace(_currentGamelistPath) ? "尚未载入 gamelist.xml" : _currentGamelistPath)}";
-            listCountLabel.Text = $"游戏记录：{_games.Count} 条";
+            listPathLabel.Text = UiText.Format("MainForm_Message_001", (string.IsNullOrWhiteSpace(_currentGamelistPath) ? "尚未载入 gamelist.xml" : _currentGamelistPath));
+            listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
         }
         _gamesList.SelectedIndexChanged += (_, _) => RefreshListSummary();
 
@@ -491,7 +491,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var geminiPanel = new GroupBox
         {
-            Text = "Gemini 游戏简介翻译", Dock = DockStyle.Fill, Padding = new Padding(12),
+            Text = UiText.Get("MainForm_GeminiTranslationTitle"), Dock = DockStyle.Fill, Padding = new Padding(12),
             Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold), Margin = new Padding(4)
         };
         var geminiContent = new TableLayoutPanel
@@ -542,7 +542,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = false, Padding = new Padding(0, 3, 0, 0), Margin = Padding.Empty
         };
-        geminiActions.Controls.Add(CreateActionButton("保存 API 设置", async () => await SaveGeminiSettingsAsync()));
+        geminiActions.Controls.Add(CreateActionButton(UiText.Get("Button_SaveApiSettings"), async () => await SaveGeminiSettingsAsync()));
         var geminiNote = new Label
         {
             Dock = DockStyle.Top, AutoSize = true, AutoEllipsis = false, Margin = Padding.Empty,
@@ -705,9 +705,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Font = new Font("Microsoft YaHei UI", 10F)
         };
         _uiLanguageBox.Items.AddRange(new object[] { UiText.Get("Language_Simplified"), UiText.Get("Language_TraditionalTaiwan"), UiText.Get("Language_English") });
-        _networkProxyType.Items.AddRange(new object[] { UiText.Get("Proxy_None"), UiText.Get("Proxy_HTTP"), UiText.Get("Proxy_HTTPS"), UiText.Get("Proxy_SOCKS5") });
+        _networkProxyType.Items.AddRange(new object[] { "NONE", "HTTP", "HTTPS", "SOCKS5" });
         _networkProxyType.FormattingEnabled = true;
-        _networkProxyType.Format += (_, e) => { if (e.ListItem is string value) e.Value = UiText.Display(value); };
+        _networkProxyType.Format += (_, e) =>
+        {
+            if (e.ListItem is string value)
+                e.Value = UiText.Get(value switch { "NONE" => "Proxy_None", "HTTP" => "Proxy_HTTP", "HTTPS" => "Proxy_HTTPS", "SOCKS5" => "Proxy_SOCKS5", _ => value });
+        };
         var networkFields = new TableLayoutPanel { Dock = DockStyle.Top, Height = 264, ColumnCount = 2, RowCount = 6 };
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
         networkFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -1023,7 +1027,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         settings.UiLanguage = selectedLanguage;
         settings.ProxyType = _networkProxyType.SelectedItem?.ToString() switch
         {
-            "不使用代理" => "NONE",
+            "NONE" => "NONE",
             "HTTPS" => "HTTPS",
             "SOCKS5" => "SOCKS5",
             _ => "HTTP"
@@ -1166,7 +1170,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         _networkProxyType.SelectedItem = settings.ProxyType.ToUpperInvariant() switch
         {
-            "NONE" or "DIRECT" => UiText.Get("Legacy_0564"),
+            "NONE" or "DIRECT" => "NONE",
             "HTTPS" => "HTTPS",
             "SOCKS5" => "SOCKS5",
             _ => "HTTP"
@@ -1213,7 +1217,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _currentGamelistPath = "";
         _localizationPathLabel.Text = UiText.Get("Legacy_0033");
         _folderLabel.Text = _currentFolder;
-        Log("选择 ROM 目录：" + _currentFolder);
+        Log(UiText.Get("Dialog_SelectRomFolderTitle") + _currentFolder);
         await ScanAsync();
     }
 
@@ -1359,12 +1363,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 finally { _romFilesList.EndUpdate(); }
 
                 RefreshGameRows();
-                Log($"已切换游戏平台：{platformId}；简介翻译和列表编辑已同步载入 {loaded.Count} 条记录：{targetPath}");
-                _statusLabel.Text = $"已切换至 {platformId}：载入 {loaded.Count} 条游戏资料";
+                Log(UiText.Format("MainForm_Message_003", platformId, loaded.Count, targetPath));
+                _statusLabel.Text = UiText.Format("MainForm_Message_004", platformId, loaded.Count);
             }
             catch (Exception ex)
             {
-                Log($"载入平台 gamelist.xml 失败：{targetPath}；{ex.Message}");
+                Log(UiText.Format("MainForm_Message_005", targetPath, ex.Message));
                 ShowMessage(this, ex.Message, UiText.Get("Legacy_0690"),
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -1372,8 +1376,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         else
         {
             RefreshGameRows();
-            Log($"已切换游戏平台：{platformId}；尚无对应 gamelist.xml，将使用当前 ROM 列表并在保存时创建：{targetPath}");
-            _statusLabel.Text = $"已选择 {platformId}，尚无 gamelist.xml";
+            Log(UiText.Format("MainForm_Message_006", platformId, targetPath));
+            _statusLabel.Text = UiText.Format("MainForm_Message_007", platformId);
         }
 
         var settings = await _settingsStore.LoadAsync();
@@ -1472,7 +1476,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
             {
                 imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games);
-                Log($"自动载入现有 gamelist.xml：导入 {imported} 条游戏资料");
+                Log(UiText.Format("MainForm_Message_008", imported));
             }
             RefreshGameRows();
             foreach (var game in _games)
@@ -1487,7 +1491,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ShowMessage(this, UiText.Get("Legacy_0104"), UiText.Get("Legacy_0574"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _platformBox.Focus();
             }
-            _statusLabel.Text = $"扫描完成：找到 {_games.Count} 个 ROM";
+            _statusLabel.Text = UiText.Format("MainForm_Message_009", _games.Count);
             var settings = await _settingsStore.LoadAsync();
             settings.LastRomFolder = _currentFolder;
             settings.LastPlatformId = _directoryScrapePlatformId;
@@ -1550,7 +1554,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ? UiText.Get("RomNameCN_Missing_None")
                 : string.Join(", ", result.MissingPlatforms.Select(id =>
                 {
-                    if (id == "未识别平台") return UiText.Get("RomNameCN_Missing_UnknownPlatform");
+                    if (id == UiText.Get("Platform_Unrecognized")) return UiText.Get("RomNameCN_Missing_UnknownPlatform");
                     var csvNames = RomNameCnStore.GetCsvFileNames(id);
                     var platform = PlatformDefinition.All.FirstOrDefault(item =>
                         item.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
@@ -1608,8 +1612,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         foreach (var game in _games)
             game.PlatformId = selected.Id;
 
-        Log($"RomNameCN 匹配平台已指定为：{selected.Name} ({selected.Id})。");
-        _statusLabel.Text = $"中文化平台：{selected.Name}";
+        Log(UiText.Format("MainForm_Message_010", selected.Name, selected.Id));
+        _statusLabel.Text = UiText.Format("MainForm_Message_011", selected.Name);
     }
 
     private async Task SelectLocalizationGamelistAsync()
@@ -1645,10 +1649,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
             _localizationPathLabel.Text = UiText.Get("Legacy_0570") + _currentGamelistPath;
             RefreshGameRows();
-            Log($"简介翻译页面载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
-            _statusLabel.Text = $"已载入待中文化 gamelist.xml：{loaded.Count} 条记录";
+            Log(UiText.Format("MainForm_Message_012", dialog.FileName, loaded.Count));
+            _statusLabel.Text = UiText.Format("MainForm_Message_013", loaded.Count);
             ShowMessage(this,
-                $"已载入 {loaded.Count} 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。\r\n保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。",
+                UiText.Format("MainForm_Message_014", loaded.Count),
                 UiText.Get("Legacy_0579"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
@@ -1720,19 +1724,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var model = settings.ApiCredentials.TryGetValue("Gemini.Model", out var configuredModel)
                 ? configuredModel : "gemini-3.5-flash-lite";
 
-            Log($"Gemini 翻译目标语言：{targetLanguage}");
+            Log(UiText.Format("MainForm_Message_015", targetLanguage));
             using var client = new GeminiTranslationClient(settings);
             for (var index = 0; index < targets.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var game = targets[index];
-                _statusLabel.Text = $"Gemini 翻译简介：{index + 1}/{targets.Count} · {game.Name}";
+                _statusLabel.Text = UiText.Format("MainForm_Message_016", index + 1, targets.Count, game.Name);
                 try
                 {
                     game.Description = await client.TranslateDescriptionAsync(
                         apiKey, model, game.Name, game.Description, targetLanguage, cancellationToken);
                     translated++;
-                    Log($"简介翻译完成：{game.Name}");
+                    Log(UiText.Format("MainForm_Message_017", game.Name));
                 }
                 catch (OperationCanceledException)
                 {
@@ -1741,13 +1745,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 catch (Exception ex)
                 {
                     failed.Add(game.Name + "：" + ex.Message);
-                    Log($"简介翻译失败：{game.Name} - {ex.Message}");
+                    Log(UiText.Format("MainForm_Message_018", game.Name, ex.Message));
                 }
                 if (index + 1 < targets.Count) await Task.Delay(350, cancellationToken);
             }
             RefreshGameRows();
-            _statusLabel.Text = $"本地化完成：翻译 {translated}，跳过 {skipped}，失败 {failed.Count}";
-            var report = $"简介翻译完成。\r\n成功：{translated}\r\n跳过（已符合目标语言）：{skipped}\r\n失败：{failed.Count}";
+            _statusLabel.Text = UiText.Format("MainForm_Message_019", translated, skipped, failed.Count);
+            var report = UiText.Format("MainForm_Message_020", translated, skipped, failed.Count);
             if (failed.Count > 0) report += UiText.Get("Legacy_0411") + string.Join("\r\n", failed.Take(15));
             report += UiText.Get("Legacy_0412");
             var saveAnswer = ShowMessage(this, report, UiText.Get("Legacy_0087"), MessageBoxButtons.YesNo,
@@ -1759,9 +1763,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         catch (OperationCanceledException)
         {
             RefreshGameRows();
-            _statusLabel.Text = $"翻译已终止：已完成 {translated} 条";
-            Log($"翻译已由用户终止：已完成翻译 {translated} 条；已完成内容保留在当前列表。");
-            var report = $"翻译已终止。\r\n已完成翻译：{translated}\r\n\r\n已完成的内容保留在当前列表。是否现在保存？";
+            _statusLabel.Text = UiText.Format("MainForm_Message_021", translated);
+            Log(UiText.Format("MainForm_Message_022", translated));
+            var report = UiText.Format("MainForm_Message_023", translated);
             if (translated > 0)
             {
                 if (ShowMessage(this, report, UiText.Get("Legacy_0581"), MessageBoxButtons.YesNo,
@@ -1815,7 +1819,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (File.Exists(_currentGamelistPath))
             {
                 var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, _games);
-                Log($"中文化保存：仅更新 {updated} 条游戏的名称和简介，其他 XML 字段保持不变。");
+                Log(UiText.Format("MainForm_Message_024", updated));
             }
             else
             {
@@ -1823,15 +1827,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Log(UiText.Get("Legacy_0391"));
             }
             RefreshGameRows();
-            _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
-            Log($"中文化后保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
-            ShowMessage(this, $"已保存中文化结果。\r\n{_currentGamelistPath}",
+            _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
+            Log(UiText.Format("MainForm_Message_026", _currentGamelistPath, _games.Count));
+            ShowMessage(this, UiText.Format("MainForm_Message_027", _currentGamelistPath),
                 UiText.Get("Legacy_0582"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
             Log(UiText.Get("Legacy_0392") + ex.Message);
-            ShowMessage(this, ex.Message, "保存 gamelist.xml 失败",
+            ShowMessage(this, ex.Message, UiText.Get("Dialog_SaveGamelistFailed"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -1878,23 +1882,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 await _xmlStore.ImportAsync(_currentGamelistPath, _games);
                 RefreshGameRows();
-                Log($"ES-DE 简介适配完成：检查 {result.Descriptions} 条简介，修改 {result.Changed} 条；原文件已自动备份。");
-                _statusLabel.Text = $"已适配 {result.Changed} 条游戏简介";
+                Log(UiText.Format("MainForm_Message_028", result.Descriptions, result.Changed));
+                _statusLabel.Text = UiText.Format("MainForm_Message_029", result.Changed);
                 ShowMessage(this,
-                    $"适配完成。\r\n检查简介：{result.Descriptions} 条\r\n实际修改：{result.Changed} 条\r\n\r\n原 gamelist.xml 已自动备份。",
+                    UiText.Format("MainForm_Message_030", result.Descriptions, result.Changed),
                     UiText.Get("Legacy_0583"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
-                Log($"ES-DE 简介适配：检查 {result.Descriptions} 条简介，无需修改。");
+                Log(UiText.Format("MainForm_Message_031", result.Descriptions));
                 _statusLabel.Text = UiText.Get("Legacy_0584");
-                ShowMessage(this, $"检查了 {result.Descriptions} 条简介，没有发现需要修改的内容。\r\n未创建备份，也未改写文件。",
+                ShowMessage(this, UiText.Format("MainForm_Message_032", result.Descriptions),
                     UiText.Get("Legacy_0585"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
         catch (Exception ex)
         {
-            Log("ES-DE 简介适配失败：" + ex);
+            Log(UiText.Get("ESDE_DescriptionCompatibilityFailedPrefix") + ex);
             ShowMessage(this, ex.Message, UiText.Get("Legacy_0586"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
@@ -1928,23 +1932,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 await _xmlStore.ImportAsync(_currentGamelistPath, _games);
                 RefreshGameRows();
-                Log($"ES-DE 简介适配已还原：检查 {result.Descriptions} 条简介，清理 {result.Changed} 条；原文件已自动备份。");
-                _statusLabel.Text = $"已还原 {result.Changed} 条游戏简介";
+                Log(UiText.Format("MainForm_Message_033", result.Descriptions, result.Changed));
+                _statusLabel.Text = UiText.Format("MainForm_Message_034", result.Changed);
                 ShowMessage(this,
-                    $"还原完成。\r\n检查简介：{result.Descriptions} 条\r\n实际还原：{result.Changed} 条\r\n\r\n原 gamelist.xml 已自动备份。",
+                    UiText.Format("MainForm_Message_035", result.Descriptions, result.Changed),
                     UiText.Get("Legacy_0587"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
-                Log($"ES-DE 简介适配还原：检查 {result.Descriptions} 条简介，没有发现适配字符。");
+                Log(UiText.Format("MainForm_Message_036", result.Descriptions));
                 _statusLabel.Text = UiText.Get("Legacy_0588");
-                ShowMessage(this, $"检查了 {result.Descriptions} 条简介，没有发现需要清理的适配字符。\r\n未创建备份，也未改写文件。",
+                ShowMessage(this, UiText.Format("MainForm_Message_037", result.Descriptions),
                     UiText.Get("Legacy_0589"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
         catch (Exception ex)
         {
-            Log("ES-DE 简介适配还原失败：" + ex);
+            Log(UiText.Get("ESDE_DescriptionRestoreFailedPrefix") + ex);
             ShowMessage(this, ex.Message, UiText.Get("Legacy_0590"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
@@ -1975,7 +1979,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             !string.Equals(game.PlatformId, selected.Id, StringComparison.OrdinalIgnoreCase));
         if (changed == 0)
         {
-            ShowMessage(this, $"当前列表中的 { _games.Count } 个游戏已经全部属于“{selected.Name}”，无需修改。",
+            ShowMessage(this, UiText.Format("MainForm_Message_038", _games.Count, selected.Name),
                 UiText.Get("Legacy_0592"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -1983,10 +1987,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var matchedRecords = _games.Count(game =>
             !string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
             !string.IsNullOrWhiteSpace(game.ScreenScraperSystemId));
-        var prompt = $"确定将当前列表中的全部 {_games.Count} 个游戏统一设置为：\r\n\r\n{selected.Name} ({selected.Id})？\r\n\r\n" +
-            $"其中 {changed} 个游戏的平台将发生变化。";
+        var prompt = UiText.Format("MainForm_Message_039", _games.Count, selected.Name, selected.Id) +
+            UiText.Format("MainForm_Message_040", changed);
         if (matchedRecords > 0)
-            prompt += $"\r\n\r\n有 {matchedRecords} 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新刮削。";
+            prompt += UiText.Format("MainForm_Message_041", matchedRecords);
         prompt += UiText.Get("Legacy_0420");
 
         if (ShowMessage(this, prompt, UiText.Get("Legacy_0593"), MessageBoxButtons.YesNo,
@@ -2008,9 +2012,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         await _settingsStore.SaveAsync(settings);
 
         RefreshGameRows();
-        _statusLabel.Text = $"已将 {_games.Count} 个游戏统一设置为 {selected.Name}（请保存 gamelist.xml）";
+        _statusLabel.Text = UiText.Format("MainForm_Message_042", _games.Count, selected.Name);
         ShowMessage(this,
-            $"已完成平台统一修改：{_games.Count} 个游戏。\r\n平台：{selected.Name} ({selected.Id})\r\n\r\n请保存 gamelist.xml 以保留修改。",
+            UiText.Format("MainForm_Message_043", _games.Count, selected.Name, selected.Id),
             UiText.Get("Legacy_0594"), MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
@@ -2042,9 +2046,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _originalMetadataValues.Clear();
             _folderLabel.Text = _currentFolder;
             RefreshGameRows();
-            Log($"直接载入 gamelist.xml：{dialog.FileName}（{loaded.Count} 条）");
-            _statusLabel.Text = $"已载入 gamelist.xml：{loaded.Count} 条记录";
-            ShowMessage(this, $"成功载入 {loaded.Count} 条游戏资料，可在右侧编辑并保存。", UiText.Get("Legacy_0579"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Log(UiText.Format("MainForm_Message_044", dialog.FileName, loaded.Count));
+            _statusLabel.Text = UiText.Format("MainForm_Message_045", loaded.Count);
+            ShowMessage(this, UiText.Format("MainForm_Message_046", loaded.Count), UiText.Get("Legacy_0579"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { ShowMessage(this, ex.Message, UiText.Get("Legacy_0595"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
@@ -2092,21 +2096,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             await _xmlStore.ExportAsync(path, _games);
             _currentGamelistPath = path;
-            _statusLabel.Text = $"已更新并保存 gamelist.xml：{scrapedCount} 个游戏资料";
-            Log($"刮削后自动保存 gamelist.xml：{path}（{_games.Count} 条记录）");
+            _statusLabel.Text = UiText.Format("MainForm_Message_047", scrapedCount);
+            Log(UiText.Format("MainForm_Message_048", path, _games.Count));
         }
         catch (Exception ex)
         {
-            _statusLabel.Text = "保存 gamelist.xml 失败";
-            Log("刮削后保存 gamelist.xml 失败：" + ex.Message);
-            ShowMessage(this, ex.Message, "保存 gamelist.xml 失败",
+            _statusLabel.Text = UiText.Get("Dialog_SaveGamelistFailed");
+            Log(UiText.Get("Scrape_SaveGamelistFailedPrefix") + ex.Message);
+            ShowMessage(this, ex.Message, UiText.Get("Dialog_SaveGamelistFailed"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
     private async Task ExportGamelistAsync()
     {
-        if (_games.Count == 0) { ShowMessage(this, "请先扫描 ROM 目录。"); return; }
+        if (_games.Count == 0) { ShowMessage(this, UiText.Get("Prompt_ScanRomFolderFirst")); return; }
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
             using var dialog = new SaveFileDialog { Filter = UiText.Get("Legacy_0410"), FileName = "gamelist.xml", InitialDirectory = _currentFolder };
@@ -2118,9 +2122,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             await _xmlStore.ExportAsync(_currentGamelistPath, _games);
             // Reflect edits made in the metadata editor immediately in the game list.
             RefreshGameRows();
-            _statusLabel.Text = $"已保存 {_games.Count} 条游戏资料";
-            Log($"保存 gamelist.xml：{_currentGamelistPath}（{_games.Count} 条）");
-            ShowMessage(this, $"已保存 {_games.Count} 条记录。\r\n{_currentGamelistPath}", UiText.Get("Legacy_0582"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
+            Log(UiText.Format("MainForm_Message_049", _currentGamelistPath, _games.Count));
+            ShowMessage(this, UiText.Format("MainForm_Message_050", _games.Count, _currentGamelistPath), UiText.Get("Legacy_0582"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { ShowMessage(this, ex.Message, UiText.Get("Legacy_0596"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
@@ -2180,11 +2184,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 media.Key);
             if (game.Media.TryGetValue(media.Key, out storedPath) && existingPath is null &&
                 !string.IsNullOrWhiteSpace(storedPath))
-                Log($"忽略其他位置的同类媒体，继续检查 ScreenScraper 下载：{game.Name} / {media.Key}");
+                Log(UiText.Format("MainForm_Message_051", game.Name, media.Key));
             if (existingPath is not null)
             {
                 game.Media[media.Key] = existingPath;
-                Log($"媒体已存在，跳过：{game.Name} / {media.Key}");
+                Log(UiText.Format("MainForm_Message_052", game.Name, media.Key));
                 continue;
             }
 
@@ -2196,16 +2200,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (result.Downloaded)
                 {
                     game.Media[media.Key] = result.FilePath;
-                    Log($"媒体下载完成：{game.Name} / {media.Key}");
+                    Log(UiText.Format("MainForm_Message_053", game.Name, media.Key));
                 }
                 else
                 {
-                    Log($"媒体跳过：{game.Name} / {media.Key} - {result.Message}");
+                    Log(UiText.Format("MainForm_Message_054", game.Name, media.Key, result.Message));
                 }
             }
             catch (ScreenScraperQuotaException ex)
             {
-                Log($"ScreenScraper 配额限制：{ex.Message}");
+                Log(UiText.Format("MainForm_Message_055", ex.Message));
                 throw;
             }
             catch (HttpRequestException ex) when (ex.StatusCode is
@@ -2213,7 +2217,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 (System.Net.HttpStatusCode)430 or
                 (System.Net.HttpStatusCode)431)
             {
-                Log($"ScreenScraper 配额限制：{ex.Message}");
+                Log(UiText.Format("MainForm_Message_055", ex.Message));
                 throw;
             }
             catch (OperationCanceledException)
@@ -2222,7 +2226,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             catch (Exception ex)
             {
-                Log($"媒体下载失败：{game.Name} / {media.Key} - {ex.Message}");
+                Log(UiText.Format("MainForm_Message_056", game.Name, media.Key, ex.Message));
             }
             await Task.Delay(1200, cancellationToken);
         }
@@ -2238,12 +2242,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (!game.HasLocalizedName && !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
             else if (game.HasLocalizedName)
-                Log($"保留已有中文游戏名称：{game.Name}");
+                Log(UiText.Format("MainForm_Message_057", game.Name));
 
             if (!game.HasLocalizedDescription && !string.IsNullOrWhiteSpace(result.Synopsis))
                 game.Description = result.Synopsis;
             else if (game.HasLocalizedDescription)
-                Log($"保留已有中文游戏简介：{game.Name}");
+                Log(UiText.Format("MainForm_Message_058", game.Name));
             if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
             if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
             if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
@@ -2375,7 +2379,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         var confirm = ShowMessage(this,
-            $"即将依次刮削 {pending.Count} 个尚未匹配的游戏。\r\n" +
+            UiText.Format("MainForm_Message_059", pending.Count) +
             UiText.Get("Legacy_0471") +
             UiText.Get("Legacy_0472"),
             UiText.Get("Legacy_0155"), MessageBoxButtons.YesNo, MessageBoxIcon.Question,
@@ -2410,11 +2414,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
                 if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
                     throw new InvalidOperationException(
-                        $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+                        UiText.Format("MainForm_Message_060", quota.RequestsToday, quota.MaxRequestsPerDay));
                 if (quota.MaxFailedRequestsPerDay > 0 &&
                     quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
                     throw new InvalidOperationException(
-                        $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量刮削已停止。");
+                        UiText.Format("MainForm_Message_061", quota.FailedRequestsToday, quota.MaxFailedRequestsPerDay));
                 if (quota.MaxRequestsPerMinute > 0)
                     delayMilliseconds = Math.Max(1200,
                         (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
@@ -2431,7 +2435,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 try
                 {
                     if (!File.Exists(game.RomPath))
-                        throw new FileNotFoundException("ROM 文件不存在", game.RomPath);
+                        throw new FileNotFoundException(UiText.Get("Error_RomFileNotFound"), game.RomPath);
 
                     if (!systemIds.TryGetValue(GetScrapePlatformId(game), out var systemId))
                     {
@@ -2451,16 +2455,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         }
                     }
 
-                    _statusLabel.Text = $"ScreenScraper 批量刮削：{index + 1}/{pending.Count} · {game.Name}";
+                    _statusLabel.Text = UiText.Format("MainForm_Message_062", index + 1, pending.Count, game.Name);
                     var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId, batchCancellation.Token);
                     if (result is null)
                     {
                         notFound++;
-                        Log($"ScreenScraper 未匹配：ROM={game.Name}；平台={GetScrapePlatformId(game)}；尝试方式=ROM 哈希及名称/别名搜索。");
+                        Log(UiText.Format("MainForm_Message_063", game.Name, GetScrapePlatformId(game)));
                     }
                     else
                     {
-                        Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={GetScrapePlatformId(game)}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
+                        Log(UiText.Format("MainForm_Message_064", game.Name, GetScrapePlatformId(game), result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
                         ApplyScreenScraperResult(game, result, systemId, settings);
                         succeeded++;
                     }
@@ -2513,14 +2517,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         var processed = succeeded + notFound + failed.Count;
-        var summary = $"批量刮削结束。\r\n成功匹配：{succeeded}\r\n未找到：{notFound}\r\n失败：{failed.Count}\r\n已处理：{processed}/{pending.Count}";
+        var summary = UiText.Format("MainForm_Message_065", succeeded, notFound, failed.Count, processed, pending.Count);
         if (stoppedByQuota)
             summary += UiText.Get("Legacy_0474");
         if (failed.Count > 0)
             summary += UiText.Get("Legacy_0411") + string.Join("\r\n", failed.Take(25)) +
-                (failed.Count > 25 ? $"\r\n……另有 {failed.Count - 25} 项未显示。" : "");
+                (failed.Count > 25 ? UiText.Format("MainForm_Message_066", failed.Count - 25) : "");
         summary += UiText.Get("Legacy_0475");
-        _statusLabel.Text = $"ScreenScraper 批量刮削完成：匹配 {succeeded} / {pending.Count}";
+        _statusLabel.Text = UiText.Format("MainForm_Message_067", succeeded, pending.Count);
         if (succeeded > 0)
             await PromptSavePlatformGamelistAsync(succeeded, summary);
         else
@@ -2550,7 +2554,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var activeProvider = _scrapeProviderBox.SelectedItem?.ToString() ?? "ScreenScraper";
         if (!SourceProviderCatalog.IsAvailable(activeProvider))
         {
-            ShowMessage(this, $"“{activeProvider}”当前不可用，请选择其他资料来源。",
+            ShowMessage(this, UiText.Format("MainForm_Message_068", activeProvider),
                 UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2564,7 +2568,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 var processFirstBatch = ShowMessage(this,
                     UiText.Get("Legacy_0476") +
-                    $"当前选择了 {selectedGames.Count} 个游戏。是否只处理列表中的前 35 个？\r\n" +
+                    UiText.Format("MainForm_Message_069", selectedGames.Count) +
                     UiText.Get("Legacy_0477"),
                     UiText.Get("Legacy_0478"), MessageBoxButtons.YesNo, MessageBoxIcon.Information,
                     MessageBoxDefaultButton.Button2);
@@ -2590,7 +2594,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
-        SetBusy(true, $"准备刮削 {selectedGames.Count} 个选中游戏…");
+        SetBusy(true, UiText.Format("MainForm_Message_070", selectedGames.Count));
         var succeeded = 0;
         var matched = 0;
         var notFound = 0;
@@ -2613,11 +2617,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
                 if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
                     throw new InvalidOperationException(
-                        $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+                        UiText.Format("MainForm_Message_060", quota.RequestsToday, quota.MaxRequestsPerDay));
                 if (quota.MaxFailedRequestsPerDay > 0 &&
                     quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
                     throw new InvalidOperationException(
-                        $"ScreenScraper 今日未匹配请求额度已用完（{quota.FailedRequestsToday}/{quota.MaxFailedRequestsPerDay}），为避免触发 HTTP 431，批量刮削已停止。");
+                        UiText.Format("MainForm_Message_061", quota.FailedRequestsToday, quota.MaxFailedRequestsPerDay));
             }
             else
             {
@@ -2629,7 +2633,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var workerCount = quota is { MaxThreads: > 0 }
                 ? Math.Clamp(quota.MaxThreads, 1, 8)
                 : 1;
-            Log($"ScreenScraper 授权线程数：{quota?.MaxThreads ?? 1}；本次 Worker 数：{workerCount}。");
+            Log(UiText.Format("MainForm_Message_071", quota?.MaxThreads ?? 1, workerCount));
 
             var systemIds = new System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Task<string>>>(
                 StringComparer.OrdinalIgnoreCase);
@@ -2659,7 +2663,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         {
                             token.ThrowIfCancellationRequested();
                             if (!File.Exists(game.RomPath))
-                                throw new FileNotFoundException("ROM 文件不存在", game.RomPath);
+                                throw new FileNotFoundException(UiText.Get("Error_RomFileNotFound"), game.RomPath);
 
                             var platformId = GetScrapePlatformId(game);
                             var systemTask = systemIds.GetOrAdd(platformId, _ =>
@@ -2672,16 +2676,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             {
                                 Interlocked.Increment(ref notFound);
                                 failures.Enqueue(UiText.Format("BatchScrape_Detail_Unmatched", game.Name));
-                                Log($"ScreenScraper 未匹配：ROM={game.Name}；平台={platformId}；尝试方式=ROM 哈希及名称/别名搜索。");
+                                Log(UiText.Format("MainForm_Message_063", game.Name, platformId));
                                 return;
                             }
 
-                            Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={platformId}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
+                            Log(UiText.Format("MainForm_Message_064", game.Name, platformId, result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
                             ApplyScreenScraperResult(game, result, systemId, settings);
                             Interlocked.Increment(ref matched);
                             await DownloadConfiguredMediaAsync(game, settings, client, token);
                             Interlocked.Increment(ref succeeded);
-                            Log($"匹配及媒体处理成功：{game.Name}");
+                            Log(UiText.Format("MainForm_Message_072", game.Name));
                         }
                         catch (OperationCanceledException) { throw; }
                         catch (ScreenScraperQuotaException ex)
@@ -2712,11 +2716,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             {
                                 Interlocked.Exchange(ref stoppedByQuota, 1);
                                 workerCancellation.Cancel();
-                                Log($"ScreenScraper 返回额度/频率错误，已停止后续请求：{ex.Message}");
+                                Log(UiText.Format("MainForm_Message_073", ex.Message));
                             }
                             else
                             {
-                                Log($"刮削失败：{game.Name} - {ex.Message}");
+                                Log(UiText.Format("MainForm_Message_074", game.Name, ex.Message));
                             }
                         }
                     });
@@ -2730,7 +2734,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             cancelled = stoppedByQuota == 0;
             if (cancelled)
-                Log($"所选游戏刮削已由用户终止：完成资料匹配 {matched} 个，完整处理 {succeeded} 个。");
+                Log(UiText.Format("MainForm_Message_075", matched, succeeded));
         }
         catch (Exception ex)
         {
@@ -2779,7 +2783,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var result = await client.LookupGameAsync(
                 settings.ApiCredentials, game, systemId, cancellationToken);
             if (result is not null)
-                Log($"ScreenScraper 匹配诊断：ROM={game.Name}；平台={GetScrapePlatformId(game)}；方式={result.MatchMethod}；命中标题={result.MatchedTitle}；结果={result.Name}；评分={result.MatchScore:P0}；次优={result.RunnerUpScore:P0}。");
+                Log(UiText.Format("MainForm_Message_064", game.Name, GetScrapePlatformId(game), result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
             if (result is null)
             {
                 var rawName = Path.GetFileNameWithoutExtension(
@@ -2790,23 +2794,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"\s+", " ").Trim();
                 if (searchTerm.Length == 0) searchTerm = rawName.Trim();
 
-                _statusLabel.Text = $"ROM 精确匹配未命中，正在按名称搜索：{searchTerm}";
+                _statusLabel.Text = UiText.Format("MainForm_Message_076", searchTerm);
                 var candidates = await client.SearchGamesAsync(
                     settings.ApiCredentials, searchTerm, systemId, cancellationToken);
                 if (candidates.Count == 0)
                 {
                     _statusLabel.Text = UiText.Get("Legacy_0486");
                     ShowMessage(this,
-                        $"ROM 精确匹配和名称搜索均未找到结果。\r\n搜索名称：{searchTerm}\r\n\r\n请确认平台及 ROM 文件名。",
+                        UiText.Format("MainForm_Message_077", searchTerm),
                         UiText.Get("Legacy_0604"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
-                Log($"ScreenScraper 名称回退候选：ROM={game.Name}；搜索词={searchTerm}；候选数={candidates.Count}；候选={string.Join("；", candidates.Take(5).Select(item => item.Name))}");
+                Log(UiText.Format("MainForm_Message_078", game.Name, searchTerm, candidates.Count, string.Join("；", candidates.Take(5).Select(item => item.Name))));
                 using var picker = new GameMatchSelectionForm(candidates, searchTerm);
                 if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null)
                 {
-                    Log($"ScreenScraper 人工名称匹配已取消：{game.Name}");
+                    Log(UiText.Format("MainForm_Message_079", game.Name));
                     _statusLabel.Text = UiText.Get("Legacy_0145");
                     return;
                 }
@@ -2816,7 +2820,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     MatchedTitle = picker.SelectedGame.Name,
                     MatchScore = 1d
                 };
-                Log($"ScreenScraper 人工确认匹配：{game.Name} → {result.Name}");
+                Log(UiText.Format("MainForm_Message_080", game.Name, result.Name));
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -2825,7 +2829,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             await DownloadConfiguredMediaAsync(game, settings, client, cancellationToken);
             RefreshGameRows();
             _statusLabel.Text = UiText.Get("Legacy_0146");
-            ShowMessage(this, $"已匹配：{game.Name}\r\nScreenScraper 游戏 ID：{result.Id}\r\n\r\n资料已写入当前列表，请保存 gamelist.xml。",
+            ShowMessage(this, UiText.Format("MainForm_Message_081", game.Name, result.Id),
                 UiText.Get("Legacy_0606"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             await PromptSavePlatformGamelistAsync(1);
         }
@@ -2833,11 +2837,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             RefreshGameRows();
             _statusLabel.Text = UiText.Get("Legacy_0603");
-            Log($"用户终止刮削：{game.Name}；已完成的资料和媒体文件予以保留。");
+            Log(UiText.Format("MainForm_Message_082", game.Name));
             ShowMessage(this,
                 metadataApplied
-                    ? $"已终止对“{game.Name}”的刮削。已经取得的游戏资料和已完成的媒体下载会保留，是否保存当前资料？"
-                    : $"已终止对“{game.Name}”的刮削，尚未取得新的游戏资料。",
+                    ? UiText.Format("MainForm_Message_083", game.Name)
+                    : UiText.Format("MainForm_Message_084", game.Name),
                 UiText.Get("Legacy_0603"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             if (metadataApplied)
                 await PromptSavePlatformGamelistAsync(1);
@@ -2912,11 +2916,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (File.Exists(targetPath))
         {
             var imported = await _xmlStore.ImportAsync(targetPath, _games);
-            Log($"已切换到 {provider} 独立资料列表：载入 {imported} 条游戏记录。");
+            Log(UiText.Format("MainForm_Message_085", provider, imported));
         }
         else
         {
-            Log($"已切换到 {provider} 独立资料列表；尚无现有 gamelist.xml，将从 ROM 基础信息开始刮削。");
+            Log(UiText.Format("MainForm_Message_086", provider));
         }
 
         _currentGamelistPath = targetPath;
@@ -2956,7 +2960,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var steamGridKey) ||
                  string.IsNullOrWhiteSpace(steamGridKey)))
             {
-                const string keyMessage = "SteamGridDB 需要 API Key。请先在「资料来源」页面填写 API Key，再开始刮削。";
+                const string keyMessage = UiText.Get("PcStore_SteamGridDB_ApiKeyRequired");
                 Log(keyMessage);
                 ShowMessage(this, keyMessage, UiText.Get("Legacy_0491"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -2977,7 +2981,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 // remains on the UI thread after the parallel network phase completes.
                 igdbCandidatesByGame = new IReadOnlyList<IgdbGame>?[selectedGames.Count];
                 igdbSearchErrors = new Exception?[selectedGames.Count];
-                _statusLabel.Text = $"IGDB 正在并行查询 {selectedGames.Count} 个游戏（最多 4 个 Worker）…";
+                _statusLabel.Text = UiText.Format("MainForm_Message_087", selectedGames.Count);
                 await Parallel.ForEachAsync(
                     Enumerable.Range(0, selectedGames.Count),
                     new ParallelOptions
@@ -3029,7 +3033,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (result is null)
                     {
                         notFound++;
-                        Log($"{provider} 未找到匹配：{game.Name}（{searchTerm}）");
+                        Log(UiText.Format("MainForm_Message_088", provider, game.Name, searchTerm));
                     }
                     else
                     {
@@ -3037,14 +3041,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         await DownloadExternalProviderMediaAsync(
                             game, provider, result.MediaUrls, settings, mediaHttp, cancellationToken);
                         succeeded++;
-                        Log($"{provider} 匹配成功：{game.Name}（ID {result.Id}）");
+                        Log(UiText.Format("MainForm_Message_089", provider, game.Name, result.Id));
                     }
                 }
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
                     failures.Add(UiText.Format("ExternalScrape_Detail_Game", game.Name, UiText.Display(ex.Message)));
-                    Log($"{provider} 刮削失败：{game.Name} - {ex.Message}");
+                    Log(UiText.Format("MainForm_Message_090", provider, game.Name, ex.Message));
                     if (ex is HttpRequestException http &&
                         http.StatusCode is System.Net.HttpStatusCode.Unauthorized or                            System.Net.HttpStatusCode.Forbidden or
                             System.Net.HttpStatusCode.TooManyRequests or
@@ -3062,14 +3066,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         catch (OperationCanceledException)
         {
-            Log($"用户终止 {provider} 刮削；已完成的资料和媒体文件会保留。");
+            Log(UiText.Format("MainForm_Message_091", provider));
         }
         catch (Exception ex)
         {
             failures.Add(UiText.Format("ExternalScrape_Detail_TaskInitializationFailed", UiText.Display(ex.Message)));
             // Keep the concise message in the result dialog, but write the full
             // exception (including stack and inner exceptions) to the run log.
-            Log($"{provider} 刮削任务无法继续：{ex}");
+            Log(UiText.Format("MainForm_Message_092", provider, ex));
 
         }
         finally
@@ -3127,11 +3131,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (MameMachineIndex.TryResolveTitle(mameRomName, out var mameTitle))
                 {
                     launchBoxSearchTitle = mameTitle;
-                    Log($"LaunchBox 街机名称解析成功：{searchTerm} → {launchBoxSearchTitle}（本地 MAME {MameMachineIndex.Version}，{MameMachineIndex.Count:N0} 条记录）");
+                    Log(UiText.Format("MainForm_Message_093", searchTerm, launchBoxSearchTitle, MameMachineIndex.Version, MameMachineIndex.Count));
                 }
                 else
                 {
-                    Log($"LaunchBox 街机名称解析未命中：{searchTerm}；回退原始 ROM 名称。");
+                    Log(UiText.Format("MainForm_Message_094", searchTerm));
                 }
             }
 
@@ -3148,7 +3152,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (detail is not null)
                     {
                         if (!candidate.Equals(launchBoxSearchTitle, StringComparison.OrdinalIgnoreCase))
-                            Log($"LaunchBox 街机名称回退匹配成功：{searchTerm} → {candidate} → {detail.Name}");
+                            Log(UiText.Format("MainForm_Message_095", searchTerm, candidate, detail.Name));
                         break;
                     }
                 }
@@ -3165,10 +3169,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             if (detail is null)
             {
-                Log($"LaunchBox 未匹配：ROM={searchTerm}；平台={platformId}；已尝试候选={string.Join(" / ", GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId))}");
+                Log(UiText.Format("MainForm_Message_096", searchTerm, platformId, string.Join(" / ", GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId))));
                 return null;
             }
-            Log($"LaunchBox 匹配诊断：ROM={searchTerm}；平台={platformId}；方式={detail.MatchMethod}；命中标题={detail.MatchedTitle}；结果={detail.Name}；评分={detail.MatchScore:P0}；次优={detail.RunnerUpScore:P0}。");
+            Log(UiText.Format("MainForm_Message_097", searchTerm, platformId, detail.MatchMethod, detail.MatchedTitle, detail.Name, detail.MatchScore, detail.RunnerUpScore));
             return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
                 detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
                 detail.Players, detail.Rating, detail.MediaUrls);
@@ -3228,11 +3232,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (MameMachineIndex.TryResolveTitle(original.FileName, out var mameTitle))
                 {
                     steamGridSearchTitle = mameTitle;
-                    Log($"SteamGridDB 街机名称解析：{searchTerm} → {steamGridSearchTitle}（本地 MAME {MameMachineIndex.Version}）");
+                    Log(UiText.Format("MainForm_Message_098", searchTerm, steamGridSearchTitle, MameMachineIndex.Version));
                 }
                 else
                 {
-                    Log($"SteamGridDB 街机名称解析未命中：{searchTerm}；将尝试原始 ROM 名称。");
+                    Log(UiText.Format("MainForm_Message_099", searchTerm));
                 }
             }
 
@@ -3247,7 +3251,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (media.Count == 0) continue;
                 matchedTitle = titleCandidate;
                 if (!titleCandidate.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
-                    Log($"SteamGridDB 模糊标题回退匹配：{steamGridSearchTitle} → {titleCandidate}");
+                    Log(UiText.Format("MainForm_Message_100", steamGridSearchTitle, titleCandidate));
                 break;
             }
             if (media.Count == 0) return null;
@@ -3333,7 +3337,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     out var mameMachine) &&
                 !string.IsNullOrWhiteSpace(mameMachine?.CloneOf))
             {
-                Log($"ArcadeDB 原始 ROM Set 未命中，尝试 MAME 父 ROM Set：{mameMachine.CloneOf}");
+                Log(UiText.Format("MainForm_Message_101", mameMachine.CloneOf));
                 result = await arcade!.LookupRomSetAsync(platformId, mameMachine.CloneOf,
                     needsExtendedMedia, cancellationToken);
             }
@@ -3397,7 +3401,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 detail.Players, detail.Rating, detail.MediaUrls);
         }
 
-        throw new NotSupportedException($"尚未实现资料来源：{provider}");
+        throw new NotSupportedException(UiText.Format("MainForm_Message_102", provider));
     }
 
     private ScreenScraperGame? SelectExternalCandidate(
@@ -3426,31 +3430,31 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             .ToArray();
 
         var rankingSummary = string.Join("；", ranked.Take(3).Select((item, index) =>
-            $"{index + 1}. {item.Game.Name}（{item.Score:P0}；命中标题={item.MatchedTitle}）"));
-        Log($"{provider} 候选排名：输入={searchTerm}；候选数={ranked.Length}；{rankingSummary}");
+            UiText.Format("MainForm_Message_103", index + 1, item.Game.Name, item.Score, item.MatchedTitle)));
+        Log(UiText.Format("MainForm_Message_104", provider, searchTerm, ranked.Length, rankingSummary));
 
         var clearWinner = ranked.Length == 1 ||
             ranked[0].Score - ranked[1].Score >= 0.08;
         if (ranked[0].Score >= 0.90 && clearWinner)
         {
-            Log($"{provider} 模糊匹配自动确认：{searchTerm} → {ranked[0].Game.Name}（{ranked[0].Score:P0}）");
+            Log(UiText.Format("MainForm_Message_105", provider, searchTerm, ranked[0].Game.Name, ranked[0].Score));
             return ranked[0].Game;
         }
         if (ranked.Length == 1 && ranked[0].Score >= 0.84)
         {
-            Log($"{provider} 单一高相似度候选自动确认：{searchTerm} → {ranked[0].Game.Name}（{ranked[0].Score:P0}）");
+            Log(UiText.Format("MainForm_Message_106", provider, searchTerm, ranked[0].Game.Name, ranked[0].Score));
             return ranked[0].Game;
         }
 
-        Log($"{provider} 未达到自动匹配条件（最低 90%，领先差距 8%），转入人工确认。");
+        Log(UiText.Format("MainForm_Message_107", provider));
         using var picker = new GameMatchSelectionForm(
             ranked.Select(item => item.Game).ToArray(), searchTerm, provider);
         if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null)
         {
-            Log($"{provider} 人工匹配未确认：{searchTerm}");
+            Log(UiText.Format("MainForm_Message_108", provider, searchTerm));
             return null;
         }
-        Log($"{provider} 人工确认匹配：{searchTerm} → {picker.SelectedGame.Name}");
+        Log(UiText.Format("MainForm_Message_109", provider, searchTerm, picker.SelectedGame.Name));
         return picker.SelectedGame;
     }
 
@@ -3475,13 +3479,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 if (string.IsNullOrWhiteSpace(id) || seen.Add(id))
                     results.Add(match);
             }
-            Log($"{platformId} 名称检索：{term}；API 返回 {matches.Count} 条；新增 {results.Count - beforeCount} 条；累计唯一候选 {results.Count} 条。");
+            Log(UiText.Format("MainForm_Message_110", platformId, term, matches.Count, results.Count - beforeCount, results.Count));
 
             var best = GameNameMatcher.FindBest(results, terms, getTitle);
             if (best.Candidate is not null && best.Score >= 0.999 &&
                 (best.RunnerUpScore == 0 || best.Score - best.RunnerUpScore >= 0.08))
             {
-                Log($"{platformId} 已取得精确标题候选，停止后续搜索：{getTitle(best.Candidate)}（{best.Score:P0}）。");
+                Log(UiText.Format("MainForm_Message_111", platformId, getTitle(best.Candidate), best.Score));
                 break;
             }
         }
@@ -3500,13 +3504,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
             else if (game.HasLocalizedName || ContainsCjkText(game.Name))
-                Log($"保留已有中文游戏名称：{game.Name}");
+                Log(UiText.Format("MainForm_Message_057", game.Name));
 
             if (!game.HasLocalizedDescription && !ContainsCjkText(game.Description) &&
                 !string.IsNullOrWhiteSpace(result.Description))
                 game.Description = result.Description;
             else if (game.HasLocalizedDescription || ContainsCjkText(game.Description))
-                Log($"保留已有中文游戏简介：{game.Name}");
+                Log(UiText.Format("MainForm_Message_058", game.Name));
 
             if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
             if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
@@ -3552,7 +3556,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
                 uri.Scheme is not ("http" or "https"))
             {
-                Log($"{provider} 媒体地址无效：{game.Name} / {mediaKey}");
+                Log(UiText.Format("MainForm_Message_112", provider, game.Name, mediaKey));
                 continue;
             }
 
@@ -3564,7 +3568,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     HttpCompletionOption.ResponseHeadersRead, cancellationToken);
                 if (!response.IsSuccessStatusCode)
                 {
-                    Log($"{provider} 媒体下载失败：{game.Name} / {mediaKey}，HTTP {(int)response.StatusCode}");
+                    Log(UiText.Format("MainForm_Message_113", provider, game.Name, mediaKey, (int)response.StatusCode));
                     continue;
                 }
 
@@ -3588,10 +3592,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     SanitizeExternalFileName(fileBaseName) + mediaSuffix + extension);
                 await File.WriteAllBytesAsync(path, bytes, cancellationToken);
                 game.Media[mediaKey] = path;
-                Log($"{provider} 媒体下载完成：{game.Name} / {mediaKey}");
+                Log(UiText.Format("MainForm_Message_114", provider, game.Name, mediaKey));
             }
             catch (OperationCanceledException) { throw; }
-            catch (Exception ex) { Log($"{provider} 媒体下载失败：{game.Name} / {mediaKey} - {ex.Message}"); }
+            catch (Exception ex) { Log(UiText.Format("MainForm_Message_115", provider, game.Name, mediaKey, ex.Message)); }
         }
     }
 
@@ -3699,11 +3703,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         mediaPreferences.SourceMediaCategories["ScreenScraper"] = selectedMedia.Select(media => media.Key).ToList();
         await _settingsStore.SaveAsync(mediaPreferences);
-        Log($"已保存 ScreenScraper 媒体类别偏好：{string.Join(", ", selectedMedia.Select(media => media.Key))}");
+        Log(UiText.Format("MainForm_Message_116", string.Join(", ", selectedMedia.Select(media => media.Key))));
 
         var totalOperations = matchedGames.Count * selectedMedia.Count;
         if (ShowMessage(this,
-            $"将为 {matchedGames.Count} 个已匹配游戏下载 {selectedMedia.Count} 种媒体，最多执行 {totalOperations} 项下载。\r\n" +
+            UiText.Format("MainForm_Message_117", matchedGames.Count, selectedMedia.Count, totalOperations) +
             UiText.Get("Legacy_0496"),
             UiText.Get("Legacy_0158"), MessageBoxButtons.YesNo, MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2) != DialogResult.Yes)
@@ -3741,7 +3745,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
                 if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
                     throw new InvalidOperationException(
-                        $"ScreenScraper 今日 API 请求额度已用完（{quota.RequestsToday}/{quota.MaxRequestsPerDay}）。");
+                        UiText.Format("MainForm_Message_060", quota.RequestsToday, quota.MaxRequestsPerDay));
                 if (quota.MaxRequestsPerMinute > 0)
                     delayMilliseconds = Math.Max(1200,
                         (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
@@ -3756,7 +3760,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             downloadConcurrency = quota is { MaxThreads: > 0 }
                 ? Math.Clamp(quota.MaxThreads, 1, 8)
                 : 1;
-            Log($"ScreenScraper 授权下载线程数：{quota?.MaxThreads ?? 1}；本次并发数：{downloadConcurrency}。");
+            Log(UiText.Format("MainForm_Message_118", quota?.MaxThreads ?? 1, downloadConcurrency));
 
             var operations = matchedGames
                 .SelectMany(game => selectedMedia.Select(media => (Game: game, Media: media)))
@@ -3783,7 +3787,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         if (!IsDisposed && IsHandleCreated)
                             BeginInvoke(new Action(() =>
                             {
-                                _statusLabel.Text = $"批量媒体下载：{current}/{totalOperations} · {game.Name} · {media.Key}";
+                                _statusLabel.Text = UiText.Format("MainForm_Message_119", current, totalOperations, game.Name, media.Key);
                                 _progressBar.Value = Math.Min(_progressBar.Maximum, current);
                             }));
 
@@ -3850,7 +3854,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             {
                                 Interlocked.Increment(ref skipped);
                                 if (result.Message.Contains("NOMEDIA", StringComparison.OrdinalIgnoreCase))
-                                    failed.Enqueue($"{game.Name} / {media.Key}：该游戏没有此类媒体。");
+                                    failed.Enqueue(UiText.Format("MainForm_Message_120", game.Name, media.Key));
                             }
                         }
                         catch (OperationCanceledException)
@@ -3898,14 +3902,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             SetBusy(false);
         }
 
-        var summary = $"批量媒体下载结束。\r\n下载完成：{downloaded}\r\n跳过：{skipped}\r\n失败/无媒体：{failed.Count}";
+        var summary = UiText.Format("MainForm_Message_121", downloaded, skipped, failed.Count);
         if (stoppedByQuota)
             summary += UiText.Get("Legacy_0506");
         if (failed.Count > 0)
             summary += UiText.Get("Legacy_0497") + string.Join("\r\n", failed.Take(30)) +
-                (failed.Count > 30 ? $"\r\n……另有 {failed.Count - 30} 项未显示。" : "");
+                (failed.Count > 30 ? UiText.Format("MainForm_Message_066", failed.Count - 30) : "");
         summary += UiText.Get("Legacy_0498");
-        _statusLabel.Text = $"批量媒体下载完成：下载 {downloaded}，跳过 {skipped}，失败 {failed.Count}";
+        _statusLabel.Text = UiText.Format("MainForm_Message_122", downloaded, skipped, failed.Count);
         ShowMessage(this, summary, UiText.Get("Legacy_0610"), MessageBoxButtons.OK,
             stoppedByQuota || failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
@@ -3929,7 +3933,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         mediaPreferences.SourceMediaCategories["ScreenScraper"] = selectedMedia.Select(media => media.Key).ToList();
         await _settingsStore.SaveAsync(mediaPreferences);
-        Log($"已保存 ScreenScraper 媒体类别偏好：{string.Join(", ", selectedMedia.Select(media => media.Key))}");
+        Log(UiText.Format("MainForm_Message_116", string.Join(", ", selectedMedia.Select(media => media.Key))));
 
         SetBusy(true, UiText.Get("Legacy_0163"));
         try
@@ -3956,7 +3960,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             foreach (var media in selectedMedia)
             {
                 completed++;
-                _statusLabel.Text = $"正在下载媒体 ({completed}/{selectedMedia.Count})：{media.Key}";
+                _statusLabel.Text = UiText.Format("MainForm_Message_123", completed, selectedMedia.Count, media.Key);
                 var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
                 Directory.CreateDirectory(mediaFolder);
                 var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath)
@@ -3990,9 +3994,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var downloaded = results.Count(result => result.Downloaded);
             var report = string.Join(Environment.NewLine,
                 results.Select(result => $"{result.Key}：{result.Message}"));
-            _statusLabel.Text = $"媒体下载完成：成功 {downloaded} / {results.Count}（请保存 gamelist.xml）";
+            _statusLabel.Text = UiText.Format("MainForm_Message_124", downloaded, results.Count);
             ShowMessage(this,
-                $"媒体下载完成。成功 {downloaded} 项，未下载 {results.Count - downloaded} 项。\r\n\r\n{report}\r\n\r\n媒体目录：{platformFolder}\r\n请保存 gamelist.xml 以保留媒体路径。",
+                UiText.Format("MainForm_Message_125", downloaded, results.Count - downloaded, report, platformFolder),
                 UiText.Get("Legacy_0611"), MessageBoxButtons.OK,
                 downloaded > 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
@@ -4308,7 +4312,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private static Image LoadEmbeddedIcon(string resourceName)
     {
         using var stream = typeof(MainForm).Assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"找不到内嵌图标资源：{resourceName}");
+            ?? throw new InvalidOperationException(UiText.Format("MainForm_Message_126", resourceName));
         using var source = Image.FromStream(stream);
         return new Bitmap(source);
     }
@@ -4544,7 +4548,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             catch (Exception ex)
             {
-                Log($"读取 {candidate.Provider} 游戏基本资料失败：{ex.Message}");
+                Log(UiText.Format("MainForm_Message_127", candidate.Provider, ex.Message));
             }
         }
         return result;
@@ -4558,10 +4562,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             System.Globalization.CultureInfo.InvariantCulture, out var rating)
             ? Math.Clamp(rating, 0, 1) * 5.0 : 0.0;
         string Value(string name) => element.Element(name)?.Value ?? "";
-        var text = $"游戏名称：{Value("name")}{Environment.NewLine}ROM 文件：{fileName}{Environment.NewLine}" +
-                   $"发行日期：{Value("releasedate")}{Environment.NewLine}开发商：{Value("developer")}{Environment.NewLine}" +
-                   $"发行商：{Value("publisher")}{Environment.NewLine}游戏类型：{Value("genre")}{Environment.NewLine}" +
-                   $"评分：{ratingStars:0.0}/5{Environment.NewLine}{Environment.NewLine}游戏简介：{Value("desc")}";
+        var text = UiText.Format("MainForm_Message_128", Value("name"), Environment.NewLine, fileName, Environment.NewLine) +
+                   UiText.Format("MainForm_Message_129", Value("releasedate"), Environment.NewLine, Value("developer"), Environment.NewLine) +
+                   UiText.Format("MainForm_Message_130", Value("publisher"), Environment.NewLine, Value("genre"), Environment.NewLine) +
+                   UiText.Format("MainForm_Message_131", ratingStars, Environment.NewLine, Environment.NewLine, Value("desc"));
         return UiText.Display(text);
     }
 
@@ -4779,7 +4783,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _ => $"{bytes} B"
     };
     private void ShowNotReady(string feature) =>
-        ShowMessage(this, $"{feature}正在开发中。", UiText.Get("Legacy_0624"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        ShowMessage(this, UiText.Format("MainForm_Message_132", feature), UiText.Get("Legacy_0624"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 
     private sealed record PlatformChoice(string Id, string Name)
     {
