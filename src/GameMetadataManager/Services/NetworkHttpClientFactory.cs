@@ -45,7 +45,7 @@ public static class NetworkHttpClientFactory
             if (string.IsNullOrWhiteSpace(host))
                 throw new ArgumentException("已启用网络代理，请填写代理服务器地址。", nameof(settings));
             if (settings.ProxyPort is < 1 or > 65535)
-                throw new ArgumentException("代理端口必须是 1 到 65535 之间的整数。", nameof(settings));
+                throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0042"), nameof(settings));
             var scheme = proxyType == "HTTPS" ? "https" : "http";
             var proxy = new WebProxy(new UriBuilder(scheme, host.Trim('[', ']'), settings.ProxyPort).Uri);
             if (!string.IsNullOrWhiteSpace(settings.ProxyUsername))
@@ -78,7 +78,7 @@ public static class NetworkHttpClientFactory
 
             var method = await ReadSocksBytes(stream, 2, token);
             if (method[0] != 0x05 || method[1] == 0xFF)
-                throw new IOException("SOCKS5 代理未接受支持的认证方式。");
+                throw new IOException(GameMetadataManager.UiText.Get("Legacy_0839"));
 
             if (method[1] == 0x02)
             {
@@ -110,7 +110,7 @@ public static class NetworkHttpClientFactory
             else
             {
                 var domain = Encoding.ASCII.GetBytes(new IdnMapping().GetAscii(destination.Host));
-                if (domain.Length is 0 or > 255) throw new IOException("目标域名长度超出 SOCKS5 限制。");
+                if (domain.Length is 0 or > 255) throw new IOException(GameMetadataManager.UiText.Get("Legacy_0841"));
                 addressBytes = new byte[1 + domain.Length];
                 addressBytes[0] = (byte)domain.Length;
                 Buffer.BlockCopy(domain, 0, addressBytes, 1, domain.Length);
@@ -151,7 +151,7 @@ public static class NetworkHttpClientFactory
         while (offset < count)
         {
             var read = await stream.ReadAsync(buffer.AsMemory(offset, count - offset), token);
-            if (read == 0) throw new EndOfStreamException("SOCKS5 代理提前关闭了连接。");
+            if (read == 0) throw new EndOfStreamException(GameMetadataManager.UiText.Get("Legacy_0843"));
             offset += read;
         }
         return buffer;
