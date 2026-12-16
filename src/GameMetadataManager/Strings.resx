@@ -1042,4 +1042,5 @@ Content-Type：{1}
   <data name="GameTDB_Invalid3dsTitleId" xml:space="preserve"><value>无法从 3DS ROM 头部读取有效的 16 位 Title ID；CIA/3DS 文件可能不受支持或格式异常。</value></data>
   <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>无法从 Wii/GameCube 光盘镜像头部读取有效的 6 字符 Game ID。请确认使用有效的 ISO/GCM/WBFS/WIA/RVZ 镜像。</value></data>
   <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>ROM 文件扩展名 {0} 与当前选择的 3DS 平台不匹配。请检查平台选择；GameTDB 不支持 GBA 游戏。</value></data>
+  <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key 验证失败：{0}</value></data>
 </root>
