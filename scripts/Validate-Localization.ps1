@@ -103,6 +103,41 @@ foreach ($file in $codeFiles) {
     }
 }
 
+# Guard the actual WinForms surface against new hard-coded Chinese text that is not in the
+# compatibility catalog. Dynamic values (game names, ROM paths, provider payloads) are not
+# translated; only literal UI/source fragments are checked here.
+$uiSourceFiles = @(Get-ChildItem -LiteralPath $projectRoot -Filter "*.cs" -File -Recurse | Where-Object { $_.Name -ne "UiText.cs" })
+$launcherSourcePath = Join-Path $repoRoot "src/Launcher/Launcher.cs"
+if (Test-Path -LiteralPath $launcherSourcePath -PathType Leaf) { $uiSourceFiles += Get-Item -LiteralPath $launcherSourcePath }
+
+foreach ($file in $uiSourceFiles) {
+    $name = [System.IO.Path]::GetRelativePath($projectRoot, $file.FullName)
+    $source = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+    $stringLiterals = [regex]::Matches($source, '(?:\$|@|\$@|@\$)?"((?:\\.|[^"\\])*)"')
+    foreach ($literalMatch in $stringLiterals) {
+        $literal = $literalMatch.Groups[1].Value
+        $literal = $literal.Replace('\r\n', "`n").Replace('\n', "`n").Replace('\r', "`r").Replace('\"', '"').Replace('\\', '\')
+        if (-not [regex]::IsMatch($literal, '[\u3400-\u9fff]')) { continue }
+        # The window title is deliberately assembled per culture in UpdateWindowTitle().
+        if ($literal -ceq "遊戲資料管理器 - Game Metadata Manager v1.0.0") { continue }
+        $mappingKeys = @($legacyMap.Keys)
+        if ($name -like "*Launcher.cs") {
+            $mappingKeys = @([regex]::Matches($source, 'new KeyValuePair<string, string>\("((?:\\.|[^"\\])*)",') | ForEach-Object { $_.Groups[1].Value })
+        }
+        $hasLegacyMapping = $false
+        foreach ($sourceText in $mappingKeys) {
+            if ($literal.Contains([string]$sourceText)) {
+                $hasLegacyMapping = $true
+                break
+            }
+        }
+        if (-not $hasLegacyMapping) {
+            $line = ($source.Substring(0, $literalMatch.Index) -split "`n").Count
+            throw "$name contains untranslated hard-coded Chinese UI text at line ${line}: '$literal'. Add a legacy mapping or use UiText.Get/Format."
+        }
+    }
+}
+
 foreach ($file in $codeFiles) {
     $source = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
     $formatMatches = [regex]::Matches($source, 'UiText\.Format\(\s*"([^"]+)"')

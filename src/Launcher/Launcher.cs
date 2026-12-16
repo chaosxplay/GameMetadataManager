@@ -7,6 +7,10 @@ using System.Windows.Forms;
 using System.Reflection;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using System.Globalization;
+using System.Linq;
+using System.Collections.Generic;
+using System.Text;
 
 [assembly: AssemblyTitle("Game Metadata Manager")]
 [assembly: AssemblyProduct("Game Metadata Manager")]
@@ -214,7 +218,7 @@ internal sealed class StartupForm : Form
         catch (Exception ex)
         {
             WriteLog("应用启动画面透明通道失败：" + ex);
-            MessageBox.Show("无法显示启动画面：\r\n" + ex.Message, "启动器错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(LauncherText.Display("无法显示启动画面：\r\n" + ex.Message), LauncherText.Display("启动器错误"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
         finally
@@ -277,6 +281,7 @@ internal sealed class StartupForm : Form
 
     private void WriteLog(string message)
     {
+        message = LauncherText.Display(message);
         string line = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "] " + message + Environment.NewLine;
         try
         {
@@ -401,8 +406,8 @@ internal sealed class StartupForm : Form
         {
             WriteLog("启动主程序时发生异常：" + ex);
             MessageBox.Show(
-                "无法启动游戏资料管理器。\r\n\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath,
-                "启动失败",
+                LauncherText.Display("无法启动游戏资料管理器。\r\n\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath),
+                LauncherText.Display("启动失败"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
             Close();
@@ -428,9 +433,9 @@ internal sealed class StartupForm : Form
                 WriteLog("主程序在主窗口显示前退出，ExitCode=" + exitCode + "，运行时长=" +
                     (DateTime.UtcNow - _startedAt).TotalMilliseconds.ToString("0") + " ms。");
                 MessageBox.Show(
-                    "游戏资料管理器启动后立即退出。\r\n请检查启动日志：\r\n" + _logPath +
-                    "\r\n\r\n退出代码：" + exitCode,
-                    "启动失败",
+                    LauncherText.Display("游戏资料管理器启动后立即退出。\r\n请检查启动日志：\r\n" + _logPath +
+                    "\r\n\r\n退出代码：" + exitCode),
+                    LauncherText.Display("启动失败"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 Close();
@@ -463,8 +468,8 @@ internal sealed class StartupForm : Form
                 _timer.Stop();
                 WriteLog("等待主窗口超时（45 秒）。进程仍在运行。");
                 MessageBox.Show(
-                    "游戏资料管理器仍未显示主窗口。请检查启动日志：\r\n" + _logPath,
-                    "启动时间过长",
+                    LauncherText.Display("游戏资料管理器仍未显示主窗口。请检查启动日志：\r\n" + _logPath),
+                    LauncherText.Display("启动时间过长"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 Close();
@@ -474,9 +479,107 @@ internal sealed class StartupForm : Form
         {
             _timer.Stop();
             WriteLog("检查主程序状态时发生异常：" + ex);
-            MessageBox.Show("检查启动状态时发生错误：\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath,
-                "启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(LauncherText.Display("检查启动状态时发生错误：\r\n" + ex.Message + "\r\n\r\n日志：" + _logPath),
+                LauncherText.Display("启动失败"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
+    }
+}
+
+
+internal static class LauncherText
+{
+    private static readonly KeyValuePair<string, string>[] EnglishTranslations =
+    {
+        new KeyValuePair<string, string>("占用诊断：", "File-lock diagnostic: "),
+        new KeyValuePair<string, string>("无法启动 Restart Manager，错误码=", "Unable to start Restart Manager, error code="),
+        new KeyValuePair<string, string>("登记文件失败，错误码=", "Failed to register file, error code="),
+        new KeyValuePair<string, string>("查询失败，错误码=", "Query failed, error code="),
+        new KeyValuePair<string, string>("Restart Manager 未发现登记的占用进程（不代表没有文件锁）。", "Restart Manager found no registered locking process (this does not rule out a file lock)."),
+        new KeyValuePair<string, string>("读取进程列表失败，错误码=", "Failed to read the process list, error code="),
+        new KeyValuePair<string, string>("进程=", "Process="),
+        new KeyValuePair<string, string>("，PID=", ", PID="),
+        new KeyValuePair<string, string>("，Restart Manager=", ", Restart Manager="),
+        new KeyValuePair<string, string>("（无法读取进程名称）", "(unable to read process name)"),
+        new KeyValuePair<string, string>("占用诊断异常：", "File-lock diagnostic exception: "),
+        new KeyValuePair<string, string>("结束会话失败，错误码=", "Failed to end session, error code="),
+        new KeyValuePair<string, string>("无法创建透明启动画面位图。", "Unable to create the transparent splash-screen bitmap."),
+        new KeyValuePair<string, string>("无法应用启动画面的透明通道。", "Unable to apply the splash-screen alpha channel."),
+        new KeyValuePair<string, string>("应用启动画面透明通道失败：", "Failed to apply splash-screen transparency: "),
+        new KeyValuePair<string, string>("无法显示启动画面：", "Unable to display the splash screen: "),
+        new KeyValuePair<string, string>("启动器错误", "Launcher Error"),
+        new KeyValuePair<string, string>("GMM.exe 内未找到嵌入式启动画面资源。", "The embedded splash-screen resource was not found in GMM.exe."),
+        new KeyValuePair<string, string>("启动器开始启动主程序。", "Launcher is starting the main application."),
+        new KeyValuePair<string, string>("程序路径：", "Application path: "),
+        new KeyValuePair<string, string>("工作目录：", "Working directory: "),
+        new KeyValuePair<string, string>("找不到主程序程序集：", "Main application assembly not found: "),
+        new KeyValuePair<string, string>("主程序 DLL 已成功打开并保持共享读取句柄：", "Main application DLL opened; shared read handle retained: "),
+        new KeyValuePair<string, string>("主程序 DLL 暂时被其他进程占用（Win32 错误 ", "Main application DLL is temporarily locked by another process (Win32 error "),
+        new KeyValuePair<string, string>("主程序文件暂时被其他进程占用（Win32 错误 ", "Main application file is temporarily locked by another process (Win32 error "),
+        new KeyValuePair<string, string>("），500 毫秒后重试：", "); retrying in 500 ms: "),
+        new KeyValuePair<string, string>("等待约 10 秒并重试后，主程序 DLL 仍被其他进程占用。请查看启动日志中的占用诊断。", "The main application DLL is still locked after approximately 10 seconds of retries. See the startup log for file-lock diagnostics."),
+        new KeyValuePair<string, string>("启动主程序尝试 ", "Main application launch attempt "),
+        new KeyValuePair<string, string>("等待约 10 秒并重试后仍无法启动主程序；请检查启动日志中的 Win32 错误及文件占用进程。", "The main application could not be started after approximately 10 seconds of retries; check the startup log for Win32 errors and locking processes."),
+        new KeyValuePair<string, string>("主程序进程已创建，PID=", "Main application process created, PID="),
+        new KeyValuePair<string, string>("启动主程序时发生异常：", "Exception while starting the main application: "),
+        new KeyValuePair<string, string>("无法启动游戏资料管理器。", "Unable to start Game Metadata Manager."),
+        new KeyValuePair<string, string>("日志：", "Log: "),
+        new KeyValuePair<string, string>("启动失败", "Startup Failed"),
+        new KeyValuePair<string, string>("启动检查失败：进程句柄为空。", "Startup check failed: process handle is null."),
+        new KeyValuePair<string, string>("主程序在主窗口显示前退出，ExitCode=", "Main application exited before its main window appeared, ExitCode="),
+        new KeyValuePair<string, string>("，运行时长=", ", runtime="),
+        new KeyValuePair<string, string>("游戏资料管理器启动后立即退出。", "Game Metadata Manager exited immediately after startup."),
+        new KeyValuePair<string, string>("请检查启动日志：", "Check the startup log:"),
+        new KeyValuePair<string, string>("退出代码：", "Exit code: "),
+        new KeyValuePair<string, string>("主窗口已创建，句柄=", "Main window created, handle="),
+        new KeyValuePair<string, string>("，启动耗时=", ", startup time="),
+        new KeyValuePair<string, string>("启动画面尚未显示满 2 秒，继续显示 ", "Splash screen has not been visible for 2 seconds; continuing for "),
+        new KeyValuePair<string, string>("启动画面显示时长=", "Splash screen display duration="),
+        new KeyValuePair<string, string>("等待主窗口超时（45 秒）。进程仍在运行。", "Timed out waiting for the main window (45 seconds). The process is still running."),
+        new KeyValuePair<string, string>("游戏资料管理器仍未显示主窗口。", "Game Metadata Manager has not displayed its main window."),
+        new KeyValuePair<string, string>("启动时间过长", "Startup Timed Out"),
+        new KeyValuePair<string, string>("检查主程序状态时发生异常：", "Exception while checking main application status: "),
+        new KeyValuePair<string, string>("检查启动状态时发生错误：", "Error while checking startup status: ")
+    };
+
+    private const uint LCMAP_TRADITIONAL_CHINESE = 0x04000000;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int LCMapStringEx(
+        string lpLocaleName, uint dwMapFlags, string lpSrcStr, int cchSrc,
+        StringBuilder lpDestStr, int cchDest, IntPtr lpVersionInformation,
+        IntPtr lpReserved, IntPtr sortHandle);
+
+    public static string Display(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return value ?? string.Empty;
+        var culture = CultureInfo.CurrentUICulture.Name;
+        if (culture.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var pair in EnglishTranslations.OrderByDescending(pair => pair.Key.Length))
+                value = value.Replace(pair.Key, pair.Value);
+            return value;
+        }
+        if (culture.Equals("zh-TW", StringComparison.OrdinalIgnoreCase) ||
+            culture.Equals("zh-HK", StringComparison.OrdinalIgnoreCase) ||
+            culture.Equals("zh-MO", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var required = LCMapStringEx("zh-TW", LCMAP_TRADITIONAL_CHINESE,
+                    value, value.Length, null, 0, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                if (required > 0)
+                {
+                    var output = new StringBuilder(required);
+                    var written = LCMapStringEx("zh-TW", LCMAP_TRADITIONAL_CHINESE,
+                        value, value.Length, output, output.Capacity,
+                        IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                    if (written > 0) return output.ToString(0, written);
+                }
+            }
+            catch (DllNotFoundException) { }
+            catch (EntryPointNotFoundException) { }
+        }
+        return value;
     }
 }
