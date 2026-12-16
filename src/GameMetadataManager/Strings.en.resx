@@ -773,9 +773,7 @@ Would you like to update and save this platform's gamelist.xml now?
   <data name="Legacy_0704" xml:space="preserve"><value>; skipped </value></data>
   <data name="Legacy_0705" xml:space="preserve"><value>; failed </value></data>
   <data name="Legacy_0706" xml:space="preserve"><value>Adapt ES-DE Description Display</value></data>
-  <data name="Legacy_0707" xml:space="preserve"><value>
-
-</value></data>
+  <data name="Legacy_0707" xml:space="preserve"><value>&#xA;&#xA;There are </value></data>
   <data name="Legacy_0708" xml:space="preserve"><value> records already have ScreenScraper matches. Changing the platform will clear their game IDs and system IDs; they will need to be scraped again.</value></data>
   <data name="Legacy_0709" xml:space="preserve"><value>ROM file not found: </value></data>
   <data name="Legacy_0710" xml:space="preserve"><value>The ROM folder could not be found.</value></data>
