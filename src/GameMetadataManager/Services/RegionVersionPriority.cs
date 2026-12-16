@@ -35,28 +35,19 @@ public static class RegionVersionPriority
         var value = (region ?? "").Trim().ToUpperInvariant();
         if (value.Length == 0) return "other";
 
-        if (value is "CN" or "CHN" or "CHINA" or "MAINLAND" or "MAINLAND CHINA" ||
-            value.Contains("中国大陆", StringComparison.Ordinal) ||
-            value.Contains("大陆", StringComparison.Ordinal))
+        if (value is "CN" or "CHN" or "CHINA" or "MAINLAND" or "MAINLAND CHINA")
             return "mainland";
 
-        if (value is "TW" or "TWN" or "TAIWAN" or "TAIWAN, CHINA" ||
-            value.Contains("台湾", StringComparison.Ordinal) ||
-            value.Contains("臺灣", StringComparison.Ordinal))
+        if (value is "TW" or "TWN" or "TAIWAN" or "TAIWAN, CHINA")
             return "taiwan";
 
-        if (value is "JP" or "JPN" or "JAPAN" ||
-            value.Contains("日本", StringComparison.Ordinal))
+        if (value is "JP" or "JPN" or "JAPAN")
             return "japan";
 
-        if (value is "WOR" or "WORLD" or "WORLDWIDE" or "GLOBAL" or "WW" ||
-            value.Contains("世界", StringComparison.Ordinal) ||
-            value.Contains("全球", StringComparison.Ordinal))
+        if (value is "WOR" or "WORLD" or "WORLDWIDE" or "GLOBAL" or "WW")
             return "world";
 
-        if (value is "US" or "USA" or "U.S." or "UNITED STATES" or "AMERICA" ||
-            value.Contains("美國", StringComparison.Ordinal) ||
-            value.Contains("美国", StringComparison.Ordinal))
+        if (value is "US" or "USA" or "U.S." or "UNITED STATES" or "AMERICA")
             return "usa";
 
         return "other";
