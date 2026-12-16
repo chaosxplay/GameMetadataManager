@@ -1320,4 +1320,5 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Prompt_ScanRomFolderFirst" xml:space="preserve"><value>Scan the ROM folder first.</value></data>
   <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM file does not exist</value></data>
   <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB requires an API Key. Enter it on the Metadata Sources page before scraping.</value></data>
+  <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>No gamelist.xml loaded yet</value></data>
 </root>
