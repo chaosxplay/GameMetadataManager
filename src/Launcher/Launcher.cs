@@ -9,6 +9,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Globalization;
 using System.Linq;
+using System.Collections.Generic;
 using System.Text;
 
 [assembly: AssemblyTitle("Game Metadata Manager")]
