@@ -843,9 +843,5 @@
   "找不到要还原的 gamelist.xml。": "Legacy_0850",
   "基本资料": "Legacy_0851",
   "评分（星级，0–5）": "Legacy_0852",
-  "删除": "Legacy_0853",
-  "尚未选择 ROM 目录": "Runtime_FolderNotSelected",
-  "未能确定": "Runtime_PlatformUndetermined",
-  "当前工作列表为：": "Runtime_CurrentWorkingList",
-  "是否先保存当前列表？": "Runtime_ConfirmSaveBeforeSwitch"
+  "删除": "Legacy_0853"
 }
