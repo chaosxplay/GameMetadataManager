@@ -10,7 +10,9 @@ namespace GameMetadataManager.Services;
 /// </summary>
 internal sealed class WebView2VideoPlayer : UserControl
 {
-    private const string VirtualHost = "gmm-media.local";
+    // Avoid the reserved .local mDNS namespace for WebView2 virtual-host mappings.
+    private const string VirtualHost = "gmm-media.example";
+    public event Action<string>? DiagnosticMessage;
     private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
     private bool _initialized;
     private bool _stopped;
@@ -36,6 +38,16 @@ internal sealed class WebView2VideoPlayer : UserControl
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.IsZoomControlEnabled = false;
         core.Settings.AreDevToolsEnabled = false;
+        core.WebResourceResponseReceived += (_, args) =>
+        {
+            if (Uri.TryCreate(args.Request.Uri, UriKind.Absolute, out var requestUri) &&
+                requestUri.Host.Equals(VirtualHost, StringComparison.OrdinalIgnoreCase))
+            {
+                DiagnosticMessage?.Invoke(
+                    $"Video resource response: HTTP {args.Response.StatusCode}; " +
+                    $"Content-Type: {args.Response.ContentType}; URL: {args.Request.Uri}");
+            }
+        };
 
         const string html = """
             <!doctype html>
@@ -140,7 +152,12 @@ internal sealed class WebView2VideoPlayer : UserControl
             _mappedFolder = folder;
         }
 
-        var mediaUri = $"https://{VirtualHost}/{Uri.EscapeDataString(Path.GetFileName(fullPath))}";
+        var mediaUri = new UriBuilder(Uri.UriSchemeHttps, VirtualHost)
+        {
+            Path = "/" + Uri.EscapeDataString(Path.GetFileName(fullPath))
+        }.Uri.AbsoluteUri;
+        DiagnosticMessage?.Invoke(
+            $"Loading video: {fullPath}; Size: {new FileInfo(fullPath).Length} bytes; URL: {mediaUri}");
         var script = $"(()=>{{const v=document.getElementById('movie');v.pause();v.src={JsonSerializer.Serialize(mediaUri)};v.load();v.play().catch(e=>{{const b=document.getElementById('error');b.textContent='Playback failed: '+e.message;b.style.display='block';}});}})()";
         await _webView.ExecuteScriptAsync(script);
     }
