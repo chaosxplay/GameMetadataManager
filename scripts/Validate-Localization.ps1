@@ -120,8 +120,12 @@ foreach ($file in $uiSourceFiles) {
         if (-not [regex]::IsMatch($literal, '[\u3400-\u9fff]')) { continue }
         # The window title is deliberately assembled per culture in UpdateWindowTitle().
         if ($literal -ceq "遊戲資料管理器 - Game Metadata Manager v1.0.0") { continue }
+        $mappingKeys = @($legacyMap.Keys)
+        if ($name -like "*Launcher.cs") {
+            $mappingKeys = @([regex]::Matches($source, 'new KeyValuePair<string, string>\("((?:\\.|[^"\\])*)",') | ForEach-Object { $_.Groups[1].Value })
+        }
         $hasLegacyMapping = $false
-        foreach ($sourceText in $legacyMap.Keys) {
+        foreach ($sourceText in $mappingKeys) {
             if ($literal.Contains([string]$sourceText)) {
                 $hasLegacyMapping = $true
                 break
