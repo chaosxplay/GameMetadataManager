@@ -28,7 +28,7 @@ internal static class UiText
     }
 
     public static string Format(string key, params object?[] args) =>
-        string.Format(CultureInfo.CurrentCulture, Get(key), args);
+        string.Format(CultureInfo.CurrentUICulture, Get(key), args);
 
     public static string ToTraditionalChinese(string? value)
     {
