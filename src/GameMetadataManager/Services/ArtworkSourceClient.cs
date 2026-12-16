@@ -1,6 +1,7 @@
 using System.Net;
 using System.Buffers.Binary;
 using System.Text.RegularExpressions;
+using System.Text.Json;
 using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
@@ -14,6 +15,12 @@ public static class ArtworkSourceClient
 {
     private static readonly string[] Regions =
         ["EN", "US", "JA", "EU", "FR", "DE"];
+
+    // The PSP thumbnail repository is small enough to index once per app session.
+    // A cached tree lets us recover from naming differences without issuing
+    // thousands of individual GitHub requests for every ROM.
+    private static readonly SemaphoreSlim PspTreeLock = new(1, 1);
+    private static string[]? _pspThumbnailTree;
 
     private static readonly IReadOnlyDictionary<string, string> LibretroRepositories =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -79,7 +86,8 @@ public static class ArtworkSourceClient
 
     public static async Task<IReadOnlyDictionary<string, string>> GetLibretroMediaUrlsAsync(
         GameMetadata game, IReadOnlyCollection<string> selectedCategories,
-        HttpClient http, CancellationToken cancellationToken = default)
+        HttpClient http, CancellationToken cancellationToken = default,
+        Action<string>? diagnostic = null)
     {
         var platformId = game.PlatformId;
         if (!LibretroRepositories.TryGetValue(platformId, out var repository))
@@ -171,6 +179,64 @@ public static class ArtworkSourceClient
                 }
             }
         }
+
+        // PSP ROM collections frequently use localized/custom names, while
+        // Libretro uses its canonical No-Intro-style title names. If direct
+        // candidates miss, rank the repository's actual filenames locally and
+        // try only a small, high-confidence shortlist.
+        if (platformId.Equals("psp", StringComparison.OrdinalIgnoreCase) &&
+            categories.Any(category => folders.ContainsKey(category) && !result.ContainsKey(category)))
+        {
+            diagnostic?.Invoke($"GitHub Raw PSP: exact filename lookup found {result.Count}/{categories.Count} selected media categories; trying indexed title matching.");
+            var tree = await GetPspThumbnailTreeAsync(http, cancellationToken, diagnostic);
+            if (tree.Length > 0)
+            {
+                var searchTerms = names
+                    .Concat(GameNameMatcher.BuildTitleCandidates(fileName))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+
+                foreach (var category in categories.Where(category =>
+                             folders.ContainsKey(category) && !result.ContainsKey(category)))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var folder = folders[category];
+                    var ranked = tree
+                        .Where(path => path.StartsWith(folder + "/", StringComparison.Ordinal))
+                        .Select(path => new
+                        {
+                            Path = path,
+                            Title = Path.GetFileNameWithoutExtension(path),
+                            Score = GameNameMatcher.ScoreBest(searchTerms,
+                                [Path.GetFileNameWithoutExtension(path)])
+                        })
+                        .Where(item => item.Score >= 0.76)
+                        .OrderByDescending(item => item.Score)
+                        .ThenBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
+                        .Take(5)
+                        .ToArray();
+
+                    foreach (var candidate in ranked)
+                    {
+                        var url = $"https://raw.githubusercontent.com/libretro-thumbnails/{repository}/master/{folder}/{Uri.EscapeDataString(candidate.Title)}.png";
+                        diagnostic?.Invoke($"GitHub Raw PSP: fuzzy candidate '{candidate.Title}' (score {candidate.Score:P0}) for {category}.");
+                        if (await ExistsAsync(http, url, cancellationToken))
+                        {
+                            result[category] = url;
+                            break;
+                        }
+                    }
+
+                    if (!result.ContainsKey(category))
+                        diagnostic?.Invoke($"GitHub Raw PSP: no suitable Libretro thumbnail found for {category} (ROM: {fileName}).");
+                }
+            }
+            else
+            {
+                diagnostic?.Invoke("GitHub Raw PSP: could not load the Libretro PSP filename index; exact filename lookup was exhausted.");
+            }
+        }
+
         return result;
     }
 
@@ -408,6 +474,67 @@ public static class ArtworkSourceClient
     }
 
     private static long Align64(uint value) => ((long)value + 0x3F) & ~0x3F;
+
+    private static async Task<string[]> GetPspThumbnailTreeAsync(
+        HttpClient http, CancellationToken cancellationToken,
+        Action<string>? diagnostic)
+    {
+        if (_pspThumbnailTree is not null) return _pspThumbnailTree;
+
+        await PspTreeLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (_pspThumbnailTree is not null) return _pspThumbnailTree;
+
+            const string treeUrl =
+                "https://api.github.com/repos/libretro-thumbnails/Sony_-_PlayStation_Portable/git/trees/master?recursive=1";
+            using var response = await http.GetAsync(treeUrl,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                diagnostic?.Invoke($"GitHub Raw PSP: Libretro filename index request returned HTTP {(int)response.StatusCode}.");
+                return [];
+            }
+
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using var document = await JsonDocument.ParseAsync(stream,
+                cancellationToken: cancellationToken);
+            if (!document.RootElement.TryGetProperty("tree", out var entries) ||
+                entries.ValueKind != JsonValueKind.Array)
+                return [];
+
+            _pspThumbnailTree = entries.EnumerateArray()
+                .Where(entry => entry.TryGetProperty("type", out var type) &&
+                                type.GetString() == "blob" &&
+                                entry.TryGetProperty("path", out var path) &&
+                                path.GetString() is string value &&
+                                (value.StartsWith("Named_Boxarts/", StringComparison.Ordinal) ||
+                                 value.StartsWith("Named_Snaps/", StringComparison.Ordinal) ||
+                                 value.StartsWith("Named_Titles/", StringComparison.Ordinal) ||
+                                 value.StartsWith("Named_Logos/", StringComparison.Ordinal)) &&
+                                value.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                .Select(entry => entry.GetProperty("path").GetString()!)
+                .ToArray();
+
+            diagnostic?.Invoke($"GitHub Raw PSP: loaded {_pspThumbnailTree.Length} filenames from the Libretro index.");
+            return _pspThumbnailTree;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (HttpRequestException ex)
+        {
+            diagnostic?.Invoke($"GitHub Raw PSP: filename index request failed: {ex.Message}");
+            return [];
+        }
+        catch (JsonException ex)
+        {
+            diagnostic?.Invoke($"GitHub Raw PSP: filename index response was invalid: {ex.Message}");
+            return [];
+        }
+        finally
+        {
+            PspTreeLock.Release();
+        }
+    }
 
     private static string SanitizeLibretroName(string value)
     {
