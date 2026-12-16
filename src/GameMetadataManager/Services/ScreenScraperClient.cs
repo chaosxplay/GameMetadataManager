@@ -219,7 +219,17 @@ public sealed class ScreenScraperClient : IDisposable
         query["romnom"] = Path.GetFileName(game.RomPath);
         query["romtaille"] = game.FileSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-        var body = await GetJsonAsync("jeuInfos.php", query, cancellationToken);
+        string body;
+        try
+        {
+            body = await GetJsonAsync("jeuInfos.php", query, cancellationToken);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            // A missing hash match is normal for renamed, patched, or non-standard ROMs.
+            // Continue with filename matching instead of reporting the ROM as a failed task.
+            return await LookupByFilenameAsync(credentials, game, systemId, cancellationToken);
+        }
         using var document = JsonDocument.Parse(body);
         var gameElement = FindObjectProperty(document.RootElement, "jeu");
         if (gameElement.ValueKind == JsonValueKind.Undefined)
@@ -330,7 +340,16 @@ public sealed class ScreenScraperClient : IDisposable
         if (!string.IsNullOrWhiteSpace(systemId))
             query["systemeid"] = systemId.Trim();
 
-        var body = await GetJsonAsync("jeuRecherche.php", query, cancellationToken);
+        string body;
+        try
+        {
+            body = await GetJsonAsync("jeuRecherche.php", query, cancellationToken);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            // ScreenScraper uses HTTP 404 when a title search has no results.
+            return Array.Empty<ScreenScraperGame>();
+        }
         using var document = JsonDocument.Parse(body);
         var gamesElement = FindProperty(document.RootElement, "jeux");
         var entries = gamesElement.ValueKind switch
