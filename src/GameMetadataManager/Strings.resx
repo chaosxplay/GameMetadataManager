@@ -980,34 +980,34 @@
   <data name="RomNameCN_Status_Failed" xml:space="preserve"><value>RomNameCN 中文名称应用失败</value></data>
   <data name="RomNameCN_Log_Error" xml:space="preserve"><value>RomNameCN 应用异常：</value></data>
   <data name="RomNameCN_Error_Title" xml:space="preserve"><value>中文名称应用失败</value></data>
-  <data name="BatchScrape_Status_Progress" xml:space="preserve"><value>ScreenScraper 多選刮削：{0}/{1} · {2}</value></data>
-  <data name="BatchScrape_Status_QuotaStopped" xml:space="preserve"><value>ScreenScraper 因額度／頻率限制停止：已完成 {0}/{1}</value></data>
+  <data name="BatchScrape_Status_Progress" xml:space="preserve"><value>ScreenScraper 多选刮削：{0}/{1} · {2}</value></data>
+  <data name="BatchScrape_Status_QuotaStopped" xml:space="preserve"><value>ScreenScraper 因额度/频率限制停止：已完成 {0}/{1}</value></data>
   <data name="BatchScrape_Status_Cancelled" xml:space="preserve"><value>刮削已取消：已完成 {0}/{1}</value></data>
-  <data name="BatchScrape_Status_Completed" xml:space="preserve"><value>多選刮削完成：成功 {0}，未匹配 {1}，失敗 {2}</value></data>
-  <data name="BatchScrape_Title_Results" xml:space="preserve"><value>多選刮削結果</value></data>
+  <data name="BatchScrape_Status_Completed" xml:space="preserve"><value>多选刮削完成：成功 {0}，未匹配 {1}，失败 {2}</value></data>
+  <data name="BatchScrape_Title_Results" xml:space="preserve"><value>多选刮削结果</value></data>
   <data name="BatchScrape_Title_QuotaStopped" xml:space="preserve"><value>ScreenScraper 已停止</value></data>
   <data name="BatchScrape_Title_Cancelled" xml:space="preserve"><value>刮削已取消</value></data>
-  <data name="BatchScrape_Report_Completed" xml:space="preserve"><value>所選遊戲刮削已完成。
+  <data name="BatchScrape_Report_Completed" xml:space="preserve"><value>所选游戏刮削已完成。
 成功：{0}
 未匹配：{1}
-失敗：{2}</value></data>
-  <data name="BatchScrape_Report_QuotaStopped" xml:space="preserve"><value>ScreenScraper 偵測到額度或頻率限制，已停止後續請求。
-已匹配資料：{0}
-完整處理：{1}
+失败：{2}</value></data>
+  <data name="BatchScrape_Report_QuotaStopped" xml:space="preserve"><value>ScreenScraper 检测到额度或频率限制，已停止后续请求。
+已匹配资料：{0}
+完整处理：{1}
 未匹配：{2}
-失敗：{3}
-已完成的結果均已保留。</value></data>
-  <data name="BatchScrape_Report_Cancelled" xml:space="preserve"><value>所選遊戲刮削已取消。
-已匹配資料：{0}
-完整處理：{1}
+失败：{3}
+已完成的结果均已保留。</value></data>
+  <data name="BatchScrape_Report_Cancelled" xml:space="preserve"><value>所选游戏刮削已取消。
+已匹配资料：{0}
+完整处理：{1}
 未匹配：{2}
-失敗：{3}
-已完成的結果均已保留。</value></data>
-  <data name="BatchScrape_Report_Details" xml:space="preserve"><value>詳細資訊：</value></data>
-  <data name="BatchScrape_Detail_BatchTask" xml:space="preserve"><value>批次任務：{0}</value></data>
-  <data name="BatchScrape_Detail_Unmatched" xml:space="preserve"><value>{0}：ROM 雜湊及名稱模糊比對均未找到結果。</value></data>
+失败：{3}
+已完成的结果均已保留。</value></data>
+  <data name="BatchScrape_Report_Details" xml:space="preserve"><value>详细信息：</value></data>
+  <data name="BatchScrape_Detail_BatchTask" xml:space="preserve"><value>批量任务：{0}</value></data>
+  <data name="BatchScrape_Detail_Unmatched" xml:space="preserve"><value>{0}：ROM 哈希及名称模糊匹配均未找到结果。</value></data>
   <data name="BatchScrape_Detail_GameFailed" xml:space="preserve"><value>{0}：{1}</value></data>
-  <data name="BatchScrape_Log_Failed" xml:space="preserve"><value>多選刮削任務失敗：{0}</value></data>
+  <data name="BatchScrape_Log_Failed" xml:space="preserve"><value>多选刮削任务失败：{0}</value></data>
   <data name="ScreenScraper_EmptyResponse" xml:space="preserve"><value>ScreenScraper API 回傳空白回應。</value></data>
   <data name="ScreenScraper_InvalidJsonResponse" xml:space="preserve"><value>ScreenScraper API 回應不是有效的 JSON。
 HTTP 狀態碼：{0}
