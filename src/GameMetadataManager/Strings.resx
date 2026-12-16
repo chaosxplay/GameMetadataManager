@@ -16,7 +16,7 @@
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>常规与网络</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>界面语言：</value></data>
   <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁体中文</value></data>
   <data name="Label_ProxyType" xml:space="preserve"><value>代理类型：</value></data>
   <data name="Label_ProxyAddress" xml:space="preserve"><value>服务器地址：</value></data>
   <data name="Label_ProxyPort" xml:space="preserve"><value>端口：</value></data>
@@ -31,7 +31,7 @@
   <data name="Status_SettingsSaved" xml:space="preserve"><value>设置已保存</value></data>
   <data name="Prompt_LanguageRestart" xml:space="preserve"><value>界面语言设置已保存。需要重新启动 GMM 才能应用语言更改。现在重新启动吗？</value></data>
   <data name="Dialog_LanguageRestartTitle" xml:space="preserve"><value>重新启动 GMM</value></data>
-  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Language_English" xml:space="preserve"><value>英文</value></data>
   <data name="Legacy_0001" xml:space="preserve"><value>本软件会访问第三方资料库或商店服务；其名称、商标、游戏资料及媒体版权归各自权利人或贡献者所有。GMM 与这些服务并无隶属或所有权关系。</value></data>
   <data name="Legacy_0002" xml:space="preserve"><value>Copyright © 2026 chaosxplay。GMM 按 GNU General Public License v3.0（GPL-3.0）发布。用户可依照该许可证条款使用、研究、修改和再分发本软件。</value></data>
   <data name="Legacy_0003" xml:space="preserve"><value>Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源游戏资料管理工具。支持扫描和识别 ROM，通过多个在线资料来源获取游戏信息与媒体，管理封面、截图、Logo、背景图等资源，并编辑兼容 ES-DE 的 gamelist.xml。另提供 RomNameCN 中文名称匹配、Gemini 游戏简介翻译、网络代理和本地资料管理功能。</value></data>
