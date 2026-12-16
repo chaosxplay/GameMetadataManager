@@ -1445,4 +1445,13 @@ Content-Type：{1}
   <data name="Launcher_046" xml:space="preserve"><value>检查启动状态时发生错误：&#xD;&#xA;</value></data>
   <data name="Runtime_SaveLastRomFolderFailed" xml:space="preserve"><value>保存上次 ROM 目录失败：{0}</value></data>
   <data name="Runtime_SaveSettingsFailedTitle" xml:space="preserve"><value>保存设置失败</value></data>
+  <data name="SourceSettings_Group_RegionPriority" xml:space="preserve"><value>版本优先顺序</value></data>
+  <data name="SourceSettings_Button_MoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="SourceSettings_Button_MoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="SourceSettings_Region_Mainland" xml:space="preserve"><value>大陆</value></data>
+  <data name="SourceSettings_Region_Taiwan" xml:space="preserve"><value>台湾</value></data>
+  <data name="SourceSettings_Region_Japan" xml:space="preserve"><value>日版</value></data>
+  <data name="SourceSettings_Region_World" xml:space="preserve"><value>世界版</value></data>
+  <data name="SourceSettings_Region_USA" xml:space="preserve"><value>美版</value></data>
+  <data name="SourceSettings_Region_Other" xml:space="preserve"><value>其他</value></data>
 </root>

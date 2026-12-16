@@ -15,6 +15,7 @@ public sealed class AppSettings
     public string OutputFolder { get; set; } = "";
     public Dictionary<string, List<string>> SourceMediaCategories { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, List<string>> SourceDataCategories { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, List<string>> SourceRegionPriorities { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public List<string> EnabledMetadataSources { get; set; } = ["ScreenScraper"];
     public string LastSelectedMetadataSource { get; set; } = "ScreenScraper";
     [JsonIgnore]
@@ -47,6 +48,7 @@ public sealed class SettingsStore
             settings.ApiCredentials ??= new Dictionary<string, string>();
             settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            settings.SourceRegionPriorities ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.EnabledMetadataSources ??= ["ScreenScraper"];
             settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
                 ? "ScreenScraper" : settings.LastSelectedMetadataSource;
@@ -175,6 +177,7 @@ public sealed class SettingsStore
             settings.ApiCredentials ??= new Dictionary<string, string>();
             settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            settings.SourceRegionPriorities ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.EnabledMetadataSources ??= ["ScreenScraper"];
             settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
                 ? "ScreenScraper" : settings.LastSelectedMetadataSource;

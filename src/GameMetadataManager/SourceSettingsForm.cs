@@ -6,6 +6,11 @@ internal sealed class SourceSettingsForm : UserControl
 {
     public AppSettings Settings => _settings;
     private readonly AppSettings _settings;
+    private readonly ListBox _regionPriorityList = new()
+    {
+        Dock = DockStyle.Fill, IntegralHeight = false, BorderStyle = BorderStyle.None,
+        BackColor = Color.White, Font = new Font("Microsoft YaHei UI", 9F)
+    };
     private readonly CheckedListBox _categoryList = new()
     {
         Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false,
@@ -23,9 +28,15 @@ internal sealed class SourceSettingsForm : UserControl
     };
     private readonly Dictionary<string, TextBox> _credentialBoxes = new(StringComparer.OrdinalIgnoreCase);
     private bool _loadingCategories;
+    private bool _loadingRegionPriority;
     private string? _activeProvider = "ScreenScraper";
 
     private sealed record SourceCategory(string Key, string Label)
+    {
+        public override string ToString() => UiText.Get(Label);
+    }
+
+    private sealed record RegionPriorityOption(string Key, string Label)
     {
         public override string ToString() => UiText.Get(Label);
     }
@@ -56,21 +67,23 @@ internal sealed class SourceSettingsForm : UserControl
         };
         var categoryLayout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
             Padding = Padding.Empty, Margin = Padding.Empty
         };
-        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
-        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
         categoryLayout.Controls.Add(_providerDescriptionLabel, 0, 0);
         categoryLayout.Controls.Add(_categoryList, 0, 1);
+        categoryLayout.Controls.Add(BuildRegionPriorityPanel(), 0, 2);
         categoryLayout.Controls.Add(new Label
         {
             Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8F),
             Text = UiText.Get("SourceSettings_CategoryHint"),
             TextAlign = ContentAlignment.MiddleLeft
-        }, 0, 2);
+        }, 0, 3);
         categoryGroup.Controls.Add(categoryLayout);
 
         var credentials = new GroupBox
@@ -96,6 +109,7 @@ internal sealed class SourceSettingsForm : UserControl
         if (string.IsNullOrWhiteSpace(provider) || !SourceProviderCatalog.IsAvailable(provider) ||
             string.Equals(_activeProvider, provider, StringComparison.OrdinalIgnoreCase)) return;
         SaveProviderCategories();
+        SaveRegionPriority();
         SaveCurrentProviderCredentials();
         _activeProvider = provider;
         BuildCredentialFields();
@@ -105,6 +119,7 @@ internal sealed class SourceSettingsForm : UserControl
     public void SaveChanges()
     {
         SaveProviderCategories();
+        SaveRegionPriority();
         SaveCurrentProviderCredentials();
         _settings.OutputFolder = AppPaths.GameDataDirectory;
     }
@@ -117,6 +132,93 @@ internal sealed class SourceSettingsForm : UserControl
         _settings.ProxyPort = settings.ProxyPort;
         _settings.ProxyUsername = settings.ProxyUsername;
         _settings.ProxyPassword = settings.ProxyPassword;
+    }
+
+    private Control BuildRegionPriorityPanel()
+    {
+        var group = new GroupBox
+        {
+            Text = UiText.Get("SourceSettings_Group_RegionPriority"),
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            Padding = new Padding(6),
+            Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Regular),
+            ForeColor = Color.FromArgb(45, 55, 72)
+        };
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
+            Padding = Padding.Empty, Margin = Padding.Empty
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 82));
+        layout.Controls.Add(_regionPriorityList, 0, 0);
+
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
+            WrapContents = false, Padding = Padding.Empty, Margin = Padding.Empty
+        };
+        var up = new Button
+        {
+            Text = UiText.Get("SourceSettings_Button_MoveUp"),
+            Width = 72, Height = 30, Margin = new Padding(2)
+        };
+        up.Click += (_, _) => MoveSelectedRegionPriority(-1);
+        var down = new Button
+        {
+            Text = UiText.Get("SourceSettings_Button_MoveDown"),
+            Width = 72, Height = 30, Margin = new Padding(2)
+        };
+        down.Click += (_, _) => MoveSelectedRegionPriority(1);
+        buttons.Controls.Add(up);
+        buttons.Controls.Add(down);
+        layout.Controls.Add(buttons, 1, 0);
+        group.Controls.Add(layout);
+        return group;
+    }
+
+    private void LoadRegionPriority(string provider)
+    {
+        _loadingRegionPriority = true;
+        try
+        {
+            _regionPriorityList.Items.Clear();
+            var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["mainland"] = "SourceSettings_Region_Mainland",
+                ["taiwan"] = "SourceSettings_Region_Taiwan",
+                ["japan"] = "SourceSettings_Region_Japan",
+                ["world"] = "SourceSettings_Region_World",
+                ["usa"] = "SourceSettings_Region_USA",
+                ["other"] = "SourceSettings_Region_Other"
+            };
+            foreach (var key in RegionVersionPriority.GetOrder(_settings, provider))
+                _regionPriorityList.Items.Add(new RegionPriorityOption(key, labels[key]));
+            if (_regionPriorityList.Items.Count > 0) _regionPriorityList.SelectedIndex = 0;
+        }
+        finally { _loadingRegionPriority = false; }
+    }
+
+    private void SaveRegionPriority()
+    {
+        if (_loadingRegionPriority || string.IsNullOrWhiteSpace(_activeProvider)) return;
+        _settings.SourceRegionPriorities[_activeProvider] = _regionPriorityList.Items
+            .Cast<RegionPriorityOption>().Select(item => item.Key).ToList();
+    }
+
+    private void MoveSelectedRegionPriority(int offset)
+    {
+        var index = _regionPriorityList.SelectedIndex;
+        var target = index + offset;
+        if (index < 0 || target < 0 || target >= _regionPriorityList.Items.Count) return;
+        var selected = _regionPriorityList.Items[index];
+        _regionPriorityList.BeginUpdate();
+        _regionPriorityList.Items.RemoveAt(index);
+        _regionPriorityList.Items.Insert(target, selected);
+        _regionPriorityList.SelectedIndex = target;
+        _regionPriorityList.EndUpdate();
+        SaveRegionPriority();
     }
 
     private void BuildCredentialFields()
@@ -370,6 +472,7 @@ internal sealed class SourceSettingsForm : UserControl
         try
         {
             _categoryList.Items.Clear();
+            LoadRegionPriority(provider);
             var definition = SourceProviderCatalog.Find(provider);
             if (definition is null || !definition.IsAvailable)
             {

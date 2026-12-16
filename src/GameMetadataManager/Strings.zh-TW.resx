@@ -1445,4 +1445,13 @@ Content-Type：{1}
 <data name="Legacy_0853" xml:space="preserve"><value>删除</value></data>
   <data name="Runtime_SaveLastRomFolderFailed" xml:space="preserve"><value>儲存上次 ROM 目錄失敗：{0}</value></data>
   <data name="Runtime_SaveSettingsFailedTitle" xml:space="preserve"><value>儲存設定失敗</value></data>
+  <data name="SourceSettings_Group_RegionPriority" xml:space="preserve"><value>版本優先順序</value></data>
+  <data name="SourceSettings_Button_MoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="SourceSettings_Button_MoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="SourceSettings_Region_Mainland" xml:space="preserve"><value>中國大陸</value></data>
+  <data name="SourceSettings_Region_Taiwan" xml:space="preserve"><value>台灣</value></data>
+  <data name="SourceSettings_Region_Japan" xml:space="preserve"><value>日本版</value></data>
+  <data name="SourceSettings_Region_World" xml:space="preserve"><value>世界版</value></data>
+  <data name="SourceSettings_Region_USA" xml:space="preserve"><value>美國版</value></data>
+  <data name="SourceSettings_Region_Other" xml:space="preserve"><value>其他</value></data>
 </root>
