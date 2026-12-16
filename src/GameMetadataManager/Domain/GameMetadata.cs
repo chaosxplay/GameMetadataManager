@@ -19,7 +19,7 @@ public sealed class GameMetadata
     [Browsable(false)]
     [System.Xml.Serialization.XmlIgnore]
     public Dictionary<string, string> SourceGameIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
-    [Category("基本资料"), DisplayName("游戏名称")]
+    [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_Name")]
     public string Name { get; set; } = "";
     [Browsable(false)]
     public string PlatformId { get; set; } = "";
@@ -29,22 +29,22 @@ public sealed class GameMetadata
     [Browsable(false)]
     [System.Text.Json.Serialization.JsonIgnore]
     public bool HasLocalizedDescription { get; set; }
-    [Category("基本资料"), DisplayName("游戏简介")]
+    [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_Description")]
     public string Description { get; set; } = "";
-    [Category("基本资料"), DisplayName("开发商")]
+    [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_Developer")]
     public string Developer { get; set; } = "";
-    [Category("基本资料"), DisplayName("发行商")]
+    [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_Publisher")]
     public string Publisher { get; set; } = "";
-    [Category("基本资料"), DisplayName("发行日期")]
+    [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_ReleaseDate")]
     public string ReleaseDate { get; set; } = "";
-    [Category("基本资料"), DisplayName("游戏类型")]
+    [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_Genre")]
     public string Genre { get; set; } = "";
-    [Category("基本资料"), DisplayName("玩家人数")]
+    [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_Players")]
     public string Players { get; set; } = "";
     [Browsable(false)]
     public string Rating { get; set; } = "";
 
-    [Category("基本资料"), DisplayName("评分（星级，0–5）"), Description("按半颗星递增；保存时自动换算为 ES-DE 的 0.0–1.0 评分。")]
+    [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_RatingStars"), LocalizedDescription("Property_RatingStars_Description")]
     public double RatingStars
     {
         get
@@ -62,7 +62,7 @@ public sealed class GameMetadata
             Rating = (stars / 5.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         }
     }
-    [Category("资料来源"), DisplayName("资料来源")]
+    [LocalizedCategory("PropertyCategory_Source"), LocalizedDisplayName("Property_Source")]
     public string Source { get; set; } = "";
     [Browsable(false)]
     [System.Xml.Serialization.XmlIgnore]
