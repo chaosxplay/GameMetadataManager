@@ -831,4 +831,101 @@ Log location: </value></data>
   <data name="Legacy_0754" xml:space="preserve"><value>Bezel Frame</value></data>
   <data name="Legacy_0755" xml:space="preserve"><value>Logo</value></data>
   <data name="Legacy_0756" xml:space="preserve"><value>Clear Logo</value></data>
+  <data name="Legacy_0757" xml:space="preserve"><value>ArcadeDB lookup requires a valid MAME ROM-set filename.</value></data>
+  <data name="Legacy_0758" xml:space="preserve"><value>ArcadeDB request failed (HTTP </value></data>
+  <data name="Legacy_0759" xml:space="preserve"><value>libretro-thumbnails platform mapping is not configured: </value></data>
+  <data name="Legacy_0760" xml:space="preserve"><value>GameTDB identifier parsing: </value></data>
+  <data name="Legacy_0761" xml:space="preserve"><value>Platform=</value></data>
+  <data name="Legacy_0762" xml:space="preserve"><value>, ROM=</value></data>
+  <data name="Legacy_0763" xml:space="preserve"><value>, Game ID / Title ID=</value></data>
+  <data name="Legacy_0764" xml:space="preserve"><value>GameTDB cover found: </value></data>
+  <data name="Legacy_0765" xml:space="preserve"><value> (HTTP </value></data>
+  <data name="Legacy_0766" xml:space="preserve"><value>No HTTP status code was received (possible network or proxy connection failure).</value></data>
+  <data name="Legacy_0767" xml:space="preserve"><value>GameTDB cover not found: </value></data>
+  <data name="Legacy_0768" xml:space="preserve"><value>; test result: </value></data>
+  <data name="Legacy_0769" xml:space="preserve"><value>The API game record did not provide media matching this category and region priority.</value></data>
+  <data name="Legacy_0770" xml:space="preserve"><value>The API returned empty media content.</value></data>
+  <data name="Legacy_0771" xml:space="preserve"><value>The API returned text instead of a media file.</value></data>
+  <data name="Legacy_0772" xml:space="preserve"><value>Download complete</value></data>
+  <data name="Legacy_0773" xml:space="preserve"><value>ScreenScraper API returned an empty response.</value></data>
+  <data name="Legacy_0774" xml:space="preserve"><value>ScreenScraper API could not process the request: </value></data>
+  <data name="Legacy_0775" xml:space="preserve"><value>No error details were provided.</value></data>
+  <data name="Legacy_0776" xml:space="preserve"><value>ScreenScraper API returned content that is not valid JSON.</value></data>
+  <data name="Legacy_0777" xml:space="preserve"><value>ScreenScraper rejected the developer credentials (HTTP 403). Check DeveloperId / DeveloperPassword.</value></data>
+  <data name="Legacy_0778" xml:space="preserve"><value>ScreenScraper found no matching game or ROM (HTTP 404).</value></data>
+  <data name="Legacy_0779" xml:space="preserve"><value>This software version was rejected by the ScreenScraper API (HTTP 426).</value></data>
+  <data name="Legacy_0780" xml:space="preserve"><value>ScreenScraper API returned HTTP </value></data>
+  <data name="Legacy_0781" xml:space="preserve"><value>This GMM build does not include ScreenScraper application developer credentials. Use an official release, </value></data>
+  <data name="Legacy_0782" xml:space="preserve"><value>or ask the build maintainer to configure GMM_SCREENSCRAPER_DEVELOPER_ID </value></data>
+  <data name="Legacy_0783" xml:space="preserve"><value>and GMM_SCREENSCRAPER_DEVELOPER_PASSWORD in GitHub Actions Secrets, then rebuild.</value></data>
+  <data name="Legacy_0784" xml:space="preserve"><value>Missing required credentials: </value></data>
+  <data name="Legacy_0785" xml:space="preserve"><value>TheGamesDB API Key validation failed: </value></data>
+  <data name="Legacy_0786" xml:space="preserve"><value>Multiple entries in the TheGamesDB platform catalog exactly match </value></data>
+  <data name="Legacy_0787" xml:space="preserve"><value>; scraping was stopped to avoid an incorrect match.</value></data>
+  <data name="Legacy_0788" xml:space="preserve"><value>Multiple entries in the TheGamesDB platform catalog match </value></data>
+  <data name="Legacy_0789" xml:space="preserve"><value>; scraping was stopped to avoid an incorrect match.</value></data>
+  <data name="Legacy_0790" xml:space="preserve"><value>Checked the Skyscraper platform ID mappings and name aliases; the current TGDB catalog contains </value></data>
+  <data name="Legacy_0791" xml:space="preserve"><value> platforms.</value></data>
+  <data name="Legacy_0792" xml:space="preserve"><value>TheGamesDB game ID cannot be empty.</value></data>
+  <data name="Legacy_0793" xml:space="preserve"><value>TheGamesDB platform catalog is empty or its response format is unexpected.</value></data>
+  <data name="Legacy_0794" xml:space="preserve"><value>TheGamesDB API request failed (HTTP </value></data>
+  <data name="Legacy_0795" xml:space="preserve"><value>TheGamesDB API returned an empty response.</value></data>
+  <data name="Legacy_0796" xml:space="preserve"><value>TheGamesDB API could not process the request: </value></data>
+  <data name="Legacy_0797" xml:space="preserve"><value>TheGamesDB API returned content that is not valid JSON.</value></data>
+  <data name="Legacy_0798" xml:space="preserve"><value>Directory not found: </value></data>
+  <data name="Legacy_0799" xml:space="preserve"><value>The ScreenScraper system-list response is missing the systemes field.</value></data>
+  <data name="Legacy_0800" xml:space="preserve"><value>The ScreenScraper system list is empty or the response format is unexpected.</value></data>
+  <data name="Legacy_0801" xml:space="preserve"><value>In the ScreenScraper system catalog, </value></data>
+  <data name="Legacy_0802" xml:space="preserve"><value>multiple systems have the same name; GMM cannot safely choose one automatically.</value></data>
+  <data name="Legacy_0803" xml:space="preserve"><value>multiple entries match </value></data>
+  <data name="Legacy_0804" xml:space="preserve"><value>; GMM cannot safely choose one.</value></data>
+  <data name="Legacy_0805" xml:space="preserve"><value>was not found</value></data>
+  <data name="Legacy_0806" xml:space="preserve"><value> as a unique match. GMM stopped this request to avoid an incorrect lookup; the platform mapping rule needs to be added in a future version.</value></data>
+  <data name="Legacy_0807" xml:space="preserve"><value>A ScreenScraper system ID must be configured for the platform first.</value></data>
+  <data name="Legacy_0808" xml:space="preserve"><value>Exact ROM hash match</value></data>
+  <data name="Legacy_0809" xml:space="preserve"><value>Fuzzy filename match (primary title/aliases)</value></data>
+  <data name="Legacy_0810" xml:space="preserve"><value>The media output folder cannot be empty.</value></data>
+  <data name="Legacy_0811" xml:space="preserve"><value>Local file already exists; skipped.</value></data>
+  <data name="Legacy_0812" xml:space="preserve"><value>None of the Gemini candidate models returned a usable translation.</value></data>
+  <data name="Legacy_0813" xml:space="preserve"><value>Please configure a Gemini API Key first.</value></data>
+  <data name="Legacy_0814" xml:space="preserve"><value>Source text:</value></data>
+  <data name="Legacy_0815" xml:space="preserve"><value>returned no candidate translation.</value></data>
+  <data name="Legacy_0816" xml:space="preserve"><value>returned an empty translation or was truncated by MAX_TOKENS (finishReason=</value></data>
+  <data name="Legacy_0817" xml:space="preserve"><value>Gemini model </value></data>
+  <data name="Legacy_0818" xml:space="preserve"><value> API </value></data>
+  <data name="Legacy_0819" xml:space="preserve"><value> ultimately returned HTTP </value></data>
+  <data name="Legacy_0820" xml:space="preserve"><value>IGDB OAuth authentication succeeded and the API returned a game-query response.</value></data>
+  <data name="Legacy_0821" xml:space="preserve"><value>Multiple entries in the IGDB platform catalog exactly match </value></data>
+  <data name="Legacy_0822" xml:space="preserve"><value>; scraping was stopped to avoid a cross-platform mismatch.</value></data>
+  <data name="Legacy_0823" xml:space="preserve"><value>The IGDB platform catalog is empty or its response format is unexpected.</value></data>
+  <data name="Legacy_0824" xml:space="preserve"><value>Twitch OAuth failed to obtain an IGDB access token (HTTP </value></data>
+  <data name="Legacy_0825" xml:space="preserve"><value>The Twitch OAuth response is missing access_token or expires_in.</value></data>
+  <data name="Legacy_0826" xml:space="preserve"><value>IGDB API request failed (HTTP </value></data>
+  <data name="Legacy_0827" xml:space="preserve"><value>LaunchBox Metadata.xml has an unexpected file size.</value></data>
+  <data name="Legacy_0828" xml:space="preserve"><value>No valid Game records were found in LaunchBox Metadata.xml; the original ZIP was kept in the cache for diagnostics.</value></data>
+  <data name="Legacy_0829" xml:space="preserve"><value>Exact primary-title match within platform</value></data>
+  <data name="Legacy_0830" xml:space="preserve"><value>Exact alias match within platform</value></data>
+  <data name="Legacy_0831" xml:space="preserve"><value>Exact primary-title match across platforms</value></data>
+  <data name="Legacy_0832" xml:space="preserve"><value>Exact alias match across platforms</value></data>
+  <data name="Legacy_0833" xml:space="preserve"><value>Fuzzy match (primary title/aliases)</value></data>
+  <data name="Legacy_0834" xml:space="preserve"><value>MobyGames API v2 connection succeeded.</value></data>
+  <data name="Legacy_0835" xml:space="preserve"><value>MobyGames API responded, but the response did not contain a games list.</value></data>
+  <data name="Legacy_0836" xml:space="preserve"><value>MobyGames API rate limit reached (HTTP 429). The Hobbyist subscription recommends no more than one request every 5 seconds.</value></data>
+  <data name="Legacy_0837" xml:space="preserve"><value>MobyGames API v2 request failed (HTTP </value></data>
+  <data name="Legacy_0838" xml:space="preserve"><value>MobyGames API returned an empty response.</value></data>
+  <data name="Legacy_0839" xml:space="preserve"><value>The SOCKS5 proxy did not accept a supported authentication method.</value></data>
+  <data name="Legacy_0840" xml:space="preserve"><value>SOCKS5 returned an unsupported authentication method: </value></data>
+  <data name="Legacy_0841" xml:space="preserve"><value>The destination hostname exceeds the SOCKS5 length limit.</value></data>
+  <data name="Legacy_0842" xml:space="preserve"><value>SOCKS5 failed to connect to the destination; reply code: </value></data>
+  <data name="Legacy_0843" xml:space="preserve"><value>The SOCKS5 proxy closed the connection prematurely.</value></data>
+  <data name="Legacy_0844" xml:space="preserve"><value>SteamGridDB requires an API Key. Create one in your SteamGridDB account settings and enter it here.</value></data>
+  <data name="Legacy_0845" xml:space="preserve"><value>SteamGridDB rate limit reached (HTTP 429).</value></data>
+  <data name="Legacy_0846" xml:space="preserve"><value>The file is not a valid ES-DE gamelist.xml (the gameList root element is missing).</value></data>
+  <data name="Legacy_0847" xml:space="preserve"><value>The gamelist.xml file to update could not be found.</value></data>
+  <data name="Legacy_0848" xml:space="preserve"><value>No matching game records were found; the original gamelist.xml was not modified.</value></data>
+  <data name="Legacy_0849" xml:space="preserve"><value>The gamelist.xml file to adapt could not be found.</value></data>
+  <data name="Legacy_0850" xml:space="preserve"><value>The gamelist.xml file to restore could not be found.</value></data>
+  <data name="Legacy_0851" xml:space="preserve"><value>Basic Metadata</value></data>
+  <data name="Legacy_0852" xml:space="preserve"><value>Rating (0–5 stars)</value></data>
+  <data name="Legacy_0853" xml:space="preserve"><value>Delete</value></data>
 </root>
