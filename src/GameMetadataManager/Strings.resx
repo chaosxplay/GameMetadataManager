@@ -1173,4 +1173,151 @@ Content-Type：{1}
   <data name="Property_RatingStars" xml:space="preserve"><value>Property_RatingStars</value></data>
   <data name="Property_RatingStars_Description" xml:space="preserve"><value>Property_RatingStars_Description</value></data>
   <data name="Property_Source" xml:space="preserve"><value>Property_Source</value></data>
+  <data name="MainForm_Message_001" xml:space="preserve"><value>文件：{0}</value></data>
+  <data name="MainForm_Message_002" xml:space="preserve"><value>游戏记录：{0} 条</value></data>
+  <data name="MainForm_Message_003" xml:space="preserve"><value>已切换游戏平台：{0}；简介翻译和列表编辑已同步载入 {1} 条记录：{2}</value></data>
+  <data name="MainForm_Message_004" xml:space="preserve"><value>已切换至 {0}：载入 {1} 条游戏资料</value></data>
+  <data name="MainForm_Message_005" xml:space="preserve"><value>载入平台 gamelist.xml 失败：{0}；{1}</value></data>
+  <data name="MainForm_Message_006" xml:space="preserve"><value>已切换游戏平台：{0}；尚无对应 gamelist.xml，将使用当前 ROM 列表并在保存时创建：{1}</value></data>
+  <data name="MainForm_Message_007" xml:space="preserve"><value>已选择 {0}，尚无 gamelist.xml</value></data>
+  <data name="MainForm_Message_008" xml:space="preserve"><value>自动载入现有 gamelist.xml：导入 {0} 条游戏资料</value></data>
+  <data name="MainForm_Message_009" xml:space="preserve"><value>扫描完成：找到 {0} 个 ROM</value></data>
+  <data name="MainForm_Message_010" xml:space="preserve"><value>RomNameCN 匹配平台已指定为：{0} ({1})。</value></data>
+  <data name="MainForm_Message_011" xml:space="preserve"><value>中文化平台：{0}</value></data>
+  <data name="MainForm_Message_012" xml:space="preserve"><value>简介翻译页面载入 gamelist.xml：{0}（{1} 条）</value></data>
+  <data name="MainForm_Message_013" xml:space="preserve"><value>已载入待中文化 gamelist.xml：{0} 条记录</value></data>
+  <data name="MainForm_Message_014" xml:space="preserve"><value>已载入 {0} 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。&#xD;&#xA;保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。</value></data>
+  <data name="MainForm_Message_015" xml:space="preserve"><value>Gemini 翻译目标语言：{0}</value></data>
+  <data name="MainForm_Message_016" xml:space="preserve"><value>Gemini 翻译简介：{0}/{1} · {2}</value></data>
+  <data name="MainForm_Message_017" xml:space="preserve"><value>简介翻译完成：{0}</value></data>
+  <data name="MainForm_Message_018" xml:space="preserve"><value>简介翻译失败：{0} - {1}</value></data>
+  <data name="MainForm_Message_019" xml:space="preserve"><value>本地化完成：翻译 {0}，跳过 {1}，失败 {2}</value></data>
+  <data name="MainForm_Message_020" xml:space="preserve"><value>简介翻译完成。&#xD;&#xA;成功：{0}&#xD;&#xA;跳过（已符合目标语言）：{1}&#xD;&#xA;失败：{2}</value></data>
+  <data name="MainForm_Message_021" xml:space="preserve"><value>翻译已终止：已完成 {0} 条</value></data>
+  <data name="MainForm_Message_022" xml:space="preserve"><value>翻译已由用户终止：已完成翻译 {0} 条；已完成内容保留在当前列表。</value></data>
+  <data name="MainForm_Message_023" xml:space="preserve"><value>翻译已终止。&#xD;&#xA;已完成翻译：{0}&#xD;&#xA;&#xD;&#xA;已完成的内容保留在当前列表。是否现在保存？</value></data>
+  <data name="MainForm_Message_024" xml:space="preserve"><value>中文化保存：仅更新 {0} 条游戏的名称和简介，其他 XML 字段保持不变。</value></data>
+  <data name="MainForm_Message_025" xml:space="preserve"><value>已保存 {0} 条游戏资料</value></data>
+  <data name="MainForm_Message_026" xml:space="preserve"><value>中文化后保存 gamelist.xml：{0}（{1} 条）</value></data>
+  <data name="MainForm_Message_027" xml:space="preserve"><value>已保存中文化结果。&#xD;&#xA;{0}</value></data>
+  <data name="MainForm_Message_028" xml:space="preserve"><value>ES-DE 简介适配完成：检查 {0} 条简介，修改 {1} 条；原文件已自动备份。</value></data>
+  <data name="MainForm_Message_029" xml:space="preserve"><value>已适配 {0} 条游戏简介</value></data>
+  <data name="MainForm_Message_030" xml:space="preserve"><value>适配完成。&#xD;&#xA;检查简介：{0} 条&#xD;&#xA;实际修改：{1} 条&#xD;&#xA;&#xD;&#xA;原 gamelist.xml 已自动备份。</value></data>
+  <data name="MainForm_Message_031" xml:space="preserve"><value>ES-DE 简介适配：检查 {0} 条简介，无需修改。</value></data>
+  <data name="MainForm_Message_032" xml:space="preserve"><value>检查了 {0} 条简介，没有发现需要修改的内容。&#xD;&#xA;未创建备份，也未改写文件。</value></data>
+  <data name="MainForm_Message_033" xml:space="preserve"><value>ES-DE 简介适配已还原：检查 {0} 条简介，清理 {1} 条；原文件已自动备份。</value></data>
+  <data name="MainForm_Message_034" xml:space="preserve"><value>已还原 {0} 条游戏简介</value></data>
+  <data name="MainForm_Message_035" xml:space="preserve"><value>还原完成。&#xD;&#xA;检查简介：{0} 条&#xD;&#xA;实际还原：{1} 条&#xD;&#xA;&#xD;&#xA;原 gamelist.xml 已自动备份。</value></data>
+  <data name="MainForm_Message_036" xml:space="preserve"><value>ES-DE 简介适配还原：检查 {0} 条简介，没有发现适配字符。</value></data>
+  <data name="MainForm_Message_037" xml:space="preserve"><value>检查了 {0} 条简介，没有发现需要清理的适配字符。&#xD;&#xA;未创建备份，也未改写文件。</value></data>
+  <data name="MainForm_Message_038" xml:space="preserve"><value>当前列表中的 {0} 个游戏已经全部属于“{1}”，无需修改。</value></data>
+  <data name="MainForm_Message_039" xml:space="preserve"><value>确定将当前列表中的全部 {0} 个游戏统一设置为：&#xD;&#xA;&#xD;&#xA;{1} ({2})？&#xD;&#xA;&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_040" xml:space="preserve"><value>其中 {0} 个游戏的平台将发生变化。</value></data>
+  <data name="MainForm_Message_041" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;有 {0} 条记录已有 ScreenScraper 匹配信息，平台变更后将清除其游戏 ID 和系统 ID，需要重新刮削。</value></data>
+  <data name="MainForm_Message_042" xml:space="preserve"><value>已将 {0} 个游戏统一设置为 {1}（请保存 gamelist.xml）</value></data>
+  <data name="MainForm_Message_043" xml:space="preserve"><value>已完成平台统一修改：{0} 个游戏。&#xD;&#xA;平台：{1} ({2})&#xD;&#xA;&#xD;&#xA;请保存 gamelist.xml 以保留修改。</value></data>
+  <data name="MainForm_Message_044" xml:space="preserve"><value>直接载入 gamelist.xml：{0}（{1} 条）</value></data>
+  <data name="MainForm_Message_045" xml:space="preserve"><value>已载入 gamelist.xml：{0} 条记录</value></data>
+  <data name="MainForm_Message_046" xml:space="preserve"><value>成功载入 {0} 条游戏资料，可在右侧编辑并保存。</value></data>
+  <data name="MainForm_Message_047" xml:space="preserve"><value>已更新并保存 gamelist.xml：{0} 个游戏资料</value></data>
+  <data name="MainForm_Message_048" xml:space="preserve"><value>刮削后自动保存 gamelist.xml：{0}（{1} 条记录）</value></data>
+  <data name="MainForm_Message_049" xml:space="preserve"><value>保存 gamelist.xml：{0}（{1} 条）</value></data>
+  <data name="MainForm_Message_050" xml:space="preserve"><value>已保存 {0} 条记录。&#xD;&#xA;{1}</value></data>
+  <data name="MainForm_Message_051" xml:space="preserve"><value>忽略其他位置的同类媒体，继续检查 ScreenScraper 下载：{0} / {1}</value></data>
+  <data name="MainForm_Message_052" xml:space="preserve"><value>媒体已存在，跳过：{0} / {1}</value></data>
+  <data name="MainForm_Message_053" xml:space="preserve"><value>媒体下载完成：{0} / {1}</value></data>
+  <data name="MainForm_Message_054" xml:space="preserve"><value>媒体跳过：{0} / {1} - {2}</value></data>
+  <data name="MainForm_Message_055" xml:space="preserve"><value>ScreenScraper 配额限制：{0}</value></data>
+  <data name="MainForm_Message_056" xml:space="preserve"><value>媒体下载失败：{0} / {1} - {2}</value></data>
+  <data name="MainForm_Message_057" xml:space="preserve"><value>保留已有中文游戏名称：{0}</value></data>
+  <data name="MainForm_Message_058" xml:space="preserve"><value>保留已有中文游戏简介：{0}</value></data>
+  <data name="MainForm_Message_059" xml:space="preserve"><value>即将依次刮削 {0} 个尚未匹配的游戏。&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_060" xml:space="preserve"><value>ScreenScraper 今日 API 请求额度已用完（{0}/{1}）。</value></data>
+  <data name="MainForm_Message_061" xml:space="preserve"><value>ScreenScraper 今日未匹配请求额度已用完（{0}/{1}），为避免触发 HTTP 431，批量刮削已停止。</value></data>
+  <data name="MainForm_Message_062" xml:space="preserve"><value>ScreenScraper 批量刮削：{0}/{1} · {2}</value></data>
+  <data name="MainForm_Message_063" xml:space="preserve"><value>ScreenScraper 未匹配：ROM={0}；平台={1}；尝试方式=ROM 哈希及名称/别名搜索。</value></data>
+  <data name="MainForm_Message_064" xml:space="preserve"><value>ScreenScraper 匹配诊断：ROM={0}；平台={1}；方式={2}；命中标题={3}；结果={4}；评分={5:P0}；次优={6:P0}。</value></data>
+  <data name="MainForm_Message_065" xml:space="preserve"><value>批量刮削结束。&#xD;&#xA;成功匹配：{0}&#xD;&#xA;未找到：{1}&#xD;&#xA;失败：{2}&#xD;&#xA;已处理：{3}/{4}</value></data>
+  <data name="MainForm_Message_066" xml:space="preserve"><value>&#xD;&#xA;……另有 {0} 项未显示。</value></data>
+  <data name="MainForm_Message_067" xml:space="preserve"><value>ScreenScraper 批量刮削完成：匹配 {0} / {1}</value></data>
+  <data name="MainForm_Message_068" xml:space="preserve"><value>“{0}”当前不可用，请选择其他资料来源。</value></data>
+  <data name="MainForm_Message_069" xml:space="preserve"><value>当前选择了 {0} 个游戏。是否只处理列表中的前 35 个？&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_070" xml:space="preserve"><value>准备刮削 {0} 个选中游戏…</value></data>
+  <data name="MainForm_Message_071" xml:space="preserve"><value>ScreenScraper 授权线程数：{0}；本次 Worker 数：{1}。</value></data>
+  <data name="MainForm_Message_072" xml:space="preserve"><value>匹配及媒体处理成功：{0}</value></data>
+  <data name="MainForm_Message_073" xml:space="preserve"><value>ScreenScraper 返回额度/频率错误，已停止后续请求：{0}</value></data>
+  <data name="MainForm_Message_074" xml:space="preserve"><value>刮削失败：{0} - {1}</value></data>
+  <data name="MainForm_Message_075" xml:space="preserve"><value>所选游戏刮削已由用户终止：完成资料匹配 {0} 个，完整处理 {1} 个。</value></data>
+  <data name="MainForm_Message_076" xml:space="preserve"><value>ROM 精确匹配未命中，正在按名称搜索：{0}</value></data>
+  <data name="MainForm_Message_077" xml:space="preserve"><value>ROM 精确匹配和名称搜索均未找到结果。&#xD;&#xA;搜索名称：{0}&#xD;&#xA;&#xD;&#xA;请确认平台及 ROM 文件名。</value></data>
+  <data name="MainForm_Message_078" xml:space="preserve"><value>ScreenScraper 名称回退候选：ROM={0}；搜索词={1}；候选数={2}；候选={3}</value></data>
+  <data name="MainForm_Message_079" xml:space="preserve"><value>ScreenScraper 人工名称匹配已取消：{0}</value></data>
+  <data name="MainForm_Message_080" xml:space="preserve"><value>ScreenScraper 人工确认匹配：{0} → {1}</value></data>
+  <data name="MainForm_Message_081" xml:space="preserve"><value>已匹配：{0}&#xD;&#xA;ScreenScraper 游戏 ID：{1}&#xD;&#xA;&#xD;&#xA;资料已写入当前列表，请保存 gamelist.xml。</value></data>
+  <data name="MainForm_Message_082" xml:space="preserve"><value>用户终止刮削：{0}；已完成的资料和媒体文件予以保留。</value></data>
+  <data name="MainForm_Message_083" xml:space="preserve"><value>已终止对“{0}”的刮削。已经取得的游戏资料和已完成的媒体下载会保留，是否保存当前资料？</value></data>
+  <data name="MainForm_Message_084" xml:space="preserve"><value>已终止对“{0}”的刮削，尚未取得新的游戏资料。</value></data>
+  <data name="MainForm_Message_085" xml:space="preserve"><value>已切换到 {0} 独立资料列表：载入 {1} 条游戏记录。</value></data>
+  <data name="MainForm_Message_086" xml:space="preserve"><value>已切换到 {0} 独立资料列表；尚无现有 gamelist.xml，将从 ROM 基础信息开始刮削。</value></data>
+  <data name="MainForm_Message_087" xml:space="preserve"><value>IGDB 正在并行查询 {0} 个游戏（最多 4 个 Worker）…</value></data>
+  <data name="MainForm_Message_088" xml:space="preserve"><value>{0} 未找到匹配：{1}（{2}）</value></data>
+  <data name="MainForm_Message_089" xml:space="preserve"><value>{0} 匹配成功：{1}（ID {2}）</value></data>
+  <data name="MainForm_Message_090" xml:space="preserve"><value>{0} 刮削失败：{1} - {2}</value></data>
+  <data name="MainForm_Message_091" xml:space="preserve"><value>用户终止 {0} 刮削；已完成的资料和媒体文件会保留。</value></data>
+  <data name="MainForm_Message_092" xml:space="preserve"><value>{0} 刮削任务无法继续：{1}</value></data>
+  <data name="MainForm_Message_093" xml:space="preserve"><value>LaunchBox 街机名称解析成功：{0} → {1}（本地 MAME {2}，{3:N0} 条记录）</value></data>
+  <data name="MainForm_Message_094" xml:space="preserve"><value>LaunchBox 街机名称解析未命中：{0}；回退原始 ROM 名称。</value></data>
+  <data name="MainForm_Message_095" xml:space="preserve"><value>LaunchBox 街机名称回退匹配成功：{0} → {1} → {2}</value></data>
+  <data name="MainForm_Message_096" xml:space="preserve"><value>LaunchBox 未匹配：ROM={0}；平台={1}；已尝试候选={2}</value></data>
+  <data name="MainForm_Message_097" xml:space="preserve"><value>LaunchBox 匹配诊断：ROM={0}；平台={1}；方式={2}；命中标题={3}；结果={4}；评分={5:P0}；次优={6:P0}。</value></data>
+  <data name="MainForm_Message_098" xml:space="preserve"><value>SteamGridDB 街机名称解析：{0} → {1}（本地 MAME {2}）</value></data>
+  <data name="MainForm_Message_099" xml:space="preserve"><value>SteamGridDB 街机名称解析未命中：{0}；将尝试原始 ROM 名称。</value></data>
+  <data name="MainForm_Message_100" xml:space="preserve"><value>SteamGridDB 模糊标题回退匹配：{0} → {1}</value></data>
+  <data name="MainForm_Message_101" xml:space="preserve"><value>ArcadeDB 原始 ROM Set 未命中，尝试 MAME 父 ROM Set：{0}</value></data>
+  <data name="MainForm_Message_102" xml:space="preserve"><value>尚未实现资料来源：{0}</value></data>
+  <data name="MainForm_Message_103" xml:space="preserve"><value>{0}. {1}（{2:P0}；命中标题={3}）</value></data>
+  <data name="MainForm_Message_104" xml:space="preserve"><value>{0} 候选排名：输入={1}；候选数={2}；{3}</value></data>
+  <data name="MainForm_Message_105" xml:space="preserve"><value>{0} 模糊匹配自动确认：{1} → {2}（{3:P0}）</value></data>
+  <data name="MainForm_Message_106" xml:space="preserve"><value>{0} 单一高相似度候选自动确认：{1} → {2}（{3:P0}）</value></data>
+  <data name="MainForm_Message_107" xml:space="preserve"><value>{0} 未达到自动匹配条件（最低 90%，领先差距 8%），转入人工确认。</value></data>
+  <data name="MainForm_Message_108" xml:space="preserve"><value>{0} 人工匹配未确认：{1}</value></data>
+  <data name="MainForm_Message_109" xml:space="preserve"><value>{0} 人工确认匹配：{1} → {2}</value></data>
+  <data name="MainForm_Message_110" xml:space="preserve"><value>{0} 名称检索：{1}；API 返回 {2} 条；新增 {3} 条；累计唯一候选 {4} 条。</value></data>
+  <data name="MainForm_Message_111" xml:space="preserve"><value>{0} 已取得精确标题候选，停止后续搜索：{1}（{2:P0}）。</value></data>
+  <data name="MainForm_Message_112" xml:space="preserve"><value>{0} 媒体地址无效：{1} / {2}</value></data>
+  <data name="MainForm_Message_113" xml:space="preserve"><value>{0} 媒体下载失败：{1} / {2}，HTTP {3}</value></data>
+  <data name="MainForm_Message_114" xml:space="preserve"><value>{0} 媒体下载完成：{1} / {2}</value></data>
+  <data name="MainForm_Message_115" xml:space="preserve"><value>{0} 媒体下载失败：{1} / {2} - {3}</value></data>
+  <data name="MainForm_Message_116" xml:space="preserve"><value>已保存 ScreenScraper 媒体类别偏好：{0}</value></data>
+  <data name="MainForm_Message_117" xml:space="preserve"><value>将为 {0} 个已匹配游戏下载 {1} 种媒体，最多执行 {2} 项下载。&#xD;&#xA;</value></data>
+  <data name="MainForm_Message_118" xml:space="preserve"><value>ScreenScraper 授权下载线程数：{0}；本次并发数：{1}。</value></data>
+  <data name="MainForm_Message_119" xml:space="preserve"><value>批量媒体下载：{0}/{1} · {2} · {3}</value></data>
+  <data name="MainForm_Message_120" xml:space="preserve"><value>{0} / {1}：该游戏没有此类媒体。</value></data>
+  <data name="MainForm_Message_121" xml:space="preserve"><value>批量媒体下载结束。&#xD;&#xA;下载完成：{0}&#xD;&#xA;跳过：{1}&#xD;&#xA;失败/无媒体：{2}</value></data>
+  <data name="MainForm_Message_122" xml:space="preserve"><value>批量媒体下载完成：下载 {0}，跳过 {1}，失败 {2}</value></data>
+  <data name="MainForm_Message_123" xml:space="preserve"><value>正在下载媒体 ({0}/{1})：{2}</value></data>
+  <data name="MainForm_Message_124" xml:space="preserve"><value>媒体下载完成：成功 {0} / {1}（请保存 gamelist.xml）</value></data>
+  <data name="MainForm_Message_125" xml:space="preserve"><value>媒体下载完成。成功 {0} 项，未下载 {1} 项。&#xD;&#xA;&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;媒体目录：{3}&#xD;&#xA;请保存 gamelist.xml 以保留媒体路径。</value></data>
+  <data name="MainForm_Message_126" xml:space="preserve"><value>找不到内嵌图标资源：{0}</value></data>
+  <data name="MainForm_Message_127" xml:space="preserve"><value>读取 {0} 游戏基本资料失败：{1}</value></data>
+  <data name="MainForm_Message_128" xml:space="preserve"><value>游戏名称：{0}{1}ROM 文件：{2}{3}</value></data>
+  <data name="MainForm_Message_129" xml:space="preserve"><value>发行日期：{0}{1}开发商：{2}{3}</value></data>
+  <data name="MainForm_Message_130" xml:space="preserve"><value>发行商：{0}{1}游戏类型：{2}{3}</value></data>
+  <data name="MainForm_Message_131" xml:space="preserve"><value>评分：{0:0.0}/5{1}{2}游戏简介：{3}</value></data>
+  <data name="MainForm_Message_132" xml:space="preserve"><value>{0}正在开发中。</value></data>
+  <data name="AppTitleVersion" xml:space="preserve"><value>游戏资料管理器 - Game Metadata Manager {0}</value></data>
+  <data name="MainForm_ProxyAddressPlaceholder" xml:space="preserve"><value>代理服务器 IP 或域名</value></data>
+  <data name="Platform_AutoDetectOrChoose" xml:space="preserve"><value>自动识别 / 请选择平台</value></data>
+  <data name="Label_RomFolder" xml:space="preserve"><value>ROM 目录：</value></data>
+  <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini 游戏简介翻译</value></data>
+  <data name="Button_SaveApiSettings" xml:space="preserve"><value>保存 API 设置</value></data>
+  <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>选择 ROM 目录：</value></data>
+  <data name="Platform_Unrecognized" xml:space="preserve"><value>未识别平台</value></data>
+  <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>保存 gamelist.xml 失败</value></data>
+  <data name="ESDE_DescriptionCompatibilityFailedPrefix" xml:space="preserve"><value>ES-DE 简介适配失败：</value></data>
+  <data name="ESDE_DescriptionRestoreFailedPrefix" xml:space="preserve"><value>ES-DE 简介适配还原失败：</value></data>
+  <data name="Scrape_SaveGamelistFailedPrefix" xml:space="preserve"><value>刮削后保存 gamelist.xml 失败：</value></data>
+  <data name="Prompt_ScanRomFolderFirst" xml:space="preserve"><value>请先扫描 ROM 目录。</value></data>
+  <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM 文件不存在</value></data>
+  <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB 需要 API Key。请先在「资料来源」页面填写 API Key，再开始刮削。</value></data>
 </root>
