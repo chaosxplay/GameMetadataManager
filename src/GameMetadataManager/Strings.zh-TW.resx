@@ -175,7 +175,7 @@ Content-Type：{1}
   <data name="ExternalScrape_Detail_TaskInitializationFailed" xml:space="preserve"><value>任務初始化失敗：{0}</value></data>
   <data name="ExternalScrape_Detail_Game" xml:space="preserve"><value>{0}：{1}</value></data>
   <data name="ExternalScrape_Report" xml:space="preserve"><value>{0} 刮削結束。&#xD;&#xA;成功：{1}&#xD;&#xA;未找到：{2}&#xD;&#xA;失敗：{3}</value></data>
-  <data name="ExternalScrape_Report_Details" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA}詳情：&#xD;&#xA;{0}</value></data>
+  <data name="ExternalScrape_Report_Details" xml:space="preserve"><value>&#xD;&#xA;&#xD;&#xA;&#xD;&#xA;詳情：&#xD;&#xA;{0}</value></data>
   <data name="ExternalScrape_Title" xml:space="preserve"><value>{0} 刮削結果</value></data>
   <data name="ExternalScrape_TheGamesDB_ApiKeyRequired" xml:space="preserve"><value>請先在「資料來源」頁面填寫 TheGamesDB API Key。</value></data>
   <data name="ScrapePreview_EmptyState" xml:space="preserve"><value>未在本機找到該 ROM 的遊戲資料或媒體檔案。完成刮削並儲存 gamelist.xml 後會自動顯示。</value></data>
