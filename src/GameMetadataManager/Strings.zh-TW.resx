@@ -186,4 +186,63 @@ Content-Type：{1}
   <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>無法從 Wii/GameCube 光碟映像標頭讀取有效的 6 字元 Game ID。請確認使用有效的 ISO/GCM/WBFS/WIA/RVZ 映像。</value></data>
   <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>ROM 檔案副檔名 {0} 與目前選擇的 3DS 平台不相符。請檢查平台選擇；GameTDB 不支援 GBA 遊戲。</value></data>
   <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key 驗證失敗：{0}</value></data>
+  <data name="MediaSelection_OverwriteExisting" xml:space="preserve"><value>覆盖已存在的本地媒体文件</value></data>
+  <data name="MediaSelection_Title" xml:space="preserve"><value>选择要下载的游戏媒体</value></data>
+  <data name="MediaSelection_Category_Image" xml:space="preserve"><value>游戏封面（正面盒图）</value></data>
+  <data name="MediaSelection_Category_Screenshot" xml:space="preserve"><value>游戏截图</value></data>
+  <data name="MediaSelection_Category_Titlescreen" xml:space="preserve"><value>标题画面</value></data>
+  <data name="MediaSelection_Category_Wheel" xml:space="preserve"><value>Wheel 标志</value></data>
+  <data name="MediaSelection_Category_Marquee" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="MediaSelection_Category_Fanart" xml:space="preserve"><value>Fan Art 背景图</value></data>
+  <data name="MediaSelection_Category_Video" xml:space="preserve"><value>游戏预览视频（MP4）</value></data>
+  <data name="MediaSelection_Category_Manual" xml:space="preserve"><value>游戏手册（PDF）</value></data>
+  <data name="MediaSelection_Button_Download" xml:space="preserve"><value>开始下载</value></data>
+  <data name="MediaSelection_Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="MediaSelection_Button_SelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="MediaSelection_Button_Clear" xml:space="preserve"><value>清空</value></data>
+  <data name="Network_Title" xml:space="preserve"><value>网络设置</value></data>
+  <data name="Network_Placeholder_Address" xml:space="preserve"><value>例如：127.0.0.1 或 proxy.example.com</value></data>
+  <data name="Network_Placeholder_Port" xml:space="preserve"><value>例如：7890</value></data>
+  <data name="Network_Placeholder_Optional" xml:space="preserve"><value>可选</value></data>
+  <data name="Network_Placeholder_OptionalEncrypted" xml:space="preserve"><value>可选，保存时加密</value></data>
+  <data name="Network_Group_ProxyServer" xml:space="preserve"><value>代理服务器</value></data>
+  <data name="Network_Hint_Protocols" xml:space="preserve"><value>HTTP / HTTPS / SOCKS5</value></data>
+  <data name="Network_Hint_Host" xml:space="preserve"><value>IP 或域名</value></data>
+  <data name="Network_Hint_PortRange" xml:space="preserve"><value>1–65535</value></data>
+  <data name="Network_Button_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Network_Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SourceCategory_Metadata" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、评分等）</value></data>
+  <data name="SourceCategory_MetadataPlayers" xml:space="preserve"><value>游戏基本资料（名称、简介、开发商、发行商、日期、类型、玩家人数、评分等）</value></data>
+  <data name="SourceCategory_MetadataArcade" xml:space="preserve"><value>游戏基本资料（名称、简介、制造商、年份、类型、玩家人数、评分等）</value></data>
+  <data name="SourceCategory_Image" xml:space="preserve"><value>游戏封面</value></data>
+  <data name="SourceCategory_Screenshot" xml:space="preserve"><value>游戏截图</value></data>
+  <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>标题画面</value></data>
+  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel 标志</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan Art 背景图</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Bezel 模拟器边框</value></data>
+  <data name="SourceCategory_Video" xml:space="preserve"><value>游戏预览视频</value></data>
+  <data name="SourceCategory_Manual" xml:space="preserve"><value>游戏手册</value></data>
+  <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo 标志</value></data>
+  <data name="SourceCategory_Banner" xml:space="preserve"><value>Banner 标志</value></data>
+  <data name="SourceCategory_Decal" xml:space="preserve"><value>Decal / Wheel 标志</value></data>
+  <data name="SourceCategory_MachineFanart" xml:space="preserve"><value>机台 / Fan Art 图片</value></data>
+  <data name="SourceCategory_Artwork" xml:space="preserve"><value>Artwork 背景图</value></data>
+  <data name="SourceCategory_Grid" xml:space="preserve"><value>Grid 封面</value></data>
+  <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero 背景图</value></data>
+  <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon 图标</value></data>
+  <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>覆盖众多复古游戏平台，优先通过 ROM 哈希识别游戏；提供文字资料及多种游戏媒体。</value></data>
+  <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。</value></data>
+  <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>大型社区游戏资料库，覆盖家用机、掌机和 PC 游戏；下载官方 XML 资料包并在本机建立索引后进行匹配。</value></data>
+  <data name="SourceProvider_ArcadeDB" xml:space="preserve"><value>专注街机和 MAME 游戏，使用 ROM-set 短文件名匹配，可提供街机资料、机台图片及相关媒体。</value></data>
+  <data name="SourceProvider_GitHub_Raw" xml:space="preserve"><value>直接检索 libretro-thumbnails 官方缩略图仓库，按平台和 ROM 文件名获取封面、截图、标题画面及 Logo；不提供文字资料。</value></data>
+  <data name="SourceProvider_SteamGridDB" xml:space="preserve"><value>由玩家社区维护的高质量游戏美术资源库，提供 Grid 封面、Hero 背景、Logo 和 Icon；仅提供图片资源。</value></data>
+  <data name="SourceProvider_IGDB" xml:space="preserve"><value>覆盖现代及经典游戏的综合数据库，提供较丰富的文字资料、评分和游戏美术；需要 Twitch Developer OAuth 凭据。</value></data>
+  <data name="SourceProvider_MobyGames" xml:space="preserve"><value>侧重游戏历史档案和详细发行信息，提供基本资料、封面与截图；API 访问需要有效订阅。</value></data>
+  <data name="SourceProvider_Steam" xml:space="preserve"><value>使用 Valve Steam 商店接口查询 PC 游戏资料、封面和截图；仅适用于 Steam 商店收录的 PC 游戏。</value></data>
+  <data name="SourceProvider_GOG" xml:space="preserve"><value>面向 GOG 商店及经典 PC 游戏，查询商品资料、封面和截图；使用的公开商店接口可能随服务调整。</value></data>
+  <data name="SourceProvider_GameTDB" xml:space="preserve"><value>专注 Nintendo 游戏封面，依据 NDS、3DS、Wii 和 GameCube ROM 中的游戏标识精确查找；目前仅提供封面。</value></data>
+  <data name="SourceProvider_HFSDB" xml:space="preserve"><value>HFSDB 尚未接入实际查询和媒体下载功能，暂时不可使用。</value></data>
+  <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>尚未完成正式验证，暂不可用于刮削。</value></data>
+  <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>尚未接入实际查询和媒体下载功能。</value></data>
 </root>
