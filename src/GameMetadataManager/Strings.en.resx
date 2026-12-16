@@ -1042,4 +1042,5 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="GameTDB_Invalid3dsTitleId" xml:space="preserve"><value>Unable to read a valid 16-digit Title ID from the 3DS ROM header. The CIA/3DS file may be unsupported or malformed.</value></data>
   <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>Unable to read a valid 6-character Game ID from the Wii/GameCube disc image header. Verify that the image is a valid ISO/GCM/WBFS/WIA/RVZ file.</value></data>
   <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>The ROM file extension {0} does not match the selected 3DS platform. Check the platform selection; GameTDB does not support GBA games.</value></data>
+  <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key validation failed: {0}</value></data>
 </root>
