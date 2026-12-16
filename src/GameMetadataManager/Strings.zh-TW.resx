@@ -283,4 +283,7 @@ Content-Type：{1}
   <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>{0} 尚未接入可用的连接测试。</value></data>
   <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>{0} 连接测试</value></data>
   <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>{0} 连接测试失败</value></data>
+  <data name="Credential_ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="Credential_ClientSecret" xml:space="preserve"><value>Client Secret</value></data>
+  <data name="Credential_ApiKey" xml:space="preserve"><value>API Key</value></data>
 </root>
