@@ -123,7 +123,7 @@ internal static class Program
                 var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameMetadataManager", "Logs");
                 Directory.CreateDirectory(folder);
                 var path = Path.Combine(folder, $"startup-{DateTime.Now:yyyyMMdd}.log");
-                File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [主程序] {message}{Environment.NewLine}");
+                File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [{UiText.Get("Startup_MainTag")}] {message}{Environment.NewLine}");
             }
             catch { }
         }
