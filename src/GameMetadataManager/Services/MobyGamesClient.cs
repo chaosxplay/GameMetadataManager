@@ -36,8 +36,8 @@ public sealed class MobyGamesClient : IDisposable
             }, cancellationToken);
         var games = FindProperty(document.RootElement, "games");
         return games.ValueKind == JsonValueKind.Array
-            ? "MobyGames API v2 连接成功。"
-            : "MobyGames API 已响应，但返回格式未包含 games 列表。";
+            ? GameMetadataManager.UiText.Get("Legacy_0834")
+            : GameMetadataManager.UiText.Get("Legacy_0835");
     }
 
     public async Task<IReadOnlyList<MobyGamesGame>> SearchGamesAsync(
@@ -153,14 +153,14 @@ public sealed class MobyGamesClient : IDisposable
 
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new HttpRequestException(
-                    "MobyGames API 请求频率受限（HTTP 429）。Hobbyist 订阅建议每 5 秒最多请求一次。",
+                    GameMetadataManager.UiText.Get("Legacy_0836"),
                     null, response.StatusCode);
             if (!response.IsSuccessStatusCode)
                 throw new HttpRequestException(
                     $"MobyGames API v2 请求失败（HTTP {(int)response.StatusCode}）：{TrimError(body)}",
                     null, response.StatusCode);
             if (string.IsNullOrWhiteSpace(body))
-                throw new InvalidOperationException("MobyGames API 返回空响应。");
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0838"));
             return JsonDocument.Parse(body);
         }
         finally { RequestGate.Release(); }
