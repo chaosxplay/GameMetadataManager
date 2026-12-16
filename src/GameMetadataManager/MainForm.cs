@@ -2935,7 +2935,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var succeeded = 0;
         var notFound = 0;
         var failures = new List<string>();
-        SetBusy(true, $"正在使用 {provider} 刮削 {selectedGames.Count} 个游戏…");
+        SetBusy(true, UiText.Format("ExternalScrape_Status_Starting", provider, selectedGames.Count));
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = selectedGames.Count;
@@ -3009,7 +3009,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 {
                     var platformId = GetScrapePlatformId(game);
                     var searchTerm = GetExternalSearchTerm(game);
-                    _statusLabel.Text = $"{provider} 刮削：{index + 1}/{selectedGames.Count} · {game.Name}";
+                    _statusLabel.Text = UiText.Format("ExternalScrape_Status_Game", provider, index + 1, selectedGames.Count, game.Name);
                     ExternalScrapeResult? result;
                     if (provider == "IGDB")
                     {
@@ -3043,7 +3043,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
-                    failures.Add($"{game.Name}：{ex.Message}");
+                    failures.Add(UiText.Format("ExternalScrape_Detail_Game", game.Name, ex.Message));
                     Log($"{provider} 刮削失败：{game.Name} - {ex.Message}");
                     if (ex is HttpRequestException http &&
                         http.StatusCode is System.Net.HttpStatusCode.Unauthorized or                            System.Net.HttpStatusCode.Forbidden or
@@ -3066,7 +3066,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         catch (Exception ex)
         {
-            failures.Add("任务初始化失败：" + ex.Message);
+            failures.Add(UiText.Format("ExternalScrape_Detail_TaskInitializationFailed", ex.Message));
             // Keep the concise message in the result dialog, but write the full
             // exception (including stack and inner exceptions) to the run log.
             Log($"{provider} 刮削任务无法继续：{ex}");
@@ -3079,13 +3079,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             SetBusy(false);
         }
 
-        var summary = $"{provider} 刮削结束。\r\n成功：{succeeded}\r\n未找到：{notFound}\r\n失败：{failures.Count}";
+        var summary = UiText.Format("ExternalScrape_Report", provider, succeeded, notFound, failures.Count);
         if (failures.Count > 0)
-            summary += "\r\n\r\n详情：\r\n" + string.Join("\r\n", failures.Take(20));
+            summary += UiText.Format("ExternalScrape_Report_Details", string.Join(Environment.NewLine, failures.Take(20)));
         if (succeeded > 0)
             await PromptSavePlatformGamelistAsync(succeeded, summary, provider);
         else
-            ShowMessage(this, summary, provider + " 刮削结果",
+            ShowMessage(this, summary, UiText.Format("ExternalScrape_Title", provider),
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
@@ -4197,7 +4197,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 AddScrapePreviewHeader(provider);
                 if (metadataEntries.TryGetValue(provider, out var gameInfo))
-                    AddScrapeTextCard("游戏基本资料", gameInfo);
+                    AddScrapeTextCard(UiText.Get("ScrapePreview_BasicInfo"), gameInfo);
 
                 foreach (var item in entries.Where(item =>
                     item.Provider.Equals(provider, StringComparison.OrdinalIgnoreCase))
@@ -4208,7 +4208,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
 
             if (entries.Count == 0 && metadataEntries.Count == 0)
-                _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = "未在本地找到该 ROM 的游戏资料或媒体文件。完成刮削并保存 gamelist.xml 后会自动显示。", ForeColor = Color.Gray });
+                _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = UiText.Get("ScrapePreview_EmptyState"), ForeColor = Color.Gray });
         }
         finally { _scrapeResultsPanel.ResumeLayout(true); }
     }
