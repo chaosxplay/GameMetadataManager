@@ -46,3 +46,10 @@ Do not renumber or manually edit `Legacy_####` keys. New strings must use semant
 A missing English translation fails CI, so a feature cannot be merged and released with an untranslated English resource. Traditional Chinese must include every semantic key. Only legacy compatibility strings may use automatic conversion, and CI reports their count.
 
 No online translation service, API key, paid service, or network request is used during localization validation or the build.
+
+
+## Preventing untranslated UI text
+
+The Windows Build workflow also scans the main WinForms UI, source settings, provider catalog, and startup code for Chinese string literals. Every user-facing literal must be covered by the legacy compatibility map (or be implemented with a semantic `UiText.Get/Format` resource key). The culture-specific main window title is intentionally exempt because it is assembled separately. This catches missing translations during CI rather than after a user reports them.
+
+Do not add new visible Chinese strings directly to controls, status messages, or dialogs. Add a semantic resource key to all supported languages for new code; the legacy map is retained only while older phrase-based code is being migrated.
