@@ -1161,4 +1161,16 @@ Content-Type：{1}
   <data name="Startup_LogUnavailable" xml:space="preserve"><value>Startup_LogUnavailable</value></data>
   <data name="Startup_MainTag" xml:space="preserve"><value>Startup_MainTag</value></data>
   <data name="Startup_FatalCaption" xml:space="preserve"><value>Startup_FatalCaption</value></data>
+  <data name="PropertyCategory_BasicInfo" xml:space="preserve"><value>PropertyCategory_BasicInfo</value></data>
+  <data name="PropertyCategory_Source" xml:space="preserve"><value>PropertyCategory_Source</value></data>
+  <data name="Property_Name" xml:space="preserve"><value>Property_Name</value></data>
+  <data name="Property_Description" xml:space="preserve"><value>Property_Description</value></data>
+  <data name="Property_Developer" xml:space="preserve"><value>Property_Developer</value></data>
+  <data name="Property_Publisher" xml:space="preserve"><value>Property_Publisher</value></data>
+  <data name="Property_ReleaseDate" xml:space="preserve"><value>Property_ReleaseDate</value></data>
+  <data name="Property_Genre" xml:space="preserve"><value>Property_Genre</value></data>
+  <data name="Property_Players" xml:space="preserve"><value>Property_Players</value></data>
+  <data name="Property_RatingStars" xml:space="preserve"><value>Property_RatingStars</value></data>
+  <data name="Property_RatingStars_Description" xml:space="preserve"><value>Property_RatingStars_Description</value></data>
+  <data name="Property_Source" xml:space="preserve"><value>Property_Source</value></data>
 </root>
