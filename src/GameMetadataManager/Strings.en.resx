@@ -1143,4 +1143,22 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Credential_ClientId" xml:space="preserve"><value>Client ID</value></data>
   <data name="Credential_ClientSecret" xml:space="preserve"><value>Client Secret</value></data>
   <data name="Credential_ApiKey" xml:space="preserve"><value>API Key</value></data>
+  <data name="Startup_Entry" xml:space="preserve"><value>主程式進入點已執行。</value></data>
+  <data name="Startup_FirstRunLanguage" xml:space="preserve"><value>首次執行或未設定介面語言，已依 Windows 使用者介面語言自動選取並儲存：{0}</value></data>
+  <data name="Startup_ConfiguredLanguage" xml:space="preserve"><value>從 conf/gui-settings.json 讀取介面語言：{0}</value></data>
+  <data name="Startup_InitializeWinForms" xml:space="preserve"><value>正在初始化 WinForms。</value></data>
+  <data name="Startup_WinFormsInitialized" xml:space="preserve"><value>WinForms 初始化完成，正在建立主視窗。</value></data>
+  <data name="Startup_MessageLoopEnded" xml:space="preserve"><value>主視窗訊息迴圈已正常結束。</value></data>
+  <data name="Startup_ReadLanguageFailed" xml:space="preserve"><value>讀取已儲存的介面語言失敗，將改用系統語言偵測：{0}</value></data>
+  <data name="Startup_MainWindowShown" xml:space="preserve"><value>主視窗 Shown 事件觸發，開始載入設定。</value></data>
+  <data name="Startup_SettingsInitialized" xml:space="preserve"><value>設定載入及啟動時初始化完成。</value></data>
+  <data name="Startup_MainWindowInitializationFailed" xml:space="preserve"><value>主視窗啟動初始化失敗（LoadSettingsAsync）。</value></data>
+  <data name="Startup_UnhandledException" xml:space="preserve"><value>捕捉到啟動例外：{0}</value></data>
+  <data name="Startup_MainUnhandledException" xml:space="preserve"><value>主程式發生未處理例外：\r\n{0}\r\n\r\n</value></data>
+  <data name="Startup_LogWriteFailed" xml:space="preserve"><value>寫入程式目錄記錄失敗：\r\n{0}\r\n\r\n</value></data>
+  <data name="Startup_FatalMessage" xml:space="preserve"><value>程式發生錯誤，無法繼續執行。\r\n\r\n{0}</value></data>
+  <data name="Startup_LogPath" xml:space="preserve"><value>\r\n\r\n記錄檔位置：{0}</value></data>
+  <data name="Startup_LogUnavailable" xml:space="preserve"><value>\r\n\r\n也無法建立記錄檔，請檢查程式目錄權限。</value></data>
+  <data name="Startup_MainTag" xml:space="preserve"><value>主程式</value></data>
+  <data name="Startup_FatalCaption" xml:space="preserve"><value>遊戲資料管理器 - 啟動錯誤</value></data>
 </root>
