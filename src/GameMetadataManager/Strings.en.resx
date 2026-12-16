@@ -1027,4 +1027,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>Current working list:</value></data>
   <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>Save the current list first?</value></data>
   <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>The current working list is:&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;The application is about to switch to the {1} provider-specific game list:&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;Save the current list first?</value></data>
+  <data name="Runtime_SaveLastRomFolderFailed" xml:space="preserve"><value>Failed to save the last ROM folder: {0}</value></data>
+  <data name="Runtime_SaveSettingsFailedTitle" xml:space="preserve"><value>Failed to save settings</value></data>
 </root>
