@@ -1345,4 +1345,10 @@ Content-Type：{1}
   <data name="LaunchBoxClient_Message_002" xml:space="preserve"><value>LaunchBox Metadata.zip 体积异常（{0} bytes），已取消下载。</value></data>
   <data name="LaunchBoxClient_Message_003" xml:space="preserve"><value>LaunchBox Metadata.zip 中没有 Metadata.xml，无法导入游戏资料。</value></data>
   <data name="LaunchBoxClient_Message_004" xml:space="preserve"><value>LaunchBox 本地索引没有游戏记录。</value></data>
+  <data name="Gemini_Prompt_TranslateDescription" xml:space="preserve"><value>请将下面的电子游戏简介完整翻译成准确、自然的{0}。当目标为繁體中文（台灣）时，必须使用繁体字及台湾地区常用词汇，不得输出简体中文；当目标为简体中文时，使用简体中文。必须逐句翻译，不能摘要、删减或跳过任何信息；保留所有事实、情节、人物、玩法、时间、评价和结尾。译文应覆盖原文全部内容。输出为连续的单段文字，不要换行、分段、项目符号或额外解释。只输出译文。</value></data>
+  <data name="Gemini_Prompt_SourceLabel" xml:space="preserve"><value>&#xA;&#xA;原文：&#xA;</value></data>
+  <data name="Gemini_Error_NoCandidate" xml:space="preserve"><value>模型 {0} 未返回候选译文。</value></data>
+  <data name="Gemini_Error_EmptyOrTruncated" xml:space="preserve"><value>模型 {0} 返回空译文或因 MAX_TOKENS 截断（finishReason={1}）。</value></data>
+  <data name="Gemini_Error_Api" xml:space="preserve"><value>Gemini 模型 {0} API {1}: {2}</value></data>
+  <data name="Gemini_Error_Http" xml:space="preserve"><value>模型 {0} 最终返回 HTTP {1}。</value></data>
 </root>
