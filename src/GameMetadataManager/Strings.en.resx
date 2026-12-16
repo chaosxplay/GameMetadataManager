@@ -1102,4 +1102,42 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceProvider_HFSDB" xml:space="preserve"><value>HFSDB 尚未整合實際查詢和媒體下載功能，目前無法使用。</value></data>
   <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>尚未完成正式驗證，目前無法用於刮削。</value></data>
   <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>尚未整合實際查詢和媒體下載功能。</value></data>
+  <data name="SourceSettings_Group_Categories" xml:space="preserve"><value>資料類別（僅對目前來源生效）</value></data>
+  <data name="SourceSettings_CategoryHint" xml:space="preserve"><value>僅顯示目前來源實際支援的資料類型；勾選需要取得的項目。</value></data>
+  <data name="SourceSettings_Group_Credentials" xml:space="preserve"><value>目前來源憑據</value></data>
+  <data name="Credential_Username" xml:space="preserve"><value>帳號</value></data>
+  <data name="Credential_Password" xml:space="preserve"><value>密碼</value></data>
+  <data name="Credential_MetadataDbPath" xml:space="preserve"><value>Metadata DB 路徑</value></data>
+  <data name="SourceSettings_LaunchBoxDbPlaceholder" xml:space="preserve"><value>連按兩下選擇 LaunchBox\Metadata\LaunchBox.Metadata.db</value></data>
+  <data name="SourceSettings_LaunchBoxDbDialogTitle" xml:space="preserve"><value>選擇 LaunchBox Metadata 資料庫</value></data>
+  <data name="SourceSettings_LaunchBoxDbFilter" xml:space="preserve"><value>LaunchBox Metadata 資料庫|LaunchBox.Metadata.db;*.db|SQLite 資料庫|*.db|所有檔案|*.*</value></data>
+  <data name="SourceSettings_Note_ScreenScraper" xml:space="preserve"><value>個人 ScreenScraper 會員帳號和密碼為選填；留空仍可使用基本刮削功能。建議註冊免費帳號，註冊使用者每日有 20,000 次請求額度。</value></data>
+  <data name="SourceSettings_Note_TheGamesDB" xml:space="preserve"><value>需要在 TheGamesDB 官方網站申請 API Key；GMM 會使用其平台目錄比對平台 ID。</value></data>
+  <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>需要 MobyGames API 訂閱提供的 API Key；目前介接使用 API v2。</value></data>
+  <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>不需要 API Key。僅支援 Arcade/MAME ROM-set；使用前請依服務說明聯絡維護者。</value></data>
+  <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>不需要 API Key。直接從 libretro-thumbnails 官方 GitHub 儲存庫依平台和 ROM 檔名尋找 PNG。</value></data>
+  <data name="SourceSettings_Note_GameTDB" xml:space="preserve"><value>不需要 API Key。支援 NDS、3DS、Wii 和 GameCube；從 ROM 標頭讀取 Game Code / Disc ID 後精確搜尋官方封面。Wii U、Switch 的可靠 Title ID 讀取方式仍在評估中。</value></data>
+  <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>不需要帳號或 API Key。首次使用時會自動下載 LaunchBox 官方 Metadata.zip 並快取資料庫（下載量可能超過 100 MB）；也可連按兩下輸入框選擇本機 LaunchBox.Metadata.db。</value></data>
+  <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>不需要 API Key。透過 GOG 商店目錄搜尋遊戲並讀取公開商品資料和圖片；GOG 未提供第三方正式公開刮削 API，介面可能調整。</value></data>
+  <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>不需要 API Key。使用 Valve Steam 商店搜尋與 appdetails 介面讀取 PC 遊戲資料、封面和截圖；並非爬取 SteamDB 網頁。</value></data>
+  <data name="SourceSettings_Note_SteamGridDB" xml:space="preserve"><value>需要免費的 SteamGridDB API Key。提供 Grid 封面、Hero 背景、Logo 和 Icon 等社群圖片；不提供完整遊戲文字資料。</value></data>
+  <data name="SourceSettings_Note_HFSDB" xml:space="preserve"><value>HFSDB 尚未整合實際查詢和媒體下載功能。</value></data>
+  <data name="SourceSettings_Note_Default" xml:space="preserve"><value>請填寫該來源提供的 API 憑據。</value></data>
+  <data name="SourceSettings_Button_TestConnection" xml:space="preserve"><value>測試連線</value></data>
+  <data name="SourceSettings_Button_Testing" xml:space="preserve"><value>正在測試…</value></data>
+  <data name="SourceSettings_Result_GitHubRaw" xml:space="preserve"><value>libretro-thumbnails 官方 GitHub Raw 服務連線成功。</value></data>
+  <data name="SourceSettings_Result_LaunchBoxDb" xml:space="preserve"><value>LaunchBox Metadata 資料庫可讀取。\r\n{0}</value></data>
+  <data name="SourceSettings_Result_GOG" xml:space="preserve"><value>GOG 商店目錄連線成功。</value></data>
+  <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>Steam 商店搜尋介面連線成功。</value></data>
+  <data name="SourceSettings_Error_SteamGridDBKey" xml:space="preserve"><value>請先填寫 SteamGridDB API Key。</value></data>
+  <data name="SourceSettings_Result_SteamGridDB" xml:space="preserve"><value>SteamGridDB API Key 有效，介面連線成功。</value></data>
+  <data name="SourceSettings_Result_GameTDB" xml:space="preserve"><value>GameTDB 資料庫連線成功。</value></data>
+  <data name="SourceSettings_ArcadeDB_Consent" xml:space="preserve"><value>Arcade Database 維護者要求軟體作者在使用前先聯絡維護者。\r\n\r\n你是否已透過 arcadedatabase@gmail.com 聯絡並告知 GMM 將使用此服務？</value></data>
+  <data name="SourceSettings_ArcadeDB_ConsentTitle" xml:space="preserve"><value>ArcadeDB 使用確認</value></data>
+  <data name="SourceSettings_ArcadeDB_ContactFirst" xml:space="preserve"><value>請先聯絡 Arcade Database 維護者，再測試或使用此資料來源。</value></data>
+  <data name="SourceSettings_ArcadeDB_NoTestRecord" xml:space="preserve"><value>ArcadeDB 服務連線成功，但未傳回 pacman 測試記錄。</value></data>
+  <data name="SourceSettings_ArcadeDB_TestRecord" xml:space="preserve"><value>ArcadeDB 連線成功，已取得 pacman 測試記錄。</value></data>
+  <data name="SourceSettings_Error_TestNotSupported" xml:space="preserve"><value>{0} 尚未整合可用的連線測試。</value></data>
+  <data name="SourceSettings_Title_ConnectionTest" xml:space="preserve"><value>{0} 連線測試</value></data>
+  <data name="SourceSettings_Title_ConnectionTestFailed" xml:space="preserve"><value>{0} 連線測試失敗</value></data>
 </root>
