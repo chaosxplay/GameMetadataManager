@@ -177,6 +177,7 @@ public sealed class SettingsStore
             settings.ApiCredentials ??= new Dictionary<string, string>();
             settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            settings.SourceRegionPriorities ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.EnabledMetadataSources ??= ["ScreenScraper"];
             settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
                 ? "ScreenScraper" : settings.LastSelectedMetadataSource;
