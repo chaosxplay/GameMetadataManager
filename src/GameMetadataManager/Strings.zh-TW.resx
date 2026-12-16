@@ -29,4 +29,11 @@
   <data name="Status_SettingsSaved" xml:space="preserve"><value>設定已儲存</value></data>
   <data name="Prompt_LanguageRestart" xml:space="preserve"><value>介面語言設定已儲存。需要重新啟動 GMM 才能套用語言變更。現在重新啟動嗎？</value></data>
   <data name="Dialog_LanguageRestartTitle" xml:space="preserve"><value>重新啟動 GMM</value></data>
+  <data name="Button_OK" xml:space="preserve"><value>確定</value></data>
+  <data name="Button_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Button_Yes" xml:space="preserve"><value>是(Y)</value></data>
+  <data name="Button_No" xml:space="preserve"><value>否(N)</value></data>
+  <data name="Button_Retry" xml:space="preserve"><value>重試</value></data>
+  <data name="Button_Ignore" xml:space="preserve"><value>忽略</value></data>
+  <data name="Button_Abort" xml:space="preserve"><value>中止</value></data>
 </root>
