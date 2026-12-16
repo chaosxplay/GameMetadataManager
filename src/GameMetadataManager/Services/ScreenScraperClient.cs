@@ -507,7 +507,7 @@ public sealed class ScreenScraperClient : IDisposable
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
         if (!response.IsSuccessStatusCode)
             throw CreateApiException(response.StatusCode);
-        var jsonBody = body.TrimStart('\\uFEFF', ' ', '\\t', '\\r', '\\n');
+        var jsonBody = body.TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
         if (string.IsNullOrWhiteSpace(jsonBody))
             throw new InvalidOperationException(UiText.Get("ScreenScraper_EmptyResponse"));
         try
@@ -566,9 +566,9 @@ public sealed class ScreenScraperClient : IDisposable
         preview = System.Net.WebUtility.HtmlDecode(preview);
         preview = System.Text.RegularExpressions.Regex.Replace(
             preview,
-            @"(?i)\\b(ssid|sspassword|devid|devpassword|password|token|api[_-]?key)\\b\\s*[:=]\\s*[^&\\s,;]+",
+            @"(?i)\b(ssid|sspassword|devid|devpassword|password|token|api[_-]?key)\b\s*[:=]\s*[^&\s,;]+",
             "$1=[redacted]");
-        preview = System.Text.RegularExpressions.Regex.Replace(preview, @"\\s+", " ").Trim();
+        preview = System.Text.RegularExpressions.Regex.Replace(preview, @"\s+", " ").Trim();
         if (preview.Length > 180) preview = preview[..180] + "…";
         return string.IsNullOrWhiteSpace(preview)
             ? UiText.Get("ScreenScraper_ResponsePreview_Empty")
