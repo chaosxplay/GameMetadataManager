@@ -1367,4 +1367,32 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="NetworkHttpClientFactory_Message_010" xml:space="preserve"><value>SOCKS5 returned an invalid address type.</value></data>
   <data name="PcStoreClient_Message_001" xml:space="preserve"><value>The SteamGridDB API Key is invalid or expired (HTTP 401).</value></data>
   <data name="PcStoreClient_Message_002" xml:space="preserve"><value>SteamGridDB returned multiple similar games but no exact title match. Confirm the game title for this ROM before downloading artwork to avoid incorrect images.</value></data>
+  <data name="ScreenScraperClient_Message_001" xml:space="preserve"><value>ScreenScraper API connection succeeded (no personal member account used); {0} platforms were read.</value></data>
+  <data name="ScreenScraperClient_Message_002" xml:space="preserve"><value>Enter both your ScreenScraper username and password, or leave both blank to use non-member mode.</value></data>
+  <data name="ScreenScraperClient_Message_003" xml:space="preserve"><value>The API responded but did not return the ssuser profile. Check the account credentials and API response.</value></data>
+  <data name="ScreenScraperClient_Message_004" xml:space="preserve"><value>ScreenScraper connection succeeded; the account credentials were verified by the API.</value></data>
+  <data name="ScreenScraperClient_Message_005" xml:space="preserve"><value>Enter your ScreenScraper username and password in Metadata Source Settings before reading the API quota.</value></data>
+  <data name="ScreenScraperClient_Message_006" xml:space="preserve"><value>ScreenScraper did not return personal account quota information. Check the account credentials.</value></data>
+  <data name="ScreenScraperClient_Message_007" xml:space="preserve"><value>No ScreenScraper platform mapping is defined for GMM platform &quot;{0}&quot;.</value></data>
+  <data name="ScreenScraperClient_Message_008" xml:space="preserve"><value>Multiple systems named &quot;{0}&quot; exist in the ScreenScraper catalog; GMM cannot safely choose one automatically.</value></data>
+  <data name="ScreenScraperClient_Message_009" xml:space="preserve"><value>Multiple systems in the ScreenScraper catalog match &quot;{0}&quot;; GMM cannot safely choose one.</value></data>
+  <data name="ScreenScraperClient_Message_010" xml:space="preserve"><value>No unique ScreenScraper system was found for &quot;{0}&quot;. GMM stopped this request to avoid querying the wrong system; a platform mapping will need to be added in a future version.</value></data>
+  <data name="ScreenScraperClient_Message_011" xml:space="preserve"><value>The ROM file to be queried could not be found.</value></data>
+  <data name="ScreenScraperClient_Message_012" xml:space="preserve"><value>The game title cannot be empty.</value></data>
+  <data name="ScreenScraperClient_Message_013" xml:space="preserve"><value>The API returned an invalid media URL.</value></data>
+  <data name="ScreenScraperClient_Message_014" xml:space="preserve"><value>The server media matches the local file; no update is needed.</value></data>
+  <data name="ScreenScraperClient_Message_015" xml:space="preserve"><value>ScreenScraper request-rate or concurrency limit reached (HTTP 429). Try again later.</value></data>
+  <data name="ScreenScraperClient_Message_016" xml:space="preserve"><value>Today's ScreenScraper scraping quota has been exhausted (HTTP 430).</value></data>
+  <data name="ScreenScraperClient_Message_017" xml:space="preserve"><value>Today's ScreenScraper unmatched-ROM quota has been exhausted (HTTP 431).</value></data>
+  <data name="TheGamesDbClient_Message_001" xml:space="preserve"><value>TheGamesDB connection succeeded; monthly requests remaining: {0}.</value></data>
+  <data name="TheGamesDbClient_Message_002" xml:space="preserve"><value>TheGamesDB API responded. Check the account's monthly request quota.</value></data>
+  <data name="TheGamesDbClient_Message_003" xml:space="preserve"><value>GMM platform &quot;{0}&quot; has no definition and cannot be mapped safely to TheGamesDB.</value></data>
+  <data name="TheGamesDbClient_Message_004" xml:space="preserve"><value>Multiple entries in the TheGamesDB platform catalog exactly match &quot;{0}&quot;; scraping was stopped to avoid an incorrect match.</value></data>
+  <data name="TheGamesDbClient_Message_005" xml:space="preserve"><value>Multiple entries in the TheGamesDB platform catalog match &quot;{0}&quot;; scraping was stopped to avoid an incorrect match.</value></data>
+  <data name="TheGamesDbClient_Message_006" xml:space="preserve"><value>TheGamesDB does not recognize GMM platform &quot;{0}&quot; ({1}).</value></data>
+  <data name="TheGamesDbClient_Message_007" xml:space="preserve"><value>Checked the Skyscraper platform ID mappings and name aliases; the current TGDB catalog contains {0} platforms.</value></data>
+  <data name="TheGamesDbClient_Message_008" xml:space="preserve"><value>The game search title cannot be empty.</value></data>
+  <data name="TheGamesDbClient_Message_009" xml:space="preserve"><value>TheGamesDB request-rate or monthly quota limit was reached (HTTP 429). Check the API quota and try again.</value></data>
+  <data name="TheGamesDbClient_Message_010" xml:space="preserve"><value>TheGamesDB API request failed (HTTP {0}). {1}</value></data>
+  <data name="RomScanner_Message_001" xml:space="preserve"><value>Directory does not exist: {0}</value></data>
 </root>
