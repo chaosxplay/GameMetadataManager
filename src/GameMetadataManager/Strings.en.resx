@@ -1161,4 +1161,16 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Startup_LogUnavailable" xml:space="preserve"><value>\r\n\r\n也無法建立記錄檔，請檢查程式目錄權限。</value></data>
   <data name="Startup_MainTag" xml:space="preserve"><value>主程式</value></data>
   <data name="Startup_FatalCaption" xml:space="preserve"><value>遊戲資料管理器 - 啟動錯誤</value></data>
+  <data name="PropertyCategory_BasicInfo" xml:space="preserve"><value>基本資料</value></data>
+  <data name="PropertyCategory_Source" xml:space="preserve"><value>資料來源</value></data>
+  <data name="Property_Name" xml:space="preserve"><value>遊戲名稱</value></data>
+  <data name="Property_Description" xml:space="preserve"><value>遊戲簡介</value></data>
+  <data name="Property_Developer" xml:space="preserve"><value>開發商</value></data>
+  <data name="Property_Publisher" xml:space="preserve"><value>發行商</value></data>
+  <data name="Property_ReleaseDate" xml:space="preserve"><value>發行日期</value></data>
+  <data name="Property_Genre" xml:space="preserve"><value>遊戲類型</value></data>
+  <data name="Property_Players" xml:space="preserve"><value>玩家人數</value></data>
+  <data name="Property_RatingStars" xml:space="preserve"><value>評分（星級，0–5）</value></data>
+  <data name="Property_RatingStars_Description" xml:space="preserve"><value>以半顆星為增量；儲存時會自動換算為 ES-DE 的 0.0–1.0 評分。</value></data>
+  <data name="Property_Source" xml:space="preserve"><value>資料來源</value></data>
 </root>
