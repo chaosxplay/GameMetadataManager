@@ -152,10 +152,7 @@ internal sealed class WebView2VideoPlayer : UserControl
             _mappedFolder = folder;
         }
 
-        var mediaUri = new UriBuilder(Uri.UriSchemeHttps, VirtualHost)
-        {
-            Path = "/" + Uri.EscapeDataString(Path.GetFileName(fullPath))
-        }.Uri.AbsoluteUri;
+        var mediaUri = $"https://{VirtualHost}/{Uri.EscapeDataString(Path.GetFileName(fullPath))}";
         DiagnosticMessage?.Invoke(
             $"Loading video: {fullPath}; Size: {new FileInfo(fullPath).Length} bytes; URL: {mediaUri}");
         var script = $"(()=>{{const v=document.getElementById('movie');v.pause();v.src={JsonSerializer.Serialize(mediaUri)};v.load();v.play().catch(e=>{{const b=document.getElementById('error');b.textContent='Playback failed: '+e.message;b.style.display='block';}});}})()";
