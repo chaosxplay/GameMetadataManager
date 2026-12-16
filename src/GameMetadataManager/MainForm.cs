@@ -2702,9 +2702,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         catch (Exception ex)
                         {
                             failures.Enqueue(UiText.Format("BatchScrape_Detail_GameFailed", game.Name, ex.Message));
-                            var quotaError = ex.Message.Contains(UiText.Get("Legacy_0479"), StringComparison.OrdinalIgnoreCase) ||
-                                ex.Message.Contains(UiText.Get("Legacy_0480"), StringComparison.OrdinalIgnoreCase) ||
-                                ex.Message.Contains(UiText.Get("Legacy_0481"), StringComparison.OrdinalIgnoreCase) ||
+                            var quotaError = ex.Message.Contains(UiText.GetInvariant("Legacy_0479"), StringComparison.OrdinalIgnoreCase) ||
+                                ex.Message.Contains(UiText.GetInvariant("Legacy_0480"), StringComparison.OrdinalIgnoreCase) ||
+                                ex.Message.Contains(UiText.GetInvariant("Legacy_0481"), StringComparison.OrdinalIgnoreCase) ||
                                 ex.Message.Contains("HTTP 429", StringComparison.OrdinalIgnoreCase) ||
                                 ex.Message.Contains("HTTP 430", StringComparison.OrdinalIgnoreCase) ||
                                 ex.Message.Contains("HTTP 431", StringComparison.OrdinalIgnoreCase);
