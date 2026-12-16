@@ -100,7 +100,37 @@ public static class GameNameMatcher
             IsLanguageTag(match.Groups[1].Value) ? " " : match.Value);
         Add(withoutLanguageTags);
 
+        // ROM filenames frequently append release/language markers without
+        // parentheses (for example "Crisis Core Final Fantasy VII Chinese",
+        // "Ridge Racer 2 EU" or "Patapon CN"). Keep the original query first,
+        // then progressively remove only recognized trailing tags so the
+        // provider can still find the canonical database title.
+        var withoutTrailingTags = StripTrailingReleaseTags(withoutLanguageTags);
+        Add(withoutTrailingTags);
+
         return candidates;
+    }
+
+    private static string StripTrailingReleaseTags(string value)
+    {
+        var result = value.Trim();
+        var suffixTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "USA", "US", "EU", "EUR", "Europe", "JP", "Japan", "World",
+            "Asia", "CN", "CHN", "China", "Chinese", "CHS", "CHT",
+            "SimplifiedChinese", "TraditionalChinese", "En", "English",
+            "Fr", "French", "De", "German", "Es", "Spanish", "It",
+            "Italian", "Ja", "Japanese", "Ko", "Korean", "RevA", "RevB"
+        };
+
+        while (true)
+        {
+            var match = Regex.Match(result, @"(?:[\\s._-]+)(?<tag>[\\p{L}0-9]+)$");
+            if (!match.Success || !suffixTags.Contains(match.Groups["tag"].Value))
+                break;
+            result = result[..match.Index].TrimEnd();
+        }
+        return result;
     }
 
     /// <summary>Normalizes punctuation and spacing without deleting subtitles.</summary>
