@@ -15,8 +15,8 @@
   <data name="Page_OtherSettings_Description" xml:space="preserve"><value>Configure the interface language and global network connection.</value></data>
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>General &amp; Network</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>Interface Language:</value></data>
-  <data name="Language_Simplified" xml:space="preserve"><value>Simplified Chinese</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>Traditional Chinese (Taiwan)</value></data>
+  <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
   <data name="Language_English" xml:space="preserve"><value>English</value></data>
   <data name="Label_ProxyType" xml:space="preserve"><value>Proxy Type:</value></data>
   <data name="Label_ProxyAddress" xml:space="preserve"><value>Server Address:</value></data>
@@ -928,9 +928,9 @@ Log location: </value></data>
   <data name="Legacy_0851" xml:space="preserve"><value>Basic Metadata</value></data>
   <data name="Legacy_0852" xml:space="preserve"><value>Rating (0–5 stars)</value></data>
   <data name="Legacy_0853" xml:space="preserve"><value>Delete</value></data>
-  <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
-  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  
+  
+  
   <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Select {0} match</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>Game name</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>Country / region</value></data>
