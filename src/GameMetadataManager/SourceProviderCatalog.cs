@@ -45,14 +45,6 @@ internal static class SourceProviderCatalog
             C("image", "SourceCategory_Grid"), C("fanart", "SourceCategory_Hero"),
             C("wheel", "SourceCategory_Logo"), C("marquee", "SourceCategory_Icon")
         ]),
-        new("IGDB", false, "SourceProvider_Unavailable_Unverified", "SourceProvider_IGDB", [
-            C("metadata", "SourceCategory_Metadata"), C("image", "SourceCategory_Image"),
-            C("screenshot", "SourceCategory_Screenshot"), C("fanart", "SourceCategory_Artwork")
-        ]),
-        new("MobyGames", false, "SourceProvider_Unavailable_Unverified", "SourceProvider_MobyGames", [
-            C("metadata", "SourceCategory_MetadataPlayers"), C("image", "SourceCategory_Image"),
-            C("screenshot", "SourceCategory_Screenshot")
-        ]),
         new("Steam", true, "", "SourceProvider_Steam", [
             C("metadata", "SourceCategory_Metadata"), C("image", "SourceCategory_Image"),
             C("screenshot", "SourceCategory_Screenshot"), C("fanart", "SourceCategory_Fanart")
@@ -63,6 +55,14 @@ internal static class SourceProviderCatalog
         ]),
         new("GameTDB", true, "", "SourceProvider_GameTDB", [
             C("image", "SourceCategory_Image")
+        ]),
+        new("IGDB", false, "SourceProvider_Unavailable_Unverified", "SourceProvider_IGDB", [
+            C("metadata", "SourceCategory_Metadata"), C("image", "SourceCategory_Image"),
+            C("screenshot", "SourceCategory_Screenshot"), C("fanart", "SourceCategory_Artwork")
+        ]),
+        new("MobyGames", false, "SourceProvider_Unavailable_Unverified", "SourceProvider_MobyGames", [
+            C("metadata", "SourceCategory_MetadataPlayers"), C("image", "SourceCategory_Image"),
+            C("screenshot", "SourceCategory_Screenshot")
         ]),
         new("HFSDB", false, "SourceProvider_Unavailable_NotIntegrated", "SourceProvider_HFSDB", [])
     ];
