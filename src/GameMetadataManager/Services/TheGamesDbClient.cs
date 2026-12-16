@@ -43,7 +43,7 @@ public sealed class TheGamesDbClient : IDisposable
         var status = ReadString(root, "status");
         if (!string.IsNullOrWhiteSpace(status) &&
             !status.Equals("Success", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("TheGamesDB API Key 验证失败：" + status);
+            throw new InvalidOperationException(GameMetadataManager.UiText.Format("TheGamesDB_ApiKeyValidationFailed", status));
         var remaining = ReadInt(root, "remaining_monthly_allowance");
         var extra = ReadInt(root, "extra_allowance");
         return remaining > 0 || extra > 0
