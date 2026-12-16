@@ -1022,4 +1022,9 @@ Content-Type：{1}
   <data name="ScreenScraper_ResponseType_MalformedJson" xml:space="preserve"><value>看起來是 JSON，但格式不完整或無效</value></data>
   <data name="ScreenScraper_ResponseType_PlainText" xml:space="preserve"><value>純文字或其他非 JSON 回應</value></data>
   <data name="ScreenScraper_ResponsePreview_Empty" xml:space="preserve"><value>（無可顯示內容）</value></data>
+  <data name="Runtime_FolderNotSelected" xml:space="preserve"><value>尚未选择 ROM 目录</value></data>
+  <data name="Runtime_PlatformUndetermined" xml:space="preserve"><value>未能确定</value></data>
+  <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>当前工作列表为：</value></data>
+  <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>是否先保存当前列表？</value></data>
+  <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>当前工作列表为：&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;即将切换到 {1} 独立资料列表：&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;是否先保存当前列表？</value></data>
 </root>
