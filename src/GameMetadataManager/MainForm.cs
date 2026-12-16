@@ -1367,7 +1367,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
                 _games.Clear();
                 _games.AddRange(loaded);
-                await ApplySharedLocalizedDescriptionsAsync(platformId, _games);
                 _originalMetadataValues.Clear();
                 _romFilesList.BeginUpdate();
                 try
@@ -1498,7 +1497,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
                     _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
-                await ApplySharedLocalizedDescriptionsAsync(_directoryScrapePlatformId, _games);
             RefreshGameRows();
             foreach (var game in _games)
             {
@@ -1852,7 +1850,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 await _xmlStore.ExportAsync(_currentGamelistPath, _games);
                 Log(UiText.Get("Legacy_0391"));
             }
-            await SaveSharedLocalizedDescriptionsAsync();
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
             Log(UiText.Format("MainForm_Message_026", _currentGamelistPath, _games.Count));
@@ -1865,43 +1862,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ShowMessage(this, ex.Message, UiText.Get("Dialog_SaveGamelistFailed"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-    }
-
-    private async Task ApplySharedLocalizedDescriptionsAsync(
-        string platformId, IList<GameMetadata> games)
-    {
-        var sharedPath = AppPaths.GetLocalizedDescriptionsPath(platformId);
-        if (File.Exists(sharedPath))
-        {
-            var imported = await _xmlStore.ImportLocalizedDescriptionsAsync(sharedPath, games);
-            if (imported > 0)
-                Log(UiText.Format("MainForm_Message_112", imported, platformId));
-            return;
-        }
-
-        // Migrate translations saved by older GMM versions from the currently
-        // selected provider gamelist the first time the shared store is needed.
-        if (games.Any(game => game.HasLocalizedDescription &&
-                !string.IsNullOrWhiteSpace(game.Description)))
-        {
-            await _xmlStore.ExportLocalizedDescriptionsAsync(sharedPath, games);
-            Log(UiText.Format("MainForm_Message_113", platformId));
-        }
-    }
-
-    private async Task SaveSharedLocalizedDescriptionsAsync()
-    {
-        var platformId = _games.Select(game => game.PlatformId)
-            .FirstOrDefault(id => PlatformDefinition.All.Any(platform =>
-                platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
-        if (string.IsNullOrWhiteSpace(platformId) ||
-            !_games.Any(game => game.HasLocalizedDescription &&
-                !string.IsNullOrWhiteSpace(game.Description)))
-            return;
-
-        var sharedPath = AppPaths.GetLocalizedDescriptionsPath(platformId);
-        await _xmlStore.ExportLocalizedDescriptionsAsync(sharedPath, _games);
-        Log(UiText.Format("MainForm_Message_114", sharedPath));
     }
 
     private static bool IsDescriptionAlreadyInTargetLanguage(string description, string targetLanguage)
@@ -2303,6 +2263,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
         if (includeMetadata)
         {
+            game.HasProviderMetadata |= !string.IsNullOrWhiteSpace(result.Name) ||
+                !string.IsNullOrWhiteSpace(result.Synopsis) ||
+                !string.IsNullOrWhiteSpace(result.Developer) ||
+                !string.IsNullOrWhiteSpace(result.Publisher) ||
+                !string.IsNullOrWhiteSpace(result.ReleaseDate) ||
+                !string.IsNullOrWhiteSpace(result.Genre) ||
+                !string.IsNullOrWhiteSpace(result.Players) ||
+                !string.IsNullOrWhiteSpace(result.Rating);
             if (!game.HasLocalizedName && !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
             else if (game.HasLocalizedName)
@@ -2962,17 +2930,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         foreach (var game in _games)
         {
-            if (!game.HasLocalizedName && !ContainsCjkText(game.Name))
-                game.Name = Path.GetFileNameWithoutExtension(
-                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
-            if (!game.HasLocalizedDescription && !ContainsCjkText(game.Description))
-                game.Description = "";
+            game.HasLocalizedName = false;
+            game.HasLocalizedDescription = false;
+            game.Name = Path.GetFileNameWithoutExtension(
+                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+            game.Description = "";
             game.Developer = "";
             game.Publisher = "";
             game.ReleaseDate = "";
             game.Genre = "";
             game.Players = "";
             game.Rating = "";
+            game.HasProviderMetadata = false;
             game.Media.Clear();
             game.Source = "";
         }
@@ -2987,7 +2956,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Log(UiText.Format("MainForm_Message_086", provider));
         }
 
-        await ApplySharedLocalizedDescriptionsAsync(platformId, _games);
         _currentGamelistPath = targetPath;
         RefreshGameRows();
         return true;
@@ -3623,6 +3591,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             : provider is not ("GitHub Raw" or "GameTDB" or "SteamGridDB");
         if (includeMetadata)
         {
+            game.HasProviderMetadata |= !string.IsNullOrWhiteSpace(result.Name) ||
+                !string.IsNullOrWhiteSpace(result.Description) ||
+                !string.IsNullOrWhiteSpace(result.Developer) ||
+                !string.IsNullOrWhiteSpace(result.Publisher) ||
+                !string.IsNullOrWhiteSpace(result.ReleaseDate) ||
+                !string.IsNullOrWhiteSpace(result.Genre) ||
+                !string.IsNullOrWhiteSpace(result.Players) ||
+                !string.IsNullOrWhiteSpace(result.Rating);
             if (!game.HasLocalizedName && !ContainsCjkText(game.Name) &&
                 !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
@@ -4695,7 +4671,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     return Path.GetFileName(rom.Replace('/', Path.DirectorySeparatorChar))
                         .Equals(gameFileName, StringComparison.OrdinalIgnoreCase);
                 });
-                if (matchingGame is not null)
+                if (matchingGame is not null &&
+                    (string.Equals(matchingGame.Element("gmm_metadata")?.Value, "true", StringComparison.OrdinalIgnoreCase) ||
+                     new[] { "desc", "developer", "publisher", "releasedate", "genre", "players", "rating" }
+                         .Any(field => !string.IsNullOrWhiteSpace(matchingGame.Element(field)?.Value))))
                     result[candidate.Provider] = BuildGameInfoText(matchingGame, gameFileName);
             }
             catch (Exception ex)
