@@ -183,12 +183,9 @@ public sealed class PcStoreClient : IDisposable
             .Where(value => !string.IsNullOrWhiteSpace(value))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
-        var normalizedTerms = comparisonTerms
-            .Select(GameNameMatcher.NormalizeTitle)
-            .Where(value => value.Length > 0)
-            .ToHashSet(StringComparer.Ordinal);
+        var normalizedTitle = GameNameMatcher.NormalizeTitle(title);
         var exactMatches = candidates.Where(item =>
-            normalizedTerms.Contains(GameNameMatcher.NormalizeTitle(ReadString(item, "name")))).ToArray();
+            GameNameMatcher.NormalizeTitle(ReadString(item, "name")) == normalizedTitle).ToArray();
 
         JsonElement selected;
         if (exactMatches.Length > 0)
@@ -207,7 +204,7 @@ public sealed class PcStoreClient : IDisposable
             var clearlyBest = best.Score >= 0.86 && best.Score - runnerUpScore >= 0.08;
             var soleStrongCandidate = ranked.Length == 1 && best.Score >= 0.90;
             if (!clearlyBest && !soleStrongCandidate)
-                throw new InvalidOperationException(GameMetadataManager.UiText.Get("PcStoreClient_Message_002"));
+                throw new SteamGridDbAmbiguousMatchException(GameMetadataManager.UiText.Get("PcStoreClient_Message_002"));
             selected = best.Item;
         }
 
@@ -300,6 +297,9 @@ public sealed class PcStoreClient : IDisposable
 
     public void Dispose() => _http.Dispose();
 }
+
+public sealed class SteamGridDbAmbiguousMatchException(string message)
+    : InvalidOperationException(message);
 
 public sealed record PcStoreCandidate(string Id, string Name, string Source);
 public sealed record PcStoreGame(
