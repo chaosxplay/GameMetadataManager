@@ -47,8 +47,13 @@ foreach ($file in $languageFiles) {
 
     $missing = @($base.Entries.Keys | Where-Object { -not $localized.Entries.ContainsKey($_) })
     if ($culture -eq "zh-TW") {
-        if ($missing.Count -gt 0) {
-            Write-Warning "$($file.Name) omits $($missing.Count) key(s); these use the Simplified Chinese source resource and are converted to Traditional Chinese at runtime."
+        $missingSemantic = @($missing | Where-Object { -not $_.StartsWith("Legacy_", [StringComparison]::Ordinal) })
+        if ($missingSemantic.Count -gt 0) {
+            throw "$($file.Name) is missing semantic localization key(s): $($missingSemantic -join ', '). Add every new/maintained key to all supported languages."
+        }
+        $missingLegacy = @($missing | Where-Object { $_.StartsWith("Legacy_", [StringComparison]::Ordinal) })
+        if ($missingLegacy.Count -gt 0) {
+            Write-Warning "$($file.Name) uses automatic Simplified-to-Traditional conversion for $($missingLegacy.Count) legacy compatibility string(s)."
         }
     }
     elseif ($missing.Count -gt 0) {
