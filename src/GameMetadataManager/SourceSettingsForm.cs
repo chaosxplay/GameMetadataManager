@@ -67,23 +67,27 @@ internal sealed class SourceSettingsForm : UserControl
         };
         var categoryLayout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 3,
             Padding = Padding.Empty, Margin = Padding.Empty
         };
+        categoryLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        categoryLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
-        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
-        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+        categoryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         categoryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
         categoryLayout.Controls.Add(_providerDescriptionLabel, 0, 0);
+        categoryLayout.SetColumnSpan(_providerDescriptionLabel, 2);
         categoryLayout.Controls.Add(_categoryList, 0, 1);
-        categoryLayout.Controls.Add(BuildRegionPriorityPanel(), 0, 2);
-        categoryLayout.Controls.Add(new Label
+        categoryLayout.Controls.Add(BuildRegionPriorityPanel(), 1, 1);
+        var categoryHint = new Label
         {
             Dock = DockStyle.Fill, ForeColor = Color.FromArgb(100, 116, 139),
             Font = new Font("Microsoft YaHei UI", 8F),
             Text = UiText.Get("SourceSettings_CategoryHint"),
             TextAlign = ContentAlignment.MiddleLeft
-        }, 0, 3);
+        };
+        categoryLayout.Controls.Add(categoryHint, 0, 2);
+        categoryLayout.SetColumnSpan(categoryHint, 2);
         categoryGroup.Controls.Add(categoryLayout);
 
         var credentials = new GroupBox
