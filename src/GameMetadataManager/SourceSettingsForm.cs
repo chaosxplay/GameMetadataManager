@@ -27,7 +27,7 @@ internal sealed class SourceSettingsForm : UserControl
 
     private sealed record SourceCategory(string Key, string Label)
     {
-        public override string ToString() => UiText.Display(Label);
+        public override string ToString() => UiText.Get(Label);
     }
 
     public SourceSettingsForm(AppSettings settings)
@@ -376,7 +376,7 @@ internal sealed class SourceSettingsForm : UserControl
                 return;
             }
 
-            _providerDescriptionLabel.Text = UiText.Display(definition.Description);
+            _providerDescriptionLabel.Text = UiText.Get(definition.Description);
             foreach (var category in definition.Categories)
                 _categoryList.Items.Add(new SourceCategory(category.Key, category.Label));
 
