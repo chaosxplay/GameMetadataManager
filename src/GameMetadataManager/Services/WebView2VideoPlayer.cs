@@ -12,44 +12,7 @@ internal sealed class WebView2VideoPlayer : UserControl
 {
     // Avoid the reserved .local mDNS namespace for WebView2 virtual-host mappings.
     private const string VirtualHost = "gmm-media.example";
-    public event Action<string>? DiagnosticMessage;
-    private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
-    private bool _initialized;
-    private bool _stopped;
-    private string? _mappedFolder;
-
-    public bool IsInitialized => _initialized && !_stopped && !IsDisposed;
-
-    public WebView2VideoPlayer()
-    {
-        BackColor = Color.Black;
-        Controls.Add(_webView);
-    }
-
-    public async Task InitializeAsync()
-    {
-        if (IsInitialized) return;
-        if (_stopped || IsDisposed)
-            throw new ObjectDisposedException(nameof(WebView2VideoPlayer));
-
-        await _webView.EnsureCoreWebView2Async();
-        var core = _webView.CoreWebView2;
-        core.Settings.AreDefaultContextMenusEnabled = false;
-        core.Settings.IsStatusBarEnabled = false;
-        core.Settings.IsZoomControlEnabled = false;
-        core.Settings.AreDevToolsEnabled = false;
-        core.WebResourceResponseReceived += (_, args) =>
-        {
-            if (Uri.TryCreate(args.Request.Uri, UriKind.Absolute, out var requestUri) &&
-                requestUri.Host.Equals(VirtualHost, StringComparison.OrdinalIgnoreCase))
-            {
-                DiagnosticMessage?.Invoke(
-                    $"Video resource response: HTTP {args.Response.StatusCode}; " +
-                    $"Content-Type: {args.Response.Headers.GetHeader("Content-Type")}; URL: {args.Request.Uri}");
-            }
-        };
-
-        const string html = """
+    private const string PlayerHtml = """
             <!doctype html>
             <html>
             <head>
@@ -111,8 +74,53 @@ internal sealed class WebView2VideoPlayer : UserControl
               </script>
             </body>
             </html>
-            """;
+        """;
 
+    public event Action<string>? DiagnosticMessage;
+    private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
+    private bool _initialized;
+    private bool _stopped;
+    private string? _mappedFolder;
+
+    public bool IsInitialized => _initialized && !_stopped && !IsDisposed;
+
+    public WebView2VideoPlayer()
+    {
+        BackColor = Color.Black;
+        Controls.Add(_webView);
+    }
+
+    public async Task InitializeAsync()
+    {
+        if (IsInitialized) return;
+        if (_stopped || IsDisposed)
+            throw new ObjectDisposedException(nameof(WebView2VideoPlayer));
+
+        await _webView.EnsureCoreWebView2Async();
+        var core = _webView.CoreWebView2;
+        core.Settings.AreDefaultContextMenusEnabled = false;
+        core.Settings.IsStatusBarEnabled = false;
+        core.Settings.IsZoomControlEnabled = false;
+        core.Settings.AreDevToolsEnabled = false;
+        core.WebResourceResponseReceived += (_, args) =>
+        {
+            if (Uri.TryCreate(args.Request.Uri, UriKind.Absolute, out var requestUri) &&
+                requestUri.Host.Equals(VirtualHost, StringComparison.OrdinalIgnoreCase))
+            {
+                DiagnosticMessage?.Invoke(
+                    $"Video resource response: HTTP {args.Response.StatusCode}; " +
+                    $"Content-Type: {args.Response.Headers.GetHeader("Content-Type")}; URL: {args.Request.Uri}");
+            }
+        };
+
+
+
+        await LoadPlayerDocumentAsync(core);
+        _initialized = true;
+    }
+
+    private async Task LoadPlayerDocumentAsync(CoreWebView2 core)
+    {
         var completed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs args)
         {
@@ -123,16 +131,15 @@ internal sealed class WebView2VideoPlayer : UserControl
         }
 
         core.NavigationCompleted += OnNavigationCompleted;
-        _webView.NavigateToString(html);
+        _webView.NavigateToString(PlayerHtml);
         var finished = await Task.WhenAny(completed.Task, Task.Delay(TimeSpan.FromSeconds(15)));
         if (finished != completed.Task)
         {
             core.NavigationCompleted -= OnNavigationCompleted;
-            throw new TimeoutException("WebView2 initialization timed out while loading the shared video player.");
+            throw new TimeoutException("WebView2 timed out while reloading the shared video player page.");
         }
 
         await completed.Task;
-        _initialized = true;
     }
 
     public async Task LoadVideoAsync(string filePath)
@@ -147,13 +154,19 @@ internal sealed class WebView2VideoPlayer : UserControl
         var folder = Path.GetDirectoryName(fullPath)
             ?? throw new InvalidOperationException("The video folder could not be determined.");
         var core = _webView.CoreWebView2;
-        if (!string.Equals(_mappedFolder, folder, StringComparison.OrdinalIgnoreCase))
+        var mappingChanged = !string.Equals(_mappedFolder, folder, StringComparison.OrdinalIgnoreCase);
+        if (mappingChanged)
         {
             if (_mappedFolder is not null)
                 core.ClearVirtualHostNameToFolderMapping(VirtualHost);
             core.SetVirtualHostNameToFolderMapping(
                 VirtualHost, folder, CoreWebView2HostResourceAccessKind.Allow);
             _mappedFolder = folder;
+
+            // Recreate the document's resource loader after changing the virtual-host
+            // mapping. The existing NavigateToString document may retain its old loader.
+            await LoadPlayerDocumentAsync(core);
+            DiagnosticMessage?.Invoke($"Video virtual host mapped: https://{VirtualHost}/ -> {folder}");
         }
 
         var mediaUri = $"https://{VirtualHost}/{Uri.EscapeDataString(Path.GetFileName(fullPath))}";
