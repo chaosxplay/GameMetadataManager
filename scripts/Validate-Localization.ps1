@@ -103,6 +103,41 @@ foreach ($file in $codeFiles) {
     }
 }
 
+# Guard the actual WinForms surface against new hard-coded Chinese text that is not in the
+# compatibility catalog. Dynamic values (game names, ROM paths, provider payloads) are not
+# translated; only literal UI/source fragments are checked here.
+$uiSourceNames = @(
+    "MainForm.cs",
+    "NetworkSettingsForm.cs",
+    "MediaSelectionForm.cs",
+    "GameMatchSelectionForm.cs",
+    "SourceSettingsForm.cs",
+    "SourceProviderCatalog.cs",
+    "Program.cs"
+)
+foreach ($name in $uiSourceNames) {
+    $path = Join-Path $projectRoot $name
+    $source = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+    $stringLiterals = [regex]::Matches($source, '(?:\$|@|\$@|@\$)?"((?:\\.|[^"\\])*)"')
+    foreach ($literalMatch in $stringLiterals) {
+        $literal = $literalMatch.Groups[1].Value
+        if (-not [regex]::IsMatch($literal, '[\u3400-\u9fff]')) { continue }
+        # The window title is deliberately assembled per culture in UpdateWindowTitle().
+        if ($literal -ceq "遊戲資料管理器 - Game Metadata Manager v1.0.0") { continue }
+        $hasLegacyMapping = $false
+        foreach ($sourceText in $legacyMap.Keys) {
+            if ($literal.Contains([string]$sourceText)) {
+                $hasLegacyMapping = $true
+                break
+            }
+        }
+        if (-not $hasLegacyMapping) {
+            $line = ($source.Substring(0, $literalMatch.Index) -split "`n").Count
+            throw "$name contains untranslated hard-coded Chinese UI text at line $line: '$literal'. Add a legacy mapping or use UiText.Get/Format."
+        }
+    }
+}
+
 foreach ($file in $codeFiles) {
     $source = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
     $formatMatches = [regex]::Matches($source, 'UiText\.Format\(\s*"([^"]+)"')
