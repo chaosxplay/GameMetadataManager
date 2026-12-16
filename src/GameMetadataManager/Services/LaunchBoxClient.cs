@@ -22,7 +22,7 @@ public sealed class LaunchBoxClient : IDisposable
         _configuredDatabasePath = settings.ApiCredentials.TryGetValue("LaunchBox.DatabasePath", out var path)
             ? path.Trim() : "";
         if (!string.IsNullOrWhiteSpace(_configuredDatabasePath) && !File.Exists(_configuredDatabasePath))
-            throw new FileNotFoundException("指定的 LaunchBox Metadata 数据库文件不存在：" + _configuredDatabasePath);
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("LaunchBoxClient_Message_001") + _configuredDatabasePath);
     }
 
     public async Task<string> EnsureDatabaseAsync(
@@ -70,7 +70,7 @@ public sealed class LaunchBoxClient : IDisposable
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
             if (response.Content.Headers.ContentLength is long length && length > 512L * 1024 * 1024)
-                throw new InvalidDataException($"LaunchBox Metadata.zip 体积异常（{length} bytes），已取消下载。");
+                throw new InvalidDataException(GameMetadataManager.UiText.Format("LaunchBoxClient_Message_002", length));
 
             var partialArchive = archivePath + ".download";
             try
@@ -127,7 +127,7 @@ public sealed class LaunchBoxClient : IDisposable
             var metadataEntry = archive.Entries.FirstOrDefault(item =>
                 Path.GetFileName(item.FullName).Equals("Metadata.xml", StringComparison.OrdinalIgnoreCase));
             if (metadataEntry is null)
-                throw new InvalidDataException("LaunchBox Metadata.zip 中没有 Metadata.xml，无法导入游戏资料。");
+                throw new InvalidDataException(GameMetadataManager.UiText.Get("LaunchBoxClient_Message_003"));
             if (metadataEntry.Length <= 0 || metadataEntry.Length > 2L * 1024 * 1024 * 1024)
                 throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0827"));
 
@@ -316,7 +316,7 @@ public sealed class LaunchBoxClient : IDisposable
         command.CommandText = "SELECT COUNT(*) FROM Games";
         var count = Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken),
             System.Globalization.CultureInfo.InvariantCulture);
-        if (count <= 0) throw new InvalidDataException("LaunchBox 本地索引没有游戏记录。");
+        if (count <= 0) throw new InvalidDataException(GameMetadataManager.UiText.Get("LaunchBoxClient_Message_004"));
     }
 
     private static string FirstNonEmpty(params string[] values) =>
