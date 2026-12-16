@@ -13,8 +13,8 @@
   <data name="Page_OtherSettings_Description" xml:space="preserve"><value>設定介面語言與全域網路連線。</value></data>
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>一般與網路</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>介面語言：</value></data>
-  <data name="Language_Simplified" xml:space="preserve"><value>簡體中文</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文（台灣）</value></data>
+  <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
   <data name="Label_ProxyType" xml:space="preserve"><value>代理類型：</value></data>
   <data name="Label_ProxyAddress" xml:space="preserve"><value>伺服器位址：</value></data>
   <data name="Label_ProxyPort" xml:space="preserve"><value>連接埠：</value></data>
@@ -38,7 +38,7 @@
   <data name="Button_Abort" xml:space="preserve"><value>中止</value></data>
   <data name="Nav_About" xml:space="preserve"><value>關於</value></data>
   <data name="Page_About_Description" xml:space="preserve"><value>查看 GMM 的功能簡介、作者、版權許可及第三方資料來源致謝。</value></data>
-  <data name="Language_English" xml:space="preserve"><value>英文</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
   <data name="Dialog_ScrapeCompleted_SavePlatform" xml:space="preserve"><value>本次刮削成功：{0} 個遊戲。
 
 是否立即更新並儲存此平台的 gamelist.xml？
@@ -71,9 +71,9 @@
   <data name="About_Thanks_GameTDB" xml:space="preserve"><value>GameTDB — GameTDB 社群及資料貢獻者（gametdb.com）</value></data>
   <data name="About_Thanks_HFSDB" xml:space="preserve"><value>HFSDB — HFS-Play / HFS-DB 社群（目前版本尚未整合，暫不可用）</value></data>
   <data name="About_Thanks_Footer" xml:space="preserve"><value>感謝所有資料庫維護者、開發者和社群成員長期整理、維護並分享遊戲資料與媒體。各來源的使用均應遵守其自身服務條款及內容授權要求。</value></data>
-  <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
-  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  
+  
+  
   <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>選擇 {0} 比對結果</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>遊戲名稱</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>國家／地區版本</value></data>
