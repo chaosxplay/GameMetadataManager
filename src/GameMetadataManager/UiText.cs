@@ -34,6 +34,10 @@ internal static class UiText
     public static string Format(string key, params object?[] args) =>
         string.Format(CultureInfo.CurrentUICulture, Get(key), args);
 
+    // Use only for matching provider/source payload text whose language is not controlled by GMM.
+    public static string GetInvariant(string key) =>
+        Resources.GetString(key, CultureInfo.GetCultureInfo("zh-CN")) ?? key;
+
     public static string ToTraditionalChinese(string? value)
     {
         if (string.IsNullOrEmpty(value) || !value.Any(ch => ch is >= '\u3400' and <= '\u9fff'))
