@@ -106,18 +106,11 @@ foreach ($file in $codeFiles) {
 # Guard the actual WinForms surface against new hard-coded Chinese text that is not in the
 # compatibility catalog. Dynamic values (game names, ROM paths, provider payloads) are not
 # translated; only literal UI/source fragments are checked here.
-$uiSourceNames = @(
-    "MainForm.cs",
-    "NetworkSettingsForm.cs",
-    "MediaSelectionForm.cs",
-    "GameMatchSelectionForm.cs",
-    "SourceSettingsForm.cs",
-    "SourceProviderCatalog.cs",
-    "Program.cs"
-)
-foreach ($name in $uiSourceNames) {
-    $path = Join-Path $projectRoot $name
-    $source = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+$uiSourceFiles = @(Get-ChildItem -LiteralPath $projectRoot -Filter "*.cs" -File -Recurse | Where-Object { $_.Name -ne "UiText.cs" })
+
+foreach ($file in $uiSourceFiles) {
+    $name = [System.IO.Path]::GetRelativePath($projectRoot, $file.FullName)
+    $source = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
     $stringLiterals = [regex]::Matches($source, '(?:\$|@|\$@|@\$)?"((?:\\.|[^"\\])*)"')
     foreach ($literalMatch in $stringLiterals) {
         $literal = $literalMatch.Groups[1].Value
