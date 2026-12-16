@@ -14,7 +14,7 @@
   <data name="Group_GeneralNetwork" xml:space="preserve"><value>一般與網路</value></data>
   <data name="Label_UiLanguage" xml:space="preserve"><value>介面語言：</value></data>
   <data name="Language_Simplified" xml:space="preserve"><value>简体中文</value></data>
-  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁體中文</value></data>
+  <data name="Language_TraditionalTaiwan" xml:space="preserve"><value>繁体中文</value></data>
   <data name="Label_ProxyType" xml:space="preserve"><value>代理類型：</value></data>
   <data name="Label_ProxyAddress" xml:space="preserve"><value>伺服器位址：</value></data>
   <data name="Label_ProxyPort" xml:space="preserve"><value>連接埠：</value></data>
@@ -38,7 +38,7 @@
   <data name="Button_Abort" xml:space="preserve"><value>中止</value></data>
   <data name="Nav_About" xml:space="preserve"><value>關於</value></data>
   <data name="Page_About_Description" xml:space="preserve"><value>查看 GMM 的功能簡介、作者、版權許可及第三方資料來源致謝。</value></data>
-  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Language_English" xml:space="preserve"><value>英文</value></data>
   <data name="Dialog_ScrapeCompleted_SavePlatform" xml:space="preserve"><value>本次刮削成功：{0} 個遊戲。
 
 是否立即更新並儲存此平台的 gamelist.xml？
