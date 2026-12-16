@@ -606,7 +606,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         sourceLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         sourceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         var sourceSplit = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
+        sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 440));
         sourceSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var providerList = new ListView
         {
