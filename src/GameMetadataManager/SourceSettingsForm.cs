@@ -128,8 +128,8 @@ internal sealed class SourceSettingsForm : UserControl
         var definitions = provider switch
         {
             "ScreenScraper" => new[] { ("UserName", "Credential_Username", false), ("UserPassword", "Credential_Password", true) },
-            "IGDB" => new[] { ("ClientId", "Client ID", false), ("ClientSecret", "Client Secret", true) },
-            "MobyGames" => new[] { ("ApiKey", "API Key", true) },
+            "IGDB" => new[] { ("ClientId", "Credential_ClientId", false), ("ClientSecret", "Credential_ClientSecret", true) },
+            "MobyGames" => new[] { ("ApiKey", "Credential_ApiKey", true) },
             "TheGamesDB" => new[] { ("ApiKey", "API Key", true) },
             "ArcadeDB" => Array.Empty<(string, string, bool)>(),
             "GitHub Raw" => Array.Empty<(string, string, bool)>(),
@@ -193,7 +193,7 @@ internal sealed class SourceSettingsForm : UserControl
             "HFSDB" => "SourceSettings_Note_HFSDB",
             _ => "SourceSettings_Note_Default"
         };
-        var note = string.IsNullOrEmpty(noteKey) ? "" : UiText.Get(noteKey);
+        var note = noteKey;
         layout.RowCount = definitions.Length + (string.IsNullOrWhiteSpace(note) ? 1 : 2);
         var testButtonRow = definitions.Length;
         if (!string.IsNullOrWhiteSpace(note))
