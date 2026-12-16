@@ -1441,4 +1441,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Launcher_044" xml:space="preserve"><value>Startup Timed Out</value></data>
   <data name="Launcher_045" xml:space="preserve"><value>Exception while checking main application status: </value></data>
   <data name="Launcher_046" xml:space="preserve"><value>Error while checking startup status:&#xD;&#xA;</value></data>
+  <data name="Runtime_SaveLastRomFolderFailed" xml:space="preserve"><value>Failed to save the last ROM folder: {0}</value></data>
+  <data name="Runtime_SaveSettingsFailedTitle" xml:space="preserve"><value>Failed to save settings</value></data>
 </root>

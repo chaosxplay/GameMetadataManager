@@ -1443,4 +1443,6 @@ Content-Type：{1}
   <data name="Launcher_044" xml:space="preserve"><value>启动时间过长</value></data>
   <data name="Launcher_045" xml:space="preserve"><value>检查主程序状态时发生异常：</value></data>
   <data name="Launcher_046" xml:space="preserve"><value>检查启动状态时发生错误：&#xD;&#xA;</value></data>
+  <data name="Runtime_SaveLastRomFolderFailed" xml:space="preserve"><value>保存上次 ROM 目录失败：{0}</value></data>
+  <data name="Runtime_SaveSettingsFailedTitle" xml:space="preserve"><value>保存设置失败</value></data>
 </root>
