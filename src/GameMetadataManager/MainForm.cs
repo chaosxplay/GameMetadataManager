@@ -95,12 +95,7 @@ public sealed class MainForm : Form
 
     private void UpdateWindowTitle()
     {
-        var language = CultureInfo.CurrentUICulture.Name;
-        Text = language.Equals("zh-TW", StringComparison.OrdinalIgnoreCase)
-            ? "遊戲資料管理器 - Game Metadata Manager v1.0.0"
-            : language.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
-                ? "游戏资料管理器 - Game Metadata Manager v1.0.0"
-                : "Game Metadata Manager v1.0.0";
+        Text = UiText.Format("AppTitleVersion", "v1.0.0");
     }
 
     private void BuildInterface()
@@ -330,7 +325,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         listPage.Controls.Add(listTools);
         void RefreshListSummary()
         {
-            listPathLabel.Text = UiText.Format("MainForm_Message_001", (string.IsNullOrWhiteSpace(_currentGamelistPath) ? "尚未载入 gamelist.xml" : _currentGamelistPath));
+            listPathLabel.Text = UiText.Format("MainForm_Message_001", (string.IsNullOrWhiteSpace(_currentGamelistPath) ? UiText.Get("MainForm_NoGamelistLoaded") : _currentGamelistPath));
             listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
         }
         _gamesList.SelectedIndexChanged += (_, _) => RefreshListSummary();
