@@ -739,4 +739,91 @@ Would you like to update and save this platform's gamelist.xml now?
   <data name="Legacy_0670" xml:space="preserve"><value>Startup Timed Out</value></data>
   <data name="Legacy_0671" xml:space="preserve"><value>Exception while checking the main application status: </value></data>
   <data name="Legacy_0672" xml:space="preserve"><value>Error while checking startup status: </value></data>
+  <data name="Legacy_0673" xml:space="preserve"><value>ROM File</value></data>
+  <data name="Legacy_0674" xml:space="preserve"><value>ROM Filename</value></data>
+  <data name="Legacy_0675" xml:space="preserve"><value>Show ROM in File Explorer</value></data>
+  <data name="Legacy_0676" xml:space="preserve"><value>Open ROM Folder</value></data>
+  <data name="Legacy_0677" xml:space="preserve"><value>Copy Full ROM Path</value></data>
+  <data name="Legacy_0678" xml:space="preserve"><value>Remove from List (Keep ROM File)</value></data>
+  <data name="Legacy_0679" xml:space="preserve"><value>Import gamelist.xml</value></data>
+  <data name="Legacy_0680" xml:space="preserve"><value>Save gamelist.xml</value></data>
+  <data name="Legacy_0681" xml:space="preserve"><value>File: </value></data>
+  <data name="Legacy_0682" xml:space="preserve"><value>Game records: </value></data>
+  <data name="Legacy_0683" xml:space="preserve"><value>Select gamelist.xml</value></data>
+  <data name="Legacy_0684" xml:space="preserve"><value>Adapt Descriptions for ES-DE</value></data>
+  <data name="Legacy_0685" xml:space="preserve"><value>Restore ES-DE Description Adaptation</value></data>
+  <data name="Legacy_0686" xml:space="preserve"><value>API Key:</value></data>
+  <data name="Legacy_0687" xml:space="preserve"><value>Switched to </value></data>
+  <data name="Legacy_0688" xml:space="preserve"><value>; loaded </value></data>
+  <data name="Legacy_0689" xml:space="preserve"><value> game records</value></data>
+  <data name="Legacy_0690" xml:space="preserve"><value>Failed to load platform gamelist.xml</value></data>
+  <data name="Legacy_0691" xml:space="preserve"><value>Selected </value></data>
+  <data name="Legacy_0692" xml:space="preserve"><value>; no gamelist.xml exists yet</value></data>
+  <data name="Legacy_0693" xml:space="preserve"><value>Scanning ROMs…</value></data>
+  <data name="Legacy_0694" xml:space="preserve"><value>ROM scan complete: </value></data>
+  <data name="Legacy_0695" xml:space="preserve"><value> games; default gamelist: </value></data>
+  <data name="Legacy_0696" xml:space="preserve"><value>Scan complete: found </value></data>
+  <data name="Legacy_0697" xml:space="preserve"><value> ROMs</value></data>
+  <data name="Legacy_0698" xml:space="preserve"><value>Matching local RomNameCN data…</value></data>
+  <data name="Legacy_0699" xml:space="preserve"><value>None</value></data>
+  <data name="Legacy_0700" xml:space="preserve"><value>RomNameCN processing error: </value></data>
+  <data name="Legacy_0701" xml:space="preserve"><value>Loaded gamelist.xml for localization: </value></data>
+  <data name="Legacy_0702" xml:space="preserve"><value>Failed to load gamelist.xml</value></data>
+  <data name="Legacy_0703" xml:space="preserve"><value>Localization complete: translated </value></data>
+  <data name="Legacy_0704" xml:space="preserve"><value>; skipped </value></data>
+  <data name="Legacy_0705" xml:space="preserve"><value>; failed </value></data>
+  <data name="Legacy_0706" xml:space="preserve"><value>Adapt ES-DE Description Display</value></data>
+  <data name="Legacy_0707" xml:space="preserve"><value>
+
+</value></data>
+  <data name="Legacy_0708" xml:space="preserve"><value> records already have ScreenScraper matches. Changing the platform will clear their game IDs and system IDs; they will need to be scraped again.</value></data>
+  <data name="Legacy_0709" xml:space="preserve"><value>ROM file not found: </value></data>
+  <data name="Legacy_0710" xml:space="preserve"><value>The ROM folder could not be found.</value></data>
+  <data name="Legacy_0711" xml:space="preserve"><value>(ROM file was not deleted)</value></data>
+  <data name="Legacy_0712" xml:space="preserve"><value>Preparing to scrape </value></data>
+  <data name="Legacy_0713" xml:space="preserve"><value> selected games…</value></data>
+  <data name="Legacy_0714" xml:space="preserve"><value>ScreenScraper batch scraping: </value></data>
+  <data name="Legacy_0715" xml:space="preserve"><value>Matched and processed media successfully: </value></data>
+  <data name="Legacy_0716" xml:space="preserve"><value>Batch scraping complete: succeeded </value></data>
+  <data name="Legacy_0717" xml:space="preserve"><value>; unmatched </value></data>
+  <data name="Legacy_0718" xml:space="preserve"><value>Using </value></data>
+  <data name="Legacy_0719" xml:space="preserve"><value> to scrape </value></data>
+  <data name="Legacy_0720" xml:space="preserve"><value> games…</value></data>
+  <data name="Legacy_0721" xml:space="preserve"><value>IGDB querying in parallel </value></data>
+  <data name="Legacy_0722" xml:space="preserve"><value> games (up to 4 workers)…</value></data>
+  <data name="Legacy_0723" xml:space="preserve"><value> · </value></data>
+  <data name="Legacy_0724" xml:space="preserve"><value> scraping finished.
+Succeeded: </value></data>
+  <data name="Legacy_0725" xml:space="preserve"><value>
+Not found: </value></data>
+  <data name="Legacy_0726" xml:space="preserve"><value>
+Failed: </value></data>
+  <data name="Legacy_0727" xml:space="preserve"><value>Batch media download: </value></data>
+  <data name="Legacy_0728" xml:space="preserve"><value>Rating (0–5 stars)</value></data>
+  <data name="Legacy_0729" xml:space="preserve"><value>Embedded icon resource not found: </value></data>
+  <data name="Legacy_0730" xml:space="preserve"><value>Wheel Logo</value></data>
+  <data name="Legacy_0731" xml:space="preserve"><value>Marquee Logo</value></data>
+  <data name="Legacy_0732" xml:space="preserve"><value>Bezel Frame</value></data>
+  <data name="Legacy_0733" xml:space="preserve"><value>ROM File: </value></data>
+  <data name="Legacy_0734" xml:space="preserve"><value> is under development.</value></data>
+  <data name="Legacy_0735" xml:space="preserve"><value>IP address or hostname</value></data>
+  <data name="Legacy_0736" xml:space="preserve"><value>Country/Region</value></data>
+  <data name="Legacy_0737" xml:space="preserve"><value>Double-click to select LaunchBox\Metadata\LaunchBox.Metadata.db</value></data>
+  <data name="Legacy_0738" xml:space="preserve"><value>LaunchBox Metadata database is readable.
+</value></data>
+  <data name="Legacy_0739" xml:space="preserve"><value>ArcadeDB Usage Confirmation</value></data>
+  <data name="Legacy_0740" xml:space="preserve"><value>Cabinet / Fan Art</value></data>
+  <data name="Legacy_0741" xml:space="preserve"><value>Grid Artwork</value></data>
+  <data name="Legacy_0742" xml:space="preserve"><value>Icon</value></data>
+  <data name="Legacy_0743" xml:space="preserve"><value>Loaded UI language from conf/gui-settings.json: </value></data>
+  <data name="Legacy_0744" xml:space="preserve"><value>Initializing WinForms.</value></data>
+  <data name="Legacy_0745" xml:space="preserve"><value>WinForms initialized; creating the main window.</value></data>
+  <data name="Legacy_0746" xml:space="preserve"><value>Unhandled exception in main application: </value></data>
+  <data name="Legacy_0747" xml:space="preserve"><value>Failed to write the application log: </value></data>
+  <data name="Legacy_0748" xml:space="preserve"><value>The application encountered an error and cannot continue.</value></data>
+  <data name="Legacy_0749" xml:space="preserve"><value>
+
+Log location: </value></data>
+  <data name="Legacy_0750" xml:space="preserve"><value>Log location: </value></data>
+  <data name="Legacy_0751" xml:space="preserve"><value>Main application</value></data>
 </root>
