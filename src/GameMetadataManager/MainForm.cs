@@ -2955,7 +2955,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var steamGridKey) ||
                  string.IsNullOrWhiteSpace(steamGridKey)))
             {
-                const string keyMessage = UiText.Get("PcStore_SteamGridDB_ApiKeyRequired");
+                var keyMessage = UiText.Get("PcStore_SteamGridDB_ApiKeyRequired");
                 Log(keyMessage);
                 ShowMessage(this, keyMessage, UiText.Get("Legacy_0491"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
