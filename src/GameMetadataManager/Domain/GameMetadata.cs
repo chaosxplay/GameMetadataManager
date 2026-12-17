@@ -43,6 +43,9 @@ public sealed class GameMetadata
     [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_Players")]
     public string Players { get; set; } = "";
     [Browsable(false)]
+    [System.Xml.Serialization.XmlIgnore]
+    public bool HasProviderMetadata { get; set; }
+    [Browsable(false)]
     public string Rating { get; set; } = "";
 
     [LocalizedCategory("PropertyCategory_BasicInfo"), LocalizedDisplayName("Property_RatingStars"), LocalizedDescription("Property_RatingStars_Description")]

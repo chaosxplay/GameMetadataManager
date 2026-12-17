@@ -66,6 +66,10 @@ public sealed class MainForm : Form
     private readonly ComboBox _scrapeProviderBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     private string _currentFolder = "";
     private string _currentGamelistPath = "";
+    private bool _isSwitchingScrapeProvider;
+    private bool _hasLoadedGamelistForListEditor;
+    private LocalizedLabel? _listPathLabel;
+    private LocalizedLabel? _listCountLabel;
     private string _directoryScrapePlatformId = "";
 
     public MainForm()
@@ -320,19 +324,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = Color.White };
         var listSummary = new Panel { Dock = DockStyle.Top, Height = 30, BackColor = Color.White, Padding = new Padding(8, 0, 8, 0) };
         var listPathLabel = new LocalizedLabel { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
+        _listPathLabel = listPathLabel;
         var listCountLabel = new LocalizedLabel { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
+        _listCountLabel = listCountLabel;
         listSummary.Controls.Add(listCountLabel);
         listSummary.Controls.Add(listPathLabel);
-        listPathLabel.Text = UiText.Format("MainForm_Message_001", _currentGamelistPath);
-        listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
+        listPathLabel.Text = UiText.Format("MainForm_Message_001", _hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded"));
+        listCountLabel.Text = UiText.Format("MainForm_Message_002", _gamesList.Items.Count);
         listPageBody.Controls.Add(gameSplit);
         listPageBody.Controls.Add(listSummary);
         listPage.Controls.Add(listPageBody);
         listPage.Controls.Add(listTools);
         void RefreshListSummary()
         {
-            listPathLabel.Text = UiText.Format("MainForm_Message_001", (string.IsNullOrWhiteSpace(_currentGamelistPath) ? UiText.Get("MainForm_NoGamelistLoaded") : _currentGamelistPath));
-            listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
+            listPathLabel.Text = UiText.Format("MainForm_Message_001", (_hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded")));
+            listCountLabel.Text = UiText.Format("MainForm_Message_002", _gamesList.Items.Count);
         }
         _gamesList.SelectedIndexChanged += (_, _) => RefreshListSummary();
 
@@ -691,11 +697,36 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 UiText.ApplyLanguage(settingsPanel);
             }
         };
-        _scrapeProviderBox.SelectedIndexChanged += (_, _) =>
+        _scrapeProviderBox.SelectedIndexChanged += async (_, _) =>
         {
-            if (!string.IsNullOrWhiteSpace(_currentFolder) &&
-                PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
-                _currentGamelistPath = AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider());
+            if (_isSwitchingScrapeProvider) return;
+            if (string.IsNullOrWhiteSpace(_currentFolder) || _games.Count == 0 ||
+                !PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
+            {
+                if (PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
+                    SetCurrentGamelistPath(AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider()));
+                return;
+            }
+
+            _isSwitchingScrapeProvider = true;
+            try
+            {
+                var provider = GetActiveMetadataProvider();
+                if (!await PrepareProviderWorkspaceAsync(provider))
+                    return;
+
+
+            }
+            catch (Exception ex)
+            {
+                Log(UiText.Get("Legacy_0389") + ex.Message);
+                ShowMessage(this, ex.Message, UiText.Get("Legacy_0702"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                _isSwitchingScrapeProvider = false;
+            }
         };
 
         var networkPage = CreatePage("network", UiText.Get("Nav_OtherSettings"), UiText.Get("Page_OtherSettings_Description"));
@@ -1229,8 +1260,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         _directoryScrapePlatformId = "";
         _platformBox.SelectedIndex = 0;
-        _currentGamelistPath = "";
-        _localizationPathLabel.Text = UiText.Get("Legacy_0033");
+        SetCurrentGamelistPath("");
         _folderLabel.Text = _currentFolder;
         Log(UiText.Get("Dialog_SelectRomFolderTitle") + _currentFolder);
         await ScanAsync();
@@ -1325,8 +1355,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         SetLocalizationPlatform(platformId);
         var targetPath = AppPaths.GetGamelistPath(platformId, GetActiveMetadataProvider());
-        _currentGamelistPath = targetPath;
-        _localizationPathLabel.Text = UiText.Get("Legacy_0570") + targetPath;
+        SetCurrentGamelistPath(targetPath);
 
         if (File.Exists(targetPath))
         {
@@ -1484,17 +1513,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             SetLocalizationPlatform(_directoryScrapePlatformId);
             ApplyLocalizationPlatformSelection();
 
-            _currentGamelistPath = PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
-                ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider()) : "";
-            _localizationPathLabel.Text = string.IsNullOrWhiteSpace(_currentGamelistPath)
-                ? UiText.Get("Legacy_0033")
-                : UiText.Get("Legacy_0570") + _currentGamelistPath;
+            SetCurrentGamelistPath(PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+                ? AppPaths.GetGamelistPath(_directoryScrapePlatformId, GetActiveMetadataProvider()) : "");
             var imported = 0;
             if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
             {
                 imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games);
                 Log(UiText.Format("MainForm_Message_008", imported));
             }
+            else if (!string.IsNullOrWhiteSpace(_currentGamelistPath))
+            {
+                var provider = GetActiveMetadataProvider();
+                SetCurrentGamelistPath("");
+                Log(UiText.Format("MainForm_Message_086", provider));
+                ShowMessage(this, UiText.Format("MainForm_Message_086", provider),
+                    UiText.Get("Legacy_0488"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                    _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
             RefreshGameRows();
             foreach (var game in _games)
             {
@@ -1605,6 +1641,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
 
+    private void SetCurrentGamelistPath(string? path)
+    {
+        _currentGamelistPath = path?.Trim() ?? "";
+        _hasLoadedGamelistForListEditor = !string.IsNullOrWhiteSpace(_currentGamelistPath) &&
+            File.Exists(_currentGamelistPath);
+        var currentFileText = _hasLoadedGamelistForListEditor
+            ? UiText.Get("Legacy_0570") + _currentGamelistPath
+            : UiText.Get("Legacy_0570") + UiText.Get("MainForm_NoGamelistLoaded");
+        _localizationPathLabel.Text = currentFileText;
+        if (_listPathLabel is not null)
+            _listPathLabel.Text = UiText.Format("MainForm_Message_001",
+                _hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded"));
+    }
+
     private void SetLocalizationPlatform(string? platformId)
     {
         var index = 0;
@@ -1654,7 +1704,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _games.Clear();
             _games.AddRange(loaded);
             _originalMetadataValues.Clear();
-            _currentGamelistPath = dialog.FileName;
+            SetCurrentGamelistPath(dialog.FileName);
             _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
             _folderLabel.Text = UiText.Get("Legacy_0097") + Path.GetFileName(dialog.FileName);
 
@@ -1756,6 +1806,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 {
                     game.Description = await client.TranslateDescriptionAsync(
                         apiKey, model, game.Name, game.Description, targetLanguage, cancellationToken);
+                    game.HasLocalizedDescription = true;
                     translated++;
                     Log(UiText.Format("MainForm_Message_017", game.Name));
                 }
@@ -1820,7 +1871,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .FirstOrDefault(id => PlatformDefinition.All.Any(platform =>
                     platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
             if (!string.IsNullOrWhiteSpace(platformId))
-                _currentGamelistPath = AppPaths.GetGamelistPath(platformId, "ScreenScraper");
+                SetCurrentGamelistPath(AppPaths.GetGamelistPath(platformId, GetActiveMetadataProvider()));
         }
 
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
@@ -1832,7 +1883,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory
             };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            _currentGamelistPath = dialog.FileName;
+            SetCurrentGamelistPath(dialog.FileName);
+        }
+
+        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
+        {
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
+                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
         }
 
         try
@@ -1847,6 +1905,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 await _xmlStore.ExportAsync(_currentGamelistPath, _games);
                 Log(UiText.Get("Legacy_0391"));
             }
+            SetCurrentGamelistPath(_currentGamelistPath);
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
             Log(UiText.Format("MainForm_Message_026", _currentGamelistPath, _games.Count));
@@ -2061,9 +2120,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             _games.Clear();
             _games.AddRange(loaded);
-            _currentGamelistPath = dialog.FileName;
+            SetCurrentGamelistPath(dialog.FileName);
             _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
-            _localizationPathLabel.Text = UiText.Get("Legacy_0570") + _currentGamelistPath;
             _originalMetadataValues.Clear();
             _folderLabel.Text = _currentFolder;
             RefreshGameRows();
@@ -2078,6 +2136,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         int scrapedCount, string? details = null, string sourceName = "ScreenScraper")
     {
         if (scrapedCount <= 0) return;
+        if (!_games.Any(game => game.HasProviderMetadata))
+        {
+            Log(UiText.Format("ProviderGamelist_NoMetadata", sourceName));
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", sourceName),
+                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
 
         var platformId = _games.Select(GetScrapePlatformId)
             .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
@@ -2116,7 +2181,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             await _xmlStore.ExportAsync(path, _games);
-            _currentGamelistPath = path;
+            SetCurrentGamelistPath(path);
             _statusLabel.Text = UiText.Format("MainForm_Message_047", scrapedCount);
             Log(UiText.Format("MainForm_Message_048", path, _games.Count));
         }
@@ -2132,15 +2197,28 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private async Task ExportGamelistAsync()
     {
         if (_games.Count == 0) { ShowMessage(this, UiText.Get("Prompt_ScanRomFolderFirst")); return; }
+        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
+        {
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
+                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
             using var dialog = new SaveFileDialog { Filter = UiText.Get("Legacy_0410"), FileName = "gamelist.xml", InitialDirectory = _currentFolder };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            _currentGamelistPath = dialog.FileName;
+            SetCurrentGamelistPath(dialog.FileName);
+        }
+        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
+        {
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
+                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
         }
         try
         {
             await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+            SetCurrentGamelistPath(_currentGamelistPath);
             // Reflect edits made in the metadata editor immediately in the game list.
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
@@ -2159,13 +2237,21 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             _gamesList.Items.Clear();
-            foreach (var game in _games)
+            if (_hasLoadedGamelistForListEditor)
             {
-                var item = new ListViewItem(game.Name) { Tag = game };
-                item.SubItems.Add(game.FileName);
-                _gamesList.Items.Add(item);
-                if (string.Equals(game.Id, selectedId, StringComparison.Ordinal)) item.Selected = true;
+                foreach (var game in _games)
+                {
+                    var item = new ListViewItem(game.Name) { Tag = game };
+                    item.SubItems.Add(game.FileName);
+                    _gamesList.Items.Add(item);
+                    if (string.Equals(game.Id, selectedId, StringComparison.Ordinal)) item.Selected = true;
+                }
             }
+            if (_listPathLabel is not null)
+                _listPathLabel.Text = UiText.Format("MainForm_Message_001",
+                    _hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded"));
+            if (_listCountLabel is not null)
+                _listCountLabel.Text = UiText.Format("MainForm_Message_002", _gamesList.Items.Count);
         }
         finally { _gamesList.EndUpdate(); }
         ShowSelectedGame();
@@ -2260,6 +2346,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
         if (includeMetadata)
         {
+            game.HasProviderMetadata |= !string.IsNullOrWhiteSpace(result.Name) ||
+                !string.IsNullOrWhiteSpace(result.Synopsis) ||
+                !string.IsNullOrWhiteSpace(result.Developer) ||
+                !string.IsNullOrWhiteSpace(result.Publisher) ||
+                !string.IsNullOrWhiteSpace(result.ReleaseDate) ||
+                !string.IsNullOrWhiteSpace(result.Genre) ||
+                !string.IsNullOrWhiteSpace(result.Players) ||
+                !string.IsNullOrWhiteSpace(result.Rating);
             if (!game.HasLocalizedName && !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
             else if (game.HasLocalizedName)
@@ -2597,7 +2691,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 selectedGames = selectedGames.Take(35).ToList();
             }
 
-            if (!await PrepareProviderWorkspaceAsync(activeProvider, selectedGames)) return;
+            if (!await PrepareProviderWorkspaceAsync(activeProvider)) return;
             using var externalCancellation = new CancellationTokenSource();
             _selectedScrapeCancellation = externalCancellation;
             await LookupSelectedWithExternalProviderAsync(
@@ -2605,7 +2699,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
-        if (!await PrepareProviderWorkspaceAsync("ScreenScraper", selectedGames)) return;
+        if (!await PrepareProviderWorkspaceAsync("ScreenScraper")) return;
         using var selectedScrapeCancellation = new CancellationTokenSource();
         _selectedScrapeCancellation = selectedScrapeCancellation;
         var cancellationToken = selectedScrapeCancellation.Token;
@@ -2879,57 +2973,55 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
-    private async Task<bool> PrepareProviderWorkspaceAsync(
-        string provider, IReadOnlyList<GameMetadata> games)
+    private bool IsProviderGamelistPath(string? path)
     {
-        var platformId = games.Select(GetScrapePlatformId)
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        var fullPath = Path.GetFullPath(path);
+        string[] providers =
+        [
+            "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw",
+            "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB"
+        ];
+        foreach (var platform in PlatformDefinition.All)
+        foreach (var provider in providers)
+        {
+            var providerPath = AppPaths.GetGamelistPath(platform.Id, provider);
+            if (Path.GetFullPath(providerPath).Equals(fullPath, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
+    private async Task<bool> PrepareProviderWorkspaceAsync(string provider)
+    {
+        // A provider workspace represents the complete platform list, not just
+        // the subset selected for the current scrape. Clear and reload every ROM
+        // so unselected games cannot retain metadata from the previously active source.
+        var platformId = _games.Select(GetScrapePlatformId)
             .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
                 !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
         if (string.IsNullOrWhiteSpace(platformId)) return false;
 
         var targetPath = AppPaths.GetGamelistPath(platformId, provider);
-        if (!string.IsNullOrWhiteSpace(_currentGamelistPath))
-        {
-            var platformRoot = Path.GetFullPath(AppPaths.GetPlatformDirectory(platformId))
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
-                Path.DirectorySeparatorChar;
-            var currentFullPath = Path.GetFullPath(_currentGamelistPath);
-            var currentIsCustom = !currentFullPath.StartsWith(
-                platformRoot, StringComparison.OrdinalIgnoreCase);
-            if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) && currentIsCustom)
-                return true;
-            if (currentFullPath.Equals(Path.GetFullPath(targetPath),
-                StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-
-        if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
-        {
-            var answer = ShowMessage(this,
-                UiText.Format("Runtime_SwitchMetadataSourcePrompt", _currentGamelistPath, provider, targetPath),
-                UiText.Get("Legacy_0488"), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button1);
-            if (answer == DialogResult.Cancel) return false;
-            if (answer == DialogResult.Yes)
-            {
-                await _xmlStore.ExportAsync(_currentGamelistPath, _games);
-                Log(UiText.Get("Legacy_0489") + _currentGamelistPath);
-            }
-        }
+        if (!string.IsNullOrWhiteSpace(_currentGamelistPath) &&
+            Path.GetFullPath(_currentGamelistPath).Equals(
+                Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+            return true;
 
         foreach (var game in _games)
         {
-            if (!game.HasLocalizedName && !ContainsCjkText(game.Name))
-                game.Name = Path.GetFileNameWithoutExtension(
-                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
-            if (!game.HasLocalizedDescription && !ContainsCjkText(game.Description))
-                game.Description = "";
+            game.HasLocalizedName = false;
+            game.HasLocalizedDescription = false;
+            game.Name = Path.GetFileNameWithoutExtension(
+                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+            game.Description = "";
             game.Developer = "";
             game.Publisher = "";
             game.ReleaseDate = "";
             game.Genre = "";
             game.Players = "";
             game.Rating = "";
+            game.HasProviderMetadata = false;
             game.Media.Clear();
             game.Source = "";
         }
@@ -2944,7 +3036,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Log(UiText.Format("MainForm_Message_086", provider));
         }
 
-        _currentGamelistPath = targetPath;
+        SetCurrentGamelistPath(File.Exists(targetPath) ? targetPath : "");
         RefreshGameRows();
         return true;
     }
@@ -3579,6 +3671,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             : provider is not ("GitHub Raw" or "GameTDB" or "SteamGridDB");
         if (includeMetadata)
         {
+            game.HasProviderMetadata |= !string.IsNullOrWhiteSpace(result.Name) ||
+                !string.IsNullOrWhiteSpace(result.Description) ||
+                !string.IsNullOrWhiteSpace(result.Developer) ||
+                !string.IsNullOrWhiteSpace(result.Publisher) ||
+                !string.IsNullOrWhiteSpace(result.ReleaseDate) ||
+                !string.IsNullOrWhiteSpace(result.Genre) ||
+                !string.IsNullOrWhiteSpace(result.Players) ||
+                !string.IsNullOrWhiteSpace(result.Rating);
             if (!game.HasLocalizedName && !ContainsCjkText(game.Name) &&
                 !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
@@ -4651,7 +4751,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     return Path.GetFileName(rom.Replace('/', Path.DirectorySeparatorChar))
                         .Equals(gameFileName, StringComparison.OrdinalIgnoreCase);
                 });
-                if (matchingGame is not null)
+                if (matchingGame is not null &&
+                    (string.Equals(matchingGame.Element("gmm_metadata")?.Value, "true", StringComparison.OrdinalIgnoreCase) ||
+                     new[] { "desc", "developer", "publisher", "releasedate", "genre", "players", "rating" }
+                         .Any(field => !string.IsNullOrWhiteSpace(matchingGame.Element(field)?.Value))))
                     result[candidate.Provider] = BuildGameInfoText(matchingGame, gameFileName);
             }
             catch (Exception ex)

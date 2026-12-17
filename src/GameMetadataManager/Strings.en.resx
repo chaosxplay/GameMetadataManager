@@ -1171,7 +1171,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Property_RatingStars" xml:space="preserve"><value>Rating (Stars, 0–5)</value></data>
   <data name="Property_RatingStars_Description" xml:space="preserve"><value>Uses half-star increments. The value is automatically converted to the ES-DE 0.0–1.0 rating scale when saved.</value></data>
   <data name="Property_Source" xml:space="preserve"><value>Source</value></data>
-  <data name="MainForm_Message_001" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="MainForm_Message_001" xml:space="preserve"><value>Current file: {0}</value></data>
   <data name="MainForm_Message_002" xml:space="preserve"><value>Game records: {0} items</value></data>
   <data name="MainForm_Message_003" xml:space="preserve"><value>Switched platform: {0}; loaded {1} records: {2}</value></data>
   <data name="MainForm_Message_004" xml:space="preserve"><value>Switched to {0}; loaded {1} game records</value></data>
@@ -1318,7 +1318,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Prompt_ScanRomFolderFirst" xml:space="preserve"><value>Scan the ROM folder first.</value></data>
   <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM file does not exist</value></data>
   <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB requires an API Key. Enter it on the Metadata Sources page before scraping.</value></data>
-  <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>No gamelist.xml loaded yet</value></data>
+  <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>None</value></data>
   <data name="ArcadeDbClient_Message_001" xml:space="preserve"><value>ArcadeDB only supports lookups by official MAME ROM-set names. Set the platform to Arcade and make sure the ROM filename matches the MAME short name.</value></data>
   <data name="ArcadeDbClient_Message_002" xml:space="preserve"><value>ArcadeDB request rate limit exceeded (HTTP 429). This request will not be retried automatically; try again later.</value></data>
   <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB is temporarily unavailable (HTTP 503). Try again later.</value></data>
@@ -1452,4 +1452,5 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Region_World" xml:space="preserve"><value>World</value></data>
   <data name="SourceSettings_Region_USA" xml:space="preserve"><value>USA</value></data>
   <data name="SourceSettings_Region_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="ProviderGamelist_NoMetadata" xml:space="preserve"><value>The {0} source did not return any game metadata, so no gamelist.xml will be created in that provider's folder.</value></data>
 </root>
