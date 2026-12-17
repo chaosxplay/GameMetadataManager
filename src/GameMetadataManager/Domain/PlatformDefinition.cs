@@ -15,7 +15,7 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("gbc", "Game Boy Color", [".gbc"]),
         new("gba", "Game Boy Advance", [".gba"]),
         new("nds", "Nintendo DS", [".nds"]),
-        new("3ds", "Nintendo 3DS", [".3ds", ".3dsx", ".cia", ".cxi", ".cci", ".bcci"]),
+        new("3ds", "Nintendo 3DS", [".3ds", ".3dsx", ".cia", ".cxi", ".cci", ".bcci", ".zcci"]),
         new("virtualboy", "Nintendo Virtual Boy", [".vb", ".vboy"]),
         new("gameandwatch", "Game & Watch", [".mgw"]),
         new("psx", "Sony PlayStation", [".cue", ".chd", ".pbp", ".iso", ".bin"]),
