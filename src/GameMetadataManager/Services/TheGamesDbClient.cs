@@ -128,9 +128,16 @@ public sealed class TheGamesDbClient : IDisposable
             .Where(game => !string.IsNullOrWhiteSpace(game.Id))
             .ToList();
 
+        var versionedResults = new List<TheGamesDbGame>(results.Count);
+        foreach (var game in results)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            versionedResults.Add(await ResolveGameVersionInfoAsync(game, cancellationToken));
+        }
+
         var requestedPlatformIds = platformId.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToHashSet(StringComparer.Ordinal);
-        return results
+        return versionedResults
             .OrderByDescending(game => requestedPlatformIds.Contains(game.PlatformId))
             .ThenBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
@@ -167,11 +174,61 @@ public sealed class TheGamesDbClient : IDisposable
             "publisher_name", game.PublisherIds, cancellationToken);
         var genres = await ResolveLookupNamesAsync("Genres", "genres",
             "genre_name", game.GenreIds, cancellationToken);
-        return game with
+        var versionInfo = await ResolveGameVersionInfoAsync(game, cancellationToken);
+        return versionInfo with
         {
             DeveloperIds = developers,
             PublisherIds = publishers,
             GenreIds = genres
+        };
+    }
+
+    private async Task<TheGamesDbGame> ResolveGameVersionInfoAsync(
+        TheGamesDbGame game, CancellationToken cancellationToken)
+    {
+        var region = await ResolveLookupNamesAsync("Regions", "regions",
+            "region_name", game.RegionId, cancellationToken);
+        var country = await ResolveLookupNamesAsync("Countries", "countries",
+            "country_name", game.CountryId, cancellationToken);
+        var countryVersion = string.Join(" / ",
+            new[] { region, country }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        return game with
+        {
+            CountryVersion = countryVersion,
+            LanguageVersion = InferLanguageFromCountry(country)
+        };
+    }
+
+    private static string InferLanguageFromCountry(string country)
+    {
+        var normalized = country.Trim().ToLowerInvariant();
+        return normalized switch
+        {
+            "united states" or "united states of america" or "usa" or
+            "united kingdom" or "great britain" or "uk" or
+            "australia" or "new zealand" or "ireland" => "English",
+            "canada" => "English / French",
+            "japan" => "Japanese",
+            "south korea" or "korea" => "Korean",
+            "china" => "Chinese (Simplified)",
+            "taiwan" => "Chinese (Traditional)",
+            "hong kong" or "macau" => "Chinese (Traditional) / Cantonese",
+            "france" => "French",
+            "germany" or "austria" => "German",
+            "spain" or "mexico" or "argentina" or "chile" => "Spanish",
+            "brazil" or "portugal" => "Portuguese",
+            "italy" => "Italian",
+            "russia" => "Russian",
+            "netherlands" or "the netherlands" => "Dutch",
+            "sweden" => "Swedish",
+            "norway" => "Norwegian",
+            "denmark" => "Danish",
+            "finland" => "Finnish",
+            "poland" => "Polish",
+            "czech republic" or "czechia" => "Czech",
+            "greece" => "Greek",
+            "turkey" or "türkiye" => "Turkish",
+            _ => ""
         };
     }
 
@@ -358,7 +415,9 @@ public sealed class TheGamesDbClient : IDisposable
             JoinIds(developers),
             JoinIds(publishers),
             JoinIds(genres),
-            alternates);
+            alternates,
+            ReadString(item, "region_id"),
+            ReadString(item, "country_id"));
     }
 
     private static string JoinIds(JsonElement element) =>
@@ -440,7 +499,11 @@ public sealed record TheGamesDbPlatform(string Id, string Name);
 public sealed record TheGamesDbGame(
     string Id, string Title, string Overview, string ReleaseDate, string Players,
     string Rating, string PlatformId, string DeveloperIds, string PublisherIds, string GenreIds,
-    IReadOnlyList<string>? AlternateTitles = null);
+    IReadOnlyList<string>? AlternateTitles = null,
+    string RegionId = "",
+    string CountryId = "",
+    string CountryVersion = "",
+    string LanguageVersion = "");
 
 public sealed record TheGamesDbImage(
     string Type, string Side, string Url, string Resolution, string FileName);
