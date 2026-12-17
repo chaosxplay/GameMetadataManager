@@ -12,13 +12,15 @@ public static class HashService
 {
     private static readonly uint[] Crc32Table = CreateCrc32Table();
 
-    public static async Task<RomHashes> ComputeAllAsync(string path, CancellationToken token = default)
+    public static async Task<RomHashes> ComputeAllAsync(
+        string path, CancellationToken token = default, bool hashArchiveContainer = false)
     {
         await using var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
             1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
-        using var archive = Path.GetExtension(path).Equals(".zip", StringComparison.OrdinalIgnoreCase)
-            ? new ZipArchive(fileStream, ZipArchiveMode.Read, leaveOpen: true)
-            : null;
+        using var archive = !hashArchiveContainer &&
+            Path.GetExtension(path).Equals(".zip", StringComparison.OrdinalIgnoreCase)
+                ? new ZipArchive(fileStream, ZipArchiveMode.Read, leaveOpen: true)
+                : null;
         var romEntries = archive?.Entries
             .Where(entry => !string.IsNullOrWhiteSpace(entry.Name))
             .Where(entry => !entry.FullName.Split('/').Any(segment =>
