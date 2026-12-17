@@ -185,7 +185,7 @@ jobs:
         shell: pwsh
         run: |
           $root = (Resolve-Path "publish").Path
-          $lines = Get-ChildItem -Path $root -Recurse -File |
+          $lines = Get-ChildItem -LiteralPath $root -Recurse -File -Force |
             Where-Object { $_.Name -ne "SHA256SUMS.txt" } |
             Sort-Object FullName |
             ForEach-Object {
@@ -199,6 +199,50 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path "publish/*" -DestinationPath "GameMetadataManager-win-x64.zip" -CompressionLevel Optimal -Force
+
+      - name: Validate package contents and checksums
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path "publish").Path
+          $manifestPath = Join-Path $root "SHA256SUMS.txt"
+          $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)
+          $expectedFiles = @($files | Where-Object { $_.Name -ne "SHA256SUMS.txt" })
+          $manifestLines = @(Get-Content -LiteralPath $manifestPath)
+          if ($manifestLines.Count -ne $expectedFiles.Count) {
+            throw "SHA256SUMS.txt entry count ($($manifestLines.Count)) does not match package file count ($($expectedFiles.Count))."
+          }
+
+          foreach ($line in $manifestLines) {
+            $separator = $line.IndexOf('  ')
+            if ($separator -ne 64) { throw "Invalid SHA-256 manifest entry: $line" }
+            $expectedHash = $line.Substring(0, 64).ToLowerInvariant()
+            $relative = $line.Substring(66)
+            $filePath = Join-Path $root ($relative.Replace('/', [IO.Path]::DirectorySeparatorChar))
+            if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
+              throw "SHA-256 manifest references a missing package file: $relative"
+            }
+            $actual = (Get-FileHash -LiteralPath $filePath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expectedHash) { throw "SHA-256 mismatch for package file: $relative" }
+          }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [IO.Compression.ZipFile]::OpenRead("GameMetadataManager-win-x64.zip")
+          try {
+            $archiveNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            foreach ($entry in $archive.Entries) { [void]$archiveNames.Add($entry.FullName.Replace('\', '/')) }
+            foreach ($file in $files) {
+              $relative = $file.FullName.Substring($root.Length).TrimStart('\').Replace('\', '/')
+              if (-not $archiveNames.Contains($relative)) { throw "Release ZIP is missing package file: $relative" }
+            }
+            foreach ($required in @("GMM.exe", "App/GameMetadataManager.exe", "conf/.keep", "GameData/.keep")) {
+              if (-not $archiveNames.Contains($required)) { throw "Release ZIP is missing required package entry: $required" }
+            }
+          }
+          finally { $archive.Dispose() }
+
+          $romNameCsvCount = @(Get-ChildItem -LiteralPath (Join-Path $root "RomNameCN") -Filter "*.csv" -File).Count
+          if ($romNameCsvCount -lt 1) { throw "The release package does not contain RomNameCN CSV data." }
+          Write-Host "Package validation passed: $($files.Count) files, $romNameCsvCount RomNameCN CSV files, all checksums verified."
 
       - name: Generate release ZIP checksum
         shell: pwsh
@@ -242,6 +286,7 @@ jobs:
           # upload-artifact creates its own ZIP container. Upload the package
           # directory here (not the already-compressed ZIP) to avoid ZIP-in-ZIP.
           path: publish/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
 
