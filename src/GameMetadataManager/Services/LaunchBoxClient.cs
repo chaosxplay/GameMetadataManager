@@ -331,10 +331,11 @@ public sealed class LaunchBoxClient : IDisposable
             item.Id.Equals(game.PlatformId, StringComparison.OrdinalIgnoreCase));
         var platform = ProviderPlatformMappings.GetLaunchBoxName(
             game.PlatformId, platformDefinition?.DisplayName ?? game.PlatformId);
+        var archiveEntryName = RomArchiveSupport.GetSingleRomEntryFileName(game.RomPath);
         var title = !string.IsNullOrWhiteSpace(searchTitleOverride)
             ? searchTitleOverride.Trim()
-            : Path.GetFileNameWithoutExtension(
-                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+            : Path.GetFileNameWithoutExtension(archiveEntryName ??
+                (string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName));
         if (string.IsNullOrWhiteSpace(title)) title = game.Name;
 
         var titleCandidates = GameNameMatcher.BuildTitleCandidates(title);
