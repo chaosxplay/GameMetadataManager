@@ -1905,6 +1905,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 await _xmlStore.ExportAsync(_currentGamelistPath, _games);
                 Log(UiText.Get("Legacy_0391"));
             }
+            SetCurrentGamelistPath(_currentGamelistPath);
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
             Log(UiText.Format("MainForm_Message_026", _currentGamelistPath, _games.Count));
@@ -2217,6 +2218,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+            SetCurrentGamelistPath(_currentGamelistPath);
             // Reflect edits made in the metadata editor immediately in the game list.
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
