@@ -3593,7 +3593,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (candidates.Count == 0) return null;
 
         var terms = searchTerms ?? [searchTerm];
-        var ranked = candidates
+        var primarySearchTitle = terms.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))
+            ?? searchTerm;
+        var plausibleCandidates = GameNameMatcher.FilterPlausibleCandidates(
+            candidates, terms, primarySearchTitle,
+            candidate => candidate.Name,
+            candidate => candidate.AlternateNames);
+        if (plausibleCandidates.Count == 0) return null;
+
+        var ranked = plausibleCandidates
             .Select(candidate =>
             {
                 var bestTitle = candidate.AlternateNames.Append(candidate.Name)
