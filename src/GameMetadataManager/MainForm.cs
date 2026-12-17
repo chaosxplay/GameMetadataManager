@@ -1874,7 +1874,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
         {
-            ShowMessage(this, UiText.Format("MainForm_Message_088", GetActiveMetadataProvider()),
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
                 UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2123,8 +2123,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (scrapedCount <= 0) return;
         if (!_games.Any(game => game.HasProviderMetadata))
         {
-            Log(UiText.Format("MainForm_Message_088", sourceName));
-            ShowMessage(this, UiText.Format("MainForm_Message_088", sourceName),
+            Log(UiText.Format("ProviderGamelist_NoMetadata", sourceName));
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", sourceName),
                 UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2184,7 +2184,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (_games.Count == 0) { ShowMessage(this, UiText.Get("Prompt_ScanRomFolderFirst")); return; }
         if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
         {
-            ShowMessage(this, UiText.Format("MainForm_Message_088", GetActiveMetadataProvider()),
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
                 UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2196,7 +2196,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
         {
-            ShowMessage(this, UiText.Format("MainForm_Message_088", GetActiveMetadataProvider()),
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
                 UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2971,7 +2971,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private async Task<bool> PrepareProviderWorkspaceAsync(
         string provider, IReadOnlyList<GameMetadata> games)
     {
-        var platformId = games.Select(GetScrapePlatformId)
+        // A provider workspace represents the complete platform list, not just
+        // the subset selected for the current scrape. Clear and reload every ROM
+        // so unselected games cannot retain metadata from the previously active source.
+        var workspaceGames = (IReadOnlyList<GameMetadata>)_games;
+        var platformId = workspaceGames.Select(GetScrapePlatformId)
             .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
                 !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
         if (string.IsNullOrWhiteSpace(platformId)) return false;
@@ -3008,7 +3012,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
                 else
                 {
-                    Log(UiText.Format("MainForm_Message_088", GetActiveMetadataProvider()));
+                    Log(UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()));
                 }
             }
         }
