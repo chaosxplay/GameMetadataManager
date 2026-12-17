@@ -208,7 +208,9 @@ public sealed class ScreenScraperClient : IDisposable
             throw new FileNotFoundException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_011"), game.RomPath);
 
         // Hashes are calculated internally for matching; no standalone hash UI or user action is exposed.
-        var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken);
+        // ScreenScraper's established ZIP path hashes the archive itself; keep its
+        // original hash and size semantics while other providers can hash payloads.
+        var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken, hashArchiveContainer: true);
         game.FileSizeBytes = hashes.SizeBytes;
 
         var query = BuildQuery(credentials, includeUser: true);
@@ -216,6 +218,9 @@ public sealed class ScreenScraperClient : IDisposable
         query["md5"] = hashes.Md5;
         query["sha1"] = hashes.Sha1;
         query["systemeid"] = systemId.Trim();
+        // Preserve the established ScreenScraper behavior: the archive filename
+        // is the ROM identity. ZIP entry names are only fallback search terms in
+        // the shared title matcher, not a replacement for the user's ROM name.
         query["romnom"] = Path.GetFileName(game.RomPath);
         query["romtaille"] = game.FileSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

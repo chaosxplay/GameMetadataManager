@@ -480,16 +480,28 @@ public static class ArtworkSourceClient
         if (!File.Exists(romPath))
             throw new FileNotFoundException(GameMetadataManager.UiText.Get("ArtworkSourceClient_Message_005"), romPath);
         var extension = Path.GetExtension(romPath);
-        var header = new byte[0x10];
-        await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
-            4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
-        if (stream.Length < header.Length)
-            throw new InvalidDataException(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_006", romPath, extension, stream.Length));
-        await stream.ReadExactlyAsync(header, cancellationToken);
+        byte[] header;
+        if (extension.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+        {
+            header = await RomArchiveSupport.ReadEntryPrefixAsync(
+                romPath, ".nds", 0x10, cancellationToken)
+                ?? throw new InvalidDataException(GameMetadataManager.UiText.Format(
+                    "ArtworkSourceClient_Message_006", romPath, extension, 0));
+        }
+        else
+        {
+            header = new byte[0x10];
+            await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
+                4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
+            if (stream.Length < header.Length)
+                throw new InvalidDataException(GameMetadataManager.UiText.Format(
+                    "ArtworkSourceClient_Message_006", romPath, extension, stream.Length));
+            await stream.ReadExactlyAsync(header, cancellationToken);
+        }
         var raw = Convert.ToHexString(header.AsSpan(0x0C, 4));
         var code = System.Text.Encoding.ASCII.GetString(header, 0x0C, 4).ToUpperInvariant();
         if (!Regex.IsMatch(code, "^[A-Z0-9]{4}$"))
-            throw new InvalidDataException(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_007", romPath, extension, stream.Length, raw, code));
+            throw new InvalidDataException(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_007", romPath, extension, new FileInfo(romPath).Length, raw, code));
         return code;
     }
 

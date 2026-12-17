@@ -23,6 +23,10 @@ public sealed class RomScanner
             string.Equals(p.Id, platformId, StringComparison.OrdinalIgnoreCase));
         var extensions = platform?.Extensions.ToHashSet(StringComparer.OrdinalIgnoreCase)
             ?? PlatformDefinition.All.SelectMany(p => p.Extensions).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // ZIP is a container format, not a platform-specific ROM extension.
+        // Accept it in every selected platform folder; inspect its contents
+        // below when automatic platform detection is possible.
+        extensions.Add(".zip");
 
         // Avoid following directory junctions/symlinks (which can create loops or scan
         // unrelated storage) and skip folders the current account cannot access.
@@ -42,7 +46,7 @@ public sealed class RomScanner
         {
             cancellationToken.ThrowIfCancellationRequested();
             var path = files[i];
-            var detected = platform ?? DetectPlatform(Path.GetExtension(path));
+            var detected = platform ?? DetectPlatform(path);
             results.Add(new GameMetadata
             {
                 RomPath = path,
@@ -63,9 +67,13 @@ public sealed class RomScanner
             .SkipLast(1).Any(IgnoredDirectories.Contains);
     }
 
-    private static PlatformDefinition? DetectPlatform(string extension)
+    private static PlatformDefinition? DetectPlatform(string path)
     {
-        // Extensions such as .bin, .iso, .zip and .cue belong to multiple systems.
+        var extension = Path.GetExtension(path);
+        if (extension.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            return RomArchiveSupport.TryDetectPlatform(path);
+
+        // Extensions such as .bin, .iso and .cue belong to multiple systems.
         // Do not silently assign those ROMs to the first platform in the list.
         var matches = PlatformDefinition.All
             .Where(p => p.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
