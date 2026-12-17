@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Security.Cryptography;
+using System.IO.Compression;
 
 namespace GameMetadataManager.Services;
 
@@ -12,8 +13,24 @@ public static class HashService
 
     public static async Task<RomHashes> ComputeAllAsync(string path, CancellationToken token = default)
     {
-        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+        await using var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
             1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        using var archive = Path.GetExtension(path).Equals(".zip", StringComparison.OrdinalIgnoreCase)
+            ? new ZipArchive(fileStream, ZipArchiveMode.Read, leaveOpen: true)
+            : null;
+        var romEntries = archive?.Entries
+            .Where(entry => !string.IsNullOrWhiteSpace(entry.Name))
+            .Where(entry => !entry.FullName.Split('/').Any(segment =>
+                segment.Equals("__MACOSX", StringComparison.OrdinalIgnoreCase)))
+            .Where(entry => PlatformDefinition.All.Any(platform =>
+                platform.Extensions.Contains(Path.GetExtension(entry.Name), StringComparer.OrdinalIgnoreCase)))
+            .ToArray() ?? [];
+        // Hash a single contained ROM as the actual ROM payload. Multi-file
+        // archives (for example MAME sets) keep archive-level hashing so no
+        // arbitrary chip/track is selected as the identity of the whole set.
+        await using var stream = romEntries.Length == 1
+            ? romEntries[0].Open()
+            : fileStream;
 
         using var md5 = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
         using var sha1 = IncrementalHash.CreateHash(HashAlgorithmName.SHA1);
