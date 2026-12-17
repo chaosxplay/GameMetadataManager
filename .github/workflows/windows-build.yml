@@ -185,7 +185,7 @@ jobs:
         shell: pwsh
         run: |
           $root = (Resolve-Path "publish").Path
-          $lines = Get-ChildItem -Path $root -Recurse -File |
+          $lines = Get-ChildItem -LiteralPath $root -Recurse -File -Force |
             Where-Object { $_.Name -ne "SHA256SUMS.txt" } |
             Sort-Object FullName |
             ForEach-Object {
@@ -199,6 +199,140 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path "publish/*" -DestinationPath "GameMetadataManager-win-x64.zip" -CompressionLevel Optimal -Force
+
+      - name: Validate package contents and checksums
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path "publish").Path
+          $manifestPath = Join-Path $root "SHA256SUMS.txt"
+          $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)
+          $expectedFiles = @($files | Where-Object { $_.Name -ne "SHA256SUMS.txt" })
+          $manifestLines = @(Get-Content -LiteralPath $manifestPath)
+          if ($manifestLines.Count -ne $expectedFiles.Count) {
+            throw "SHA256SUMS.txt entry count ($($manifestLines.Count)) does not match package file count ($($expectedFiles.Count))."
+          }
+
+          foreach ($line in $manifestLines) {
+            if ($line -notmatch '^([0-9a-fA-F]{64})  (.+)
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -LiteralPath "GameMetadataManager-win-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  GameMetadataManager-win-x64.zip" | Set-Content -Path "GameMetadataManager-win-x64.zip.sha256" -Encoding ASCII
+
+      - name: Install Cosign for release signing
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.release_tag != '' || inputs.test_sigstore == true))
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Sign and verify release archive with Sigstore
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.release_tag != '' || inputs.test_sigstore == true))
+        shell: pwsh
+        run: |
+          cosign sign-blob --yes --bundle "GameMetadataManager-win-x64.zip.sigstore.json" "GameMetadataManager-win-x64.zip"
+          if ($LASTEXITCODE -ne 0) { throw "Sigstore signing failed." }
+
+          $identity = "https://github.com/$env:GITHUB_REPOSITORY/.github/workflows/windows-build.yml@$env:GITHUB_REF"
+          cosign verify-blob "GameMetadataManager-win-x64.zip" --bundle "GameMetadataManager-win-x64.zip.sigstore.json" --certificate-identity "$identity" --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+          if ($LASTEXITCODE -ne 0) { throw "Sigstore signature verification failed." }
+
+      - name: Upload Sigstore test bundle
+        if: github.event_name == 'workflow_dispatch' && inputs.test_sigstore == true && inputs.release_tag == ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: GMM-Sigstore-signature-test
+          path: |
+            GameMetadataManager-win-x64.zip
+            GameMetadataManager-win-x64.zip.sha256
+            GameMetadataManager-win-x64.zip.sigstore.json
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload unpacked application package
+        uses: actions/upload-artifact@v6
+        with:
+          name: GameMetadataManager-win-x64-zip
+          # upload-artifact creates its own ZIP container. Upload the package
+          # directory here (not the already-compressed ZIP) to avoid ZIP-in-ZIP.
+          path: publish/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $releaseTag = "${{ inputs.release_tag }}"
+          if ([string]::IsNullOrWhiteSpace($releaseTag)) { $releaseTag = $env:GITHUB_REF_NAME }
+          $notesPath = "docs/releases/$releaseTag.md"
+          $assets = @(
+            "GameMetadataManager-win-x64.zip",
+            "GameMetadataManager-win-x64.zip.sha256",
+            "GameMetadataManager-win-x64.zip.sigstore.json"
+          )
+          if (Test-Path -LiteralPath $notesPath -PathType Leaf) {
+            Write-Host "Using release notes: $notesPath"
+            gh release create "$releaseTag" $assets --title "Game Metadata Manager $releaseTag" --notes-file "$notesPath"
+          }
+          else {
+            $notes = @"
+          Windows x64 release of Game Metadata Manager.
+
+          ## Code signing policy
+
+          See https://github.com/chaosxplay/GameMetadataManager/blob/main/docs/CODE_SIGNING_POLICY.md
+
+          ## Privacy policy
+
+          See https://github.com/chaosxplay/GameMetadataManager/blob/main/docs/PRIVACY.md
+
+          ## Source code
+
+          https://github.com/chaosxplay/GameMetadataManager
+          "@
+            gh release create "$releaseTag" $assets --title "Game Metadata Manager $releaseTag" --notes $notes
+          }
+) {
+              throw "Invalid SHA-256 manifest entry: $line"
+            }
+            $relative = $Matches[2]
+            $filePath = Join-Path $root ($relative.Replace('/', [IO.Path]::DirectorySeparatorChar))
+            if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
+              throw "SHA-256 manifest references a missing package file: $relative"
+            }
+            $actual = (Get-FileHash -LiteralPath $filePath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $Matches[1].ToLowerInvariant()) {
+              throw "SHA-256 mismatch for package file: $relative"
+            }
+          }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [IO.Compression.ZipFile]::OpenRead("GameMetadataManager-win-x64.zip")
+          try {
+            $archiveNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            foreach ($entry in $archive.Entries) { [void]$archiveNames.Add($entry.FullName.Replace('\', '/')) }
+            foreach ($file in $files) {
+              $relative = $file.FullName.Substring($root.Length).TrimStart('\').Replace('\', '/')
+              if (-not $archiveNames.Contains($relative)) {
+                throw "Release ZIP is missing package file: $relative"
+              }
+            }
+            foreach ($required in @("GMM.exe", "App/GameMetadataManager.exe", "conf/.keep", "GameData/.keep")) {
+              if (-not $archiveNames.Contains($required)) {
+                throw "Release ZIP is missing required package entry: $required"
+              }
+            }
+          }
+          finally {
+            $archive.Dispose()
+          }
+
+          $romNameCsvCount = @(Get-ChildItem -LiteralPath (Join-Path $root "RomNameCN") -Filter "*.csv" -File).Count
+          if ($romNameCsvCount -lt 1) { throw "The release package does not contain RomNameCN CSV data." }
+          Write-Host "Package validation passed: $($files.Count) files, $romNameCsvCount RomNameCN CSV files, all checksums verified."
 
       - name: Generate release ZIP checksum
         shell: pwsh
