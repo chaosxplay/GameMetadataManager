@@ -556,9 +556,9 @@ public static class ArtworkSourceClient
             var bootContentFound = false;
             for (var i = 0; i < contentCount; i++)
             {
-                var record = records.AsSpan(i * 0x30, 0x30);
-                var contentIndex = BinaryPrimitives.ReadUInt16BigEndian(record.Slice(4, 2));
-                var contentSize = BinaryPrimitives.ReadUInt64BigEndian(record.Slice(8, 8));
+                var recordOffset = i * 0x30;
+                var contentIndex = BinaryPrimitives.ReadUInt16BigEndian(records.AsSpan(recordOffset + 4, 2));
+                var contentSize = BinaryPrimitives.ReadUInt64BigEndian(records.AsSpan(recordOffset + 8, 8));
                 if (contentIndex == bootIndex)
                 {
                     bootContentFound = true;
