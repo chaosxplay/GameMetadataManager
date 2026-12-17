@@ -9,7 +9,7 @@ name: "Windows Build"
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Optional release tag to publish after a successful build (for example v0.1.1)'
+        description: 'Optional release tag to publish after a successful build (for example v1.0.0)'
         required: false
         type: string
       test_sigstore:
