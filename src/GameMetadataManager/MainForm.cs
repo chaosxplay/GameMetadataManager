@@ -3421,7 +3421,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
                     game.Players, game.Rating, game.Overview, game.ReleaseDate, "",
-                    game.AlternateTitles?.ToArray() ?? [], [])).ToArray(),
+                    game.AlternateTitles?.ToArray() ?? [], [],
+                    game.CountryVersion, game.LanguageVersion)).ToArray(),
                 searchTerm, provider,
                 GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId));
             if (selected is null) return null;
