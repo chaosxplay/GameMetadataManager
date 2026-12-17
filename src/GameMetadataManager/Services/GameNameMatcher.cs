@@ -237,11 +237,6 @@ public static class GameNameMatcher
     }
 
     /// <summary>
-    /// Requires sequel/installment markers to agree between the requested
-    /// title and a candidate. Supports Arabic numbers, ordinal numbers,
-    /// common Roman numerals, and 2K-series identifiers.
-    /// </summary>
-    /// <summary>
     /// Prevents a title from matching a different numbered installment.
     /// Arabic numbers, ordinal numbers, common Roman numerals, and 2K-series
     /// identifiers are compared pairwise so every provider uses the same rule.
