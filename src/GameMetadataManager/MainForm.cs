@@ -1525,9 +1525,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 var provider = GetActiveMetadataProvider();
                 SetCurrentGamelistPath("");
+                // Restoring a ROM folder at startup should not interrupt the user
+                // with an informational dialog when this provider has no gamelist yet.
+                // Keep the explanation in the runtime log and show the empty-file state in the UI.
                 Log(UiText.Format("MainForm_Message_086", provider));
-                ShowMessage(this, UiText.Format("MainForm_Message_086", provider),
-                    UiText.Get("Legacy_0488"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
                     _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
