@@ -501,7 +501,7 @@ public static class ArtworkSourceClient
         var raw = Convert.ToHexString(header.AsSpan(0x0C, 4));
         var code = System.Text.Encoding.ASCII.GetString(header, 0x0C, 4).ToUpperInvariant();
         if (!Regex.IsMatch(code, "^[A-Z0-9]{4}$"))
-            throw new InvalidDataException(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_007", romPath, extension, stream.Length, raw, code));
+            throw new InvalidDataException(GameMetadataManager.UiText.Format("ArtworkSourceClient_Message_007", romPath, extension, new FileInfo(romPath).Length, raw, code));
         return code;
     }
 
