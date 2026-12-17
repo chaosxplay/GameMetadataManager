@@ -19,7 +19,6 @@ public static class RomArchiveSupport
 
     private static string[] GetSupportedExtensions() =>
         PlatformDefinition.All.SelectMany(platform => platform.Extensions)
-            .Append(".zip")
             .ToHashSet(StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
