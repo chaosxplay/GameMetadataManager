@@ -326,16 +326,40 @@ public sealed class LaunchBoxClient : IDisposable
         GameMetadata game, HttpClient http, CancellationToken cancellationToken = default,
         string? searchTitleOverride = null)
     {
+        if (!string.IsNullOrWhiteSpace(searchTitleOverride))
+            return await LookupByTitleAsync(game, http, cancellationToken, searchTitleOverride);
+
+        // The archive filename is the authoritative game title. Only if that
+        // lookup fails do we try the single contained ROM filename as fallback.
+        var outerTitle = Path.GetFileNameWithoutExtension(
+            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+        if (string.IsNullOrWhiteSpace(outerTitle)) outerTitle = game.Name;
+        var match = await LookupByTitleAsync(game, http, cancellationToken, outerTitle);
+        if (match is not null) return match;
+
+        var innerFileName = RomArchiveSupport.GetSingleRomEntryFileName(game.RomPath);
+        if (string.IsNullOrWhiteSpace(innerFileName)) return null;
+        var innerTitle = Path.GetFileNameWithoutExtension(innerFileName);
+        if (string.IsNullOrWhiteSpace(innerTitle) ||
+            GameNameMatcher.NormalizeTitle(innerTitle).Equals(
+                GameNameMatcher.NormalizeTitle(outerTitle), StringComparison.Ordinal))
+            return null;
+        return await LookupByTitleAsync(game, http, cancellationToken, innerTitle);
+    }
+
+    private async Task<LaunchBoxGame?> LookupByTitleAsync(
+        GameMetadata game, HttpClient http, CancellationToken cancellationToken,
+        string? searchTitleOverride)
+    {
         var databasePath = await EnsureDatabaseAsync(http, cancellationToken);
         var platformDefinition = PlatformDefinition.All.FirstOrDefault(item =>
             item.Id.Equals(game.PlatformId, StringComparison.OrdinalIgnoreCase));
         var platform = ProviderPlatformMappings.GetLaunchBoxName(
             game.PlatformId, platformDefinition?.DisplayName ?? game.PlatformId);
-        var archiveEntryName = RomArchiveSupport.GetSingleRomEntryFileName(game.RomPath);
         var title = !string.IsNullOrWhiteSpace(searchTitleOverride)
             ? searchTitleOverride.Trim()
-            : Path.GetFileNameWithoutExtension(archiveEntryName ??
-                (string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName));
+            : Path.GetFileNameWithoutExtension(
+                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(title)) title = game.Name;
 
         var titleCandidates = GameNameMatcher.BuildTitleCandidates(title);
