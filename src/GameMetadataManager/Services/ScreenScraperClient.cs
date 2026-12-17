@@ -208,7 +208,9 @@ public sealed class ScreenScraperClient : IDisposable
             throw new FileNotFoundException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_011"), game.RomPath);
 
         // Hashes are calculated internally for matching; no standalone hash UI or user action is exposed.
-        var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken);
+        // ScreenScraper's established ZIP path hashes the archive itself; keep its
+        // original hash and size semantics while other providers can hash payloads.
+        var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken, hashArchiveContainer: true);
         game.FileSizeBytes = hashes.SizeBytes;
 
         var query = BuildQuery(credentials, includeUser: true);
