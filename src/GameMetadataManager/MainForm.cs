@@ -3577,14 +3577,36 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 matches.Count, results.Count - beforeCount, results.Count));
         }
 
-        var relevant = results.Where(candidate => GameNameMatcher.IsPlausibleCandidate(
-            searchTerms,
-            (candidate.AlternateTitles ?? Array.Empty<string>()).Append(candidate.Title))).ToArray();
+        // Numeric sequel markers are part of a game's identity. Fuzzy containment
+        // scoring alone makes "SteamWorld Dig" and "SteamWorld Dig 2" look like
+        // near-duplicates, so require the canonical ROM title and a candidate
+        // title/alias to carry the same numeric-token signature.
+        var canonicalNumericSignature = GetNumericTitleSignature(canonical);
+        var relevant = results.Where(candidate =>
+        {
+            var candidateTitles = (candidate.AlternateTitles ?? Array.Empty<string>())
+                .Append(candidate.Title)
+                .Where(title => !string.IsNullOrWhiteSpace(title))
+                .ToArray();
+            // Use the provider's primary title for sequel identity. An alias may
+            // omit the sequel number (or contain a generic base title), which must
+            // not allow "SteamWorld Dig 2" back into the original game's results.
+            var hasCompatibleNumbering =
+                GetNumericTitleSignature(candidate.Title) == canonicalNumericSignature;
+            return hasCompatibleNumbering &&
+                   GameNameMatcher.IsPlausibleCandidate(searchTerms, candidateTitles);
+        }).ToArray();
+
         return relevant
             .OrderByDescending(candidate => GameNameMatcher.ScoreBest(
                 searchTerms, (candidate.AlternateTitles ?? Array.Empty<string>()).Append(candidate.Title)))
             .ThenBy(candidate => candidate.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
+
+        static string GetNumericTitleSignature(string title) =>
+            string.Join(" ", System.Text.RegularExpressions.Regex.Matches(
+                    GameNameMatcher.CleanTitle(title), @"(?<!\p{L})\d+(?!\p{L})")
+                .Select(match => match.Value));
     }
 
     private ScreenScraperGame? SelectExternalCandidate(
