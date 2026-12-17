@@ -2289,9 +2289,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             existingPath ??= FindExistingMediaFile(mediaFolder,
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
                 media.Key);
-            if (game.Media.TryGetValue(media.Key, out storedPath) && existingPath is null &&
-                !string.IsNullOrWhiteSpace(storedPath))
-                Log(UiText.Format("MainForm_Message_051", game.Name, media.Key));
             if (existingPath is not null)
             {
                 game.Media[media.Key] = existingPath;
@@ -3356,17 +3353,30 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             IReadOnlyDictionary<string, string> media =
                 new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var matchedTitle = steamGridSearchTitle;
-            foreach (var titleCandidate in GameNameMatcher.BuildSearchTerms(
-                original, steamGridSearchTitle, platformId))
+            SteamGridDbAmbiguousMatchException? ambiguity = null;
+            var titleCandidates = GameNameMatcher.BuildSearchTerms(
+                original, steamGridSearchTitle, platformId);
+            foreach (var titleCandidate in titleCandidates)
             {
-                media = await client.GetSteamGridMediaAsync(
-                    titleCandidate, apiKey, categories, cancellationToken);
+                try
+                {
+                    media = await client.GetSteamGridMediaAsync(
+                        titleCandidate, apiKey, categories, cancellationToken, titleCandidates);
+                }
+                catch (SteamGridDbAmbiguousMatchException ex)
+                {
+                    // A broad autocomplete query may be ambiguous while a
+                    // later ROM/title variant returns a decisive match.
+                    ambiguity ??= ex;
+                    continue;
+                }
                 if (media.Count == 0) continue;
                 matchedTitle = titleCandidate;
                 if (!titleCandidate.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
                     Log(UiText.Format("MainForm_Message_100", steamGridSearchTitle, titleCandidate));
                 break;
             }
+            if (media.Count == 0 && ambiguity is not null) throw ambiguity;
             if (media.Count == 0) return null;
             return new ExternalScrapeResult(
                 "steamgriddb:" + Path.GetFileNameWithoutExtension(original.FileName),

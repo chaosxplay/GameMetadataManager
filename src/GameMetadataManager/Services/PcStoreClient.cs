@@ -145,7 +145,8 @@ public sealed class PcStoreClient : IDisposable
 
     public async Task<IReadOnlyDictionary<string, string>> GetSteamGridMediaAsync(
         string title, string apiKey, IReadOnlyCollection<string> selectedCategories,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IReadOnlyCollection<string>? comparisonTitles = null)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0844"));
@@ -165,13 +166,48 @@ public sealed class PcStoreClient : IDisposable
         if (data.ValueKind != JsonValueKind.Array || data.GetArrayLength() == 0)
             return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        var candidates = data.EnumerateArray().ToArray();
+        var candidates = data.EnumerateArray()
+            .Where(item => !string.IsNullOrWhiteSpace(ReadString(item, "id")) &&
+                           !string.IsNullOrWhiteSpace(ReadString(item, "name")))
+            .ToArray();
+        if (candidates.Length == 0)
+            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        // Prefer an exact normalized title. Autocomplete may return several
+        // legitimate variants (subtitle punctuation, regional naming, etc.),
+        // so only fall back to fuzzy matching when one candidate is clearly
+        // ahead of the others. Compare against the ROM filename and all known
+        // title variants, not just the current autocomplete query.
+        var comparisonTerms = (comparisonTitles ?? [title])
+            .Append(title)
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
         var normalizedTitle = GameNameMatcher.NormalizeTitle(title);
         var exactMatches = candidates.Where(item =>
             GameNameMatcher.NormalizeTitle(ReadString(item, "name")) == normalizedTitle).ToArray();
-        if (exactMatches.Length == 0 && candidates.Length > 1)
-            throw new InvalidOperationException(GameMetadataManager.UiText.Get("PcStoreClient_Message_002"));
-        var selected = exactMatches.Length > 0 ? exactMatches[0] : candidates[0];
+
+        JsonElement selected;
+        if (exactMatches.Length > 0)
+        {
+            selected = exactMatches[0];
+        }
+        else
+        {
+            var ranked = candidates
+                .Select(item => (Item: item, Name: ReadString(item, "name"),
+                    Score: GameNameMatcher.ScoreBest(comparisonTerms, [ReadString(item, "name")])))
+                .OrderByDescending(item => item.Score)
+                .ToArray();
+            var best = ranked[0];
+            var runnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0;
+            var clearlyBest = best.Score >= 0.86 && best.Score - runnerUpScore >= 0.08;
+            var soleStrongCandidate = ranked.Length == 1 && best.Score >= 0.90;
+            if (!clearlyBest && !soleStrongCandidate)
+                throw new SteamGridDbAmbiguousMatchException(GameMetadataManager.UiText.Get("PcStoreClient_Message_002"));
+            selected = best.Item;
+        }
+
         var gameId = ReadString(selected, "id");
         if (string.IsNullOrWhiteSpace(gameId)) return new Dictionary<string, string>();
 
@@ -261,6 +297,9 @@ public sealed class PcStoreClient : IDisposable
 
     public void Dispose() => _http.Dispose();
 }
+
+public sealed class SteamGridDbAmbiguousMatchException(string message)
+    : InvalidOperationException(message);
 
 public sealed record PcStoreCandidate(string Id, string Name, string Source);
 public sealed record PcStoreGame(
