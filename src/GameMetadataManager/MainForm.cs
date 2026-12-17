@@ -1521,6 +1521,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             else if (!string.IsNullOrWhiteSpace(_currentGamelistPath))
             {
                 var provider = GetActiveMetadataProvider();
+                SetCurrentGamelistPath("");
                 Log(UiText.Format("MainForm_Message_086", provider));
                 ShowMessage(this, UiText.Format("MainForm_Message_086", provider),
                     UiText.Get("Legacy_0488"), MessageBoxButtons.OK, MessageBoxIcon.Information);
