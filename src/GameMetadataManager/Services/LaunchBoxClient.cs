@@ -398,12 +398,16 @@ public sealed class LaunchBoxClient : IDisposable
             command.Parameters.AddWithValue("$title", title);
             AddParameters(command, "$name", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(cancellationToken))
             {
-                match = ReadGame(reader);
+                var candidate = ReadGame(reader);
+                if (!GameNameMatcher.HasCompatibleSequelMarkers(title, candidate.Name))
+                    continue;
+                match = candidate;
                 matchMethod = GameMetadataManager.UiText.Get("Legacy_0829");
                 matchedTitle = match.Name;
                 matchScore = 1d;
+                break;
             }
         }
 
@@ -427,12 +431,16 @@ public sealed class LaunchBoxClient : IDisposable
             command.Parameters.AddWithValue("$platform", platform);
             AddParameters(command, "$alias", alternateNormalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(cancellationToken))
             {
-                match = ReadGame(reader);
+                var candidate = ReadGame(reader);
+                if (!GameNameMatcher.HasCompatibleSequelMarkers(title, candidate.Name))
+                    continue;
+                match = candidate;
                 matchMethod = GameMetadataManager.UiText.Get("Legacy_0830");
                 matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
                 matchScore = 1d;
+                break;
             }
         }
 
@@ -454,12 +462,16 @@ public sealed class LaunchBoxClient : IDisposable
             command.Parameters.AddWithValue("$platform", platform);
             AddParameters(command, "$name", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(cancellationToken))
             {
-                match = ReadGame(reader);
+                var candidate = ReadGame(reader);
+                if (!GameNameMatcher.HasCompatibleSequelMarkers(title, candidate.Name))
+                    continue;
+                match = candidate;
                 matchMethod = GameMetadataManager.UiText.Get("Legacy_0831");
                 matchedTitle = match.Name;
                 matchScore = 1d;
+                break;
             }
         }
 
@@ -483,12 +495,16 @@ public sealed class LaunchBoxClient : IDisposable
             command.Parameters.AddWithValue("$platform", platform);
             AddParameters(command, "$alias", alternateNormalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(cancellationToken))
             {
-                match = ReadGame(reader);
+                var candidate = ReadGame(reader);
+                if (!GameNameMatcher.HasCompatibleSequelMarkers(title, candidate.Name))
+                    continue;
+                match = candidate;
                 matchMethod = GameMetadataManager.UiText.Get("Legacy_0832");
                 matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
                 matchScore = 1d;
+                break;
             }
         }
 
