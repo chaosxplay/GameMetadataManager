@@ -57,10 +57,14 @@ public static class GameNameMatcher
             }
         }
 
+        var romPath = string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath;
         var romName = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         Add(fallbackSearchTerm);
         Add(romName);
+        var innerRomFileName = RomArchiveSupport.GetSingleRomEntryFileName(romPath);
+        if (!string.IsNullOrWhiteSpace(innerRomFileName))
+            Add(Path.GetFileNameWithoutExtension(innerRomFileName));
         Add(game.Name);
 
         if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
