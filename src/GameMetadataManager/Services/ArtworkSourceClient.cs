@@ -357,7 +357,7 @@ public static class ArtworkSourceClient
                 throw new InvalidDataException(GameMetadataManager.UiText.Format(
                     "GameTDB_PlatformMismatch", extension));
             console = "3ds";
-            gameId = await ReadThreeDsTitleIdAsync(game.RomPath, cancellationToken);
+            gameId = await ReadThreeDsGameCodeAsync(game.RomPath, cancellationToken);
         }
         else if (platformId.Equals("wii", StringComparison.OrdinalIgnoreCase) ||
                  platformId.Equals("gc", StringComparison.OrdinalIgnoreCase) ||
@@ -377,7 +377,7 @@ public static class ArtworkSourceClient
                 platformId.ToLowerInvariant() switch
                 {
                     "nds" => "GameTDB_InvalidNdsGameCode",
-                    "3ds" => "GameTDB_Invalid3dsTitleId",
+                    "3ds" => "GameTDB_Invalid3dsGameCode",
                     "wii" or "gc" or "gamecube" => "GameTDB_InvalidDiscId",
                     _ => "GameTDB_UnsupportedPlatform"
                 }));
@@ -493,7 +493,7 @@ public static class ArtworkSourceClient
         return code;
     }
 
-    private static async Task<string> ReadThreeDsTitleIdAsync(
+    private static async Task<string> ReadThreeDsGameCodeAsync(
         string romPath, CancellationToken cancellationToken)
     {
         if (!File.Exists(romPath)) return "";
@@ -501,25 +501,27 @@ public static class ArtworkSourceClient
         await using var stream = new FileStream(romPath, FileMode.Open, FileAccess.Read, FileShare.Read,
             4096, FileOptions.Asynchronous | FileOptions.RandomAccess);
 
-        byte[] titleId;
+        long ncchOffset;
         if (extension.Equals(".cia", StringComparison.OrdinalIgnoreCase))
         {
-            // CIA header: header, certificate chain, ticket, then TMD. TMD Title ID
-            // follows its signature, issuer, version/CRL fields and system version.
-            var header = new byte[0x20];
-            if (stream.Length < header.Length) return "";
-            await stream.ReadExactlyAsync(header, cancellationToken);
-            var headerSize = BitConverter.ToUInt32(header, 0);
-            var certSize = BitConverter.ToUInt32(header, 4);
-            var ticketSize = BitConverter.ToUInt32(header, 8);
-            var tmdSize = BitConverter.ToUInt32(header, 12);
-            if (headerSize < 0x20 || tmdSize < 0x160) return "";
+            // A CIA contains one or more NCCH content files after its TMD.
+            // Use the TMD boot index to locate the executable content, then
+            // read the NCCH product code used by GameTDB (not the 64-bit Title ID).
+            var ciaHeader = new byte[0x20];
+            if (stream.Length < ciaHeader.Length) return "";
+            await stream.ReadExactlyAsync(ciaHeader, cancellationToken);
+            var headerSize = BinaryPrimitives.ReadUInt32LittleEndian(ciaHeader.AsSpan(0, 4));
+            var certSize = BinaryPrimitives.ReadUInt32LittleEndian(ciaHeader.AsSpan(4, 4));
+            var ticketSize = BinaryPrimitives.ReadUInt32LittleEndian(ciaHeader.AsSpan(8, 4));
+            var tmdSize = BinaryPrimitives.ReadUInt32LittleEndian(ciaHeader.AsSpan(12, 4));
+            if (headerSize < 0x20 || tmdSize < 0x100) return "";
+
             var tmdOffset = Align64(headerSize) + Align64(certSize) + Align64(ticketSize);
-            if (tmdOffset < 0 || tmdOffset + 0x260 > stream.Length) return "";
+            if (tmdOffset < 0 || tmdOffset + 4 > stream.Length) return "";
             stream.Position = tmdOffset;
-            var tmdHeader = new byte[0x260];
-            await stream.ReadExactlyAsync(tmdHeader, cancellationToken);
-            var signatureType = BinaryPrimitives.ReadUInt32BigEndian(tmdHeader.AsSpan(0, 4));
+            var signatureTypeBytes = new byte[4];
+            await stream.ReadExactlyAsync(signatureTypeBytes, cancellationToken);
+            var signatureType = BinaryPrimitives.ReadUInt32BigEndian(signatureTypeBytes);
             var signatureSize = signatureType switch
             {
                 0x00010000 => 0x200, // RSA-4096
@@ -528,24 +530,65 @@ public static class ArtworkSourceClient
                 _ => 0
             };
             if (signatureSize == 0) return "";
-            var titleIdOffset = 4 + signatureSize + 0x40 + 4 + 8;
-            if (titleIdOffset + 8 > tmdHeader.Length || tmdSize < titleIdOffset + 8) return "";
-            titleId = tmdHeader.AsSpan(titleIdOffset, 8).ToArray();
+
+            var bodyOffset = 4L + signatureSize;
+            var contentCountOffset = bodyOffset + 0x9E;
+            var bootIndexOffset = bodyOffset + 0xA0;
+            var recordsOffset = bodyOffset + 0xA4;
+            if (recordsOffset > tmdSize || contentCountOffset + 2 > tmdSize ||
+                bootIndexOffset + 2 > tmdSize) return "";
+
+            var tmdPrefix = new byte[checked((int)(recordsOffset))];
+            stream.Position = tmdOffset;
+            await stream.ReadExactlyAsync(tmdPrefix, cancellationToken);
+            var contentCount = BinaryPrimitives.ReadUInt16BigEndian(
+                tmdPrefix.AsSpan((int)contentCountOffset, 2));
+            var bootIndex = BinaryPrimitives.ReadUInt16BigEndian(
+                tmdPrefix.AsSpan((int)bootIndexOffset, 2));
+            if (contentCount == 0 || contentCount > 4096 ||
+                recordsOffset + (long)contentCount * 0x30 > tmdSize) return "";
+
+            var records = new byte[contentCount * 0x30];
+            stream.Position = tmdOffset + recordsOffset;
+            await stream.ReadExactlyAsync(records, cancellationToken);
+
+            ulong precedingContentSize = 0;
+            var bootContentFound = false;
+            for (var i = 0; i < contentCount; i++)
+            {
+                var record = records.AsSpan(i * 0x30, 0x30);
+                var contentIndex = BinaryPrimitives.ReadUInt16BigEndian(record.Slice(4, 2));
+                var contentSize = BinaryPrimitives.ReadUInt64BigEndian(record.Slice(8, 8));
+                if (contentIndex == bootIndex)
+                {
+                    bootContentFound = true;
+                    break;
+                }
+                if (contentIndex < bootIndex)
+                {
+                    if (contentSize > long.MaxValue || precedingContentSize > (ulong)long.MaxValue - contentSize)
+                        return "";
+                    precedingContentSize += (contentSize + 0x3FUL) & ~0x3FUL;
+                }
+            }
+            if (!bootContentFound || precedingContentSize > long.MaxValue) return "";
+
+            var contentBase = tmdOffset + Align64(tmdSize);
+            // CIA content files are individually aligned to 64-byte boundaries.
+            ncchOffset = contentBase + (long)precedingContentSize;
         }
         else
         {
-            // A retail .3ds/.cci is an NCSD container. Its 0x108 field is a
-            // media ID, not the game's Title ID. Read partition 0's NCCH
-            // Program ID at partitionOffset + 0x118 instead.
+            // A retail .3ds/.cci is an NCSD container. The first partition
+            // contains the NCCH header; raw .cxi files start with NCCH at 0x100.
             if (stream.Length < 0x130) return "";
             var header = new byte[0x130];
             stream.Position = 0;
             await stream.ReadExactlyAsync(header, cancellationToken);
             var magic = System.Text.Encoding.ASCII.GetString(header, 0x100, 4);
-            long ncchOffset;
             if (magic == "NCSD")
             {
-                var partitionOffsetUnits = BitConverter.ToUInt32(header, 0x120);
+                var partitionOffsetUnits = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(0x120, 4));
                 ncchOffset = (long)partitionOffsetUnits * 0x200;
                 if (ncchOffset == 0) ncchOffset = 0x4000;
             }
@@ -557,17 +600,22 @@ public static class ArtworkSourceClient
             {
                 return "";
             }
-
-            var programIdOffset = ncchOffset + 0x118;
-            if (programIdOffset < 0 || programIdOffset + 8 > stream.Length) return "";
-            stream.Position = programIdOffset;
-            titleId = new byte[8];
-            await stream.ReadExactlyAsync(titleId, cancellationToken);
-            Array.Reverse(titleId);
         }
 
-        var value = Convert.ToHexString(titleId);
-        return Regex.IsMatch(value, "^[0-9A-F]{16}$") && value != "0000000000000000" ? value : "";
+        // GameTDB's 3DS database keys are the four-character suffix of the
+        // NCCH product code (for example CTR-P-AJAE), located at NCCH + 0x150.
+        // The 64-bit Program ID at NCCH + 0x118 is not a GameTDB ID.
+        var productCodeOffset = ncchOffset + 0x150;
+        if (productCodeOffset < 0 || productCodeOffset + 0x10 > stream.Length) return "";
+        stream.Position = productCodeOffset;
+        var productCodeBytes = new byte[0x10];
+        await stream.ReadExactlyAsync(productCodeBytes, cancellationToken);
+        var productCode = System.Text.Encoding.ASCII.GetString(productCodeBytes)
+            .TrimEnd('\0', ' ', '\t', '\r', '\n').ToUpperInvariant();
+        var match = Regex.Match(productCode, @"([A-Z0-9]{4})$");
+        if (!match.Success) return "";
+        var gameCode = match.Groups[1].Value;
+        return gameCode == "CTAP" ? "" : gameCode;
     }
 
     private static long Align64(uint value) => ((long)value + 0x3F) & ~0x3F;
