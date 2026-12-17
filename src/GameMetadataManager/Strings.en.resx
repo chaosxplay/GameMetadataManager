@@ -1452,4 +1452,5 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Region_World" xml:space="preserve"><value>World</value></data>
   <data name="SourceSettings_Region_USA" xml:space="preserve"><value>USA</value></data>
   <data name="SourceSettings_Region_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="ProviderGamelist_NoMetadata" xml:space="preserve"><value>The {0} source did not return any game metadata, so no gamelist.xml will be created in that provider's folder.</value></data>
 </root>
