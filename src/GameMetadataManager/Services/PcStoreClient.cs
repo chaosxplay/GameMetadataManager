@@ -143,10 +143,8 @@ public sealed class PcStoreClient : IDisposable
             developers, publishers, release, genreNames, "", "", media);
     }
 
-    public async Task<IReadOnlyDictionary<string, string>> GetSteamGridMediaAsync(
-        string title, string apiKey, IReadOnlyCollection<string> selectedCategories,
-        CancellationToken cancellationToken = default,
-        IReadOnlyCollection<string>? comparisonTitles = null)
+    public async Task<IReadOnlyList<PcStoreCandidate>> SearchSteamGridGamesAsync(
+        string title, string apiKey, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0844"));
@@ -163,53 +161,23 @@ public sealed class PcStoreClient : IDisposable
         using var document = await JsonDocument.ParseAsync(
             await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
         var data = GetProperty(document.RootElement, "data");
-        if (data.ValueKind != JsonValueKind.Array || data.GetArrayLength() == 0)
-            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (data.ValueKind != JsonValueKind.Array) return [];
 
-        var candidates = data.EnumerateArray()
-            .Where(item => !string.IsNullOrWhiteSpace(ReadString(item, "id")) &&
-                           !string.IsNullOrWhiteSpace(ReadString(item, "name")))
+        return data.EnumerateArray()
+            .Select(item => new PcStoreCandidate(ReadString(item, "id"), ReadString(item, "name"), "SteamGridDB"))
+            .Where(item => !string.IsNullOrWhiteSpace(item.Id) && !string.IsNullOrWhiteSpace(item.Name))
+            .GroupBy(item => item.Id, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
             .ToArray();
-        if (candidates.Length == 0)
-            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    }
 
-        // Prefer an exact normalized title. Autocomplete may return several
-        // legitimate variants (subtitle punctuation, regional naming, etc.),
-        // so only fall back to fuzzy matching when one candidate is clearly
-        // ahead of the others. Compare against the ROM filename and all known
-        // title variants, not just the current autocomplete query.
-        var comparisonTerms = (comparisonTitles ?? [title])
-            .Append(title)
-            .Where(value => !string.IsNullOrWhiteSpace(value))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        var normalizedTitle = GameNameMatcher.NormalizeTitle(title);
-        var exactMatches = candidates.Where(item =>
-            GameNameMatcher.NormalizeTitle(ReadString(item, "name")) == normalizedTitle).ToArray();
-
-        JsonElement selected;
-        if (exactMatches.Length > 0)
-        {
-            selected = exactMatches[0];
-        }
-        else
-        {
-            var ranked = candidates
-                .Select(item => (Item: item, Name: ReadString(item, "name"),
-                    Score: GameNameMatcher.ScoreBest(comparisonTerms, [ReadString(item, "name")])))
-                .OrderByDescending(item => item.Score)
-                .ToArray();
-            var best = ranked[0];
-            var runnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0;
-            var clearlyBest = best.Score >= 0.86 && best.Score - runnerUpScore >= 0.08;
-            var soleStrongCandidate = ranked.Length == 1 && best.Score >= 0.90;
-            if (!clearlyBest && !soleStrongCandidate)
-                throw new SteamGridDbAmbiguousMatchException(GameMetadataManager.UiText.Get("PcStoreClient_Message_002"));
-            selected = best.Item;
-        }
-
-        var gameId = ReadString(selected, "id");
-        if (string.IsNullOrWhiteSpace(gameId)) return new Dictionary<string, string>();
+    public async Task<IReadOnlyDictionary<string, string>> GetSteamGridMediaByGameIdAsync(
+        string gameId, string apiKey, IReadOnlyCollection<string> selectedCategories,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(apiKey))
+            throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0844"));
+        if (string.IsNullOrWhiteSpace(gameId)) return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var categories = selectedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);

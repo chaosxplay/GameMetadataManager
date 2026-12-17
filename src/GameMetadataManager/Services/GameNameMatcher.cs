@@ -186,8 +186,23 @@ public static class GameNameMatcher
     /// as a related result for "Exit 2").
     /// </summary>
     public static bool IsPlausibleCandidate(
+        IEnumerable<string> searchTerms, string primarySearchTitle,
+        string primaryCandidateTitle, IEnumerable<string> candidateTitles)
+    {
+        var terms = searchTerms.Where(value => !string.IsNullOrWhiteSpace(value)).ToArray();
+        if (string.IsNullOrWhiteSpace(primarySearchTitle) ||
+            !HasCompatibleSequelMarkers(primarySearchTitle, primaryCandidateTitle))
+            return false;
+        return IsPlausibleCandidate(terms, candidateTitles);
+    }
+
+    public static bool IsPlausibleCandidate(
         IEnumerable<string> searchTerms, IEnumerable<string> candidateTitles)
     {
+        // Keep sequel/installment identity intact. A title containing "2" or
+        // "II" must not be treated as a match for the first game, and vice versa.
+        // This is especially important for artwork databases whose autocomplete
+        // endpoint also returns loosely related franchise entries.
         var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "the", "and", "for", "with", "from", "into", "onto", "over",
@@ -205,6 +220,7 @@ public static class GameNameMatcher
             var querySet = queryTokens.ToHashSet(StringComparer.Ordinal);
             foreach (var title in candidateTitles.Where(value => !string.IsNullOrWhiteSpace(value)))
             {
+                if (!HasCompatibleSequelMarkers(term, title)) continue;
                 if (Score(term, title) >= 0.88) return true;
                 var candidateTokens = MeaningfulTokens(title, ignored);
                 if (candidateTokens.Length == 0) continue;
@@ -220,8 +236,50 @@ public static class GameNameMatcher
         return false;
     }
 
+    /// <summary>
+    /// Prevents a title from matching a different numbered installment.
+    /// Arabic numbers, ordinal numbers, common Roman numerals, and 2K-series
+    /// identifiers are compared pairwise so every provider uses the same rule.
+    /// </summary>
+    public static bool HasCompatibleSequelMarkers(string requestedTitle, string candidateTitle)
+    {
+        static HashSet<string> Extract(string value)
+        {
+            var tokens = Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\p{L}\p{N}]+")
+                .Where(token => token.Length > 0).ToArray();
+            var markers = new HashSet<string>(StringComparer.Ordinal);
+            for (var index = 0; index < tokens.Length; index++)
+            {
+                var token = tokens[index];
+                if (Regex.IsMatch(token, @"^\d+(?:st|nd|rd|th)?$"))
+                {
+                    markers.Add(Regex.Match(token, @"^\d+").Value);
+                    continue;
+                }
+                if (Regex.IsMatch(token, @"^2k\d{2,4}$"))
+                {
+                    markers.Add(token);
+                    continue;
+                }
+                if (index > 0 && token is ("ii" or "iii" or "iv" or "v" or "vi" or "vii" or "viii" or "ix" or "x"))
+                {
+                    markers.Add(token switch
+                    {
+                        "ii" => "2", "iii" => "3", "iv" => "4", "v" => "5",
+                        "vi" => "6", "vii" => "7", "viii" => "8", "ix" => "9",
+                        "x" => "10", _ => token
+                    });
+                }
+            }
+            return markers;
+        }
+
+        return Extract(requestedTitle).SetEquals(Extract(candidateTitle));
+    }
+
     public static double Score(string left, string right)
     {
+        if (!HasCompatibleSequelMarkers(left, right)) return 0;
         var a = NormalizeTitle(left);
         var b = NormalizeTitle(right);
         if (a.Length == 0 || b.Length == 0) return 0;
