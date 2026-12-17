@@ -2988,18 +2988,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (string.IsNullOrWhiteSpace(platformId)) return false;
 
         var targetPath = AppPaths.GetGamelistPath(platformId, provider);
-        if (!string.IsNullOrWhiteSpace(_currentGamelistPath))
-        {
-            var platformRoot = Path.GetFullPath(AppPaths.GetPlatformDirectory(platformId))
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
-                Path.DirectorySeparatorChar;
-            var currentFullPath = Path.GetFullPath(_currentGamelistPath);
-            var currentIsCustom = !currentFullPath.StartsWith(
-                platformRoot, StringComparison.OrdinalIgnoreCase);
-            if (currentFullPath.Equals(Path.GetFullPath(targetPath),
-                StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
+        if (!string.IsNullOrWhiteSpace(_currentGamelistPath) &&
+            Path.GetFullPath(_currentGamelistPath).Equals(
+                Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+            return true;
 
         if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
         {
