@@ -15,7 +15,7 @@ public static class RomArchiveSupport
 
     private static bool IsUsableEntry(ZipArchiveEntry entry) =>
         !string.IsNullOrWhiteSpace(entry.Name) &&
-        !entry.FullName.Split('/', '\\\\').Any(IgnoredArchivePathSegments.Contains);
+        !entry.FullName.Split('/', (char)92).Any(IgnoredArchivePathSegments.Contains);
 
     private static string[] GetSupportedExtensions() =>
         PlatformDefinition.All.SelectMany(platform => platform.Extensions)
