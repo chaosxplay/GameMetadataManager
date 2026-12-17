@@ -3602,7 +3602,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         static string GetNumericTitleSignature(string title) =>
             string.Join(" ", System.Text.RegularExpressions.Regex.Matches(
-                    GameNameMatcher.CleanTitle(title), @"(?<!\\p{L})\\d+(?!\\p{L})")
+                    GameNameMatcher.CleanTitle(title), @"(?<!\p{L})\d+(?!\p{L})")
                 .Select(match => match.Value));
     }
 
