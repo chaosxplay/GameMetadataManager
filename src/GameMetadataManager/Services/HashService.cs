@@ -23,6 +23,7 @@ public static class HashService
             .Where(entry => !string.IsNullOrWhiteSpace(entry.Name))
             .Where(entry => !entry.FullName.Split('/').Any(segment =>
                 segment.Equals("__MACOSX", StringComparison.OrdinalIgnoreCase)))
+            .Where(entry => !Path.GetExtension(entry.Name).Equals(".zip", StringComparison.OrdinalIgnoreCase))
             .Where(entry => PlatformDefinition.All.Any(platform =>
                 platform.Extensions.Contains(Path.GetExtension(entry.Name), StringComparer.OrdinalIgnoreCase)))
             .ToArray() ?? [];
