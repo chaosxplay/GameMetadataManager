@@ -202,34 +202,39 @@ public sealed class TheGamesDbClient : IDisposable
     private static string InferLanguageFromCountry(string country)
     {
         var normalized = country.Trim().ToLowerInvariant();
-        return normalized switch
+        var cultureNames = normalized switch
         {
             "united states" or "united states of america" or "usa" or
             "united kingdom" or "great britain" or "uk" or
-            "australia" or "new zealand" or "ireland" => "English",
-            "canada" => "English / French",
-            "japan" => "Japanese",
-            "south korea" or "korea" => "Korean",
-            "china" => "Chinese (Simplified)",
-            "taiwan" => "Chinese (Traditional)",
-            "hong kong" or "macau" => "Chinese (Traditional) / Cantonese",
-            "france" => "French",
-            "germany" or "austria" => "German",
-            "spain" or "mexico" or "argentina" or "chile" => "Spanish",
-            "brazil" or "portugal" => "Portuguese",
-            "italy" => "Italian",
-            "russia" => "Russian",
-            "netherlands" or "the netherlands" => "Dutch",
-            "sweden" => "Swedish",
-            "norway" => "Norwegian",
-            "denmark" => "Danish",
-            "finland" => "Finnish",
-            "poland" => "Polish",
-            "czech republic" or "czechia" => "Czech",
-            "greece" => "Greek",
-            "turkey" or "türkiye" => "Turkish",
-            _ => ""
+            "australia" or "new zealand" or "ireland" => new[] { "en" },
+            "canada" => new[] { "en", "fr" },
+            "japan" => new[] { "ja" },
+            "south korea" or "korea" => new[] { "ko" },
+            "china" => new[] { "zh-Hans" },
+            "taiwan" => new[] { "zh-Hant" },
+            "hong kong" or "macau" => new[] { "zh-Hant", "yue" },
+            "france" => new[] { "fr" },
+            "germany" or "austria" => new[] { "de" },
+            "spain" or "mexico" or "argentina" or "chile" => new[] { "es" },
+            "brazil" or "portugal" => new[] { "pt" },
+            "italy" => new[] { "it" },
+            "russia" => new[] { "ru" },
+            "netherlands" or "the netherlands" => new[] { "nl" },
+            "sweden" => new[] { "sv" },
+            "norway" => new[] { "no" },
+            "denmark" => new[] { "da" },
+            "finland" => new[] { "fi" },
+            "poland" => new[] { "pl" },
+            "czech republic" or "czechia" => new[] { "cs" },
+            "greece" => new[] { "el" },
+            "turkey" or "türkiye" => new[] { "tr" },
+            _ => Array.Empty<string>()
         };
+        return string.Join(" / ", cultureNames.Select(name =>
+        {
+            try { return System.Globalization.CultureInfo.GetCultureInfo(name).DisplayName; }
+            catch (System.Globalization.CultureNotFoundException) { return name; }
+        }));
     }
 
     public async Task<IReadOnlyList<TheGamesDbImage>> GetImagesAsync(
