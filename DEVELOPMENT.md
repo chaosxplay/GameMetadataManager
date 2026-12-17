@@ -1,0 +1,1058 @@
+# Game Metadata Manager — Development Guide
+
+**项目 / Project:** Game Metadata Manager (GMM)  
+**维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
+**当前稳定版本 / Current stable release:** [v1.0.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)  
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-17
+
+**快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
+
+> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM9”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.0.0 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
+>
+> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM9” conversations. The current main branch, merged pull requests, and v1.0.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
+
+---
+
+# 简体中文
+
+## 1. 项目目标与当前状态
+
+Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携式桌面应用，目标是提供一个可自行维护、可扩展的游戏 ROM 资料管理工具，作为 SkyscraperGUI 的免费开源替代方案。
+
+核心工作流程：
+
+1. 扫描 ROM 目录并识别平台。
+2. 通过用户选择的资料来源查找游戏资料。
+3. 下载该来源实际提供的媒体。
+4. 在来源独立的工作区中查看和编辑资料。
+5. 维护 ES-DE 可使用的 `gamelist.xml`。
+6. 使用本地 RomNameCN 数据或 Gemini API 翻译游戏简介。
+
+**v1.0.0 已正式发布。** 当前主分支已包含发布准备、统一匹配、来源隔离、本地化和发行包校验等工作。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
+
+- [项目首页](https://github.com/chaosxplay/GameMetadataManager)
+- [v1.0.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)
+- [v1.0.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.0.0/GameMetadataManager-win-x64.zip)
+- [发行说明](releases/v1.0.0.md)
+- [隐私政策](PRIVACY.md)
+- [代码签名政策](CODE_SIGNING_POLICY.md)
+
+## 2. 技术与发行架构
+
+### 2.1 技术栈
+
+- C# / .NET 8
+- Windows Forms
+- WebView2：嵌入式视频播放
+- SQLite：LaunchBox 本地索引缓存
+- GitHub Actions：Windows x64 构建、打包、校验与发布
+- Sigstore Cosign：发行 ZIP 的 keyless 签名和验证
+
+### 2.2 启动器与主程序
+
+发行包保留独立启动器和主程序，不采用 .NET single-file 合并：
+
+- `GMM.exe`：根目录启动器，负责启动体验及主程序启动。
+- `App/GameMetadataManager.exe`：Windows Forms 主程序。
+- 启动器与主程序使用项目图标；启动画面资源嵌入启动器。
+- 启动画面保持 PNG alpha 透明通道，显示约 2 秒，启动文字为 `Starting...`。
+- 不显示多余控制台窗口。
+
+### 2.3 发行目录
+
+典型发行目录：
+
+```text
+GameMetadataManager-win-x64/
+├── GMM.exe
+├── App/
+│   └── GameMetadataManager.exe
+├── conf/
+│   ├── gui-settings.json
+│   └── Logs/
+├── GameData/
+└── RomNameCN/
+    └── *.csv
+```
+
+- `conf/gui-settings.json`：用户设置和来源配置。
+- `conf/Logs/`：启动及运行日志，例如 `startup-YYYYMMDD.log`。
+- `GameData/`：平台、来源对应的游戏列表和媒体数据。
+- `RomNameCN/`：随包提供的本地 CSV 名称数据。
+- MAME machine-name index 以压缩资源嵌入主程序，不要求用户运行时下载。
+
+实际数据目录和文件名应以当前发行包及代码为准。
+
+## 3. 主界面与功能边界
+
+主界面采用六个主要页面，顺序固定为：
+
+1. **资料刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
+2. **列表编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
+3. **简介翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini 翻译游戏简介。
+4. **资料来源**：配置资料来源凭据、来源相关选项及区域/版本优先级。
+5. **其他设置**：通用设置，例如代理等。
+6. **关于**：项目 Logo、项目介绍、版本、作者及鸣谢。
+
+界面底部提供运行日志显示区域。
+
+### 3.1 资料刮削
+
+- ROM 目录决定扫描范围；平台通过目录识别并可在平台下拉框中选择。
+- 平台控件是选择列表，不是任意文本输入框。
+- 支持单个游戏、所选游戏和整个目录的处理。
+- 支持按资料来源选择需要获取的资料和媒体类别。
+- ROM 列表与右侧资料/媒体显示区域分栏呈现。
+- 用户选择的 ROM 目录和平台应可靠保存，避免旧设置快照覆盖新选择。
+
+### 3.2 列表编辑
+
+- 编辑 ES-DE 兼容的 `gamelist.xml`。
+- 保存前生成时间戳备份，格式为 `gamelist-YYYYMMDD-HHMMSSbackup.xml`。
+- 列表和当前文件路径必须与当前选中的资料来源、平台保持一致。
+- 某来源没有自己的 `gamelist.xml` 时，显示空列表和“当前文件：无”，不应弹出误导性错误。
+- 手动导入该来源的 XML 后，列表应重新加载。
+
+### 3.3 简介翻译与 RomNameCN
+
+两种功能相互独立：
+
+- **RomNameCN**：本地 CSV 游戏中文名称匹配，不调用 Gemini，不提供在线下载或更新按钮。
+- **Gemini 简介翻译**：由用户提供 Gemini API Key 和模型配置，将游戏简介翻译为用户选择的目标语言。
+- 翻译目标语言独立于 UI 语言。
+- 游戏名称搜索所附加的语言提示，应遵循当前翻译目标语言，而不是固定使用“中文名”。
+- RomNameCN 数据来源说明应保留对开源项目作者及贡献者的致谢。
+
+### 3.4 关于页面
+
+- Logo 位于顶部并水平居中。
+- “关于 Game Metadata Manager”和“鸣谢资料来源”作为分开的内容区域并排显示。
+- 内容不需要滚动时，不应因为多余空白而出现垂直滚动条。
+- 显示版本 v1.0.0、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
+- 项目标题和版本随 UI 语言正确显示。
+
+## 4. 资料来源与接入状态
+
+v1.0.0 已验证并开放的资料来源：
+
+| 资料来源 | 用户凭据 | 主要用途 / 限制 |
+|---|---|---|
+| ScreenScraper | 个人账号可选；GMM 应用开发者凭据由正式构建注入 | ROM 哈希和名称匹配、资料及多种媒体 |
+| TheGamesDB | API Key | 游戏资料及其支持的媒体 |
+| LaunchBox | 无需用户 API Key | LaunchBox 数据库资料及媒体 |
+| ArcadeDB | 无需 API Key | 兼容的 MAME 街机 ROM-set 短名称 |
+| GitHub Raw | 无需 API Key | Libretro Thumbnails 图片资源 |
+| SteamGridDB | API Key | Grid、Hero、Logo、Icon 等图片 |
+| Steam | 无需用户 API Key | Steam 商店游戏资料及支持的图片 |
+| GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
+| GameTDB | 无需用户 API Key | GameTDB 覆盖平台的游戏图片 |
+
+以下项目不属于 v1.0.0 已验证可用来源：
+
+- **IGDB**：未验证，禁用。
+- **MobyGames**：未验证，禁用。
+- **HFSDB**：尚未接入。
+
+不要仅因代码中存在平台映射或早期开发分支，就将未验证来源描述为可用。
+
+### 4.1 ScreenScraper
+
+- GMM Developer ID/Password 用于识别 GMM 应用；正式构建通过 GitHub Actions Secrets 注入。
+- 用户的 ScreenScraper 会员账号可选；不填写会员账号仍可使用 GMM 提供的应用凭据进行刮削。
+- 用户名和密码只填写其中一项时应提示配置不完整。
+- 未配置会员账号时跳过个人账号 quota 查询，并采用保守请求节奏和单 worker。
+- 配置会员账号时按账号额度和并发约束工作。
+- 设置界面建议免费注册账号，并提示注册用户常见的每日 20,000 次请求额度；实际额度以服务端和账号状态为准。
+- 平台 ID 通过内部平台目录映射，不要求用户手工输入服务端 ID；映射缓存约 12 小时。无法消除歧义时应明确提示，而不是猜测。
+- HTTP 404 的哈希查询应允许回退到名称查询；标题搜索 404 应视为没有候选，而不是任务失败。
+- 非 JSON 响应诊断记录 HTTP 状态、Content-Type、响应类型和脱敏摘要；不记录含凭据的请求 URL 或查询字符串。
+
+**安全说明：** 构建时注入只能避免把 Developer 凭据直接写入公开源码。桌面程序中的凭据仍可能被分析和提取，不应视为服务器端秘密。
+
+### 4.2 TheGamesDB
+
+- 需要用户自己的 API Key。
+- 平台 ID 必须使用 TheGamesDB 自身的映射，不能将 GMM 平台 ID 直接当作服务端 ID。
+- 使用 v1.1 自然语言全文搜索改善召回，同时保留保守的自动匹配门槛。
+- 对标题后缀、语言/地区标记和多词标题进行规范化与定向搜索。
+- 过滤仅共享一个泛化词（例如 “War”）的无关结果。
+- API Key 缺失应在任务初始化阶段给出明确提示。
+
+### 4.3 LaunchBox
+
+- 使用官方 LaunchBox 元数据数据库并建立本地 SQLite 索引。
+- 缓存初始化必须防止同一进程内多任务，以及多个 GMM 进程同时下载/导入/替换数据库。
+- 使用进程内同步、缓存目录文件锁、唯一临时文件和原子替换。
+- SQLite 缓存以不可变数据库文件方式发布，避免连接池持有临时数据库锁。
+- 定期检查上游数据库更新，不能无限期使用过期缓存。
+- 匹配同时考虑 canonical title 和 alternate titles，但短前缀不能作为普通平台的完整标题精确匹配，以避免把长标题误判为短标题。
+- 街机查询可先解析 MAME 短名称，再尝试父集/clone 标题。
+- 缓存初始化状态应准确说明：先检查本地数据库，只有缺失或需要更新时才下载/导入。
+
+### 4.4 ArcadeDB
+
+- 面向兼容的 MAME ROM-set 短名称，不是通用家用机 ROM 搜索源。
+- 不需要用户 API Key。
+- 已测试过街机 ROM 刮削场景；请求节奏应保守，服务方建议一 IP 一请求。
+- ArcadeDB 不提供可用的 Bezel 资源映射，因此已移除该来源的 Bezel 刮削选项。
+- 不要将 ArcadeDB 的图片字段误认为所有平台均可用。
+
+### 4.5 GitHub Raw / Libretro Thumbnails
+
+- 主要用于下载 Libretro 官方缩略图仓库中的图片。
+- 优先尝试精确文件名探测，避免不必要的 API 枚举。
+- 精确文件名失败时，枚举实际仓库图片文件名，再使用 GMM 统一标题评分逻辑排序候选。
+- 目录/仓库索引应缓存，减少 GitHub API 请求；API 请求应带有效 User-Agent。
+- 文件名可能包含地区标记、标点差异或平台特定命名形式。
+- 街机 ROM 可先通过内置 MAME index 解析短名称和父/clone 标题。
+- 图片资源是否存在取决于 Libretro 对应平台仓库实际覆盖情况。
+
+### 4.6 SteamGridDB
+
+- 需要用户自己的 API Key。
+- 保留 SteamGridDB autocomplete / 服务端搜索策略作为候选来源。
+- 规范化完全匹配应优先。
+- autocomplete 没有精确标题时，候选通过 GMM 统一 GameNameMatcher 评分。
+- 只有分数足够高且明显领先的候选才自动选中；分数或领先幅度不足时保留歧义提示/人工选择。
+- 不应把“接口返回了候选”直接等同于“已经找到正确游戏”。
+- 具体 Grid、Hero、Logo、Icon 等媒体类别以 API 和用户配置为准。
+
+### 4.7 Steam、GOG 与 GameTDB
+
+- Steam 和 GOG 使用各自公开商店搜索及详情接口；无需用户登录账号。
+- 服务端搜索、商店 ID 和平台覆盖仍由各自服务定义。
+- GameTDB 使用平台及游戏标识获取图片。
+- GameCube/Wii 标识解析支持相应 ISO/GCM、WBFS 以及 Dolphin WIA/RVZ 镜像容器；读取并验证容器/光盘头部标识，不应把不支持的镜像格式视为已验证。
+
+## 5. 统一游戏名称匹配机制
+
+### 5.1 设计原则
+
+GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候选生成和模糊比较所造成的不一致。统一不意味着所有来源必须放弃自己的 API、哈希、游戏 ID 或文件名策略。
+
+匹配应分层执行：
+
+1. **来源原生精确路径**：例如 ROM 哈希、服务端游戏 ID、精确文件名、平台专属标识。
+2. **统一名称规范化**：生成稳定的比较键，处理 Unicode、大小写、标点、空白和常见拼写差异。
+3. **候选标题生成**：考虑原始 ROM 名称、平台别名、替代标题、地区/语言/版本标记，以及可安全移除的发行标签。
+4. **候选检索**：使用有界的前缀或有意义的标题词检索，不只依赖完整标题开头的少量字符。
+5. **统一评分与排序**：对候选标题和别名进行相似度评分。
+6. **置信度与歧义判断**：结合最低分数和第一名与第二名的分差，决定自动匹配还是交由用户选择。
+7. **诊断记录**：记录匹配路径、命中标题、分数、次优候选及必要的搜索摘要。
+
+### 5.2 标题规范化注意事项
+
+- 保留有意义的副标题和括号内容。
+- 只移除已识别的地区、语言、版本、碟片序号及 ROM dump 标记。
+- 原始/地区限定标题应优先于较宽泛的回退标题。
+- 支持常见 Unicode、标点差异和罗马化长音符号等情况。
+- 候选词检索应跳过常见 stop words，但保留有意义的短非拉丁文字词。
+- 对 alternate titles 应与 canonical title 使用相同的比较规则。
+- 对同一个游戏的多个别名应按唯一游戏 ID 聚合，避免重复别名扭曲歧义分数。
+- 自动匹配必须有最低相似度门槛；单一候选并不自动意味着可信。
+
+### 5.3 共享评分与来源专属逻辑
+
+当前实现保留两者：
+
+- 共享部分：标题规范化、候选生成、候选比较、模糊评分、置信度/分差判断。
+- 来源专属部分：API 请求方式、平台 ID、哈希查找、服务端 autocomplete、文件名探测、媒体类别和资源索引。
+
+PR #58 明确补齐了 SteamGridDB 与 GitHub Raw 的共享评分路径：
+
+- SteamGridDB：精确标题优先；无精确结果时使用 GameNameMatcher 对候选评分。
+- GitHub Raw：精确文件名优先；失败时枚举仓库实际文件名并评分，达到置信度/领先幅度要求才采用。
+- 其他来源保持各自已有逻辑，不因该 PR 被不必要地改变。
+
+因此，不应笼统地说所有来源的每一步都使用完全相同的匹配流程。哈希、服务端 ID 和精确文件名等来源原生路径仍然优先；统一评分主要用于名称候选及回退路径。
+
+### 5.4 平台映射
+
+- GMM 使用稳定的平台标识。
+- 各服务商拥有自己的平台 ID 和别名映射；不同服务商的 ID 不可互换。
+- 映射集中管理，平台名称规范化逻辑复用。
+- 用户界面平台选择与服务商内部 ID 映射分离。
+
+### 5.5 街机 MAME 名称回退
+
+- 通过官方 MAME 0.289 full driver XML 构建 machine-name index。
+- 构建流程校验上游归档 SHA-256，生成压缩索引并嵌入程序。
+- 用户运行时不下载 MAME 数据库。
+- 可从 ROM-set 短名称解析 machine title，并考虑 clone/parent 关系及规范化候选。
+- 该索引用于名称解析和匹配回退，不代表每个街机 ROM 都一定能在其他服务商找到资料。
+- MAME 索引来源及致谢应在项目文档中保留。
+
+## 6. 来源隔离与数据组织
+
+这是 GMM 的重要架构约束：
+
+**每个资料来源必须拥有独立的资料、媒体、简介翻译和 gamelist 工作区。**
+
+具体要求：
+
+- 切换来源时，加载该来源自己的资料和列表。
+- 不自动从其他来源导入、复制或同步 metadata。
+- 不自动跨来源同步简介翻译。
+- 媒体文件存储路径必须属于目标来源；不能因为共享的内存对象中已有另一来源的媒体路径，就误判目标来源已下载媒体。
+- 目标来源没有 gamelist 时，应清空旧来源的资料状态，显示空列表和无当前文件状态。
+- 来源工作区应覆盖当前平台的完整 ROM 列表；即使用户只选择部分 ROM 刮削，也不能让未选中的 ROM 保留另一来源的旧资料。
+- 资料卡是否显示，应依据该来源实际是否返回基本资料，而不是仅凭共享对象残留字段判断。
+- 手动导入 XML 只应填充当前来源工作区。
+
+PR #59 完成了来源数据和简介翻译隔离的关键修正。
+
+## 7. 媒体管理与视频播放
+
+### 7.1 文件命名
+
+- 下载媒体使用 ROM basename 命名，不添加 `-image`、`-marquee`、`-video`、`-titlescreen` 等类别后缀。
+- Bezel 是例外：保留 `-bezel-4-3` 和 `-bezel-16-9`，以区分两种比例。
+- 检查已有文件时优先识别新命名，同时兼容旧的带类别后缀文件，避免重复下载。
+- 不同来源的媒体必须隔离在各自目录中。
+
+### 7.2 媒体展示
+
+- 资料刮削页面展示游戏基本资料及可用媒体卡片。
+- 基本资料和游戏手册使用项目提供的 100×100 透明 PNG 图标，按比例显示并保留透明背景。
+- 媒体卡片背景略深于页面背景，以便区分。
+- 图片单击打开本地原始图片。
+- 媒体类别以来源实际支持的类别为准。
+- ArcadeDB Bezel 选项已移除，因为该来源没有可用 Bezel 资源。
+
+### 7.3 视频播放
+
+- 当前实现只使用 WebView2 HTML5 video 播放路径。
+- Media Foundation MFPlay 和 VLC/LibVLCSharp 均已移除，不作为回退播放器。
+- 目标格式为兼容的 H.264/AVC1 视频；不引入 FFmpeg 或无关解码插件。
+- 使用共享 WebView2 播放器，不为每张视频卡片重复初始化独立播放器。
+- 点击视频区域切换播放/暂停；不显示额外的暂停、继续或停止按钮。
+- 切换游戏时停止并清空当前媒体源；主 WebView2 实例在主窗口关闭时释放。
+- 本地媒体通过 WebView2 虚拟 HTTPS 主机提供，并设置正确 MIME 类型。
+- 初始化失败、媒体请求失败和不支持的媒体格式应分别记录诊断，不能把所有失败都误报为缺少 Runtime。
+
+## 8. 平台与 ROM 支持
+
+- 平台通过目录/平台定义识别，必要时由用户从平台下拉框选择。
+- 各平台扩展名集中定义，扫描器依据平台定义决定接收哪些 ROM 文件。
+- 已扩展多种平台别名，包括常见任天堂、世嘉、PlayStation 及其他复古平台。
+- Nintendo 3DS 支持 `.zcci`；该变更仅扩展扫描器接受的扩展名，没有自动扩展到 `.bcci`。
+- PSP 已有 ISO、CSO、PBP 扩展名扫描路径；CSO 支持保持不变。
+- GameTDB 的 Wii/GameCube 标识读取扩展到 WIA/RVZ。
+- 任何新增扩展名都应限定在明确的平台定义中，不要无依据地全局放宽扫描规则。
+
+平台别名和扩展名列表可能随代码继续演进；新增平台时应同时验证平台显示名称、各来源映射、ROM 扩展名、列表路径及本地名称数据覆盖。
+
+## 9. 本地化机制
+
+GMM 提供三种 UI 语言：
+
+- 简体中文：`简体中文`
+- 繁体中文：`繁體中文`
+- 英文：`English`
+
+语言选择器始终使用上述原生语言名称，不随当前 UI 语言翻译成其他形式。
+
+### 9.1 资源化规则
+
+- UI 文本应使用统一本地化资源，不在业务代码中硬编码中文或英文界面文案。
+- 主程序和独立启动器使用一致的语言资源策略。
+- 动态状态、进度、日志、错误、匹配结果、媒体类别、资料来源说明和对话框按钮都必须本地化。
+- 使用参数化资源模板，不通过字符串替换修改用户提供的游戏名称、ROM 文件名、路径、URL 或服务端响应内容。
+- 新增资源键必须同时补齐简体中文、繁体中文和英文。
+- 格式占位符必须在三种语言中保持一致。
+
+### 9.2 自动验证
+
+主分支已建立构建时本地化验证：
+
+- 三种资源文件键集合必须一致。
+- 不允许空资源值。
+- 参数化格式占位符必须匹配。
+- 扫描应用和启动器代码中的硬编码 UI 字符串。
+- CI 对本地化检查失败应阻止构建通过。
+
+截至 PR #46 的记录，三种语言资源文件均为 1,384 个键；此数字是该次合并时的记录，后续新增资源可能改变总数。
+
+## 10. 设置、凭据和诊断
+
+- 设置文件位于 `conf/gui-settings.json`。
+- 设置写入应串行化，并使用原子更新策略，避免多个 UI 操作的旧快照覆盖最新 ROM 目录或平台。
+- 用户 API Key、代理密码和个人凭据在本机使用 Windows DPAPI 保护。
+- DPAPI 凭据绑定当前 Windows 用户配置，不应假设可以直接复制到另一用户账户使用。
+- 运行日志保留足够的匹配和网络诊断信息，同时必须避免记录密码、API Key、完整认证 URL 或敏感查询参数。
+- ScreenScraper 非 JSON 响应应区分 HTML/Cloudflare challenge、XML 错误、格式错误 JSON 和普通文本。
+- HTTP 状态码与响应类型应帮助判断请求配额、网络代理、服务端错误或格式变化，而不是只显示笼统的 JSON 解析异常。
+
+## 11. 隐私与安全边界
+
+- GMM 不包含广告、分析或遥测功能。
+- 常规 ROM 查找发送的是文件名、标题、平台标识和服务商支持的哈希等标识；正常查找流程不会上传 ROM 文件内容。
+- 启动刮削、下载媒体或 Gemini 翻译时，会向对应第三方发送完成该操作所需的信息。
+- Gemini 翻译会将所选游戏简介文本发送给 Google Gemini API。
+- 各第三方服务的 API、配额、条款和隐私政策可能变化。
+- 用户应自行保管 API Key，并了解各服务的使用条款。
+
+### 11.1 Sigstore
+
+正式发行 ZIP 使用 Sigstore keyless 签名流程：
+
+- GitHub Actions OIDC 身份。
+- Fulcio 证书签发。
+- Rekor 透明日志。
+- Cosign 对发行文件进行签名和验证。
+- 同时提供 SHA-256 校验文件及 `.sigstore.json` 签名 bundle。
+
+**Sigstore 不是 Windows Authenticode 签名，也不会自动建立 Windows SmartScreen 发布者信誉。** 不应将 Sigstore 描述为消除 Windows 安全警告的保证。
+
+## 12. 构建、打包与发布
+
+- 正式构建由 GitHub Actions 执行。
+- 目标为 Windows x64、.NET 8 self-contained。
+- ZIP 应包含启动器、主程序、配置目录占位文件、GameData 目录占位文件和 RomNameCN 数据。
+- 打包校验会检查 SHA256 manifest 中的文件、ZIP 实际条目和必要文件是否存在。
+- 隐藏文件必须包含在 artifact 上传及 manifest 生成中；否则空目录占位文件可能在 Actions artifact 传递中丢失。
+- Release 附件包括 ZIP、SHA256 和 Sigstore bundle。
+- 发布流程应兼容目标 Release 已经存在的情况：存在时更新/替换附件，不存在时才创建 Release。
+- 创建 Tag、创建 Release 和正式发布属于独立发布步骤，不应由普通文档或代码 PR 隐式执行。
+
+### 12.1 v1.0.0 已验证发行结果
+
+2026-12-17 的正式发布工作流成功完成：
+
+- Windows x64 构建及 self-contained 发布成功。
+- 包完整性与 SHA-256 检查成功。
+- Cosign Sigstore 签名及验证成功（`Verified OK`）。
+- Release ZIP 中检查到 335 个文件。
+- SHA256 manifest 包含 334 个条目（不包含 manifest 自身），缺失文件 0、哈希错误 0。
+- `GMM.exe`、`App/GameMetadataManager.exe`、`conf/.keep`、`GameData/.keep` 和 RomNameCN CSV 均存在。
+
+## 13. 重要设计决策与明确放弃的方案
+
+| 主题 | 当前决定 |
+|---|---|
+| 发行形态 | 保留独立 `GMM.exe` 启动器和 `App/GameMetadataManager.exe` 主程序；不改成 .NET single-file |
+| 运行时 | .NET 8 self-contained，用户不必另装 .NET Runtime |
+| UI 主题 | 放弃曾尝试的全局深色主题 PR #15 |
+| 视频后端 | 只保留 WebView2；移除 VLC 和 MFPlay |
+| 视频解码 | 不引入 FFmpeg；以 H.264/AVC1 兼容播放为目标 |
+| ArcadeDB Bezel | 移除，不显示该来源不支持的 Bezel 选项 |
+| RomNameCN | 本地 CSV 随包提供；不增加在线下载/更新机制 |
+| 资料来源数据 | 各来源 metadata、media、translation 和 gamelist 独立 |
+| 匹配机制 | 共用名称规范化与评分，但保留各来源原生 ID、哈希、精确文件名等路径 |
+| UI 本地化 | 三套完整资源；不再依赖旧式子串替换来翻译动态文本 |
+| 代码签名 | Sigstore keyless；明确不等同 Authenticode/SmartScreen |
+| Packages | 当前面向最终用户的 ZIP 通过 GitHub Releases 分发；v1.0.0 不需要额外引入 GitHub Packages |
+
+## 14. 开发历史摘要
+
+以下按已合并 PR 的主题归纳，不将关闭但未合并的 PR 视为当前实现。
+
+### 早期功能与媒体基础（PR #1–#14）
+
+- 建立视频预览、图片原图打开、ScreenScraper 无会员账号使用等基础行为。
+- 引入 WebView2 视频播放，并逐步移除 MFPlay 回退。
+- 加入自定义游戏基本资料和游戏手册 PNG 图标。
+- 统一媒体 ROM basename 命名，并保留 Bezel 比例区分。
+- 明确 ArcadeDB 不提供 Bezel。
+
+### v1.0.0 UI、缓存和 MAME 数据（PR #16–#24）
+
+- 统一启动器与主程序图标，完善 About 页面和版本标识。
+- 修复 LaunchBox 元数据缓存并发初始化和 SQLite 文件锁问题。
+- 构建并嵌入 MAME 0.289 machine-name index。
+- 扩展街机名称回退、Libretro 图片文件名候选和地区后缀处理。
+- 建立通用模糊匹配服务及跨来源候选回退。
+- 修复可空 Provider client 检查，并升级 GitHub Actions 到 Node.js 24 兼容版本。
+
+### 匹配、来源映射与诊断（PR #25–#34）
+
+- 统一 ROM 标题规范化和候选序列。
+- 扩展 LaunchBox alternate title、别名和有界候选检索。
+- 集中管理各来源平台映射。
+- 加入匹配方法、候选分数、次优分数及搜索过程诊断。
+- 扩展 GameTDB 对 WIA/RVZ 镜像的标识读取。
+- 修复 LaunchBox 短前缀误匹配。
+- 修复不同来源媒体缓存路径混用的问题。
+
+### 本地化体系建设（PR #35–#46）
+
+- 完善运行日志、资料标签、媒体类别和对话框本地化。
+- 从旧式翻译映射迁移到资源文件及语义资源键。
+- 主程序和启动器统一使用简体中文、繁体中文和英文资源。
+- 覆盖手动匹配弹窗、RomNameCN、批量刮削结果和资料来源错误。
+- CI 加入资源键、占位符和硬编码 UI 字符串检查。
+- PR #46 是完整本地化资源体系的重要合并点。
+
+### 设置可靠性、区域优先级与播放稳定性（PR #47–#56）
+
+- 修复 ROM 目录及平台设置被并发旧快照覆盖的问题。
+- 增加各来源独立的地区/版本优先级，默认顺序为中国大陆、台湾、日本、世界、美国、其他。
+- 改进 ScreenScraper 404 处理和非 JSON 响应诊断。
+- 调整资料来源列表、About 页面排版和平台选择流程。
+- WebView2 播放器改为启动时初始化并由视频卡片共享，改善本地媒体映射和错误诊断。
+- 改进 TheGamesDB 搜索召回和候选过滤。
+
+### 来源隔离、统一评分补齐及发布（PR #58–#62）
+
+- PR #58：SteamGridDB 与 GitHub Raw 补齐 GameNameMatcher 共享评分和置信度/分差判断。
+- PR #59：来源资料、媒体、简介翻译和 gamelist 完整隔离。
+- PR #60：Nintendo 3DS 增加 `.zcci` 扫描支持。
+- PR #61：更新 README、隐私政策、v1.0.0 双语发行说明和发布工作流。
+- PR #62：修复隐藏占位文件在 artifact 中丢失的问题，并增加 ZIP 内容与 SHA256 完整性校验。
+
+### 关闭、未合并或被替代的工作
+
+- PR #12（ArcadeDB Bezel）未独立合并；其移除决定已在 v1.0.0 后续工作中落实。
+- PR #15（全局深色主题）关闭未合并，主题尝试已放弃。
+- PR #42 的语言选择器改动关闭未合并；语言选项保留原生名称。
+- PR #44 被 PR #47 的设置持久化修复取代。
+- PR #45 被 PR #46 的完整本地化工作取代。
+- PR #57 的 PSP 专项 GitHub Raw 模糊匹配改动未合并；随后 PR #58 将 GitHub Raw 候选评分提升为共享机制。不要把 PR #57 标为已合并。
+
+## 15. 当前验证重点与后续工作
+
+以下是需要持续验证的项目，不代表已承诺的新功能：
+
+1. **SteamGridDB 回归测试**：此前用户报告一批游戏刮削失败（其中包括 *Boku no Natsuyasumi 4 - Setouchi Shounen Tantei-dan*）。PR #58 已补齐共享评分路径；仍应使用原失败 ROM 列表复测，确认候选检索、分数、分差和人工选择行为符合预期。
+2. **GitHub Raw 回归测试**：覆盖精确文件名、地区后缀、标点差异、PSP 长标题和 MAME 街机短名称，确认精确路径与模糊回退都能工作。
+3. **ScreenScraper 网络诊断**：继续区分额度限制、服务端返回 HTML/Cloudflare challenge、XML 错误、无效 JSON、代理故障和普通网络错误；验证无会员账号及有会员账号两种请求节奏。
+4. **GBA 与街机匹配**：保留真实 ROM 样本回归测试，特别检查短标题、别名、MAME parent/clone 和错误自动匹配。
+5. **多语言回归**：新增 UI、弹窗、日志、来源错误和媒体类别必须同时通过三种语言资源验证。
+6. **发行包回归**：每次正式发布都检查 ZIP 条目、隐藏目录占位文件、RomNameCN 数据、SHA256 manifest 和 Sigstore 验证。
+7. **第三方 API 演进**：定期核对各来源平台覆盖、凭据要求、API 返回格式和请求限制；未验证来源继续保持禁用状态。
+
+修复问题时应优先复现并查看 GMM 运行日志，再定位对应来源、匹配层或数据隔离层。避免为单一来源的特例改动全局逻辑，除非该行为确实属于共享匹配规则。
+
+## 16. 贡献与变更原则
+
+- 以主分支当前代码为准；历史聊天用于理解需求和设计背景。
+- 修改前确认问题属于 UI、本地化、平台映射、匹配、来源 API、缓存、媒体或发行流程中的哪一层。
+- 尽量保持 PR 范围单一，避免顺带改动其他资料来源。
+- 新增 UI 文本必须同时更新三种语言资源并通过验证。
+- 新增来源必须记录 API 凭据、平台映射、媒体类别、请求限制、隐私行为和测试状态。
+- 匹配修改必须有精确匹配、模糊匹配、歧义候选和未找到的测试样本。
+- 发行相关改动必须验证最终 ZIP，而不只验证编译成功。
+- 不要把“代码已合并”“CI 构建成功”和“用户实际环境验证成功”混为一谈。
+
+---
+
+# English
+
+## 1. Project purpose and current status
+
+Game Metadata Manager (GMM) is a free and open-source portable Windows x64 desktop application. Its goal is to provide a maintainable and extensible ROM metadata manager as a free/open-source alternative to SkyscraperGUI.
+
+Core workflow:
+
+1. Scan a ROM directory and identify its platform.
+2. Search for game metadata through a user-selected provider.
+3. Download media actually offered by that provider.
+4. Review and edit data in a provider-isolated workspace.
+5. Maintain an ES-DE-compatible `gamelist.xml`.
+6. Apply local RomNameCN data or translate game descriptions with the Gemini API.
+
+**v1.0.0 has been officially released.** The current main branch includes shared matching improvements, provider isolation, localization, release preparation, and package-integrity validation. The Windows x64 package is self-contained and does not require users to install the .NET Runtime separately.
+
+- [Repository](https://github.com/chaosxplay/GameMetadataManager)
+- [v1.0.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)
+- [v1.0.0 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.0.0/GameMetadataManager-win-x64.zip)
+- [Release notes](releases/v1.0.0.md)
+- [Privacy policy](PRIVACY.md)
+- [Code signing policy](CODE_SIGNING_POLICY.md)
+
+## 2. Technology and release architecture
+
+### 2.1 Technology stack
+
+- C# / .NET 8
+- Windows Forms
+- WebView2 for embedded video playback
+- SQLite for the LaunchBox local index cache
+- GitHub Actions for Windows x64 build, packaging, validation, and release
+- Sigstore Cosign for keyless release signing and verification
+
+### 2.2 Launcher and main application
+
+The release package intentionally keeps the launcher and main application separate; it is not converted into a .NET single-file application:
+
+- `GMM.exe`: root-level launcher and startup experience.
+- `App/GameMetadataManager.exe`: Windows Forms main application.
+- Both executables use the project icon; the splash resource is embedded in the launcher.
+- The splash image retains PNG alpha transparency, is displayed for about two seconds, and uses the text `Starting...`.
+- No extra console window should be shown.
+
+### 2.3 Release directory
+
+Typical package layout:
+
+```text
+GameMetadataManager-win-x64/
+├── GMM.exe
+├── App/
+│   └── GameMetadataManager.exe
+├── conf/
+│   ├── gui-settings.json
+│   └── Logs/
+├── GameData/
+└── RomNameCN/
+    └── *.csv
+```
+
+- `conf/gui-settings.json`: application settings and provider configuration.
+- `conf/Logs/`: startup and runtime logs, such as `startup-YYYYMMDD.log`.
+- `GameData/`: platform- and provider-specific game lists and media.
+- `RomNameCN/`: bundled local CSV title datasets.
+- The compressed MAME machine-name index is embedded in the application; it is not downloaded at runtime.
+
+Refer to the actual release package and code for the definitive paths and filenames.
+
+## 3. Main UI and functional boundaries
+
+The main window has six sections in this order:
+
+1. **Game Scraping**: select a ROM directory, confirm the platform, select a provider, and run scraping.
+2. **List Editor**: view and edit the current provider's `gamelist.xml`.
+3. **Description Translation**: apply local RomNameCN titles or translate game descriptions with Gemini.
+4. **Metadata Sources**: configure provider credentials, provider options, and region/version priority.
+5. **Other Settings**: general settings such as network proxy configuration.
+6. **About**: project logo, description, version, author, and acknowledgements.
+
+A runtime log area is shown at the bottom of the main window.
+
+### 3.1 Game Scraping
+
+- The ROM directory defines the scan scope. The platform is detected from the directory and can be selected from a platform dropdown.
+- The platform control is a selection list, not arbitrary free-text input.
+- Individual games, selected games, or the entire directory can be processed.
+- Scraping and media categories are selected according to the active provider.
+- The ROM list and metadata/media preview are displayed in separate panes.
+- The selected ROM directory and platform must be persisted reliably; stale settings snapshots must not overwrite newer selections.
+
+### 3.2 List Editor
+
+- Edits ES-DE-compatible `gamelist.xml` files.
+- Creates a timestamped backup before saving, using `gamelist-YYYYMMDD-HHMMSSbackup.xml`.
+- The list and current-file path must follow the selected provider and platform.
+- If a provider has no gamelist of its own, show an empty list and “Current file: None” rather than a misleading error.
+- A manual XML import should repopulate the editor.
+
+### 3.3 Description Translation and RomNameCN
+
+These are independent features:
+
+- **RomNameCN** performs local CSV-based Chinese game-title matching. It does not call Gemini and has no online download/update button.
+- **Gemini description translation** uses the user's own Gemini API key and model configuration to translate game descriptions into a selected target language.
+- The translation target language is independent of the UI language.
+- A game-name search suffix must follow the selected translation target language instead of always using a Chinese-name suffix.
+- RomNameCN attribution should acknowledge the open-source project's authors and contributors.
+
+### 3.4 About section
+
+- The logo is centered at the top.
+- “About Game Metadata Manager” and “Acknowledgements” are separate side-by-side sections.
+- Avoid vertical scrolling caused only by excess blank space when the content fits.
+- Show version v1.0.0, author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
+- The application title and version must follow the selected UI language.
+
+## 4. Providers and integration status
+
+The following providers are verified and enabled in v1.0.0:
+
+| Provider | User credentials | Main purpose / limitations |
+|---|---|---|
+| ScreenScraper | Personal account optional; GMM application developer credentials injected into official builds | ROM hash/title matching, metadata, and multiple media categories |
+| TheGamesDB | API key | Game metadata and supported media |
+| LaunchBox | No user API key | LaunchBox database metadata and media |
+| ArcadeDB | No API key | Compatible MAME arcade ROM-set short names |
+| GitHub Raw | No API key | Libretro Thumbnails artwork |
+| SteamGridDB | API key | Grid, Hero, Logo, Icon, and related artwork |
+| Steam | No user API key | Steam store metadata and supported artwork |
+| GOG | No user API key | GOG store metadata and supported artwork |
+| GameTDB | No user API key | Artwork for platforms covered by GameTDB |
+
+The following are not verified usable providers in v1.0.0:
+
+- **IGDB**: unverified and disabled.
+- **MobyGames**: unverified and disabled.
+- **HFSDB**: not integrated.
+
+Do not describe a provider as usable merely because platform mappings or earlier development branches exist.
+
+### 4.1 ScreenScraper
+
+- GMM Developer ID/Password identify the GMM application and are injected into official builds through GitHub Actions Secrets.
+- A personal ScreenScraper member account is optional; scraping can still run with GMM's application credentials when the user has not configured a member account.
+- Supplying only a username or only a password must produce a clear incomplete-credentials message.
+- Without member credentials, skip personal-account quota lookup and use conservative pacing with a single worker.
+- With member credentials, follow account quota and concurrency constraints.
+- The settings UI recommends a free registered account and mentions the commonly stated 20,000 daily requests for registered users. Actual limits depend on account and server status.
+- Platform IDs are resolved through GMM's internal platform catalogue and cached for about 12 hours. Ambiguous mappings should stop with an explanation instead of guessing.
+- HTTP 404 on a ROM-hash lookup should allow filename fallback; HTTP 404 on title search should mean no candidates, not a failed task.
+- Non-JSON response diagnostics record HTTP status, Content-Type, response classification, and a sanitized summary. Do not log credential-bearing request URLs or query strings.
+
+**Security note:** Build-time injection keeps Developer credentials out of the public source tree, but credentials distributed in a desktop application may still be extracted. They are not equivalent to server-side secrets.
+
+### 4.2 TheGamesDB
+
+- Requires the user's own API key.
+- Uses TheGamesDB-specific platform mappings; a GMM platform ID must never be treated as a TheGamesDB ID.
+- Uses v1.1 natural full-text search to improve recall while retaining conservative automatic-match thresholds.
+- Normalizes common title suffixes and region/language tags and performs targeted multi-token searches.
+- Filters unrelated results that share only a generic word such as “War”.
+- Missing API-key errors should be reported clearly during task initialization.
+
+### 4.3 LaunchBox
+
+- Uses the official LaunchBox metadata database and a local SQLite index.
+- Cache initialization must be safe across concurrent tasks in one process and multiple GMM processes.
+- Uses in-process synchronization, an exclusive cache-directory file lock, unique staging files, and atomic replacement.
+- Published SQLite indexes are immutable to avoid connection-pool locks on temporary databases.
+- The upstream metadata archive is checked periodically so a stale cache is not reused indefinitely.
+- Matching considers canonical and alternate titles, but short prefixes must not be accepted as full canonical-title matches on ordinary platforms.
+- Arcade lookups may resolve a MAME short name first, then try parent/clone titles.
+- Initialization status must be accurate: check the local database first and download/import the official archive only when needed.
+
+### 4.4 ArcadeDB
+
+- Intended for compatible MAME ROM-set short names, not general home-console ROM searches.
+- Requires no user API key.
+- Arcade scraping has been tested; request pacing should remain conservative because the service recommends one request per IP.
+- The ArcadeDB Bezel option was removed because the provider has no usable Bezel mapping.
+- Do not imply that ArcadeDB image fields are available for every platform.
+
+### 4.5 GitHub Raw / Libretro Thumbnails
+
+- Retrieves artwork from Libretro's public thumbnail repositories.
+- Exact filename probes are the fast path.
+- If exact filenames are absent, enumerate the actual repository artwork filenames and rank candidates with GMM's shared title-matching score.
+- Cache repository/directory indexes to reduce GitHub API requests; API requests must include a valid User-Agent.
+- Filenames may contain region tags, punctuation differences, or platform-specific naming conventions.
+- Arcade ROMs may be resolved through the bundled MAME index, including parent/clone title candidates.
+- Actual artwork availability depends on each Libretro platform repository.
+
+### 4.6 SteamGridDB
+
+- Requires the user's own API key.
+- Retains SteamGridDB autocomplete/provider search as the source of candidates.
+- A normalized exact-title match takes priority.
+- If autocomplete has no exact title, rank candidates with GMM's shared GameNameMatcher.
+- Automatically select only a high-confidence candidate with a clear lead; otherwise preserve ambiguity and manual selection.
+- A returned candidate is not automatically a correct game match.
+- Actual Grid, Hero, Logo, Icon, and other categories depend on the API and user configuration.
+
+### 4.7 Steam, GOG, and GameTDB
+
+- Steam and GOG use their respective public store search and detail endpoints; GMM does not require users to log in.
+- Search behavior, store IDs, and platform coverage remain provider-specific.
+- GameTDB retrieves artwork using platform and game identifiers.
+- GameCube/Wii identifier parsing supports the relevant ISO/GCM, WBFS, and Dolphin WIA/RVZ image containers. Container/disc header identifiers are read and validated; unsupported image formats must not be represented as verified.
+
+## 5. Shared game-title matching
+
+### 5.1 Design principles
+
+GMM's shared matching mechanism reduces inconsistencies caused by each provider implementing its own title cleaning, candidate generation, and fuzzy comparison. “Shared” does not mean every provider must abandon its own API, hash, game-ID, or filename strategy.
+
+Matching is layered:
+
+1. **Provider-native exact path**: ROM hash, provider game ID, exact filename, or platform-specific identifier.
+2. **Shared title normalization**: stable comparison keys for Unicode, case, punctuation, whitespace, and common spelling differences.
+3. **Candidate generation**: original ROM title, platform aliases, alternate titles, region/language/version tags, and safely removable release tags.
+4. **Candidate retrieval**: bounded prefix or meaningful-token searches rather than relying only on a few characters at the beginning of the full title.
+5. **Shared ranking and scoring**: compare candidate titles and aliases with a common similarity score.
+6. **Confidence and ambiguity checks**: use a minimum score and the lead over the runner-up to decide automatic matching versus user selection.
+7. **Diagnostics**: record the matching path, matched title, score, runner-up, and useful search summary.
+
+### 5.2 Title normalization rules
+
+- Preserve meaningful subtitles and parenthetical content.
+- Remove only recognized region, language, version, disc-number, and ROM-dump tags.
+- Prefer original/region-qualified candidates over broad fallback titles.
+- Handle common Unicode, punctuation, and romanized macron-vowel differences.
+- Skip common stop words when generating search tokens, but retain meaningful short non-Latin tokens.
+- Compare alternate titles using the same normalization as canonical titles.
+- Group aliases by unique game ID so duplicate aliases do not distort ambiguity scoring.
+- Require a minimum similarity threshold; a single candidate is not automatically trustworthy.
+
+### 5.3 Shared scoring versus provider-specific logic
+
+GMM retains both:
+
+- Shared: title normalization, candidate generation, candidate comparison, fuzzy scoring, and confidence/margin checks.
+- Provider-specific: API requests, platform IDs, hash lookup, autocomplete, filename probes, media categories, and resource indexes.
+
+PR #58 explicitly completed the shared scoring path for SteamGridDB and GitHub Raw:
+
+- SteamGridDB: exact normalized titles first; otherwise rank candidates with GameNameMatcher.
+- GitHub Raw: exact filename probes first; otherwise enumerate actual repository filenames and score them, selecting only when confidence and lead thresholds are met.
+- Other providers retain their existing behavior; PR #58 does not unnecessarily change them.
+
+Therefore, it is inaccurate to say every step at every provider uses an identical matching flow. Provider-native hash, ID, and exact-filename paths remain primary; shared scoring is used for title candidates and fallback paths.
+
+### 5.4 Platform mappings
+
+- GMM uses stable internal platform identifiers.
+- Each provider has its own platform IDs and aliases; IDs are not interchangeable.
+- Provider mappings are centrally maintained and share platform-name normalization.
+- UI platform selection is separate from provider-specific ID mapping.
+
+### 5.5 Arcade MAME title fallback
+
+- The machine-name index is generated from the official MAME 0.289 full driver XML.
+- The build verifies the upstream archive SHA-256, generates a compressed index, and embeds it in the application.
+- Users do not download the MAME database at runtime.
+- A ROM-set short name can resolve to a machine title, with clone/parent relationships and normalized candidates considered.
+- The index supports title resolution and fallback matching; it does not guarantee that every arcade ROM exists in a provider's database.
+- Preserve attribution for the upstream MAME data.
+
+## 6. Provider isolation and data organization
+
+A core GMM architecture rule is:
+
+**Each metadata provider must have its own metadata, media, description translations, and gamelist workspace.**
+
+Requirements:
+
+- Switching providers loads that provider's own data and list.
+- Metadata is not automatically imported, copied, or synchronized across providers.
+- Description translations are not automatically synchronized across providers.
+- Media paths are valid only for the target provider's media directory. A path left in a shared in-memory object by another provider must not cause a download to be skipped.
+- If the target provider has no gamelist, clear the previous provider's state and show an empty list with no current file.
+- A provider workspace covers the full ROM list for the active platform, even when only a subset is selected for scraping; unselected games must not retain stale metadata from another provider.
+- Whether a metadata card is displayed must reflect whether that provider actually returned metadata, not merely whether a shared object contains leftover fields.
+- Manual XML import populates only the currently selected provider workspace.
+
+PR #59 completed the key provider data and description-translation isolation work.
+
+## 7. Media management and video playback
+
+### 7.1 Filenames
+
+- Downloaded media uses the ROM basename, without category suffixes such as `-image`, `-marquee`, `-video`, or `-titlescreen`.
+- Bezel is an exception: retain `-bezel-4-3` and `-bezel-16-9` to distinguish aspect ratios.
+- Prefer the new naming when checking existing files, while recognizing legacy category-suffixed names to avoid unnecessary downloads.
+- Media from different providers must remain in separate directories.
+
+### 7.2 Media presentation
+
+- The Game Scraping page displays basic game information and available media cards.
+- Basic game information and manuals use supplied 100×100 transparent PNG icons, preserving transparency and proportional rendering.
+- Media-card backgrounds are slightly darker than the page background.
+- A single click on an image opens the local original image.
+- Media categories depend on what the provider actually supports.
+- The ArcadeDB Bezel option was removed because the provider has no usable Bezel resource.
+
+### 7.3 Video playback
+
+- The current implementation uses WebView2 HTML5 video only.
+- Media Foundation MFPlay and VLC/LibVLCSharp have been removed; neither is a fallback player.
+- Target playback is compatible H.264/AVC1 video; do not add FFmpeg or unrelated decoder plugins.
+- A shared WebView2 player is used instead of initializing one player per video card.
+- Clicking the video area toggles play/pause; no extra pause, resume, or stop buttons are shown.
+- Switching games stops and clears the current media source; the shared WebView2 instance is disposed when the main window closes.
+- Local media is served through a WebView2 virtual HTTPS host with the correct MIME type.
+- Initialization, media-request, and unsupported-format failures should have distinct diagnostics rather than all being reported as a missing Runtime.
+
+## 8. Platforms and ROM support
+
+- Platforms are detected from the directory and can be selected from a platform dropdown.
+- Accepted extensions are defined per platform; the scanner uses the platform definition.
+- Platform aliases have been expanded for common Nintendo, Sega, PlayStation, and other retro systems.
+- Nintendo 3DS scanning supports `.zcci`; this change only adds that extension and does not automatically add `.bcci`.
+- PSP scanning already includes ISO, CSO, and PBP; CSO support remains unchanged.
+- GameTDB identifier reading has been extended to Wii/GameCube WIA/RVZ images.
+- New extensions must be added to the explicitly relevant platform definition rather than globally broadening the scanner.
+
+Platform aliases and extension lists may evolve. When adding a platform, validate its display name, provider mappings, ROM extensions, list paths, and local-title dataset coverage.
+
+## 9. Localization
+
+GMM provides three UI languages:
+
+- Simplified Chinese: `简体中文`
+- Traditional Chinese: `繁體中文`
+- English: `English`
+
+The language selector always uses these native labels, regardless of the active UI language.
+
+### 9.1 Resource rules
+
+- UI text must use shared localization resources; do not hard-code Chinese or English interface text in business code.
+- The main application and standalone launcher use a consistent localization strategy.
+- Dynamic status, progress, logs, errors, match results, media categories, provider descriptions, and dialog buttons must be localized.
+- Use parameterized resource templates. Do not rewrite user-provided game titles, ROM filenames, paths, URLs, or provider response data through substring replacement.
+- Every new resource key must be supplied in all three languages.
+- Format placeholders must match across the three languages.
+
+### 9.2 Automated validation
+
+The main branch has build-time localization validation:
+
+- All three resource files must have identical key sets.
+- Empty resource values are disallowed.
+- Parameterized format placeholders must match.
+- Application and launcher code are scanned for hard-coded UI strings.
+- CI must fail if localization validation fails.
+
+At the time PR #46 was merged, all three language resource files contained 1,384 keys. This is a historical count and may change as new resources are added.
+
+## 10. Settings, credentials, and diagnostics
+
+- Settings are stored in `conf/gui-settings.json`.
+- Settings writes must be serialized and use atomic updates so stale in-memory snapshots cannot overwrite the latest ROM directory or platform.
+- User API keys, proxy passwords, and personal credentials are protected locally with Windows DPAPI.
+- DPAPI credentials are tied to the current Windows user profile and should not be assumed portable to another account.
+- Runtime logs should contain useful matching/network diagnostics while avoiding passwords, API keys, complete authenticated URLs, and sensitive query parameters.
+- ScreenScraper non-JSON responses should distinguish HTML/Cloudflare challenges, XML errors, malformed JSON, and plain text.
+- HTTP status and response classification should help distinguish quotas, proxy/network failures, server errors, and response-format changes instead of reporting only a generic JSON parsing exception.
+
+## 11. Privacy and security boundaries
+
+- GMM contains no advertising, analytics, or telemetry.
+- Normal ROM lookup sends identifiers such as filenames, titles, platform IDs, and provider-supported hashes; it does not upload ROM file contents as part of the normal lookup workflow.
+- Scraping, media downloads, and Gemini translation send the information required by the selected third-party service.
+- Gemini translation sends the selected game-description text to Google's Gemini API.
+- Third-party APIs, quotas, terms, and privacy policies may change.
+- Users are responsible for their API keys and for reviewing each service's terms.
+
+### 11.1 Sigstore
+
+Official release ZIP files use a Sigstore keyless signing workflow:
+
+- GitHub Actions OIDC identity.
+- Fulcio certificate issuance.
+- Rekor transparency log.
+- Cosign signing and verification.
+- SHA-256 checksum and a `.sigstore.json` signing bundle.
+
+**Sigstore is not Windows Authenticode signing and does not automatically establish Windows SmartScreen publisher reputation.** Do not describe Sigstore as a guarantee that Windows security warnings will disappear.
+
+## 12. Build, packaging, and release
+
+- Official builds run through GitHub Actions.
+- Target: Windows x64, .NET 8 self-contained.
+- The ZIP must include the launcher, main application, configuration-directory placeholder, GameData-directory placeholder, and RomNameCN datasets.
+- Packaging validation checks manifest entries, actual ZIP contents, and required files.
+- Hidden files must be included in artifact upload and manifest generation; otherwise empty-directory placeholders may be lost during Actions artifact transfer.
+- Release assets include the ZIP, SHA-256 checksum, and Sigstore bundle.
+- The release workflow must handle an already-existing target Release: upload/replace assets when it exists, and create a Release only when it does not.
+- Creating tags, creating Releases, and publishing are separate release actions and must not be triggered implicitly by an ordinary documentation or code PR.
+
+### 12.1 v1.0.0 release validation
+
+The official release workflow completed successfully on 2026-12-17:
+
+- Windows x64 build and self-contained publish succeeded.
+- Package-integrity and SHA-256 validation succeeded.
+- Cosign Sigstore signing and verification succeeded (`Verified OK`).
+- The inspected release ZIP contained 335 files.
+- The SHA-256 manifest contained 334 entries (excluding itself), with zero missing files and zero hash mismatches.
+- `GMM.exe`, `App/GameMetadataManager.exe`, `conf/.keep`, `GameData/.keep`, and the RomNameCN CSV datasets were present.
+
+## 13. Important design decisions and rejected approaches
+
+| Topic | Current decision |
+|---|---|
+| Release layout | Keep separate `GMM.exe` launcher and `App/GameMetadataManager.exe` main app; do not convert to .NET single-file |
+| Runtime | .NET 8 self-contained; users do not install the .NET Runtime separately |
+| UI theme | The attempted global dark-theme PR #15 was abandoned |
+| Video backend | Keep WebView2 only; remove VLC and MFPlay |
+| Video decoding | Do not add FFmpeg; target H.264/AVC1-compatible playback |
+| ArcadeDB Bezel | Remove the option because the provider does not support usable Bezel resources |
+| RomNameCN | Bundle local CSV data; do not add online download/update functionality |
+| Provider data | Isolate metadata, media, translations, and gamelists per provider |
+| Matching | Share normalization/scoring while retaining provider-native IDs, hashes, and exact filename paths |
+| UI localization | Three complete resource sets; do not rely on legacy substring replacement for dynamic text |
+| Code signing | Sigstore keyless; explicitly not Authenticode/SmartScreen |
+| GitHub Packages | Distribute the end-user ZIP through GitHub Releases; no additional Packages registry is needed for v1.0.0 |
+
+## 14. Development history summary
+
+The following groups merged pull requests by topic. Closed but unmerged PRs are not treated as current implementation.
+
+### Early features and media foundations (PRs #1–#14)
+
+- Established video previews, opening original images, and ScreenScraper use without a member account.
+- Introduced WebView2 video playback and progressively removed the MFPlay fallback.
+- Added custom PNG icons for basic game information and manuals.
+- Standardized ROM-basename media filenames while preserving Bezel aspect-ratio distinctions.
+- Confirmed that ArcadeDB does not provide Bezel.
+
+### v1.0.0 UI, caching, and MAME data (PRs #16–#24)
+
+- Unified launcher/main-app icons and refined the About page and version display.
+- Fixed concurrent LaunchBox metadata-cache initialization and SQLite file-lock issues.
+- Built and embedded the MAME 0.289 machine-name index.
+- Expanded arcade title fallback, Libretro filename candidates, and region-suffix handling.
+- Added shared fuzzy matching and cross-provider candidate fallback.
+- Fixed nullable provider-client checks and upgraded GitHub Actions to Node.js 24-compatible versions.
+
+### Matching, provider mappings, and diagnostics (PRs #25–#34)
+
+- Unified ROM title normalization and candidate sequences.
+- Expanded LaunchBox alternate-title, alias, and bounded candidate retrieval.
+- Centralized provider-specific platform mappings.
+- Added matching-method, candidate-score, runner-up, and search diagnostics.
+- Extended GameTDB identifier reading to WIA/RVZ images.
+- Prevented LaunchBox short-prefix false matches.
+- Fixed cross-provider media-cache path confusion.
+
+### Localization system (PRs #35–#46)
+
+- Completed localization for runtime logs, metadata labels, media categories, and dialogs.
+- Migrated legacy translation mappings to resource files and semantic keys.
+- Unified Simplified Chinese, Traditional Chinese, and English resources across the main application and launcher.
+- Covered manual match dialogs, RomNameCN, batch-scraping results, and provider errors.
+- Added CI checks for resource keys, placeholders, and hard-coded UI strings.
+- PR #46 is a key milestone for the complete localization-resource system.
+
+### Settings reliability, region priority, and playback stability (PRs #47–#56)
+
+- Fixed concurrent stale settings snapshots overwriting the ROM folder and platform.
+- Added provider-specific region/version priority; the default order is Mainland China, Taiwan, Japan, World, USA, Other.
+- Improved ScreenScraper 404 handling and non-JSON response diagnostics.
+- Refined the provider list, About layout, and platform selection.
+- Changed WebView2 playback to a startup-initialized shared player and improved local media mapping and diagnostics.
+- Improved TheGamesDB search recall and candidate filtering.
+
+### Provider isolation, shared scoring, and release (PRs #58–#62)
+
+- PR #58: completed shared GameNameMatcher scoring and confidence/margin checks for SteamGridDB and GitHub Raw.
+- PR #59: isolated provider metadata, media, description translations, and gamelists.
+- PR #60: added Nintendo 3DS `.zcci` scanning.
+- PR #61: updated README, privacy policy, bilingual v1.0.0 release notes, and release workflow.
+- PR #62: fixed hidden placeholder loss in artifacts and added ZIP-content and SHA-256 integrity validation.
+
+### Closed, unmerged, or superseded work
+
+- PR #12 (ArcadeDB Bezel) was not independently merged; its removal decision was carried into later v1.0.0 work.
+- PR #15 (global dark theme) was closed unmerged and the theme attempt was abandoned.
+- PR #42's language-selector changes were closed unmerged; native language labels were retained.
+- PR #44 was superseded by the settings-persistence fix in PR #47.
+- PR #45 was superseded by the complete localization work in PR #46.
+- PR #57's PSP-specific GitHub Raw fuzzy matching was not merged; PR #58 subsequently generalized GitHub Raw candidate scoring. Do not list PR #57 as merged.
+
+## 15. Current validation focus and follow-up work
+
+These are continuing validation tasks, not commitments to new features:
+
+1. **SteamGridDB regression testing**: the user previously reported a batch of scraping failures, including *Boku no Natsuyasumi 4 - Setouchi Shounen Tantei-dan*. PR #58 added the shared scoring path; retest the original failed ROM set to confirm candidate retrieval, scores, margins, and manual-selection behavior.
+2. **GitHub Raw regression testing**: cover exact filenames, region suffixes, punctuation differences, long PSP titles, and MAME arcade short names. Verify both exact lookup and fuzzy fallback.
+3. **ScreenScraper network diagnostics**: continue distinguishing quota limits, HTML/Cloudflare challenges, XML errors, malformed JSON, proxy failures, and ordinary network errors. Test both optional-member-account modes and their request pacing.
+4. **GBA and arcade matching**: retain real-ROM regression samples, especially short titles, aliases, MAME parent/clone candidates, and incorrect automatic matches.
+5. **Localization regression**: every new UI string, dialog, log, provider error, and media category must pass all three language-resource checks.
+6. **Release-package regression**: for every formal release, inspect ZIP entries, hidden directory placeholders, RomNameCN data, SHA-256 manifest, and Sigstore verification.
+7. **Third-party API changes**: periodically review provider platform coverage, credential requirements, response formats, and request limits. Keep unverified providers disabled.
+
+When investigating a failure, reproduce it and inspect the GMM runtime log before changing code. Identify whether the problem belongs to a provider, matching layer, or data-isolation layer. Avoid changing global behavior for a provider-specific edge case unless the behavior is genuinely part of the shared matching rules.
+
+## 16. Contribution and change principles
+
+- Treat current main-branch code as authoritative; use historical conversations for requirements and design context.
+- Before editing, identify whether the issue belongs to UI, localization, platform mapping, matching, provider API, caching, media, or release infrastructure.
+- Keep pull requests narrowly scoped and avoid unrelated provider changes.
+- Every new UI string must be added to all three language resources and pass validation.
+- A new provider must document API credentials, platform mapping, media categories, request limits, privacy behavior, and test status.
+- Matching changes must include exact-match, fuzzy-match, ambiguous-candidate, and no-result samples.
+- Release changes must validate the final ZIP, not just a successful compilation.
+- Do not confuse “code merged”, “CI build passed”, and “verified in the user's actual environment”.
