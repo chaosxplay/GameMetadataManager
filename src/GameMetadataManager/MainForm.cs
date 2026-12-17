@@ -707,7 +707,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             try
             {
                 var provider = GetActiveMetadataProvider();
-                if (!await PrepareProviderWorkspaceAsync(provider, _games))
+                if (!await PrepareProviderWorkspaceAsync(provider))
                     return;
 
                 var selectedPath = AppPaths.GetGamelistPath(_directoryScrapePlatformId, provider);
@@ -2674,7 +2674,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 selectedGames = selectedGames.Take(35).ToList();
             }
 
-            if (!await PrepareProviderWorkspaceAsync(activeProvider, selectedGames)) return;
+            if (!await PrepareProviderWorkspaceAsync(activeProvider)) return;
             using var externalCancellation = new CancellationTokenSource();
             _selectedScrapeCancellation = externalCancellation;
             await LookupSelectedWithExternalProviderAsync(
@@ -2682,7 +2682,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
-        if (!await PrepareProviderWorkspaceAsync("ScreenScraper", selectedGames)) return;
+        if (!await PrepareProviderWorkspaceAsync("ScreenScraper")) return;
         using var selectedScrapeCancellation = new CancellationTokenSource();
         _selectedScrapeCancellation = selectedScrapeCancellation;
         var cancellationToken = selectedScrapeCancellation.Token;
@@ -2975,14 +2975,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return false;
     }
 
-    private async Task<bool> PrepareProviderWorkspaceAsync(
-        string provider, IReadOnlyList<GameMetadata> games)
+    private async Task<bool> PrepareProviderWorkspaceAsync(string provider)
     {
         // A provider workspace represents the complete platform list, not just
         // the subset selected for the current scrape. Clear and reload every ROM
         // so unselected games cannot retain metadata from the previously active source.
-        var workspaceGames = (IReadOnlyList<GameMetadata>)_games;
-        var platformId = workspaceGames.Select(GetScrapePlatformId)
+        var platformId = _games.Select(GetScrapePlatformId)
             .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
                 !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
         if (string.IsNullOrWhiteSpace(platformId)) return false;
