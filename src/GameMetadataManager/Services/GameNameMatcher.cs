@@ -235,18 +235,18 @@ public static class GameNameMatcher
     {
         static HashSet<string> Extract(string value)
         {
-            var tokens = Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\\p{L}\\p{N}]+")
+            var tokens = Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\p{L}\p{N}]+")
                 .Where(token => token.Length > 0).ToArray();
             var markers = new HashSet<string>(StringComparer.Ordinal);
             for (var index = 0; index < tokens.Length; index++)
             {
                 var token = tokens[index];
-                if (Regex.IsMatch(token, @"^\\d+(?:st|nd|rd|th)?$"))
+                if (Regex.IsMatch(token, @"^\d+(?:st|nd|rd|th)?$"))
                 {
-                    markers.Add(Regex.Match(token, @"^\\d+").Value);
+                    markers.Add(Regex.Match(token, @"^\d+").Value);
                     continue;
                 }
-                if (Regex.IsMatch(token, @"^2k\\d{2,4}$"))
+                if (Regex.IsMatch(token, @"^2k\d{2,4}$"))
                 {
                     markers.Add(token);
                     continue;
