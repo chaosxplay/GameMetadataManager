@@ -3357,12 +3357,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var candidates = await SearchProviderCandidatesAsync(original, steamGridSearchTitle, platformId,
                 (term, token) => client.SearchSteamGridGamesAsync(term, apiKey, token),
                 candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
-            if (candidates.Count == 0) return null;
+            var relevantCandidates = candidates.Where(candidate =>
+                GameNameMatcher.IsPlausibleCandidate(
+                    titleCandidates, candidate.Name, [candidate.Name])).ToArray();
+            if (relevantCandidates.Length == 0) return null;
 
-            // Candidate retrieval is provider-specific; scoring, automatic
-            // matching, and manual selection are shared with TheGamesDB and
-            // every other provider.
-            var selected = SelectExternalCandidate(candidates.Select(candidate =>
+            // Candidate retrieval is provider-specific; candidate relevance,
+            // scoring, automatic matching, and manual selection use shared logic.
+            var selected = SelectExternalCandidate(relevantCandidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], []))
                 .ToArray(), steamGridSearchTitle, provider, titleCandidates);
             if (selected is null) return null;
@@ -3570,36 +3572,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 matches.Count, results.Count - beforeCount, results.Count));
         }
 
-        // Numeric sequel markers are part of a game's identity. Fuzzy containment
-        // scoring alone makes "SteamWorld Dig" and "SteamWorld Dig 2" look like
-        // near-duplicates, so require the canonical ROM title and a candidate
-        // title/alias to carry the same numeric-token signature.
-        var canonicalNumericSignature = GetNumericTitleSignature(canonical);
-        var relevant = results.Where(candidate =>
+        // Keep sequel identity and title plausibility in the shared matcher.
+        // TheGamesDB supplies aliases; its primary title remains authoritative
+        // for installment identity so a generic alias cannot bypass the check.
+        return results.Where(candidate =>
         {
             var candidateTitles = (candidate.AlternateTitles ?? Array.Empty<string>())
                 .Append(candidate.Title)
                 .Where(title => !string.IsNullOrWhiteSpace(title))
                 .ToArray();
-            // Use the provider's primary title for sequel identity. An alias may
-            // omit the sequel number (or contain a generic base title), which must
-            // not allow "SteamWorld Dig 2" back into the original game's results.
-            var hasCompatibleNumbering =
-                GetNumericTitleSignature(candidate.Title) == canonicalNumericSignature;
-            return hasCompatibleNumbering &&
-                   GameNameMatcher.IsPlausibleCandidate(searchTerms, candidateTitles);
+            return GameNameMatcher.IsPlausibleCandidate(
+                searchTerms, candidate.Title, candidateTitles);
         }).ToArray();
-
-        return relevant
-            .OrderByDescending(candidate => GameNameMatcher.ScoreBest(
-                searchTerms, (candidate.AlternateTitles ?? Array.Empty<string>()).Append(candidate.Title)))
-            .ThenBy(candidate => candidate.Title, StringComparer.CurrentCultureIgnoreCase)
-            .ToArray();
-
-        static string GetNumericTitleSignature(string title) =>
-            string.Join(" ", System.Text.RegularExpressions.Regex.Matches(
-                    GameNameMatcher.CleanTitle(title), @"(?<!\p{L})\d+(?!\p{L})")
-                .Select(match => match.Value));
     }
 
     private ScreenScraperGame? SelectExternalCandidate(
