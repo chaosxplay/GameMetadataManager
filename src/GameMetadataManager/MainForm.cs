@@ -1431,9 +1431,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private string GetActiveMetadataProvider()
     {
-        var provider = _scrapeProviderBox.SelectedItem?.ToString() ?? "ScreenScraper";
-        return provider is "ScreenScraper" or "TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames"
-            ? provider : "ScreenScraper";
+        var provider = _scrapeProviderBox.SelectedItem?.ToString();
+        return !string.IsNullOrWhiteSpace(provider) && SourceProviderCatalog.IsAvailable(provider)
+            ? provider
+            : "ScreenScraper";
     }
 
     private bool EnsureScrapePlatformSelected(IEnumerable<GameMetadata> games)
