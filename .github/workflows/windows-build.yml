@@ -253,7 +253,18 @@ jobs:
         run: |
           $releaseTag = "${{ inputs.release_tag }}"
           if ([string]::IsNullOrWhiteSpace($releaseTag)) { $releaseTag = $env:GITHUB_REF_NAME }
-          $notes = @"
+          $notesPath = "docs/releases/$releaseTag.md"
+          $assets = @(
+            "GameMetadataManager-win-x64.zip",
+            "GameMetadataManager-win-x64.zip.sha256",
+            "GameMetadataManager-win-x64.zip.sigstore.json"
+          )
+          if (Test-Path -LiteralPath $notesPath -PathType Leaf) {
+            Write-Host "Using release notes: $notesPath"
+            gh release create "$releaseTag" $assets --title "Game Metadata Manager $releaseTag" --notes-file "$notesPath"
+          }
+          else {
+            $notes = @"
           Windows x64 release of Game Metadata Manager.
 
           ## Code signing policy
@@ -268,9 +279,5 @@ jobs:
 
           https://github.com/chaosxplay/GameMetadataManager
           "@
-          $assets = @(
-            "GameMetadataManager-win-x64.zip",
-            "GameMetadataManager-win-x64.zip.sha256",
-            "GameMetadataManager-win-x64.zip.sigstore.json"
-          )
-          gh release create "$releaseTag" $assets --title "Game Metadata Manager $releaseTag" --notes $notes
+            gh release create "$releaseTag" $assets --title "Game Metadata Manager $releaseTag" --notes $notes
+          }
