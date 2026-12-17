@@ -304,8 +304,16 @@ jobs:
             "GameMetadataManager-win-x64.zip.sha256",
             "GameMetadataManager-win-x64.zip.sigstore.json"
           )
-          if (Test-Path -LiteralPath $notesPath -PathType Leaf) {
-            Write-Host "Using release notes: $notesPath"
+          $releaseExists = $true
+          gh release view "$releaseTag" *> $null
+          if ($LASTEXITCODE -ne 0) { $releaseExists = $false }
+
+          if ($releaseExists) {
+            Write-Host "Release $releaseTag already exists; uploading assets."
+            gh release upload "$releaseTag" $assets --clobber
+          }
+          elseif (Test-Path -LiteralPath $notesPath -PathType Leaf) {
+            Write-Host "Creating release with notes: $notesPath"
             gh release create "$releaseTag" $assets --title "Game Metadata Manager $releaseTag" --notes-file "$notesPath"
           }
           else {
