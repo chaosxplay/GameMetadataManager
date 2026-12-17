@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Security.Cryptography;
 using System.IO.Compression;
+using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
 
