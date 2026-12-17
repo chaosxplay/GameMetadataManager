@@ -69,6 +69,7 @@ public sealed class MainForm : Form
     private bool _isSwitchingScrapeProvider;
     private bool _hasLoadedGamelistForListEditor;
     private LocalizedLabel? _listPathLabel;
+    private LocalizedLabel? _listCountLabel;
     private string _directoryScrapePlatformId = "";
 
     public MainForm()
@@ -325,10 +326,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var listPathLabel = new LocalizedLabel { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
         _listPathLabel = listPathLabel;
         var listCountLabel = new LocalizedLabel { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
+        _listCountLabel = listCountLabel;
         listSummary.Controls.Add(listCountLabel);
         listSummary.Controls.Add(listPathLabel);
         listPathLabel.Text = UiText.Format("MainForm_Message_001", _hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded"));
-        listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
+        listCountLabel.Text = UiText.Format("MainForm_Message_002", _gamesList.Items.Count);
         listPageBody.Controls.Add(gameSplit);
         listPageBody.Controls.Add(listSummary);
         listPage.Controls.Add(listPageBody);
@@ -336,7 +338,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         void RefreshListSummary()
         {
             listPathLabel.Text = UiText.Format("MainForm_Message_001", (_hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded")));
-            listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
+            listCountLabel.Text = UiText.Format("MainForm_Message_002", _gamesList.Items.Count);
         }
         _gamesList.SelectedIndexChanged += (_, _) => RefreshListSummary();
 
@@ -2246,6 +2248,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (_listPathLabel is not null)
                 _listPathLabel.Text = UiText.Format("MainForm_Message_001",
                     _hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded"));
+            if (_listCountLabel is not null)
+                _listCountLabel.Text = UiText.Format("MainForm_Message_002", _gamesList.Items.Count);
         }
         finally { _gamesList.EndUpdate(); }
         ShowSelectedGame();
