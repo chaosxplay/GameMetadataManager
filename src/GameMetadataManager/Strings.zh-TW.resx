@@ -182,7 +182,7 @@ Content-Type：{1}
   <data name="ScrapePreview_BasicInfo" xml:space="preserve"><value>遊戲基本資料</value></data>
   <data name="GameTDB_UnsupportedPlatform" xml:space="preserve"><value>GameTDB 封面目前支援 NDS、3DS、Wii 和 GameCube；Wii/GameCube 支援 ISO、GCM、WBFS、WIA、RVZ。</value></data>
   <data name="GameTDB_InvalidNdsGameCode" xml:space="preserve"><value>無法從 NDS ROM 標頭讀取有效的 4 字元 Game Code。</value></data>
-  <data name="GameTDB_Invalid3dsTitleId" xml:space="preserve"><value>無法從 3DS ROM 標頭讀取有效的 16 位元 Title ID；CIA/3DS 檔案可能不受支援或格式異常。</value></data>
+  <data name="GameTDB_Invalid3dsGameCode" xml:space="preserve"><value>無法從 3DS ROM 的 NCCH 標頭讀取有效的 4 字元 GameTDB Game Code；請確認 ROM 是有效的 .3DS/.CCI/.CIA/.CXI 檔案。</value></data>
   <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>無法從 Wii/GameCube 光碟映像標頭讀取有效的 6 字元 Game ID。請確認使用有效的 ISO/GCM/WBFS/WIA/RVZ 映像。</value></data>
   <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>ROM 檔案副檔名 {0} 與目前選擇的 3DS 平台不相符。請檢查平台選擇；GameTDB 不支援 GBA 遊戲。</value></data>
   <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key 驗證失敗：{0}</value></data>
