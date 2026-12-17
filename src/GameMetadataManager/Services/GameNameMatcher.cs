@@ -404,7 +404,7 @@ public static class GameNameMatcher
                tag.Equals("ZH", StringComparison.OrdinalIgnoreCase) ||
                tag.Equals("ZH CN", StringComparison.OrdinalIgnoreCase) ||
                tag.Equals("ZH TW", StringComparison.OrdinalIgnoreCase) ||
-               tag is "\\u4E2D\\u6587" or "\\u7B80\\u4F53\\u4E2D\\u6587" or "\\u7E41\\u4F53\\u4E2D\\u6587" or "\\u7E41\\u9AD4\\u4E2D\\u6587" or "\\u6C49\\u5316" or "\\u6C49\\u5316\\u7248";
+               tag is "\u4E2D\u6587" or "\u7B80\u4F53\u4E2D\u6587" or "\u7E41\u4F53\u4E2D\u6587" or "\u7E41\u9AD4\u4E2D\u6587" or "\u6C49\u5316" or "\u6C49\u5316\u7248";
     }
 
     private static bool IsLanguageTag(string value)
