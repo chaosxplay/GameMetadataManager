@@ -3588,8 +3588,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .Append(candidate.Title)
                 .Where(title => !string.IsNullOrWhiteSpace(title))
                 .ToArray();
-            var hasCompatibleNumbering = candidateTitles.Any(title =>
-                GetNumericTitleSignature(title) == canonicalNumericSignature);
+            // Use the provider's primary title for sequel identity. An alias may
+            // omit the sequel number (or contain a generic base title), which must
+            // not allow "SteamWorld Dig 2" back into the original game's results.
+            var hasCompatibleNumbering =
+                GetNumericTitleSignature(candidate.Title) == canonicalNumericSignature;
             return hasCompatibleNumbering &&
                    GameNameMatcher.IsPlausibleCandidate(searchTerms, candidateTitles);
         }).ToArray();
