@@ -212,7 +212,7 @@ public sealed class TheGamesDbClient : IDisposable
             "south korea" or "korea" => new[] { "ko" },
             "china" => new[] { "zh-Hans" },
             "taiwan" => new[] { "zh-Hant" },
-            "hong kong" or "macau" => new[] { "zh-Hant", "yue" },
+            "hong kong" or "macau" => new[] { "zh-Hant" },
             "france" => new[] { "fr" },
             "germany" or "austria" => new[] { "de" },
             "spain" or "mexico" or "argentina" or "chile" => new[] { "es" },
