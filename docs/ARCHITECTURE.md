@@ -8,45 +8,7 @@
 
 This document describes the implementation on the current main branch. It is an implementation reference, not a roadmap.
 
-## 快速导航 / Quick navigation
-
-- [中文说明](#中文说明)
-  - [1. 系统概览](#1-系统概览)
-  - [2. 源码组织](#2-源码组织)
-  - [3. 运行路径与数据布局](#3-运行路径与数据布局)
-  - [4. 领域模型与 ROM 扫描](#4-领域模型与-rom-扫描)
-  - [5. 资料来源目录与刮削流程](#5-资料来源目录与刮削流程)
-  - [6. 共用游戏名称匹配](#6-共用游戏名称匹配)
-  - [7. 街机 MAME 名称索引](#7-街机-mame-名称索引)
-  - [8. Gamelist 与媒体持久化](#8-gamelist-与媒体持久化)
-  - [9. 网络与来源专用缓存](#9-网络与来源专用缓存)
-  - [10. 设置与凭据](#10-设置与凭据)
-  - [11. 本地化](#11-本地化)
-  - [12. 视频播放](#12-视频播放)
-  - [13. 本地 RomNameCN 与 Gemini 翻译](#13-本地-romnamecn-与-gemini-翻译)
-  - [14. 构建与发行架构](#14-构建与发行架构)
-  - [15. 隐私与安全边界](#15-隐私与安全边界)
-  - [16. 实现边界](#16-实现边界)
-  - [17. 关键源码参考](#17-关键源码参考)
-- [English version](#english-version)
-  - [1. System overview](#1-system-overview)
-  - [2. Source organization](#2-source-organization)
-  - [3. Runtime paths and data layout](#3-runtime-paths-and-data-layout)
-  - [4. Domain model and ROM scanning](#4-domain-model-and-rom-scanning)
-  - [5. Provider catalogue and scraping workflows](#5-provider-catalogue-and-scraping-workflows)
-  - [6. Shared game-name matching](#6-shared-game-name-matching)
-  - [7. Arcade MAME name index](#7-arcade-mame-name-index)
-  - [8. Gamelist and media persistence](#8-gamelist-and-media-persistence)
-  - [9. Network and provider-specific caches](#9-network-and-provider-specific-caches)
-  - [10. Settings and credentials](#10-settings-and-credentials)
-  - [11. Localization](#11-localization)
-  - [12. Video playback](#12-video-playback)
-  - [13. Local RomNameCN and Gemini translation](#13-local-romnamecn-and-gemini-translation)
-  - [14. Build and release architecture](#14-build-and-release-architecture)
-  - [15. Privacy and security boundaries](#15-privacy-and-security-boundaries)
-  - [16. Implementation boundaries](#16-implementation-boundaries)
-  - [17. Key source references](#17-key-source-references)
-
+**快速导航 / Quick links:** [简体中文](#中文说明) · [English](#english-version)
 ## 中文说明
 
 ## 1. 系统概览
