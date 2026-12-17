@@ -274,6 +274,12 @@ public sealed class ScreenScraperClient : IDisposable
                 if (seen.Add(candidate.Id)) candidates.Add(candidate);
         }
 
+        candidates = GameNameMatcher.FilterPlausibleCandidates(
+            candidates, terms, raw,
+            candidate => candidate.Name,
+            candidate => candidate.AlternateNames).ToList();
+        if (candidates.Count == 0) return null;
+
         var ranked = candidates.Select(candidate =>
         {
             var names = candidate.AlternateNames.Append(candidate.Name)

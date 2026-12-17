@@ -379,7 +379,6 @@ public sealed class LaunchBoxClient : IDisposable
         var matchedTitle = "";
         var matchScore = 0d;
         var runnerUpScore = 0d;
-
         // 1. Exact canonical title lookup, including every safe normalized
         // candidate generated from the ROM name.
         if (normalizedCandidates.Length > 0)
@@ -392,18 +391,22 @@ public sealed class LaunchBoxClient : IDisposable
                 FROM Games
                 WHERE Platform = $platform COLLATE NOCASE
                   AND (Name = $title COLLATE NOCASE OR CompareName IN ({placeholders}))
-                LIMIT 1
+                
                 """;
             command.Parameters.AddWithValue("$platform", platform);
             command.Parameters.AddWithValue("$title", title);
             AddParameters(command, "$name", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(cancellationToken))
             {
-                match = ReadGame(reader);
+                var candidate = ReadGame(reader);
+                if (!GameNameMatcher.HasCompatibleSequelMarkers(title, candidate.Name))
+                    continue;
+                match = candidate;
                 matchMethod = GameMetadataManager.UiText.Get("Legacy_0829");
                 matchedTitle = match.Name;
                 matchScore = 1d;
+                break;
             }
         }
 
@@ -422,17 +425,21 @@ public sealed class LaunchBoxClient : IDisposable
                 WHERE g.Platform = $platform COLLATE NOCASE
                   AND a.CompareName IN ({placeholders})
                 ORDER BY CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
-                LIMIT 1
+                
                 """;
             command.Parameters.AddWithValue("$platform", platform);
             AddParameters(command, "$alias", alternateNormalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(cancellationToken))
             {
-                match = ReadGame(reader);
+                var candidate = ReadGame(reader);
+                if (!GameNameMatcher.HasCompatibleSequelMarkers(title, candidate.Name))
+                    continue;
+                match = candidate;
                 matchMethod = GameMetadataManager.UiText.Get("Legacy_0830");
                 matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
                 matchScore = 1d;
+                break;
             }
         }
 
@@ -448,18 +455,22 @@ public sealed class LaunchBoxClient : IDisposable
                 FROM Games
                 WHERE Name = $title COLLATE NOCASE OR CompareName IN ({placeholders})
                 ORDER BY CASE WHEN Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END
-                LIMIT 1
+                
                 """;
             command.Parameters.AddWithValue("$title", title);
             command.Parameters.AddWithValue("$platform", platform);
             AddParameters(command, "$name", normalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(cancellationToken))
             {
-                match = ReadGame(reader);
+                var candidate = ReadGame(reader);
+                if (!GameNameMatcher.HasCompatibleSequelMarkers(title, candidate.Name))
+                    continue;
+                match = candidate;
                 matchMethod = GameMetadataManager.UiText.Get("Legacy_0831");
                 matchedTitle = match.Name;
                 matchScore = 1d;
+                break;
             }
         }
 
@@ -478,20 +489,23 @@ public sealed class LaunchBoxClient : IDisposable
                 WHERE a.CompareName IN ({placeholders})
                 ORDER BY CASE WHEN g.Platform = $platform COLLATE NOCASE THEN 0 ELSE 1 END,
                          CASE WHEN a.Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
-                LIMIT 1
+                
                 """;
             command.Parameters.AddWithValue("$platform", platform);
             AddParameters(command, "$alias", alternateNormalizedCandidates);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(cancellationToken))
             {
-                match = ReadGame(reader);
+                var candidate = ReadGame(reader);
+                if (!GameNameMatcher.HasCompatibleSequelMarkers(title, candidate.Name))
+                    continue;
+                match = candidate;
                 matchMethod = GameMetadataManager.UiText.Get("Legacy_0832");
                 matchedTitle = reader.IsDBNull(11) ? "" : reader.GetString(11);
                 matchScore = 1d;
+                break;
             }
         }
-
         // 5. Last-resort fuzzy matching searches both canonical names and
         // alternate titles. Results are grouped by DatabaseID so multiple
         // aliases for one game cannot make the runner-up margin misleading.

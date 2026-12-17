@@ -237,6 +237,39 @@ public static class GameNameMatcher
     }
 
     /// <summary>
+    /// Applies the shared title-plausibility and installment-identity rules to
+    /// candidates from any provider. Provider adapters supply only the primary
+    /// title and optional aliases; filtering remains provider-independent.
+    /// </summary>
+    public static IReadOnlyList<T> FilterPlausibleCandidates<T>(
+        IEnumerable<T> candidates,
+        IEnumerable<string> searchTerms,
+        string primarySearchTitle,
+        Func<T, string> getPrimaryTitle,
+        Func<T, IEnumerable<string>>? getAlternateTitles = null)
+    {
+        var terms = searchTerms
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (terms.Length == 0 || string.IsNullOrWhiteSpace(primarySearchTitle))
+            return [];
+
+        return candidates.Where(candidate =>
+        {
+            var primaryTitle = getPrimaryTitle(candidate);
+            if (string.IsNullOrWhiteSpace(primaryTitle)) return false;
+            var titles = (getAlternateTitles?.Invoke(candidate) ?? [])
+                .Append(primaryTitle)
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            return IsPlausibleCandidate(
+                terms, primarySearchTitle, primaryTitle, titles);
+        }).ToArray();
+    }
+
+    /// <summary>
     /// Prevents a title from matching a different numbered installment.
     /// Arabic numbers, ordinal numbers, common Roman numerals, and 2K-series
     /// identifiers are compared pairwise so every provider uses the same rule.
