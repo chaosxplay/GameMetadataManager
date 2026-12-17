@@ -322,11 +322,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         gameSplit.Panel2.Controls.Add(_metadataEditor);
         var listPageBody = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = Color.White };
         var listSummary = new Panel { Dock = DockStyle.Top, Height = 30, BackColor = Color.White, Padding = new Padding(8, 0, 8, 0) };
-        _listPathLabel = new LocalizedLabel { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
+        var listPathLabel = new LocalizedLabel { Dock = DockStyle.Left, AutoSize = false, Width = 780, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, ForeColor = Color.FromArgb(71, 85, 105) };
+        _listPathLabel = listPathLabel;
         var listCountLabel = new LocalizedLabel { Dock = DockStyle.Right, AutoSize = false, Width = 150, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(71, 85, 105) };
         listSummary.Controls.Add(listCountLabel);
-        listSummary.Controls.Add(_listPathLabel);
-        _listPathLabel.Text = UiText.Format("MainForm_Message_001", _hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded"));
+        listSummary.Controls.Add(listPathLabel);
+        listPathLabel.Text = UiText.Format("MainForm_Message_001", _hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded"));
         listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
         listPageBody.Controls.Add(gameSplit);
         listPageBody.Controls.Add(listSummary);
@@ -334,7 +335,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         listPage.Controls.Add(listTools);
         void RefreshListSummary()
         {
-            _listPathLabel.Text = UiText.Format("MainForm_Message_001", (_hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded")));
+            listPathLabel.Text = UiText.Format("MainForm_Message_001", (_hasLoadedGamelistForListEditor ? _currentGamelistPath : UiText.Get("MainForm_NoGamelistLoaded")));
             listCountLabel.Text = UiText.Format("MainForm_Message_002", _games.Count);
         }
         _gamesList.SelectedIndexChanged += (_, _) => RefreshListSummary();
