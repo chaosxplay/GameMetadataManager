@@ -3359,10 +3359,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
             if (candidates.Count == 0) return null;
 
+            // SteamGridDB autocomplete is substantially broader than TheGamesDB
+            // search. Remove franchise neighbors and sequel mismatches before
+            // presenting the shared picker, then rank only plausible titles.
+            var relevantCandidates = candidates
+                .Where(candidate => GameNameMatcher.IsPlausibleCandidate(
+                    titleCandidates, [candidate.Name]))
+                .OrderByDescending(candidate => GameNameMatcher.ScoreBest(
+                    titleCandidates, [candidate.Name]))
+                .Take(30)
+                .ToArray();
+            if (relevantCandidates.Length == 0) return null;
+
             // SteamGridDB is an artwork-only source, but its game identity is
             // resolved through the same confidence scoring and manual picker
             // used by metadata providers. Never silently skip ambiguous titles.
-            var selected = SelectExternalCandidate(candidates.Select(candidate =>
+            var selected = SelectExternalCandidate(relevantCandidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], []))
                 .ToArray(), steamGridSearchTitle, provider, titleCandidates);
             if (selected is null) return null;
