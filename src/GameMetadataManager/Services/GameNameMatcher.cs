@@ -209,7 +209,7 @@ public static class GameNameMatcher
             var querySet = queryTokens.ToHashSet(StringComparer.Ordinal);
             foreach (var title in candidateTitles.Where(value => !string.IsNullOrWhiteSpace(value)))
             {
-                if (!HasCompatibleSequelMarkers(searchTerms, title)) continue;
+                if (!HasCompatibleSequelMarkers(term, title)) continue;
                 if (Score(term, title) >= 0.88) return true;
                 var candidateTokens = MeaningfulTokens(title, ignored);
                 if (candidateTokens.Length == 0) continue;
@@ -230,23 +230,27 @@ public static class GameNameMatcher
     /// title and a candidate. Supports Arabic numbers, ordinal numbers,
     /// common Roman numerals, and 2K-series identifiers.
     /// </summary>
-    public static bool HasCompatibleSequelMarkers(
-        IEnumerable<string> searchTerms, string candidateTitle)
+    /// <summary>
+    /// Prevents a title from matching a different numbered installment.
+    /// Arabic numbers, ordinal numbers, common Roman numerals, and 2K-series
+    /// identifiers are compared pairwise so every provider uses the same rule.
+    /// </summary>
+    public static bool HasCompatibleSequelMarkers(string requestedTitle, string candidateTitle)
     {
         static HashSet<string> Extract(string value)
         {
-            var tokens = Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\p{L}\p{N}]+")
+            var tokens = Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\\p{L}\\p{N}]+")
                 .Where(token => token.Length > 0).ToArray();
             var markers = new HashSet<string>(StringComparer.Ordinal);
             for (var index = 0; index < tokens.Length; index++)
             {
                 var token = tokens[index];
-                if (Regex.IsMatch(token, @"^\d+(?:st|nd|rd|th)?$"))
+                if (Regex.IsMatch(token, @"^\\d+(?:st|nd|rd|th)?$"))
                 {
-                    markers.Add(Regex.Match(token, @"^\d+").Value);
+                    markers.Add(Regex.Match(token, @"^\\d+").Value);
                     continue;
                 }
-                if (Regex.IsMatch(token, @"^2k\d{2,4}$"))
+                if (Regex.IsMatch(token, @"^2k\\d{2,4}$"))
                 {
                     markers.Add(token);
                     continue;
@@ -264,16 +268,12 @@ public static class GameNameMatcher
             return markers;
         }
 
-        var requestedMarkers = searchTerms
-            .Where(term => !string.IsNullOrWhiteSpace(term))
-            .SelectMany(Extract)
-            .ToHashSet(StringComparer.Ordinal);
-        var candidateMarkers = Extract(candidateTitle);
-        return requestedMarkers.SetEquals(candidateMarkers);
+        return Extract(requestedTitle).SetEquals(Extract(candidateTitle));
     }
 
     public static double Score(string left, string right)
     {
+        if (!HasCompatibleSequelMarkers(left, right)) return 0;
         var a = NormalizeTitle(left);
         var b = NormalizeTitle(right);
         if (a.Length == 0 || b.Length == 0) return 0;
