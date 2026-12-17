@@ -216,8 +216,10 @@ public sealed class ScreenScraperClient : IDisposable
         query["md5"] = hashes.Md5;
         query["sha1"] = hashes.Sha1;
         query["systemeid"] = systemId.Trim();
-        query["romnom"] = RomArchiveSupport.GetSingleRomEntryFileName(game.RomPath)
-            ?? Path.GetFileName(game.RomPath);
+        // Preserve the established ScreenScraper behavior: the archive filename
+        // is the ROM identity. ZIP entry names are only fallback search terms in
+        // the shared title matcher, not a replacement for the user's ROM name.
+        query["romnom"] = Path.GetFileName(game.RomPath);
         query["romtaille"] = game.FileSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         string body;
