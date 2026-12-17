@@ -64,6 +64,8 @@
 
 在 **资料来源** 页面填写个人 ScreenScraper 账号。GMM 使用平台目录解析平台 ID，并按账号及服务端规则控制请求节奏。个人账号凭据保存在本机，并使用 Windows DPAPI 保护。
 
+ScreenScraper 的公开刮削器文档列出已注册用户每日 20,000 次请求的常见额度；实际额度仍可能因账号状态、IP、贡献等级及服务端规则而变化，请以 ScreenScraper 当前账户/服务端提示为准。GMM 会控制批量请求节奏，避免不受限制的并发。参考：[Skyscraper ScreenScraper provider documentation](https://github.com/muldjord/skyscraper/blob/master/docs/SCRAPINGMODULES.md)。
+
 正式构建通过 GitHub Actions Secrets 注入应用开发者凭据：
 
 - `GMM_SCREENSCRAPER_DEVELOPER_ID`
@@ -196,6 +198,8 @@ Provider data is isolated. If the selected provider does not yet have a `gamelis
 ### ScreenScraper
 
 Enter your personal ScreenScraper account in **Metadata Sources**. GMM resolves platform IDs from the system catalogue and paces requests according to account and service rules. Personal account credentials are stored locally and protected with Windows DPAPI.
+
+The published scraper documentation lists 20,000 requests per day as the typical quota for registered users. Actual limits may vary with account status, IP address, contribution level, and server-side rules; follow the current account/server messages from ScreenScraper. GMM paces batch requests to avoid unrestricted concurrency. Reference: [Skyscraper ScreenScraper provider documentation](https://github.com/muldjord/skyscraper/blob/master/docs/SCRAPINGMODULES.md).
 
 Official builds receive the application developer credentials through GitHub Actions Secrets:
 
