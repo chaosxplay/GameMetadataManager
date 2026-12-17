@@ -251,7 +251,7 @@ public static class GameNameMatcher
                     markers.Add(token);
                     continue;
                 }
-                if (index > 0 && token is "ii" or "iii" or "iv" or "v" or "vi" or "vii" or "viii" or "ix" or "x")
+                if (index > 0 && token is ("ii" or "iii" or "iv" or "v" or "vi" or "vii" or "viii" or "ix" or "x"))
                 {
                     markers.Add(token switch
                     {
