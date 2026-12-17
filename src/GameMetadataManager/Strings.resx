@@ -1454,4 +1454,5 @@ Content-Type：{1}
   <data name="SourceSettings_Region_World" xml:space="preserve"><value>世界版</value></data>
   <data name="SourceSettings_Region_USA" xml:space="preserve"><value>美版</value></data>
   <data name="SourceSettings_Region_Other" xml:space="preserve"><value>其他</value></data>
+  <data name="ProviderGamelist_NoMetadata" xml:space="preserve"><value>刮削源“{0}”没有取得任何游戏基本资料，因此不会在该来源资料文件夹中生成 gamelist.xml。</value></data>
 </root>
