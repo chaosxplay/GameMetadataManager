@@ -286,6 +286,7 @@ jobs:
           # upload-artifact creates its own ZIP container. Upload the package
           # directory here (not the already-compressed ZIP) to avoid ZIP-in-ZIP.
           path: publish/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
 
