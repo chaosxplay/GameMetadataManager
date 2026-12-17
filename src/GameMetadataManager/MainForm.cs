@@ -3359,7 +3359,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
             var relevantCandidates = candidates.Where(candidate =>
                 GameNameMatcher.IsPlausibleCandidate(
-                    titleCandidates, candidate.Name, [candidate.Name])).ToArray();
+                    titleCandidates, steamGridSearchTitle, candidate.Name, [candidate.Name])).ToArray();
             if (relevantCandidates.Length == 0) return null;
 
             // Candidate retrieval is provider-specific; candidate relevance,
@@ -3582,7 +3582,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .Where(title => !string.IsNullOrWhiteSpace(title))
                 .ToArray();
             return GameNameMatcher.IsPlausibleCandidate(
-                searchTerms, candidate.Title, candidateTitles);
+                searchTerms, canonical, candidate.Title, candidateTitles);
         }).ToArray();
     }
 
