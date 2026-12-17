@@ -316,7 +316,7 @@ Content-Type：{1}
   <data name="Property_RatingStars" xml:space="preserve"><value>评分（星级，0–5）</value></data>
   <data name="Property_RatingStars_Description" xml:space="preserve"><value>按半颗星递增；保存时自动换算为 ES-DE 的 0.0–1.0 评分。</value></data>
   <data name="Property_Source" xml:space="preserve"><value>资料来源</value></data>
-  <data name="MainForm_Message_001" xml:space="preserve"><value>文件：{0}</value></data>
+  <data name="MainForm_Message_001" xml:space="preserve"><value>目前檔案：{0}</value></data>
   <data name="MainForm_Message_002" xml:space="preserve"><value>游戏记录：{0} 条</value></data>
   <data name="MainForm_Message_003" xml:space="preserve"><value>已切换游戏平台：{0}；简介翻译和列表编辑已同步载入 {1} 条记录：{2}</value></data>
   <data name="MainForm_Message_004" xml:space="preserve"><value>已切换至 {0}：载入 {1} 条游戏资料</value></data>
@@ -463,7 +463,7 @@ Content-Type：{1}
   <data name="Prompt_ScanRomFolderFirst" xml:space="preserve"><value>請先掃描 ROM 目錄。</value></data>
   <data name="Error_RomFileNotFound" xml:space="preserve"><value>ROM 檔案不存在</value></data>
   <data name="PcStore_SteamGridDB_ApiKeyRequired" xml:space="preserve"><value>SteamGridDB 需要 API Key。請先在「資料來源」頁面填寫 API Key，再開始刮削。</value></data>
-  <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>尚未載入 gamelist.xml</value></data>
+  <data name="MainForm_NoGamelistLoaded" xml:space="preserve"><value>無</value></data>
   <data name="ArcadeDbClient_Message_001" xml:space="preserve"><value>ArcadeDB 仅支持使用官方 MAME ROM-set 名称查询。请将游戏平台指定为 Arcade，并确认 ROM 文件名与 MAME 短名称一致。</value></data>
   <data name="ArcadeDbClient_Message_002" xml:space="preserve"><value>ArcadeDB 请求过于频繁（HTTP 429）。本次不会自动重试，请稍后再试。</value></data>
   <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB 服务暂时不可用（HTTP 503），请稍后重试。</value></data>
