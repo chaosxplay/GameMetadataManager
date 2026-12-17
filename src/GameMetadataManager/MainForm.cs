@@ -1851,13 +1851,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         if (_games.Count == 0) return;
 
-        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
-        {
-            ShowMessage(this, UiText.Format("MainForm_Message_088", GetActiveMetadataProvider()),
-                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
             var platformId = _games.Select(game => game.PlatformId)
@@ -1877,6 +1870,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             SetCurrentGamelistPath(dialog.FileName);
+        }
+
+        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
+        {
+            ShowMessage(this, UiText.Format("MainForm_Message_088", GetActiveMetadataProvider()),
+                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
         }
 
         try
@@ -2193,6 +2193,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             using var dialog = new SaveFileDialog { Filter = UiText.Get("Legacy_0410"), FileName = "gamelist.xml", InitialDirectory = _currentFolder };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             SetCurrentGamelistPath(dialog.FileName);
+        }
+        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
+        {
+            ShowMessage(this, UiText.Format("MainForm_Message_088", GetActiveMetadataProvider()),
+                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
         }
         try
         {
