@@ -186,6 +186,17 @@ public static class GameNameMatcher
     /// as a related result for "Exit 2").
     /// </summary>
     public static bool IsPlausibleCandidate(
+        IEnumerable<string> searchTerms, string primaryCandidateTitle,
+        IEnumerable<string> candidateTitles)
+    {
+        var terms = searchTerms.Where(value => !string.IsNullOrWhiteSpace(value)).ToArray();
+        if (string.IsNullOrWhiteSpace(primaryCandidateTitle) ||
+            !terms.Any(term => HasCompatibleSequelMarkers(term, primaryCandidateTitle)))
+            return false;
+        return IsPlausibleCandidate(terms, candidateTitles);
+    }
+
+    public static bool IsPlausibleCandidate(
         IEnumerable<string> searchTerms, IEnumerable<string> candidateTitles)
     {
         // Keep sequel/installment identity intact. A title containing "2" or
