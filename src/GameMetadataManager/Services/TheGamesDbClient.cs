@@ -192,49 +192,9 @@ public sealed class TheGamesDbClient : IDisposable
             "country_name", game.CountryId, cancellationToken);
         var countryVersion = string.Join(" / ",
             new[] { region, country }.Where(value => !string.IsNullOrWhiteSpace(value)));
-        return game with
-        {
-            CountryVersion = countryVersion,
-            LanguageVersion = InferLanguageFromCountry(country)
-        };
-    }
-
-    private static string InferLanguageFromCountry(string country)
-    {
-        var normalized = country.Trim().ToLowerInvariant();
-        var cultureNames = normalized switch
-        {
-            "united states" or "united states of america" or "usa" or
-            "united kingdom" or "great britain" or "uk" or
-            "australia" or "new zealand" or "ireland" => new[] { "en" },
-            "canada" => new[] { "en", "fr" },
-            "japan" => new[] { "ja" },
-            "south korea" or "korea" => new[] { "ko" },
-            "china" => new[] { "zh-Hans" },
-            "taiwan" => new[] { "zh-Hant" },
-            "hong kong" or "macau" => new[] { "zh-Hant" },
-            "france" => new[] { "fr" },
-            "germany" or "austria" => new[] { "de" },
-            "spain" or "mexico" or "argentina" or "chile" => new[] { "es" },
-            "brazil" or "portugal" => new[] { "pt" },
-            "italy" => new[] { "it" },
-            "russia" => new[] { "ru" },
-            "netherlands" or "the netherlands" => new[] { "nl" },
-            "sweden" => new[] { "sv" },
-            "norway" => new[] { "no" },
-            "denmark" => new[] { "da" },
-            "finland" => new[] { "fi" },
-            "poland" => new[] { "pl" },
-            "czech republic" or "czechia" => new[] { "cs" },
-            "greece" => new[] { "el" },
-            "turkey" or "türkiye" => new[] { "tr" },
-            _ => Array.Empty<string>()
-        };
-        return string.Join(" / ", cultureNames.Select(name =>
-        {
-            try { return System.Globalization.CultureInfo.GetCultureInfo(name).DisplayName; }
-            catch (System.Globalization.CultureNotFoundException) { return name; }
-        }));
+        // TheGamesDB does not provide an authoritative language-version field.
+        // Keep language blank rather than inferring it from the release country.
+        return game with { CountryVersion = countryVersion };
     }
 
     public async Task<IReadOnlyList<TheGamesDbImage>> GetImagesAsync(
