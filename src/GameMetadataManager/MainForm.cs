@@ -3352,37 +3352,29 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 }
             }
 
-            IReadOnlyDictionary<string, string> media =
-                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            var matchedTitle = steamGridSearchTitle;
-            SteamGridDbAmbiguousMatchException? ambiguity = null;
             var titleCandidates = GameNameMatcher.BuildSearchTerms(
                 original, steamGridSearchTitle, platformId);
-            foreach (var titleCandidate in titleCandidates)
-            {
-                try
-                {
-                    media = await client.GetSteamGridMediaAsync(
-                        titleCandidate, apiKey, categories, cancellationToken, titleCandidates);
-                }
-                catch (SteamGridDbAmbiguousMatchException ex)
-                {
-                    // A broad autocomplete query may be ambiguous while a
-                    // later ROM/title variant returns a decisive match.
-                    ambiguity ??= ex;
-                    continue;
-                }
-                if (media.Count == 0) continue;
-                matchedTitle = titleCandidate;
-                if (!titleCandidate.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
-                    Log(UiText.Format("MainForm_Message_100", steamGridSearchTitle, titleCandidate));
-                break;
-            }
-            if (media.Count == 0 && ambiguity is not null) throw ambiguity;
+            var candidates = await SearchProviderCandidatesAsync(original, steamGridSearchTitle, platformId,
+                (term, token) => client.SearchSteamGridGamesAsync(term, apiKey, token),
+                candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
+            if (candidates.Count == 0) return null;
+
+            // SteamGridDB is an artwork-only source, but its game identity is
+            // resolved through the same confidence scoring and manual picker
+            // used by metadata providers. Never silently skip ambiguous titles.
+            var selected = SelectExternalCandidate(candidates.Select(candidate =>
+                new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], []))
+                .ToArray(), steamGridSearchTitle, provider, titleCandidates);
+            if (selected is null) return null;
+
+            var media = await client.GetSteamGridMediaByGameIdAsync(
+                selected.Id, apiKey, categories, cancellationToken);
             if (media.Count == 0) return null;
+            if (!selected.Name.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
+                Log(UiText.Format("MainForm_Message_100", steamGridSearchTitle, selected.Name));
             return new ExternalScrapeResult(
                 "steamgriddb:" + Path.GetFileNameWithoutExtension(original.FileName),
-                matchedTitle, "", "", "", "", "", "", "", media);
+                selected.Name, "", "", "", "", "", "", "", media);
         }
 
         if (provider == "GitHub Raw")
