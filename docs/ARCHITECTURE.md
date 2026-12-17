@@ -9,6 +9,7 @@
 This document describes the implementation on the current main branch. It is an implementation reference, not a roadmap.
 
 **快速导航 / Quick links:** [简体中文](#中文说明) · [English](#english-version)
+
 ## 中文说明
 
 ## 1. 系统概览
