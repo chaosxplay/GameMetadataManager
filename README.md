@@ -1,6 +1,6 @@
 # Game Metadata Manager (GMM)
 
-**简体中文** | [English](#english)
+**快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
 ---
 
@@ -8,8 +8,9 @@
 
 **游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源便携式桌面应用，用于扫描和识别游戏 ROM、从多个资料来源获取游戏信息与媒体、管理游戏列表，并维护兼容 ES-DE 的 `gamelist.xml`。正式版采用 .NET 8 self-contained 发布，用户无需另行安装 .NET Runtime。
 
-- **当前开发版本：** v1.0.0（正式发布准备中）
-- **下载：** [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **当前稳定版本：** [v1.0.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)
+- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.0.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **完整发行说明：** [v1.0.0 简体中文 / English](docs/releases/v1.0.0.md)
 - **运行平台：** Windows x64
 - **技术：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
@@ -25,7 +26,7 @@
 - **视频播放：** 使用 WebView2 播放兼容的 H.264/AVC1 视频；切换游戏时关闭当前视频，点击视频区域播放或暂停。
 - **ES-DE 列表编辑：** 查看、编辑和保存各资料来源独立的 `gamelist.xml`，保存前自动备份。
 - **本地中文名称：** 使用随发行包提供的 RomNameCN CSV 数据；街机数据包括 arcade、CPS1、CPS2 和 CPS3 表。该功能在本地运行，不提供在线下载或更新。
-- **简介翻译：** 可使用用户自己的 Google Gemini API Key 翻译游戏简介，支持简体中文、繁体中文（台湾）、英语、日语和韩语；翻译目标语言独立于界面语言。
+- **简介翻译：** 可使用用户自己的 Google Gemini API Key 翻译游戏简介，支持选择多种目标语言；翻译目标语言独立于界面语言。
 - **三种界面语言：** 简体中文、繁体中文和英文。
 - **设置与诊断：** 支持网络代理、凭据保护、运行日志和数据备份。
 
@@ -143,8 +144,9 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 
 **Game Metadata Manager (GMM)** is a free and open-source portable Windows x64 desktop application for scanning and identifying game ROMs, retrieving game information and media from multiple sources, managing game lists, and maintaining ES-DE-compatible `gamelist.xml` files. The official package is self-contained and does not require a separate .NET Runtime installation.
 
-- **Development release:** v1.0.0 (formal release preparation)
-- **Downloads:** [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **Latest stable release:** [v1.0.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)
+- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.0.0/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **Release notes:** [v1.0.0 — Simplified Chinese / English](docs/releases/v1.0.0.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)
@@ -160,7 +162,7 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 - **Video playback:** WebView2 playback for compatible H.264/AVC1 videos. Switching games closes the current video; clicking the video area toggles playback and pause.
 - **ES-DE game-list editor:** Review, edit, and save provider-specific `gamelist.xml` files with automatic backups before saving.
 - **Local Chinese title matching:** Uses bundled RomNameCN CSV datasets, including arcade, CPS1, CPS2, and CPS3 tables. Matching is local; there is no online download or update feature.
-- **Description translation:** Uses the user's own Google Gemini API key to translate descriptions into Simplified Chinese, Traditional Chinese (Taiwan), English, Japanese, or Korean. The target language is independent of the UI language.
+- **Description translation:** Uses the user's own Google Gemini API key to translate game descriptions into multiple selectable target languages. The target language is independent of the UI language.
 - **Three UI languages:** Simplified Chinese, Traditional Chinese, and English.
 - **Settings and diagnostics:** Network proxy configuration, protected credentials, runtime logs, and data backups.
 
