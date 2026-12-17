@@ -6,143 +6,130 @@
 
 # 简体中文
 
-**游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源桌面应用，帮助复古游戏玩家扫描和识别 ROM、获取及整理游戏资料与媒体，并维护兼容 ES-DE 的游戏列表。项目注重易用性、透明开发和用户隐私。
+**游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源便携式桌面应用，用于扫描和识别游戏 ROM、从多个资料来源获取游戏信息与媒体、管理游戏列表，并维护兼容 ES-DE 的 `gamelist.xml`。正式版采用 .NET 8 self-contained 发布，用户无需另行安装 .NET Runtime。
 
-- **当前版本：** [v0.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v0.2.0)
+- **当前开发版本：** v1.0.0（正式发布准备中）
+- **下载：** [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releases)
 - **运行平台：** Windows x64
-- **开发技术：** C# / .NET 8 / Windows Forms
-- **开源协议：** [GPL-3.0](LICENSE)
-- **v0.2.0 稳定版资料源：** ScreenScraper
-- **main 开发分支新增资料源：** TheGamesDB、ArcadeDB、IGDB、MobyGames（多来源接入仍在持续完善）
+- **技术：** C#、.NET 8、Windows Forms、WebView2
+- **许可证：** [GNU GPL-3.0](LICENSE)
+- **作者：** [chaosxplay](https://github.com/chaosxplay)
 
-## 下载
+## v1.0.0 主要功能
 
-前往 [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releases) 下载最新 Windows x64 压缩包。GMM 为便携式应用，无需安装；解压后运行根目录中的 `GMM.exe` 即可。
+- **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展了平台别名与 ROM 扩展名识别。
+- **多来源资料刮削：** 支持 ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw（Libretro Thumbnails）、SteamGridDB、Steam、GOG 和 GameTDB。不同来源提供的字段、媒体类别、平台覆盖和凭据要求各不相同。
+- **统一名称匹配：** 通过名称规范化、平台别名、候选标题和模糊评分改善匹配；SteamGridDB 与 GitHub Raw 也使用共享匹配评分逻辑。街机 ROM 可结合 MAME machine name index 进行名称回退匹配。
+- **来源数据独立：** 每个资料来源分别保存自己的 metadata、媒体文件、简介翻译和 `gamelist.xml`。切换来源不会自动把另一来源的资料或翻译复制过来，也不会让不同来源的媒体互相覆盖。
+- **媒体下载与管理：** 按 ROM 文件名保存媒体，支持封面、截图、标题画面、Logo、Marquee、Fanart、视频及手册等来源实际提供的类别；图片可打开原图。
+- **视频播放：** 使用 WebView2 播放兼容的 H.264/AVC1 视频；切换游戏时关闭当前视频，点击视频区域播放或暂停。
+- **ES-DE 列表编辑：** 查看、编辑和保存各资料来源独立的 `gamelist.xml`，保存前自动备份。
+- **本地中文名称：** 使用随发行包提供的 RomNameCN CSV 数据；街机数据包括 arcade、CPS1、CPS2 和 CPS3 表。该功能在本地运行，不提供在线下载或更新。
+- **简介翻译：** 可使用用户自己的 Google Gemini API Key 翻译游戏简介，支持简体中文、繁体中文（台湾）、英语、日语和韩语；翻译目标语言独立于界面语言。
+- **三种界面语言：** 简体中文、繁体中文和英文。
+- **设置与诊断：** 支持网络代理、凭据保护、运行日志和数据备份。
 
-## 功能特性
+### 已接入资料来源
 
-- **ROM 扫描与识别：** 扫描游戏目录，自动识别或手动指定游戏平台；支持单个游戏和批量处理。
-- **多来源游戏资料刮削：** v0.2.0 稳定版通过 ScreenScraper 查询；main 开发分支增加 TheGamesDB、ArcadeDB、IGDB、MobyGames，可在资料来源页启用并选择来源。ScreenScraper 支持 ROM 哈希匹配，其他来源按各自 API 的名称或 ROM-set 规则查询。
-- **媒体下载与管理：** 下载封面、截图、标题画面、Logo、视频、Fanart 和 PDF 手册；支持单个或批量下载、跳过已有文件、覆盖和取消任务。
-- **ES-DE 游戏列表：** 查看、编辑和保存 `gamelist.xml`，管理游戏资料及媒体路径。
-- **本地化：** 使用 RomNameCN 数据匹配中文游戏名称，并可通过用户自己的 Gemini API Key 将游戏简介翻译为简体中文、繁体中文（台湾）、英语、日语或韩语。翻译目标语言独立于界面语言设置。
-- **网络与安全：** 支持 HTTP、HTTPS 和 SOCKS5 代理；用户凭据使用 Windows DPAPI 保护；提供运行日志和 XML 保存前备份。
+| 资料来源 | 凭据要求 | 主要用途与说明 |
+|---|---|---|
+| ScreenScraper | 个人账号；应用开发者凭据由正式构建注入 | ROM 哈希及名称匹配；资料和多种媒体类别 |
+| TheGamesDB | API Key | 游戏资料及其支持的图片类别 |
+| LaunchBox | 无需用户 API Key | LaunchBox 游戏资料数据库及对应媒体 |
+| ArcadeDB | 无需 API Key | 适用于兼容的 MAME 街机 ROM-set 短名称 |
+| GitHub Raw | 无需 API Key | Libretro Thumbnails 图片资源；支持候选名称模糊匹配 |
+| SteamGridDB | API Key | Grid、Hero、Logo、Icon 等图像类别 |
+| Steam | 无需用户 API Key | Steam 商店游戏资料及支持的图片 |
+| GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
+| GameTDB | 无需用户 API Key | GameTDB 提供的游戏图片资源，适用平台依其数据库覆盖情况 |
 
-> **资料源状态：** GitHub Releases 中的 v0.2.0 稳定包仅包含 ScreenScraper。当前 main 开发分支已加入 TheGamesDB、ArcadeDB、IGDB、MobyGames 的 API 客户端和来源选择刮削流程，仍需在实际账号与不同游戏平台上继续验证。各来源的可用字段、媒体类别和请求额度不同，实际能力取决于服务状态、账号权限及订阅等级。
+**尚未作为可用来源开放：** IGDB 和 MobyGames 当前处于未验证/禁用状态；HFSDB 尚未接入。它们不属于 v1.0.0 已验证可用的资料来源。各服务的实际字段、媒体类别、平台覆盖和请求额度以服务商当前 API、账号权限及条款为准。
 
 ## 使用流程
 
-主界面采用左侧导航和底部运行日志布局，包含 **游戏刮削、游戏列表、简介翻译、资料来源、网络设置、关于** 六个页面。
+主界面包含六个页面：**资料刮削、列表编辑、简介翻译、资料来源、其他设置、关于**。
 
-1. 在 **游戏刮削** 页面选择 ROM 目录，识别或指定游戏平台，然后查询单个或多个游戏。
-2. 匹配成功后，选择需要的媒体类别并下载游戏图片、视频或手册。
-3. 在 **游戏列表** 页面检查和编辑游戏资料，并保存为 ES-DE 使用的 `gamelist.xml`。
-4. 在 **本地化** 页面应用 RomNameCN 中文名称，选择 Gemini 翻译目标语言，并配置 API Key 翻译游戏简介。
-5. 在 **资料来源** 页面启用并配置所需资料源的凭据，在 **网络设置** 页面配置网络代理。\n6. 在 **关于** 页面查看软件说明、版权许可及资料来源致谢。
+1. 在 **资料刮削** 页面选择 ROM 目录，确认或调整识别的平台。
+2. 选择资料来源，执行单个游戏、所选游戏或整个目录的刮削。
+3. 在来源支持的媒体类别中选择需要下载的内容。
+4. 在 **列表编辑** 页面检查和编辑当前来源的游戏资料，并保存该来源的 `gamelist.xml`。
+5. 在 **简介翻译** 页面应用本地 RomNameCN 名称数据，或配置 Gemini API 翻译简介。
+6. 在 **资料来源** 页面配置各来源凭据及偏好；在 **其他设置** 页面调整通用选项。
 
-正在执行的刮削、下载或翻译任务可以取消；已经完成的结果会保留。
+来源之间的数据相互独立。若切换到尚无 `gamelist.xml` 的来源，列表会显示为空并标示“当前文件：无”；用户可从该来源开始刮削，或手动导入该来源的 XML。
 
-## ScreenScraper 配置
+## 配置说明
 
-在 **资料来源 → 账号与凭据设置** 中填写个人 ScreenScraper 用户名和密码：
+### ScreenScraper
 
-- `ScreenScraper.UserName`
-- `ScreenScraper.UserPassword`
+在 **资料来源** 页面填写个人 ScreenScraper 账号。GMM 使用平台目录解析平台 ID，并按账号及服务端规则控制请求节奏。个人账号凭据保存在本机，并使用 Windows DPAPI 保护。
 
-GMM 会下载 ScreenScraper 系统目录并自动解析对应的平台 ID，不要求用户自行维护平台 ID 对照表。查询会优先使用 ROM 哈希；没有匹配结果时，再使用清理后的 ROM 文件名搜索，并让用户确认候选结果。批量查询按账号配额控制请求节奏，避免不受限制的并发请求。
-
-ScreenScraper 的应用开发者 ID 和密码用于标识 GMM 应用本身，不是个人账号凭据。正式构建可通过 GitHub Actions Secrets 提供以下配置：
+正式构建通过 GitHub Actions Secrets 注入应用开发者凭据：
 
 - `GMM_SCREENSCRAPER_DEVELOPER_ID`
 - `GMM_SCREENSCRAPER_DEVELOPER_PASSWORD`
 
-维护者可在仓库 **Settings → Secrets and variables → Actions** 中配置这些值。请勿将凭据提交到源代码。需要注意，嵌入桌面程序的开发者凭据仍有可能被有意分析程序的用户提取；构建时注入可以避免将其直接放在公开源码中，但不能替代服务器端凭据代理服务。
+这些应用开发者凭据用于识别 GMM 应用，不是用户的个人账号。由于它们会随桌面程序分发，仍可能被有意分析程序的用户提取；构建时注入只能避免将其直接写入公开源码，不能提供服务器端密钥代理的保密级别。
 
-个人账号凭据使用 Windows DPAPI 加密，并绑定当前 Windows 用户配置文件。不要通过复制设置文件的方式，将凭据转移给其他 Windows 用户。
+### 其他来源
 
-## 其他资料来源配置
+- TheGamesDB 需要用户自己的 API Key。
+- SteamGridDB 需要用户自己的 API Key。
+- ArcadeDB 仅面向其支持的街机 ROM-set 短名称，不是通用家用机 ROM 搜索服务。
+- LaunchBox、GitHub Raw、Steam、GOG 和 GameTDB 不要求用户填写 API Key；其服务端限制和资源覆盖仍然适用。
+- IGDB、MobyGames 和 HFSDB 当前不属于已验证可用来源。
 
-在 **资料来源** 页面勾选需要启用的来源，选择来源后填写对应凭据，并可使用 **测试连接** 检查 API 配置。来源启用状态、凭据和资料/媒体类别偏好分别保存。
+### Gemini 简介翻译
 
-| 资料来源 | 凭据 | 查询方式与限制 |
-|---|---|---|
-| TheGamesDB | TheGamesDB API Key | 按游戏名称搜索，并从 TheGamesDB 平台目录解析平台 ID；受 API 月度额度限制 |
-| ArcadeDB | 无需 API Key | 仅适用于 Arcade 平台和兼容的 MAME ROM-set 短文件名；查询按单连接顺序执行 |
-| IGDB | Twitch Developer Client ID 和 Client Secret | 使用 OAuth Client Credentials 获取令牌，通过 IGDB v4 查询；API 限制为每秒最多 4 次请求 |
-| MobyGames | MobyGames API Key | 使用 API v2；需要有效 API 订阅，Hobbyist 级别建议每 5 秒最多请求一次，部分资料字段受订阅等级限制 |
+用户需自行提供 Google Gemini API Key 和模型名称。翻译请求会将选定游戏的简介文本发送给 Google Gemini API。API Key 在本机使用 Windows DPAPI 保护。请先阅读 Google 的服务条款和隐私政策，并自行确认账号配额及费用。
 
-TheGamesDB、IGDB 和 MobyGames 的 API 凭据均保存在本机，并使用 Windows DPAPI 加密。ArcadeDB 查询使用 ROM 文件名去除扩展名后的 MAME 短名称；它不是通用的家用机 ROM 名称搜索服务。Arcade Database 服务要求软件开发者在使用前联系维护者，并在使用时注明来源、作者和版权信息。发布或正式使用 GMM 的 ArcadeDB 功能前，请先联系 arcadedatabase@gmail.com。
+## 发行包与数据目录
 
-每个资料来源的媒体分别保存到 `GameData/<platform>/<source>/` 下，避免不同来源的图片和视频相互覆盖。刮削结果会写入对应来源的 `gamelist.xml`。某个来源没有提供的资料字段或媒体类别会保持为空，不会伪造数据。
-
-## 网络代理
-
-在左侧导航打开 **网络设置**，可选择直连、HTTP、HTTPS 或 SOCKS5 代理。代理服务器地址和端口分别填写，也可填写用户名和密码。代理密码使用 Windows DPAPI 保护，不会以明文写入设置 JSON。相同代理配置用于 ScreenScraper 账号测试、系统目录下载、资料查询和媒体下载。
-
-## 本地化与 RomNameCN
-
-本地化页面支持选择或指定游戏平台，以便选择对应的 RomNameCN 平台数据。Gemini 翻译目标语言由用户独立选择，不随界面语言变化；目前支持简体中文、繁体中文（台湾）、英语、日语和韩语。首次使用时，GMM 可从上游 RomNameCN 仓库下载支持的平台 CSV 数据；也可以手动更新本地数据。
-
-本地化处理先尝试匹配本地中文名称，再按所选目标语言翻译简介；程序会尽量跳过已经符合目标语言特征的简介。翻译需要用户自行提供 Gemini API Key 和模型名称；API Key 使用 Windows DPAPI 保存。翻译结果在保存到当前 `gamelist.xml` 前保留在内存中。保存时仅更新游戏名称和简介，保留原有媒体路径及其他资料。
-
-## 数据目录
-
-GMM 将工作数据保存在顶层 `GMM.exe` 所在目录：
+GMM 以 Windows x64 self-contained ZIP 发行，无需安装 .NET Runtime。解压后运行根目录中的 `GMM.exe`：
 
 ```text
-GMM/
+GameMetadataManager-win-x64/
 ├── GMM.exe
 ├── App/
 │   └── GameMetadataManager.exe
 ├── conf/
-│   ├── gui-settings.json
 │   └── Logs/
 ├── GameData/
-│   └── <platform>/
-│       ├── covers/
-│       ├── screenshots/
-│       ├── titlescreens/
-│       ├── wheels/
-│       ├── marquees/
-│       ├── fanart/
-│       ├── videos/
-│       ├── manuals/
-│       └── gamelist.xml
 └── RomNameCN/
-    └── <platform>.csv
+    └── *.csv
 ```
 
-- `conf/gui-settings.json` 保存应用设置和经过 DPAPI 保护的凭据；运行日志保存在 `conf/Logs/`。
-- `GameData/` 是默认媒体输出目录，资料和媒体按平台分类。
-- `RomNameCN/` 保存本地 ROM 中文名称对照表。CSV 使用 UTF-8 编码并包含表头，例如 `rom,chinese_name`。
+- `conf/` 保存设置及运行日志。
+- `GameData/` 保存各平台、各资料来源的游戏列表和媒体。
+- `RomNameCN/` 保存随发行包提供的本地 CSV 名称数据。
+- MAME machine name index 随主程序资源一起提供。
 
-## 隐私
+## 隐私与安全
 
-GMM 不包含广告、分析或遥测功能。ScreenScraper、TheGamesDB、ArcadeDB、IGDB、MobyGames、Gemini 和 RomNameCN 的网络请求均由用户操作触发。个人 API 凭据和代理密码在本机使用 Windows DPAPI 保护。
+GMM 不包含广告、分析或遥测功能。资料查询、媒体下载及 Gemini 翻译会按用户所选功能向相应第三方服务发送必要请求。ROM 文件本身不会在常规名称/哈希查询流程中上传；服务可能收到 ROM 文件名、哈希、平台信息、搜索词或用户配置的 API 凭据。
 
-详情请参阅 [隐私政策](docs/PRIVACY.md)。
+用户提供的 API 凭据和代理密码在本机使用 Windows DPAPI 保护。ScreenScraper 应用开发者凭据属于发行程序的一部分，不能视为客户端中的机密。完整说明见 [隐私政策](docs/PRIVACY.md)。
+
+## 校验与签名
+
+正式 GitHub Release 将提供：
+
+- `GameMetadataManager-win-x64.zip`：Windows x64 发行包。
+- `GameMetadataManager-win-x64.zip.sha256`：ZIP 文件 SHA-256 校验值。
+- `GameMetadataManager-win-x64.zip.sigstore.json`：Sigstore keyless 签名证明。
+
+Sigstore 使用 GitHub Actions OIDC、Fulcio 和 Rekor 对发行 ZIP 进行签名及验证，不需要长期保存签名私钥。**这不是 Windows Authenticode 签名，也不会直接建立 Windows SmartScreen 信誉。** 请按 [代码签名政策](docs/CODE_SIGNING_POLICY.md) 验证发行包。
 
 ## 构建
 
-使用安装了 .NET 桌面开发工作负载的 Visual Studio 2022 打开 `GameMetadataManager.sln`，或执行：
+使用安装了 .NET 8 SDK 和 Windows 桌面开发组件的 Windows 环境：
 
 ```powershell
-dotnet build GameMetadataManager.sln -c Release
+dotnet restore GameMetadataManager.sln
+dotnet build GameMetadataManager.sln --configuration Release
 ```
 
-Windows x64 发布包由 GitHub Actions 自动构建。项目使用 C#、.NET 8 和 Windows Forms。
-
-## 卸载
-
-GMM 以便携式 ZIP 压缩包分发，不使用系统级安装程序。退出程序后，删除解压目录即可卸载。删除前请备份希望保留的游戏资料、媒体和配置。
-
-## 代码签名状态
-
-GMM 使用 Sigstore 为正式 GitHub Release 压缩包提供免费的 Keyless 签名与构建来源证明。该流程通过 GitHub Actions OIDC 身份认证，不需要长期保存签名私钥。自本签名工作流启用后创建的正式 Release 将附带 `.sigstore.json` 签名证明和独立的 SHA-256 校验文件。
-
-**注意：Sigstore 签名不是 Windows Authenticode 代码签名，不能直接让 Windows SmartScreen 将 EXE 识别为已建立信誉的签名软件。** 当前签名对象是发布 ZIP 压缩包，用户可使用 Cosign 验证其签名身份、透明日志记录和文件完整性。此前已经发布的版本不会自动补签。
-
-项目的签名流程、验证命令和发布控制说明见 [代码签名政策](docs/CODE_SIGNING_POLICY.md)。
+正式 Windows x64 self-contained 发行包由 GitHub Actions 构建。发布流程、版本说明和校验文件以 GitHub Release 附件为准。
 
 ## 许可证
 
@@ -152,144 +139,131 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 
 # English
 
-**Game Metadata Manager (GMM)** is a free and open-source Windows x64 desktop application for retro gaming enthusiasts. It helps users scan and identify ROMs, retrieve and organize game metadata and media, and maintain game lists compatible with ES-DE. The project focuses on usability, transparent development, and user privacy.
+**Game Metadata Manager (GMM)** is a free and open-source portable Windows x64 desktop application for scanning and identifying game ROMs, retrieving game information and media from multiple sources, managing game lists, and maintaining ES-DE-compatible `gamelist.xml` files. The official package is self-contained and does not require a separate .NET Runtime installation.
 
-- **Current version:** [v0.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v0.2.0)
+- **Development release:** v1.0.0 (formal release preparation)
+- **Downloads:** [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releases)
 - **Platform:** Windows x64
-- **Technology:** C# / .NET 8 / Windows Forms
-- **License:** [GPL-3.0](LICENSE)
-- **Stable v0.2.0 metadata source:** ScreenScraper
-- **Additional sources in the main development branch:** TheGamesDB, ArcadeDB, IGDB, and MobyGames (integration is still being refined)
+- **Technology:** C#, .NET 8, Windows Forms, WebView2
+- **License:** [GNU GPL-3.0](LICENSE)
+- **Author:** [chaosxplay](https://github.com/chaosxplay)
 
-## Download
+## v1.0.0 Highlights
 
-Visit [GitHub Releases](https://github.com/chaosxplay/GameMetadataManager/releases) to download the latest Windows x64 package. GMM is portable and does not require installation. Extract the ZIP archive and run `GMM.exe` from the package root.
+- **ROM scanning and platform detection:** Scan ROM directories, identify platforms or select them manually, and process individual, selected, or all games. Platform aliases and recognized ROM extensions have been expanded.
+- **Multi-source metadata scraping:** Supports ScreenScraper, TheGamesDB, LaunchBox, ArcadeDB, GitHub Raw (Libretro Thumbnails), SteamGridDB, Steam, GOG, and GameTDB. Provider fields, media categories, platform coverage, and credential requirements vary.
+- **Shared title matching:** Name normalization, platform aliases, candidate titles, and fuzzy scoring improve matching. SteamGridDB and GitHub Raw use the shared matching score logic. Arcade matching can fall back to the bundled MAME machine-name index.
+- **Provider-isolated data:** Each provider maintains its own metadata, media, description translations, and `gamelist.xml`. Switching providers does not automatically copy metadata or translations between providers, and their media files do not overwrite one another.
+- **Media management:** Media is stored using ROM-based filenames. Supported categories depend on the provider and may include box art, screenshots, title screens, logos, marquees, fan art, videos, and manuals. Images can be opened at their original size.
+- **Video playback:** WebView2 playback for compatible H.264/AVC1 videos. Switching games closes the current video; clicking the video area toggles playback and pause.
+- **ES-DE game-list editor:** Review, edit, and save provider-specific `gamelist.xml` files with automatic backups before saving.
+- **Local Chinese title matching:** Uses bundled RomNameCN CSV datasets, including arcade, CPS1, CPS2, and CPS3 tables. Matching is local; there is no online download or update feature.
+- **Description translation:** Uses the user's own Google Gemini API key to translate descriptions into Simplified Chinese, Traditional Chinese (Taiwan), English, Japanese, or Korean. The target language is independent of the UI language.
+- **Three UI languages:** Simplified Chinese, Traditional Chinese, and English.
+- **Settings and diagnostics:** Network proxy configuration, protected credentials, runtime logs, and data backups.
 
-## Features
+### Integrated metadata providers
 
-- **ROM scanning and identification:** Scan ROM directories and identify platforms automatically or select them manually. Supports individual and batch processing.
-- **Multi-source metadata scraping:** The stable v0.2.0 release uses ScreenScraper. The main development branch adds TheGamesDB, ArcadeDB, IGDB, and MobyGames, which can be enabled and selected in Metadata Sources. ScreenScraper supports ROM hash matching; other providers use their own title-search or MAME ROM-set matching rules.
-- **Media downloading and management:** Download box art, screenshots, title screens, logos, videos, fan art, and PDF manuals. Supports individual or batch downloads, skipping existing files, overwriting, and cancellation.
-- **ES-DE game lists:** View, edit, and save `gamelist.xml` files, including game information and media paths.
-- **Localization:** Match Chinese game titles using RomNameCN datasets and translate game descriptions with the user's own Gemini API key.
-- **Networking and security:** Supports HTTP, HTTPS, and SOCKS5 proxies. User credentials are protected with Windows DPAPI. Includes runtime logs and automatic backups before saving XML files.
+| Provider | User credentials | Main use and notes |
+|---|---|---|
+| ScreenScraper | Personal account; application developer credentials supplied to official builds | ROM hash and title matching; metadata and multiple media categories |
+| TheGamesDB | API key | Game metadata and supported artwork |
+| LaunchBox | No user API key | LaunchBox game database metadata and associated media |
+| ArcadeDB | No API key | Compatible MAME arcade ROM-set short names |
+| GitHub Raw | No API key | Libretro Thumbnails artwork with fuzzy filename matching |
+| SteamGridDB | API key | Grid, Hero, Logo, Icon, and related artwork |
+| Steam | No user API key | Steam store metadata and supported artwork |
+| GOG | No user API key | GOG store metadata and supported artwork |
+| GameTDB | No user API key | GameTDB artwork for platforms covered by its database |
 
-> **Metadata source status:** The v0.2.0 stable package available from GitHub Releases includes ScreenScraper only. The current main development branch adds API clients and source-select scraping workflows for TheGamesDB, ArcadeDB, IGDB, and MobyGames; these integrations are still undergoing real-account and platform testing. Available fields, media categories, and request quotas vary by provider, account permissions, and subscription tier.
+**Not enabled as verified providers:** IGDB and MobyGames remain unverified/disabled. HFSDB is not integrated. They are not presented as verified usable providers in v1.0.0. Actual fields, media categories, platform coverage, and request quotas are subject to each service's current API, account permissions, and terms.
 
 ## Workflow
 
-The main window uses a left-side navigation panel and a runtime log area at the bottom. It contains five sections: **Game Scraping, Game List, Localization, Metadata Sources, and Network Settings**.
+The main window contains six sections: **Game Scraping, List Editor, Description Translation, Metadata Sources, Other Settings, and About**.
 
-1. In **Game Scraping**, select a ROM directory, identify or specify the platform, and look up one or multiple games.
-2. After a match is found, select media categories and download artwork, videos, or manuals.
-3. In **Game List**, review and edit metadata, then save an ES-DE-compatible `gamelist.xml`.
-4. In **Localization**, apply Chinese titles from RomNameCN or configure a Gemini API key to translate game descriptions.
-5. Enable the desired providers and configure their credentials in **Metadata Sources**, then configure your proxy in **Network Settings**.
+1. Select a ROM directory and confirm the detected platform in **Game Scraping**.
+2. Choose a metadata provider and scrape one game, selected games, or the entire directory.
+3. Select the media categories supported by that provider.
+4. Review and edit the provider's game data in **List Editor**, then save its `gamelist.xml`.
+5. Apply local RomNameCN titles or configure Gemini description translation in **Description Translation**.
+6. Configure provider credentials and preferences in **Metadata Sources**; adjust general options in **Other Settings**.
 
-Scraping, downloading, and translation tasks can be cancelled. Results completed before cancellation are retained.
+Provider data is isolated. If the selected provider does not yet have a `gamelist.xml`, the list is empty and the current-file indicator shows that no file is loaded. You can scrape data for that provider or import its own XML file manually.
 
-## ScreenScraper configuration
+## Configuration
 
-Enter your personal ScreenScraper username and password under **Metadata Sources → Account and Credentials**:
+### ScreenScraper
 
-- `ScreenScraper.UserName`
-- `ScreenScraper.UserPassword`
+Enter your personal ScreenScraper account in **Metadata Sources**. GMM resolves platform IDs from the system catalogue and paces requests according to account and service rules. Personal account credentials are stored locally and protected with Windows DPAPI.
 
-GMM downloads the ScreenScraper system catalogue and resolves platform IDs automatically, so users do not need to maintain their own platform-ID mapping table. Lookups use ROM hashes first. If no hash match is found, GMM searches using a normalized ROM filename and asks the user to confirm the candidate. Batch lookups are paced according to account quotas rather than sent as unrestricted parallel requests.
-
-The ScreenScraper application developer ID and password identify GMM itself; they are not the user's personal account credentials. Official builds can receive these values through GitHub Actions Secrets:
+Official builds receive the application developer credentials through GitHub Actions Secrets:
 
 - `GMM_SCREENSCRAPER_DEVELOPER_ID`
 - `GMM_SCREENSCRAPER_DEVELOPER_PASSWORD`
 
-Maintainers can configure these values under the repository's **Settings → Secrets and variables → Actions**. Never commit credentials to source code. Please note that developer credentials embedded in a distributed desktop application may still be extracted by a determined user. Injecting them at build time keeps them out of the public source repository, but does not provide the confidentiality of a server-side credential relay.
+These identify the GMM application; they are not users' personal account credentials. Because they are distributed with a desktop application, a determined user may extract them. Build-time injection keeps them out of the public source tree but does not provide the confidentiality of a server-side secret relay.
 
-Personal account credentials are encrypted with Windows DPAPI and bound to the current Windows user profile. Do not copy the settings file to transfer credentials to another Windows account.
+### Other providers
 
-## Other metadata sources
+- TheGamesDB requires your own API key.
+- SteamGridDB requires your own API key.
+- ArcadeDB is intended for supported arcade ROM-set short names, not general home-console ROM title searches.
+- LaunchBox, GitHub Raw, Steam, GOG, and GameTDB do not require a user API key; their service limits and database coverage still apply.
+- IGDB and MobyGames are unverified/disabled; HFSDB is not integrated.
 
-On the **Metadata Sources** page, enable the providers you want to use, select a provider to enter its credentials, and use **Test Connection** to verify the API configuration. Enabled providers, credentials, and metadata/media category preferences are saved separately.
+### Gemini description translation
 
-| Provider | Credentials | Search method and limitations |
-|---|---|---|
-| TheGamesDB | TheGamesDB API key | Searches by game title and resolves platform IDs from TheGamesDB's own platform catalogue; subject to monthly API quotas |
-| ArcadeDB | No API key required | Supports the Arcade platform and compatible MAME ROM-set short names only; requests are serialized |
-| IGDB | Twitch Developer Client ID and Client Secret | Uses OAuth Client Credentials and IGDB v4; limited to 4 API requests per second |
-| MobyGames | MobyGames API key | Uses API v2; requires an active API subscription. Hobbyist access should be paced at one request every five seconds, and some fields depend on subscription tier |
+You provide your own Google Gemini API key and model name. Translation sends the selected game-description text to Google's Gemini API. The API key is protected locally using Windows DPAPI. Review Google's terms and privacy policy and check your account's quota and pricing before use.
 
-TheGamesDB, IGDB, and MobyGames API credentials are stored locally and protected with Windows DPAPI. ArcadeDB removes the ROM extension and searches using the MAME short name; it is not a general-purpose title search service for home-console ROMs. The Arcade Database maintainer asks software authors to make contact before using the scraper service and to credit the source, author, and copyright information. Before publicly releasing or formally using GMM's ArcadeDB integration, contact arcadedatabase@gmail.com.
+## Package layout and data
 
-Each provider's media is stored separately under `GameData/<platform>/<source>/` to prevent artwork and videos from different sources from overwriting each other. Scraped results are saved to that provider's own `gamelist.xml`. Fields or media categories not supplied by a provider are left empty rather than fabricated.
-
-## Network proxy
-
-Open **Network Settings** in the left navigation to configure a direct connection or an HTTP, HTTPS, or SOCKS5 proxy. Enter the proxy address and port separately, with optional username and password. Proxy passwords are protected with Windows DPAPI and are not stored in plaintext in the settings JSON. The same proxy configuration is used for ScreenScraper account tests, system catalogue downloads, metadata lookups, and media downloads.
-
-## Localization and RomNameCN
-
-The Localization section lets users select or specify a platform so GMM can choose the matching RomNameCN dataset and perform Gemini description translation. On first use, GMM can download supported platform CSV datasets from the upstream RomNameCN repository. Local datasets can also be refreshed manually.
-
-Localization first attempts to match Chinese titles locally, then translates game descriptions that are not yet in Chinese, sequentially. Translation requires the user's own Gemini API key and model name; the API key is protected with Windows DPAPI. Translation results remain in memory until saved to the active `gamelist.xml`. Saving localization changes updates only game names and descriptions while preserving existing media paths and other metadata.
-
-## Data directories
-
-GMM stores its working data beside the top-level `GMM.exe`:
+GMM is distributed as a self-contained Windows x64 ZIP and does not require a separate .NET Runtime. Extract the archive and run `GMM.exe`:
 
 ```text
-GMM/
+GameMetadataManager-win-x64/
 ├── GMM.exe
 ├── App/
 │   └── GameMetadataManager.exe
 ├── conf/
-│   ├── gui-settings.json
 │   └── Logs/
 ├── GameData/
-│   └── <platform>/
-│       ├── covers/
-│       ├── screenshots/
-│       ├── titlescreens/
-│       ├── wheels/
-│       ├── marquees/
-│       ├── fanart/
-│       ├── videos/
-│       ├── manuals/
-│       └── gamelist.xml
 └── RomNameCN/
-    └── <platform>.csv
+    └── *.csv
 ```
 
-- `conf/gui-settings.json` stores application settings and DPAPI-protected credentials. Runtime logs are stored in `conf/Logs/`.
-- `GameData/` is the default media output directory. Metadata and media are organized by platform.
-- `RomNameCN/` stores local ROM title translations. CSV files use UTF-8 encoding and include a header row, for example `rom,chinese_name`.
+- `conf/` stores settings and runtime logs.
+- `GameData/` stores game lists and media organized by platform and provider.
+- `RomNameCN/` contains the bundled local CSV title datasets.
+- The MAME machine-name index is bundled as an application resource.
 
-## Privacy
+## Privacy and security
 
-GMM contains no advertising, analytics, or telemetry. Network requests to ScreenScraper, TheGamesDB, ArcadeDB, IGDB, MobyGames, Gemini, and RomNameCN are initiated by user actions. API credentials and proxy passwords are protected locally using Windows DPAPI.
+GMM contains no advertising, analytics, or telemetry. Metadata lookups, media downloads, and Gemini translation send the information required for the selected feature to the relevant third-party service. ROM files themselves are not uploaded in the normal title/hash lookup workflow; services may receive ROM filenames, hashes, platform information, search terms, or user-configured API credentials.
 
-See the [Privacy Policy](docs/PRIVACY.md) for details.
+User-provided API credentials and proxy passwords are protected locally with Windows DPAPI. ScreenScraper application developer credentials are part of the distributed application and must not be considered secret from end users. See the [Privacy Policy](docs/PRIVACY.md).
+
+## Checksums and signatures
+
+Official GitHub Releases provide:
+
+- `GameMetadataManager-win-x64.zip`: the Windows x64 package.
+- `GameMetadataManager-win-x64.zip.sha256`: the ZIP archive's SHA-256 checksum.
+- `GameMetadataManager-win-x64.zip.sigstore.json`: the Sigstore keyless signing bundle.
+
+Sigstore uses GitHub Actions OIDC, Fulcio, and Rekor to sign and verify the release ZIP without a long-lived signing private key. **This is not a Windows Authenticode signature and does not establish Windows SmartScreen reputation.** Follow the [Code Signing Policy](docs/CODE_SIGNING_POLICY.md) to verify a release.
 
 ## Build
 
-Open `GameMetadataManager.sln` in Visual Studio 2022 with the .NET desktop development workload installed, or run:
+On Windows with the .NET 8 SDK and Windows desktop development components installed:
 
 ```powershell
-dotnet build GameMetadataManager.sln -c Release
+dotnet restore GameMetadataManager.sln
+dotnet build GameMetadataManager.sln --configuration Release
 ```
 
-Windows x64 release packages are built automatically using GitHub Actions. The project is developed with C#, .NET 8, and Windows Forms.
-
-## Uninstall
-
-GMM is distributed as a portable ZIP package and does not use a system-wide installer. To uninstall it, close the application and delete the extracted folder. Back up any game data, media, or configuration you want to keep before deleting it.
-
-## Code signing status
-
-GMM uses Sigstore for free keyless signing and build-provenance verification of official GitHub Release archives. The workflow authenticates through GitHub Actions OIDC and does not require a long-lived signing private key. Official releases created after this signing workflow is enabled will include a `.sigstore.json` verification bundle and a separate SHA-256 checksum file.
-
-**Important: Sigstore signatures are not Windows Authenticode signatures and do not make Windows SmartScreen treat the EXE as an established, trusted signed application.** The signed object is the release ZIP archive. Users can use Cosign to verify the signing identity, transparency-log inclusion, and file integrity. Previously published releases are not signed retroactively.
-
-See the [Code Signing Policy](docs/CODE_SIGNING_POLICY.md) for the signing workflow, verification commands, and release controls.
+Official Windows x64 self-contained packages are built by GitHub Actions. Refer to the GitHub Release assets for the published package, release notes, and verification files.
 
 ## License
 
-GMM is distributed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
+GMM is distributed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE).
