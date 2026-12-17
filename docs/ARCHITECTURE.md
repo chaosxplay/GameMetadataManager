@@ -1,4 +1,506 @@
-# GMM Architecture
+# GMM 软件架构 / GMM Architecture
+
+**项目 / Project：** Game Metadata Manager (GMM)  
+**当前基线 / Current baseline：** v1.0.0  
+**源码核对日期 / Source reconciliation date：** 2026-12-17
+
+本文档描述当前 main 分支中已经实现的软件结构与行为，不是未来路线图。下文先提供完整的简体中文说明，再附英文版本；两种语言描述同一实现基线。若代码发生变化，应以当前源码为准并同步更新本文档。
+
+This document describes the implementation on the current main branch. It is an implementation reference, not a roadmap.
+
+## 中文说明
+
+## 1. 系统概览
+
+GMM 是 Windows x64 桌面应用程序，用于扫描 ROM 目录、从多个资料来源获取游戏元数据与媒体、管理各资料来源独立的数据，并编辑兼容 ES-DE 的 `gamelist.xml`。
+
+应用由两个分别编译的可执行文件组成：
+
+- **GMM.exe**：独立启动器。
+- **App/GameMetadataManager.exe**：基于 .NET 8 Windows Forms 的主程序。
+
+启动器检查相邻的主程序、显示内嵌的透明 PNG 启动画面、启动主程序并记录启动诊断信息。主程序负责界面、设置、ROM 扫描、资料来源调度、匹配、下载、本地化、翻译和 gamelist 编辑。
+
+GMM 运行时独立于 Skyscraper，不会启动、依赖或链接 Skyscraper.exe。Skyscraper 仅作为设计与行为参考；GMM 使用独立的 C# 实现。
+
+### 1.1 运行流程
+
+```text
+GMM.exe
+  -> App/GameMetadataManager.exe
+  -> Program.cs（设置、UI 语言、WinForms 启动、异常日志）
+  -> MainForm.cs
+       -> ROM 扫描与平台识别
+       -> 资料来源选择及工作区切换
+       -> ScreenScraper 或其他资料来源的刮削流程
+       -> 资料来源客户端、共用匹配工具及媒体下载
+       -> 资料编辑与 Gemini 翻译
+       -> GamelistXmlStore
+```
+
+**实现说明：** MainForm 同时承担 WinForms 界面层和主要工作流程的协调职责。资料来源客户端及辅助服务虽拆分为独立类，但目前没有统一的资料来源适配器接口、独立应用服务层或动态插件加载器。
+
+## 2. 源码组织
+
+主程序源码目录：`src/GameMetadataManager/`
+
+| 模块 | 主要文件 | 职责 |
+|---|---|---|
+| 启动 | Program.cs | 加载设置、设置 UI 语言、初始化 WinForms、处理致命异常及启动日志 |
+| 界面与流程协调 | MainForm.cs | 主页面、ROM 列表、资料来源切换、刮削、编辑、媒体显示、翻译及 gamelist 操作 |
+| 领域模型 | Domain/GameMetadata.cs、Domain/PlatformDefinition.cs | 游戏内存模型、媒体引用、平台定义及 ROM 扩展名 |
+| 资料来源目录 | SourceProviderCatalog.cs | 资料来源可用状态、说明及支持的资料/媒体类别 |
+| 资料来源设置 | SourceSettingsForm.cs | 资料来源选择、凭据及设置控件 |
+| 名称匹配 | Services/GameNameMatcher.cs | 标题规范化、候选生成、模糊评分及次优候选比较 |
+| 平台映射 | Services/ProviderPlatformMappings.cs | 各资料来源的平台 ID 与别名 |
+| ROM 扫描与哈希 | Services/RomScanner.cs、Services/HashService.cs | ROM 枚举、平台识别及 CRC32/MD5/SHA-1 |
+| 资料来源客户端 | Services 下的客户端类及 ArtworkSourceClient.cs | API、响应解析、搜索、媒体发现与下载 |
+| 路径 | Services/AppPaths.cs | 软件包根目录及资料来源独立存储路径 |
+| XML 持久化 | Services/GamelistXmlStore.cs | Gamelist 导入/导出、本地化更新、备份及 ES-DE 简介适配 |
+| 设置 | Services/SettingsStore.cs | JSON 设置、序列化/原子写入及凭据迁移 |
+| 网络 | Services/NetworkHttpClientFactory.cs | HTTP 客户端及 HTTP/HTTPS/SOCKS5 代理 |
+| 凭据 | Services/CredentialProtection.cs | Windows DPAPI 加密保护 |
+| 本地名称 | Services/RomNameCnStore.cs | 本地 CSV 查询及中文标题应用 |
+| MAME 名称 | Services/MameMachineIndex.cs | 内嵌压缩 MAME 索引及街机名称解析 |
+| 视频 | Services/WebView2VideoPlayer.cs | 共用 WebView2 HTML5 视频播放器 |
+| 翻译 | Services/GeminiTranslationClient.cs | Google Gemini 简介翻译 |
+| 本地化 | Strings 资源文件、UiText.cs 与 Localization | 简体中文、繁体中文及英文 |
+
+### 2.1 资料来源客户端
+
+当前客户端包括 ScreenScraperClient、TheGamesDbClient、LaunchBoxClient、ArcadeDbClient、ArtworkSourceClient 和 PcStoreClient。ArtworkSourceClient 负责 Libretro/GitHub Raw 与 GameTDB 媒体；PcStoreClient 负责 Steam、GOG 与 SteamGridDB 操作。
+
+IgdbClient 和 MobyGamesClient 虽然存在，但在资料来源目录中处于停用、未验证状态。HFSDB 只有目录项目，没有集成客户端。
+
+资料来源选择与调度由 MainForm 明确执行。ScreenScraper 使用独立流程，其他资料来源使用外部资料来源流程；共用匹配工具仅在明确接入的路径中使用。
+
+### 2.2 启动器
+
+源码：`src/Launcher/Launcher.cs`
+
+启动器由 Windows 工作流程使用 Windows .NET Framework C# 编译器单独编译。它不是 .NET 8 主程序，也没有发布为 .NET 单文件程序。
+
+启动器负责解析软件包根目录、检查主程序、显示支持逐像素 Alpha 透明度的 gmm-splash.png、启动并监控主程序、记录启动诊断，并使用 Windows Restart Manager 辅助诊断文件占用问题。启动器使用独立的 LauncherText 文本目录，不依赖主程序的资源管理器。
+
+## 3. 运行路径与数据布局
+
+### 3.1 软件包根目录
+
+软件包根目录是包含 GMM.exe 的目录。虽然主程序位于 App/ 并从该目录运行，但 AppPaths 会在上级目录检测到 GMM.exe 时将其识别为软件包根目录。因此，持久化数据相对于软件包根目录定位，而不是相对于进程工作目录或用户选择的 ROM 目录。
+
+| 路径 | 用途 |
+|---|---|
+| GMM.exe | 启动器 |
+| App/GameMetadataManager.exe | .NET 8 WinForms 主程序 |
+| conf/gui-settings.json | 设置及加密凭据数据 |
+| conf/Logs/ | 启动器与主程序日志 |
+| GameData/ | 按平台及资料来源隔离的 gamelist 和媒体 |
+| RomNameCN/ | 本地平台 ROM 中文名称 CSV 数据 |
+
+### 3.2 各资料来源独立工作区
+
+**每个资料来源都在平台目录下使用自己的独立目录，ScreenScraper 也不例外。** 当前实现不会把 ScreenScraper 数据放在平台目录根部。
+
+例如：
+
+```text
+GameData/
+└── gba/
+    ├── ScreenScraper/
+    │   ├── gamelist.xml
+    │   ├── covers/、screenshots/、titlescreens/、wheels/
+    │   ├── marquees/、fanart/、bezels/、videos/、manuals/
+    ├── TheGamesDB/
+    │   ├── gamelist.xml
+    │   └── 媒体目录
+    ├── LaunchBox/
+    │   ├── gamelist.xml
+    │   └── 媒体目录
+    └── GitHub Raw/
+        ├── gamelist.xml
+        └── 媒体目录
+```
+
+AppPaths 提供以下路径方法：
+
+- `GetPlatformDirectory(platformId)`：GameData 下的平台目录。
+- `GetSourceDirectory(platformId, sourceName)`：平台目录下的资料来源目录。
+- `GetGamelistPath(platformId, sourceName)`：该资料来源目录中的 gamelist.xml。
+- `GetMediaDirectory(platformId, sourceName, mediaKey)`：该资料来源目录中的媒体类别目录。
+
+GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers、screenshot 对应 screenshots、video 对应 videos、manual 对应 manuals，各种 bezel 类别对应 bezels。
+
+运行时隔离流程如下：
+
+1. 切换资料来源时，准备目标资料来源的工作区。
+2. 将内存中的游戏对象重置为 ROM 原始名称，并清空该资料来源的元数据与媒体字段。
+3. 若目标资料来源已有自己的 gamelist，则导入该文件。
+4. 若不存在，则保持该工作区没有资料来源元数据，并清除当前文件指示。
+5. 媒体文件只在当前资料来源目录中检查；其他资料来源的文件不会被视为当前来源已有媒体。
+6. 工作区仍代表该平台扫描到的完整 ROM 列表，即使本次只选择部分游戏进行刮削。
+
+**不要在不同资料来源之间自动复制或同步元数据、媒体、翻译内容或 gamelist。**
+
+## 4. 领域模型与 ROM 扫描
+
+### 4.1 GameMetadata
+
+`Domain/GameMetadata.cs` 是核心游戏内存记录，包含：
+
+- 稳定内部 ID、ROM 绝对路径、ROM 文件名及字节大小。
+- 平台 ID 与资料来源标识，包括 ScreenScraper ID 和各来源 ID 字典。
+- 标题、简介、开发商、发行商、发行日期、类型、玩家人数及评分。
+- 本地化标记，避免后续资料来源结果覆盖已本地化的标题或简介。
+- 是否存在资料来源元数据的标记。
+- 按资料来源保存的媒体路径字典。
+- ScreenScraper 媒体选择/下载流程使用的媒体资源描述。
+
+资料来源工作区激活期间，界面与流程代码共用这些游戏对象。切换工作区时，通过清空并重新载入资料来源拥有的字段来实现隔离。
+
+### 4.2 PlatformDefinition
+
+`Domain/PlatformDefinition.cs` 定义平台 ID、显示名称及接受的 ROM 扩展名。RomScanner 根据这些定义识别平台，并限制目录扫描范围。
+
+当前平台目录涵盖家用机、掌机、街机、电脑、游戏引擎/自制游戏及其他系统，例如 NES/SNES/N64、Game Boy 系列、DS/3DS、GameCube/Wii/Wii U/Switch、PlayStation 系列、Sega、MAME 街机、Atari、Amiga、MSX、DOS/Windows、ScummVM、Arduboy、EasyRPG、PICO-8、OpenBOR、TIC-80 和 N-Gage。
+
+平台别名用于目录识别及查询辅助，与各资料来源自己的平台 ID 是不同概念。除非资料来源明确采用相同标识，否则不能直接把 GMM 平台 ID 发送给资料来源 API。
+
+### 4.3 ROM 扫描与哈希
+
+- RomScanner 枚举用户选择目录中的文件，并依据平台扩展名定义进行筛选。
+- 目录别名与扩展名检测用于推断平台，用户可在界面中确认或修改。
+- 每个扫描结果建立一个 GameMetadata 对象，保存完整 ROM 路径、文件名、大小及平台 ID。
+- HashService.ComputeAllAsync 在一次顺序文件读取中计算 CRC32、MD5 和 SHA-1，并返回准确文件大小。
+- 当资料来源支持哈希识别时使用哈希；文件名/标题搜索仍作为备用路径。
+
+容器格式读取依资料来源与平台而定。例如 GameTDB 媒体查询可从支持的镜像格式中提取 Wii/GameCube 光盘标识及 NDS/3DS 游戏标识。这不代表所有资料来源都能读取所有 ROM 容器格式。
+
+## 5. 资料来源目录与刮削流程
+
+### 5.1 资料来源可用状态
+
+`SourceProviderCatalog.All` 是完整资料来源目录；`SourceProviderCatalog.Available` 筛选可供用户选择的来源。
+
+| 资料来源 | v1.0.0 状态 | 凭据/范围 |
+|---|---|---|
+| ScreenScraper | 启用 | 官方构建包含 GMM 应用开发者凭据；个人会员账号可选 |
+| TheGamesDB | 启用 | 用户 API Key |
+| LaunchBox | 启用 | 无需用户 API Key；使用本地数据库索引 |
+| ArcadeDB | 启用 | 无需用户 API Key；适用于兼容的 MAME 街机 ROM 集名称 |
+| GitHub Raw | 启用 | Libretro Thumbnails 公共媒体 |
+| SteamGridDB | 启用 | 用户 API Key |
+| Steam | 启用 | Steam 商店公开查询 |
+| GOG | 启用 | GOG 商店公开查询 |
+| GameTDB | 启用 | 公开媒体查询 |
+| IGDB | 停用/未验证 | 客户端代码存在，界面不可用 |
+| MobyGames | 停用/未验证 | 客户端代码存在，界面不可用 |
+| HFSDB | 未集成 | 只有目录项目，没有活动客户端 |
+
+资料来源下拉框还会依平台支持情况筛选：
+
+- GameTDB：nds、3ds、wii、gc。
+- ArcadeDB：arcade。
+- Steam 与 GOG：dos、scummvm、windows。
+- 其他已启用来源不受此处特定平台筛选限制。
+
+源码中存在客户端不代表该来源已启用或经过验证；是否可选由目录中的可用状态控制。
+
+### 5.2 各来源与共用职责
+
+资料来源客户端负责 API 身份验证、平台映射、查询构造、响应解析、原生 ID/哈希查询、候选选择、媒体类别映射及来源特定的请求节流。
+
+共用基础设施包括：
+
+- GameNameMatcher：通用标题规范化、候选生成、评分及次优候选比较。
+- ProviderPlatformMappings：各来源专属的平台 ID 与别名。
+- RegionVersionPriority：各来源的地区/版本优先级。
+- NetworkHttpClientFactory：HTTP 客户端及代理设置。
+- AppPaths：按资料来源隔离的输出路径。
+
+MainForm 明确选择客户端并调用它们。这是显式调度，不是动态加载的插件架构。
+
+### 5.3 ScreenScraper 流程
+
+ScreenScraper 有独立的查询及批次处理流程：
+
+1. 读取设置并建立 ScreenScraperClient。
+2. 若配置了个人会员账号，则查询账号额度，并根据返回限制配置请求速率。
+3. 若没有会员凭据，则跳过会员额度查询，使用保守的单工作线程模式。
+4. 从资料来源系统目录解析 ScreenScraper 系统 ID；客户端会缓存系统目录。
+5. 对所选 ROM 按适用情况使用哈希、文件名或标题查询。
+6. 记录匹配诊断，包括匹配方式、匹配标题、分数及次优候选分数。
+7. 除非用户已本地化标题或简介，否则应用所选元数据字段。
+8. 将选定媒体类别下载到 ScreenScraper 自己的目录。
+9. 成功取得元数据后，提示保存当前资料来源的 gamelist。
+
+批次并发数在可取得会员授权线程数时遵循该数值，并限制在 1–8；没有会员凭据时使用单线程。额度或速率限制错误会取消关联的工作线程批次。
+
+官方构建工作流程会把 ScreenScraper 应用开发者凭据写入程序集元数据。它们用于识别 GMM 应用，并非服务器端秘密；分发的桌面应用中的这些值仍可能被提取。
+
+### 5.4 其他资料来源流程
+
+其他已启用来源使用 MainForm 的外部资料来源流程：
+
+1. 准备所选来源的独立工作区。
+2. 读取设置并建立对应客户端。
+3. 必要时初始化来源专用资源，例如 LaunchBox 本地数据库。
+4. 使用来源 API 与平台映射搜索或查询所选游戏。
+5. 将所选候选结果应用到内存中的游戏记录。
+6. 将可用媒体下载到该来源自己的目录。
+7. 按来源特性执行请求节流及服务错误停止处理。
+8. 成功取得元数据后，提示保存该来源的 gamelist。
+
+当前调度涵盖 TheGamesDB、ArcadeDB、LaunchBox、SteamGridDB、Steam、GOG 及仅提供媒体的来源。IGDB/MobyGames 分支仍保留在代码中，但在目录停用期间不可选择。
+
+外部来源流程主要是顺序执行。保留的 IGDB 候选搜索分支最多使用四个并行工作线程，但 IGDB 当前处于停用状态。不能据此认为所有已启用来源都会并行运行。
+
+## 6. 共用游戏名称匹配
+
+GameNameMatcher 提供可复用的标题匹配工具：
+
+1. 根据 ROM/游戏标题与平台上下文生成搜索词。
+2. 生成标题候选，包括规范化/原始变体及安全处理发行标签。
+3. 规范化 Unicode、大小写、标点和空格。
+4. 在适用时生成有界的 token 前缀搜索变体。
+5. 排除不合理候选。
+6. 根据字符串与 token 相似度计算候选分数。
+7. 选择最佳候选，同时保留次优候选分数，以判断结果是否存在歧义。
+
+资料来源原生的精确查询路径仍然优先，不应被模糊匹配取代，包括 ROM 哈希、资料来源游戏 ID、精确文件名、规范化精确标题、资料来源自动补全/搜索结果及来源专用别名数据库。
+
+### 6.1 接入状态
+
+- ScreenScraper 使用自己的哈希/标题匹配逻辑，并输出匹配方式诊断。
+- SteamGridDB 优先使用规范化精确标题；备用候选使用共用 GameNameMatcher 评分。存在歧义的结果不会自动视为正确匹配。
+- GitHub Raw 优先精确探测文件名，然后枚举仓库中可用文件名，并用共用匹配器对备用候选排序。
+- LaunchBox 使用本地索引数据库及规范/别名标题匹配，并防止短前缀造成误匹配。
+- TheGamesDB、ArcadeDB、Steam、GOG 与 GameTDB 保留各自来源的查询路径；只有源码明确调用时才会使用共用辅助工具。
+
+**目前不存在所有资料来源统一执行的单一匹配流水线。** 共用匹配表示已接入的备用路径使用相同的标题比较工具，同时保留各来源原生识别机制。
+
+ProviderPlatformMappings 保存各来源独立的平台 ID 与别名。GMM 平台 ID 是稳定的内部标识；同一平台在不同资料来源中可能使用不同 ID，映射必须按来源隔离。
+
+## 7. 街机 MAME 名称索引
+
+MameMachineIndex 从内嵌资源 `Resources/MameMachineIndex.json.gz` 载入压缩索引。
+
+索引由 `tools/build_mame_index.py` 根据 MAME 0.289 完整 driver XML 生成。构建过程会先验证上游压缩包校验和，再生成压缩 JSON。Windows 工作流程会在编译前暂存该资源，主程序将其作为程序集内嵌资源。
+
+运行时行为：
+
+- 不需要下载 MAME 数据库。
+- 可将街机 ROM 集短名称解析为机器名称。
+- 资料来源特定的街机备用查询可使用 parent/clone 及搜索标题候选。
+- 该索引用于名称解析，不保证每个 ROM 集都存在于任一元数据资料来源中。
+
+归属与数据说明请参阅 MAME-DATA-NOTICE.md。
+
+## 8. Gamelist 与媒体持久化
+
+### 8.1 持久化工作区
+
+目前用户可见的主要持久化数据，是各资料来源独立的 gamelist.xml 及其媒体文件。切换工作区时，当前来源的数据会载入内存中的 GameMetadata 列表。
+
+MetadataJsonStore 虽然作为 JSON 序列化工具存在，但不是当前主窗口刮削流程的主要持久化路径。不要把独立的持久化 JSON 元数据数据库描述为 v1.0.0 正常工作流程的一部分。
+
+### 8.2 GamelistXmlStore
+
+GamelistXmlStore 负责：
+
+- 安全载入 XML：禁止 DTD 处理，不使用外部 XML resolver。
+- 将现有 ES-DE 游戏条目导入已扫描的 ROM 记录。
+- 优先按唯一完整路径匹配；无法匹配时，谨慎使用唯一文件名作为备用。
+- 导入时保留标题/简介的本地化标记。
+- 为兼容性读取旧版媒体标签。
+- 导出游戏元数据字段及 GMM 资料来源元数据标记。
+- 更新现有 gamelist 中的本地化名称/简介。
+- 执行 ES-DE 简介换行适配操作。
+- 替换现有 gamelist 前建立带时间戳的备份。
+- 先写入临时文件，序列化成功后再替换目标文件。
+
+当前导出会写入包含 ROM 文件名的相对路径，并导出名称、简介、开发商、发行商、发行日期、类型、玩家人数、评分及 gmm_metadata。**正常导出方法不会导出媒体标签。** 导入现有 XML 时仍可读取旧媒体标签。
+
+XML 存储会规范化 ES-DE 日期、类型及评分值。ScreenScraper 的 0–20 评分会转换为 ES-DE 使用的 0.0–1.0 表示方式。
+
+### 8.3 安全写入与备份
+
+替换 gamelist 时，会在同一目录建立临时文件、备份现有 XML，再将临时文件移动到目标位置。备份命名格式：
+
+```text
+gamelist-YYYYMMDD-HHMMSSbackup.xml
+```
+
+### 8.4 媒体目录与命名
+
+媒体保存在当前资料来源目录下，并按规范化类别分目录。媒体文件使用 ROM 基本文件名；一般媒体类别不会附加 `-image`、`-marquee`、`-video` 或 `-titlescreen` 等类别后缀。
+
+Bezel 资源会以 `-bezel-4-3` 和 `-bezel-16-9` 区分宽高比。每个来源只能使用其目录与实现实际支持的媒体类别；ArcadeDB 不提供 Bezel 类别。
+
+媒体下载逻辑只检查当前资料来源目录中的既有文件。ScreenScraper 根据选定媒体定义及响应标记下载；其他来源使用其返回的 URL 下载。临时下载文件仅用于写入安全，不是持久化资源缓存。
+
+## 9. 网络与来源专用缓存
+
+### 9.1 HTTP 客户端与代理
+
+NetworkHttpClientFactory 建立配置好的 HTTP 客户端，并应用用户代理设置。支持 HTTP/HTTPS 与 SOCKS5 代理。代理主机与端口分开保存；代理凭据通过代理凭据机制设置，而不是嵌入代理 URI。
+
+并非每个客户端都必然采用相同请求策略或共用同一个长期存活的 HttpClient；该工厂是资料来源与媒体操作使用的共用基础设施。
+
+### 9.2 LaunchBox 本地索引
+
+LaunchBoxClient 会下载/导入官方 LaunchBox 元数据数据库，并建立本地 SQLite 索引。
+
+缓存初始化包含缓存目录锁，以协调不同 GMM 进程；同时使用进程内同步、唯一暂存文件、数据库验证、完成后原子发布，以及失败时清理临时文件。
+
+SQLite 索引属于 LaunchBox 来源专用基础设施/缓存，不是跨来源元数据工作区，也不是 GMM 全局资源缓存。
+
+### 9.3 ArcadeDB 响应缓存
+
+ArcadeDbClient 内含小型本地响应缓存及请求节流，目标是兼容的 MAME 街机 ROM 集短名称。请求量应保持保守；不要把它当成通用家用机元数据服务。
+
+## 10. 设置与凭据
+
+### 10.1 设置
+
+SettingsStore 读写 `conf/gui-settings.json`。设置模型包括 UI 语言、翻译目标语言、上次 ROM 目录与平台、输出目录设置、资料来源启用状态及上次选择来源、各来源媒体/资料类别、地区/版本优先级、API 凭据及代理设置。
+
+设置写入通过进程级 SemaphoreSlim 锁串行化，并采用原子写入。一般设置保存流程会保留最新 ROM 目录与平台，避免较早打开的设置窗口快照覆盖较新的扫描选择。
+
+### 10.2 凭据保护
+
+用户输入的 API 凭据与代理密码通过 CredentialProtection 使用 Windows DPAPI 保护。一般 JSON 序列化会排除明文凭据字典与代理密码；加密数据载荷保存在设置文件中。
+
+DPAPI 保护与 Windows 用户上下文绑定，不设计为可在不同 Windows 用户配置文件之间直接迁移。载入旧版明文凭据设置时，会迁移至受保护存储。
+
+ScreenScraper 应用开发者凭据采用独立的构建时机制：官方工作流程从 GitHub Actions Secrets 读取，并将值嵌入程序集元数据。这些值不会进入源码管理，但分发桌面应用的用户仍可能提取它们。
+
+## 11. 本地化
+
+主程序使用 .NET 资源文件：
+
+- Strings.resx：简体中文源资源。
+- Strings.zh-TW.resx：繁体中文。
+- Strings.en.resx：英文。
+
+UiText 是运行时访问层。新增界面文字优先使用语义化资源键。迁移尚未完成的旧调用点仍通过 `Localization/legacy-map.json` 和 `Legacy_####` 兼容键支持。
+
+独立启动器单独编译，并使用 `src/Launcher/Launcher.cs` 中的 LauncherText 文本目录。其语言处理独立于主程序的 .NET 资源管理器。
+
+Windows 构建会在编译前运行 `scripts/Validate-Localization.ps1`。该脚本检查资源 XML、键值一致性、缺失/未知键、旧键映射、源码中的资源键引用、格式占位符，以及源码中文硬编码覆盖情况。此验证不会调用在线翻译服务。
+
+详见 LOCALIZATION.md。
+
+## 12. 视频播放
+
+WebView2VideoPlayer 是由 MainForm 承载的共用 WinForms 控件。
+
+- 初始化单一 WebView2 实例。
+- 加载包含 HTML5 video 元素的小型 HTML 文档。
+- 通过虚拟 HTTPS 主机名及 WebView2 虚拟主机到文件夹映射访问本地视频。
+- 映射媒体目录变化时重新载入播放器文档，使资源加载器使用当前映射。
+- 点击视频区域切换播放/暂停；没有独立的暂停/继续/停止工具栏。
+- 切换游戏时停止并清除当前媒体源。
+- 记录响应状态、内容类型、播放能力及媒体错误。
+- 播放器控件销毁时释放 WebView2 实例。
+
+应用没有使用 VLC/LibVLCSharp、MFPlay 或 FFmpeg 作为备用播放后端。播放目标是已安装 WebView2 Runtime 与 Windows 底层媒体组件支持的 H.264/AVC1 媒体；这不保证所有 MP4 编码/音频配置都能在每台 Windows 电脑播放。
+
+## 13. 本地 RomNameCN 与 Gemini 翻译
+
+### 13.1 RomNameCN
+
+RomNameCnStore 从软件包根目录的 RomNameCN 文件夹载入平台 CSV，并执行本地标题匹配。它会规范化 ROM 文件名及常见地区、冒号、连字符变体。
+
+- 匹配在本地完成，不发送网络请求。
+- 数据由 Windows 构建工作流程打包进发行版。
+- 街机名称表包括 arcade.csv、cps1.csv、cps2.csv、cps3.csv。
+- 软件内没有在线下载/更新数据集的功能。
+
+### 13.2 Gemini 翻译
+
+GeminiTranslationClient 使用用户配置的 API Key/模型，将选定游戏简介文本发送至 Google Gemini API。翻译目标语言独立于 UI 语言，并与 UiLanguage 分开保存。
+
+简介翻译不同于 RomNameCN 本地标题匹配：它需要网络请求，并会将所选简介文本发送给 Google。
+
+## 14. 构建与发行架构
+
+官方构建工作流程为 `.github/workflows/windows-build.yml`。
+
+### 14.1 构建步骤
+
+1. 检出仓库。
+2. 从 main 检出 MAME 索引与 RomNameCN 数据集到暂存目录。
+3. 将压缩 MAME 索引复制到主项目内嵌资源目录。
+4. 验证本地化资源与源码字符串。
+5. 安装 .NET 8 SDK。
+6. 还原并构建 GameMetadataManager.sln。
+7. 以 win-x64、自包含方式发布主程序，`PublishSingleFile=false`。
+8. 从 GitHub Actions Secrets 注入 ScreenScraper 应用开发者凭据至程序集元数据。
+9. 移除 PDB 文件及未使用的卫星语言目录。
+10. 使用 Windows .NET Framework C# 编译器单独编译启动器，并嵌入启动图片及本地化资源。
+11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；v1.0.0 未配置此类证书。
+12. 建立软件包目录结构并复制 RomNameCN CSV 数据集。
+13. 生成逐文件 SHA-256 清单、建立 ZIP，并验证清单条目、ZIP 内容、必需文件及 CSV 存在性。
+14. 对标签发行版或带发行标签的手动工作流程，安装 Cosign，使用 Sigstore 无密钥签名并验证 ZIP。
+15. 上传解压构建产物，并发布/更新 GitHub Release 资产。
+
+### 14.2 发行资产与信任模型
+
+v1.0.0 官方发行资产：
+
+- GameMetadataManager-win-x64.zip
+- GameMetadataManager-win-x64.zip.sha256
+- GameMetadataManager-win-x64.zip.sigstore.json
+
+Sigstore 无密钥签名使用 GitHub Actions OIDC、Fulcio 与 Rekor，可验证产物完整性及工作流程身份。它不是 Windows Authenticode 签名，也不会建立 Windows SmartScreen 信誉。
+
+如果目标 GitHub Release 已存在，工作流程可以上传/替换其资产；只有目标 Release 不存在时才会创建。
+
+详见 CODE_SIGNING_POLICY.md。
+
+## 15. 隐私与安全边界
+
+- GMM 不包含广告、分析或遥测功能。
+- 一般元数据查询会发送游戏标题、ROM 文件名、平台 ID 及资料来源支持的哈希等标识；正常查询流程不会上传 ROM 文件内容。
+- 媒体下载从资料来源返回的 URL 获取资源。
+- Gemini 翻译会将所选简介文本发送给 Google。
+- 用户 API 凭据与代理密码在本机使用 Windows DPAPI 保护。
+- 桌面版本中嵌入的 ScreenScraper 应用开发者凭据可能被有意提取，并非服务器端秘密。
+- 资料来源的配额、API 行为及隐私条款由第三方控制，可能发生变化。
+
+详见 PRIVACY.md。
+
+## 16. 实现边界
+
+1. **资料来源调度是显式调用，不是插件架构。** 新增来源需要客户端，并接入设置、可用状态、平台支持、匹配、媒体映射及 UI 流程协调。
+2. **资料来源按平台隔离。** 不要在不同来源之间引入共用媒体或 gamelist 路径。
+3. **匹配工具是选择性共用。** 保留来源原生哈希/ID/精确名称路径；只有候选检索确有需要时才接入共用模糊评分。
+4. **Gamelist 是主要持久化游戏工作区。** 不要假设当前刮削 UI 使用持久化 JSON 元数据数据库。
+5. **媒体标签目前主要用于导入兼容。** 当前 XML 导出输出元数据字段及 gmm_metadata，不输出媒体路径。
+6. **WebView2 是唯一视频后端。** 不要重新引入 VLC、MFPlay 或 FFmpeg 作为隐藏备用方案。
+7. **RomNameCN 是离线本地功能。** Gemini 简介翻译是独立的在线功能。
+8. **停用的客户端不代表已验证功能。** IGDB 与 MobyGames 仍停用；HFSDB 尚未集成。
+9. **构建成功不能替代用户环境测试。** 资料来源 API、编解码器、配额、代理及 ROM 格式仍需有代表性的回归测试。
+
+## 17. 关键源码参考
+
+- [MainForm.cs](../src/GameMetadataManager/MainForm.cs)
+- [Program.cs](../src/GameMetadataManager/Program.cs)
+- [GameMetadata.cs](../src/GameMetadataManager/Domain/GameMetadata.cs)
+- [PlatformDefinition.cs](../src/GameMetadataManager/Domain/PlatformDefinition.cs)
+- [SourceProviderCatalog.cs](../src/GameMetadataManager/SourceProviderCatalog.cs)
+- [AppPaths.cs](../src/GameMetadataManager/Services/AppPaths.cs)
+- [GameNameMatcher.cs](../src/GameMetadataManager/Services/GameNameMatcher.cs)
+- [ProviderPlatformMappings.cs](../src/GameMetadataManager/Services/ProviderPlatformMappings.cs)
+- [GamelistXmlStore.cs](../src/GameMetadataManager/Services/GamelistXmlStore.cs)
+- [SettingsStore.cs](../src/GameMetadataManager/Services/SettingsStore.cs)
+- [NetworkHttpClientFactory.cs](../src/GameMetadataManager/Services/NetworkHttpClientFactory.cs)
+- [WebView2VideoPlayer.cs](../src/GameMetadataManager/Services/WebView2VideoPlayer.cs)
+- [Windows 构建工作流程](../.github/workflows/windows-build.yml)
+
+---
+
+## English Version
 
 **Project:** Game Metadata Manager (GMM)  
 **Current baseline:** v1.0.0  
