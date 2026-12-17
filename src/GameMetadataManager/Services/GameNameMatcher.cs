@@ -186,12 +186,12 @@ public static class GameNameMatcher
     /// as a related result for "Exit 2").
     /// </summary>
     public static bool IsPlausibleCandidate(
-        IEnumerable<string> searchTerms, string primaryCandidateTitle,
-        IEnumerable<string> candidateTitles)
+        IEnumerable<string> searchTerms, string primarySearchTitle,
+        string primaryCandidateTitle, IEnumerable<string> candidateTitles)
     {
         var terms = searchTerms.Where(value => !string.IsNullOrWhiteSpace(value)).ToArray();
-        if (string.IsNullOrWhiteSpace(primaryCandidateTitle) ||
-            !terms.Any(term => HasCompatibleSequelMarkers(term, primaryCandidateTitle)))
+        if (string.IsNullOrWhiteSpace(primarySearchTitle) ||
+            !HasCompatibleSequelMarkers(primarySearchTitle, primaryCandidateTitle))
             return false;
         return IsPlausibleCandidate(terms, candidateTitles);
     }
