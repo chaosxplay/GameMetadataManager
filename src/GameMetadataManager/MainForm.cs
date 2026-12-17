@@ -1521,6 +1521,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games);
                 Log(UiText.Format("MainForm_Message_008", imported));
             }
+            else if (!string.IsNullOrWhiteSpace(_currentGamelistPath))
+            {
+                var provider = GetActiveMetadataProvider();
+                Log(UiText.Format("MainForm_Message_086", provider));
+                ShowMessage(this, UiText.Format("MainForm_Message_086", provider),
+                    UiText.Get("Legacy_0488"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
                     _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
             RefreshGameRows();
@@ -2989,8 +2996,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var currentFullPath = Path.GetFullPath(_currentGamelistPath);
             var currentIsCustom = !currentFullPath.StartsWith(
                 platformRoot, StringComparison.OrdinalIgnoreCase);
-            if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) && currentIsCustom)
-                return true;
             if (currentFullPath.Equals(Path.GetFullPath(targetPath),
                 StringComparison.OrdinalIgnoreCase))
                 return true;
