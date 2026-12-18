@@ -143,7 +143,8 @@ public sealed class ScreenScraperClient : IDisposable
             return unifiedSystemId;
         var exactName = ProviderPlatformMappings.NormalizeName(platform.DisplayName);
         var exactMatches = systems
-            .Where(system => ProviderPlatformMappings.NormalizeName(system.Name) == exactName ||\n                (system.AlternateNames?.Any(name => ProviderPlatformMappings.NormalizeName(name) == exactName) ?? false))
+            .Where(system => ProviderPlatformMappings.NormalizeName(system.Name) == exactName ||
+                (system.AlternateNames?.Any(name => ProviderPlatformMappings.NormalizeName(name) == exactName) ?? false))
             .GroupBy(system => system.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
@@ -159,7 +160,8 @@ public sealed class ScreenScraperClient : IDisposable
             .Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
         var matches = systems
-            .Where(system => aliases.Contains(ProviderPlatformMappings.NormalizeName(system.Name)) ||\n                (system.AlternateNames?.Any(name => aliases.Contains(ProviderPlatformMappings.NormalizeName(name))) ?? false))
+            .Where(system => aliases.Contains(ProviderPlatformMappings.NormalizeName(system.Name)) ||
+                (system.AlternateNames?.Any(name => aliases.Contains(ProviderPlatformMappings.NormalizeName(name))) ?? false))
             .GroupBy(system => system.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
