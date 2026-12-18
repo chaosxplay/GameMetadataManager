@@ -1282,7 +1282,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ["Mega CD"] = "megacd",
             ["Sega CD"] = "megacd",
             ["Sega 32X"] = "megadrive32x",
-            ["32X"] = "sega32x",
+            ["32X"] = "megadrive32x",
             ["Symbian"] = "symbian",
             ["DOSBox"] = "dos",
             ["PC DOS"] = "dos",
