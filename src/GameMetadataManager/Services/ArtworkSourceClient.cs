@@ -28,8 +28,8 @@ public static class ArtworkSourceClient
     private static readonly IReadOnlyDictionary<string, string> LibretroRepositories =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nes"] = "Nintendo_-_Nintendo_Entertainment_System",
-            ["snes"] = "Nintendo_-_Super_Nintendo_Entertainment_System",
+            ["fc"] = "Nintendo_-_Nintendo_Entertainment_System",
+            ["sfc"] = "Nintendo_-_Super_Nintendo_Entertainment_System",
             ["n64"] = "Nintendo_-_Nintendo_64",
             ["gb"] = "Nintendo_-_Game_Boy",
             ["gbc"] = "Nintendo_-_Game_Boy_Color",
@@ -52,9 +52,8 @@ public static class ArtworkSourceClient
             ["gamegear"] = "Sega_-_Game_Gear",
             ["saturn"] = "Sega_-_Saturn",
             ["dreamcast"] = "Sega_-_Dreamcast",
-            ["segacd"] = "Sega_-_Mega-CD_-_Sega_CD",
-            ["32x"] = "Sega_-_32X",
-            ["naomi"] = "Sega_-_Naomi",
+            ["megacd"] = "Sega_-_Mega-CD_-_Sega_CD",
+            ["sega32x"] = "Sega_-_32X",
             ["arcade"] = "MAME",
             ["atarilynx"] = "Atari_-_Lynx",
             ["atari2600"] = "Atari_-_2600",
