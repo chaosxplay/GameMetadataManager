@@ -195,6 +195,37 @@ internal static class ProviderPlatformMappings
             ["pcengine"] = ["TurboGrafx-16", "PC Engine"]
         };
 
+    private static readonly IReadOnlyDictionary<string, string[]> EsDeAliases = BuildEsDeAliases();
+
+    private static IReadOnlyDictionary<string, string[]> BuildEsDeAliases()
+    {
+        var systems = GameMetadataManager.Domain.EsDeSystemCatalog.All;
+        var tagOwners = systems
+            .SelectMany(system => system.PlatformIds.Select(tag =>
+                (Tag: tag, CanonicalId: GameMetadataManager.Domain.EsDeSystemCatalog.GetCanonicalId(system))))
+            .GroupBy(item => item.Tag, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key,
+                group => group.Select(item => item.CanonicalId)
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                StringComparer.OrdinalIgnoreCase);
+
+        var aliases = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        foreach (var group in systems.GroupBy(
+            GameMetadataManager.Domain.EsDeSystemCatalog.GetCanonicalId,
+            StringComparer.OrdinalIgnoreCase))
+        {
+            var values = group.SelectMany(system =>
+                    new[] { system.Name, system.FullName }
+                        .Concat(system.PlatformIds.Where(tag =>
+                            tagOwners.TryGetValue(tag, out var owners) && owners.Length == 1)))
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            aliases[group.Key] = values;
+        }
+        return aliases;
+    }
+
     private static readonly IReadOnlyDictionary<string, string[]> MobyGamesAliases =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
@@ -241,24 +272,9 @@ internal static class ProviderPlatformMappings
         // ES-DE directory names and full names are useful provider aliases, but
         // shared tags (for example "arcade") must never identify one system.
         yield return displayName;
-        foreach (var system in GameMetadataManager.Domain.EsDeSystemCatalog.All.Where(item =>
-            GameMetadataManager.Domain.EsDeSystemCatalog.GetCanonicalId(item).Equals(
-                platformId, StringComparison.OrdinalIgnoreCase)))
-        {
-            yield return system.Name;
-            yield return system.FullName;
-            foreach (var tag in system.PlatformIds)
-            {
-                var owners = GameMetadataManager.Domain.EsDeSystemCatalog.All
-                    .Where(item => item.PlatformIds.Any(candidate =>
-                        candidate.Equals(tag, StringComparison.OrdinalIgnoreCase)))
-                    .Select(GameMetadataManager.Domain.EsDeSystemCatalog.GetCanonicalId)
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .Take(2)
-                    .Count();
-                if (owners == 1) yield return tag;
-            }
-        }
+        if (EsDeAliases.TryGetValue(platformId, out var esdeAliases))
+            foreach (var alias in esdeAliases)
+                yield return alias;
 
         var map = provider switch
         {
