@@ -31,7 +31,7 @@ public static class EsDeSystemCatalog
     private static readonly IReadOnlyDictionary<string, string> PlatformOverrides =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nes"] = "fc", ["snes"] = "sfc", ["segacd"] = "megacd",
+            ["nes"] = "fc", ["snes"] = "sfc", ["segacd"] = "megacd", ["psx"] = "ps",
             ["32x"] = "sega32x", ["ngage"] = "symbian",
             ["genesis"] = "megadrive", ["n3ds"] = "3ds",
             ["pokemini"] = "pokemonmini", ["pcwindows"] = "windows"
