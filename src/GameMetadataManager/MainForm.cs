@@ -1315,6 +1315,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (string.IsNullOrWhiteSpace(value) || value.Equals(UiText.Normalize(UiText.Get("Legacy_0533")), StringComparison.OrdinalIgnoreCase)) return null;
         var trimmed = value.Trim();
         if (PlatformAliases.TryGetValue(trimmed, out var aliasId)) return aliasId;
+        if (EsDeSystemCatalog.TryResolvePlatformId(trimmed, out var esdePlatformId) &&
+            PlatformDefinition.All.Any(platform => platform.Id.Equals(esdePlatformId, StringComparison.OrdinalIgnoreCase)))
+            return esdePlatformId;
         var match = PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(trimmed, StringComparison.OrdinalIgnoreCase) ||
             platform.DisplayName.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
@@ -1454,6 +1457,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             new string(pair.Key.Where(char.IsLetterOrDigit).ToArray())
                 .Equals(normalized, StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrEmpty(alias.Value)) return alias.Value;
+        if (EsDeSystemCatalog.TryResolvePlatformId(folderName, out var esdePlatformId) &&
+            PlatformDefinition.All.Any(platform => platform.Id.Equals(esdePlatformId, StringComparison.OrdinalIgnoreCase)))
+            return esdePlatformId;
         var match = PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(folderName, StringComparison.OrdinalIgnoreCase) ||
             new string(platform.DisplayName.Where(char.IsLetterOrDigit).ToArray())
