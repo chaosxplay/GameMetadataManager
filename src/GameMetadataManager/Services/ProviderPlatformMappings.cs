@@ -241,18 +241,18 @@ internal static class ProviderPlatformMappings
         // ES-DE directory names and full names are useful provider aliases, but
         // shared tags (for example "arcade") must never identify one system.
         yield return displayName;
-        foreach (var system in Domain.EsDeSystemCatalog.All.Where(item =>
-            Domain.EsDeSystemCatalog.GetCanonicalId(item).Equals(
+        foreach (var system in GameMetadataManager.Domain.EsDeSystemCatalog.All.Where(item =>
+            GameMetadataManager.Domain.EsDeSystemCatalog.GetCanonicalId(item).Equals(
                 platformId, StringComparison.OrdinalIgnoreCase)))
         {
             yield return system.Name;
             yield return system.FullName;
             foreach (var tag in system.PlatformIds)
             {
-                var owners = Domain.EsDeSystemCatalog.All
+                var owners = GameMetadataManager.Domain.EsDeSystemCatalog.All
                     .Where(item => item.PlatformIds.Any(candidate =>
                         candidate.Equals(tag, StringComparison.OrdinalIgnoreCase)))
-                    .Select(Domain.EsDeSystemCatalog.GetCanonicalId)
+                    .Select(GameMetadataManager.Domain.EsDeSystemCatalog.GetCanonicalId)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .Take(2)
                     .Count();
