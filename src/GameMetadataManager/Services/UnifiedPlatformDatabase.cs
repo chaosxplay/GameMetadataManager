@@ -61,8 +61,9 @@ internal sealed class UnifiedPlatformDatabase
                     .Where(value => value.Length > 0)
                     .ToHashSet(StringComparer.Ordinal);
                 var matches = screenScraperSystems
-                    .Where(system => aliases.Contains(
-                        ProviderPlatformMappings.NormalizeName(system.Name)))
+                    .Where(system => aliases.Contains(ProviderPlatformMappings.NormalizeName(system.Name)) ||
+                        (system.AlternateNames?.Any(name => aliases.Contains(
+                            ProviderPlatformMappings.NormalizeName(name))) ?? false))
                     .GroupBy(system => system.Id, StringComparer.Ordinal)
                     .Select(group => group.First())
                     .ToArray();
