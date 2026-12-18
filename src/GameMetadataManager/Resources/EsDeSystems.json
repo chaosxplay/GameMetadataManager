@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "ES-DE systems configuration (Windows)",
+  "source": "ES-DE Windows system definitions mirrored in RetroDECK/ES-DE (custom build; upstream-compatible catalogue snapshot)",
   "sourceUrl": "https://github.com/RetroDECK/ES-DE/blob/retrodeck-main/resources/systems/windows/es_systems.xml",
   "systems": [
     {
