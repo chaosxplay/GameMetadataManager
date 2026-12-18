@@ -193,7 +193,6 @@ internal static class ProviderPlatformMappings
             ["mastersystem"] = ["Sega Master System", "Master System"],
             ["gamegear"] = ["Sega Game Gear", "Game Gear"],
             ["pcengine"] = ["TurboGrafx-16", "PC Engine"],
-            ["megacd"] = ["Sega CD", "Mega-CD"], ["sega32x"] = ["Sega 32X"],
             ["megacd"] = ["Sega CD", "Mega-CD"], ["sega32x"] = ["Sega 32X"]
         };
 
