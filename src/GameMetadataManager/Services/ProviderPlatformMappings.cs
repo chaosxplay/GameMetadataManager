@@ -192,7 +192,8 @@ internal static class ProviderPlatformMappings
             ["megadrive"] = ["Sega Genesis", "Sega Mega Drive", "Mega Drive", "Genesis"],
             ["mastersystem"] = ["Sega Master System", "Master System"],
             ["gamegear"] = ["Sega Game Gear", "Game Gear"],
-            ["pcengine"] = ["TurboGrafx-16", "PC Engine"]
+            ["pcengine"] = ["TurboGrafx-16", "PC Engine"],
+            ["megacd"] = ["Sega CD", "Mega-CD"], ["sega32x"] = ["Sega 32X"]
         };
 
     private static readonly IReadOnlyDictionary<string, string[]> EsDeAliases = BuildEsDeAliases();
@@ -312,6 +313,8 @@ internal static class ProviderPlatformMappings
             "ps3" => "Sony PlayStation 3",
             "ps4" => "Sony PlayStation 4",
             "megadrive" => "Sega Genesis",
+            "megacd" => "Sega CD",
+            "sega32x" => "Sega 32X",
             "mastersystem" => "Sega Master System",
             "pcengine" => "TurboGrafx-16",
             _ => fallbackName
