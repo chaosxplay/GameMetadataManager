@@ -139,7 +139,18 @@ public static class EsDeSystemCatalog
         {
             yield return system.Name;
             yield return system.FullName;
-            foreach (var id in system.PlatformIds) yield return id;
+            foreach (var id in system.PlatformIds)
+            {
+                // ES-DE tags such as "arcade" intentionally cover many distinct
+                // directories. They are not safe scraper aliases unless unique.
+                var owners = All.Where(item => item.PlatformIds.Any(candidate =>
+                        candidate.Equals(id, StringComparison.OrdinalIgnoreCase)))
+                    .Select(GetCanonicalId)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Take(2)
+                    .Count();
+                if (owners == 1) yield return id;
+            }
         }
     }
 }
