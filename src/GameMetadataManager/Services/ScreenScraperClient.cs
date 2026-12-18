@@ -114,7 +114,7 @@ public sealed class ScreenScraperClient : IDisposable
             if (string.IsNullOrWhiteSpace(id)) continue;
             var name = ReadPreferredName(entry);
             if (string.IsNullOrWhiteSpace(name)) name = ReadText(entry, "nom");
-            results.Add(new ScreenScraperSystem(id, name, ReadText(entry, "parentid")));
+            results.Add(new ScreenScraperSystem(id, name, ReadText(entry, "parentid"), ReadAllNames(entry)));
         }
 
         if (results.Count == 0)
@@ -143,7 +143,7 @@ public sealed class ScreenScraperClient : IDisposable
             return unifiedSystemId;
         var exactName = ProviderPlatformMappings.NormalizeName(platform.DisplayName);
         var exactMatches = systems
-            .Where(system => ProviderPlatformMappings.NormalizeName(system.Name) == exactName)
+            .Where(system => ProviderPlatformMappings.NormalizeName(system.Name) == exactName ||\n                (system.AlternateNames?.Any(name => ProviderPlatformMappings.NormalizeName(name) == exactName) ?? false))
             .GroupBy(system => system.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
@@ -159,7 +159,7 @@ public sealed class ScreenScraperClient : IDisposable
             .Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
         var matches = systems
-            .Where(system => aliases.Contains(ProviderPlatformMappings.NormalizeName(system.Name)))
+            .Where(system => aliases.Contains(ProviderPlatformMappings.NormalizeName(system.Name)) ||\n                (system.AlternateNames?.Any(name => aliases.Contains(ProviderPlatformMappings.NormalizeName(name))) ?? false))
             .GroupBy(system => system.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
@@ -1068,7 +1068,7 @@ public sealed class ScreenScraperQuotaException(string message) : InvalidOperati
 public sealed record ScreenScraperQuota(
     int MaxRequestsPerMinute, int MaxRequestsPerDay, int MaxFailedRequestsPerDay,
     int RequestsToday, int FailedRequestsToday, int MaxThreads);
-public sealed record ScreenScraperSystem(string Id, string Name, string ParentId);
+public sealed record ScreenScraperSystem(string Id, string Name, string ParentId, string[]? AlternateNames = null);
 public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
     string Rating, string Synopsis, string ReleaseDate, string Genre, string[] AlternateNames,
