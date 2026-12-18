@@ -52,7 +52,7 @@ internal static class ProviderPlatformMappings
             ["ps2"] = ["11"], ["ps3"] = ["12"], ["ps4"] = ["4919"], ["psp"] = ["13"],
             ["psvita"] = ["39"], ["ps"] = ["10"], ["pokemonmini"] = ["4957"],
             ["saturn"] = ["17"], ["scummvm"] = ["1"], ["megacd"] = ["21"],
-            ["sfc"] = ["6"], ["switch"] = ["4971"], ["sega32x"] = ["33"],
+            ["sfc"] = ["6"], ["switch"] = ["4971"], ["megadrive32x"] = ["33"],
             ["vic20"] = ["4945"], ["vectrex"] = ["4939"], ["virtualboy"] = ["4918"],
             ["wii"] = ["9"], ["wiiu"] = ["38"], ["wonderswan"] = ["4925"],
             ["wonderswancolor"] = ["4926"], ["xbox"] = ["14"], ["xbox360"] = ["15"],
@@ -314,7 +314,7 @@ internal static class ProviderPlatformMappings
             "ps4" => "Sony PlayStation 4",
             "megadrive" => "Sega Genesis",
             "megacd" => "Sega CD",
-            "sega32x" => "Sega 32X",
+            "megadrive32x" => "Sega 32X",
             "mastersystem" => "Sega Master System",
             "pcengine" => "TurboGrafx-16",
             _ => fallbackName
