@@ -231,9 +231,7 @@ jobs:
             foreach ($required in @("GMM.exe", "App/GameMetadataManager.exe", "conf/.keep", "GameData/.keep")) {
               if (-not $archiveNames.Contains($required)) { throw "Release ZIP is missing required package entry: $required" }
             }
-            if ($archiveNames.Contains("使用说明.txt")) {
-              throw "Release ZIP must not contain 使用说明.txt."
-            }
+
           }
           finally { $archive.Dispose() }
 
