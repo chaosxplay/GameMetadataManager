@@ -241,7 +241,7 @@ public sealed class ScreenScraperClient : IDisposable
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var hashMatch = await LookupGameForSystemAsync(
-                    credentials, game, candidateSystemId, hashes, allowFilenameFallback: false, cancellationToken);
+                    credentials, game, candidateSystemId, hashes, allowFilenameFallback: false, cancellationToken: cancellationToken);
                 if (hashMatch is not null)
                     return hashMatch with { MatchedSystemId = candidateSystemId };
             }
@@ -422,7 +422,7 @@ public sealed class ScreenScraperClient : IDisposable
             }
             return combined.GroupBy(candidate => candidate.Id, StringComparer.Ordinal)
                 .Select(group => group.First())
-                .OrderBy(game => RegionVersionPriority.GetRank(_settings, "ScreenScraper", game.CountryVersion, game.LanguageVersion))
+                .OrderBy(game => RegionVersionPriority.GetRank(_settings, "ScreenScraper", game.CountryVersion))
                 .ThenBy(game => game.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ToArray();
         }
