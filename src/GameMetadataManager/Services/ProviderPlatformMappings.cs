@@ -176,6 +176,25 @@ internal static class ProviderPlatformMappings
             ["arcade"] = ["Arcade"]
         };
 
+    private static readonly IReadOnlyDictionary<string, string[]> LaunchBoxAliases =
+        new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["nes"] = ["Nintendo Entertainment System", "Nintendo NES"],
+            ["snes"] = ["Super Nintendo Entertainment System", "Super Nintendo", "SNES"],
+            ["n64"] = ["Nintendo 64"], ["gc"] = ["Nintendo GameCube", "GameCube"],
+            ["wii"] = ["Nintendo Wii", "Wii"], ["wiiu"] = ["Nintendo Wii U", "Wii U"],
+            ["switch"] = ["Nintendo Switch"],
+            ["psx"] = ["Sony PlayStation", "PlayStation"],
+            ["ps2"] = ["Sony PlayStation 2", "PlayStation 2"],
+            ["ps3"] = ["Sony PlayStation 3", "PlayStation 3"],
+            ["ps4"] = ["Sony PlayStation 4", "PlayStation 4"],
+            ["psp"] = ["Sony PSP", "PlayStation Portable"],
+            ["megadrive"] = ["Sega Genesis", "Sega Mega Drive", "Mega Drive", "Genesis"],
+            ["mastersystem"] = ["Sega Master System", "Master System"],
+            ["gamegear"] = ["Sega Game Gear", "Game Gear"],
+            ["pcengine"] = ["TurboGrafx-16", "PC Engine"]
+        };
+
     private static readonly IReadOnlyDictionary<string, string[]> MobyGamesAliases =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
@@ -218,13 +237,36 @@ internal static class ProviderPlatformMappings
 
     public static IEnumerable<string> GetAliases(string provider, string platformId, string displayName)
     {
+        // Every provider resolves against the same canonical GMM platform key.
+        // ES-DE directory names and full names are useful provider aliases, but
+        // shared tags (for example "arcade") must never identify one system.
         yield return displayName;
+        foreach (var system in Domain.EsDeSystemCatalog.All.Where(item =>
+            Domain.EsDeSystemCatalog.GetCanonicalId(item).Equals(
+                platformId, StringComparison.OrdinalIgnoreCase)))
+        {
+            yield return system.Name;
+            yield return system.FullName;
+            foreach (var tag in system.PlatformIds)
+            {
+                var owners = Domain.EsDeSystemCatalog.All
+                    .Where(item => item.PlatformIds.Any(candidate =>
+                        candidate.Equals(tag, StringComparison.OrdinalIgnoreCase)))
+                    .Select(Domain.EsDeSystemCatalog.GetCanonicalId)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Take(2)
+                    .Count();
+                if (owners == 1) yield return tag;
+            }
+        }
+
         var map = provider switch
         {
             "ScreenScraper" => ScreenScraperAliases,
             "TheGamesDB" => TheGamesDbAliases,
             "IGDB" => IgdbAliases,
             "MobyGames" => MobyGamesAliases,
+            "LaunchBox" => LaunchBoxAliases,
             _ => null
         };
         if (map is not null && map.TryGetValue(platformId, out var aliases))
