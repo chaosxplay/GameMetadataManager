@@ -88,7 +88,7 @@ internal sealed class UnifiedPlatformDatabase
                 if (matches.Length == 1) matched = matches[0];
             }
 
-            if (matched is not null)
+            if (matched is not null && matchedSystemIds.Length == 0)
             {
                 matchedSystemIds = [matched.Id];
                 resolved[platform.Id] = matchedSystemIds;
