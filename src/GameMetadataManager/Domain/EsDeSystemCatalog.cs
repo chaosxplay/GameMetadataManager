@@ -24,7 +24,7 @@ public static class EsDeSystemCatalog
             ["tanodragon"] = "dragon32", ["symbian"] = "ngage",
             ["windows9x"] = "windows", ["neogeocdjp"] = "neogeocd",
             ["saturnjp"] = "saturn", ["naomi"] = "naomi",
-            ["naomi2"] = "naomi", ["naomigd"] = "naomi", ["atomiswave"] = "atomiswave"
+            ["naomi2"] = "naomi2", ["naomigd"] = "naomigd", ["atomiswave"] = "atomiswave"
         };
 
     private static readonly IReadOnlyDictionary<string, string> PlatformOverrides =
@@ -89,11 +89,15 @@ public static class EsDeSystemCatalog
             return true;
         }
 
-        var matchingPlatform = All.FirstOrDefault(item =>
-            item.PlatformIds.Any(id => id.Equals(key, StringComparison.OrdinalIgnoreCase)));
-        if (matchingPlatform is not null)
+        var matchingPlatforms = All
+            .Where(item => item.PlatformIds.Any(id =>
+                id.Equals(key, StringComparison.OrdinalIgnoreCase)))
+            .Select(GetCanonicalId)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (matchingPlatforms.Length == 1)
         {
-            platformId = PlatformOverrides.TryGetValue(key, out var mapped) ? mapped : key;
+            platformId = PlatformOverrides.TryGetValue(key, out var mapped) ? mapped : matchingPlatforms[0];
             return true;
         }
         return false;
