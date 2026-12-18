@@ -1,0 +1,3354 @@
+{
+  "schemaVersion": 1,
+  "source": "ES-DE systems configuration (Windows)",
+  "sourceUrl": "https://github.com/RetroDECK/ES-DE/blob/retrodeck-main/resources/systems/windows/es_systems.xml",
+  "systems": [
+    {
+      "name": "3do",
+      "fullName": "3DO Interactive Multiplayer",
+      "platformIds": [
+        "3do"
+      ],
+      "extensions": [
+        ".bin",
+        ".chd",
+        ".cue",
+        ".iso",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "adam",
+      "fullName": "Coleco Adam",
+      "platformIds": [
+        "adam"
+      ],
+      "extensions": [
+        ".1dd",
+        ".bin",
+        ".col",
+        ".cqi",
+        ".cqm",
+        ".d77",
+        ".d88",
+        ".ddp",
+        ".dfi",
+        ".dsk",
+        ".hfe",
+        ".imd",
+        ".mfi",
+        ".mfm",
+        ".rom",
+        ".td0",
+        ".wav",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "ags",
+      "fullName": "Adventure Game Studio Game Engine",
+      "platformIds": [
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk"
+      ]
+    },
+    {
+      "name": "amiga",
+      "fullName": "Commodore Amiga",
+      "platformIds": [
+        "amiga"
+      ],
+      "extensions": [
+        ".adf",
+        ".adz",
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".dms",
+        ".fdi",
+        ".hdf",
+        ".hdz",
+        ".ipf",
+        ".iso",
+        ".lha",
+        ".m3u",
+        ".mds",
+        ".nrg",
+        ".rp9",
+        ".uae",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "amiga1200",
+      "fullName": "Commodore Amiga 1200",
+      "platformIds": [
+        "amiga"
+      ],
+      "extensions": [
+        ".adf",
+        ".adz",
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".dms",
+        ".fdi",
+        ".hdf",
+        ".hdz",
+        ".ipf",
+        ".iso",
+        ".lha",
+        ".m3u",
+        ".mds",
+        ".nrg",
+        ".rp9",
+        ".uae",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "amiga600",
+      "fullName": "Commodore Amiga 600",
+      "platformIds": [
+        "amiga"
+      ],
+      "extensions": [
+        ".adf",
+        ".adz",
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".dms",
+        ".fdi",
+        ".hdf",
+        ".hdz",
+        ".ipf",
+        ".iso",
+        ".lha",
+        ".m3u",
+        ".mds",
+        ".nrg",
+        ".rp9",
+        ".uae",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "amigacd32",
+      "fullName": "Commodore Amiga CD32",
+      "platformIds": [
+        "amigacd32"
+      ],
+      "extensions": [
+        ".adf",
+        ".adz",
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".dms",
+        ".fdi",
+        ".hdf",
+        ".hdz",
+        ".ipf",
+        ".iso",
+        ".lha",
+        ".m3u",
+        ".mds",
+        ".nrg",
+        ".rp9",
+        ".uae",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "amstradcpc",
+      "fullName": "Amstrad CPC",
+      "platformIds": [
+        "amstradcpc"
+      ],
+      "extensions": [
+        ".cdt",
+        ".cpr",
+        ".dsk",
+        ".kcr",
+        ".m3u",
+        ".sna",
+        ".tap",
+        ".tar",
+        ".voc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "android",
+      "fullName": "Google Android",
+      "platformIds": [
+        "android"
+      ],
+      "extensions": [
+        ".lnk"
+      ]
+    },
+    {
+      "name": "androidapps",
+      "fullName": "Android Apps",
+      "platformIds": [
+        "android"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "androidgames",
+      "fullName": "Android Games",
+      "platformIds": [
+        "android"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "apple2",
+      "fullName": "Apple II",
+      "platformIds": [
+        "apple2"
+      ],
+      "extensions": [
+        ".do",
+        ".dsk",
+        ".nib",
+        ".po",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "apple2gs",
+      "fullName": "Apple IIGS",
+      "platformIds": [
+        "apple2gs"
+      ],
+      "extensions": [
+        ".2mg",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "arcade",
+      "fullName": "Arcade",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".acgame",
+        ".arcadedef",
+        ".bat",
+        ".cmd",
+        ".gam",
+        ".lindbergh",
+        ".lnk",
+        ".neo",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "arcadia",
+      "fullName": "Emerson Arcadia 2001",
+      "platformIds": [
+        "arcadia"
+      ],
+      "extensions": [
+        ".bin",
+        ".tvc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "archimedes",
+      "fullName": "Acorn Archimedes",
+      "platformIds": [
+        "archimedes"
+      ],
+      "extensions": [
+        ".1dd",
+        ".360",
+        ".adf",
+        ".adl",
+        ".adm",
+        ".ads",
+        ".apd",
+        ".bbc",
+        ".chd",
+        ".cqi",
+        ".cqm",
+        ".d77",
+        ".d88",
+        ".dfi",
+        ".dsd",
+        ".dsk",
+        ".hfe",
+        ".ima",
+        ".imd",
+        ".img",
+        ".ipf",
+        ".jfd",
+        ".mfi",
+        ".mfm",
+        ".msa",
+        ".ssd",
+        ".st",
+        ".td0",
+        ".ufi",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "arduboy",
+      "fullName": "Arduboy Miniature Game System",
+      "platformIds": [
+        "arduboy"
+      ],
+      "extensions": [
+        ".arduboy",
+        ".hex",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "astrocde",
+      "fullName": "Bally Astrocade",
+      "platformIds": [
+        "astrocde"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atari2600",
+      "fullName": "Atari 2600",
+      "platformIds": [
+        "atari2600"
+      ],
+      "extensions": [
+        ".a26",
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atari5200",
+      "fullName": "Atari 5200",
+      "platformIds": [
+        "atari5200"
+      ],
+      "extensions": [
+        ".a52",
+        ".atr",
+        ".atx",
+        ".bin",
+        ".car",
+        ".cas",
+        ".cdm",
+        ".com",
+        ".rom",
+        ".xex",
+        ".xfd",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atari7800",
+      "fullName": "Atari 7800 ProSystem",
+      "platformIds": [
+        "atari7800"
+      ],
+      "extensions": [
+        ".a78",
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atari800",
+      "fullName": "Atari 800",
+      "platformIds": [
+        "atari800"
+      ],
+      "extensions": [
+        ".a52",
+        ".atr",
+        ".atx",
+        ".bin",
+        ".car",
+        ".cas",
+        ".cdm",
+        ".com",
+        ".rom",
+        ".xex",
+        ".xfd",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atarijaguar",
+      "fullName": "Atari Jaguar",
+      "platformIds": [
+        "atarijaguar"
+      ],
+      "extensions": [
+        ".abs",
+        ".bigpimg",
+        ".bin",
+        ".cdi",
+        ".cof",
+        ".cue",
+        ".j64",
+        ".jag",
+        ".prg",
+        ".rom",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atarijaguarcd",
+      "fullName": "Atari Jaguar CD",
+      "platformIds": [
+        "atarijaguarcd"
+      ],
+      "extensions": [
+        ".abs",
+        ".bigpimg",
+        ".bin",
+        ".cdi",
+        ".cof",
+        ".cue",
+        ".j64",
+        ".jag",
+        ".prg",
+        ".rom"
+      ]
+    },
+    {
+      "name": "atarilynx",
+      "fullName": "Atari Lynx",
+      "platformIds": [
+        "atarilynx"
+      ],
+      "extensions": [
+        ".lnx",
+        ".lyx",
+        ".o",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atarist",
+      "fullName": "Atari ST",
+      "platformIds": [
+        "atarist"
+      ],
+      "extensions": [
+        ".st",
+        ".msa",
+        ".stx",
+        ".dim",
+        ".ipf",
+        ".m3u",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atarixe",
+      "fullName": "Atari XE",
+      "platformIds": [
+        "atarixe"
+      ],
+      "extensions": [
+        ".a52",
+        ".atr",
+        ".atx",
+        ".bin",
+        ".car",
+        ".cas",
+        ".cdm",
+        ".com",
+        ".rom",
+        ".xex",
+        ".xfd",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "atomiswave",
+      "fullName": "Sammy Corporation Atomiswave",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".bin",
+        ".dat",
+        ".elf",
+        ".lst",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "bbcmicro",
+      "fullName": "Acorn Computers BBC Micro",
+      "platformIds": [
+        "bbcmicro"
+      ],
+      "extensions": [
+        ".dsd",
+        ".img",
+        ".ssd",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "c64",
+      "fullName": "Commodore 64",
+      "platformIds": [
+        "c64"
+      ],
+      "extensions": [
+        ".bin",
+        ".cmd",
+        ".crt",
+        ".d2m",
+        ".d4m",
+        ".d64",
+        ".d6z",
+        ".d71",
+        ".d7z",
+        ".d80",
+        ".d81",
+        ".d82",
+        ".d8z",
+        ".g41",
+        ".g4z",
+        ".g64",
+        ".g6z",
+        ".gz",
+        ".lnx",
+        ".m3u",
+        ".nbz",
+        ".nib",
+        ".p00",
+        ".prg",
+        ".t64",
+        ".tap",
+        ".vfl",
+        ".vsf",
+        ".x64",
+        ".x6z",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "cdimono1",
+      "fullName": "Philips CD-i",
+      "platformIds": [
+        "cdimono1"
+      ],
+      "extensions": [
+        ".chd",
+        ".cue",
+        ".iso"
+      ]
+    },
+    {
+      "name": "cdtv",
+      "fullName": "Commodore CDTV",
+      "platformIds": [
+        "cdtv"
+      ],
+      "extensions": [
+        ".adf",
+        ".adz",
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".dms",
+        ".fdi",
+        ".hdf",
+        ".hdz",
+        ".ipf",
+        ".iso",
+        ".lha",
+        ".m3u",
+        ".mds",
+        ".nrg",
+        ".rp9",
+        ".uae",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "chailove",
+      "fullName": "ChaiLove Game Engine",
+      "platformIds": [
+        "love"
+      ],
+      "extensions": [
+        ".chai",
+        ".chailove",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "channelf",
+      "fullName": "Fairchild Channel F",
+      "platformIds": [
+        "channelf"
+      ],
+      "extensions": [
+        ".bin",
+        ".chf",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "coco",
+      "fullName": "Tandy Color Computer",
+      "platformIds": [
+        "coco"
+      ],
+      "extensions": [
+        ".cas",
+        ".ccc",
+        ".dsk",
+        ".rom"
+      ]
+    },
+    {
+      "name": "colecovision",
+      "fullName": "Coleco ColecoVision",
+      "platformIds": [
+        "colecovision"
+      ],
+      "extensions": [
+        ".bin",
+        ".cas",
+        ".col",
+        ".cv",
+        ".dsk",
+        ".m3u",
+        ".mx1",
+        ".mx2",
+        ".myv",
+        ".ri",
+        ".rom",
+        ".sc",
+        ".sg",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "consolearcade",
+      "fullName": "Console Arcade Systems",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".acgame",
+        ".arcadedef",
+        ".bat",
+        ".iso",
+        ".lnk",
+        ".ps3",
+        ".xbe",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "cps",
+      "fullName": "Capcom Play System",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "cps1",
+      "fullName": "Capcom Play System I",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "cps2",
+      "fullName": "Capcom Play System II",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "cps3",
+      "fullName": "Capcom Play System III",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "crvision",
+      "fullName": "VTech CreatiVision",
+      "platformIds": [
+        "crvision"
+      ],
+      "extensions": [
+        ".bin",
+        ".rom",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "daphne",
+      "fullName": "Daphne Arcade LaserDisc Emulator",
+      "platformIds": [
+        "daphne",
+        "arcade"
+      ],
+      "extensions": [
+        ".daphne",
+        ".dirksimple",
+        ".mmi",
+        ".ogv",
+        ".singe",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "desktop",
+      "fullName": "Desktop Applications",
+      "platformIds": [
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk"
+      ]
+    },
+    {
+      "name": "doom",
+      "fullName": "Doom",
+      "platformIds": [
+        "pc",
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".ipk3",
+        ".iwad",
+        ".lnk",
+        ".pk3",
+        ".pk4",
+        ".pwad",
+        ".wad"
+      ]
+    },
+    {
+      "name": "dos",
+      "fullName": "DOS (PC)",
+      "platformIds": [
+        "dos"
+      ],
+      "extensions": [
+        ".bat",
+        ".com",
+        ".conf",
+        ".cue",
+        ".dosz",
+        ".exe",
+        ".img",
+        ".iso",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "dragon32",
+      "fullName": "Dragon Data Dragon 32",
+      "platformIds": [
+        "dragon32"
+      ],
+      "extensions": [
+        ".cas",
+        ".ccc",
+        ".dsk",
+        ".rom",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "dreamcast",
+      "fullName": "Sega Dreamcast",
+      "platformIds": [
+        "dreamcast"
+      ],
+      "extensions": [
+        ".cdi",
+        ".chd",
+        ".cue",
+        ".dat",
+        ".elf",
+        ".gdi",
+        ".iso",
+        ".lst",
+        ".m3u",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "easyrpg",
+      "fullName": "EasyRPG Game Engine",
+      "platformIds": [
+        "easyrpg"
+      ],
+      "extensions": [
+        ".easyrpg",
+        ".zip"
+      ]
+    },
+    {
+      "name": "electron",
+      "fullName": "Acorn Electron",
+      "platformIds": [
+        "electron"
+      ],
+      "extensions": [
+        ".1dd",
+        ".adf",
+        ".adl",
+        ".adm",
+        ".ads",
+        ".bbc",
+        ".bin",
+        ".cqi",
+        ".cqm",
+        ".csw",
+        ".d77",
+        ".d88",
+        ".dfi",
+        ".dsd",
+        ".dsk",
+        ".hfe",
+        ".imd",
+        ".img",
+        ".mfi",
+        ".mfm",
+        ".rom",
+        ".ssd",
+        ".td0",
+        ".uef",
+        ".wav",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "emulators",
+      "fullName": "Emulators",
+      "platformIds": [
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk"
+      ]
+    },
+    {
+      "name": "epic",
+      "fullName": "Epic Games Store",
+      "platformIds": [
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk",
+        ".url"
+      ]
+    },
+    {
+      "name": "famicom",
+      "fullName": "Nintendo Family Computer",
+      "platformIds": [
+        "famicom"
+      ],
+      "extensions": [
+        ".3dsen",
+        ".fds",
+        ".nes",
+        ".unf",
+        ".unif",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "fba",
+      "fullName": "FinalBurn Alpha",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".iso",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "fbneo",
+      "fullName": "FinalBurn Neo",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "fds",
+      "fullName": "Nintendo Famicom Disk System",
+      "platformIds": [
+        "fds"
+      ],
+      "extensions": [
+        ".nes",
+        ".fds",
+        ".unf",
+        ".unif",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "flash",
+      "fullName": "Adobe Flash",
+      "platformIds": [
+        "flash"
+      ],
+      "extensions": [
+        ".ruf",
+        ".swf"
+      ]
+    },
+    {
+      "name": "fm7",
+      "fullName": "Fujitsu FM-7",
+      "platformIds": [
+        "fm7"
+      ],
+      "extensions": [
+        ".1dd",
+        ".cqi",
+        ".cqm",
+        ".d77",
+        ".d88",
+        ".dfi",
+        ".dsk",
+        ".hfe",
+        ".imd",
+        ".mfi",
+        ".mfm",
+        ".t77",
+        ".td0",
+        ".wav",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "fmtowns",
+      "fullName": "Fujitsu FM Towns",
+      "platformIds": [
+        "fmtowns"
+      ],
+      "extensions": [
+        ".cdr",
+        ".chd",
+        ".cue",
+        ".gdi",
+        ".iso"
+      ]
+    },
+    {
+      "name": "fpinball",
+      "fullName": "Future Pinball",
+      "platformIds": [
+        "fpinball"
+      ],
+      "extensions": [
+        ".fpt"
+      ]
+    },
+    {
+      "name": "gamate",
+      "fullName": "Bit Corporation Gamate",
+      "platformIds": [
+        "gamate"
+      ],
+      "extensions": [
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gameandwatch",
+      "fullName": "Nintendo Game and Watch",
+      "platformIds": [
+        "gameandwatch"
+      ],
+      "extensions": [
+        ".mgw",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gamecom",
+      "fullName": "Tiger Electronics Game.com",
+      "platformIds": [
+        "gamecom"
+      ],
+      "extensions": [
+        ".tgc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gamegear",
+      "fullName": "Sega Game Gear",
+      "platformIds": [
+        "gamegear"
+      ],
+      "extensions": [
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".col",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".rom",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gb",
+      "fullName": "Nintendo Game Boy",
+      "platformIds": [
+        "gb"
+      ],
+      "extensions": [
+        ".bs",
+        ".cgb",
+        ".dmg",
+        ".gb",
+        ".gbc",
+        ".gbx",
+        ".sgb",
+        ".sfc",
+        ".smc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gba",
+      "fullName": "Nintendo Game Boy Advance",
+      "platformIds": [
+        "gba"
+      ],
+      "extensions": [
+        ".agb",
+        ".bin",
+        ".cgb",
+        ".dmg",
+        ".gb",
+        ".gba",
+        ".gbc",
+        ".gbx",
+        ".sgb",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gbc",
+      "fullName": "Nintendo Game Boy Color",
+      "platformIds": [
+        "gbc"
+      ],
+      "extensions": [
+        ".bs",
+        ".cgb",
+        ".dmg",
+        ".gb",
+        ".gbc",
+        ".gbx",
+        ".sgb",
+        ".sfc",
+        ".smc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gc",
+      "fullName": "Nintendo GameCube",
+      "platformIds": [
+        "gc"
+      ],
+      "extensions": [
+        ".ciso",
+        ".dff",
+        ".dol",
+        ".elf",
+        ".gcm",
+        ".gcz",
+        ".iso",
+        ".json",
+        ".m3u",
+        ".rvz",
+        ".tgc",
+        ".wad",
+        ".wbfs",
+        ".wia",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "genesis",
+      "fullName": "Sega Genesis",
+      "platformIds": [
+        "genesis"
+      ],
+      "extensions": [
+        ".32x",
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gmaster",
+      "fullName": "Hartung Game Master",
+      "platformIds": [
+        "gmaster"
+      ],
+      "extensions": [
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "gx4000",
+      "fullName": "Amstrad GX4000",
+      "platformIds": [
+        "gx4000"
+      ],
+      "extensions": [
+        ".bin",
+        ".cdt",
+        ".cpr",
+        ".dsk",
+        ".kcr",
+        ".m3u",
+        ".sna",
+        ".tap",
+        ".tar",
+        ".voc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "intellivision",
+      "fullName": "Mattel Electronics Intellivision",
+      "platformIds": [
+        "intellivision"
+      ],
+      "extensions": [
+        ".bin",
+        ".int",
+        ".rom",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "j2me",
+      "fullName": "Java 2 Micro Edition (J2ME)",
+      "platformIds": [
+        "j2me"
+      ],
+      "extensions": [
+        ".jar",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "kodi",
+      "fullName": "Kodi Home Theatre Software",
+      "platformIds": [
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk"
+      ]
+    },
+    {
+      "name": "laserdisc",
+      "fullName": "LaserDisc Games",
+      "platformIds": [
+        "daphne",
+        "arcade"
+      ],
+      "extensions": [
+        ".daphne",
+        ".dirksimple",
+        ".mmi",
+        ".ogv",
+        ".singe",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "lcdgames",
+      "fullName": "LCD Handheld Games",
+      "platformIds": [
+        "lcdgames",
+        "gameandwatch"
+      ],
+      "extensions": [
+        ".mgw",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "lowresnx",
+      "fullName": "LowRes NX Fantasy Console",
+      "platformIds": [
+        "lowresnx"
+      ],
+      "extensions": [
+        ".nx"
+      ]
+    },
+    {
+      "name": "lutris",
+      "fullName": "Lutris Open Gaming Platform",
+      "platformIds": [
+        "pc"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "lutro",
+      "fullName": "Lutro Game Engine",
+      "platformIds": [
+        "lutro"
+      ],
+      "extensions": [
+        ".lua",
+        ".lutro",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "macintosh",
+      "fullName": "Apple Macintosh",
+      "platformIds": [
+        "macintosh"
+      ],
+      "extensions": [
+        ".dsk",
+        ".game",
+        ".img"
+      ]
+    },
+    {
+      "name": "mame",
+      "fullName": "Multiple Arcade Machine Emulator",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".acgame",
+        ".arcadedef",
+        ".bat",
+        ".cmd",
+        ".gam",
+        ".lindbergh",
+        ".lnk",
+        ".neo",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "mame-advmame",
+      "fullName": "AdvanceMAME",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "mark3",
+      "fullName": "Sega Mark III",
+      "platformIds": [
+        "mastersystem"
+      ],
+      "extensions": [
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".col",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".rom",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "mastersystem",
+      "fullName": "Sega Master System",
+      "platformIds": [
+        "mastersystem"
+      ],
+      "extensions": [
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".col",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".rom",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "megacd",
+      "fullName": "Sega Mega-CD",
+      "platformIds": [
+        "segacd"
+      ],
+      "extensions": [
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "megacdjp",
+      "fullName": "Sega Mega-CD",
+      "platformIds": [
+        "segacd"
+      ],
+      "extensions": [
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "megadrive",
+      "fullName": "Sega Mega Drive",
+      "platformIds": [
+        "megadrive"
+      ],
+      "extensions": [
+        ".32x",
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "megadrivejp",
+      "fullName": "Sega Mega Drive",
+      "platformIds": [
+        "megadrive"
+      ],
+      "extensions": [
+        ".32x",
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "megaduck",
+      "fullName": "Creatronic Mega Duck",
+      "platformIds": [
+        "megaduck"
+      ],
+      "extensions": [
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "mess",
+      "fullName": "Multi Emulator Super System",
+      "platformIds": [
+        "mess"
+      ],
+      "extensions": [
+        ".chd",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "model2",
+      "fullName": "Sega Model 2",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "model3",
+      "fullName": "Sega Model 3",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "moto",
+      "fullName": "Thomson MO/TO Series",
+      "platformIds": [
+        "moto"
+      ],
+      "extensions": [
+        ".fd",
+        ".k7",
+        ".m5",
+        ".m7",
+        ".rom",
+        ".sap",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "msx",
+      "fullName": "MSX",
+      "platformIds": [
+        "msx"
+      ],
+      "extensions": [
+        ".cas",
+        ".col",
+        ".di1",
+        ".di2",
+        ".dmk",
+        ".dsk",
+        ".fd1",
+        ".fd2",
+        ".m3u",
+        ".mx1",
+        ".mx2",
+        ".ogv",
+        ".ri",
+        ".rom",
+        ".sc",
+        ".sg",
+        ".wav",
+        ".xsa",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "msx1",
+      "fullName": "MSX1",
+      "platformIds": [
+        "msx"
+      ],
+      "extensions": [
+        ".cas",
+        ".col",
+        ".di1",
+        ".di2",
+        ".dmk",
+        ".dsk",
+        ".fd1",
+        ".fd2",
+        ".m3u",
+        ".mx1",
+        ".mx2",
+        ".ogv",
+        ".ri",
+        ".rom",
+        ".sc",
+        ".sg",
+        ".wav",
+        ".xsa",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "msx2",
+      "fullName": "MSX2",
+      "platformIds": [
+        "msx2"
+      ],
+      "extensions": [
+        ".cas",
+        ".col",
+        ".di1",
+        ".di2",
+        ".dmk",
+        ".dsk",
+        ".fd1",
+        ".fd2",
+        ".m3u",
+        ".mx1",
+        ".mx2",
+        ".ogv",
+        ".ri",
+        ".rom",
+        ".sc",
+        ".sg",
+        ".wav",
+        ".xsa",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "msxturbor",
+      "fullName": "MSX Turbo R",
+      "platformIds": [
+        "msxturbor"
+      ],
+      "extensions": [
+        ".cas",
+        ".col",
+        ".di1",
+        ".di2",
+        ".dmk",
+        ".dsk",
+        ".fd1",
+        ".fd2",
+        ".m3u",
+        ".mx1",
+        ".mx2",
+        ".ogv",
+        ".ri",
+        ".rom",
+        ".sc",
+        ".sg",
+        ".wav",
+        ".xsa",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "mugen",
+      "fullName": "M.U.G.E.N Game Engine",
+      "platformIds": [
+        "mugen"
+      ],
+      "extensions": [
+        ".lnk"
+      ]
+    },
+    {
+      "name": "multivision",
+      "fullName": "Othello Multivision",
+      "platformIds": [
+        "sg-1000"
+      ],
+      "extensions": [
+        ".bin",
+        ".gg",
+        ".rom",
+        ".sg",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "n3ds",
+      "fullName": "Nintendo 3DS",
+      "platformIds": [
+        "n3ds"
+      ],
+      "extensions": [
+        ".3ds",
+        ".3dsx",
+        ".app",
+        ".axf",
+        ".cci",
+        ".cxi",
+        ".elf",
+        ".lnk",
+        ".z3dsx",
+        ".zcci",
+        ".zcxi",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "n64",
+      "fullName": "Nintendo 64",
+      "platformIds": [
+        "n64"
+      ],
+      "extensions": [
+        ".bin",
+        ".d64",
+        ".exe",
+        ".lnk",
+        ".n64",
+        ".ndd",
+        ".u1",
+        ".v64",
+        ".z64",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "n64dd",
+      "fullName": "Nintendo 64DD",
+      "platformIds": [
+        "n64"
+      ],
+      "extensions": [
+        ".bin",
+        ".d64",
+        ".n64",
+        ".ndd",
+        ".u1",
+        ".v64",
+        ".z64",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "naomi",
+      "fullName": "Sega NAOMI",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".bin",
+        ".dat",
+        ".elf",
+        ".lst",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "naomi2",
+      "fullName": "Sega NAOMI 2",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".bin",
+        ".dat",
+        ".elf",
+        ".lst",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "naomigd",
+      "fullName": "Sega NAOMI GD-ROM",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".bin",
+        ".dat",
+        ".elf",
+        ".lst",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "nds",
+      "fullName": "Nintendo DS",
+      "platformIds": [
+        "nds"
+      ],
+      "extensions": [
+        ".app",
+        ".bin",
+        ".dsi",
+        ".ids",
+        ".nds",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "neogeo",
+      "fullName": "SNK Neo Geo",
+      "platformIds": [
+        "neogeo"
+      ],
+      "extensions": [
+        ".neo",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "neogeocd",
+      "fullName": "SNK Neo Geo CD",
+      "platformIds": [
+        "neogeocd"
+      ],
+      "extensions": [
+        ".chd",
+        ".cue"
+      ]
+    },
+    {
+      "name": "neogeocdjp",
+      "fullName": "SNK Neo Geo CD",
+      "platformIds": [
+        "neogeocd"
+      ],
+      "extensions": [
+        ".chd",
+        ".cue"
+      ]
+    },
+    {
+      "name": "nes",
+      "fullName": "Nintendo Entertainment System",
+      "platformIds": [
+        "nes"
+      ],
+      "extensions": [
+        ".3dsen",
+        ".fds",
+        ".nes",
+        ".unf",
+        ".unif",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "ngage",
+      "fullName": "Nokia N-Gage",
+      "platformIds": [
+        "ngage"
+      ],
+      "extensions": [
+        ".ngage",
+        ".zip"
+      ]
+    },
+    {
+      "name": "ngp",
+      "fullName": "SNK Neo Geo Pocket",
+      "platformIds": [
+        "ngp"
+      ],
+      "extensions": [
+        ".ngc",
+        ".ngp",
+        ".ngpc",
+        ".npc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "ngpc",
+      "fullName": "SNK Neo Geo Pocket Color",
+      "platformIds": [
+        "ngpc"
+      ],
+      "extensions": [
+        ".ngc",
+        ".ngp",
+        ".ngpc",
+        ".npc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "odyssey2",
+      "fullName": "Magnavox Odyssey 2",
+      "platformIds": [
+        "odyssey2"
+      ],
+      "extensions": [
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "openbor",
+      "fullName": "OpenBOR Game Engine",
+      "platformIds": [
+        "openbor"
+      ],
+      "extensions": [
+        ".exe",
+        ".lnk"
+      ]
+    },
+    {
+      "name": "oric",
+      "fullName": "Tangerine Computer Systems Oric",
+      "platformIds": [
+        "oric"
+      ],
+      "extensions": [
+        ".dsk",
+        ".ort",
+        ".tap",
+        ".wav"
+      ]
+    },
+    {
+      "name": "palm",
+      "fullName": "Palm OS",
+      "platformIds": [
+        "palm"
+      ],
+      "extensions": [
+        ".img",
+        ".pqa",
+        ".prc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "pc",
+      "fullName": "IBM PC",
+      "platformIds": [
+        "pc"
+      ],
+      "extensions": [
+        ".bat",
+        ".com",
+        ".conf",
+        ".cue",
+        ".dosz",
+        ".exe",
+        ".img",
+        ".iso",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "pc88",
+      "fullName": "NEC PC-8800 Series",
+      "platformIds": [
+        "pc88"
+      ],
+      "extensions": [
+        ".88d",
+        ".cmt",
+        ".d88",
+        ".m3u",
+        ".t88",
+        ".u88"
+      ]
+    },
+    {
+      "name": "pc98",
+      "fullName": "NEC PC-9800 Series",
+      "platformIds": [
+        "pc98"
+      ],
+      "extensions": [
+        ".2hd",
+        ".88d",
+        ".98d",
+        ".d88",
+        ".d98",
+        ".cmd",
+        ".dup",
+        ".fdd",
+        ".fdi",
+        ".hdd",
+        ".hdi",
+        ".hdm",
+        ".hdn",
+        ".m3u",
+        ".nhd",
+        ".tfd",
+        ".thd",
+        ".xdf",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "pcarcade",
+      "fullName": "PC Arcade Systems",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".bat",
+        ".lindbergh",
+        ".lnk"
+      ]
+    },
+    {
+      "name": "pcengine",
+      "fullName": "NEC PC Engine",
+      "platformIds": [
+        "pcengine"
+      ],
+      "extensions": [
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".img",
+        ".iso",
+        ".m3u",
+        ".pce",
+        ".rom",
+        ".sgx",
+        ".toc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "pcenginecd",
+      "fullName": "NEC PC Engine CD",
+      "platformIds": [
+        "pcenginecd"
+      ],
+      "extensions": [
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".img",
+        ".iso",
+        ".m3u",
+        ".pce",
+        ".sgx",
+        ".toc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "pcfx",
+      "fullName": "NEC PC-FX",
+      "platformIds": [
+        "pcfx"
+      ],
+      "extensions": [
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".m3u",
+        ".toc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "pico8",
+      "fullName": "PICO-8 Fantasy Console",
+      "platformIds": [
+        "pico8"
+      ],
+      "extensions": [
+        ".p8",
+        ".png"
+      ]
+    },
+    {
+      "name": "plus4",
+      "fullName": "Commodore Plus/4",
+      "platformIds": [
+        "plus4"
+      ],
+      "extensions": [
+        ".bin",
+        ".cmd",
+        ".crt",
+        ".d2m",
+        ".d4m",
+        ".d64",
+        ".d6z",
+        ".d71",
+        ".d7z",
+        ".d80",
+        ".d81",
+        ".d82",
+        ".d8z",
+        ".g41",
+        ".g4z",
+        ".g64",
+        ".g6z",
+        ".gz",
+        ".lnx",
+        ".m3u",
+        ".nbz",
+        ".nib",
+        ".p00",
+        ".prg",
+        ".t64",
+        ".tap",
+        ".vfl",
+        ".vsf",
+        ".x64",
+        ".x6z",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "pokemini",
+      "fullName": "Nintendo Pokémon Mini",
+      "platformIds": [
+        "pokemini"
+      ],
+      "extensions": [
+        ".min",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "ports",
+      "fullName": "Ports",
+      "platformIds": [
+        "pc",
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".exe",
+        ".game",
+        ".lnk",
+        ".phd",
+        ".psx"
+      ]
+    },
+    {
+      "name": "ps2",
+      "fullName": "Sony PlayStation 2",
+      "platformIds": [
+        "ps2"
+      ],
+      "extensions": [
+        ".bin",
+        ".chd",
+        ".ciso",
+        ".cso",
+        ".dump",
+        ".elf",
+        ".gz",
+        ".lnk",
+        ".m3u",
+        ".mdf",
+        ".img",
+        ".iso",
+        ".isz",
+        ".ngr",
+        ".nrg",
+        ".zso"
+      ]
+    },
+    {
+      "name": "ps3",
+      "fullName": "Sony PlayStation 3",
+      "platformIds": [
+        "ps3"
+      ],
+      "extensions": [
+        ".iso",
+        ".lnk",
+        ".ps3",
+        ".ps3dir"
+      ]
+    },
+    {
+      "name": "ps4",
+      "fullName": "Sony PlayStation 4",
+      "platformIds": [
+        "ps4"
+      ],
+      "extensions": [
+        ".bin",
+        ".lnk",
+        ".ps4"
+      ]
+    },
+    {
+      "name": "psp",
+      "fullName": "Sony PlayStation Portable",
+      "platformIds": [
+        "psp"
+      ],
+      "extensions": [
+        ".chd",
+        ".cso",
+        ".elf",
+        ".iso",
+        ".pbp",
+        ".prx",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "psvita",
+      "fullName": "Sony PlayStation Vita",
+      "platformIds": [
+        "psvita"
+      ],
+      "extensions": [
+        ".psvita"
+      ]
+    },
+    {
+      "name": "psx",
+      "fullName": "Sony PlayStation",
+      "platformIds": [
+        "psx"
+      ],
+      "extensions": [
+        ".bin",
+        ".cbn",
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".ecm",
+        ".exe",
+        ".img",
+        ".iso",
+        ".m3u",
+        ".mdf",
+        ".mds",
+        ".minipsf",
+        ".pbp",
+        ".psexe",
+        ".psf",
+        ".toc",
+        ".z",
+        ".znx",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "pv1000",
+      "fullName": "Casio PV-1000",
+      "platformIds": [
+        "pv1000"
+      ],
+      "extensions": [
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "quake",
+      "fullName": "Quake",
+      "platformIds": [
+        "pc",
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk",
+        ".pak",
+        ".pk3"
+      ]
+    },
+    {
+      "name": "samcoupe",
+      "fullName": "MGT SAM Coupé",
+      "platformIds": [
+        "samcoupe"
+      ],
+      "extensions": [
+        ".dsk",
+        ".mgt",
+        ".sad",
+        ".sbt",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "satellaview",
+      "fullName": "Nintendo Satellaview",
+      "platformIds": [
+        "satellaview"
+      ],
+      "extensions": [
+        ".bml",
+        ".bs",
+        ".fig",
+        ".sfc",
+        ".smc",
+        ".swc",
+        ".st",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "saturn",
+      "fullName": "Sega Saturn",
+      "platformIds": [
+        "saturn"
+      ],
+      "extensions": [
+        ".bin",
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".iso",
+        ".m3u",
+        ".mds",
+        ".toc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "saturnjp",
+      "fullName": "Sega Saturn",
+      "platformIds": [
+        "saturn"
+      ],
+      "extensions": [
+        ".bin",
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".iso",
+        ".m3u",
+        ".mds",
+        ".toc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "scummvm",
+      "fullName": "ScummVM Game Engine",
+      "platformIds": [
+        "scummvm"
+      ],
+      "extensions": [
+        ".scummvm",
+        ".svm"
+      ]
+    },
+    {
+      "name": "scv",
+      "fullName": "Epoch Super Cassette Vision",
+      "platformIds": [
+        "scv"
+      ],
+      "extensions": [
+        ".0",
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "sega32x",
+      "fullName": "Sega Mega Drive 32X",
+      "platformIds": [
+        "sega32x"
+      ],
+      "extensions": [
+        ".32x",
+        ".68k",
+        ".bin",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "sega32xjp",
+      "fullName": "Sega Super 32X",
+      "platformIds": [
+        "sega32x"
+      ],
+      "extensions": [
+        ".32x",
+        ".68k",
+        ".bin",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "sega32xna",
+      "fullName": "Sega Genesis 32X",
+      "platformIds": [
+        "sega32x"
+      ],
+      "extensions": [
+        ".32x",
+        ".68k",
+        ".bin",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "segacd",
+      "fullName": "Sega CD",
+      "platformIds": [
+        "segacd"
+      ],
+      "extensions": [
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "sfc",
+      "fullName": "Nintendo SFC (Super Famicom)",
+      "platformIds": [
+        "snes"
+      ],
+      "extensions": [
+        ".bin",
+        ".bml",
+        ".bs",
+        ".bsx",
+        ".dx2",
+        ".fig",
+        ".gd3",
+        ".gd7",
+        ".mgd",
+        ".sfc",
+        ".smc",
+        ".st",
+        ".swc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "sg-1000",
+      "fullName": "Sega SG-1000",
+      "platformIds": [
+        "sg-1000"
+      ],
+      "extensions": [
+        ".68k",
+        ".bin",
+        ".bms",
+        ".chd",
+        ".cue",
+        ".gen",
+        ".gg",
+        ".iso",
+        ".m3u",
+        ".md",
+        ".mdx",
+        ".ri",
+        ".rom",
+        ".sg",
+        ".sgd",
+        ".smd",
+        ".sms",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "sgb",
+      "fullName": "Nintendo Super Game Boy",
+      "platformIds": [
+        "sgb"
+      ],
+      "extensions": [
+        ".gb",
+        ".gbc",
+        ".sgb",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "snes",
+      "fullName": "Nintendo SNES (Super Nintendo)",
+      "platformIds": [
+        "snes"
+      ],
+      "extensions": [
+        ".bin",
+        ".bml",
+        ".bs",
+        ".bsx",
+        ".dx2",
+        ".fig",
+        ".gd3",
+        ".gd7",
+        ".mgd",
+        ".sfc",
+        ".smc",
+        ".st",
+        ".swc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "snesna",
+      "fullName": "Nintendo SNES (Super Nintendo)",
+      "platformIds": [
+        "snes"
+      ],
+      "extensions": [
+        ".bin",
+        ".bml",
+        ".bs",
+        ".bsx",
+        ".dx2",
+        ".fig",
+        ".gd3",
+        ".gd7",
+        ".mgd",
+        ".sfc",
+        ".smc",
+        ".st",
+        ".swc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "solarus",
+      "fullName": "Solarus Game Engine",
+      "platformIds": [
+        "solarus"
+      ],
+      "extensions": [
+        ".solarus"
+      ]
+    },
+    {
+      "name": "spectravideo",
+      "fullName": "Spectravideo",
+      "platformIds": [
+        "spectravideo"
+      ],
+      "extensions": [
+        ".cas",
+        ".col",
+        ".dsk",
+        ".m3u",
+        ".mx1",
+        ".mx2",
+        ".ri",
+        ".rom",
+        ".sc",
+        ".sg",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "steam",
+      "fullName": "Valve Steam",
+      "platformIds": [
+        "steam"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk",
+        ".url"
+      ]
+    },
+    {
+      "name": "stv",
+      "fullName": "Sega Titan Video Game System",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "sufami",
+      "fullName": "Bandai SuFami Turbo",
+      "platformIds": [
+        "sufami"
+      ],
+      "extensions": [
+        ".bml",
+        ".bs",
+        ".fig",
+        ".sfc",
+        ".smc",
+        ".st",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "supergrafx",
+      "fullName": "NEC SuperGrafx",
+      "platformIds": [
+        "supergrafx"
+      ],
+      "extensions": [
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".pce",
+        ".rom",
+        ".sgx",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "supervision",
+      "fullName": "Watara Supervision",
+      "platformIds": [
+        "supervision"
+      ],
+      "extensions": [
+        ".bin",
+        ".sv",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "supracan",
+      "fullName": "Funtech Super A'Can",
+      "platformIds": [
+        "supracan"
+      ],
+      "extensions": [
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "switch",
+      "fullName": "Nintendo Switch",
+      "platformIds": [
+        "switch"
+      ],
+      "extensions": [
+        ".lnk",
+        ".nca",
+        ".nro",
+        ".nso",
+        ".nsp",
+        ".xci"
+      ]
+    },
+    {
+      "name": "symbian",
+      "fullName": "Symbian",
+      "platformIds": [
+        "ngage"
+      ],
+      "extensions": [
+        ".sis",
+        ".sisx",
+        ".symbian"
+      ]
+    },
+    {
+      "name": "tanodragon",
+      "fullName": "Tano Dragon",
+      "platformIds": [
+        "dragon32"
+      ],
+      "extensions": [
+        ".cas",
+        ".ccc",
+        ".dsk",
+        ".rom",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "tg16",
+      "fullName": "NEC TurboGrafx-16",
+      "platformIds": [
+        "pcengine"
+      ],
+      "extensions": [
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".img",
+        ".iso",
+        ".m3u",
+        ".pce",
+        ".rom",
+        ".sgx",
+        ".toc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "tg-cd",
+      "fullName": "NEC TurboGrafx-CD",
+      "platformIds": [
+        "pcenginecd"
+      ],
+      "extensions": [
+        ".ccd",
+        ".chd",
+        ".cue",
+        ".img",
+        ".iso",
+        ".m3u",
+        ".pce",
+        ".sgx",
+        ".toc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "ti99",
+      "fullName": "Texas Instruments TI-99",
+      "platformIds": [
+        "ti99"
+      ],
+      "extensions": [
+        ".rpk",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "tic80",
+      "fullName": "TIC-80 Fantasy Computer",
+      "platformIds": [
+        "tic80"
+      ],
+      "extensions": [
+        ".png",
+        ".tic"
+      ]
+    },
+    {
+      "name": "to8",
+      "fullName": "Thomson TO8",
+      "platformIds": [
+        "moto"
+      ],
+      "extensions": [
+        ".fd",
+        ".k7",
+        ".m5",
+        ".m7",
+        ".rom",
+        ".sap",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "triforce",
+      "fullName": "Namco-Sega-Nintendo Triforce",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".ciso",
+        ".dff",
+        ".dol",
+        ".elf",
+        ".gcm",
+        ".gcz",
+        ".iso",
+        ".json",
+        ".m3u",
+        ".rvz",
+        ".tgc",
+        ".wad",
+        ".wbfs",
+        ".wia",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "trs-80",
+      "fullName": "Tandy TRS-80",
+      "platformIds": [
+        "trs-80"
+      ],
+      "extensions": [
+        ".cmd",
+        ".dsk"
+      ]
+    },
+    {
+      "name": "type-x",
+      "fullName": "Taito Type X",
+      "platformIds": [
+        "arcade"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk"
+      ]
+    },
+    {
+      "name": "uzebox",
+      "fullName": "Uzebox Open Source Console",
+      "platformIds": [
+        "uzebox"
+      ],
+      "extensions": [
+        ".uze",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "vectrex",
+      "fullName": "GCE Vectrex",
+      "platformIds": [
+        "vectrex"
+      ],
+      "extensions": [
+        ".bin",
+        ".gam",
+        ".vc",
+        ".vec",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "vic20",
+      "fullName": "Commodore VIC-20",
+      "platformIds": [
+        "vic20"
+      ],
+      "extensions": [
+        ".a0",
+        ".b0",
+        ".bin",
+        ".cmd",
+        ".crt",
+        ".d2m",
+        ".d4m",
+        ".d64",
+        ".d6z",
+        ".d71",
+        ".d7z",
+        ".d80",
+        ".d81",
+        ".d82",
+        ".d8z",
+        ".g41",
+        ".g4z",
+        ".g64",
+        ".g6z",
+        ".gz",
+        ".lnx",
+        ".m3u",
+        ".nbz",
+        ".nib",
+        ".p00",
+        ".prg",
+        ".rom",
+        ".t64",
+        ".tap",
+        ".vfl",
+        ".vsf",
+        ".x64",
+        ".x6z",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "videopac",
+      "fullName": "Philips Videopac G7000",
+      "platformIds": [
+        "odyssey2"
+      ],
+      "extensions": [
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "vircon32",
+      "fullName": "Vircon32 Virtual Console",
+      "platformIds": [
+        "vircon32"
+      ],
+      "extensions": [
+        ".v32",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "virtualboy",
+      "fullName": "Nintendo Virtual Boy",
+      "platformIds": [
+        "virtualboy"
+      ],
+      "extensions": [
+        ".bin",
+        ".vb",
+        ".vboy",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "vpinball",
+      "fullName": "Visual Pinball",
+      "platformIds": [
+        "vpinball"
+      ],
+      "extensions": [
+        ".vpt",
+        ".vpx"
+      ]
+    },
+    {
+      "name": "vsmile",
+      "fullName": "VTech V.Smile",
+      "platformIds": [
+        "vsmile"
+      ],
+      "extensions": [
+        ".bin",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "wasm4",
+      "fullName": "WASM-4 Fantasy Console",
+      "platformIds": [
+        "wasm4"
+      ],
+      "extensions": [
+        ".wasm",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "wii",
+      "fullName": "Nintendo Wii",
+      "platformIds": [
+        "wii"
+      ],
+      "extensions": [
+        ".ciso",
+        ".dff",
+        ".dol",
+        ".elf",
+        ".gcm",
+        ".gcz",
+        ".iso",
+        ".json",
+        ".m3u",
+        ".rvz",
+        ".tgc",
+        ".wad",
+        ".wbfs",
+        ".wia",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "wiiu",
+      "fullName": "Nintendo Wii U",
+      "platformIds": [
+        "wiiu"
+      ],
+      "extensions": [
+        ".elf",
+        ".rpx",
+        ".tmd",
+        ".wua",
+        ".wud",
+        ".wuhb",
+        ".wux"
+      ]
+    },
+    {
+      "name": "windows",
+      "fullName": "Microsoft Windows",
+      "platformIds": [
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".lnk"
+      ]
+    },
+    {
+      "name": "windows3x",
+      "fullName": "Microsoft Windows 3.x",
+      "platformIds": [
+        "windows3x"
+      ],
+      "extensions": [
+        ".bat",
+        ".dosz",
+        ".lnk",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "windows9x",
+      "fullName": "Microsoft Windows 9x",
+      "platformIds": [
+        "pcwindows"
+      ],
+      "extensions": [
+        ".bat",
+        ".dosz",
+        ".lnk",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "wonderswan",
+      "fullName": "Bandai WonderSwan",
+      "platformIds": [
+        "wonderswan"
+      ],
+      "extensions": [
+        ".pc2",
+        ".ws",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "wonderswancolor",
+      "fullName": "Bandai WonderSwan Color",
+      "platformIds": [
+        "wonderswancolor"
+      ],
+      "extensions": [
+        ".pc2",
+        ".ws",
+        ".wsc",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "x1",
+      "fullName": "Sharp X1",
+      "platformIds": [
+        "x1"
+      ],
+      "extensions": [
+        ".2d",
+        ".2hd",
+        ".88d",
+        ".cmd",
+        ".d88",
+        ".dup",
+        ".dx1",
+        ".hdm",
+        ".tap",
+        ".tfd",
+        ".xdf",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "x68000",
+      "fullName": "Sharp X68000",
+      "platformIds": [
+        "x68000"
+      ],
+      "extensions": [
+        ".2hd",
+        ".88d",
+        ".cmd",
+        ".d88",
+        ".dim",
+        ".dup",
+        ".hdf",
+        ".hdm",
+        ".img",
+        ".m3u",
+        ".xdf",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "xbox",
+      "fullName": "Microsoft Xbox",
+      "platformIds": [
+        "xbox"
+      ],
+      "extensions": [
+        ".iso",
+        ".lnk",
+        ".xbe",
+        ".xiso"
+      ]
+    },
+    {
+      "name": "xbox360",
+      "fullName": "Microsoft Xbox 360",
+      "platformIds": [
+        "xbox360"
+      ],
+      "extensions": [
+        ".iso",
+        ".lnk",
+        ".xex",
+        ".zar"
+      ]
+    },
+    {
+      "name": "xboxone",
+      "fullName": "Microsoft Xbox One",
+      "platformIds": [
+        "xboxone"
+      ],
+      "extensions": [
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "zmachine",
+      "fullName": "Infocom Z-machine",
+      "platformIds": [
+        "zmachine"
+      ],
+      "extensions": [
+        ".dat",
+        ".z1",
+        ".z2",
+        ".z3",
+        ".z4",
+        ".z5",
+        ".z6",
+        ".z7",
+        ".z8",
+        ".zlb",
+        ".zblorb"
+      ]
+    },
+    {
+      "name": "zx81",
+      "fullName": "Sinclair ZX81",
+      "platformIds": [
+        "zx81"
+      ],
+      "extensions": [
+        ".p",
+        ".tzx",
+        ".7z",
+        ".zip"
+      ]
+    },
+    {
+      "name": "zxnext",
+      "fullName": "Sinclair ZX Spectrum Next",
+      "platformIds": [
+        "zxnext"
+      ],
+      "extensions": [
+        ".nex",
+        ".sna"
+      ]
+    },
+    {
+      "name": "zxspectrum",
+      "fullName": "Sinclair ZX Spectrum",
+      "platformIds": [
+        "zxspectrum"
+      ],
+      "extensions": [
+        ".dsk",
+        ".gz",
+        ".img",
+        ".mgt",
+        ".rzx",
+        ".scl",
+        ".sh",
+        ".sna",
+        ".szx",
+        ".tap",
+        ".trd",
+        ".tzx",
+        ".udi",
+        ".z80",
+        ".7z",
+        ".zip"
+      ]
+    }
+  ]
+}
