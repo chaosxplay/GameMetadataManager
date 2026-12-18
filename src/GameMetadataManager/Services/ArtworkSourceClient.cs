@@ -53,7 +53,7 @@ public static class ArtworkSourceClient
             ["saturn"] = "Sega_-_Saturn",
             ["dreamcast"] = "Sega_-_Dreamcast",
             ["megacd"] = "Sega_-_Mega-CD_-_Sega_CD",
-            ["megadrive32x" = "Sega_-_32X",
+            ["megadrive32x"] = "Sega_-_32X",
             ["arcade"] = "MAME",
             ["atarilynx"] = "Atari_-_Lynx",
             ["atari2600"] = "Atari_-_2600",
