@@ -19,7 +19,7 @@ public static class EsDeSystemCatalog
             ["genesis"] = "megadrive", ["n3ds"] = "3ds",
             ["megacd"] = "megacd", ["megacdjp"] = "megacd",
             ["megadrivejp"] = "megadrive",
-            ["sega32x"] = "sega32x", ["sega32xjp"] = "sega32x", ["sega32xna"] = "sega32x",
+            ["sega32x"] = "megadrive32x", ["sega32xjp"] = "megadrive32x", ["sega32xna"] = "megadrive32x",
             ["mark3"] = "mastersystem", ["tg16"] = "pcengine", ["tg-cd"] = "pcenginecd",
             ["pokemini"] = "pokemonmini", ["videopac"] = "odyssey2",
             ["tanodragon"] = "dragon32", ["symbian"] = "symbian", ["ngage"] = "symbian",
@@ -32,7 +32,7 @@ public static class EsDeSystemCatalog
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["nes"] = "fc", ["snes"] = "sfc", ["segacd"] = "megacd", ["psx"] = "ps",
-            ["32x"] = "sega32x", ["ngage"] = "symbian",
+            ["32x"] = "megadrive32x", ["ngage"] = "symbian",
             ["genesis"] = "megadrive", ["n3ds"] = "3ds",
             ["pokemini"] = "pokemonmini", ["pcwindows"] = "windows"
         };
@@ -44,7 +44,7 @@ public static class EsDeSystemCatalog
             ["sfc"] = "sfc", ["snes"] = "sfc", ["snesna"] = "sfc",
             ["superfamicom"] = "sfc", ["md"] = "megadrive", ["genesis"] = "megadrive",
             ["megacd"] = "megacd", ["megacdjp"] = "megacd", ["segacd"] = "megacd",
-            ["sega32x"] = "sega32x", ["sega32xjp"] = "sega32x", ["sega32xna"] = "sega32x",
+            ["sega32x"] = "megadrive32x", ["sega32xjp"] = "megadrive32x", ["sega32xna"] = "megadrive32x",
             ["symbian"] = "symbian", ["ngage"] = "symbian",
             ["n3ds"] = "3ds", ["ps"] = "ps", ["psx"] = "ps", ["ps1"] = "ps",
             ["psv"] = "psvita", ["tg16"] = "pcengine", ["tg-cd"] = "pcenginecd"
