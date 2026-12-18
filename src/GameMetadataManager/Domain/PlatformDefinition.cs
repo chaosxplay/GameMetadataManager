@@ -31,7 +31,7 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("saturn", "Sega Saturn", [".cue", ".chd", ".iso"]),
         new("dreamcast", "Sega Dreamcast", [".cdi", ".gdi", ".chd", ".cue"]),
         new("megacd", "Sega Mega-CD / Sega CD", [".cue", ".chd", ".iso"]),
-        new("sega32x", "Sega 32X", [".32x", ".bin"]),
+        new("megadrive32x", "Sega Mega Drive 32X", [".32x", ".bin"]),
         new("arcade", "Arcade", [".zip", ".7z"]),
         new("neogeo", "SNK Neo Geo", [".zip"]),
         new("neogeocd", "SNK Neo Geo CD", [".cue", ".chd", ".iso"]),
