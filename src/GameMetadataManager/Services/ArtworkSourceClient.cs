@@ -87,6 +87,9 @@ public static class ArtworkSourceClient
             ["zxspectrum"] = "Sinclair_-_ZX_Spectrum"
         };
 
+    public static bool SupportsLibretroPlatform(string? platformId) =>
+        !string.IsNullOrWhiteSpace(platformId) && LibretroRepositories.ContainsKey(platformId);
+
     public static async Task<IReadOnlyDictionary<string, string>> GetLibretroMediaUrlsAsync(
         GameMetadata game, IReadOnlyCollection<string> selectedCategories,
         HttpClient http, CancellationToken cancellationToken = default)
