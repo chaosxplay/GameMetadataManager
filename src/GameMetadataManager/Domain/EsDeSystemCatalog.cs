@@ -15,30 +15,37 @@ public static class EsDeSystemCatalog
     private static readonly IReadOnlyDictionary<string, string> DirectoryOverrides =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["famicom"] = "nes", ["sfc"] = "snes", ["genesis"] = "megadrive",
-            ["n3ds"] = "3ds", ["megacd"] = "segacd", ["megacdjp"] = "segacd",
-            ["megadrivejp"] = "megadrive", ["snesna"] = "snes",
-            ["sega32x"] = "32x", ["sega32xjp"] = "32x", ["sega32xna"] = "32x",
+            ["famicom"] = "fc", ["sfc"] = "sfc", ["snesna"] = "sfc",
+            ["genesis"] = "megadrive", ["n3ds"] = "3ds",
+            ["megacd"] = "megacd", ["megacdjp"] = "megacd",
+            ["megadrivejp"] = "megadrive",
+            ["sega32x"] = "sega32x", ["sega32xjp"] = "sega32x", ["sega32xna"] = "sega32x",
             ["mark3"] = "mastersystem", ["tg16"] = "pcengine", ["tg-cd"] = "pcenginecd",
             ["pokemini"] = "pokemonmini", ["videopac"] = "odyssey2",
-            ["tanodragon"] = "dragon32", ["symbian"] = "ngage",
+            ["tanodragon"] = "dragon32", ["symbian"] = "symbian", ["ngage"] = "symbian",
             ["windows9x"] = "windows", ["neogeocdjp"] = "neogeocd",
-            ["saturnjp"] = "saturn", ["naomi"] = "naomi",
-            ["naomi2"] = "naomi2", ["naomigd"] = "naomigd", ["atomiswave"] = "atomiswave"
+            ["saturnjp"] = "saturn", ["naomi"] = "arcade",
+            ["naomi2"] = "arcade", ["naomigd"] = "arcade", ["atomiswave"] = "arcade"
         };
 
     private static readonly IReadOnlyDictionary<string, string> PlatformOverrides =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["famicom"] = "nes", ["genesis"] = "megadrive", ["n3ds"] = "3ds",
-            ["sega32x"] = "32x", ["pokemini"] = "pokemonmini", ["pcwindows"] = "windows"
+            ["nes"] = "fc", ["snes"] = "sfc", ["segacd"] = "megacd",
+            ["32x"] = "sega32x", ["ngage"] = "symbian",
+            ["genesis"] = "megadrive", ["n3ds"] = "3ds",
+            ["pokemini"] = "pokemonmini", ["pcwindows"] = "windows"
         };
 
     private static readonly IReadOnlyDictionary<string, string> UserAliases =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["fc"] = "nes", ["famicom"] = "nes", ["sfc"] = "snes",
-            ["superfamicom"] = "snes", ["md"] = "megadrive", ["genesis"] = "megadrive",
+            ["fc"] = "fc", ["famicom"] = "fc", ["nes"] = "fc",
+            ["sfc"] = "sfc", ["snes"] = "sfc", ["snesna"] = "sfc",
+            ["superfamicom"] = "sfc", ["md"] = "megadrive", ["genesis"] = "megadrive",
+            ["megacd"] = "megacd", ["megacdjp"] = "megacd", ["segacd"] = "megacd",
+            ["sega32x"] = "sega32x", ["sega32xjp"] = "sega32x", ["sega32xna"] = "sega32x",
+            ["symbian"] = "symbian", ["ngage"] = "symbian",
             ["n3ds"] = "3ds", ["ps"] = "psx", ["ps1"] = "psx",
             ["psv"] = "psvita", ["tg16"] = "pcengine", ["tg-cd"] = "pcenginecd"
         };
