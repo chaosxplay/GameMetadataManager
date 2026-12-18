@@ -2378,7 +2378,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 game.Rating = NormalizeScreenScraperRating(result.Rating);
         }
         game.ScreenScraperGameId = result.Id;
-        game.ScreenScraperSystemId = result.MatchedSystemId ?? systemId;
+        game.ScreenScraperSystemId = systemId;
         game.ScreenScraperMediaAssets = result.MediaAssets.ToList();
         game.Source = "ScreenScraper";
     }
