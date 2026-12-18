@@ -120,9 +120,9 @@ internal static class ProviderPlatformMappings
             ["mastersystem"] = ["Sega Master System"], ["gamegear"] = ["Sega Game Gear"],
             ["saturn"] = ["Sega Saturn"], ["dreamcast"] = ["Sega Dreamcast"],
             ["segacd"] = ["Sega CD", "Mega-CD"], ["32x"] = ["Sega 32X"],
-            ["naomi"] = ["Sega Naomi"], ["wii"] = ["Nintendo Wii", "Wii"],
+            ["wii"] = ["Nintendo Wii", "Wii"],
             ["switch"] = ["Nintendo Switch"], ["wiiu"] = ["Wii U", "Nintendo Wii U"],
-            ["arcade"] = ["Arcade", "Arcade Systems"], ["neogeo"] = ["Neo Geo", "SNK Neo Geo"],
+            ["arcade"] = ["Arcade", "Arcade Systems", "Sega Naomi", "Sega NAOMI 2", "Sega NAOMI GD-ROM", "Sammy Atomiswave"], ["neogeo"] = ["Neo Geo", "SNK Neo Geo"],
             ["neogeocd"] = ["Neo Geo CD"], ["pcengine"] = ["PC Engine", "TurboGrafx-16"],
             ["pcenginecd"] = ["TurboGrafx CD"], ["atari2600"] = ["Atari 2600"],
             ["atari5200"] = ["Atari 5200"], ["atari7800"] = ["Atari 7800"],
@@ -300,8 +300,8 @@ internal static class ProviderPlatformMappings
     public static string GetLaunchBoxName(string platformId, string fallbackName) =>
         platformId.ToLowerInvariant() switch
         {
-            "nes" => "Nintendo Entertainment System",
-            "snes" => "Super Nintendo Entertainment System",
+            "fc" => "Nintendo Entertainment System",
+            "sfc" => "Super Nintendo Entertainment System",
             "n64" => "Nintendo 64",
             "gc" => "Nintendo GameCube",
             "wii" => "Nintendo Wii",
