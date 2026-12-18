@@ -57,12 +57,15 @@ internal sealed class UnifiedPlatformDatabase
                 // arcade root and all of its descendants as one mixed platform.
                 var rootId = ProviderPlatformMappings.TryGetScreenScraperId("arcade", out var configuredRootId)
                     ? configuredRootId : "75";
-                matchedSystemIds = GetSystemTreeIds(screenScraperSystems, rootId);
-                if (matchedSystemIds.Length > 0)
+                // Preserve ScreenScraper's established generic Arcade system
+                // lookup. A mixed ES-DE arcade folder is not a request to fan out
+                // one ROM across every hardware-family system in the catalogue.
+                if (byId.TryGetValue(rootId, out var rootSystem))
                 {
+                    matched = rootSystem;
+                    matchedSystemIds = [rootSystem.Id];
                     resolved[platform.Id] = matchedSystemIds;
-                    foreach (var id in matchedSystemIds) usedScreenScraperIds.Add(id);
-                    if (byId.TryGetValue(rootId, out var rootSystem)) matched = rootSystem;
+                    usedScreenScraperIds.Add(rootSystem.Id);
                 }
             }
             else if (ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var knownId) &&
@@ -125,32 +128,6 @@ internal sealed class UnifiedPlatformDatabase
         return new UnifiedPlatformDatabase(
             entries.OrderBy(item => item.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToArray(),
             resolved);
-    }
-
-    private static string[] GetSystemTreeIds(
-        IReadOnlyList<ScreenScraperSystem> systems, string rootId)
-    {
-        var byId = systems.GroupBy(item => item.Id, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
-        if (!byId.ContainsKey(rootId)) return [];
-
-        var childrenByParent = systems
-            .GroupBy(item => item.ParentId ?? "", StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.Select(item => item.Id).ToArray(), StringComparer.Ordinal);
-        var ids = new HashSet<string>(StringComparer.Ordinal) { rootId };
-        var pending = new Queue<string>();
-        pending.Enqueue(rootId);
-        while (pending.Count > 0)
-        {
-            var parentId = pending.Dequeue();
-            if (!childrenByParent.TryGetValue(parentId, out var children)) continue;
-            foreach (var childId in children)
-                if (ids.Add(childId)) pending.Enqueue(childId);
-        }
-
-        return ids.OrderBy(id => id == rootId ? 0 : 1)
-            .ThenBy(id => byId[id].Name, StringComparer.CurrentCultureIgnoreCase)
-            .ToArray();
     }
 
     public bool TryGetScreenScraperIds(string platformId, out string[] systemIds) =>
