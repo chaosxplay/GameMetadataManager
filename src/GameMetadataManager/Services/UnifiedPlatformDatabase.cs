@@ -9,20 +9,21 @@ internal sealed record UnifiedPlatformEntry(
     string[] EsDePlatformIds,
     string? ScreenScraperSystemId,
     string? ScreenScraperName,
+    string[] ScreenScraperSystemIds,
     bool IsScreenScraperOnly);
 
 /// <summary>
 /// Runtime union of ES-DE's bundled systems and ScreenScraper's live system
 /// catalogue. Directory names, scraper platform names and provider IDs remain
-/// separate fields; no provider identifier is reused as a GMM platform key.
+/// separate fields. Mixed arcade directories can resolve to multiple scraper IDs.
 /// </summary>
 internal sealed class UnifiedPlatformDatabase
 {
-    private readonly IReadOnlyDictionary<string, string> _screenScraperIds;
+    private readonly IReadOnlyDictionary<string, string[]> _screenScraperIds;
 
     private UnifiedPlatformDatabase(
         IReadOnlyList<UnifiedPlatformEntry> entries,
-        IReadOnlyDictionary<string, string> screenScraperIds)
+        IReadOnlyDictionary<string, string[]> screenScraperIds)
     {
         Entries = entries;
         _screenScraperIds = screenScraperIds;
@@ -36,7 +37,7 @@ internal sealed class UnifiedPlatformDatabase
             .GroupBy(item => item.Id, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var usedScreenScraperIds = new HashSet<string>(StringComparer.Ordinal);
-        var resolved = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var resolved = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
         var entries = new List<UnifiedPlatformEntry>();
 
         foreach (var platform in PlatformDefinition.All)
@@ -47,7 +48,24 @@ internal sealed class UnifiedPlatformDatabase
                 .ToArray();
 
             ScreenScraperSystem? matched = null;
-            if (ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var knownId) &&
+            string[] matchedSystemIds = [];
+
+            if (platform.Id.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+            {
+                // ES-DE's generic arcade directory intentionally contains ROMs
+                // from multiple arcade hardware families. Resolve the ScreenScraper
+                // arcade root and all of its descendants as one mixed platform.
+                var rootId = ProviderPlatformMappings.TryGetScreenScraperId("arcade", out var configuredRootId)
+                    ? configuredRootId : "75";
+                matchedSystemIds = GetSystemTreeIds(screenScraperSystems, rootId);
+                if (matchedSystemIds.Length > 0)
+                {
+                    resolved[platform.Id] = matchedSystemIds;
+                    foreach (var id in matchedSystemIds) usedScreenScraperIds.Add(id);
+                    if (byId.TryGetValue(rootId, out var rootSystem)) matched = rootSystem;
+                }
+            }
+            else if (ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var knownId) &&
                 byId.TryGetValue(knownId, out var knownSystem))
             {
                 matched = knownSystem;
@@ -72,7 +90,8 @@ internal sealed class UnifiedPlatformDatabase
 
             if (matched is not null)
             {
-                resolved[platform.Id] = matched.Id;
+                matchedSystemIds = [matched.Id];
+                resolved[platform.Id] = matchedSystemIds;
                 usedScreenScraperIds.Add(matched.Id);
             }
 
@@ -83,6 +102,7 @@ internal sealed class UnifiedPlatformDatabase
                 esdeSystems.SelectMany(item => item.PlatformIds).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
                 matched?.Id,
                 matched?.Name,
+                matchedSystemIds,
                 false));
         }
 
@@ -98,6 +118,7 @@ internal sealed class UnifiedPlatformDatabase
                 [],
                 system.Id,
                 system.Name,
+                [system.Id],
                 true));
         }
 
@@ -106,6 +127,43 @@ internal sealed class UnifiedPlatformDatabase
             resolved);
     }
 
-    public bool TryGetScreenScraperId(string platformId, out string systemId) =>
-        _screenScraperIds.TryGetValue(platformId, out systemId!);
+    private static string[] GetSystemTreeIds(
+        IReadOnlyList<ScreenScraperSystem> systems, string rootId)
+    {
+        var byId = systems.GroupBy(item => item.Id, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        if (!byId.ContainsKey(rootId)) return [];
+
+        var childrenByParent = systems
+            .GroupBy(item => item.ParentId ?? "", StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Select(item => item.Id).ToArray(), StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal) { rootId };
+        var pending = new Queue<string>();
+        pending.Enqueue(rootId);
+        while (pending.Count > 0)
+        {
+            var parentId = pending.Dequeue();
+            if (!childrenByParent.TryGetValue(parentId, out var children)) continue;
+            foreach (var childId in children)
+                if (ids.Add(childId)) pending.Enqueue(childId);
+        }
+
+        return ids.OrderBy(id => id == rootId ? 0 : 1)
+            .ThenBy(id => byId[id].Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+    }
+
+    public bool TryGetScreenScraperIds(string platformId, out string[] systemIds) =>
+        _screenScraperIds.TryGetValue(platformId, out systemIds!);
+
+    public bool TryGetScreenScraperId(string platformId, out string systemId)
+    {
+        if (_screenScraperIds.TryGetValue(platformId, out var ids) && ids.Length > 0)
+        {
+            systemId = ids[0];
+            return true;
+        }
+        systemId = "";
+        return false;
+    }
 }
