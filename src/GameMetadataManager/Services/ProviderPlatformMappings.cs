@@ -73,7 +73,7 @@ internal static class ProviderPlatformMappings
             ["gb"] = "10", ["gbc"] = "11", ["gba"] = "12", ["nds"] = "44",
             ["3ds"] = "101", ["virtualboy"] = "38", ["gamegear"] = "25",
             ["megadrive"] = "16", ["mastersystem"] = "26", ["saturn"] = "23",
-            ["dreamcast"] = "8", ["megacd"] = "20", ["sega32x"] = "21",
+            ["dreamcast"] = "8", ["megacd"] = "20", ["megadrive32x"] = "21",
             ["ps"] = "6", ["ps2"] = "7", ["ps3"] = "81", ["ps4"] = "141",
             ["psp"] = "46", ["psvita"] = "105", ["xbox"] = "13", ["xbox360"] = "69",
             ["neogeo"] = "36", ["neogeocd"] = "54", ["pcengine"] = "40",
@@ -119,7 +119,7 @@ internal static class ProviderPlatformMappings
             ["megadrive"] = ["Sega Genesis", "Mega Drive", "Genesis"],
             ["mastersystem"] = ["Sega Master System"], ["gamegear"] = ["Sega Game Gear"],
             ["saturn"] = ["Sega Saturn"], ["dreamcast"] = ["Sega Dreamcast"],
-            ["megacd"] = ["Sega CD", "Mega-CD"], ["sega32x"] = ["Sega 32X"],
+            ["megacd"] = ["Sega CD", "Mega-CD"], ["megadrive32x"] = ["Sega 32X"],
             ["wii"] = ["Nintendo Wii", "Wii"],
             ["switch"] = ["Nintendo Switch"], ["wiiu"] = ["Wii U", "Nintendo Wii U"],
             ["arcade"] = ["Arcade", "Arcade Systems", "Sega Naomi", "Sega NAOMI 2", "Sega NAOMI GD-ROM", "Sammy Atomiswave"], ["neogeo"] = ["Neo Geo", "SNK Neo Geo"],
@@ -156,7 +156,7 @@ internal static class ProviderPlatformMappings
             ["megadrive"] = ["Mega Drive", "Genesis"], ["mastersystem"] = ["Master System"],
             ["gamegear"] = ["Game Gear"], ["saturn"] = ["Sega Saturn"],
             ["dreamcast"] = ["Dreamcast", "Sega Dreamcast"],
-            ["megacd"] = ["Sega CD"], ["sega32x"] = ["Sega 32X"], ["switch"] = ["Nintendo Switch"],
+            ["megacd"] = ["Sega CD"], ["megadrive32x"] = ["Sega 32X"], ["switch"] = ["Nintendo Switch"],
             ["wii"] = ["Nintendo Wii", "Wii"], ["wiiu"] = ["Wii U"],
             ["neogeo"] = ["Neo Geo"], ["neogeocd"] = ["Neo Geo CD"],
             ["pcengine"] = ["PC Engine", "TurboGrafx-16"], ["pcenginecd"] = ["TurboGrafx CD"],
@@ -193,7 +193,7 @@ internal static class ProviderPlatformMappings
             ["mastersystem"] = ["Sega Master System", "Master System"],
             ["gamegear"] = ["Sega Game Gear", "Game Gear"],
             ["pcengine"] = ["TurboGrafx-16", "PC Engine"],
-            ["megacd"] = ["Sega CD", "Mega-CD"], ["sega32x"] = ["Sega 32X"]
+            ["megacd"] = ["Sega CD", "Mega-CD"], ["megadrive32x"] = ["Sega 32X"]
         };
 
     private static readonly IReadOnlyDictionary<string, string[]> EsDeAliases = BuildEsDeAliases();
@@ -253,7 +253,7 @@ internal static class ProviderPlatformMappings
             ["pokemonmini"] = ["Pokémon mini"], ["odyssey2"] = ["Magnavox Odyssey 2"],
             ["colecovision"] = ["ColecoVision"], ["intellivision"] = ["Intellivision"],
             ["vectrex"] = ["Vectrex"], ["saturn"] = ["SEGA Saturn"],
-            ["dreamcast"] = ["Dreamcast"], ["megacd"] = ["SEGA CD"], ["sega32x"] = ["SEGA 32X"],
+            ["dreamcast"] = ["Dreamcast"], ["megacd"] = ["SEGA CD"], ["megadrive32x"] = ["SEGA 32X"],
             ["wii"] = ["Wii", "Nintendo Wii"], ["wiiu"] = ["Wii U"],
             ["xbox"] = ["Xbox"], ["xbox360"] = ["Xbox 360"], ["arcade"] = ["Arcade"]
         };
