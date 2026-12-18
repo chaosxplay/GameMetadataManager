@@ -15,7 +15,7 @@ internal sealed record UnifiedPlatformEntry(
 /// <summary>
 /// Runtime union of ES-DE's bundled systems and ScreenScraper's live system
 /// catalogue. Directory names, scraper platform names and provider IDs remain
-/// separate fields. Mixed arcade directories can resolve to multiple scraper IDs.
+/// separate fields. Generic arcade retains ScreenScraper's established system ID.
 /// </summary>
 internal sealed class UnifiedPlatformDatabase
 {
@@ -53,8 +53,8 @@ internal sealed class UnifiedPlatformDatabase
             if (platform.Id.Equals("arcade", StringComparison.OrdinalIgnoreCase))
             {
                 // ES-DE's generic arcade directory intentionally contains ROMs
-                // from multiple arcade hardware families. Resolve the ScreenScraper
-                // arcade root and all of its descendants as one mixed platform.
+                // from multiple arcade hardware families. Keep using the
+                // established generic Arcade system rather than changing lookup.
                 var rootId = ProviderPlatformMappings.TryGetScreenScraperId("arcade", out var configuredRootId)
                     ? configuredRootId : "75";
                 // Preserve ScreenScraper's established generic Arcade system
@@ -129,9 +129,6 @@ internal sealed class UnifiedPlatformDatabase
             entries.OrderBy(item => item.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToArray(),
             resolved);
     }
-
-    public bool TryGetScreenScraperIds(string platformId, out string[] systemIds) =>
-        _screenScraperIds.TryGetValue(platformId, out systemIds!);
 
     public bool TryGetScreenScraperId(string platformId, out string systemId)
     {
