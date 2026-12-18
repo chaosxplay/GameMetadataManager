@@ -1,0 +1,141 @@
+using System.Reflection;
+using System.Text.Json;
+
+namespace GameMetadataManager.Domain;
+
+/// <summary>
+/// Bundled ES-DE system catalogue. Directory names are kept distinct from
+/// scraper platform identifiers and are resolved to GMM's stable platform keys.
+/// </summary>
+public sealed record EsDeSystemDefinition(
+    string Name, string FullName, string[] PlatformIds, string[] Extensions);
+
+public static class EsDeSystemCatalog
+{
+    private static readonly IReadOnlyDictionary<string, string> DirectoryOverrides =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["famicom"] = "nes", ["sfc"] = "snes", ["genesis"] = "megadrive",
+            ["n3ds"] = "3ds", ["megacd"] = "segacd", ["megacdjp"] = "segacd",
+            ["megadrivejp"] = "megadrive", ["snesna"] = "snes",
+            ["sega32x"] = "32x", ["sega32xjp"] = "32x", ["sega32xna"] = "32x",
+            ["mark3"] = "mastersystem", ["tg16"] = "pcengine", ["tg-cd"] = "pcenginecd",
+            ["pokemini"] = "pokemonmini", ["videopac"] = "odyssey2",
+            ["tanodragon"] = "dragon32", ["symbian"] = "ngage",
+            ["windows9x"] = "windows", ["neogeocdjp"] = "neogeocd",
+            ["saturnjp"] = "saturn", ["naomi"] = "naomi",
+            ["naomi2"] = "naomi", ["naomigd"] = "naomi", ["atomiswave"] = "atomiswave"
+        };
+
+    private static readonly IReadOnlyDictionary<string, string> PlatformOverrides =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["famicom"] = "nes", ["genesis"] = "megadrive", ["n3ds"] = "3ds",
+            ["sega32x"] = "32x", ["pokemini"] = "pokemonmini", ["pcwindows"] = "windows"
+        };
+
+    private static readonly IReadOnlyDictionary<string, string> UserAliases =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["fc"] = "nes", ["famicom"] = "nes", ["sfc"] = "snes",
+            ["superfamicom"] = "snes", ["md"] = "megadrive", ["genesis"] = "megadrive",
+            ["n3ds"] = "3ds", ["ps"] = "psx", ["ps1"] = "psx",
+            ["psv"] = "psvita", ["tg16"] = "pcengine", ["tg-cd"] = "pcenginecd"
+        };
+
+    public static IReadOnlyList<EsDeSystemDefinition> All { get; } = Load();
+
+    private static IReadOnlyList<EsDeSystemDefinition> Load()
+    {
+        using var stream = Assembly.GetExecutingAssembly()
+            .GetManifestResourceStream("GameMetadataManager.Resources.EsDeSystems.json")
+            ?? throw new InvalidOperationException("The embedded ES-DE system catalogue is missing.");
+        using var document = JsonDocument.Parse(stream);
+        var systems = document.RootElement.GetProperty("systems");
+        return systems.EnumerateArray().Select(item => new EsDeSystemDefinition(
+            item.GetProperty("name").GetString() ?? "",
+            item.GetProperty("fullName").GetString() ?? "",
+            item.GetProperty("platformIds").EnumerateArray()
+                .Select(value => value.GetString() ?? "").Where(value => value.Length > 0).ToArray(),
+            item.GetProperty("extensions").EnumerateArray()
+                .Select(value => value.GetString() ?? "").Where(value => value.Length > 0).ToArray()))
+            .Where(item => item.Name.Length > 0)
+            .ToArray();
+    }
+
+    public static string GetCanonicalId(EsDeSystemDefinition system)
+    {
+        if (DirectoryOverrides.TryGetValue(system.Name, out var directoryId))
+            return directoryId;
+        var platformId = system.PlatformIds.FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(platformId) &&
+            PlatformOverrides.TryGetValue(platformId, out var mappedId))
+            return mappedId;
+        return string.IsNullOrWhiteSpace(platformId) ? system.Name : platformId;
+    }
+
+    public static bool TryResolvePlatformId(string? value, out string platformId)
+    {
+        platformId = "";
+        if (string.IsNullOrWhiteSpace(value)) return false;
+        var key = value.Trim();
+        if (UserAliases.TryGetValue(key, out platformId!)) return true;
+
+        var system = All.FirstOrDefault(item =>
+            item.Name.Equals(key, StringComparison.OrdinalIgnoreCase));
+        if (system is not null)
+        {
+            platformId = GetCanonicalId(system);
+            return true;
+        }
+
+        var matchingPlatform = All.FirstOrDefault(item =>
+            item.PlatformIds.Any(id => id.Equals(key, StringComparison.OrdinalIgnoreCase)));
+        if (matchingPlatform is not null)
+        {
+            platformId = PlatformOverrides.TryGetValue(key, out var mapped) ? mapped : key;
+            return true;
+        }
+        return false;
+    }
+
+    public static IReadOnlyList<PlatformDefinition> Extend(IReadOnlyList<PlatformDefinition> builtIn)
+    {
+        var result = builtIn.ToDictionary(item => item.Id, item => item, StringComparer.OrdinalIgnoreCase);
+        foreach (var group in All.GroupBy(GetCanonicalId, StringComparer.OrdinalIgnoreCase))
+        {
+            var extensions = group.SelectMany(item => item.Extensions)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (result.TryGetValue(group.Key, out var existing))
+            {
+                result[group.Key] = existing with
+                {
+                    Extensions = existing.Extensions.Concat(extensions)
+                        .Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
+                };
+            }
+            else
+            {
+                var displayName = group.Select(item => item.FullName)
+                    .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? group.Key;
+                result[group.Key] = new PlatformDefinition(group.Key, displayName, extensions);
+            }
+        }
+        return builtIn.Select(item => result[item.Id])
+            .Concat(result.Values.Where(item => !builtIn.Any(original =>
+                original.Id.Equals(item.Id, StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(item => item.DisplayName, StringComparer.CurrentCultureIgnoreCase))
+            .ToArray();
+    }
+
+    public static IEnumerable<string> GetScreenScraperAliases(string platformId)
+    {
+        foreach (var system in All.Where(item =>
+            GetCanonicalId(item).Equals(platformId, StringComparison.OrdinalIgnoreCase)))
+        {
+            yield return system.Name;
+            yield return system.FullName;
+            foreach (var id in system.PlatformIds) yield return id;
+        }
+    }
+}
