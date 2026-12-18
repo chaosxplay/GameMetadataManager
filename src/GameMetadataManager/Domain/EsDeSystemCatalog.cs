@@ -24,7 +24,7 @@ public static class EsDeSystemCatalog
             ["pokemini"] = "pokemonmini", ["videopac"] = "odyssey2",
             ["tanodragon"] = "dragon32", ["symbian"] = "symbian", ["ngage"] = "symbian",
             ["windows9x"] = "windows", ["neogeocdjp"] = "neogeocd",
-            ["saturnjp"] = "saturn", ["naomi"] = "arcade",
+            ["saturnjp"] = "saturn", ["ps"] = "ps", ["psx"] = "ps", ["naomi"] = "arcade",
             ["naomi2"] = "arcade", ["naomigd"] = "arcade", ["atomiswave"] = "arcade"
         };
 
@@ -46,7 +46,7 @@ public static class EsDeSystemCatalog
             ["megacd"] = "megacd", ["megacdjp"] = "megacd", ["segacd"] = "megacd",
             ["sega32x"] = "sega32x", ["sega32xjp"] = "sega32x", ["sega32xna"] = "sega32x",
             ["symbian"] = "symbian", ["ngage"] = "symbian",
-            ["n3ds"] = "3ds", ["ps"] = "psx", ["ps1"] = "psx",
+            ["n3ds"] = "3ds", ["ps"] = "ps", ["psx"] = "ps", ["ps1"] = "ps",
             ["psv"] = "psvita", ["tg16"] = "pcengine", ["tg-cd"] = "pcenginecd"
         };
 
