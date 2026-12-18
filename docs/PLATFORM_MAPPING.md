@@ -161,9 +161,9 @@
 | `saturnjp` | Sega Saturn | `saturn` | `saturn` | — | 17 | 23 |
 | `scummvm` | ScummVM Game Engine | `scummvm` | `scummvm` | — | 1 | — |
 | `scv` | Epoch Super Cassette Vision | `scv` | `scv` | — | — | — |
-| `sega32x` | Sega Mega Drive 32X | `sega32x` | `sega32x` | — | — | — |
-| `sega32xjp` | Sega Super 32X | `sega32x` | `sega32x` | — | — | — |
-| `sega32xna` | Sega Genesis 32X | `sega32x` | `sega32x` | — | — | — |
+| `sega32x` | Sega Mega Drive 32X | `sega32x` | `megadrive32x` | — | — | — |
+| `sega32xjp` | Sega Super 32X | `sega32xjp` | `megadrive32x` | — | — | — |
+| `sega32xna` | Sega Genesis 32X | `sega32xna` | `megadrive32x` | — | — | — |
 | `segacd` | Sega CD | `segacd` | `megacd` | — | — | — |
 | `sfc` | Nintendo SFC (Super Famicom) | `snes` | `sfc` | — | — | — |
 | `sg-1000` | Sega SG-1000 | `sg-1000` | `sg-1000` | — | — | — |
@@ -221,7 +221,7 @@
 
 | GMM canonical ID | ES-DE 名称 | ES-DE 目录 | ScreenScraper ID | TheGamesDB ID | MobyGames ID |
 |---|---|---|---|---|---|
-| `32x` | — | — | — | 33 | 21 |
+| `megadrive32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | — | 33 | 21 |
 | `3do` | 3DO Interactive Multiplayer | `3do` | — | 25 | 35 |
 | `3ds` | Nintendo 3DS | `n3ds` | 17 | — | 101 |
 | `adam` | Coleco Adam | `adam` | — | — | — |
@@ -328,7 +328,7 @@
 | `saturn` | Sega Saturn | `saturn`, `saturnjp` | — | 17 | 23 |
 | `scummvm` | ScummVM Game Engine | `scummvm` | — | 1 | — |
 | `scv` | Epoch Super Cassette Vision | `scv` | — | — | — |
-| `sega32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | — | — | — |
+| `megadrive32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | — | 33 | 21 |
 | `segacd` | — | — | — | 21 | 20 |
 | `sfc` | Nintendo SFC (Super Famicom); Nintendo SNES (Super Nintendo) | `sfc`, `snes`, `snesna` | — | — | — |
 | `sg-1000` | Othello Multivision; Sega SG-1000 | `multivision`, `sg-1000` | — | — | — |
@@ -380,7 +380,7 @@
 | `fc` | `famicom`、`nes`、`fc` |
 | `megacd` | `megacd`、`megacdjp`、`segacd` |
 | `sfc` | `sfc`、`snes`、`snesna` |
-| `sega32x` | `sega32x`、`sega32xjp`、`sega32xna` |
+| `megadrive32x` | `sega32x`、`sega32xjp`、`sega32xna`、`32x` |
 | `symbian` | `symbian`、`ngage` |
 | `ps` | `ps`、`psx`、`ps1` |
 
@@ -394,7 +394,7 @@
 - 混合街机目录继续使用既有单系统查询顺序（Hash 优先、文件名 fallback），不对所有街机硬件系统进行 fan-out 请求。
 
 ### TheGamesDB
-- 静态 ID 以表格为准；例如 `fc`、`sfc`、`megacd`、`sega32x` 分别沿用原有 NES、SNES、Sega CD、32X 平台编号。
+- 静态 ID 以表格为准；例如 `fc`、`sfc`、`megacd`、`megadrive32x` 分别沿用原有 NES、SNES、Sega CD、32X 平台编号。
 - 一个 canonical ID 对应多个 ID 时全部列出。
 - 专用名称别名与 ES-DE 目录名/完整名称共同用于匹配；未列出的 ID 不应自行推断。
 
