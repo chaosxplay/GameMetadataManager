@@ -233,15 +233,36 @@ public sealed class ScreenScraperClient : IDisposable
             .Distinct(StringComparer.Ordinal).ToArray();
         if (requestedSystemIds.Length > 1)
         {
+            if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
+                throw new FileNotFoundException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_011"), game.RomPath);
+            var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken, hashArchiveContainer: true);
+            game.FileSizeBytes = hashes.SizeBytes;
             foreach (var candidateSystemId in requestedSystemIds)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var candidate = await LookupGameAsync(credentials, game, candidateSystemId, cancellationToken);
-                if (candidate is not null)
-                    return candidate with { MatchedSystemId = candidateSystemId };
+                var hashMatch = await LookupGameForSystemAsync(
+                    credentials, game, candidateSystemId, hashes, allowFilenameFallback: false, cancellationToken);
+                if (hashMatch is not null)
+                    return hashMatch with { MatchedSystemId = candidateSystemId };
             }
-            return null;
+
+            // Only after hash lookup has been tried against every arcade system,
+            // run filename matching across the complete mixed-system collection.
+            var filenameMatch = await LookupByFilenameAsync(
+                credentials, game, string.Join(",", requestedSystemIds), cancellationToken);
+            return filenameMatch;
         }
+        return await LookupGameForSystemAsync(credentials, game, systemId, null, true, cancellationToken);
+    }
+
+    private async Task<ScreenScraperGame?> LookupGameForSystemAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        GameMetadata game,
+        string systemId,
+        RomHashes? precomputedHashes,
+        bool allowFilenameFallback,
+        CancellationToken cancellationToken)
+    {
         if (string.IsNullOrWhiteSpace(systemId))
             throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0807"), nameof(systemId));
         if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
@@ -250,7 +271,8 @@ public sealed class ScreenScraperClient : IDisposable
         // Hashes are calculated internally for matching; no standalone hash UI or user action is exposed.
         // ScreenScraper's established ZIP path hashes the archive itself; keep its
         // original hash and size semantics while other providers can hash payloads.
-        var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken, hashArchiveContainer: true);
+        var hashes = precomputedHashes ??
+            await HashService.ComputeAllAsync(game.RomPath, cancellationToken, hashArchiveContainer: true);
         game.FileSizeBytes = hashes.SizeBytes;
 
         var query = BuildQuery(credentials, includeUser: true);
@@ -273,7 +295,9 @@ public sealed class ScreenScraperClient : IDisposable
         {
             // A missing hash match is normal for renamed, patched, or non-standard ROMs.
             // Continue with filename matching instead of reporting the ROM as a failed task.
-            return await LookupByFilenameAsync(credentials, game, systemId, cancellationToken);
+            return allowFilenameFallback
+                ? await LookupByFilenameAsync(credentials, game, systemId, cancellationToken)
+                : null;
         }
         using var document = JsonDocument.Parse(body);
         var gameElement = FindObjectProperty(document.RootElement, "jeu");
@@ -297,7 +321,9 @@ public sealed class ScreenScraperClient : IDisposable
 
         // Hash lookup can miss renamed, patched, archived, or non-standard ROM images.
         // Fall back to filename search, accepting only a clear high-confidence result.
-        return await LookupByFilenameAsync(credentials, game, systemId, cancellationToken);
+        return allowFilenameFallback
+            ? await LookupByFilenameAsync(credentials, game, systemId, cancellationToken)
+            : null;
     }
 
     private async Task<ScreenScraperGame?> LookupByFilenameAsync(
