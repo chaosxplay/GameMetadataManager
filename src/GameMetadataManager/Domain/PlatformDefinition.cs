@@ -18,7 +18,7 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("3ds", "Nintendo 3DS", [".3ds", ".3dsx", ".cia", ".cxi", ".cci", ".bcci", ".zcci"]),
         new("virtualboy", "Nintendo Virtual Boy", [".vb", ".vboy"]),
         new("gameandwatch", "Game & Watch", [".mgw"]),
-        new("psx", "Sony PlayStation", [".cue", ".chd", ".pbp", ".iso", ".bin"]),
+        new("ps", "Sony PlayStation", [".cue", ".chd", ".pbp", ".iso", ".bin"]),
         new("ps2", "Sony PlayStation 2", [".iso", ".chd", ".cso", ".bin"]),
         new("ps3", "Sony PlayStation 3", [".iso", ".pkg", ".rap"]),
         new("ps4", "Sony PlayStation 4", [".pkg"]),
