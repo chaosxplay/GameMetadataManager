@@ -41,7 +41,7 @@ public static class ArtworkSourceClient
             ["wiiu"] = "Nintendo_-_Wii_U",
             ["virtualboy"] = "Nintendo_-_Virtual_Boy",
             ["pokemonmini"] = "Nintendo_-_Pokemon_Mini",
-            ["psx"] = "Sony_-_PlayStation",
+            ["ps"] = "Sony_-_PlayStation",
             ["ps2"] = "Sony_-_PlayStation_2",
             ["ps3"] = "Sony_-_PlayStation_3",
             ["ps4"] = "Sony_-_PlayStation_4",
