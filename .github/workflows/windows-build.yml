@@ -171,12 +171,6 @@ jobs:
       - name: Create clean package layout
         shell: pwsh
         run: |
-          @'
-          Game Metadata Manager
-          Windows x64 self-contained application.
-          Double-click GMM.exe to launch.
-          Keep the complete App folder next to the launcher.
-          '@ | Set-Content -Path "publish/使用说明.txt" -Encoding UTF8
           New-Item -ItemType Directory -Force -Path "publish/conf", "publish/GameData", "publish/RomNameCN" | Out-Null
           Copy-Item -Path "bundled-datasets/RomNameCN/*.csv" -Destination "publish/RomNameCN/" -Force
           New-Item -ItemType File -Force -Path "publish/conf/.keep", "publish/GameData/.keep" | Out-Null
@@ -236,6 +230,9 @@ jobs:
             }
             foreach ($required in @("GMM.exe", "App/GameMetadataManager.exe", "conf/.keep", "GameData/.keep")) {
               if (-not $archiveNames.Contains($required)) { throw "Release ZIP is missing required package entry: $required" }
+            }
+            if ($archiveNames.Contains("使用说明.txt")) {
+              throw "Release ZIP must not contain 使用说明.txt."
             }
           }
           finally { $archive.Dispose() }
