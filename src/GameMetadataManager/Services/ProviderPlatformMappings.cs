@@ -155,7 +155,7 @@ internal static class ProviderPlatformMappings
             ["psp"] = ["PlayStation Portable"], ["psvita"] = ["PlayStation Vita", "PS Vita"],
             ["megadrive"] = ["Mega Drive", "Genesis"], ["mastersystem"] = ["Master System"],
             ["gamegear"] = ["Game Gear"], ["saturn"] = ["Sega Saturn"],
-            ["dreamcast"] = ["Dreamcast", "Sega Dreamcast"], ["naomi"] = ["Sega NAOMI", "Sega Naomi"],
+            ["dreamcast"] = ["Dreamcast", "Sega Dreamcast"],
             ["segacd"] = ["Sega CD"], ["32x"] = ["Sega 32X"], ["switch"] = ["Nintendo Switch"],
             ["wii"] = ["Nintendo Wii", "Wii"], ["wiiu"] = ["Wii U"],
             ["neogeo"] = ["Neo Geo"], ["neogeocd"] = ["Neo Geo CD"],
@@ -173,7 +173,7 @@ internal static class ProviderPlatformMappings
             ["ngp"] = ["Neo Geo Pocket"], ["ngpc"] = ["Neo Geo Pocket Color"],
             ["colecovision"] = ["ColecoVision"], ["intellivision"] = ["Intellivision"],
             ["vectrex"] = ["Vectrex"], ["xbox"] = ["Xbox"], ["xbox360"] = ["Xbox 360"],
-            ["arcade"] = ["Arcade"]
+            ["arcade"] = ["Arcade", "Sega NAOMI", "Sega NAOMI 2", "Sega NAOMI GD-ROM", "Sammy Atomiswave"]
         };
 
     private static readonly IReadOnlyDictionary<string, string[]> LaunchBoxAliases =
