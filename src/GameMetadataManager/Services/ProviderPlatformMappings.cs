@@ -13,8 +13,8 @@ internal static class ProviderPlatformMappings
         {
             ["megadrive"] = "1",
             ["mastersystem"] = "2",
-            ["nes"] = "3",
-            ["snes"] = "4",
+            ["fc"] = "3",
+            ["sfc"] = "4",
             ["gb"] = "9",
             ["gbc"] = "10",
             ["gba"] = "12",
@@ -47,12 +47,12 @@ internal static class ProviderPlatformMappings
             ["gc"] = ["2"], ["j2me"] = ["5018"], ["mastersystem"] = ["35"],
             ["megadrive"] = ["18", "36"], ["msx"] = ["4929"], ["n64"] = ["3"],
             ["nds"] = ["8"], ["neogeo"] = ["24"], ["neogeocd"] = ["4956"],
-            ["ngp"] = ["4922"], ["ngpc"] = ["4923"], ["nes"] = ["7"],
+            ["ngp"] = ["4922"], ["ngpc"] = ["4923"], ["fc"] = ["7"],
             ["odyssey2"] = ["4927"], ["pcengine"] = ["34"], ["pcenginecd"] = ["4955"],
             ["ps2"] = ["11"], ["ps3"] = ["12"], ["ps4"] = ["4919"], ["psp"] = ["13"],
             ["psvita"] = ["39"], ["psx"] = ["10"], ["pokemonmini"] = ["4957"],
-            ["saturn"] = ["17"], ["scummvm"] = ["1"], ["segacd"] = ["21"],
-            ["snes"] = ["6"], ["switch"] = ["4971"], ["32x"] = ["33"],
+            ["saturn"] = ["17"], ["scummvm"] = ["1"], ["megacd"] = ["21"],
+            ["sfc"] = ["6"], ["switch"] = ["4971"], ["sega32x"] = ["33"],
             ["vic20"] = ["4945"], ["vectrex"] = ["4939"], ["virtualboy"] = ["4918"],
             ["wii"] = ["9"], ["wiiu"] = ["38"], ["wonderswan"] = ["4925"],
             ["wonderswancolor"] = ["4926"], ["xbox"] = ["14"], ["xbox360"] = ["15"],
@@ -68,12 +68,12 @@ internal static class ProviderPlatformMappings
             ["atarijaguar"] = "17", ["atarist"] = "24", ["c64"] = "27",
             ["vic20"] = "43", ["cdimono1"] = "73", ["colecovision"] = "29",
             ["intellivision"] = "30", ["odyssey2"] = "78", ["vectrex"] = "37",
-            ["nes"] = "22", ["snes"] = "15", ["n64"] = "9", ["gc"] = "14",
+            ["fc"] = "22", ["sfc"] = "15", ["n64"] = "9", ["gc"] = "14",
             ["wii"] = "82", ["wiiu"] = "132", ["switch"] = "203",
             ["gb"] = "10", ["gbc"] = "11", ["gba"] = "12", ["nds"] = "44",
             ["3ds"] = "101", ["virtualboy"] = "38", ["gamegear"] = "25",
             ["megadrive"] = "16", ["mastersystem"] = "26", ["saturn"] = "23",
-            ["dreamcast"] = "8", ["segacd"] = "20", ["32x"] = "21",
+            ["dreamcast"] = "8", ["megacd"] = "20", ["sega32x"] = "21",
             ["psx"] = "6", ["ps2"] = "7", ["ps3"] = "81", ["ps4"] = "141",
             ["psp"] = "46", ["psvita"] = "105", ["xbox"] = "13", ["xbox360"] = "69",
             ["neogeo"] = "36", ["neogeocd"] = "54", ["pcengine"] = "40",
@@ -86,8 +86,8 @@ internal static class ProviderPlatformMappings
     private static readonly IReadOnlyDictionary<string, string[]> ScreenScraperAliases =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nes"] = ["Nintendo NES", "NES"],
-            ["snes"] = ["Super Nintendo Entertainment System", "SNES"],
+            ["fc"] = ["Nintendo NES", "NES"],
+            ["sfc"] = ["Super Nintendo Entertainment System", "SNES"],
             ["nds"] = ["Nintendo DS"], ["n64"] = ["Nintendo 64"],
             ["gc"] = ["GameCube", "Nintendo GameCube"],
             ["wii"] = ["Nintendo Wii", "Wii"],
@@ -107,8 +107,8 @@ internal static class ProviderPlatformMappings
     private static readonly IReadOnlyDictionary<string, string[]> TheGamesDbAliases =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nes"] = ["Nintendo NES", "NES"],
-            ["snes"] = ["Super Nintendo Entertainment System", "SNES"],
+            ["fc"] = ["Nintendo NES", "NES"],
+            ["sfc"] = ["Super Nintendo Entertainment System", "SNES"],
             ["n64"] = ["Nintendo 64"], ["gc"] = ["GameCube", "Nintendo GameCube"],
             ["nds"] = ["Nintendo DS"], ["3ds"] = ["Nintendo 3DS", "3DS"],
             ["gb"] = ["Game Boy"], ["gbc"] = ["Game Boy Color"], ["gba"] = ["Game Boy Advance"],
@@ -119,7 +119,7 @@ internal static class ProviderPlatformMappings
             ["megadrive"] = ["Sega Genesis", "Mega Drive", "Genesis"],
             ["mastersystem"] = ["Sega Master System"], ["gamegear"] = ["Sega Game Gear"],
             ["saturn"] = ["Sega Saturn"], ["dreamcast"] = ["Sega Dreamcast"],
-            ["segacd"] = ["Sega CD", "Mega-CD"], ["32x"] = ["Sega 32X"],
+            ["megacd"] = ["Sega CD", "Mega-CD"], ["sega32x"] = ["Sega 32X"],
             ["wii"] = ["Nintendo Wii", "Wii"],
             ["switch"] = ["Nintendo Switch"], ["wiiu"] = ["Wii U", "Nintendo Wii U"],
             ["arcade"] = ["Arcade", "Arcade Systems", "Sega Naomi", "Sega NAOMI 2", "Sega NAOMI GD-ROM", "Sammy Atomiswave"], ["neogeo"] = ["Neo Geo", "SNK Neo Geo"],
@@ -145,8 +145,8 @@ internal static class ProviderPlatformMappings
     private static readonly IReadOnlyDictionary<string, string[]> IgdbAliases =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nes"] = ["Nintendo Entertainment System", "Nintendo NES"],
-            ["snes"] = ["Super Nintendo Entertainment System", "SNES"],
+            ["fc"] = ["Nintendo Entertainment System", "Nintendo NES"],
+            ["sfc"] = ["Super Nintendo Entertainment System", "SNES"],
             ["n64"] = ["Nintendo 64"], ["gc"] = ["Nintendo GameCube", "GameCube"],
             ["nds"] = ["Nintendo DS"], ["3ds"] = ["Nintendo 3DS"],
             ["gb"] = ["Game Boy"], ["gbc"] = ["Game Boy Color"], ["gba"] = ["Game Boy Advance"],
@@ -156,7 +156,7 @@ internal static class ProviderPlatformMappings
             ["megadrive"] = ["Mega Drive", "Genesis"], ["mastersystem"] = ["Master System"],
             ["gamegear"] = ["Game Gear"], ["saturn"] = ["Sega Saturn"],
             ["dreamcast"] = ["Dreamcast", "Sega Dreamcast"],
-            ["segacd"] = ["Sega CD"], ["32x"] = ["Sega 32X"], ["switch"] = ["Nintendo Switch"],
+            ["megacd"] = ["Sega CD"], ["sega32x"] = ["Sega 32X"], ["switch"] = ["Nintendo Switch"],
             ["wii"] = ["Nintendo Wii", "Wii"], ["wiiu"] = ["Wii U"],
             ["neogeo"] = ["Neo Geo"], ["neogeocd"] = ["Neo Geo CD"],
             ["pcengine"] = ["PC Engine", "TurboGrafx-16"], ["pcenginecd"] = ["TurboGrafx CD"],
@@ -179,8 +179,8 @@ internal static class ProviderPlatformMappings
     private static readonly IReadOnlyDictionary<string, string[]> LaunchBoxAliases =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nes"] = ["Nintendo Entertainment System", "Nintendo NES"],
-            ["snes"] = ["Super Nintendo Entertainment System", "Super Nintendo", "SNES"],
+            ["fc"] = ["Nintendo Entertainment System", "Nintendo NES"],
+            ["sfc"] = ["Super Nintendo Entertainment System", "Super Nintendo", "SNES"],
             ["n64"] = ["Nintendo 64"], ["gc"] = ["Nintendo GameCube", "GameCube"],
             ["wii"] = ["Nintendo Wii", "Wii"], ["wiiu"] = ["Nintendo Wii U", "Wii U"],
             ["switch"] = ["Nintendo Switch"],
@@ -193,6 +193,7 @@ internal static class ProviderPlatformMappings
             ["mastersystem"] = ["Sega Master System", "Master System"],
             ["gamegear"] = ["Sega Game Gear", "Game Gear"],
             ["pcengine"] = ["TurboGrafx-16", "PC Engine"],
+            ["megacd"] = ["Sega CD", "Mega-CD"], ["sega32x"] = ["Sega 32X"],
             ["megacd"] = ["Sega CD", "Mega-CD"], ["sega32x"] = ["Sega 32X"]
         };
 
@@ -230,7 +231,7 @@ internal static class ProviderPlatformMappings
     private static readonly IReadOnlyDictionary<string, string[]> MobyGamesAliases =
         new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nes"] = ["NES"], ["snes"] = ["SNES", "Super Nintendo Entertainment System"],
+            ["fc"] = ["NES"], ["sfc"] = ["SNES", "Super Nintendo Entertainment System"],
             ["gb"] = ["Game Boy"], ["gbc"] = ["Game Boy Color"], ["gba"] = ["Game Boy Advance"],
             ["n64"] = ["Nintendo 64"], ["gc"] = ["GameCube"], ["nds"] = ["Nintendo DS"],
             ["3ds"] = ["Nintendo 3DS"], ["psx"] = ["PlayStation"], ["ps2"] = ["PlayStation 2"],
@@ -253,7 +254,7 @@ internal static class ProviderPlatformMappings
             ["pokemonmini"] = ["Pokémon mini"], ["odyssey2"] = ["Magnavox Odyssey 2"],
             ["colecovision"] = ["ColecoVision"], ["intellivision"] = ["Intellivision"],
             ["vectrex"] = ["Vectrex"], ["saturn"] = ["SEGA Saturn"],
-            ["dreamcast"] = ["Dreamcast"], ["segacd"] = ["SEGA CD"], ["32x"] = ["SEGA 32X"],
+            ["dreamcast"] = ["Dreamcast"], ["megacd"] = ["SEGA CD"], ["sega32x"] = ["SEGA 32X"],
             ["wii"] = ["Wii", "Nintendo Wii"], ["wiiu"] = ["Wii U"],
             ["xbox"] = ["Xbox"], ["xbox360"] = ["Xbox 360"], ["arcade"] = ["Arcade"]
         };
@@ -313,6 +314,8 @@ internal static class ProviderPlatformMappings
             "ps3" => "Sony PlayStation 3",
             "ps4" => "Sony PlayStation 4",
             "megadrive" => "Sega Genesis",
+            "megacd" => "Sega CD",
+            "sega32x" => "Sega 32X",
             "megacd" => "Sega CD",
             "sega32x" => "Sega 32X",
             "mastersystem" => "Sega Master System",
