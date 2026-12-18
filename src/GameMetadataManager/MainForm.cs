@@ -1294,7 +1294,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ["Mega Drive"] = "megadrive",
             ["Sega Mega Drive"] = "megadrive",
             ["Sega Genesis"] = "megadrive",
-            ["PS"] = "psx",
+            ["PS"] = "ps",
             ["PSX"] = "psx",
             ["PlayStation"] = "psx",
             ["PSV"] = "psvita",
