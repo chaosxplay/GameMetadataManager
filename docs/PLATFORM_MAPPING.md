@@ -162,8 +162,8 @@
 | `scummvm` | ScummVM Game Engine | `scummvm` | `scummvm` | — | 1 | — |
 | `scv` | Epoch Super Cassette Vision | `scv` | `scv` | — | — | — |
 | `sega32x` | Sega Mega Drive 32X | `sega32x` | `megadrive32x` | — | — | — |
-| `sega32xjp` | Sega Super 32X | `sega32xjp` | `megadrive32x` | — | — | — |
-| `sega32xna` | Sega Genesis 32X | `sega32xna` | `megadrive32x` | — | — | — |
+| `sega32xjp` | Sega Super 32X | `sega32x` | `megadrive32x` | — | — | — |
+| `sega32xna` | Sega Genesis 32X | `sega32x` | `megadrive32x` | — | — | — |
 | `segacd` | Sega CD | `segacd` | `megacd` | — | — | — |
 | `sfc` | Nintendo SFC (Super Famicom) | `snes` | `sfc` | — | — | — |
 | `sg-1000` | Sega SG-1000 | `sg-1000` | `sg-1000` | — | — | — |
@@ -221,7 +221,6 @@
 
 | GMM canonical ID | ES-DE 名称 | ES-DE 目录 | ScreenScraper ID | TheGamesDB ID | MobyGames ID |
 |---|---|---|---|---|---|
-| `megadrive32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | — | 33 | 21 |
 | `3do` | 3DO Interactive Multiplayer | `3do` | — | 25 | 35 |
 | `3ds` | Nintendo 3DS | `n3ds` | 17 | — | 101 |
 | `adam` | Coleco Adam | `adam` | — | — | — |
