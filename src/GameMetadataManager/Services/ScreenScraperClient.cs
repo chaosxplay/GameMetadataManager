@@ -137,10 +137,10 @@ public sealed class ScreenScraperClient : IDisposable
         if (platform is null)
             throw new InvalidOperationException(GameMetadataManager.UiText.Format("ScreenScraperClient_Message_007", platformId));
 
-        // Keep the same authoritative platform IDs used by Skyscraper's ScreenScraper module.
-        if (ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var knownId)) return knownId;
-
         var systems = await GetCachedSystemsAsync(credentials, cancellationToken);
+        var unifiedPlatforms = UnifiedPlatformDatabase.Build(systems);
+        if (unifiedPlatforms.TryGetScreenScraperId(platform.Id, out var unifiedSystemId))
+            return unifiedSystemId;
         var exactName = ProviderPlatformMappings.NormalizeName(platform.DisplayName);
         var exactMatches = systems
             .Where(system => ProviderPlatformMappings.NormalizeName(system.Name) == exactName)
@@ -154,6 +154,7 @@ public sealed class ScreenScraperClient : IDisposable
                 GameMetadataManager.UiText.Format("ScreenScraperClient_Message_008", platform.DisplayName));
 
         var aliases = ProviderPlatformMappings.GetAliases("ScreenScraper", platform.Id, platform.DisplayName)
+            .Concat(EsDeSystemCatalog.GetScreenScraperAliases(platform.Id))
             .Select(ProviderPlatformMappings.NormalizeName)
             .Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
