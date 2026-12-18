@@ -316,8 +316,6 @@ internal static class ProviderPlatformMappings
             "megadrive" => "Sega Genesis",
             "megacd" => "Sega CD",
             "sega32x" => "Sega 32X",
-            "megacd" => "Sega CD",
-            "sega32x" => "Sega 32X",
             "mastersystem" => "Sega Master System",
             "pcengine" => "TurboGrafx-16",
             _ => fallbackName
