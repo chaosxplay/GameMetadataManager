@@ -2,7 +2,7 @@ namespace GameMetadataManager.Domain;
 
 public sealed record PlatformDefinition(string Id, string DisplayName, string[] Extensions)
 {
-    public static IReadOnlyList<PlatformDefinition> All { get; } =
+    private static IReadOnlyList<PlatformDefinition> BuiltIn { get; } =
     [
         new("nes", "Nintendo Entertainment System", [".nes", ".unf", ".unif"]),
         new("snes", "Super Nintendo", [".sfc", ".smc"]),
@@ -80,4 +80,6 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("j2me", "Java Mobile Games", [".jar"]),
         new("android", "Android Games", [".apk"])
     ];
+
+    public static IReadOnlyList<PlatformDefinition> All { get; } = EsDeSystemCatalog.Extend(BuiltIn);
 }
