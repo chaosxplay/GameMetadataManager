@@ -138,6 +138,30 @@ public sealed class ScreenScraperClient : IDisposable
             throw new InvalidOperationException(GameMetadataManager.UiText.Format("ScreenScraperClient_Message_007", platformId));
 
         var systems = await GetCachedSystemsAsync(credentials, cancellationToken);
+        if (platform.Id.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+        {
+            // An ES-DE arcade folder is intentionally a mixed-system collection.
+            // Include the ScreenScraper arcade root and every descendant system.
+            var arcadeRootId = ProviderPlatformMappings.TryGetScreenScraperId("arcade", out var configuredArcadeId)
+                ? configuredArcadeId : "75";
+            var systemsById = systems.GroupBy(item => item.Id, StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            var childrenByParent = systems.GroupBy(item => item.ParentId ?? "", StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.Select(item => item.Id).ToArray(), StringComparer.Ordinal);
+            var arcadeIds = new HashSet<string>(StringComparer.Ordinal) { arcadeRootId };
+            var pending = new Queue<string>();
+            pending.Enqueue(arcadeRootId);
+            while (pending.Count > 0)
+            {
+                var parentId = pending.Dequeue();
+                if (!childrenByParent.TryGetValue(parentId, out var children)) continue;
+                foreach (var childId in children)
+                    if (arcadeIds.Add(childId)) pending.Enqueue(childId);
+            }
+            var resolvedArcadeIds = arcadeIds.Where(systemsById.ContainsKey).ToArray();
+            if (resolvedArcadeIds.Length > 0)
+                return string.Join(",", resolvedArcadeIds);
+        }
         var unifiedPlatforms = UnifiedPlatformDatabase.Build(systems);
         if (unifiedPlatforms.TryGetScreenScraperId(platform.Id, out var unifiedSystemId))
             return unifiedSystemId;
@@ -205,6 +229,19 @@ public sealed class ScreenScraperClient : IDisposable
         string systemId,
         CancellationToken cancellationToken = default)
     {
+        var requestedSystemIds = (systemId ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.Ordinal).ToArray();
+        if (requestedSystemIds.Length > 1)
+        {
+            foreach (var candidateSystemId in requestedSystemIds)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var candidate = await LookupGameAsync(credentials, game, candidateSystemId, cancellationToken);
+                if (candidate is not null)
+                    return candidate with { MatchedSystemId = candidateSystemId };
+            }
+            return null;
+        }
         if (string.IsNullOrWhiteSpace(systemId))
             throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0807"), nameof(systemId));
         if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
@@ -346,6 +383,23 @@ public sealed class ScreenScraperClient : IDisposable
         string? systemId = null,
         CancellationToken cancellationToken = default)
     {
+        var requestedSystemIds = (systemId ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.Ordinal).ToArray();
+        if (requestedSystemIds.Length > 1)
+        {
+            var combined = new List<ScreenScraperGame>();
+            foreach (var candidateSystemId in requestedSystemIds)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var candidates = await SearchGamesAsync(credentials, searchTerm, candidateSystemId, cancellationToken);
+                combined.AddRange(candidates.Select(candidate => candidate with { MatchedSystemId = candidateSystemId }));
+            }
+            return combined.GroupBy(candidate => candidate.Id, StringComparer.Ordinal)
+                .Select(group => group.First())
+                .OrderBy(game => RegionVersionPriority.GetRank(_settings, "ScreenScraper", game.CountryVersion, game.LanguageVersion))
+                .ThenBy(game => game.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToArray();
+        }
         if (string.IsNullOrWhiteSpace(searchTerm))
             throw new ArgumentException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_012"), nameof(searchTerm));
 
@@ -1077,7 +1131,7 @@ public sealed record ScreenScraperGame(
     IReadOnlyList<ScreenScraperMediaAsset> MediaAssets,
     string CountryVersion = "", string LanguageVersion = "",
     string MatchMethod = "", string MatchedTitle = "", double MatchScore = 0d,
-    double RunnerUpScore = 0d);
+    double RunnerUpScore = 0d, string? MatchedSystemId = null);
 
 public enum ScreenScraperMediaKind { Image, Video, Manual }
 
