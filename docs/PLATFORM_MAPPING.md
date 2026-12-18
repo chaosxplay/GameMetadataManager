@@ -152,7 +152,7 @@
 | `ps4` | Sony PlayStation 4 | `ps4` | `ps4` | — | 4919 | 141 |
 | `psp` | Sony PlayStation Portable | `psp` | `psp` | 61 | 13 | 46 |
 | `psvita` | Sony PlayStation Vita | `psvita` | `psvita` | — | 39 | 105 |
-| `psx` | Sony PlayStation | `psx` | `psx` | 57 | 10 | 6 |
+| `psx` | Sony PlayStation | `psx` | `ps` | 57 | 10 | 6 |
 | `pv1000` | Casio PV-1000 | `pv1000` | `pv1000` | — | — | — |
 | `quake` | Quake | `pc`, `pcwindows` | `pc` | — | — | — |
 | `samcoupe` | MGT SAM Coupé | `samcoupe` | `samcoupe` | — | — | — |
@@ -321,7 +321,7 @@
 | `psp` | Sony PlayStation Portable | `psp` | 61 | 13 | 46 |
 | `pspminis` | — | — | — | — | — |
 | `psvita` | Sony PlayStation Vita | `psvita` | — | 39 | 105 |
-| `psx` | Sony PlayStation | `psx` | 57 | 10 | 6 |
+| `ps` | Sony PlayStation | `psx` | 57 | 10 | 6 |
 | `pv1000` | Casio PV-1000 | `pv1000` | — | — | — |
 | `samcoupe` | MGT SAM Coupé | `samcoupe` | — | — | — |
 | `satellaview` | Nintendo Satellaview | `satellaview` | — | — | — |
@@ -382,13 +382,14 @@
 | `sfc` | `sfc`、`snes`、`snesna` |
 | `sega32x` | `sega32x`、`sega32xjp`、`sega32xna` |
 | `symbian` | `symbian`、`ngage` |
+| `ps` | `ps`、`psx`、`ps1` |
 
 以上是 GMM 内部规范键，不会改变 ES-DE 原始目录名或 platform tag；它们仍会在清单中分别保留，以便识别 ROM 目录和追踪来源。
 
 ## 5. 资料源 ID 与名称匹配规则
 
 ### ScreenScraper
-- 静态 ID 以第 2、3 节为准；例如 `fc` 对应原 NES 系统 ID `3`，`sfc` 对应原 SNES 系统 ID `4`，`arcade` 继续使用通用街机系统 ID `75`。
+- 静态 ID 以第 2、3 节为准；例如 `fc` 对应原 NES 系统 ID `3`，`sfc` 对应原 SNES 系统 ID `4`，`ps` 对应原 PlayStation 系统 ID `57`，`arcade` 继续使用通用街机系统 ID `75`。
 - 其他平台可利用 GMM 显示名、ES-DE 目录名、完整名称、唯一 tag 和 ScreenScraper 专用别名，与运行时系统清单进行名称匹配；只有唯一匹配才采用。
 - 混合街机目录继续使用既有单系统查询顺序（Hash 优先、文件名 fallback），不对所有街机硬件系统进行 fan-out 请求。
 
