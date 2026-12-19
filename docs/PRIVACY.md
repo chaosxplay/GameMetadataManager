@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-12-17
+Last updated: 2026-12-19
 
 Game Metadata Manager (GMM) is a portable Windows desktop application for scanning ROM directories, retrieving game metadata and media, editing provider-specific game lists, and optionally translating game descriptions. This policy describes the application's local data handling and network activity.
 
@@ -12,7 +12,7 @@ GMM does not include advertising, analytics, or telemetry features. It does not 
 
 GMM connects to third-party services when the user invokes a feature that requires the connection. Depending on the selected provider and operation, requests may include a game title, ROM filename, platform identifier, ROM hash, provider-specific game ID, API credential, or requested media URL. The exact information varies by provider.
 
-- **ScreenScraper:** Account tests, game searches, and media downloads communicate with the ScreenScraper API. Depending on the operation, requests can include the user's ScreenScraper account credentials, GMM application developer credentials, platform/system identifiers, ROM filename, file size, and ROM hashes (CRC32, MD5, and SHA-1). Media is downloaded from the URLs returned by the service. ScreenScraper's own privacy policy and terms apply.
+- **ScreenScraper:** Account tests, game searches, and media downloads communicate with the ScreenScraper API. Depending on the operation, requests can include the user's ScreenScraper account credentials, GMM application developer credentials, platform/system identifiers, ROM filename, file size, and ROM hashes (CRC32, MD5, and SHA-1). Media is downloaded from the URLs returned by the service. For ZIP ROMs, ScreenScraper retains its archive-level ZIP hash/size behavior. ScreenScraper's own privacy policy and terms apply.
 - **TheGamesDB:** Game searches and media requests can send the search title, selected TheGamesDB platform identifier, and the user's TheGamesDB API key. The API key is stored locally using Windows DPAPI.
 - **LaunchBox:** GMM retrieves LaunchBox's public metadata database archive and associated media. Requests are made to LaunchBox's metadata and image hosting services. The local ROM/game title is used to identify a matching entry; the ROM file itself is not uploaded.
 - **ArcadeDB (Arcade Italia Arcade Database):** When scraping a supported arcade ROM, GMM sends its MAME ROM-set short name (the ROM filename without its extension) to the ArcadeDB scraper service. No user API key is required. This provider is intended for compatible MAME arcade ROM sets, not general home-console ROMs.
@@ -28,14 +28,14 @@ Provider coverage, API behavior, request limits, and privacy terms are controlle
 
 ## ROM files are not uploaded for normal lookup
 
-GMM's normal metadata lookup workflow sends identifiers such as filenames, titles, platform IDs, and (where supported) ROM hashes. It does not upload the ROM file contents as part of the documented title/hash lookup process. Media downloads retrieve files from the selected provider's hosting service.
+GMM's normal metadata lookup workflow sends identifiers such as filenames, titles, platform IDs, and (where supported) ROM hashes. ZIP archives are inspected locally without extracting files into the ROM directory: the outer archive filename is the primary title, and a single contained ROM may be used as a fallback. For providers using the shared hash path, a single-ROM ZIP may be hashed as its decompressed payload; multi-file sets retain archive-level identity. ScreenScraper keeps its existing archive-level ZIP hash/size behavior. GMM does not upload ROM file contents as part of the documented title/hash lookup process. Media downloads retrieve files from the selected provider's hosting service.
 
 ## Local data and credentials
 
 - Application settings, provider preferences, logs, game metadata, downloaded media, and XML backups are stored locally in the GMM data folders.
 - User-provided service credentials and proxy passwords are protected with Windows Data Protection API (DPAPI) for the current Windows user profile. They are not designed to be portable between different Windows user accounts.
 - ScreenScraper application developer credentials used by official builds are injected during the GitHub Actions build. Because those credentials are included in a distributed desktop application, a determined user may extract them. They must not be treated as confidential client-side secrets.
-- The RomNameCN CSV datasets and MAME machine-name index are bundled with the application/package. RomNameCN matching is performed locally; GMM does not download or update RomNameCN data at runtime.
+- The RomNameCN CSV datasets and MAME machine-name index are bundled with the application/package. RomNameCN matching is performed locally; GMM does not download or update RomNameCN data at runtime. Arcade title matching reads the bundled `arcade.csv` dataset locally.
 - GMM does not automatically synchronize metadata or translations between different providers. Each provider's game list and media remain separate.
 
 Users control local files and may remove them manually. Deleting the application folder also deletes data stored only in that folder, unless it has been backed up elsewhere.

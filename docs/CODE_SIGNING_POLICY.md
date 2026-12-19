@@ -2,6 +2,9 @@
 
 ## Status
 
+**Documentation reviewed:** 2026-12-19  
+**Latest stable release at review:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
+
 GMM uses **Sigstore keyless signing** for official Windows x64 GitHub Release archives. The signing workflow uses GitHub Actions OIDC to obtain a short-lived certificate from Fulcio and records the signing event in the Sigstore transparency log (Rekor).
 
 Sigstore signing is separate from Windows Authenticode code signing. It provides verifiable artifact integrity, signer/workflow identity, and build provenance, but it does **not** cause Windows SmartScreen to treat GMM executables as Authenticode-signed or as having established publisher reputation.

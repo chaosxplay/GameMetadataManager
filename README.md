@@ -11,6 +11,7 @@
 - **当前稳定版本：** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
 - **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
 - **完整发行说明：** [v1.1.1 简体中文 / English](docs/releases/v1.1.1.md)
+- **开发与架构文档：** [开发指南](docs/DEVELOPMENT.md) · [软件架构](docs/ARCHITECTURE.md) · [平台映射](docs/PLATFORM_MAPPING.md)
 - **运行平台：** Windows x64
 - **技术：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
@@ -154,6 +155,7 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 - **Latest stable release:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
 - **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
 - **Release notes:** [v1.1.1 — Simplified Chinese / English](docs/releases/v1.1.1.md)
+- **Development and architecture:** [Development Guide](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)

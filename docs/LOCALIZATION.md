@@ -41,12 +41,17 @@ Do not renumber or manually edit `Legacy_####` keys. New strings must use semant
 - exact source/English key parity;
 - missing or unknown keys in other language resources;
 - every legacy-map entry points to the matching source and English resource;
-- every literal `UiText.Get` / `UiText.Format` call references an existing key;\n- every `UiText.Format` resource uses the same numbered placeholders in Simplified Chinese, English, and Traditional Chinese.
+- every literal `UiText.Get` / `UiText.Format` call references an existing key;
+- every `UiText.Format` resource uses the same numbered placeholders in Simplified Chinese, English, and Traditional Chinese.
 
 A missing English translation fails CI, so a feature cannot be merged and released with an untranslated English resource. Traditional Chinese must include every semantic key. Only legacy compatibility strings may use automatic conversion, and CI reports their count.
 
 No online translation service, API key, paid service, or network request is used during localization validation or the build.
 
+
+## Platform selector categories
+
+The Game Scraping platform selector groups systems into eight families. Every visible category label must have a semantic resource key in Simplified Chinese, Traditional Chinese, and English. New ES-DE systems remain visible even when no explicit family mapping exists; unclassified systems are assigned to the default family. Category grouping must not alter platform canonical IDs or provider mappings.
 
 ## Preventing untranslated UI text
 
