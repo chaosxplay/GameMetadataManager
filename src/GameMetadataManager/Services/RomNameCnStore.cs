@@ -39,7 +39,7 @@ public sealed class RomNameCnStore
             ["wsc"] = CsvFiles[27], ["wonderswancolor"] = CsvFiles[27], ["ngp"] = CsvFiles[28], ["ngpc"] = CsvFiles[29]
         };
 
-    private static readonly string[] ArcadeCsvFiles = ["arcade.csv", "cps1.csv", "cps2.csv", "cps3.csv"];
+    private static readonly string[] ArcadeCsvFiles = ["arcade.csv"];
 
     public static IReadOnlyList<string> GetCsvFileNames(string platformId) =>
         platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase)
@@ -130,19 +130,51 @@ public sealed class RomNameCnStore
     {
         var table = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         using var reader = new StringReader(File.ReadAllText(path, Encoding.UTF8));
-        _ = reader.ReadLine(); // Skyscraper GUI skips the CSV header.
+        var header = reader.ReadLine();
+        if (header is null) return table;
+
+        var columns = ParseCsvRow(header)
+            .Select(value => value.Trim().TrimStart('\uFEFF'))
+            .ToArray();
+        var mameNameIndex = Array.FindIndex(columns, value =>
+            value.Equals("MAME Name", StringComparison.OrdinalIgnoreCase));
+        var englishNameIndex = Array.FindIndex(columns, value =>
+            value.Equals("EN Name", StringComparison.OrdinalIgnoreCase));
+        var chineseNameIndex = Array.FindIndex(columns, value =>
+            value.Equals("CN Name", StringComparison.OrdinalIgnoreCase) ||
+            value.Equals("Name CN", StringComparison.OrdinalIgnoreCase));
+
+        // Arcade tables use MAME short name, English title, and Chinese title.
+        // Console tables use the regular two-column Name EN / Name CN format.
+        var isArcadeTable = mameNameIndex >= 0 && englishNameIndex >= 0 && chineseNameIndex >= 0;
+        var keyIndex = isArcadeTable ? mameNameIndex : 0;
+        var aliasIndex = isArcadeTable ? englishNameIndex : -1;
+        var valueIndex = chineseNameIndex >= 0 ? chineseNameIndex : 1;
+
         string? line;
         while ((line = reader.ReadLine()) is not null)
         {
             if (string.IsNullOrWhiteSpace(line)) continue;
             var fields = ParseCsvRow(line);
-            if (fields.Length < 2) continue;
-            var english = NormalizeRomNameKey(fields[0].TrimStart('\uFEFF'));
-            var chinese = fields[1].Trim();
-            if (english.Length > 0 && HasChinese(chinese))
-                table[english] = ToSimplifiedChinese(chinese);
+            if (fields.Length <= Math.Max(keyIndex, valueIndex) ||
+                (aliasIndex >= 0 && fields.Length <= aliasIndex)) continue;
+
+            var chinese = fields[valueIndex].Trim();
+            if (!HasChinese(chinese)) continue;
+            var mapped = ToSimplifiedChinese(chinese);
+
+            AddTableKey(table, fields[keyIndex], mapped);
+            if (aliasIndex >= 0)
+                AddTableKey(table, fields[aliasIndex], mapped);
         }
         return table;
+    }
+
+    private static void AddTableKey(Dictionary<string, string> table, string key, string chinese)
+    {
+        var normalized = NormalizeRomNameKey(key.TrimStart('\uFEFF'));
+        if (normalized.Length > 0)
+            table.TryAdd(normalized, chinese);
     }
 
     private static bool HasChinese(string value) => value.Any(c => c >= '\u3400' && c <= '\u9FFF');

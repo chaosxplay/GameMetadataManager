@@ -514,16 +514,38 @@ public sealed class GamelistXmlStore
 
     private static string ResolvePlatformId(string directory)
     {
-        var folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(directory));
-        var normalized = new string(folderName.Where(char.IsLetterOrDigit).ToArray());
-        var direct = PlatformDefinition.All.FirstOrDefault(platform =>
-            platform.Id.Equals(folderName, StringComparison.OrdinalIgnoreCase) ||
-            new string(platform.DisplayName.Where(char.IsLetterOrDigit).ToArray())
-                .Equals(normalized, StringComparison.OrdinalIgnoreCase));
-        if (direct is not null) return direct.Id;
-        var parent = Directory.GetParent(directory)?.Name ?? "";
-        return PlatformDefinition.All.FirstOrDefault(platform =>
-            platform.Id.Equals(parent, StringComparison.OrdinalIgnoreCase))?.Id ?? "unknown";
+        var current = Path.GetFullPath(directory);
+        while (!string.IsNullOrWhiteSpace(current))
+        {
+            var folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(current));
+            var normalized = new string(folderName.Where(char.IsLetterOrDigit).ToArray());
+            if (new[]
+                {
+                    "arcade", "atomiswave", "consolearcade", "cps", "cps1", "cps2", "cps3",
+                    "fba", "fbneo", "fbalpha", "finalburnalpha", "finalburnneo",
+                    "mame", "mameadvmame", "model2", "model3", "naomi", "naomi2",
+                    "naomigd", "neogeo", "pcarcade", "stv", "triforce", "typex",
+                    "hbmame", "raine"
+                }.Contains(normalized, StringComparer.OrdinalIgnoreCase) ||
+                normalized.StartsWith("mame", StringComparison.OrdinalIgnoreCase) ||
+                normalized.StartsWith("fbneo", StringComparison.OrdinalIgnoreCase) ||
+                normalized.StartsWith("fbalpha", StringComparison.OrdinalIgnoreCase))
+                return "arcade";
+
+            var direct = PlatformDefinition.All.FirstOrDefault(platform =>
+                platform.Id.Equals(folderName, StringComparison.OrdinalIgnoreCase) ||
+                new string(platform.DisplayName.Where(char.IsLetterOrDigit).ToArray())
+                    .Equals(normalized, StringComparison.OrdinalIgnoreCase));
+            if (direct is not null) return direct.Id;
+
+            var parent = Directory.GetParent(current)?.FullName;
+            if (string.IsNullOrWhiteSpace(parent) ||
+                parent.Equals(current, StringComparison.OrdinalIgnoreCase))
+                break;
+            current = parent;
+        }
+
+        return "unknown";
     }
 
     private static bool HasMetadataContent(XElement element) =>
