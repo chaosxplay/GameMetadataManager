@@ -1453,4 +1453,12 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Region_USA" xml:space="preserve"><value>USA</value></data>
   <data name="SourceSettings_Region_Other" xml:space="preserve"><value>Other</value></data>
   <data name="ProviderGamelist_NoMetadata" xml:space="preserve"><value>The {0} source did not return any game metadata, so no gamelist.xml will be created in that provider's folder.</value></data>
+  <data name="PlatformCategory_Arcade" xml:space="preserve"><value>Arcade Platforms</value></data>
+  <data name="PlatformCategory_Nintendo" xml:space="preserve"><value>Nintendo Platforms</value></data>
+  <data name="PlatformCategory_Sega" xml:space="preserve"><value>Sega Platforms</value></data>
+  <data name="PlatformCategory_Sony" xml:space="preserve"><value>Sony Platforms</value></data>
+  <data name="PlatformCategory_Microsoft" xml:space="preserve"><value>Microsoft Platforms</value></data>
+  <data name="PlatformCategory_OtherConsoles" xml:space="preserve"><value>Other Game Consoles</value></data>
+  <data name="PlatformCategory_Computers" xml:space="preserve"><value>Computers and Computing Platforms</value></data>
+  <data name="PlatformCategory_OtherEmerging" xml:space="preserve"><value>Other and Emerging Platforms</value></data>
 </root>
