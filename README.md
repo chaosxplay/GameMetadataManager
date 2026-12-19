@@ -16,7 +16,14 @@
 - **许可证：** [GNU GPL-3.0](LICENSE)
 - **作者：** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.1.1 更新重点\n\n- **街机中文名称匹配修复：** 正确解析 `MAME Name`、`EN Name`、`CN Name` 三列格式，街机统一使用包含 9,533 条 ROM 映射的 `RomNameCN/arcade.csv`；普通主机平台原有两列 CSV 格式保持兼容。\n- **街机资料目录隔离：** `cps1`、`cps2`、`cps3`、`mame`、`fbneo`、`neogeo` 等独立 ROM 集合分别保存到 `GameData/<目录名>`，同时保持资料来源查询使用统一的 arcade 平台标识。\n- **列表编辑自动刷新：** 首次刮削创建并保存 `gamelist.xml` 后，列表编辑页立即刷新。\n- **Gemini API Key 保存验证：** 保存后回读并验证 DPAPI 凭据；验证失败不会报告成功，日志不会记录 API Key。\n\n## 主要功能
+## v1.1.1 更新重点
+
+- **街机中文名称匹配修复：** 正确解析 `MAME Name`、`EN Name`、`CN Name` 三列格式，街机统一使用包含 9,533 条 ROM 映射的 `RomNameCN/arcade.csv`；普通主机平台原有两列 CSV 格式保持兼容。
+- **街机资料目录隔离：** `cps1`、`cps2`、`cps3`、`mame`、`fbneo`、`neogeo` 等独立 ROM 集合分别保存到 `GameData/<目录名>`，同时保持资料来源查询使用统一的 arcade 平台标识。
+- **列表编辑自动刷新：** 首次刮削创建并保存 `gamelist.xml` 后，列表编辑页立即刷新。
+- **Gemini API Key 保存验证：** 保存后回读并验证 DPAPI 凭据；验证失败不会报告成功，日志不会记录 API Key。
+
+## 主要功能
 
 - **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展平台别名与 ROM 扩展名识别。支持 ZIP 格式 ROM 容器，可根据压缩包内 ROM 文件扩展名辅助识别平台；读取压缩包内容时不会将 ROM 解压到原目录。
 - **多来源资料刮削：** 支持 ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw（Libretro Thumbnails）、SteamGridDB、Steam、GOG 和 GameTDB。不同来源提供的字段、媒体类别、平台覆盖和凭据要求各不相同。
@@ -152,7 +159,14 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 - **License:** [GNU GPL-3.0](LICENSE)
 - **Author:** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.1.1 Highlights\n\n- **Fixed arcade Chinese title matching:** Correctly parses the three-column `MAME Name`, `EN Name`, and `CN Name` CSV format. Arcade matching now uses `RomNameCN/arcade.csv` with 9,533 ROM mappings and supports both MAME short ROM names and English titles. The existing two-column console CSV format remains supported.\n- **Separated arcade metadata collections:** Independent `cps1`, `cps2`, `cps3`, `mame`, `fbneo`, and `neogeo` ROM folders store data under their corresponding `GameData/<folder-name>` directories while provider lookups retain the unified arcade platform identity.\n- **Automatic List Editor refresh:** The List Editor refreshes immediately after the first scrape creates and saves a `gamelist.xml`.\n- **Gemini API key save verification:** GMM reloads and verifies the DPAPI-protected credential after saving; failed verification is not reported as success, and the key is never written to logs.\n\n## Main Features
+## v1.1.1 Highlights
+
+- **Fixed arcade Chinese title matching:** Correctly parses the three-column `MAME Name`, `EN Name`, and `CN Name` CSV format. Arcade matching now uses `RomNameCN/arcade.csv` with 9,533 ROM mappings and supports both MAME short ROM names and English titles. The existing two-column console CSV format remains supported.
+- **Separated arcade metadata collections:** Independent `cps1`, `cps2`, `cps3`, `mame`, `fbneo`, and `neogeo` ROM folders store data under their corresponding `GameData/<folder-name>` directories while provider lookups retain the unified arcade platform identity.
+- **Automatic List Editor refresh:** The List Editor refreshes immediately after the first scrape creates and saves a `gamelist.xml`.
+- **Gemini API key save verification:** GMM reloads and verifies the DPAPI-protected credential after saving; failed verification is not reported as success, and the key is never written to logs.
+
+## Main Features
 
 - **ROM scanning and platform detection:** Scan ROM directories, identify platforms or select them manually, and process individual, selected, or all games. Platform aliases and recognized ROM extensions have been expanded. ZIP ROM containers are supported; GMM can infer a platform from contained ROM extensions when unambiguous and reads entries without extracting them into the ROM folder.
 - **Multi-source metadata scraping:** Supports ScreenScraper, TheGamesDB, LaunchBox, ArcadeDB, GitHub Raw (Libretro Thumbnails), SteamGridDB, Steam, GOG, and GameTDB. Provider fields, media categories, platform coverage, and credential requirements vary.
