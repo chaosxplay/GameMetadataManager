@@ -1557,9 +1557,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private static readonly HashSet<string> ArcadeRomFolderNames = new(StringComparer.OrdinalIgnoreCase)
     {
-        "arcade", "cps1", "cps2", "cps3", "mame", "fbneo", "fba", "fbalpha",
-        "finalburnalpha", "finalburnneo", "neogeo", "hbmame", "raine",
-        "model2", "model3", "naomi", "atomiswave"
+        // Names are normalized (letters/digits only) before lookup.
+        "arcade", "atomiswave", "consolearcade", "cps", "cps1", "cps2", "cps3",
+        "fba", "fbneo", "fbalpha", "finalburnalpha", "finalburnneo", "mame",
+        "mameadvmame", "model2", "model3", "naomi", "naomi2", "naomigd",
+        "neogeo", "pcarcade", "stv", "triforce", "typex", "hbmame", "raine"
     };
 
     private static bool TryGetArcadeRomFolderName(string folder, out string folderName)
