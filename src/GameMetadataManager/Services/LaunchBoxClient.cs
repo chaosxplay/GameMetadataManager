@@ -399,6 +399,44 @@ public sealed class LaunchBoxClient : IDisposable
                 Cache = SqliteCacheMode.Shared
             }.ToString());
         await connection.OpenAsync(cancellationToken);
+
+        // Resolve the canonical GMM platform against the actual LaunchBox
+        // database catalogue. ES-DE directory names and full names are
+        // aliases only; ambiguous aliases are never used to pick a platform.
+        var platformAliases = ProviderPlatformMappings.GetAliases(
+                "LaunchBox", game.PlatformId, platformDefinition?.DisplayName ?? game.PlatformId)
+            .Append(platform)
+            .Select(ProviderPlatformMappings.NormalizeName)
+            .Where(value => value.Length > 0)
+            .ToHashSet(StringComparer.Ordinal);
+        var availablePlatformNames = new List<string>();
+        await using (var platformCommand = connection.CreateCommand())
+        {
+            platformCommand.CommandText = "SELECT DISTINCT Platform FROM Games WHERE Platform IS NOT NULL AND Platform <> ''";
+            await using var platformReader = await platformCommand.ExecuteReaderAsync(cancellationToken);
+            while (await platformReader.ReadAsync(cancellationToken))
+            {
+                if (!platformReader.IsDBNull(0))
+                    availablePlatformNames.Add(platformReader.GetString(0));
+            }
+        }
+        var matchingPlatformNames = availablePlatformNames
+            .Where(name => platformAliases.Contains(ProviderPlatformMappings.NormalizeName(name)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (matchingPlatformNames.Length == 1)
+        {
+            platform = matchingPlatformNames[0];
+        }
+        else if (matchingPlatformNames.Length > 1)
+        {
+            var preferredName = matchingPlatformNames.FirstOrDefault(name =>
+                name.Equals(ProviderPlatformMappings.GetLaunchBoxName(
+                    game.PlatformId, platformDefinition?.DisplayName ?? game.PlatformId),
+                    StringComparison.OrdinalIgnoreCase));
+            if (preferredName is not null) platform = preferredName;
+        }
+
         LaunchBoxGame? match = null;
         var matchMethod = "";
         var matchedTitle = "";

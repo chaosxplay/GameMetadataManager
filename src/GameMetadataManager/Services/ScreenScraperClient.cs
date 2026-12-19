@@ -114,7 +114,7 @@ public sealed class ScreenScraperClient : IDisposable
             if (string.IsNullOrWhiteSpace(id)) continue;
             var name = ReadPreferredName(entry);
             if (string.IsNullOrWhiteSpace(name)) name = ReadText(entry, "nom");
-            results.Add(new ScreenScraperSystem(id, name, ReadText(entry, "parentid")));
+            results.Add(new ScreenScraperSystem(id, name, ReadText(entry, "parentid"), ReadAllNames(entry)));
         }
 
         if (results.Count == 0)
@@ -137,13 +137,14 @@ public sealed class ScreenScraperClient : IDisposable
         if (platform is null)
             throw new InvalidOperationException(GameMetadataManager.UiText.Format("ScreenScraperClient_Message_007", platformId));
 
-        // Keep the same authoritative platform IDs used by Skyscraper's ScreenScraper module.
-        if (ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var knownId)) return knownId;
-
         var systems = await GetCachedSystemsAsync(credentials, cancellationToken);
+        var unifiedPlatforms = UnifiedPlatformDatabase.Build(systems);
+        if (unifiedPlatforms.TryGetScreenScraperId(platform.Id, out var unifiedSystemId))
+            return unifiedSystemId;
         var exactName = ProviderPlatformMappings.NormalizeName(platform.DisplayName);
         var exactMatches = systems
-            .Where(system => ProviderPlatformMappings.NormalizeName(system.Name) == exactName)
+            .Where(system => ProviderPlatformMappings.NormalizeName(system.Name) == exactName ||
+                (system.AlternateNames?.Any(name => ProviderPlatformMappings.NormalizeName(name) == exactName) ?? false))
             .GroupBy(system => system.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
@@ -154,11 +155,13 @@ public sealed class ScreenScraperClient : IDisposable
                 GameMetadataManager.UiText.Format("ScreenScraperClient_Message_008", platform.DisplayName));
 
         var aliases = ProviderPlatformMappings.GetAliases("ScreenScraper", platform.Id, platform.DisplayName)
+            .Concat(EsDeSystemCatalog.GetScreenScraperAliases(platform.Id))
             .Select(ProviderPlatformMappings.NormalizeName)
             .Where(value => value.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
         var matches = systems
-            .Where(system => aliases.Contains(ProviderPlatformMappings.NormalizeName(system.Name)))
+            .Where(system => aliases.Contains(ProviderPlatformMappings.NormalizeName(system.Name)) ||
+                (system.AlternateNames?.Any(name => aliases.Contains(ProviderPlatformMappings.NormalizeName(name))) ?? false))
             .GroupBy(system => system.Id, StringComparer.Ordinal)
             .Select(group => group.First())
             .ToArray();
@@ -1067,7 +1070,7 @@ public sealed class ScreenScraperQuotaException(string message) : InvalidOperati
 public sealed record ScreenScraperQuota(
     int MaxRequestsPerMinute, int MaxRequestsPerDay, int MaxFailedRequestsPerDay,
     int RequestsToday, int FailedRequestsToday, int MaxThreads);
-public sealed record ScreenScraperSystem(string Id, string Name, string ParentId);
+public sealed record ScreenScraperSystem(string Id, string Name, string ParentId, string[]? AlternateNames = null);
 public sealed record ScreenScraperGame(
     string Id, string Name, string Developer, string Publisher, string Players,
     string Rating, string Synopsis, string ReleaseDate, string Genre, string[] AlternateNames,

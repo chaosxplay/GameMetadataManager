@@ -2,10 +2,10 @@ namespace GameMetadataManager.Domain;
 
 public sealed record PlatformDefinition(string Id, string DisplayName, string[] Extensions)
 {
-    public static IReadOnlyList<PlatformDefinition> All { get; } =
+    private static IReadOnlyList<PlatformDefinition> BuiltIn { get; } =
     [
-        new("nes", "Nintendo Entertainment System", [".nes", ".unf", ".unif"]),
-        new("snes", "Super Nintendo", [".sfc", ".smc"]),
+        new("fc", "Nintendo Family Computer / NES", [".nes", ".unf", ".unif"]),
+        new("sfc", "Super Famicom / Super Nintendo", [".sfc", ".smc"]),
         new("n64", "Nintendo 64", [".z64", ".n64", ".v64"]),
         new("gc", "Nintendo GameCube", [".iso", ".gcm", ".rvz", ".ciso", ".wbfs"]),
         new("wii", "Nintendo Wii", [".wbfs", ".wud", ".wux", ".rvz"]),
@@ -18,7 +18,7 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("3ds", "Nintendo 3DS", [".3ds", ".3dsx", ".cia", ".cxi", ".cci", ".bcci", ".zcci"]),
         new("virtualboy", "Nintendo Virtual Boy", [".vb", ".vboy"]),
         new("gameandwatch", "Game & Watch", [".mgw"]),
-        new("psx", "Sony PlayStation", [".cue", ".chd", ".pbp", ".iso", ".bin"]),
+        new("ps", "Sony PlayStation", [".cue", ".chd", ".pbp", ".iso", ".bin"]),
         new("ps2", "Sony PlayStation 2", [".iso", ".chd", ".cso", ".bin"]),
         new("ps3", "Sony PlayStation 3", [".iso", ".pkg", ".rap"]),
         new("ps4", "Sony PlayStation 4", [".pkg"]),
@@ -30,9 +30,8 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("gamegear", "Sega Game Gear", [".gg"]),
         new("saturn", "Sega Saturn", [".cue", ".chd", ".iso"]),
         new("dreamcast", "Sega Dreamcast", [".cdi", ".gdi", ".chd", ".cue"]),
-        new("segacd", "Sega CD / Mega-CD", [".cue", ".chd", ".iso"]),
-        new("32x", "Sega 32X", [".32x", ".bin"]),
-        new("naomi", "Sega Naomi", [".zip", ".7z", ".chd"]),
+        new("megacd", "Sega Mega-CD / Sega CD", [".cue", ".chd", ".iso"]),
+        new("megadrive32x", "Sega Mega Drive 32X", [".32x", ".bin"]),
         new("arcade", "Arcade", [".zip", ".7z"]),
         new("neogeo", "SNK Neo Geo", [".zip"]),
         new("neogeocd", "SNK Neo Geo CD", [".cue", ".chd", ".iso"]),
@@ -74,10 +73,12 @@ public sealed record PlatformDefinition(string Id, string DisplayName, string[] 
         new("uzebox", "Uzebox", [".uze"]),
         new("xbox", "Microsoft Xbox", [".iso", ".xiso"]),
         new("xbox360", "Microsoft Xbox 360", [".iso", ".xex"]),
-        new("ngage", "Nokia N-Gage", [".ngage", ".sis", ".jar", ".zip"]),
+        new("symbian", "Symbian / Nokia N-Gage", [".ngage", ".sis", ".jar", ".zip"]),
         new("prboom", "Doom (PrBoom)", [".wad", ".iwad", ".pwad", ".zip"]),
         new("tic80", "TIC-80", [".tic"]),
         new("j2me", "Java Mobile Games", [".jar"]),
         new("android", "Android Games", [".apk"])
     ];
+
+    public static IReadOnlyList<PlatformDefinition> All { get; } = EsDeSystemCatalog.Extend(BuiltIn);
 }

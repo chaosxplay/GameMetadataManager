@@ -28,8 +28,8 @@ public static class ArtworkSourceClient
     private static readonly IReadOnlyDictionary<string, string> LibretroRepositories =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nes"] = "Nintendo_-_Nintendo_Entertainment_System",
-            ["snes"] = "Nintendo_-_Super_Nintendo_Entertainment_System",
+            ["fc"] = "Nintendo_-_Nintendo_Entertainment_System",
+            ["sfc"] = "Nintendo_-_Super_Nintendo_Entertainment_System",
             ["n64"] = "Nintendo_-_Nintendo_64",
             ["gb"] = "Nintendo_-_Game_Boy",
             ["gbc"] = "Nintendo_-_Game_Boy_Color",
@@ -41,7 +41,7 @@ public static class ArtworkSourceClient
             ["wiiu"] = "Nintendo_-_Wii_U",
             ["virtualboy"] = "Nintendo_-_Virtual_Boy",
             ["pokemonmini"] = "Nintendo_-_Pokemon_Mini",
-            ["psx"] = "Sony_-_PlayStation",
+            ["ps"] = "Sony_-_PlayStation",
             ["ps2"] = "Sony_-_PlayStation_2",
             ["ps3"] = "Sony_-_PlayStation_3",
             ["ps4"] = "Sony_-_PlayStation_4",
@@ -52,9 +52,8 @@ public static class ArtworkSourceClient
             ["gamegear"] = "Sega_-_Game_Gear",
             ["saturn"] = "Sega_-_Saturn",
             ["dreamcast"] = "Sega_-_Dreamcast",
-            ["segacd"] = "Sega_-_Mega-CD_-_Sega_CD",
-            ["32x"] = "Sega_-_32X",
-            ["naomi"] = "Sega_-_Naomi",
+            ["megacd"] = "Sega_-_Mega-CD_-_Sega_CD",
+            ["megadrive32x"] = "Sega_-_32X",
             ["arcade"] = "MAME",
             ["atarilynx"] = "Atari_-_Lynx",
             ["atari2600"] = "Atari_-_2600",
@@ -86,6 +85,9 @@ public static class ArtworkSourceClient
             ["3do"] = "The_3DO_Company_-_3DO",
             ["zxspectrum"] = "Sinclair_-_ZX_Spectrum"
         };
+
+    public static bool SupportsLibretroPlatform(string? platformId) =>
+        !string.IsNullOrWhiteSpace(platformId) && LibretroRepositories.ContainsKey(platformId);
 
     public static async Task<IReadOnlyDictionary<string, string>> GetLibretroMediaUrlsAsync(
         GameMetadata game, IReadOnlyCollection<string> selectedCategories,

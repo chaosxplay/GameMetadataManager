@@ -1139,6 +1139,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             "GameTDB" => platformId is "nds" or "3ds" or "wii" or "gc",
             "ArcadeDB" => platformId is "arcade",
+            "GitHub Raw" => ArtworkSourceClient.SupportsLibretroPlatform(platformId),
             "Steam" or "GOG" => platformId is "dos" or "scummvm" or "windows",
             _ => true
         };
@@ -1269,13 +1270,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private static readonly IReadOnlyDictionary<string, string> PlatformAliases =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["FC"] = "nes",
-            ["Famicom"] = "nes",
-            ["Nintendo FC"] = "nes",
-            ["SFC"] = "snes",
-            ["Super NES"] = "snes",
-            ["Super Famicom"] = "snes",
-            ["Super Nintendo"] = "snes",
+            ["FC"] = "fc",
+            ["Famicom"] = "fc",
+            ["Nintendo FC"] = "fc",
+            ["NES"] = "fc",
+            ["SFC"] = "sfc",
+            ["Super NES"] = "sfc",
+            ["Super Famicom"] = "sfc",
+            ["Super Nintendo"] = "sfc",
+            ["Mega-CD"] = "megacd",
+            ["Mega CD"] = "megacd",
+            ["Sega CD"] = "megacd",
+            ["Sega 32X"] = "megadrive32x",
+            ["32X"] = "megadrive32x",
+            ["Symbian"] = "symbian",
             ["DOSBox"] = "dos",
             ["PC DOS"] = "dos",
             ["PC Windows"] = "windows",
@@ -1286,17 +1294,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ["Mega Drive"] = "megadrive",
             ["Sega Mega Drive"] = "megadrive",
             ["Sega Genesis"] = "megadrive",
-            ["PS"] = "psx",
-            ["PSX"] = "psx",
-            ["PlayStation"] = "psx",
+            ["PS"] = "ps",
+            ["PSX"] = "ps",
+            ["PlayStation"] = "ps",
             ["PSV"] = "psvita",
             ["PS Vita"] = "psvita",
             ["Game Watch"] = "gameandwatch",
             ["Game & Watch"] = "gameandwatch",
             ["Lynx"] = "atarilynx",
             ["Atari Lynx"] = "atarilynx",
-            ["N-Gage"] = "ngage",
-            ["Nokia N-Gage"] = "ngage",
+            ["N-Gage"] = "symbian",
+            ["Nokia N-Gage"] = "symbian",
             ["Neo Geo Pocket"] = "ngp",
             ["NeoGeo Pocket"] = "ngp",
             ["Neo Geo Pocket Color"] = "ngpc",
@@ -1315,6 +1323,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (string.IsNullOrWhiteSpace(value) || value.Equals(UiText.Normalize(UiText.Get("Legacy_0533")), StringComparison.OrdinalIgnoreCase)) return null;
         var trimmed = value.Trim();
         if (PlatformAliases.TryGetValue(trimmed, out var aliasId)) return aliasId;
+        if (EsDeSystemCatalog.TryResolvePlatformId(trimmed, out var esdePlatformId) &&
+            PlatformDefinition.All.Any(platform => platform.Id.Equals(esdePlatformId, StringComparison.OrdinalIgnoreCase)))
+            return esdePlatformId;
         var match = PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(trimmed, StringComparison.OrdinalIgnoreCase) ||
             platform.DisplayName.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
@@ -1454,6 +1465,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             new string(pair.Key.Where(char.IsLetterOrDigit).ToArray())
                 .Equals(normalized, StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrEmpty(alias.Value)) return alias.Value;
+        if (EsDeSystemCatalog.TryResolvePlatformId(folderName, out var esdePlatformId) &&
+            PlatformDefinition.All.Any(platform => platform.Id.Equals(esdePlatformId, StringComparison.OrdinalIgnoreCase)))
+            return esdePlatformId;
         var match = PlatformDefinition.All.FirstOrDefault(platform =>
             platform.Id.Equals(folderName, StringComparison.OrdinalIgnoreCase) ||
             new string(platform.DisplayName.Where(char.IsLetterOrDigit).ToArray())
