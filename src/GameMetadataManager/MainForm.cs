@@ -151,7 +151,8 @@ public sealed class MainForm : Form
             {
                 using var background = new SolidBrush(Color.FromArgb(235, 239, 244));
                 e.Graphics.FillRectangle(background, e.Bounds);
-                TextRenderer.DrawText(e.Graphics, UiText.Normalize(choice.Name), new Font(_platformBox.Font, FontStyle.Bold),
+                using var headerFont = new Font(_platformBox.Font, FontStyle.Bold);
+                TextRenderer.DrawText(e.Graphics, UiText.Normalize(choice.Name), headerFont,
                     e.Bounds, Color.FromArgb(71, 85, 105),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
@@ -5129,10 +5130,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return "PlatformCategory_Computers";
 
         if (id is "android" or "arduboy" or "chailove" or "easyrpg" or "flash" or
-            "fpinball" or "j2me" or "lowresnx" or "lutro" or "mess" or "mugen" or
-            "openbor" or "pico8" or "prboom" or "scummvm" or "solarus" or
-            "symbian" or "tic80" or "vircon32" or "vpinball" or "wasm4" or
-            "zmachine")
+            "fpinball" or "j2me" or "love" or "lowresnx" or "lutro" or "mess" or
+            "mugen" or "openbor" or "palm" or "pico8" or "prboom" or "scummvm" or
+            "solarus" or "symbian" or "tic80" or "vircon32" or "vpinball" or
+            "wasm4" or "zmachine")
             return "PlatformCategory_OtherEmerging";
 
         // Any newly added ES-DE platform remains visible even before it receives
