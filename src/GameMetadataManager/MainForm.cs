@@ -1929,7 +1929,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             20 => "sv", 21 => "el", 22 => "he", _ => "zh-CN"
         };
         await _settingsStore.SaveAsync(settings);
+
+        // Verify the encrypted DPAPI credential can be read back before reporting
+        // success. Never write the API key itself to the log.
+        var verifiedSettings = await _settingsStore.LoadAsync();
+        if (!verifiedSettings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var verifiedKey) ||
+            !string.Equals(verifiedKey, key, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                UiText.Get("Legacy_0086") + Environment.NewLine + AppPaths.SettingsFilePath);
+        }
+
+        _geminiKeyBox.Text = verifiedKey;
         Log(UiText.Get("Legacy_0112"));
+        Log("Gemini API Key round-trip verification succeeded; credential value was not logged.");
         _statusLabel.Text = UiText.Get("Legacy_0082");
     }
 
@@ -2367,6 +2380,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             await _xmlStore.ExportAsync(path, _games);
             SetCurrentGamelistPath(path);
+            // The scrape may have created this provider gamelist for the first time.
+            // Refresh the list editor now that the file exists and is marked as loaded.
+            RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_047", scrapedCount);
             Log(UiText.Format("MainForm_Message_048", path, _games.Count));
         }
