@@ -2154,9 +2154,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (scrapedCount <= 0) return;
         if (!_games.Any(game => game.HasProviderMetadata))
         {
+            // A provider may return a match/result without usable basic metadata.
+            // In that case, show the scrape report instead of presenting it as a
+            // gamelist save failure; there is no provider metadata to export.
             Log(UiText.Format("ProviderGamelist_NoMetadata", sourceName));
-            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", sourceName),
-                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            var resultTitle = sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                ? UiText.Get("Legacy_0423")
+                : UiText.Format("ExternalScrape_Title", sourceName);
+            var resultMessage = string.IsNullOrWhiteSpace(details)
+                ? UiText.Format("ProviderGamelist_NoMetadata", sourceName)
+                : details;
+            ShowMessage(this, resultMessage, resultTitle,
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
