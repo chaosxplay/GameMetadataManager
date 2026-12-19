@@ -71,6 +71,8 @@ public sealed class MainForm : Form
     private LocalizedLabel? _listPathLabel;
     private LocalizedLabel? _listCountLabel;
     private string _directoryScrapePlatformId = "";
+    private int _lastPlatformSelectionIndex;
+    private bool _isRestoringPlatformSelection;
 
     public MainForm()
     {
@@ -110,14 +112,74 @@ public sealed class MainForm : Form
 
     private void BuildInterface()
     {
-        foreach (var platform in PlatformDefinition.All)
-            _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
+        var platformCategories = new[]
+        {
+            "PlatformCategory_Arcade",
+            "PlatformCategory_Nintendo",
+            "PlatformCategory_Sega",
+            "PlatformCategory_Sony",
+            "PlatformCategory_Microsoft",
+            "PlatformCategory_OtherConsoles",
+            "PlatformCategory_Computers",
+            "PlatformCategory_OtherEmerging"
+        };
+        var platformsByCategory = PlatformDefinition.All
+            .GroupBy(platform => GetPlatformCategoryKey(platform.Id))
+            .ToDictionary(group => group.Key, group => group
+                .OrderBy(platform => platform.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+                .ToArray(), StringComparer.Ordinal);
+        foreach (var categoryKey in platformCategories)
+        {
+            if (!platformsByCategory.TryGetValue(categoryKey, out var categoryPlatforms) ||
+                categoryPlatforms.Length == 0)
+                continue;
+
+            _platformBox.Items.Add(new PlatformChoice("", UiText.Get(categoryKey), true));
+            foreach (var platform in categoryPlatforms)
+                _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
+        }
         _platformBox.Items.Insert(0, new PlatformChoice("", UiText.Get("Legacy_0533")));
-        _platformBox.FormattingEnabled = true;
-        _platformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Normalize(choice.Name); };
+        _platformBox.DrawMode = DrawMode.OwnerDrawFixed;
+        _platformBox.ItemHeight = Math.Max(_platformBox.Font.Height + 4, 20);
+        _platformBox.DrawItem += (_, e) =>
+        {
+            if (e.Index >= _platformBox.Items.Count) return;
+            e.DrawBackground();
+            var choice = e.Index >= 0
+                ? _platformBox.Items[e.Index] as PlatformChoice
+                : _platformBox.SelectedItem as PlatformChoice;
+            if (choice is null) return;
+
+            if (choice.IsHeader)
+            {
+                using var background = new SolidBrush(Color.FromArgb(235, 239, 244));
+                e.Graphics.FillRectangle(background, e.Bounds);
+                using var headerFont = new Font(_platformBox.Font, FontStyle.Bold);
+                TextRenderer.DrawText(e.Graphics, UiText.Normalize(choice.Name), headerFont,
+                    e.Bounds, Color.FromArgb(71, 85, 105),
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            }
+            else
+            {
+                TextRenderer.DrawText(e.Graphics, UiText.Normalize(choice.Name), e.Font ?? _platformBox.Font,
+                    e.Bounds, e.ForeColor,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            }
+            e.DrawFocusRectangle();
+        };
         _platformBox.SelectedIndex = 0;
         _platformBox.SelectedIndexChanged += async (_, _) =>
         {
+            if (_isRestoringPlatformSelection) return;
+            if (_platformBox.SelectedItem is PlatformChoice { IsHeader: true })
+            {
+                _isRestoringPlatformSelection = true;
+                _platformBox.SelectedIndex = _lastPlatformSelectionIndex;
+                _isRestoringPlatformSelection = false;
+                return;
+            }
+
+            _lastPlatformSelectionIndex = _platformBox.SelectedIndex;
             await ApplySelectedPlatformToGamesAsync();
             RefreshScrapeProviderChoices();
         };
@@ -5038,7 +5100,51 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void ShowNotReady(string feature) =>
         ShowMessage(this, UiText.Format("MainForm_Message_132", feature), UiText.Get("Legacy_0624"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-    private sealed record PlatformChoice(string Id, string Name)
+    private static string GetPlatformCategoryKey(string platformId)
+    {
+        var id = platformId.ToLowerInvariant();
+
+        if (id is "arcade" or "daphne")
+            return "PlatformCategory_Arcade";
+
+        if (id is "fc" or "sfc" or "n64" or "gc" or "wii" or "wiiu" or "switch" or
+            "gb" or "gbc" or "gba" or "nds" or "3ds" or "virtualboy" or "gameandwatch" or
+            "fds" or "pokemonmini" or "satellaview" or "sgb" or "sufami")
+            return "PlatformCategory_Nintendo";
+
+        if (id is "megadrive" or "mastersystem" or "gamegear" or "saturn" or "dreamcast" or
+            "megacd" or "megadrive32x" or "sg-1000")
+            return "PlatformCategory_Sega";
+
+        if (id is "ps" or "ps2" or "ps3" or "ps4" or "psp" or "psvita" or "pspminis")
+            return "PlatformCategory_Sony";
+
+        if (id is "xbox" or "xbox360" or "xboxone")
+            return "PlatformCategory_Microsoft";
+
+        if (id is "adam" or "amiga" or "amstradcpc" or "apple2" or "apple2gs" or
+            "archimedes" or "atari800" or "atarist" or "atarixe" or "bbcmicro" or
+            "c64" or "coco" or "dos" or "dragon32" or "electron" or "fm7" or
+            "fmtowns" or "macintosh" or "msx" or "msx2" or "msxturbor" or
+            "moto" or "pc" or "pc88" or "pc98" or "plus4" or "samcoupe" or
+            "spectravideo" or "steam" or "ti99" or "trs-80" or "vic20" or
+            "windows" or "windows3x" or "x1" or "x68000" or "zx81" or
+            "zxnext" or "zxspectrum")
+            return "PlatformCategory_Computers";
+
+        if (id is "android" or "arduboy" or "chailove" or "easyrpg" or "flash" or
+            "fpinball" or "j2me" or "love" or "lowresnx" or "lutro" or "mess" or
+            "mugen" or "openbor" or "palm" or "pico8" or "prboom" or "scummvm" or
+            "solarus" or "symbian" or "tic80" or "vircon32" or "vpinball" or
+            "wasm4" or "zmachine")
+            return "PlatformCategory_OtherEmerging";
+
+        // Any newly added ES-DE platform remains visible even before it receives
+        // a more specific classification.
+        return "PlatformCategory_OtherConsoles";
+    }
+
+    private sealed record PlatformChoice(string Id, string Name, bool IsHeader = false)
     {
         public override string ToString() => Name;
     }

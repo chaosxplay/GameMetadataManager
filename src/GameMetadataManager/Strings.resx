@@ -1455,4 +1455,12 @@ Content-Type：{1}
   <data name="SourceSettings_Region_USA" xml:space="preserve"><value>美版</value></data>
   <data name="SourceSettings_Region_Other" xml:space="preserve"><value>其他</value></data>
   <data name="ProviderGamelist_NoMetadata" xml:space="preserve"><value>刮削源“{0}”没有取得任何游戏基本资料，因此不会在该来源资料文件夹中生成 gamelist.xml。</value></data>
+  <data name="PlatformCategory_Arcade" xml:space="preserve"><value>街机平台</value></data>
+  <data name="PlatformCategory_Nintendo" xml:space="preserve"><value>任天堂平台</value></data>
+  <data name="PlatformCategory_Sega" xml:space="preserve"><value>世嘉平台</value></data>
+  <data name="PlatformCategory_Sony" xml:space="preserve"><value>索尼平台</value></data>
+  <data name="PlatformCategory_Microsoft" xml:space="preserve"><value>微软平台</value></data>
+  <data name="PlatformCategory_OtherConsoles" xml:space="preserve"><value>其他游戏主机</value></data>
+  <data name="PlatformCategory_Computers" xml:space="preserve"><value>电脑及计算机平台</value></data>
+  <data name="PlatformCategory_OtherEmerging" xml:space="preserve"><value>其他及新型平台</value></data>
 </root>
