@@ -107,7 +107,7 @@ public sealed class MainForm : Form
 
     private void UpdateWindowTitle()
     {
-        Text = UiText.Format("AppTitleVersion", "v1.0.0");
+        Text = UiText.Format("AppTitleVersion", "v1.1.0");
     }
 
     private void BuildInterface()
