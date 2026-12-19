@@ -15,9 +15,9 @@ using System.Xml;
 
 [assembly: AssemblyTitle("Game Metadata Manager")]
 [assembly: AssemblyProduct("Game Metadata Manager")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]
-[assembly: AssemblyInformationalVersion("0.2.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyInformationalVersion("1.1.1.0")]
 
 internal static class Launcher
 {
