@@ -18,9 +18,9 @@
 
 ## 主要功能
 
-- **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展了平台别名与 ROM 扩展名识别。
+- **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展平台别名与 ROM 扩展名识别。支持 ZIP 格式 ROM 容器，可根据压缩包内 ROM 文件扩展名辅助识别平台；读取压缩包内容时不会将 ROM 解压到原目录。
 - **多来源资料刮削：** 支持 ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw（Libretro Thumbnails）、SteamGridDB、Steam、GOG 和 GameTDB。不同来源提供的字段、媒体类别、平台覆盖和凭据要求各不相同。
-- **统一名称匹配：** 通过名称规范化、平台别名、候选标题和模糊评分改善匹配；SteamGridDB 与 GitHub Raw 也使用共享匹配评分逻辑。街机 ROM 可结合 MAME machine name index 进行名称回退匹配。
+- **统一名称匹配：** 通过名称规范化、平台别名、候选标题和模糊评分改善匹配，并在各资料来源间共用候选过滤规则；可区分带数字编号的不同续作，减少相似标题误匹配。文件名中的 `(Chinese)`、`(CHS)`、`(繁体中文)` 等汉化/语言标记不会干扰游戏名称匹配。街机 ROM 可结合 MAME machine name index 进行名称回退匹配。
 - **来源数据独立：** 每个资料来源分别保存自己的 metadata、媒体文件、简介翻译和 `gamelist.xml`。切换来源不会自动把另一来源的资料或翻译复制过来，也不会让不同来源的媒体互相覆盖。
 - **媒体下载与管理：** 按 ROM 文件名保存媒体，支持封面、截图、标题画面、Logo、Marquee、Fanart、视频及手册等来源实际提供的类别；图片可打开原图。
 - **视频播放：** 使用 WebView2 播放兼容的 H.264/AVC1 视频；切换游戏时关闭当前视频，点击视频区域播放或暂停。
@@ -35,7 +35,7 @@
 | 资料来源 | 凭据要求 | 主要用途与说明 |
 |---|---|---|
 | ScreenScraper | 个人账号；应用开发者凭据由正式构建注入 | ROM 哈希及名称匹配；资料和多种媒体类别 |
-| TheGamesDB | API Key | 游戏资料及其支持的图片类别 |
+| TheGamesDB | API Key | 游戏资料及其支持的图片类别；人工匹配候选可显示资料库提供的地区/国家版本信息 |
 | LaunchBox | 无需用户 API Key | LaunchBox 游戏资料数据库及对应媒体 |
 | ArcadeDB | 无需 API Key | 适用于兼容的 MAME 街机 ROM-set 短名称 |
 | GitHub Raw | 无需 API Key | Libretro Thumbnails 图片资源；支持候选名称模糊匹配 |
@@ -44,13 +44,13 @@
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 | GameTDB | 无需用户 API Key | GameTDB 提供的游戏图片资源，适用平台依其数据库覆盖情况 |
 
-**尚未作为可用来源开放：** IGDB 和 MobyGames 当前处于未验证/禁用状态；HFSDB 尚未接入。它们不属于 v1.0.0 已验证可用的资料来源。各服务的实际字段、媒体类别、平台覆盖和请求额度以服务商当前 API、账号权限及条款为准。
+**尚未作为可用来源开放：** IGDB 和 MobyGames 当前处于未验证/禁用状态；HFSDB 尚未接入。它们不属于 v1.1.0 已验证可用的资料来源。各服务的实际字段、媒体类别、平台覆盖和请求额度以服务商当前 API、账号权限及条款为准。
 
 ## 使用流程
 
 主界面包含六个页面：**资料刮削、列表编辑、简介翻译、资料来源、其他设置、关于**。
 
-1. 在 **资料刮削** 页面选择 ROM 目录，确认或调整识别的平台。
+1. 在 **资料刮削** 页面选择 ROM 目录，确认或调整识别的平台；平台选择列表按街机、任天堂、世嘉、索尼、微软、其他游戏主机、电脑及计算机、其他及新型平台分组显示。
 2. 选择资料来源，执行单个游戏、所选游戏或整个目录的刮削。
 3. 在来源支持的媒体类别中选择需要下载的内容。
 4. 在 **列表编辑** 页面检查和编辑当前来源的游戏资料，并保存该来源的 `gamelist.xml`。
@@ -76,7 +76,7 @@ ScreenScraper 的公开刮削器文档列出已注册用户每日 20,000 次请�
 
 ### 其他来源
 
-- TheGamesDB 需要用户自己的 API Key。
+- TheGamesDB 需要用户自己的 API Key；人工匹配候选会显示资料库提供的地区/国家版本信息。TheGamesDB 不提供权威语言版本字段，因此未提供的语言信息会保持为空，不会根据发行国家推断。
 - SteamGridDB 需要用户自己的 API Key。
 - ArcadeDB 仅面向其支持的街机 ROM-set 短名称，不是通用家用机 ROM 搜索服务。
 - LaunchBox、GitHub Raw、Steam、GOG 和 GameTDB 不要求用户填写 API Key；其服务端限制和资源覆盖仍然适用。
@@ -152,11 +152,11 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 - **License:** [GNU GPL-3.0](LICENSE)
 - **Author:** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.0.0 Highlights
+## v1.1.0 Highlights
 
-- **ROM scanning and platform detection:** Scan ROM directories, identify platforms or select them manually, and process individual, selected, or all games. Platform aliases and recognized ROM extensions have been expanded.
+- **ROM scanning and platform detection:** Scan ROM directories, identify platforms or select them manually, and process individual, selected, or all games. Platform aliases and recognized ROM extensions have been expanded. ZIP ROM containers are supported; GMM can infer a platform from contained ROM extensions when unambiguous and reads entries without extracting them into the ROM folder.
 - **Multi-source metadata scraping:** Supports ScreenScraper, TheGamesDB, LaunchBox, ArcadeDB, GitHub Raw (Libretro Thumbnails), SteamGridDB, Steam, GOG, and GameTDB. Provider fields, media categories, platform coverage, and credential requirements vary.
-- **Shared title matching:** Name normalization, platform aliases, candidate titles, and fuzzy scoring improve matching. SteamGridDB and GitHub Raw use the shared matching score logic. Arcade matching can fall back to the bundled MAME machine-name index.
+- **Shared title matching:** Name normalization, platform aliases, candidate titles, and fuzzy scoring improve matching across providers. Shared candidate filtering distinguishes numbered sequels and reduces false matches between similar titles. Chinese localization markers such as `(Chinese)`, `(CHS)`, and `(Traditional Chinese)` are ignored during title matching. Arcade matching can fall back to the bundled MAME machine-name index.
 - **Provider-isolated data:** Each provider maintains its own metadata, media, description translations, and `gamelist.xml`. Switching providers does not automatically copy metadata or translations between providers, and their media files do not overwrite one another.
 - **Media management:** Media is stored using ROM-based filenames. Supported categories depend on the provider and may include box art, screenshots, title screens, logos, marquees, fan art, videos, and manuals. Images can be opened at their original size.
 - **Video playback:** WebView2 playback for compatible H.264/AVC1 videos. Switching games closes the current video; clicking the video area toggles playback and pause.
@@ -171,7 +171,7 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 | Provider | User credentials | Main use and notes |
 |---|---|---|
 | ScreenScraper | Personal account; application developer credentials supplied to official builds | ROM hash and title matching; metadata and multiple media categories |
-| TheGamesDB | API key | Game metadata and supported artwork |
+| TheGamesDB | API key | Game metadata and supported artwork; manual-match candidates show available region/country version information |
 | LaunchBox | No user API key | LaunchBox game database metadata and associated media |
 | ArcadeDB | No API key | Compatible MAME arcade ROM-set short names |
 | GitHub Raw | No API key | Libretro Thumbnails artwork with fuzzy filename matching |
@@ -180,13 +180,13 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 | GOG | No user API key | GOG store metadata and supported artwork |
 | GameTDB | No user API key | GameTDB artwork for platforms covered by its database |
 
-**Not enabled as verified providers:** IGDB and MobyGames remain unverified/disabled. HFSDB is not integrated. They are not presented as verified usable providers in v1.0.0. Actual fields, media categories, platform coverage, and request quotas are subject to each service's current API, account permissions, and terms.
+**Not enabled as verified providers:** IGDB and MobyGames remain unverified/disabled. HFSDB is not integrated. They are not presented as verified usable providers in v1.1.0. Actual fields, media categories, platform coverage, and request quotas are subject to each service's current API, account permissions, and terms.
 
 ## Workflow
 
 The main window contains six sections: **Game Scraping, List Editor, Description Translation, Metadata Sources, Other Settings, and About**.
 
-1. Select a ROM directory and confirm the detected platform in **Game Scraping**.
+1. Select a ROM directory and confirm the detected platform in **Game Scraping**. The platform selector is organized into eight groups: Arcade, Nintendo, Sega, Sony, Microsoft, Other Game Consoles, Computers and Computing Platforms, and Other and Emerging Platforms.
 2. Choose a metadata provider and scrape one game, selected games, or the entire directory.
 3. Select the media categories supported by that provider.
 4. Review and edit the provider's game data in **List Editor**, then save its `gamelist.xml`.
@@ -212,7 +212,7 @@ These identify the GMM application; they are not users' personal account credent
 
 ### Other providers
 
-- TheGamesDB requires your own API key.
+- TheGamesDB requires your own API key. Manual-match candidates show region/country version information when available. TheGamesDB does not provide an authoritative language-version field, so unavailable language information is left blank rather than inferred from release country.
 - SteamGridDB requires your own API key.
 - ArcadeDB is intended for supported arcade ROM-set short names, not general home-console ROM title searches.
 - LaunchBox, GitHub Raw, Steam, GOG, and GameTDB do not require a user API key; their service limits and database coverage still apply.
