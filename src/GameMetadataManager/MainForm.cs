@@ -143,9 +143,12 @@ public sealed class MainForm : Form
         _platformBox.ItemHeight = Math.Max(_platformBox.Font.Height + 4, 20);
         _platformBox.DrawItem += (_, e) =>
         {
-            if (e.Index < 0 || e.Index >= _platformBox.Items.Count) return;
+            if (e.Index >= _platformBox.Items.Count) return;
             e.DrawBackground();
-            if (_platformBox.Items[e.Index] is not PlatformChoice choice) return;
+            var choice = e.Index >= 0
+                ? _platformBox.Items[e.Index] as PlatformChoice
+                : _platformBox.SelectedItem as PlatformChoice;
+            if (choice is null) return;
 
             if (choice.IsHeader)
             {
