@@ -1,8 +1,8 @@
 # GMM 软件架构 / GMM Architecture
 
 **项目 / Project：** Game Metadata Manager (GMM)  
-**当前基线 / Current baseline：** v1.0.0  
-**源码核对日期 / Source reconciliation date：** 2026-12-17
+**当前基线 / Current baseline：** v1.1.1  
+**源码核对日期 / Source reconciliation date：** 2026-12-19
 
 本文档描述当前 main 分支中已经实现的软件结构与行为，不是未来路线图。下文先提供完整的简体中文说明，再附英文版本；两种语言描述同一实现基线。若代码发生变化，应以当前源码为准并同步更新本文档。
 
@@ -50,12 +50,12 @@ GMM.exe
 |---|---|---|
 | 启动 | Program.cs | 加载设置、设置 UI 语言、初始化 WinForms、处理致命异常及启动日志 |
 | 界面与流程协调 | MainForm.cs | 主页面、ROM 列表、资料来源切换、刮削、编辑、媒体显示、翻译及 gamelist 操作 |
-| 领域模型 | Domain/GameMetadata.cs、Domain/PlatformDefinition.cs | 游戏内存模型、媒体引用、平台定义及 ROM 扩展名 |
+| 领域模型 | Domain/GameMetadata.cs、Domain/PlatformDefinition.cs、Domain/EsDeSystemCatalog.cs | 游戏内存模型、平台定义、ES-DE 系统目录及 ROM 扩展名 |
 | 资料来源目录 | SourceProviderCatalog.cs | 资料来源可用状态、说明及支持的资料/媒体类别 |
 | 资料来源设置 | SourceSettingsForm.cs | 资料来源选择、凭据及设置控件 |
-| 名称匹配 | Services/GameNameMatcher.cs | 标题规范化、候选生成、模糊评分及次优候选比较 |
-| 平台映射 | Services/ProviderPlatformMappings.cs | 各资料来源的平台 ID 与别名 |
-| ROM 扫描与哈希 | Services/RomScanner.cs、Services/HashService.cs | ROM 枚举、平台识别及 CRC32/MD5/SHA-1 |
+| 名称匹配 | Services/GameNameMatcher.cs | 标题规范化、候选生成、续作/标题合理性过滤、模糊评分及次优候选比较 |
+| 平台映射 | Services/ProviderPlatformMappings.cs、Services/UnifiedPlatformDatabase.cs | 各资料来源的平台 ID、别名及 ScreenScraper/ES-DE 运行时平台目录 |
+| ROM 扫描与哈希 | Services/RomScanner.cs、Services/RomArchiveSupport.cs、Services/HashService.cs | ROM 枚举、ZIP 容器检查、平台识别及 CRC32/MD5/SHA-1 |
 | 资料来源客户端 | Services 下的客户端类及 ArtworkSourceClient.cs | API、响应解析、搜索、媒体发现与下载 |
 | 路径 | Services/AppPaths.cs | 软件包根目录及资料来源独立存储路径 |
 | XML 持久化 | Services/GamelistXmlStore.cs | Gamelist 导入/导出、本地化更新、备份及 ES-DE 简介适配 |
@@ -170,6 +170,8 @@ GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers
 ### 4.3 ROM 扫描与哈希
 
 - RomScanner 枚举用户选择目录中的文件，并依据平台扩展名定义进行筛选。
+- RomArchiveSupport 为 ZIP 容器提供共享检查；当内部 ROM 扩展名能唯一指向平台时用于辅助识别，否则保留用户选择，不猜测平台。
+- ZIP 外层文件名是主要标题；单个内部 ROM 文件名仅作为回退。多文件街机集合保留集合级语义，不任意选择其中一个文件。读取 ZIP 条目不会将文件解压到 ROM 目录。
 - 目录别名与扩展名检测用于推断平台，用户可在界面中确认或修改。
 - 每个扫描结果建立一个 GameMetadata 对象，保存完整 ROM 路径、文件名、大小及平台 ID。
 - HashService.ComputeAllAsync 在一次顺序文件读取中计算 CRC32、MD5 和 SHA-1，并返回准确文件大小。
@@ -183,7 +185,7 @@ GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers
 
 `SourceProviderCatalog.All` 是完整资料来源目录；`SourceProviderCatalog.Available` 筛选可供用户选择的来源。
 
-| 资料来源 | v1.0.0 状态 | 凭据/范围 |
+| 资料来源 | v1.1.1 状态 | 凭据/范围 |
 |---|---|---|
 | ScreenScraper | 启用 | 官方构建包含 GMM 应用开发者凭据；个人会员账号可选 |
 | TheGamesDB | 启用 | 用户 API Key |
@@ -202,6 +204,8 @@ GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers
 
 - GameTDB：nds、3ds、wii、gc。
 - ArcadeDB：arcade。
+- Steam 与 GOG：dos、scummvm、windows。
+- ES-DE 平台选择器将系统归入八个可本地化家族；分组不改变 canonical ID 或资料源 ID。
 - Steam 与 GOG：dos、scummvm、windows。
 - 其他已启用来源不受此处特定平台筛选限制。
 
@@ -303,7 +307,7 @@ MameMachineIndex 从内嵌资源 `Resources/MameMachineIndex.json.gz` 载入压�
 
 目前用户可见的主要持久化数据，是各资料来源独立的 gamelist.xml 及其媒体文件。切换工作区时，当前来源的数据会载入内存中的 GameMetadata 列表。
 
-MetadataJsonStore 虽然作为 JSON 序列化工具存在，但不是当前主窗口刮削流程的主要持久化路径。不要把独立的持久化 JSON 元数据数据库描述为 v1.0.0 正常工作流程的一部分。
+MetadataJsonStore 虽然作为 JSON 序列化工具存在，但不是当前主窗口刮削流程的主要持久化路径。不要把独立的持久化 JSON 元数据数据库描述为 v1.1.1 正常工作流程的一部分。
 
 ### 8.2 GamelistXmlStore
 
@@ -320,7 +324,7 @@ GamelistXmlStore 负责：
 - 替换现有 gamelist 前建立带时间戳的备份。
 - 先写入临时文件，序列化成功后再替换目标文件。
 
-当前导出会写入包含 ROM 文件名的相对路径，并导出名称、简介、开发商、发行商、发行日期、类型、玩家人数、评分及 gmm_metadata。**正常导出方法不会导出媒体标签。** 导入现有 XML 时仍可读取旧媒体标签。
+当前导出会写入包含 ROM 文件名的相对路径，并导出名称、简介、开发商、发行商、发行日期、类型、玩家人数、评分及 gmm_metadata。**正常导出方法不会导出媒体标签。** 导入现有 XML 时仍可读取旧媒体标签。当前路径导出仅使用 ROM 文件名，不保留嵌套 ROM 子目录；因此不能将其视为已完整解决嵌套目录 ES-DE 路径的专用导出器。媒体路径标签也不会由正常导出生成。
 
 XML 存储会规范化 ES-DE 日期、类型及评分值。ScreenScraper 的 0–20 评分会转换为 ES-DE 使用的 0.0–1.0 表示方式。
 
@@ -440,7 +444,7 @@ GeminiTranslationClient 使用用户配置的 API Key/模型，将选定游戏�
 8. 从 GitHub Actions Secrets 注入 ScreenScraper 应用开发者凭据至程序集元数据。
 9. 移除 PDB 文件及未使用的卫星语言目录。
 10. 使用 Windows .NET Framework C# 编译器单独编译启动器，并嵌入启动图片及本地化资源。
-11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；v1.0.0 未配置此类证书。
+11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；v1.1.1 未配置此类证书。
 12. 建立软件包目录结构并复制 RomNameCN CSV 数据集。
 13. 生成逐文件 SHA-256 清单、建立 ZIP，并验证清单条目、ZIP 内容、必需文件及 CSV 存在性。
 14. 对标签发行版或带发行标签的手动工作流程，安装 Cosign，使用 Sigstore 无密钥签名并验证 ZIP。
@@ -448,7 +452,7 @@ GeminiTranslationClient 使用用户配置的 API Key/模型，将选定游戏�
 
 ### 14.2 发行资产与信任模型
 
-v1.0.0 官方发行资产：
+v1.1.1 官方发行资产：
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256
@@ -505,8 +509,8 @@ Sigstore 无密钥签名使用 GitHub Actions OIDC、Fulcio 与 Rekor，可验�
 ## English Version
 
 **Project:** Game Metadata Manager (GMM)  
-**Current baseline:** v1.0.0  
-**Source reconciliation date:** 2026-12-17
+**Current baseline:** v1.1.1  
+**Source reconciliation date:** 2026-12-19
 
 This document describes the implementation on the current main branch. It is an implementation reference, not a roadmap.
 
@@ -549,9 +553,9 @@ Main application source root: src/GameMetadataManager/
 | Domain | Domain/GameMetadata.cs, Domain/PlatformDefinition.cs | In-memory game model, media references, platform definitions and ROM extensions |
 | Provider catalogue | SourceProviderCatalog.cs | Provider availability, descriptions and supported metadata/media categories |
 | Provider settings | SourceSettingsForm.cs | Provider selection and credential/settings controls |
-| Matching | Services/GameNameMatcher.cs | Title normalization, candidate generation, fuzzy scoring and runner-up comparison |
-| Platform mapping | Services/ProviderPlatformMappings.cs | Provider-specific platform IDs and aliases |
-| ROM scan/hash | Services/RomScanner.cs, Services/HashService.cs | ROM enumeration, platform detection and CRC32/MD5/SHA-1 |
+| Matching | Services/GameNameMatcher.cs | Title normalization, candidate generation, sequel/title-plausibility filtering, fuzzy scoring and runner-up comparison |
+| Platform mapping | Services/ProviderPlatformMappings.cs, Services/UnifiedPlatformDatabase.cs | Provider-specific platform IDs, aliases, and runtime ScreenScraper/ES-DE platform catalogue |
+| ROM scan/hash | Services/RomScanner.cs, Services/RomArchiveSupport.cs, Services/HashService.cs | ROM enumeration, ZIP inspection, platform detection, CRC32/MD5/SHA-1 |
 | Provider clients | Services provider client classes and ArtworkSourceClient.cs | Provider APIs, response parsing, search and media discovery/download |
 | Paths | Services/AppPaths.cs | Package-root resolution and provider-specific storage paths |
 | XML persistence | Services/GamelistXmlStore.cs | Gamelist import/export, localization updates, backups and ES-DE description adaptation |
@@ -676,7 +680,7 @@ Platform aliases used for directory recognition and provider lookup are separate
 - HashService.ComputeAllAsync computes CRC32, MD5 and SHA-1 in one sequential file read and returns the exact byte size.
 - Hashes are used where a provider supports hash-based identification; filename/title search remains a fallback.
 
-Container readers are provider/platform-specific. For example, GameTDB artwork lookup can extract Wii/GameCube disc identifiers and NDS/3DS game identifiers from supported image formats. This does not mean every provider reads every ROM container.
+Container readers are provider/platform-specific. For example, GameTDB artwork lookup can extract Wii/GameCube disc identifiers and NDS/3DS game identifiers from supported image formats. 3DS artwork lookup uses the four-character product-code suffix required by GameTDB rather than the 64-bit Title ID. This does not mean every provider reads every ROM container.
 
 ## 5. Provider catalogue and scraping workflows
 
@@ -684,7 +688,7 @@ Container readers are provider/platform-specific. For example, GameTDB artwork l
 
 SourceProviderCatalog.All is the authoritative provider list; SourceProviderCatalog.Available filters to selectable providers.
 
-| Provider | v1.0.0 status | Credentials / scope |
+| Provider | v1.1.1 status | Credentials / scope |
 |---|---|---|
 | ScreenScraper | Enabled | GMM application developer credentials in official builds; personal member account optional |
 | TheGamesDB | Enabled | User API key |
@@ -804,7 +808,7 @@ See MAME-DATA-NOTICE.md for attribution and data information.
 
 The current user-facing durable workspace is the provider-specific gamelist.xml plus its media files. The active provider's data is loaded into the in-memory GameMetadata list when switching workspaces.
 
-MetadataJsonStore exists as a JSON serialization utility, but it is not the main persistence path used by the current main-window scraping workflow. Do not document a separate persistent metadata JSON database as part of the normal v1.0.0 workflow.
+MetadataJsonStore exists as a JSON serialization utility, but it is not the main persistence path used by the current main-window scraping workflow. Do not document a separate persistent metadata JSON database as part of the normal v1.1.1 workflow.
 
 ### 8.2 GamelistXmlStore
 
@@ -939,7 +943,7 @@ The official workflow is .github/workflows/windows-build.yml.
 8. Inject ScreenScraper application developer credentials into assembly metadata from GitHub Actions Secrets.
 9. Remove PDB files and unused satellite language folders.
 10. Compile the separate launcher with the Windows .NET Framework C# compiler, embedding splash and localization resources.
-11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No such certificate was configured for v1.0.0.
+11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No such certificate was configured for v1.1.1.
 12. Create the package layout and copy RomNameCN CSV datasets.
 13. Generate the per-file SHA-256 manifest, create the ZIP, and validate manifest entries, ZIP entries, required files and CSV presence.
 14. For tag releases or a manual dispatch with a release tag, install Cosign, sign and verify the ZIP using Sigstore keyless signing.
@@ -947,7 +951,7 @@ The official workflow is .github/workflows/windows-build.yml.
 
 ### 14.2 Release assets and trust model
 
-Official v1.0.0 release assets:
+Official v1.1.1 release assets:
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256

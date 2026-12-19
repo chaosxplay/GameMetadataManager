@@ -2,14 +2,14 @@
 
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
-**当前稳定版本 / Current stable release:** [v1.0.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-17
+**当前稳定版本 / Current stable release:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)  
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-19
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
-> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM9”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.0.0 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
+> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM12”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.1.1 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM9” conversations. The current main branch, merged pull requests, and v1.0.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
+> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM12” conversations. The current main branch, merged pull requests, and v1.1.1 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
 
 ---
 
@@ -28,12 +28,12 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 5. 维护 ES-DE 可使用的 `gamelist.xml`。
 6. 使用本地 RomNameCN 数据或 Gemini API 翻译游戏简介。
 
-**v1.0.0 已正式发布。** 当前主分支已包含发布准备、统一匹配、来源隔离、本地化和发行包校验等工作。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
+**v1.1.1 已正式发布。** 当前主分支已包含发布准备、统一匹配、来源隔离、本地化和发行包校验等工作。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
 
 - [项目首页](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.0.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)
-- [v1.0.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.0.0/GameMetadataManager-win-x64.zip)
-- [发行说明](releases/v1.0.0.md)
+- [v1.1.1 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
+- [v1.1.1 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip)
+- [发行说明](releases/v1.1.1.md)
 - [隐私政策](PRIVACY.md)
 - [代码签名政策](CODE_SIGNING_POLICY.md)
 
@@ -99,7 +99,8 @@ GameMetadataManager-win-x64/
 ### 3.1 资料刮削
 
 - ROM 目录决定扫描范围；平台通过目录识别并可在平台下拉框中选择。
-- 平台控件是选择列表，不是任意文本输入框。
+- 平台控件是选择列表，不是任意文本输入框；平台列表按街机、任天堂、世嘉、索尼、微软、其他游戏主机、计算机与计算平台、其他及新兴平台八个家族分组。
+- 支持 ZIP ROM 容器；在内部扩展名能够明确识别时辅助判断平台，不明确时不猜测。
 - 支持单个游戏、所选游戏和整个目录的处理。
 - 支持按资料来源选择需要获取的资料和媒体类别。
 - ROM 列表与右侧资料/媒体显示区域分栏呈现。
@@ -117,7 +118,7 @@ GameMetadataManager-win-x64/
 
 两种功能相互独立：
 
-- **RomNameCN**：本地 CSV 游戏中文名称匹配，不调用 Gemini，不提供在线下载或更新按钮。
+- **RomNameCN**：本地 CSV 游戏中文名称匹配，不调用 Gemini，不提供在线下载或更新按钮。街机统一读取 `RomNameCN/arcade.csv`，按 MAME ROM 短名称及英文标题查找；普通主机平台继续使用两列 CSV 格式。
 - **Gemini 简介翻译**：由用户提供 Gemini API Key 和模型配置，将游戏简介翻译为用户选择的目标语言。
 - 翻译目标语言独立于 UI 语言。
 - 游戏名称搜索所附加的语言提示，应遵循当前翻译目标语言，而不是固定使用“中文名”。
@@ -128,12 +129,12 @@ GameMetadataManager-win-x64/
 - Logo 位于顶部并水平居中。
 - “关于 Game Metadata Manager”和“鸣谢资料来源”作为分开的内容区域并排显示。
 - 内容不需要滚动时，不应因为多余空白而出现垂直滚动条。
-- 显示版本 v1.0.0、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
+- 显示版本 v1.1.1、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
 - 项目标题和版本随 UI 语言正确显示。
 
 ## 4. 资料来源与接入状态
 
-v1.0.0 已验证并开放的资料来源：
+v1.1.1 已验证并开放的资料来源：
 
 | 资料来源 | 用户凭据 | 主要用途 / 限制 |
 |---|---|---|
@@ -147,7 +148,7 @@ v1.0.0 已验证并开放的资料来源：
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 | GameTDB | 无需用户 API Key | GameTDB 覆盖平台的游戏图片 |
 
-以下项目不属于 v1.0.0 已验证可用来源：
+以下项目不属于 v1.1.1 已验证可用来源：
 
 - **IGDB**：未验证，禁用。
 - **MobyGames**：未验证，禁用。
@@ -337,6 +338,7 @@ PR #59 完成了来源数据和简介翻译隔离的关键修正。
 - 已扩展多种平台别名，包括常见任天堂、世嘉、PlayStation 及其他复古平台。
 - Nintendo 3DS 支持 `.zcci`；该变更仅扩展扫描器接受的扩展名，没有自动扩展到 `.bcci`。
 - PSP 已有 ISO、CSO、PBP 扩展名扫描路径；CSO 支持保持不变。
+- ZIP 作为通用 ROM 容器处理；外层 ZIP 文件名是主要游戏标题，只有单个内部 ROM 条目时才可作为回退；多文件集合不会被任意缩减为单一 ROM。内部内容按需读取，不解压到 ROM 目录。
 - GameTDB 的 Wii/GameCube 标识读取扩展到 WIA/RVZ。
 - 任何新增扩展名都应限定在明确的平台定义中，不要无依据地全局放宽扫描规则。
 
@@ -415,16 +417,16 @@ GMM 提供三种 UI 语言：
 - 发布流程应兼容目标 Release 已经存在的情况：存在时更新/替换附件，不存在时才创建 Release。
 - 创建 Tag、创建 Release 和正式发布属于独立发布步骤，不应由普通文档或代码 PR 隐式执行。
 
-### 12.1 v1.0.0 已验证发行结果
+### 12.1 v1.1.1 已验证发行结果
 
-2026-12-17 的正式发布工作流成功完成：
+2026-12-19 的 v1.1.1 正式发布工作流成功完成：
 
 - Windows x64 构建及 self-contained 发布成功。
 - 包完整性与 SHA-256 检查成功。
 - Cosign Sigstore 签名及验证成功（`Verified OK`）。
-- Release ZIP 中检查到 335 个文件。
-- SHA256 manifest 包含 334 个条目（不包含 manifest 自身），缺失文件 0、哈希错误 0。
-- `GMM.exe`、`App/GameMetadataManager.exe`、`conf/.keep`、`GameData/.keep` 和 RomNameCN CSV 均存在。
+- v1.1.1 Release 已发布 Windows x64 ZIP、ZIP SHA-256 校验文件及 Sigstore 签名 bundle。
+- 发布工作流完成 Windows x64 self-contained 构建、发行包完整性检查、SHA-256 生成，以及 Sigstore 签名与验证。
+- 发布包包含启动器、主程序、配置与 GameData 目录占位文件及 RomNameCN 数据集。
 
 ## 13. 重要设计决策与明确放弃的方案
 
@@ -441,7 +443,7 @@ GMM 提供三种 UI 语言：
 | 匹配机制 | 共用名称规范化与评分，但保留各来源原生 ID、哈希、精确文件名等路径 |
 | UI 本地化 | 三套完整资源；不再依赖旧式子串替换来翻译动态文本 |
 | 代码签名 | Sigstore keyless；明确不等同 Authenticode/SmartScreen |
-| Packages | 当前面向最终用户的 ZIP 通过 GitHub Releases 分发；v1.0.0 不需要额外引入 GitHub Packages |
+| Packages | 当前面向最终用户的 ZIP 通过 GitHub Releases 分发；当前无需额外引入 GitHub Packages |
 
 ## 14. 开发历史摘要
 
@@ -500,6 +502,21 @@ GMM 提供三种 UI 语言：
 - PR #61：更新 README、隐私政策、v1.0.0 双语发行说明和发布工作流。
 - PR #62：修复隐藏占位文件在 artifact 中丢失的问题，并增加 ZIP 内容与 SHA256 完整性校验。
 
+### v1.1.1 平台、匹配与街机修复（PR #63–#74）
+
+- PR #63：修复 GameTDB 3DS 封面标识，改用数据库要求的四字符 NCCH product-code 后缀，并支持从 NCSD/NCCH 与 CIA 启动内容提取。
+- PR #64：TheGamesDB 人工匹配候选显示国家/地区，并根据国家信息尽力推断语言；未知值保持空白。
+- PR #65：保留 TheGamesDB 候选中的续作数字标记，避免基础作与编号续作混淆。
+- PR #66：SteamGridDB 候选接入统一候选评分和人工选择流程。
+- PR #67：将续作身份与标题合理性过滤扩展到外部资料来源及 ScreenScraper 文件名回退；哈希精确查询不变。
+- PR #68：支持通用 ZIP ROM 容器；以外层 ZIP 文件名作为主要游戏名称，仅在适用情况下使用内部单个 ROM 名称作回退，不解压到 ROM 目录。
+- PR #69：统一匹配时忽略括号中的 Chinese、CHS、汉化等中文版本标签，并移除候选窗口中无用的玩家人数列。
+- PR #70：整合包含 195 个系统目录项的 ES-DE 平台目录，并与 ScreenScraper 系统清单合并；保留各来源独立平台 ID。
+- PR #71：刮削有结果但没有基本资料时显示实际刮削报告，不再误报 gamelist 保存失败。
+- PR #72：平台选择器按八个平台家族分组，三种 UI 语言均有对应分类标签。
+- PR #73：修复街机 RomNameCN 三列 CSV 读取，统一使用 `arcade.csv` 的 9,533 条映射，并按 ROM 集目录隔离街机资料。
+- PR #74：更新程序、程序集和启动器版本至 v1.1.1，并准备双语发行说明。
+
 ### 关闭、未合并或被替代的工作
 
 - PR #12（ArcadeDB Bezel）未独立合并；其移除决定已在 v1.0.0 后续工作中落实。
@@ -551,12 +568,12 @@ Core workflow:
 5. Maintain an ES-DE-compatible `gamelist.xml`.
 6. Apply local RomNameCN data or translate game descriptions with the Gemini API.
 
-**v1.0.0 has been officially released.** The current main branch includes shared matching improvements, provider isolation, localization, release preparation, and package-integrity validation. The Windows x64 package is self-contained and does not require users to install the .NET Runtime separately.
+**v1.1.1 has been officially released.** The current main branch includes shared matching improvements, provider isolation, localization, release preparation, and package-integrity validation. The Windows x64 package is self-contained and does not require users to install the .NET Runtime separately.
 
 - [Repository](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.0.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)
-- [v1.0.0 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.0.0/GameMetadataManager-win-x64.zip)
-- [Release notes](releases/v1.0.0.md)
+- [v1.1.1 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
+- [v1.1.1 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip)
+- [Release notes](releases/v1.1.1.md)
 - [Privacy policy](PRIVACY.md)
 - [Code signing policy](CODE_SIGNING_POLICY.md)
 
@@ -656,7 +673,7 @@ These are independent features:
 
 ## 4. Providers and integration status
 
-The following providers are verified and enabled in v1.0.0:
+The following providers are verified and enabled in v1.1.1:
 
 | Provider | User credentials | Main purpose / limitations |
 |---|---|---|
@@ -938,16 +955,16 @@ Official release ZIP files use a Sigstore keyless signing workflow:
 - The release workflow must handle an already-existing target Release: upload/replace assets when it exists, and create a Release only when it does not.
 - Creating tags, creating Releases, and publishing are separate release actions and must not be triggered implicitly by an ordinary documentation or code PR.
 
-### 12.1 v1.0.0 release validation
+### 12.1 v1.1.1 release validation
 
-The official release workflow completed successfully on 2026-12-17:
+The v1.1.1 official release workflow completed successfully on 2026-12-19:
 
 - Windows x64 build and self-contained publish succeeded.
 - Package-integrity and SHA-256 validation succeeded.
 - Cosign Sigstore signing and verification succeeded (`Verified OK`).
-- The inspected release ZIP contained 335 files.
-- The SHA-256 manifest contained 334 entries (excluding itself), with zero missing files and zero hash mismatches.
-- `GMM.exe`, `App/GameMetadataManager.exe`, `conf/.keep`, `GameData/.keep`, and the RomNameCN CSV datasets were present.
+- The v1.1.1 GitHub Release publishes the Windows x64 ZIP, its SHA-256 checksum, and the Sigstore signing bundle.
+- The release workflow completed the Windows x64 self-contained build, package-integrity checks, SHA-256 generation, and Sigstore signing and verification.
+- The package includes the launcher, main application, configuration and GameData placeholders, and RomNameCN datasets.
 
 ## 13. Important design decisions and rejected approaches
 
@@ -964,7 +981,7 @@ The official release workflow completed successfully on 2026-12-17:
 | Matching | Share normalization/scoring while retaining provider-native IDs, hashes, and exact filename paths |
 | UI localization | Three complete resource sets; do not rely on legacy substring replacement for dynamic text |
 | Code signing | Sigstore keyless; explicitly not Authenticode/SmartScreen |
-| GitHub Packages | Distribute the end-user ZIP through GitHub Releases; no additional Packages registry is needed for v1.0.0 |
+| GitHub Packages | Distribute the end-user ZIP through GitHub Releases; no additional Packages registry is currently needed |
 
 ## 14. Development history summary
 
@@ -1022,6 +1039,21 @@ The following groups merged pull requests by topic. Closed but unmerged PRs are 
 - PR #60: added Nintendo 3DS `.zcci` scanning.
 - PR #61: updated README, privacy policy, bilingual v1.0.0 release notes, and release workflow.
 - PR #62: fixed hidden placeholder loss in artifacts and added ZIP-content and SHA-256 integrity validation.
+
+### v1.1.1 platform, matching, and arcade fixes (PRs #63–#74)
+
+- PR #63: Fixed GameTDB 3DS artwork identifiers using the required four-character NCCH product-code suffix, extracted from NCSD/NCCH images and CIA boot content.
+- PR #64: Added country/region labels to TheGamesDB manual candidates and best-effort language labels inferred from country metadata; unknown values remain blank.
+- PR #65: Preserved numeric sequel markers in TheGamesDB candidates to prevent base titles and numbered sequels from being mixed.
+- PR #66: Routed SteamGridDB candidates through shared scoring and manual selection.
+- PR #67: Applied sequel identity and title-plausibility filtering to external providers and ScreenScraper filename fallback; hash lookups remain unchanged.
+- PR #68: Added universal ZIP ROM-container support without extracting entries into the ROM directory.
+- PR #69: Ignored Chinese localization markers such as Chinese, CHS, and 汉化 during matching and removed the unused player-count column.
+- PR #70: Added the 195-entry ES-DE systems catalogue and runtime union with ScreenScraper systems while preserving provider-specific platform IDs.
+- PR #71: Showed the actual scrape report when a provider returned results but no basic metadata, instead of a misleading gamelist-save failure.
+- PR #72: Grouped the platform selector into eight localized platform families.
+- PR #73: Fixed arcade three-column RomNameCN parsing, consolidated 9,533 mappings in `arcade.csv`, and isolated metadata by arcade ROM-set folder.
+- PR #74: Updated application, assembly, and launcher versions to v1.1.1 and prepared bilingual release notes.
 
 ### Closed, unmerged, or superseded work
 

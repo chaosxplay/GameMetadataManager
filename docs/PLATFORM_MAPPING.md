@@ -1,7 +1,11 @@
 # GMM 统一游戏平台对应表
 
-> 对应代码版本：PR [#70 — Add unified ES-DE and ScreenScraper platform database](https://github.com/chaosxplay/GameMetadataManager/pull/70)，分支 `feature/unified-platform-database`。  
-> 本文依据该分支的 ES-DE 系统清单、GMM canonical 映射及各资料源映射代码整理。修改代码映射时应同步更新本文。
+> 当前基线：main，已合并 PR [#70 — Add unified ES-DE and ScreenScraper platform database](https://github.com/chaosxplay/GameMetadataManager/pull/70)。原开发分支已删除。  
+> 本文依据 main 中的 ES-DE 系统目录、GMM canonical 映射及各资料源映射代码整理；平台目录快照包含 195 个系统目录项和 142 个不同的 ES-DE platform tag。修改代码映射时应同步更新本文。
+
+## 当前平台选择器分组
+
+资料刮削页的平台下拉框将已识别平台归入以下八个可本地化家族：Arcade、Nintendo、Sega、Sony、Microsoft、Other Game Consoles、Computers and Computing Platforms、Other and Emerging Platforms。分组仅用于界面浏览，不会改变 ES-DE 原始目录名、platform tag、GMM canonical ID 或各资料源自己的平台 ID。未分类的新系统默认归入 Other Game Consoles。
 
 ## 1. 字段定义
 
