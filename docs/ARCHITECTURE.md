@@ -419,7 +419,7 @@ RomNameCnStore 从软件包根目录的 RomNameCN 文件夹载入平台 CSV，�
 
 - 匹配在本地完成，不发送网络请求。
 - 数据由 Windows 构建工作流程打包进发行版。
-- 街机名称表包括 arcade.csv、cps1.csv、cps2.csv、cps3.csv。
+- 街机统一读取 `arcade.csv`，其三列数据包含 MAME ROM 短名称、英文标题和简体中文名称，共 9,533 条唯一 ROM 映射；不再分别读取 cps1、cps2、cps3 CSV。
 - 软件内没有在线下载/更新数据集的功能。
 
 ### 13.2 Gemini 翻译
@@ -825,7 +825,7 @@ GamelistXmlStore is responsible for:
 - Creating a timestamped backup before replacing an existing gamelist.
 - Writing to a temporary file and replacing the destination after successful serialization.
 
-The current export writes a relative path containing the ROM filename and exports name, description, developer, publisher, release date, genre, players, rating and gmm_metadata. It does **not** export media tags in the normal export method. Legacy media tags can still be read when importing existing XML.
+The current export writes a relative path containing the ROM filename and exports name, description, developer, publisher, release date, genre, players, rating and gmm_metadata. It does **not** export media tags in the normal export method. Legacy media tags can still be read when importing existing XML. The current path export uses only the ROM filename and does not preserve nested ROM subdirectories; it is not a dedicated ES-DE export workflow for nested ROM paths.
 
 The XML store normalizes ES-DE date, genre and rating values. ScreenScraper ratings are normalized from its 0–20 scale into the ES-DE 0.0–1.0 rating representation.
 

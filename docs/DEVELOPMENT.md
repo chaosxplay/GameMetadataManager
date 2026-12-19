@@ -657,7 +657,7 @@ A runtime log area is shown at the bottom of the main window.
 
 These are independent features:
 
-- **RomNameCN** performs local CSV-based Chinese game-title matching. It does not call Gemini and has no online download/update button.
+- **RomNameCN** performs local CSV-based Chinese game-title matching. It does not call Gemini and has no online download/update button. Arcade matching uses the single three-column `RomNameCN/arcade.csv` dataset (MAME short name, English title, Simplified Chinese title), containing 9,533 unique ROM mappings; console platforms retain the two-column CSV format.
 - **Gemini description translation** uses the user's own Gemini API key and model configuration to translate game descriptions into a selected target language.
 - The translation target language is independent of the UI language.
 - A game-name search suffix must follow the selected translation target language instead of always using a Chinese-name suffix.
@@ -668,7 +668,7 @@ These are independent features:
 - The logo is centered at the top.
 - “About Game Metadata Manager” and “Acknowledgements” are separate side-by-side sections.
 - Avoid vertical scrolling caused only by excess blank space when the content fits.
-- Show version v1.0.0, author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
+- Show version v1.1.1, author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
 - The application title and version must follow the selected UI language.
 
 ## 4. Providers and integration status
@@ -687,7 +687,7 @@ The following providers are verified and enabled in v1.1.1:
 | GOG | No user API key | GOG store metadata and supported artwork |
 | GameTDB | No user API key | Artwork for platforms covered by GameTDB |
 
-The following are not verified usable providers in v1.0.0:
+The following are not verified usable providers in v1.1.1:
 
 - **IGDB**: unverified and disabled.
 - **MobyGames**: unverified and disabled.
