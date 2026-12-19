@@ -39,7 +39,7 @@ public sealed class RomNameCnStore
             ["wsc"] = CsvFiles[27], ["wonderswancolor"] = CsvFiles[27], ["ngp"] = CsvFiles[28], ["ngpc"] = CsvFiles[29]
         };
 
-    private static readonly string[] ArcadeCsvFiles = ["arcade.csv", "cps1.csv", "cps2.csv", "cps3.csv"];
+    private static readonly string[] ArcadeCsvFiles = ["arcade.csv"];
 
     public static IReadOnlyList<string> GetCsvFileNames(string platformId) =>
         platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase)
