@@ -519,25 +519,17 @@ public sealed class GamelistXmlStore
         {
             var folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(current));
             var normalized = new string(folderName.Where(char.IsLetterOrDigit).ToArray());
-            if (normalized.Equals("arcade", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("cps1", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("cps2", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("cps3", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("mame", StringComparison.OrdinalIgnoreCase) ||
+            if (new[]
+                {
+                    "arcade", "atomiswave", "consolearcade", "cps", "cps1", "cps2", "cps3",
+                    "fba", "fbneo", "fbalpha", "finalburnalpha", "finalburnneo",
+                    "mame", "mameadvmame", "model2", "model3", "naomi", "naomi2",
+                    "naomigd", "neogeo", "pcarcade", "stv", "triforce", "typex",
+                    "hbmame", "raine"
+                }.Contains(normalized, StringComparer.OrdinalIgnoreCase) ||
                 normalized.StartsWith("mame", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("fbneo", StringComparison.OrdinalIgnoreCase) ||
                 normalized.StartsWith("fbneo", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("fba", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("fbalpha", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("finalburnalpha", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("finalburnneo", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("neogeo", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("hbmame", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("raine", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("model2", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("model3", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("naomi", StringComparison.OrdinalIgnoreCase) ||
-                normalized.Equals("atomiswave", StringComparison.OrdinalIgnoreCase))
+                normalized.StartsWith("fbalpha", StringComparison.OrdinalIgnoreCase))
                 return "arcade";
 
             var direct = PlatformDefinition.All.FirstOrDefault(platform =>
