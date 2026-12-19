@@ -8,15 +8,15 @@
 
 **游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源便携式桌面应用，用于扫描和识别游戏 ROM、从多个资料来源获取游戏信息与媒体、管理游戏列表，并维护兼容 ES-DE 的 `gamelist.xml`。正式版采用 .NET 8 self-contained 发布，用户无需另行安装 .NET Runtime。
 
-- **当前稳定版本：** [v1.1.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.0)
-- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **完整发行说明：** [v1.1.0 简体中文 / English](docs/releases/v1.1.0.md)
+- **当前稳定版本：** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
+- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **完整发行说明：** [v1.1.1 简体中文 / English](docs/releases/v1.1.1.md)
 - **运行平台：** Windows x64
 - **技术：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
 - **作者：** [chaosxplay](https://github.com/chaosxplay)
 
-## 主要功能
+## v1.1.1 更新重点\n\n- **街机中文名称匹配修复：** 正确解析 `MAME Name`、`EN Name`、`CN Name` 三列格式，街机统一使用包含 9,533 条 ROM 映射的 `RomNameCN/arcade.csv`；普通主机平台原有两列 CSV 格式保持兼容。\n- **街机资料目录隔离：** `cps1`、`cps2`、`cps3`、`mame`、`fbneo`、`neogeo` 等独立 ROM 集合分别保存到 `GameData/<目录名>`，同时保持资料来源查询使用统一的 arcade 平台标识。\n- **列表编辑自动刷新：** 首次刮削创建并保存 `gamelist.xml` 后，列表编辑页立即刷新。\n- **Gemini API Key 保存验证：** 保存后回读并验证 DPAPI 凭据；验证失败不会报告成功，日志不会记录 API Key。\n\n## 主要功能
 
 - **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展平台别名与 ROM 扩展名识别。支持 ZIP 格式 ROM 容器，可根据压缩包内 ROM 文件扩展名辅助识别平台；读取压缩包内容时不会将 ROM 解压到原目录。
 - **多来源资料刮削：** 支持 ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw（Libretro Thumbnails）、SteamGridDB、Steam、GOG 和 GameTDB。不同来源提供的字段、媒体类别、平台覆盖和凭据要求各不相同。
@@ -25,7 +25,7 @@
 - **媒体下载与管理：** 按 ROM 文件名保存媒体，支持封面、截图、标题画面、Logo、Marquee、Fanart、视频及手册等来源实际提供的类别；图片可打开原图。
 - **视频播放：** 使用 WebView2 播放兼容的 H.264/AVC1 视频；切换游戏时关闭当前视频，点击视频区域播放或暂停。
 - **ES-DE 列表编辑：** 查看、编辑和保存各资料来源独立的 `gamelist.xml`，保存前自动备份。
-- **本地中文名称：** 使用随发行包提供的 RomNameCN CSV 数据；街机数据包括 arcade、CPS1、CPS2 和 CPS3 表。该功能在本地运行，不提供在线下载或更新。
+- **本地中文名称：** 使用随发行包提供的 RomNameCN CSV 数据；街机统一使用 `arcade.csv`，支持通过 MAME ROM 短名称和英文游戏标题查找。该功能在本地运行，不提供在线下载或更新。
 - **简介翻译：** 可使用用户自己的 Google Gemini API Key 翻译游戏简介，支持选择多种目标语言；翻译目标语言独立于界面语言。
 - **三种界面语言：** 简体中文、繁体中文和英文。
 - **设置与诊断：** 支持网络代理、凭据保护、运行日志和数据备份。
@@ -44,7 +44,7 @@
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 | GameTDB | 无需用户 API Key | GameTDB 提供的游戏图片资源，适用平台依其数据库覆盖情况 |
 
-**尚未作为可用来源开放：** IGDB 和 MobyGames 当前处于未验证/禁用状态；HFSDB 尚未接入。它们不属于 v1.1.0 已验证可用的资料来源。各服务的实际字段、媒体类别、平台覆盖和请求额度以服务商当前 API、账号权限及条款为准。
+**尚未作为可用来源开放：** IGDB 和 MobyGames 当前处于未验证/禁用状态；HFSDB 尚未接入。它们不属于 v1.1.1 已验证可用的资料来源。各服务的实际字段、媒体类别、平台覆盖和请求额度以服务商当前 API、账号权限及条款为准。
 
 ## 使用流程
 
@@ -144,15 +144,15 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 
 **Game Metadata Manager (GMM)** is a free and open-source portable Windows x64 desktop application for scanning and identifying game ROMs, retrieving game information and media from multiple sources, managing game lists, and maintaining ES-DE-compatible `gamelist.xml` files. The official package is self-contained and does not require a separate .NET Runtime installation.
 
-- **Latest stable release:** [v1.1.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.0)
-- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.0/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **Release notes:** [v1.1.0 — Simplified Chinese / English](docs/releases/v1.1.0.md)
+- **Latest stable release:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
+- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **Release notes:** [v1.1.1 — Simplified Chinese / English](docs/releases/v1.1.1.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)
 - **Author:** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.1.0 Highlights
+## v1.1.1 Highlights\n\n- **Fixed arcade Chinese title matching:** Correctly parses the three-column `MAME Name`, `EN Name`, and `CN Name` CSV format. Arcade matching now uses `RomNameCN/arcade.csv` with 9,533 ROM mappings and supports both MAME short ROM names and English titles. The existing two-column console CSV format remains supported.\n- **Separated arcade metadata collections:** Independent `cps1`, `cps2`, `cps3`, `mame`, `fbneo`, and `neogeo` ROM folders store data under their corresponding `GameData/<folder-name>` directories while provider lookups retain the unified arcade platform identity.\n- **Automatic List Editor refresh:** The List Editor refreshes immediately after the first scrape creates and saves a `gamelist.xml`.\n- **Gemini API key save verification:** GMM reloads and verifies the DPAPI-protected credential after saving; failed verification is not reported as success, and the key is never written to logs.\n\n## Main Features
 
 - **ROM scanning and platform detection:** Scan ROM directories, identify platforms or select them manually, and process individual, selected, or all games. Platform aliases and recognized ROM extensions have been expanded. ZIP ROM containers are supported; GMM can infer a platform from contained ROM extensions when unambiguous and reads entries without extracting them into the ROM folder.
 - **Multi-source metadata scraping:** Supports ScreenScraper, TheGamesDB, LaunchBox, ArcadeDB, GitHub Raw (Libretro Thumbnails), SteamGridDB, Steam, GOG, and GameTDB. Provider fields, media categories, platform coverage, and credential requirements vary.
@@ -161,7 +161,7 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 - **Media management:** Media is stored using ROM-based filenames. Supported categories depend on the provider and may include box art, screenshots, title screens, logos, marquees, fan art, videos, and manuals. Images can be opened at their original size.
 - **Video playback:** WebView2 playback for compatible H.264/AVC1 videos. Switching games closes the current video; clicking the video area toggles playback and pause.
 - **ES-DE game-list editor:** Review, edit, and save provider-specific `gamelist.xml` files with automatic backups before saving.
-- **Local Chinese title matching:** Uses bundled RomNameCN CSV datasets, including arcade, CPS1, CPS2, and CPS3 tables. Matching is local; there is no online download or update feature.
+- **Local Chinese title matching:** Uses bundled RomNameCN CSV datasets. Arcade matching uses the unified `arcade.csv` dataset and supports MAME short ROM names and English titles. Matching is local; there is no online download or update feature.
 - **Description translation:** Uses the user's own Google Gemini API key to translate game descriptions into multiple selectable target languages. The target language is independent of the UI language.
 - **Three UI languages:** Simplified Chinese, Traditional Chinese, and English.
 - **Settings and diagnostics:** Network proxy configuration, protected credentials, runtime logs, and data backups.
@@ -180,7 +180,7 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 | GOG | No user API key | GOG store metadata and supported artwork |
 | GameTDB | No user API key | GameTDB artwork for platforms covered by its database |
 
-**Not enabled as verified providers:** IGDB and MobyGames remain unverified/disabled. HFSDB is not integrated. They are not presented as verified usable providers in v1.1.0. Actual fields, media categories, platform coverage, and request quotas are subject to each service's current API, account permissions, and terms.
+**Not enabled as verified providers:** IGDB and MobyGames remain unverified/disabled. HFSDB is not integrated. They are not presented as verified usable providers in v1.1.1. Actual fields, media categories, platform coverage, and request quotas are subject to each service's current API, account permissions, and terms.
 
 ## Workflow
 
