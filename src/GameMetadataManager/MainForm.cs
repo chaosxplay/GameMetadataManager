@@ -1445,7 +1445,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 platform.Id.Equals(fallbackPlatformId, StringComparison.OrdinalIgnoreCase)))
             return fallbackPlatformId;
 
-        return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "unknown" : fallbackPlatformId;
+        return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "" : fallbackPlatformId;
     }
 
     private int _platformSelectionVersion;
@@ -3171,11 +3171,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         var currentDataFolder = GetGameDataFolderName();
-        foreach (var provider in providers)
+        if (!string.IsNullOrWhiteSpace(currentDataFolder))
         {
-            var providerPath = AppPaths.GetGamelistPath(currentDataFolder, provider);
-            if (Path.GetFullPath(providerPath).Equals(fullPath, StringComparison.OrdinalIgnoreCase))
-                return true;
+            foreach (var provider in providers)
+            {
+                var providerPath = AppPaths.GetGamelistPath(currentDataFolder, provider);
+                if (Path.GetFullPath(providerPath).Equals(fullPath, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
         }
         return false;
     }
@@ -4742,7 +4745,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return found.Values.ToList();
     }
 
-    private static string GetMediaProviderFromPath(string path, GameMetadata game, string platformId)
+    private string GetMediaProviderFromPath(string path, GameMetadata game, string platformId)
     {
         var platformRoot = "";
         try { platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId)); } catch { }
