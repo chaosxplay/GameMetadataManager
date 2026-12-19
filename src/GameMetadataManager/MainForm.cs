@@ -1437,7 +1437,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         // Keep the user's arcade collection folder name as the local data namespace,
         // while provider lookups continue to use the unified "arcade" platform ID.
-        if (TryGetArcadeRomFolderName(_currentFolder, out var arcadeFolderName))
+        if (TryGetArcadeRomFolderName(_romRootFolder, out var arcadeFolderName))
             return arcadeFolderName;
 
         if (PlatformDefinition.All.Any(platform =>
@@ -1916,7 +1916,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         try
         {
-            var loaded = await _xmlStore.LoadAsync(dialog.FileName);
+            var loaded = await _xmlStore.LoadAsync(dialog.FileName, romRootPath: _romRootFolder);
             _games.Clear();
             _games.AddRange(loaded);
             _originalMetadataValues.Clear();
@@ -2337,7 +2337,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .GroupBy(game => game.RomPath, StringComparer.OrdinalIgnoreCase)
                 .Where(group => group.Count() == 1)
                 .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
-            var loaded = await _xmlStore.LoadAsync(dialog.FileName);
+            var loaded = await _xmlStore.LoadAsync(dialog.FileName, romRootPath: _romRootFolder);
             foreach (var game in loaded)            {
                 if (previous.TryGetValue(game.RomPath, out var existing))
                 {

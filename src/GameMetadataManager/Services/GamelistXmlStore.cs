@@ -582,8 +582,8 @@ public sealed class GamelistXmlStore
             }
         }
 
-        if (!Path.IsPathRooted(normalized) && normalized.StartsWith("./", StringComparison.Ordinal))
-            return normalized[2..];
+        if (!Path.IsPathRooted(normalized))
+            return normalized.StartsWith("./", StringComparison.Ordinal) ? normalized[2..] : normalized;
         return Path.GetFileName(normalized);
     }
 
