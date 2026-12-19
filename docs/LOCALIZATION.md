@@ -41,7 +41,8 @@ Do not renumber or manually edit `Legacy_####` keys. New strings must use semant
 - exact source/English key parity;
 - missing or unknown keys in other language resources;
 - every legacy-map entry points to the matching source and English resource;
-- every literal `UiText.Get` / `UiText.Format` call references an existing key;\n- every `UiText.Format` resource uses the same numbered placeholders in Simplified Chinese, English, and Traditional Chinese.
+- every literal `UiText.Get` / `UiText.Format` call references an existing key;
+- every `UiText.Format` resource uses the same numbered placeholders in Simplified Chinese, English, and Traditional Chinese.
 
 A missing English translation fails CI, so a feature cannot be merged and released with an untranslated English resource. Traditional Chinese must include every semantic key. Only legacy compatibility strings may use automatic conversion, and CI reports their count.
 

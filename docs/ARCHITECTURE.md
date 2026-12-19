@@ -918,7 +918,7 @@ RomNameCnStore loads platform-specific CSV files from the package-root RomNameCN
 
 - Matching is local; no network request is made.
 - Data is bundled into the release package by the Windows build workflow.
-- Arcade title tables include arcade.csv, cps1.csv, cps2.csv and cps3.csv.
+- Arcade title matching uses the single three-column `arcade.csv` dataset (MAME short name, English title, Simplified Chinese title), containing 9,533 unique ROM mappings; separate cps1, cps2 and cps3 CSV lookups are no longer used.
 - There is no in-app online dataset download/update feature.
 
 ### 13.2 Gemini translation
