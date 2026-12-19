@@ -550,7 +550,7 @@ Main application source root: src/GameMetadataManager/
 |---|---|---|
 | Startup | Program.cs | Settings load, UI culture, WinForms initialization, fatal exception handling and startup logs |
 | UI and orchestration | MainForm.cs | Main pages, ROM list, provider switching, scraping, editing, media presentation, translation and gamelist actions |
-| Domain | Domain/GameMetadata.cs, Domain/PlatformDefinition.cs | In-memory game model, media references, platform definitions and ROM extensions |
+| Domain | Domain/GameMetadata.cs, Domain/PlatformDefinition.cs, Domain/EsDeSystemCatalog.cs | In-memory game model, platform definitions, ES-DE system catalogue and ROM extensions |
 | Provider catalogue | SourceProviderCatalog.cs | Provider availability, descriptions and supported metadata/media categories |
 | Provider settings | SourceSettingsForm.cs | Provider selection and credential/settings controls |
 | Matching | Services/GameNameMatcher.cs | Title normalization, candidate generation, sequel/title-plausibility filtering, fuzzy scoring and runner-up comparison |
