@@ -8,15 +8,15 @@
 
 **游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源便携式桌面应用，用于扫描和识别游戏 ROM、从多个资料来源获取游戏信息与媒体、管理游戏列表，并维护兼容 ES-DE 的 `gamelist.xml`。正式版采用 .NET 8 self-contained 发布，用户无需另行安装 .NET Runtime。
 
-- **当前稳定版本：** [v1.0.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)
-- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.0.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **完整发行说明：** [v1.0.0 简体中文 / English](docs/releases/v1.0.0.md)
+- **当前稳定版本：** [v1.1.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.0)
+- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **完整发行说明：** [v1.1.0 简体中文 / English](docs/releases/v1.1.0.md)
 - **运行平台：** Windows x64
 - **技术：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
 - **作者：** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.0.0 主要功能
+## v1.1.0 更新\n\n- **统一平台数据库：** 以 ES-DE 与 ScreenScraper 系统清单为基础统一平台识别和 canonical platform ID，保留各资料来源独立的平台映射。\n- **平台选择分类：** “资料刮削”页面的平台列表按街机、任天堂、世嘉、索尼、微软、其他游戏主机、电脑及计算机、其他及新型平台八类分组；分类标题不可选，全部可识别平台仍可选择。\n- **发行包整理：** 构建流程不再自动生成 `使用说明.txt`。\n\n## v1.0.0 主要功能
 
 - **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展了平台别名与 ROM 扩展名识别。
 - **多来源资料刮削：** 支持 ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw（Libretro Thumbnails）、SteamGridDB、Steam、GOG 和 GameTDB。不同来源提供的字段、媒体类别、平台覆盖和凭据要求各不相同。
@@ -144,9 +144,9 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 
 **Game Metadata Manager (GMM)** is a free and open-source portable Windows x64 desktop application for scanning and identifying game ROMs, retrieving game information and media from multiple sources, managing game lists, and maintaining ES-DE-compatible `gamelist.xml` files. The official package is self-contained and does not require a separate .NET Runtime installation.
 
-- **Latest stable release:** [v1.0.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.0.0)
-- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.0.0/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **Release notes:** [v1.0.0 — Simplified Chinese / English](docs/releases/v1.0.0.md)
+- **Latest stable release:** [v1.1.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.0)
+- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.0/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **Release notes:** [v1.1.0 — Simplified Chinese / English](docs/releases/v1.1.0.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)
