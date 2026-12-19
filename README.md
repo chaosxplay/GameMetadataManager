@@ -16,7 +16,7 @@
 - **许可证：** [GNU GPL-3.0](LICENSE)
 - **作者：** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.1.0 更新\n\n- **统一平台数据库：** 以 ES-DE 与 ScreenScraper 系统清单为基础统一平台识别和 canonical platform ID，保留各资料来源独立的平台映射。\n- **平台选择分类：** “资料刮削”页面的平台列表按街机、任天堂、世嘉、索尼、微软、其他游戏主机、电脑及计算机、其他及新型平台八类分组；分类标题不可选，全部可识别平台仍可选择。\n- **发行包整理：** 构建流程不再自动生成 `使用说明.txt`。\n\n## v1.0.0 主要功能
+## v1.1.0 更新 **统一平台数据库：** 以 ES-DE 与 ScreenScraper 系统清单为基础统一平台识别和 canonical platform ID，保留各资料来源独立的平台映射。**平台选择分类：** “资料刮削”页面的平台列表按街机、任天堂、世嘉、索尼、微软、其他游戏主机、电脑及计算机、其他及新型平台八类分组；分类标题不可选，全部可识别平台仍可选择。**发行包整理：** 构建流程不再自动生成 `使用说明.txt`。 v1.0.0 主要功能
 
 - **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展了平台别名与 ROM 扩展名识别。
 - **多来源资料刮削：** 支持 ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw（Libretro Thumbnails）、SteamGridDB、Steam、GOG 和 GameTDB。不同来源提供的字段、媒体类别、平台覆盖和凭据要求各不相同。
