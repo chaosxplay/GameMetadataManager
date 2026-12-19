@@ -1529,10 +1529,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     var key = NormalizeRomPathForComparison(game.RomPath);
                     if (previousGames.TryGetValue(key, out var previous))
                     {
-                        // Workspace gamelists live under GameData/<platform>, not
-                        // beside the user's ROM files. Their relative "./rom" paths
-                        // therefore resolve inside GameData when loaded. Reattach the
-                        // freshly scanned absolute ROM path by its full path
+                        // Workspace gamelists are stored under GameData/<platform>,
+                        // but their ROM paths are relative to the selected ROM root.
+                        // Reattach the freshly scanned absolute path and file details
                         // before replacing the scanned game objects.
                         game.RomPath = previous.RomPath;
                         game.FileName = previous.FileName;

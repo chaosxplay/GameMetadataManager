@@ -141,7 +141,6 @@ public sealed class GamelistXmlStore
         CancellationToken token = default, string? romRootPath = null)
     {
         var root = new XElement("gameList");
-        var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
         foreach (var game in games)
         {
             token.ThrowIfCancellationRequested();
