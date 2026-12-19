@@ -11,7 +11,7 @@ public sealed class GamelistXmlStore
     private static readonly string[] ImportMediaFields =
         ["image", "thumbnail", "marquee", "fanart", "screenshot", "titlescreen", "wheel", "manual", "mix"];
 
-    public async Task<IReadOnlyList<GameMetadata>> LoadAsync(string xmlPath, CancellationToken token = default)
+    public async Task<IReadOnlyList<GameMetadata>> LoadAsync(string xmlPath, CancellationToken token = default, string? romRootPath = null)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
         await using var stream = File.OpenRead(xmlPath);
@@ -28,8 +28,11 @@ public sealed class GamelistXmlStore
             token.ThrowIfCancellationRequested();
             var rom = Value(element, "path") ?? "";
             var normalizedRom = rom.Replace('/', Path.DirectorySeparatorChar);
+            var pathBaseDirectory = !string.IsNullOrWhiteSpace(romRootPath)
+                ? Path.GetFullPath(romRootPath)
+                : xmlDirectory;
             var romPath = string.IsNullOrWhiteSpace(rom) ? "" : Path.GetFullPath(
-                Path.IsPathRooted(normalizedRom) ? normalizedRom : Path.Combine(xmlDirectory, normalizedRom));
+                Path.IsPathRooted(normalizedRom) ? normalizedRom : Path.Combine(pathBaseDirectory, normalizedRom));
             var game = new GameMetadata
             {
                 RomPath = romPath,
@@ -135,18 +138,16 @@ public sealed class GamelistXmlStore
     }
 
     public async Task ExportAsync(string xmlPath, IEnumerable<GameMetadata> games,
-        CancellationToken token = default)
+        CancellationToken token = default, string? romRootPath = null)
     {
         var root = new XElement("gameList");
-        var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
         foreach (var game in games)
         {
             token.ThrowIfCancellationRequested();
-            var romFileName = Path.GetFileName(string.IsNullOrWhiteSpace(game.RomPath)
-                ? game.FileName
-                : game.RomPath.Replace('\\', '/'));
+            var romPath = string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath;
+            var relativeRomPath = GetExportRomRelativePath(romPath, romRootPath);
             var element = new XElement("game",
-                new XElement("path", "./" + romFileName),
+                new XElement("path", "./" + relativeRomPath),
                 new XElement("name", game.Name),
                 new XElement("desc", game.Description),
                 new XElement("developer", game.Developer),
@@ -557,6 +558,33 @@ public sealed class GamelistXmlStore
     private static string? Value(XElement element, string name) => (string?)element.Element(name);
     private static string OrCurrent(string? value, string current) =>
         string.IsNullOrWhiteSpace(value) ? current : value.Trim();
+
+    private static string GetExportRomRelativePath(string romPath, string? romRootPath)
+    {
+        var normalized = romPath.Replace('\\', '/');
+        if (!string.IsNullOrWhiteSpace(romRootPath))
+        {
+            try
+            {
+                var root = Path.GetFullPath(romRootPath);
+                var fullRomPath = Path.GetFullPath(romPath);
+                var relative = Path.GetRelativePath(root, fullRomPath);
+                if (!Path.IsPathRooted(relative) &&
+                    !relative.Equals("..", StringComparison.Ordinal) &&
+                    !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) &&
+                    !relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                    return relative.Replace('\\', '/');
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+            {
+                // Fall through to the best available relative/file-name representation.
+            }
+        }
+
+        if (!Path.IsPathRooted(normalized))
+            return normalized.StartsWith("./", StringComparison.Ordinal) ? normalized[2..] : normalized;
+        return Path.GetFileName(normalized);
+    }
 
     private static string ResolveMediaPath(string value, string xmlDirectory)
     {
