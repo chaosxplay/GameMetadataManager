@@ -179,6 +179,12 @@ public static class GameNameMatcher
             .Replace("ā", "aa", StringComparison.OrdinalIgnoreCase)
             .Replace("ē", "ei", StringComparison.OrdinalIgnoreCase)
             .Replace("ī", "ii", StringComparison.OrdinalIgnoreCase);
+
+        // A parenthetical "(Chinese)" marker identifies a localized ROM
+        // release, not a different game title. Ignore it in every shared
+        // title comparison while preserving the original filename elsewhere.
+        normalized = TitleDecorationRegex.Replace(normalized, match =>
+            IsChineseLanguageTag(match.Groups[1].Value) ? " " : match.Value);
         return new string(normalized.Where(char.IsLetterOrDigit)
             .Select(char.ToLowerInvariant).ToArray());
     }
@@ -381,10 +387,24 @@ public static class GameNameMatcher
         var regionParts = tag.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         if (regionParts.Length > 1 && regionParts.All(RegionTags.Contains)) return true;
 
-        if (IsLanguageTag(tag)) return true;
+        if (IsChineseLanguageTag(tag) || IsLanguageTag(tag)) return true;
         if (Regex.IsMatch(tag, @"^(?:Rev(?:ision)?\s*[A-Z0-9]+|v(?:ersion)?\s*\d+(?:[._-]\d+)*|Disc?\s*\d+|Disk\s*\d+|CD\s*\d+|Side\s*[AB])$", RegexOptions.IgnoreCase))
             return true;
         return false;
+    }
+
+    private static bool IsChineseLanguageTag(string value)
+    {
+        var tag = Regex.Replace(value.Trim(), @"[\s_-]+", " ");
+        return tag.Equals("Chinese", StringComparison.OrdinalIgnoreCase) ||
+               tag.Equals("Simplified Chinese", StringComparison.OrdinalIgnoreCase) ||
+               tag.Equals("Traditional Chinese", StringComparison.OrdinalIgnoreCase) ||
+               tag.Equals("CHS", StringComparison.OrdinalIgnoreCase) ||
+               tag.Equals("CHT", StringComparison.OrdinalIgnoreCase) ||
+               tag.Equals("ZH", StringComparison.OrdinalIgnoreCase) ||
+               tag.Equals("ZH CN", StringComparison.OrdinalIgnoreCase) ||
+               tag.Equals("ZH TW", StringComparison.OrdinalIgnoreCase) ||
+               tag is "\u4E2D\u6587" or "\u7B80\u4F53\u4E2D\u6587" or "\u7E41\u4F53\u4E2D\u6587" or "\u7E41\u9AD4\u4E2D\u6587" or "\u6C49\u5316" or "\u6C49\u5316\u7248";
     }
 
     private static bool IsLanguageTag(string value)

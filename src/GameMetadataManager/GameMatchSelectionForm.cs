@@ -36,14 +36,12 @@ public sealed class GameMatchSelectionForm : Form
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Country"), 150);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Language"), 130);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_ReleaseDate"), 120);
-        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Players"), 90);
         foreach (var game in games)
         {
             var item = new ListViewItem(game.Name) { Tag = game };
             item.SubItems.Add(game.CountryVersion);
             item.SubItems.Add(game.LanguageVersion);
             item.SubItems.Add(game.ReleaseDate);
-            item.SubItems.Add(game.Players);
             _results.Items.Add(item);
         }
         _results.SelectedIndexChanged += (_, _) => _acceptButton.Enabled = _results.SelectedItems.Count > 0;
