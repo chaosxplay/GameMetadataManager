@@ -65,6 +65,7 @@ public sealed class MainForm : Form
     private ListView? _providerList;
     private readonly ComboBox _scrapeProviderBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     private string _currentFolder = "";
+    private string _romRootFolder = "";
     private string _currentGamelistPath = "";
     private bool _isSwitchingScrapeProvider;
     private bool _hasLoadedGamelistForListEditor;
@@ -1276,6 +1277,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (restoreLastFolder)
         {
             _currentFolder = Path.GetFullPath(settings.LastRomFolder);
+            _romRootFolder = _currentFolder;
             _folderLabel.Text = _currentFolder;
         }
         _networkProxyType.SelectedItem = settings.ProxyType.ToUpperInvariant() switch
@@ -1310,6 +1312,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         else
         {
             _currentFolder = "";
+            _romRootFolder = "";
             _folderLabel.Text = UiText.Get("Runtime_FolderNotSelected");
             Log(UiText.Get("Legacy_0099"));
         }
@@ -1321,6 +1324,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (Directory.Exists(_currentFolder)) dialog.SelectedPath = _currentFolder;
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         _currentFolder = Path.GetFullPath(dialog.SelectedPath);
+        _romRootFolder = _currentFolder;
         // Persist the folder immediately, before scanning. This prevents a failed,
         // cancelled, or interrupted scan from losing the user's latest selection.
         try
@@ -1448,6 +1452,43 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "" : fallbackPlatformId;
     }
 
+    private static string NormalizeRomPathForComparison(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return "";
+        try
+        {
+            return Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return path.Replace('\\', '/').TrimStart('.', '/');
+        }
+    }
+
+    private string GetGameRomRelativeDirectory(GameMetadata game)
+    {
+        if (string.IsNullOrWhiteSpace(_romRootFolder) || string.IsNullOrWhiteSpace(game.RomPath))
+            return "";
+
+        try
+        {
+            var root = Path.GetFullPath(_romRootFolder);
+            var romPath = Path.GetFullPath(game.RomPath);
+            var relative = Path.GetRelativePath(root, romPath);
+            if (Path.IsPathRooted(relative) ||
+                relative.Equals("..", StringComparison.Ordinal) ||
+                relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                return "";
+
+            return Path.GetDirectoryName(relative) ?? "";
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return "";
+        }
+    }
+
     private int _platformSelectionVersion;
 
     private async Task ApplySelectedPlatformToGamesAsync()
@@ -1471,14 +1512,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             try
             {
                 var previousGames = _games
-                    .Select(game => (Game: game, Key: Path.GetFileName(
-                        string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath)))
-                    .Where(item => !string.IsNullOrWhiteSpace(item.Key))
+                    .Select(game => (Game: game, Key: NormalizeRomPathForComparison(game.RomPath)))
+                    .Where(item => item.Key.Length > 0)
                     .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
                     .Where(group => group.Count() == 1)
                     .ToDictionary(group => group.Key, group => group.Single().Game,
                         StringComparer.OrdinalIgnoreCase);
-                var loaded = await _xmlStore.LoadAsync(targetPath);
+                var loaded = await _xmlStore.LoadAsync(targetPath, romRootPath: _romRootFolder);
                 if (version != _platformSelectionVersion ||
                     !string.Equals(ResolvePlatformId(_platformBox.Text), platformId, StringComparison.OrdinalIgnoreCase))
                     return;
@@ -1486,13 +1526,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 foreach (var game in loaded)
                 {
                     game.PlatformId = platformId;
-                    var key = Path.GetFileName(string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath);
+                    var key = NormalizeRomPathForComparison(game.RomPath);
                     if (previousGames.TryGetValue(key, out var previous))
                     {
                         // Workspace gamelists live under GameData/<platform>, not
                         // beside the user's ROM files. Their relative "./rom" paths
                         // therefore resolve inside GameData when loaded. Reattach the
-                        // freshly scanned absolute ROM path by the unique filename
+                        // freshly scanned absolute ROM path by its full path
                         // before replacing the scanned game objects.
                         game.RomPath = previous.RomPath;
                         game.FileName = previous.FileName;
@@ -2091,7 +2131,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             else
             {
-                await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+                await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
                 Log(UiText.Get("Legacy_0391"));
             }
             SetCurrentGamelistPath(_currentGamelistPath);
@@ -2378,7 +2418,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         try
         {
-            await _xmlStore.ExportAsync(path, _games);
+            await _xmlStore.ExportAsync(path, _games, romRootPath: _romRootFolder);
             SetCurrentGamelistPath(path);
             // The scrape may have created this provider gamelist for the first time.
             // Refresh the list editor now that the file exists and is marked as loaded.
@@ -2418,7 +2458,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         try
         {
-            await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+            await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
             SetCurrentGamelistPath(_currentGamelistPath);
             // Reflect edits made in the metadata editor immediately in the game list.
             RefreshGameRows();
@@ -2480,7 +2520,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         foreach (var media in mediaItems)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var mediaFolder = AppPaths.GetMediaDirectory(GetGameDataFolderName(GetScrapePlatformId(game)), "ScreenScraper", media.Key);
+            var mediaFolder = AppPaths.GetMediaDirectory(GetGameDataFolderName(GetScrapePlatformId(game)),
+                "ScreenScraper", media.Key, GetGameRomRelativeDirectory(game));
             Directory.CreateDirectory(mediaFolder);
             // A gamelist may currently point to media downloaded by another provider.
             // Only files inside ScreenScraper's own media directory count as its cache.
@@ -3949,7 +3990,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (!mediaUrls.TryGetValue(mediaKey, out var url) || string.IsNullOrWhiteSpace(url))
                 continue;
 
-            var folder = AppPaths.GetMediaDirectory(GetGameDataFolderName(GetScrapePlatformId(game)), provider, mediaKey);
+            var folder = AppPaths.GetMediaDirectory(GetGameDataFolderName(GetScrapePlatformId(game)),
+                provider, mediaKey, GetGameRomRelativeDirectory(game));
             Directory.CreateDirectory(folder);
             var existing = game.Media.TryGetValue(mediaKey, out var stored)
                 ? FindStoredMediaFile(folder, stored)
@@ -4203,7 +4245,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         {
                             token.ThrowIfCancellationRequested();
                             var platformFolder = Path.Combine(settings.OutputFolder, GetGameDataFolderName(GetScrapePlatformId(game)), "ScreenScraper");
-                            var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+                            var mediaFolder = AppPaths.AppendRomRelativeDirectory(
+                                Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key)),
+                                GetGameRomRelativeDirectory(game));
                             Directory.CreateDirectory(mediaFolder);
                             var existingPath = game.Media.TryGetValue(media.Key, out var savedPath)
                                 ? FindStoredMediaFile(mediaFolder, savedPath)
@@ -4369,7 +4413,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 completed++;
                 _statusLabel.Text = UiText.Format("MainForm_Message_123", completed, selectedMedia.Count, media.Key);
-                var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+                var mediaFolder = AppPaths.AppendRomRelativeDirectory(
+                    Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key)),
+                    GetGameRomRelativeDirectory(game));
                 Directory.CreateDirectory(mediaFolder);
                 var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath)
                     ? FindStoredMediaFile(mediaFolder, savedMediaPath)
