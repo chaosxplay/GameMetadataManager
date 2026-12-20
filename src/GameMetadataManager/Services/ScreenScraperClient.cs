@@ -17,6 +17,12 @@ public sealed class ScreenScraperClient : IDisposable
         _httpClient = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(5));
     }
 
+    internal ScreenScraperClient(HttpClient httpClient, AppSettings settings)
+    {
+        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+    }
+
     public async Task<string> TestConnectionAsync(
         IReadOnlyDictionary<string, string> credentials,
         CancellationToken cancellationToken = default)

@@ -1122,6 +1122,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
 - `ArcadeDbClient`：使用模拟 HTTP 响应验证 MAME ROM-set 查询字段映射、扩展媒体合并、空结果缓存、HTTP 429 错误、无效 JSON 和输入校验。
 - `TheGamesDbClient`：使用模拟 HTTP 响应验证 API Key 额度解析、密钥查询参数编码、API 状态错误、HTTP 429 和无效 JSON。
+- `ScreenScraperClient`：使用模拟 HTTP 响应验证游戏字段/多语言名称/媒体映射、系统目录解析、404 空结果、HTTP 429、无效 JSON、媒体文件识别与 NOMEDIA 响应，以及取消请求。
 
 GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
 
@@ -1153,5 +1154,6 @@ Initial coverage includes:
 - `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, plus GitHub Raw/Libretro platform support and unsupported-platform handling.
 - `ArcadeDbClient`: mocked HTTP coverage for MAME ROM-set field mapping, extended-media merging, cached empty results, HTTP 429 handling, malformed JSON, and input validation.
 - `TheGamesDbClient`: mocked HTTP coverage for API-key allowance parsing, API-key query encoding, API-level errors, HTTP 429 handling, and malformed JSON.
+- `ScreenScraperClient`: mocked HTTP coverage for game-field/multilingual-title/media mapping, system-catalog parsing, 404 no-result handling, HTTP 429, malformed JSON, media-file detection and NOMEDIA responses, and request cancellation.
 
 The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
