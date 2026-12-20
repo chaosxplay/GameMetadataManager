@@ -86,7 +86,7 @@ public sealed class SteamGridDbClientTests
         using var handler = new RecordingHandler((request, _) =>
         {
             Assert.Equal("Bearer " + ApiKey, request.Headers.Authorization?.ToString());
-            var endpoint = request.Url;
+            var endpoint = request.RequestUri!.AbsoluteUri;
             var json = endpoint.Contains("/grids/game/101?", StringComparison.Ordinal)
                 ? """{"data":[{"url":"https://cdn.example/grid.png","thumb":"https://cdn.example/grid-thumb.png"}]}"""
                 : endpoint.Contains("/heroes/game/101?", StringComparison.Ordinal)
@@ -96,7 +96,7 @@ public sealed class SteamGridDbClientTests
                         : endpoint.Contains("/icons/game/101?", StringComparison.Ordinal)
                             ? """{"data":[{"url":"https://cdn.example/icon.png"}]}"""
                             : throw new InvalidOperationException("Unexpected SteamGridDB endpoint: " + endpoint);
-            return Json(HttpStatusCode.OK, json);
+            return Task.FromResult(Json(HttpStatusCode.OK, json));
         });
         using var client = new PcStoreClient(new HttpClient(handler));
 
@@ -133,9 +133,9 @@ public sealed class SteamGridDbClientTests
     {
         using var handler = new RecordingHandler((request, _) =>
         {
-            if (request.Url.Contains("/grids/game/404?", StringComparison.Ordinal))
+            if (request.RequestUri!.AbsoluteUri.Contains("/grids/game/404?", StringComparison.Ordinal))
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
-            return Json(HttpStatusCode.OK,
+            return Task.FromResult(Json(HttpStatusCode.OK,
                 """{"data":[{"url":"file:///local/artwork.png","thumb":"not-a-url"}]}"""));
         });
         using var client = new PcStoreClient(new HttpClient(handler));
