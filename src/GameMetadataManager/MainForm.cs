@@ -1499,7 +1499,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             relativePath = game.FileName;
         }
 
-        relativePath = relativePath.Replace('/', '\\').Replace('/', '\\');
+        relativePath = relativePath.Replace('/', '\\');
         if (relativePath.StartsWith(".\\", StringComparison.Ordinal))
             return relativePath;
         return ".\\" + relativePath.TrimStart('\\');
