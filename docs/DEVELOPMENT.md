@@ -1113,6 +1113,9 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `RomScanner`：递归扫描、平台扩展名过滤、ZIP 接受规则及媒体/缓存目录排除。
 - `RomNameCnStore`：主机 CSV 与街机三列 CSV 的本地名称匹配。
 - `SettingsStore`：设置读写、代理地址迁移，以及最新 ROM 目录/平台值的并发保护。
+- `AppPaths`：资料来源/平台目录隔离、媒体类别路径、ROM 子目录保留，以及绝对路径和路径穿越防护。
+- `MetadataJsonStore`：资料 JSON 持久化、来源 ID/媒体字段保留、缺失 ID 和空字典恢复。
+- `ProviderPlatformMappings`：ScreenScraper、TheGamesDB、MobyGames 独立平台 ID，以及来源别名和 LaunchBox 名称映射。
 
 GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
 
@@ -1135,5 +1138,8 @@ Initial coverage includes:
 - `RomScanner`: recursive scanning, platform extension filtering, ZIP acceptance, and ignored media/cache directories.
 - `RomNameCnStore`: local console CSV lookup and the three-column arcade CSV format.
 - `SettingsStore`: settings round-tripping, legacy proxy-address migration, and protection of the latest ROM folder/platform values.
+- `AppPaths`: provider/platform directory isolation, media-category paths, ROM subdirectory preservation, and rooted-path/traversal protection.
+- `MetadataJsonStore`: metadata JSON persistence, provider ID/media preservation, and recovery of missing IDs or null dictionaries.
+- `ProviderPlatformMappings`: provider-specific ScreenScraper, TheGamesDB, and MobyGames IDs, aliases, and LaunchBox platform names.
 
 The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
