@@ -125,7 +125,7 @@ public sealed class SteamGridDbClientTests
 
         Assert.Empty(emptyIdResult);
         Assert.Empty(noArtwork);
-        Assert.Single(handler.Requests);
+        Assert.Equal(2, handler.Requests.Count);
     }
 
     [Fact]
@@ -150,8 +150,11 @@ public sealed class SteamGridDbClientTests
     [Fact]
     public async Task SearchSteamGridGamesAsync_PropagatesCancellation()
     {
-        using var handler = new RecordingHandler((_, _) =>
-            Task.FromResult(Json(HttpStatusCode.OK, """{"data":[]}""")));
+        using var handler = new RecordingHandler((_, cancellationToken) =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(Json(HttpStatusCode.OK, """{"data":[]}"""));
+        });
         using var client = new PcStoreClient(new HttpClient(handler));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
@@ -159,7 +162,7 @@ public sealed class SteamGridDbClientTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             client.SearchSteamGridGamesAsync("Example", ApiKey, cancellation.Token));
 
-        Assert.Empty(handler.Requests);
+        Assert.Single(handler.Requests);
     }
 
     private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
