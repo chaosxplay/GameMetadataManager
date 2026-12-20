@@ -146,9 +146,10 @@ public sealed class ScreenScraperClientTests
                 }
                 """)));
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+        var exception = await Record.ExceptionAsync(
             () => client.SearchGamesAsync(Credentials, "quota limited game"));
 
+        Assert.NotNull(exception);
         Assert.Equal("ScreenScraperQuotaException", exception.GetType().Name);
     }
 
