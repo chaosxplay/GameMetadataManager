@@ -1,0 +1,239 @@
+using System.Net;
+using System.Text;
+using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
+using Xunit;
+
+namespace GameMetadataManager.Tests.Services;
+
+public sealed class ScreenScraperClientTests
+{
+    private static readonly IReadOnlyDictionary<string, string> Credentials =
+        new Dictionary<string, string>
+        {
+            ["ScreenScraper.DeveloperId"] = "test-developer",
+            ["ScreenScraper.DeveloperPassword"] = "test-developer-password",
+            ["ScreenScraper.UserName"] = "member & name",
+            ["ScreenScraper.UserPassword"] = "member password"
+        };
+
+    [Fact]
+    public async Task SearchGamesAsync_MapsGameFieldsAndEncodesCredentials()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"jeux":[{
+                    "id":1234,
+                    "noms":[
+                      {"langue":"en","text":"Metal Slug"},
+                      {"langue":"zh-cn","text":"合金弹头"}
+                    ],
+                    "developpeur":"SNK",
+                    "editeur":"SNK Playmore",
+                    "joueurs":2,
+                    "note":"18",
+                    "synopsis":{"synopsis_en":"A run-and-gun action game."},
+                    "dates":{"date_us":"1/2/1990","date_eu":"1991-05-06"},
+                    "genres":{"genre_en":"Action"},
+                    "region":"US",
+                    "langue":"en",
+                    "medias":[
+                      {"type":"box-2D","url":"https://cdn.example/cover.png","region":"US","langue":"en","format":"png"},
+                      {"type":"ss","url":"https://cdn.example/screenshot.jpg","region":"EU","langue":"en","format":"jpg"}
+                    ]
+                  }]}
+                }
+                """));
+        });
+
+        var games = await client.SearchGamesAsync(Credentials, "Metal Slug", "system 1");
+
+        var game = Assert.Single(games);
+        Assert.Equal("1234", game.Id);
+        Assert.Equal("合金弹头", game.Name);
+        Assert.Equal("SNK", game.Developer);
+        Assert.Equal("SNK Playmore", game.Publisher);
+        Assert.Equal("2", game.Players);
+        Assert.Equal("18", game.Rating);
+        Assert.Equal("A run-and-gun action game.", game.Synopsis);
+        Assert.Equal("1/2/1990", game.ReleaseDate);
+        Assert.Equal("Action", game.Genre);
+        Assert.Contains("Metal Slug", game.AlternateNames);
+        Assert.Equal("US", game.CountryVersion);
+        Assert.Equal("en", game.LanguageVersion);
+        Assert.Equal(2, game.MediaAssets.Count);
+        Assert.Equal("https://cdn.example/cover.png", game.MediaAssets[0].Url);
+
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/api2/jeuRecherche.php", capturedRequest!.RequestUri!.AbsolutePath);
+        Assert.Contains("recherche=Metal%20Slug", capturedRequest.RequestUri.Query);
+        Assert.Contains("systemeid=system%201", capturedRequest.RequestUri.Query);
+        Assert.Contains("ssid=member%20%26%20name", capturedRequest.RequestUri.Query);
+        Assert.Contains("sspassword=member%20password", capturedRequest.RequestUri.Query);
+        Assert.Contains("output=json", capturedRequest.RequestUri.Query);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_ReturnsEmptyForNotFound()
+    {
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
+
+        var games = await client.SearchGamesAsync(Credentials, "missing game");
+
+        Assert.Empty(games);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_PropagatesRateLimitStatus()
+    {
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+            {
+                Content = new StringContent("rate limited", Encoding.UTF8, "text/plain")
+            }));
+
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(
+            () => client.SearchGamesAsync(Credentials, "rate limited game"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, exception.StatusCode);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_RejectsMalformedJson()
+    {
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(JsonResponse("""{"header":{"success":"true"},"jeux":[not-json]}""")));
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => client.SearchGamesAsync(Credentials, "broken response"));
+
+        Assert.IsAssignableFrom<System.Text.Json.JsonException>(exception.InnerException);
+    }
+
+    [Fact]
+    public async Task GetSystemsAsync_ParsesSystemEntriesAndAlternateNames()
+    {
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"systemes":[
+                    {"id":2,"noms":[{"langue":"en","text":"Nintendo Entertainment System"},{"langue":"fr","text":"NES"}],"parentid":0},
+                    {"id":1,"noms":[{"langue":"en","text":"Arcade"}],"parentid":0}
+                  ]}
+                }
+                """)));
+
+        var systems = await client.GetSystemsAsync(Credentials);
+
+        Assert.Equal(2, systems.Count);
+        Assert.Equal("1", systems[0].Id);
+        Assert.Equal("Arcade", systems[0].Name);
+        Assert.Equal("2", systems[1].Id);
+        Assert.Equal("Nintendo Entertainment System", systems[1].Name);
+        Assert.Contains("NES", systems[1].AlternateNames!);
+    }
+
+    [Fact]
+    public async Task DownloadMediaAsync_DetectsPngAndWritesFile()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
+        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3 };
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(png)
+            }));
+
+        try
+        {
+            var result = await client.DownloadMediaAsync(
+                ScreenScraperMediaDefinition.All.Single(item => item.Key == "image"),
+                directory,
+                "Metal Slug",
+                [new ScreenScraperMediaAsset("box-2D", "https://cdn.example/cover", "US", "en", "png")]);
+
+            Assert.True(result.Downloaded);
+            Assert.Equal("image", result.Key);
+            Assert.Equal("Metal Slug.png", Path.GetFileName(result.FilePath));
+            Assert.Equal(png, await File.ReadAllBytesAsync(result.FilePath));
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task DownloadMediaAsync_RejectsNoMediaResponse()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("NOMEDIA", Encoding.UTF8, "text/plain")
+            }));
+
+        try
+        {
+            var result = await client.DownloadMediaAsync(
+                ScreenScraperMediaDefinition.All.Single(item => item.Key == "image"),
+                directory,
+                "No Cover",
+                [new ScreenScraperMediaAsset("box-2D", "https://cdn.example/no-media", "US", "en", "png")]);
+
+            Assert.False(result.Downloaded);
+            Assert.False(Directory.Exists(directory) && Directory.EnumerateFiles(directory).Any());
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_HonorsCancellationBeforeSendingRequest()
+    {
+        var requestCount = 0;
+        using var client = CreateClient((_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(JsonResponse("""{"header":{"success":"true"},"jeux":[]}"""));
+        });
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => client.SearchGamesAsync(Credentials, "cancel me", cancellationToken: cancellation.Token));
+
+        Assert.Equal(0, requestCount);
+    }
+
+    private static ScreenScraperClient CreateClient(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responseFactory)
+    {
+        var handler = new StubHttpMessageHandler(responseFactory);
+        return new ScreenScraperClient(new HttpClient(handler), new AppSettings());
+    }
+
+    private static HttpResponseMessage JsonResponse(string json) =>
+        new(HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        };
+
+    private sealed class StubHttpMessageHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responseFactory)
+        : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken) =>
+            responseFactory(request, cancellationToken);
+    }
+}
