@@ -113,9 +113,9 @@ public sealed class GitHubRawArtworkClientTests
             NewGame("gb", "Metroid (Japan).zip", "Metroid"), ["image"], http);
 
         Assert.Equal(expectedUrl, result["image"]);
-        var directoryRequest = Assert.Single(handler.Requests.Where(request => request.Url == directoryUrl));
+        var directoryRequest = Assert.Single(handler.Requests, request => request.Url == directoryUrl);
         Assert.Equal(HttpMethod.Get, directoryRequest.Method);
-        Assert.True(directoryRequest.UserAgent.Contains("GameMetadataManager/1.0"));
+        Assert.Contains("GameMetadataManager/1.0", directoryRequest.UserAgent);
         Assert.Contains(handler.Requests, request =>
             request.Method == HttpMethod.Head && request.Url == expectedUrl);
     }

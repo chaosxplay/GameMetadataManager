@@ -26,14 +26,51 @@ public sealed class RomScannerTests
             Path.Combine("cps1", "GameB.zip"), StringComparison.OrdinalIgnoreCase));
     }
 
-    [Fact]
-    public async Task ScanAsync_ThrowsForMissingDirectory()
+    [Theory]
+    [InlineData("media")]
+    [InlineData("MEDIA")]
+    [InlineData("videos")]
+    [InlineData("backup")]
+    [InlineData("screenshots")]
+    [InlineData("bios")]
+    [InlineData("cheats")]
+    [InlineData("covers")]
+    [InlineData("images")]
+    [InlineData("manuals")]
+    [InlineData("marquees")]
+    [InlineData("saves")]
+    [InlineData("states")]
+    [InlineData("thumbnails")]
+    [InlineData(".cache")]
+    [InlineData(".git")]
+    [InlineData(".svn")]
+    [InlineData(".hg")]
+    [InlineData(".skyscraper")]
+    [InlineData(".emulationstation")]
+    public async Task ScanAsync_IgnoresKnownMediaAndSupportDirectories(string ignoredDirectory)
     {
         using var temp = new TemporaryDirectory();
-        var missing = Path.Combine(temp.Path, "missing");
+        WriteFile(temp.Path, Path.Combine("games", "Game.nes"));
+        WriteFile(temp.Path, Path.Combine("games", ignoredDirectory, "not-a-rom.nes"));
 
-        await Assert.ThrowsAsync<DirectoryNotFoundException>(() =>
-            new RomScanner().ScanAsync(missing));
+        var games = await new RomScanner().ScanAsync(temp.Path, "fc");
+
+        var game = Assert.Single(games);
+        Assert.Equal("Game.nes", game.FileName);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ReportsProgressForEachDiscoveredRom()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "A.nes");
+        WriteFile(temp.Path, "B.nes");
+
+        var progress = new RecordingProgress<int>();
+        var games = await new RomScanner().ScanAsync(temp.Path, "fc", progress);
+
+        Assert.Equal(2, games.Count);
+        Assert.Equal(new[] { 50, 100 }, progress.Values);
     }
 
     [Fact]
@@ -48,11 +85,47 @@ public sealed class RomScannerTests
             new RomScanner().ScanAsync(temp.Path, "fc", cancellationToken: cancellation.Token));
     }
 
+    [Fact]
+    public async Task ScanAsync_ObservesCancellationDuringProgressCallbacks()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "A.nes");
+        WriteFile(temp.Path, "B.nes");
+        using var cancellation = new CancellationTokenSource();
+        var progress = new RecordingProgress<int>(cancellation.Cancel);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new RomScanner().ScanAsync(temp.Path, "fc", progress, cancellation.Token));
+
+        Assert.Equal(new[] { 50 }, progress.Values);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ThrowsForMissingDirectory()
+    {
+        using var temp = new TemporaryDirectory();
+        var missing = Path.Combine(temp.Path, "missing");
+
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(() =>
+            new RomScanner().ScanAsync(missing));
+    }
+
     private static void WriteFile(string root, string relativePath)
     {
         var path = Path.Combine(root, relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, []);
+    }
+
+    private sealed class RecordingProgress<T>(Action? onReport = null) : IProgress<T>
+    {
+        public List<T> Values { get; } = [];
+
+        public void Report(T value)
+        {
+            Values.Add(value);
+            onReport?.Invoke();
+        }
     }
 
     private sealed class TemporaryDirectory : IDisposable
