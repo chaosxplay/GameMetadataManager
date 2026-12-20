@@ -81,4 +81,25 @@ public sealed class AppPathsTests
         Assert.Equal(Path.GetFullPath(baseDirectory),
             AppPaths.AppendRomRelativeDirectory(baseDirectory, " "));
     }
+    [Theory]
+    [InlineData(".")]
+    [InlineData("..")]
+    [InlineData(" . ")]
+    [InlineData(" .. ")]
+    public void GetPlatformDirectory_RejectsDotPathSegments(string platformId)
+    {
+        Assert.Throws<ArgumentException>(() => AppPaths.GetPlatformDirectory(platformId));
+    }
+
+    [Theory]
+    [InlineData(".")]
+    [InlineData("..")]
+    [InlineData(" . ")]
+    [InlineData(" .. ")]
+    public void GetSourceDirectory_RejectsDotPathSegments(string sourceName)
+    {
+        Assert.Throws<ArgumentException>(() => AppPaths.GetSourceDirectory("arcade", sourceName));
+    }
+
+
 }
