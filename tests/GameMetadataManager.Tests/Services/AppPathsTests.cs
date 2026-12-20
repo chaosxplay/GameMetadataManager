@@ -42,7 +42,7 @@ public sealed class AppPathsTests
     {
         var baseDirectory = Path.Combine(Path.GetTempPath(), "GMM", "GameData", "arcade", "ScreenScraper", "covers");
 
-        var windowsStyle = AppPaths.AppendRomRelativeDirectory(baseDirectory, @"cps1\\GameB");
+        var windowsStyle = AppPaths.AppendRomRelativeDirectory(baseDirectory, @"cps1\GameB");
         var unixStyle = AppPaths.AppendRomRelativeDirectory(baseDirectory, "cps1/GameB");
 
         Assert.Equal(Path.GetFullPath(Path.Combine(baseDirectory, "cps1", "GameB")), windowsStyle);
@@ -52,7 +52,7 @@ public sealed class AppPathsTests
     [Theory]
     [InlineData("../outside")]
     [InlineData("cps1/../../outside")]
-    [InlineData(@"cps1\\..\\..\\outside")]
+    [InlineData(@"cps1\..\..\outside")]
     public void AppendRomRelativeDirectory_RejectsTraversalSegments(string relativeDirectory)
     {
         var baseDirectory = Path.Combine(Path.GetTempPath(), "GMM", "covers");
