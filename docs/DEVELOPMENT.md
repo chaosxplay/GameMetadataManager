@@ -1088,3 +1088,44 @@ When investigating a failure, reproduce it and inspect the GMM runtime log befor
 - Matching changes must include exact-match, fuzzy-match, ambiguous-candidate, and no-result samples.
 - Release changes must validate the final ZIP, not just a successful compilation.
 - Do not confuse “code merged”, “CI build passed”, and “verified in the user's actual environment”.
+
+
+---
+
+## Automated tests / 自动化测试
+
+### 简体中文
+
+自动化测试项目位于 `tests/GameMetadataManager.Tests`，通过解决方案统一管理。测试项目使用 xUnit，并引用主程序项目；测试只验证核心逻辑，不启动 Windows Forms 界面，也不调用真实资料来源 API。
+
+在安装 .NET 8 SDK 的 Windows 环境中运行：
+
+```powershell
+dotnet restore GameMetadataManager.sln
+dotnet test GameMetadataManager.sln --configuration Release --no-restore
+```
+
+当前首批覆盖：
+
+- `GameNameMatcher`：标题规范化、发行标签清理、续作识别、候选合理性和评分排序。
+- `GamelistXmlStore`：ROM 子目录相对路径导出/加载，以及不同子目录中同名 ROM 的区分。
+
+GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
+
+### English
+
+The automated test project is located at `tests/GameMetadataManager.Tests` and is included in the solution. It uses xUnit and references the application project. Tests cover core logic without launching the Windows Forms UI or calling live metadata-provider APIs.
+
+Run the tests on Windows with the .NET 8 SDK:
+
+```powershell
+dotnet restore GameMetadataManager.sln
+dotnet test GameMetadataManager.sln --configuration Release --no-restore
+```
+
+Initial coverage includes:
+
+- `GameNameMatcher`: title normalization, release-tag cleanup, sequel detection, candidate plausibility, and score ranking.
+- `GamelistXmlStore`: ROM subdirectory path export/loading and disambiguation of same-named ROMs in different subdirectories.
+
+The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
