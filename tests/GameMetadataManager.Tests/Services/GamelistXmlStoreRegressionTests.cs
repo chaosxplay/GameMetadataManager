@@ -58,6 +58,46 @@ public sealed class GamelistXmlStoreRegressionTests
     }
 
     [Fact]
+    public async Task ImportAsync_RejectsDtdDeclarations()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = await WriteDtdGamelistAsync(temp);
+
+        await Assert.ThrowsAsync<XmlException>(() =>
+            new GamelistXmlStore().ImportAsync(xmlPath, new List<GameMetadata>()));
+    }
+
+    [Fact]
+    public async Task UpdateLocalizationAsync_RejectsDtdDeclarations()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = await WriteDtdGamelistAsync(temp);
+
+        await Assert.ThrowsAsync<XmlException>(() =>
+            new GamelistXmlStore().UpdateLocalizationAsync(xmlPath, Array.Empty<GameMetadata>()));
+    }
+
+    [Fact]
+    public async Task AdaptDescriptionsForEsDeAsync_RejectsDtdDeclarations()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = await WriteDtdGamelistAsync(temp);
+
+        await Assert.ThrowsAsync<XmlException>(() =>
+            new GamelistXmlStore().AdaptDescriptionsForEsDeAsync(xmlPath));
+    }
+
+    [Fact]
+    public async Task RestoreDescriptionsForEsDeAsync_RejectsDtdDeclarations()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = await WriteDtdGamelistAsync(temp);
+
+        await Assert.ThrowsAsync<XmlException>(() =>
+            new GamelistXmlStore().RestoreDescriptionsForEsDeAsync(xmlPath));
+    }
+
+    [Fact]
     public async Task ImportAsync_PrefersExactFullRomPath()
     {
         using var temp = new TemporaryDirectory();
@@ -337,6 +377,16 @@ public sealed class GamelistXmlStoreRegressionTests
             Assert.Equal($"简体中文名称 {116 + i * 2:D3}", reloaded[116 + i * 2].Name);
             Assert.Equal($"简体中文名称 {117 + i * 2:D3}", reloaded[117 + i * 2].Name);
         }
+    }
+
+    private static async Task<string> WriteDtdGamelistAsync(TemporaryDirectory temp)
+    {
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        await File.WriteAllTextAsync(xmlPath, """
+            <!DOCTYPE gameList [<!ENTITY external SYSTEM "file:///should-not-be-read">]>
+            <gameList><game><name>&external;</name><desc>&external;</desc></game></gameList>
+            """);
+        return xmlPath;
     }
 
     private sealed class TemporaryDirectory : IDisposable
