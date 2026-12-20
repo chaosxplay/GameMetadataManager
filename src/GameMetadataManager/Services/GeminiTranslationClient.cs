@@ -9,10 +9,12 @@ namespace GameMetadataManager.Services;
 public sealed class GeminiTranslationClient : IDisposable
 {
     private readonly HttpClient _http;
+    private readonly bool _ownsHttpClient;
 
-    public GeminiTranslationClient(AppSettings settings)
+    public GeminiTranslationClient(AppSettings settings, HttpClient? httpClient = null)
     {
-        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(5));
+        _ownsHttpClient = httpClient is null;
+        _http = httpClient ?? NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(5));
     }
 
     public async Task<string> TranslateDescriptionAsync(string apiKey, string model, string title,
@@ -91,5 +93,9 @@ public sealed class GeminiTranslationClient : IDisposable
         return value ?? "";
     }
 
-    public void Dispose() => _http.Dispose();
+    public void Dispose()
+    {
+        if (_ownsHttpClient)
+            _http.Dispose();
+    }
 }
