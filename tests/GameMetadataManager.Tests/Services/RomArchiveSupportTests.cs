@@ -163,7 +163,6 @@ public sealed class RomArchiveSupportTests
 
         Assert.Null(await RomArchiveSupport.ReadEntryPrefixAsync(missingPath, ".nes", 2));
         Assert.Null(await RomArchiveSupport.ReadEntryPrefixAsync(invalidPath, ".nes", 2));
-        Assert.Null(await RomArchiveSupport.ReadEntryPrefixAsync(invalidPath, ".nes", 2));
         Assert.Null(await RomArchiveSupport.ReadEntryPrefixAsync("Game.nes", ".nes", 2));
     }
 
