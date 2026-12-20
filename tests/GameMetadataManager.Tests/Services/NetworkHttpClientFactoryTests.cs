@@ -78,11 +78,8 @@ public sealed class NetworkHttpClientFactoryTests
         Assert.Throws<ArgumentException>(() => NetworkHttpClientFactory.Create(settings));
     }
 
-    [Theory]
-    [InlineData("HTTP")]
-    [InlineData("HTTPS")]
-    [InlineData("SOCKS5")]
-    public void Create_AcceptsConfiguredProxy()
+    [Fact]
+    public void Create_AcceptsConfiguredHttpProxy()
     {
         var settings = new AppSettings
         {
