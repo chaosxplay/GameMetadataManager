@@ -16,10 +16,20 @@ public sealed class ArcadeDbClient : IDisposable
     private readonly HttpClient _http;
 
     public ArcadeDbClient(AppSettings settings)
+        : this(CreateHttpClient(settings))
+    {
+    }
+
+    internal ArcadeDbClient(HttpClient http)
+    {
+        _http = http ?? throw new ArgumentNullException(nameof(http));
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("GameMetadataManager/0.3");
+    }
+
+    private static HttpClient CreateHttpClient(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("GameMetadataManager/0.3");
+        return NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
     }
 
     public async Task<ArcadeDbGame?> LookupRomSetAsync(
