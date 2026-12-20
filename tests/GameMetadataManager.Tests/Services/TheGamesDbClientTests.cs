@@ -140,6 +140,129 @@ public sealed class TheGamesDbClientTests
         Assert.Empty(images);
     }
 
+
+    [Fact]
+    public async Task SearchGamesAsync_UsesProviderPlatformMappingAndRanksRequestedPlatformFirst()
+    {
+        var requests = new List<Uri>();
+        using var client = CreateClient("test-key", (request, _) =>
+        {
+            requests.Add(request.RequestUri!);
+            if (request.RequestUri!.AbsolutePath == "/v1/Platforms")
+                return Task.FromResult(JsonResponse(
+                    """{"status":"Success","data":{"platforms":[{"id":"7","name":"Nintendo Entertainment System"},{"id":"999","name":"Unrelated Platform"}]}}"""));
+
+            return Task.FromResult(JsonResponse(
+                """
+                {
+                  "status":"Success",
+                  "data":{"games":[
+                    {"id":"20","game_title":"Zeta Game","platform":{"id":"999"}},
+                    {"id":"10","game_title":"Alpha Game","platform":{"id":"7"}},
+                    {"id":"30","game_title":"Beta Game","platform":{"id":"7"}}
+                  ]}
+                }
+                """));
+        });
+
+        var games = await client.SearchGamesAsync("  Mario  ", "fc");
+
+        Assert.Equal(2, requests.Count);
+        Assert.Equal("/v1/Platforms", requests[0].AbsolutePath);
+        Assert.Equal("/v1.1/Games/ByGameName", requests[1].AbsolutePath);
+        Assert.Contains("filter%5Bplatform%5D=7", requests[1].Query);
+        Assert.Contains("name=Mario", requests[1].Query);
+        Assert.Contains("mode=natural", requests[1].Query);
+        Assert.Equal(new[] { "10", "30", "20" }, games.Select(game => game.Id));
+        Assert.Equal(new[] { "7", "7", "999" }, games.Select(game => game.PlatformId));
+    }
+
+    [Fact]
+    public async Task GetGameAsync_MapsDetailsAndResolvesLookupNames()
+    {
+        var requestedPaths = new List<string>();
+        using var client = CreateClient("test-key", (request, _) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            requestedPaths.Add(path);
+            var json = path switch
+            {
+                "/v1/Games/ByGameID" =>
+                    """
+                    {"status":"Success","data":{"games":{"123":{
+                      "id":"123","game_title":"Example Game","overview":"Game overview",
+                      "release_date":"1992-04-01","players":"2","rating":"E",
+                      "platform":{"id":"7"},"developers":"dev-1","publishers":"pub-1",
+                      "genres":"genre-1","region_id":"region-1","country_id":"country-1",
+                      "alternates":["Alternate Name"]
+                    }}}}
+                    """,
+                "/v1/Developers" => """{"status":"Success","data":{"developers":{"dev-1":{"name":"Studio One"}}}}""",
+                "/v1/Publishers" => """{"status":"Success","data":{"publishers":{"pub-1":{"name":"Publisher One"}}}}""",
+                "/v1/Genres" => """{"status":"Success","data":{"genres":{"genre-1":{"name":"Action"}}}}""",
+                "/v1/Regions" => """{"status":"Success","data":{"regions":{"region-1":{"name":"North America"}}}}""",
+                "/v1/Countries" => """{"status":"Success","data":{"countries":{"country-1":{"name":"United States"}}}}""",
+                _ => throw new InvalidOperationException("Unexpected TheGamesDB endpoint: " + path)
+            };
+            return Task.FromResult(JsonResponse(json));
+        });
+
+        var game = await client.GetGameAsync("123");
+
+        Assert.NotNull(game);
+        Assert.Equal("123", game.Id);
+        Assert.Equal("Example Game", game.Title);
+        Assert.Equal("Game overview", game.Overview);
+        Assert.Equal("1992-04-01", game.ReleaseDate);
+        Assert.Equal("2", game.Players);
+        Assert.Equal("7", game.PlatformId);
+        Assert.Equal(new[] { "Alternate Name" }, game.AlternateTitles);
+        Assert.Equal("Studio One", game.DeveloperIds);
+        Assert.Equal("Publisher One", game.PublisherIds);
+        Assert.Equal("Action", game.GenreIds);
+        Assert.Equal("North America / United States", game.CountryVersion);
+        Assert.Equal("", game.LanguageVersion);
+        Assert.Equal(new[]
+        {
+            "/v1/Games/ByGameID", "/v1/Developers", "/v1/Publishers",
+            "/v1/Genres", "/v1/Regions", "/v1/Countries"
+        }, requestedPaths);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_RejectsBlankSearchNameWithoutRequest()
+    {
+        var requestCount = 0;
+        using var client = CreateClient("test-key", (_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(JsonResponse("""{"status":"Success"}"""));
+        });
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => client.SearchGamesAsync("  ", "fc"));
+
+        Assert.Equal(0, requestCount);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_PropagatesCancellationBeforePlatformRequest()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var requestCount = 0;
+        using var client = CreateClient("test-key", (_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(JsonResponse("""{"status":"Success"}"""));
+        });
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => client.SearchGamesAsync("Example Game", "fc", cancellation.Token));
+
+        Assert.Equal(0, requestCount);
+    }
+
     private static TheGamesDbClient CreateClient(
         string apiKey,
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responseFactory)
