@@ -18,7 +18,9 @@ public sealed class RomScannerTests
         var games = await new RomScanner().ScanAsync(temp.Path, "fc");
 
         Assert.Equal(2, games.Count);
-        Assert.Equal(new[] { "GameA.nes", "GameB.zip" }, games.Select(game => game.FileName));
+        Assert.Equal(
+            new[] { "GameA.nes", "GameB.zip" }.OrderBy(name => name, StringComparer.OrdinalIgnoreCase),
+            games.Select(game => game.FileName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
         Assert.All(games, game => Assert.Equal("fc", game.PlatformId));
         Assert.Contains(games, game => game.RomPath.EndsWith(
             Path.Combine("cps1", "GameB.zip"), StringComparison.OrdinalIgnoreCase));

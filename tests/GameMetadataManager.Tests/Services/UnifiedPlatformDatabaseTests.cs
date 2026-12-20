@@ -20,12 +20,12 @@ public sealed class UnifiedPlatformDatabaseTests
         Assert.True(database.TryGetScreenScraperId("ARCADE", out var arcadeId));
         Assert.Equal("75", arcadeId);
 
-        var arcade = Assert.Single(database.Entries.Where(entry => entry.Id == "arcade"));
+        var arcade = Assert.Single(database.Entries, entry => entry.Id == "arcade");
         Assert.Contains(arcade.EsDeDirectoryNames, name =>
             name.Equals("arcade", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(new[] { "75" }, arcade.ScreenScraperSystemIds);
 
-        var extra = Assert.Single(database.Entries.Where(entry => entry.Id == "screenscraper:999"));
+        var extra = Assert.Single(database.Entries, entry => entry.Id == "screenscraper:999");
         Assert.True(extra.IsScreenScraperOnly);
         Assert.Equal("Additional Computer System", extra.DisplayName);
         Assert.Equal(new[] { "999" }, extra.ScreenScraperSystemIds);
