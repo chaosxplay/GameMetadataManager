@@ -297,6 +297,17 @@ public sealed class LaunchBoxClientTests
 
         public void Dispose()
         {
+            // LaunchBoxClient uses SQLite pooling for read-only lookups. Clear
+            // only this temporary database's pool before deleting its files.
+            var connectionString = new SqliteConnectionStringBuilder
+            {
+                DataSource = Path,
+                Mode = SqliteOpenMode.ReadOnly,
+                Cache = SqliteCacheMode.Shared
+            }.ToString();
+            using (var pooledConnection = new SqliteConnection(connectionString))
+                SqliteConnection.ClearPool(pooledConnection);
+
             if (Directory.Exists(_directory))
                 Directory.Delete(_directory, recursive: true);
         }
