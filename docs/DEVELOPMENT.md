@@ -1157,7 +1157,7 @@ Initial coverage includes:
 - `UnifiedPlatformDatabase`: ES-DE and ScreenScraper catalogue union, generic arcade mapping, and preservation of ScreenScraper-only systems.
 - `RomScanner`: recursive scanning, platform extension filtering, ZIP acceptance, and ignored media/cache directories.
 - `RomNameCnStore`: local console CSV lookup and the three-column arcade CSV format.
-- `SettingsStore`: settings round-tripping, legacy proxy-address migration, and protection of the latest ROM folder/platform values.
+- `SettingsStore`: settings round-tripping; DPAPI-protected API credential and proxy-password persistence; plaintext API-key migration; invalid encrypted-payload recovery; legacy proxy-address migration; and preservation of the latest ROM folder/platform values.
 - `AppPaths`: provider/platform directory isolation, media-category paths, ROM subdirectory preservation, and rooted-path/traversal protection.
 - `MetadataJsonStore`: metadata JSON persistence, provider ID/media preservation, and recovery of missing IDs or null dictionaries.
 - `ProviderPlatformMappings`: provider-specific ScreenScraper, TheGamesDB, and MobyGames IDs, aliases, and LaunchBox platform names.
