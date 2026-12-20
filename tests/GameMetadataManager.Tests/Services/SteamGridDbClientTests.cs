@@ -20,7 +20,7 @@ public sealed class SteamGridDbClientTests
             return Json(HttpStatusCode.OK,
                 """{"success":true,"data":[{"id":101,"name":"Sonic Adventure"},{"id":"101","name":"Duplicate"},{"id":202,"name":"Sonic Adventure 2"},{"id":303,"name":""},{"name":"Missing ID"}]}""");
         });
-        var client = new PcStoreClient(new HttpClient(handler));
+        using var client = new PcStoreClient(new HttpClient(handler));
 
         var candidates = await client.SearchSteamGridGamesAsync("Sonic Adventure", ApiKey);
 
@@ -44,7 +44,7 @@ public sealed class SteamGridDbClientTests
     {
         using var handler = new RecordingHandler((_, _) =>
             Task.FromResult(Json(HttpStatusCode.OK, """{"success":true,"data":null}""")));
-        var client = new PcStoreClient(new HttpClient(handler));
+        using var client = new PcStoreClient(new HttpClient(handler));
 
         var candidates = await client.SearchSteamGridGamesAsync("Unknown Game", ApiKey);
 
@@ -58,7 +58,7 @@ public sealed class SteamGridDbClientTests
     {
         using var handler = new RecordingHandler((_, _) =>
             Task.FromResult(new HttpResponseMessage(status)));
-        var client = new PcStoreClient(new HttpClient(handler));
+        using var client = new PcStoreClient(new HttpClient(handler));
 
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
             client.SearchSteamGridGamesAsync("Example", ApiKey));
@@ -72,7 +72,7 @@ public sealed class SteamGridDbClientTests
     {
         using var handler = new RecordingHandler((_, _) =>
             Task.FromResult(Json(HttpStatusCode.OK, """{"data":[]}""")));
-        var client = new PcStoreClient(new HttpClient(handler));
+        using var client = new PcStoreClient(new HttpClient(handler));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             client.SearchSteamGridGamesAsync("Example", " "));
@@ -98,7 +98,7 @@ public sealed class SteamGridDbClientTests
                             : throw new InvalidOperationException("Unexpected SteamGridDB endpoint: " + endpoint);
             return Json(HttpStatusCode.OK, json);
         });
-        var client = new PcStoreClient(new HttpClient(handler));
+        using var client = new PcStoreClient(new HttpClient(handler));
 
         var media = await client.GetSteamGridMediaByGameIdAsync(
             "101", ApiKey, ["cover", "fanart", "wheel", "marquee", "screenshot"]);
@@ -118,7 +118,7 @@ public sealed class SteamGridDbClientTests
     {
         using var handler = new RecordingHandler((_, _) =>
             Task.FromResult(Json(HttpStatusCode.OK, """{"data":[]}""")));
-        var client = new PcStoreClient(new HttpClient(handler));
+        using var client = new PcStoreClient(new HttpClient(handler));
 
         var emptyIdResult = await client.GetSteamGridMediaByGameIdAsync("", ApiKey, ["image"]);
         var noArtwork = await client.GetSteamGridMediaByGameIdAsync("999", ApiKey, ["image", "fanart"]);
@@ -138,7 +138,7 @@ public sealed class SteamGridDbClientTests
             return Json(HttpStatusCode.OK,
                 """{"data":[{"url":"file:///local/artwork.png","thumb":"not-a-url"}]}""");
         });
-        var client = new PcStoreClient(new HttpClient(handler));
+        using var client = new PcStoreClient(new HttpClient(handler));
 
         var media = await client.GetSteamGridMediaByGameIdAsync(
             "404", ApiKey, ["image", "fanart"]);
@@ -152,7 +152,7 @@ public sealed class SteamGridDbClientTests
     {
         using var handler = new RecordingHandler((_, _) =>
             Task.FromResult(Json(HttpStatusCode.OK, """{"data":[]}""")));
-        var client = new PcStoreClient(new HttpClient(handler));
+        using var client = new PcStoreClient(new HttpClient(handler));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
