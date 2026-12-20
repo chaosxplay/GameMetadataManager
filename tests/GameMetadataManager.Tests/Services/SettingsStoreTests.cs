@@ -81,13 +81,14 @@ public sealed class SettingsStoreTests
         using var temp = new TemporaryDirectory();
         var path = Path.Combine(temp.Path, "gui-settings.json");
         const string legacyApiKey = "legacy-gmm-api-key-to-migrate";
-        await File.WriteAllTextAsync(path, $"""
+        var legacyJson = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            ApiCredentials = new Dictionary<string, string>
             {
-              "ApiCredentials": {
-                "TheGamesDB": "{{legacyApiKey}}"
-              }
+                ["TheGamesDB"] = legacyApiKey
             }
-            """);
+        });
+        await File.WriteAllTextAsync(path, legacyJson);
 
         var loaded = await new SettingsStore(path).LoadAsync();
         var migratedJson = await File.ReadAllTextAsync(path);
@@ -105,12 +106,8 @@ public sealed class SettingsStoreTests
     {
         using var temp = new TemporaryDirectory();
         var path = Path.Combine(temp.Path, "gui-settings.json");
-        await File.WriteAllTextAsync(path, """
-            {
-              "EncryptedApiCredentials": "AQIDBA==",
-              "EncryptedProxyPassword": "AQIDBA=="
-            }
-            """);
+        await File.WriteAllTextAsync(path,
+            "{\"EncryptedApiCredentials\":\"AQIDBA==\",\"EncryptedProxyPassword\":\"AQIDBA==\"}");
 
         var loaded = await new SettingsStore(path).LoadAsync();
 
