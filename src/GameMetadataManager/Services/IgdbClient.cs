@@ -21,12 +21,13 @@ public sealed class IgdbClient : IDisposable
     private static IReadOnlyList<IgdbPlatform>? _platformCache;
     private static DateTimeOffset _platformCacheTime;
     private readonly HttpClient _http;
+    private readonly bool _ownsHttpClient;
     private readonly string _clientId;
     private readonly string _clientSecret;
     private string _accessToken = "";
     private DateTimeOffset _tokenExpiresAt;
 
-    public IgdbClient(AppSettings settings)
+    public IgdbClient(AppSettings settings, HttpClient? httpClient = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (!settings.ApiCredentials.TryGetValue("IGDB.ClientId", out var clientId) ||
@@ -37,7 +38,8 @@ public sealed class IgdbClient : IDisposable
 
         _clientId = clientId.Trim();
         _clientSecret = clientSecret.Trim();
-        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
+        _ownsHttpClient = httpClient is null;
+        _http = httpClient ?? NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
     }
 
     public async Task<string> TestConnectionAsync(CancellationToken cancellationToken = default)
@@ -356,7 +358,11 @@ public sealed class IgdbClient : IDisposable
     private static string TrimError(string value) =>
         value.Length > 500 ? value[..500] : value;
 
-    public void Dispose() => _http.Dispose();
+    public void Dispose()
+    {
+        if (_ownsHttpClient)
+            _http.Dispose();
+    }
 }
 
 public sealed record IgdbPlatform(string Id, string Name);
