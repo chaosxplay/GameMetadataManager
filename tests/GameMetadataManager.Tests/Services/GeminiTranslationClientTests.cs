@@ -85,6 +85,23 @@ public sealed class GeminiTranslationClientTests
     }
 
     [Fact]
+    public async Task TranslateDescriptionAsync_CancelsDuringTransientRetryDelay()
+    {
+        using var handler = new StubHttpMessageHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            {
+                Content = new StringContent("temporarily unavailable")
+            }));
+        using var client = new GeminiTranslationClient(new AppSettings(), new HttpClient(handler));
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.TranslateDescriptionAsync("key", "model", "Title", "Description", "English", cancellation.Token));
+
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task TranslateDescriptionAsync_PropagatesCancellationBeforeRequest()
     {
         using var handler = new StubHttpMessageHandler();
