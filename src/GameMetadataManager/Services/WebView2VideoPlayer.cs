@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -11,7 +10,7 @@ namespace GameMetadataManager.Services;
 internal sealed class WebView2VideoPlayer : UserControl
 {
     // Avoid the reserved .local mDNS namespace for WebView2 virtual-host mappings.
-    private const string VirtualHost = "gmm-media.example";
+    private const string VirtualHost = WebView2VideoScript.VirtualHost;
     private const string PlayerHtml = """
             <!doctype html>
             <html>
@@ -169,10 +168,10 @@ internal sealed class WebView2VideoPlayer : UserControl
             DiagnosticMessage?.Invoke($"Video virtual host mapped: https://{VirtualHost}/ -> {folder}");
         }
 
-        var mediaUri = $"https://{VirtualHost}/{Uri.EscapeDataString(Path.GetFileName(fullPath))}";
+        var mediaUri = WebView2VideoScript.CreateMediaUri(Path.GetFileName(fullPath));
         DiagnosticMessage?.Invoke(
             $"Loading video: {fullPath}; Size: {new FileInfo(fullPath).Length} bytes; URL: {mediaUri}");
-        var script = $"(()=>{{const v=document.getElementById('movie');v.pause();v.src={JsonSerializer.Serialize(mediaUri)};v.load();v.play().catch(e=>{{const b=document.getElementById('error');b.textContent='Playback failed: '+e.message;b.style.display='block';}});}})()";
+        var script = WebView2VideoScript.CreateLoadScript(mediaUri);
         await _webView.ExecuteScriptAsync(script);
     }
 
