@@ -97,6 +97,76 @@ public sealed class GamelistXmlStoreRegressionTests
             new GamelistXmlStore().RestoreDescriptionsForEsDeAsync(xmlPath));
     }
 
+
+    [Fact]
+    public async Task ImportAsync_KeepsProviderMetadataAndMediaInSeparateWorkspaces()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "arcade", "cps1", "GameB.zip");
+        var screenScraperDirectory = Path.Combine(temp.Path, "GameData", "arcade", "ScreenScraper");
+        var launchBoxDirectory = Path.Combine(temp.Path, "GameData", "arcade", "LaunchBox");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        Directory.CreateDirectory(Path.Combine(screenScraperDirectory, "covers", "cps1"));
+        Directory.CreateDirectory(Path.Combine(launchBoxDirectory, "covers", "cps1"));
+
+        var screenScraperXml = Path.Combine(screenScraperDirectory, "gamelist.xml");
+        var launchBoxXml = Path.Combine(launchBoxDirectory, "gamelist.xml");
+        await File.WriteAllTextAsync(screenScraperXml, """
+            <gameList>
+              <game>
+                <path>./arcade/cps1/GameB.zip</path>
+                <name>ScreenScraper title</name>
+                <desc>ScreenScraper description</desc>
+                <image>./covers/cps1/GameB.png</image>
+              </game>
+            </gameList>
+            """);
+        await File.WriteAllTextAsync(launchBoxXml, """
+            <gameList>
+              <game>
+                <path>./arcade/cps1/GameB.zip</path>
+                <name>LaunchBox title</name>
+                <desc>LaunchBox description</desc>
+                <image>./covers/cps1/GameB.jpg</image>
+              </game>
+            </gameList>
+            """);
+
+        var screenScraperGame = new GameMetadata
+        {
+            RomPath = romPath,
+            FileName = "GameB.zip",
+            Name = "Original ScreenScraper"
+        };
+        var launchBoxGame = new GameMetadata
+        {
+            RomPath = romPath,
+            FileName = "GameB.zip",
+            Name = "Original LaunchBox"
+        };
+        var store = new GamelistXmlStore();
+
+        var screenScraperImported = await store.ImportAsync(
+            screenScraperXml, [screenScraperGame], romRootPath: romRoot);
+        var launchBoxImported = await store.ImportAsync(
+            launchBoxXml, [launchBoxGame], romRootPath: romRoot);
+
+        Assert.Equal(1, screenScraperImported);
+        Assert.Equal(1, launchBoxImported);
+        Assert.Equal("ScreenScraper title", screenScraperGame.Name);
+        Assert.Equal("ScreenScraper description", screenScraperGame.Description);
+        Assert.Equal("LaunchBox title", launchBoxGame.Name);
+        Assert.Equal("LaunchBox description", launchBoxGame.Description);
+        Assert.Equal(
+            Path.GetFullPath(Path.Combine(screenScraperDirectory, "covers", "cps1", "GameB.png")),
+            screenScraperGame.Media["image"]);
+        Assert.Equal(
+            Path.GetFullPath(Path.Combine(launchBoxDirectory, "covers", "cps1", "GameB.jpg")),
+            launchBoxGame.Media["image"]);
+        Assert.NotSame(screenScraperGame, launchBoxGame);
+    }
+
     [Fact]
     public async Task ImportAsync_PrefersExactFullRomPath()
     {
