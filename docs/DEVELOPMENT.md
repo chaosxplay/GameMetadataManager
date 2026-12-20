@@ -1120,6 +1120,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `MetadataJsonStore`：资料 JSON 持久化、来源 ID/媒体字段保留、缺失 ID 和空字典恢复。
 - `ProviderPlatformMappings`：ScreenScraper、TheGamesDB、MobyGames 独立平台 ID，以及来源别名和 LaunchBox 名称映射。
 - `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
+- `ArcadeDbClient`：使用模拟 HTTP 响应验证 MAME ROM-set 查询字段映射、扩展媒体合并、空结果缓存、HTTP 429 错误、无效 JSON 和输入校验。
 
 GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
 
@@ -1149,5 +1150,6 @@ Initial coverage includes:
 - `MetadataJsonStore`: metadata JSON persistence, provider ID/media preservation, and recovery of missing IDs or null dictionaries.
 - `ProviderPlatformMappings`: provider-specific ScreenScraper, TheGamesDB, and MobyGames IDs, aliases, and LaunchBox platform names.
 - `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, plus GitHub Raw/Libretro platform support and unsupported-platform handling.
+- `ArcadeDbClient`: mocked HTTP coverage for MAME ROM-set field mapping, extended-media merging, cached empty results, HTTP 429 handling, malformed JSON, and input validation.
 
 The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
