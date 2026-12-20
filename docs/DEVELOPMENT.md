@@ -1119,6 +1119,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `AppPaths`：资料来源/平台目录隔离、媒体类别路径、ROM 子目录保留，以及平台/来源目录名的点路径段拒绝和媒体路径穿越防护。
 - `MetadataJsonStore`：资料 JSON 持久化、来源 ID/媒体字段保留、缺失 ID 和空字典恢复；保存中断或取消时保留旧文件并清理临时文件。
 - `ProviderPlatformMappings`：ScreenScraper、TheGamesDB、MobyGames 独立平台 ID，以及来源别名和 LaunchBox 名称映射。
+- `SourceProviderCatalog`：资料来源显示顺序、唯一名称、来源可用状态、分类键唯一性、大小写无关查找，以及本地化资源键完整性。
 - `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
 - `ArcadeDbClient`：使用模拟 HTTP 响应验证 MAME ROM-set 查询字段映射、扩展媒体合并、空结果缓存、HTTP 429 错误、无效 JSON 和输入校验。
 - `TheGamesDbClient`：使用模拟 HTTP 响应验证 API Key 额度解析、密钥查询参数编码、API 状态错误、HTTP 429 和无效 JSON。
@@ -1164,6 +1165,7 @@ Initial coverage includes:
 - `AppPaths`: provider/platform directory isolation, media-category paths, ROM subdirectory preservation, rejection of dot-segment platform/provider names, and rooted-path/traversal protection.
 - `MetadataJsonStore`: metadata JSON persistence, provider ID/media preservation, recovery of missing IDs or null dictionaries, and atomic-save failure/cancellation cleanup that preserves the previous file.
 - `ProviderPlatformMappings`: provider-specific ScreenScraper, TheGamesDB, and MobyGames IDs, aliases, and LaunchBox platform names.
+- `SourceProviderCatalog`: provider display order, unique names, availability state, unique category keys, case-insensitive lookup, and localization resource-key integrity.
 - `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, plus GitHub Raw/Libretro platform support and unsupported-platform handling.
 - `ArcadeDbClient`: mocked HTTP coverage for MAME ROM-set field mapping, extended-media merging, cached empty results, HTTP 429 handling, malformed JSON, and input validation.
 - `TheGamesDbClient`: mocked HTTP coverage for API-key allowance parsing, API-key query encoding, API-level errors, HTTP 429 handling, and malformed JSON.
