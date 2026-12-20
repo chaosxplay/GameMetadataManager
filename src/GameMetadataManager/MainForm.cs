@@ -65,6 +65,7 @@ public sealed class MainForm : Form
     private ListView? _providerList;
     private readonly ComboBox _scrapeProviderBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     private string _currentFolder = "";
+    private string _romRootFolder = "";
     private string _currentGamelistPath = "";
     private bool _isSwitchingScrapeProvider;
     private bool _hasLoadedGamelistForListEditor;
@@ -1276,6 +1277,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (restoreLastFolder)
         {
             _currentFolder = Path.GetFullPath(settings.LastRomFolder);
+            _romRootFolder = _currentFolder;
             _folderLabel.Text = _currentFolder;
         }
         _networkProxyType.SelectedItem = settings.ProxyType.ToUpperInvariant() switch
@@ -1310,6 +1312,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         else
         {
             _currentFolder = "";
+            _romRootFolder = "";
             _folderLabel.Text = UiText.Get("Runtime_FolderNotSelected");
             Log(UiText.Get("Legacy_0099"));
         }
@@ -1321,6 +1324,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (Directory.Exists(_currentFolder)) dialog.SelectedPath = _currentFolder;
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         _currentFolder = Path.GetFullPath(dialog.SelectedPath);
+        _romRootFolder = _currentFolder;
         // Persist the folder immediately, before scanning. This prevents a failed,
         // cancelled, or interrupted scan from losing the user's latest selection.
         try
@@ -1433,7 +1437,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         // Keep the user's arcade collection folder name as the local data namespace,
         // while provider lookups continue to use the unified "arcade" platform ID.
-        if (TryGetArcadeRomFolderName(_currentFolder, out var arcadeFolderName))
+        if (TryGetArcadeRomFolderName(_romRootFolder, out var arcadeFolderName))
             return arcadeFolderName;
 
         if (PlatformDefinition.All.Any(platform =>
@@ -1446,6 +1450,110 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return fallbackPlatformId;
 
         return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "" : fallbackPlatformId;
+    }
+
+    private static string NormalizeRomPathForComparison(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return "";
+        try
+        {
+            return Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return path.Replace('\\', '/').TrimStart('.', '/');
+        }
+    }
+
+    private string GetGameRomDisplayPath(GameMetadata game)
+    {
+        var romPath = game.RomPath;
+        if (string.IsNullOrWhiteSpace(romPath))
+            romPath = game.FileName;
+
+        string relativePath;
+        if (!string.IsNullOrWhiteSpace(_romRootFolder) && Path.IsPathRooted(romPath))
+        {
+            try
+            {
+                var root = Path.GetFullPath(_romRootFolder);
+                var fullRomPath = Path.GetFullPath(romPath);
+                relativePath = Path.GetRelativePath(root, fullRomPath);
+                if (Path.IsPathRooted(relativePath) ||
+                    relativePath.Equals("..", StringComparison.Ordinal) ||
+                    relativePath.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                    relativePath.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                    relativePath = game.FileName;
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+            {
+                relativePath = game.FileName;
+            }
+        }
+        else if (!Path.IsPathRooted(romPath))
+        {
+            relativePath = romPath;
+        }
+        else
+        {
+            relativePath = game.FileName;
+        }
+
+        relativePath = relativePath.Replace('/', '\\');
+        if (relativePath.StartsWith(".\\", StringComparison.Ordinal))
+            return relativePath;
+        return ".\\" + relativePath.TrimStart('\\');
+    }
+
+    private string GetGameListDisplayName(GameMetadata game)
+    {
+        var name = game.Name ?? "";
+        var romPath = game.RomPath;
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(romPath))
+            return name;
+
+        try
+        {
+            var normalizedPath = romPath.Replace('/', Path.DirectorySeparatorChar)
+                .Replace('\\', Path.DirectorySeparatorChar);
+            var parentName = Path.GetFileName(Path.GetDirectoryName(normalizedPath) ?? "");
+            if (!string.IsNullOrWhiteSpace(parentName))
+            {
+                var suffix = " (" + parentName + ")";
+                if (name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                    return name[..^suffix.Length];
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            // Keep the provider's original title if the ROM path cannot be parsed.
+        }
+
+        return name;
+    }
+
+    private string GetGameRomRelativeDirectory(GameMetadata game)
+    {
+        if (string.IsNullOrWhiteSpace(_romRootFolder) || string.IsNullOrWhiteSpace(game.RomPath))
+            return "";
+
+        try
+        {
+            var root = Path.GetFullPath(_romRootFolder);
+            var romPath = Path.GetFullPath(game.RomPath);
+            var relative = Path.GetRelativePath(root, romPath);
+            if (Path.IsPathRooted(relative) ||
+                relative.Equals("..", StringComparison.Ordinal) ||
+                relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                return "";
+
+            return Path.GetDirectoryName(relative) ?? "";
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return "";
+        }
     }
 
     private int _platformSelectionVersion;
@@ -1471,14 +1579,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             try
             {
                 var previousGames = _games
-                    .Select(game => (Game: game, Key: Path.GetFileName(
-                        string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath)))
-                    .Where(item => !string.IsNullOrWhiteSpace(item.Key))
+                    .Select(game => (Game: game, Key: NormalizeRomPathForComparison(game.RomPath)))
+                    .Where(item => item.Key.Length > 0)
                     .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
                     .Where(group => group.Count() == 1)
                     .ToDictionary(group => group.Key, group => group.Single().Game,
                         StringComparer.OrdinalIgnoreCase);
-                var loaded = await _xmlStore.LoadAsync(targetPath);
+                var loaded = await _xmlStore.LoadAsync(targetPath, romRootPath: _romRootFolder);
                 if (version != _platformSelectionVersion ||
                     !string.Equals(ResolvePlatformId(_platformBox.Text), platformId, StringComparison.OrdinalIgnoreCase))
                     return;
@@ -1486,13 +1593,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 foreach (var game in loaded)
                 {
                     game.PlatformId = platformId;
-                    var key = Path.GetFileName(string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath);
+                    var key = NormalizeRomPathForComparison(game.RomPath);
                     if (previousGames.TryGetValue(key, out var previous))
                     {
-                        // Workspace gamelists live under GameData/<platform>, not
-                        // beside the user's ROM files. Their relative "./rom" paths
-                        // therefore resolve inside GameData when loaded. Reattach the
-                        // freshly scanned absolute ROM path by the unique filename
+                        // Workspace gamelists are stored under GameData/<platform>,
+                        // but their ROM paths are relative to the selected ROM root.
+                        // Reattach the freshly scanned absolute path and file details
                         // before replacing the scanned game objects.
                         game.RomPath = previous.RomPath;
                         game.FileName = previous.FileName;
@@ -1511,7 +1617,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 {
                     _romFilesList.Items.Clear();
                     foreach (var game in _games)
-                        _romFilesList.Items.Add(new ListViewItem(game.FileName) { Tag = game, Checked = true });
+                        _romFilesList.Items.Add(new ListViewItem(GetGameRomDisplayPath(game)) { Tag = game, Checked = true });
                 }
                 finally { _romFilesList.EndUpdate(); }
 
@@ -1703,7 +1809,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             RefreshGameRows();
             foreach (var game in _games)
             {
-                var item = new ListViewItem(game.FileName) { Tag = game, Checked = true };
+                var item = new ListViewItem(GetGameRomDisplayPath(game)) { Tag = game, Checked = true };
                 _romFilesList.Items.Add(item);
             }
             Log(UiText.Get("Legacy_0694") + _games.Count + UiText.Get("Legacy_0695") + (string.IsNullOrWhiteSpace(_currentGamelistPath) ? UiText.Get("Legacy_0573") : _currentGamelistPath));
@@ -1876,7 +1982,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         try
         {
-            var loaded = await _xmlStore.LoadAsync(dialog.FileName);
+            var loaded = await _xmlStore.LoadAsync(dialog.FileName, romRootPath: _romRootFolder);
             _games.Clear();
             _games.AddRange(loaded);
             _originalMetadataValues.Clear();
@@ -2091,7 +2197,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             else
             {
-                await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+                await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
                 Log(UiText.Get("Legacy_0391"));
             }
             SetCurrentGamelistPath(_currentGamelistPath);
@@ -2297,7 +2403,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .GroupBy(game => game.RomPath, StringComparer.OrdinalIgnoreCase)
                 .Where(group => group.Count() == 1)
                 .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
-            var loaded = await _xmlStore.LoadAsync(dialog.FileName);
+            var loaded = await _xmlStore.LoadAsync(dialog.FileName, romRootPath: _romRootFolder);
             foreach (var game in loaded)            {
                 if (previous.TryGetValue(game.RomPath, out var existing))
                 {
@@ -2378,7 +2484,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         try
         {
-            await _xmlStore.ExportAsync(path, _games);
+            await _xmlStore.ExportAsync(path, _games, romRootPath: _romRootFolder);
             SetCurrentGamelistPath(path);
             // The scrape may have created this provider gamelist for the first time.
             // Refresh the list editor now that the file exists and is marked as loaded.
@@ -2418,7 +2524,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
         try
         {
-            await _xmlStore.ExportAsync(_currentGamelistPath, _games);
+            await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
             SetCurrentGamelistPath(_currentGamelistPath);
             // Reflect edits made in the metadata editor immediately in the game list.
             RefreshGameRows();
@@ -2442,8 +2548,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 foreach (var game in _games)
                 {
-                    var item = new ListViewItem(game.Name) { Tag = game };
-                    item.SubItems.Add(game.FileName);
+                    var item = new ListViewItem(GetGameListDisplayName(game)) { Tag = game };
+                    item.SubItems.Add(GetGameRomDisplayPath(game));
                     _gamesList.Items.Add(item);
                     if (string.Equals(game.Id, selectedId, StringComparison.Ordinal)) item.Selected = true;
                 }
@@ -2480,7 +2586,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         foreach (var media in mediaItems)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var mediaFolder = AppPaths.GetMediaDirectory(GetGameDataFolderName(GetScrapePlatformId(game)), "ScreenScraper", media.Key);
+            var mediaFolder = AppPaths.GetMediaDirectory(GetGameDataFolderName(GetScrapePlatformId(game)),
+                "ScreenScraper", media.Key, GetGameRomRelativeDirectory(game));
             Directory.CreateDirectory(mediaFolder);
             // A gamelist may currently point to media downloaded by another provider.
             // Only files inside ScreenScraper's own media directory count as its cache.
@@ -3949,7 +4056,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (!mediaUrls.TryGetValue(mediaKey, out var url) || string.IsNullOrWhiteSpace(url))
                 continue;
 
-            var folder = AppPaths.GetMediaDirectory(GetGameDataFolderName(GetScrapePlatformId(game)), provider, mediaKey);
+            var folder = AppPaths.GetMediaDirectory(GetGameDataFolderName(GetScrapePlatformId(game)),
+                provider, mediaKey, GetGameRomRelativeDirectory(game));
             Directory.CreateDirectory(folder);
             var existing = game.Media.TryGetValue(mediaKey, out var stored)
                 ? FindStoredMediaFile(folder, stored)
@@ -4203,7 +4311,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         {
                             token.ThrowIfCancellationRequested();
                             var platformFolder = Path.Combine(settings.OutputFolder, GetGameDataFolderName(GetScrapePlatformId(game)), "ScreenScraper");
-                            var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+                            var mediaFolder = AppPaths.AppendRomRelativeDirectory(
+                                Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key)),
+                                GetGameRomRelativeDirectory(game));
                             Directory.CreateDirectory(mediaFolder);
                             var existingPath = game.Media.TryGetValue(media.Key, out var savedPath)
                                 ? FindStoredMediaFile(mediaFolder, savedPath)
@@ -4369,7 +4479,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 completed++;
                 _statusLabel.Text = UiText.Format("MainForm_Message_123", completed, selectedMedia.Count, media.Key);
-                var mediaFolder = Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key));
+                var mediaFolder = AppPaths.AppendRomRelativeDirectory(
+                    Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key)),
+                    GetGameRomRelativeDirectory(game));
                 Directory.CreateDirectory(mediaFolder);
                 var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath)
                     ? FindStoredMediaFile(mediaFolder, savedMediaPath)
@@ -4708,18 +4820,29 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private List<(string Key, string Path, string Provider)> DiscoverGameMediaFiles(GameMetadata game)
     {
         var found = new Dictionary<string, (string Key, string Path, string Provider)>(StringComparer.OrdinalIgnoreCase);
+        var platformId = GetScrapePlatformId(game);
+        var platformRoot = "";
+        if (!string.IsNullOrWhiteSpace(platformId))
+        {
+            try { platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId)); }
+            catch { }
+        }
+        var expectedRomDirectory = GetGameRomRelativeDirectory(game);
+
         foreach (var item in game.Media)
         {
-            if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value))
-            {                var provider = GetMediaProviderFromPath(item.Value, game, GetScrapePlatformId(game));
+            if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value) &&
+                (string.IsNullOrWhiteSpace(platformRoot) ||
+                 IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
+            {
+                var provider = GetMediaProviderFromPath(item.Value, game, platformId ?? "");
                 found[item.Value] = (item.Key, item.Value, provider);
             }
         }
 
-        var platformId = GetScrapePlatformId(game);
-        if (string.IsNullOrWhiteSpace(platformId)) return found.Values.ToList();
-        var platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId));
-        if (!Directory.Exists(platformRoot)) return found.Values.ToList();
+        if (string.IsNullOrWhiteSpace(platformId) || string.IsNullOrWhiteSpace(platformRoot) ||
+            !Directory.Exists(platformRoot))
+            return found.Values.ToList();
 
         var baseName = Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(baseName)) return found.Values.ToList();
@@ -4738,6 +4861,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 : Enumerable.Empty<string>());
         foreach (var path in screenScraperFiles)
         {
+            if (!IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory))
+                continue;
             var fileName = Path.GetFileName(path);
             if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
@@ -4751,6 +4876,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             catch (Exception ex) { Log(UiText.Get("Legacy_0436") + source.Root + " - " + ex.Message); continue; }
             foreach (var path in files)
             {
+                if (!IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory))
+                    continue;
                 var fileName = Path.GetFileName(path);
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
@@ -4761,6 +4888,49 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         foreach (var item in found.Values)
             game.Media[item.Key] = item.Path;
         return found.Values.ToList();
+    }
+
+    private static bool IsMediaPathForRomDirectory(string mediaPath, string platformRoot, string expectedRomDirectory)
+    {
+        try
+        {
+            var root = Path.GetFullPath(platformRoot);
+            var fullPath = Path.GetFullPath(mediaPath);
+            var relative = Path.GetRelativePath(root, fullPath);
+            if (Path.IsPathRooted(relative) ||
+                relative.Equals("..", StringComparison.Ordinal) ||
+                relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                return true;
+
+            var segments = relative.Split(
+                [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+                StringSplitOptions.RemoveEmptyEntries);
+            var mediaCategoryIndex = Array.FindIndex(segments, segment =>
+                segment.Equals("covers", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("screenshots", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("titlescreens", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("wheels", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("marquees", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("fanart", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("bezels", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("videos", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("manuals", StringComparison.OrdinalIgnoreCase));
+
+            if (mediaCategoryIndex < 0)
+                return string.IsNullOrWhiteSpace(expectedRomDirectory);
+
+            var actualDirectorySegments = segments.Skip(mediaCategoryIndex + 1).SkipLast(1);
+            var actualDirectory = string.Join(Path.DirectorySeparatorChar.ToString(), actualDirectorySegments);
+            var expected = (expectedRomDirectory ?? "")
+                .Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
+                .Trim(Path.DirectorySeparatorChar);
+            return actualDirectory.Equals(expected, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return false;
+        }
     }
 
     private string GetMediaProviderFromPath(string path, GameMetadata game, string platformId)
@@ -4781,7 +4951,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private static string InferMediaKey(string path)
     {
-        var folder = Path.GetFileName(Path.GetDirectoryName(path) ?? "").ToLowerInvariant();
+        var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
+        var folder = "";
+        while (directory is not null)
+        {
+            if (new[] { "covers", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals" }
+                .Contains(directory.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                folder = directory.Name.ToLowerInvariant();
+                break;
+            }
+            directory = directory.Parent;
+        }
         return folder switch
         {
             "covers" => "cover", "screenshots" => "screenshot", "titlescreens" => "titlescreen",
@@ -4960,8 +5141,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 candidates.Add((sourceName, gamelistPath));
         }
 
-        var gameFileName = Path.GetFileName(string.IsNullOrWhiteSpace(game.FileName)
-            ? game.RomPath : game.FileName);
+        var gameRomPath = string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath;
+        var gameRelativeRomPath = GetGameRomPathForGamelistLookup(gameRomPath);
+        if (string.IsNullOrWhiteSpace(gameRelativeRomPath)) return result;
+
         foreach (var candidate in candidates)
         {
             if (!File.Exists(candidate.GamelistPath)) continue;
@@ -4977,14 +5160,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 var matchingGame = document.Root?.Elements("game").FirstOrDefault(element =>
                 {
                     var rom = element.Element("path")?.Value ?? "";
-                    return Path.GetFileName(rom.Replace('/', Path.DirectorySeparatorChar))
-                        .Equals(gameFileName, StringComparison.OrdinalIgnoreCase);
+                    return PathsReferToSameRom(rom, gameRelativeRomPath);
                 });
                 if (matchingGame is not null &&
                     (string.Equals(matchingGame.Element("gmm_metadata")?.Value, "true", StringComparison.OrdinalIgnoreCase) ||
                      new[] { "desc", "developer", "publisher", "releasedate", "genre", "players", "rating" }
                          .Any(field => !string.IsNullOrWhiteSpace(matchingGame.Element(field)?.Value))))
-                    result[candidate.Provider] = BuildGameInfoText(matchingGame, gameFileName);
+                    result[candidate.Provider] = BuildGameInfoText(matchingGame, Path.GetFileName(gameRomPath));
             }
             catch (Exception ex)
             {
@@ -4992,6 +5174,50 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
         }
         return result;
+    }
+
+    private string GetGameRomPathForGamelistLookup(string romPath)
+    {
+        if (string.IsNullOrWhiteSpace(romPath)) return "";
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_romRootFolder) && Path.IsPathRooted(romPath))
+            {
+                var relative = Path.GetRelativePath(Path.GetFullPath(_romRootFolder), Path.GetFullPath(romPath));
+                if (!Path.IsPathRooted(relative) &&
+                    !relative.Equals("..", StringComparison.Ordinal) &&
+                    !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) &&
+                    !relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                    return NormalizeGamelistRomPath(relative);
+            }
+
+            if (!Path.IsPathRooted(romPath))
+                return NormalizeGamelistRomPath(romPath);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            Log(UiText.Format("MainForm_Message_127", "gamelist.xml", ex.Message));
+        }
+
+        return NormalizeGamelistRomPath(Path.GetFileName(romPath));
+    }
+
+    private static bool PathsReferToSameRom(string xmlRomPath, string expectedRelativePath)
+    {
+        if (string.IsNullOrWhiteSpace(xmlRomPath) || string.IsNullOrWhiteSpace(expectedRelativePath))
+            return false;
+
+        return NormalizeGamelistRomPath(xmlRomPath)
+            .Equals(expectedRelativePath, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string NormalizeGamelistRomPath(string path)
+    {
+        var normalized = path.Trim().Replace('\\', '/');
+        while (normalized.StartsWith("./", StringComparison.Ordinal))
+            normalized = normalized[2..];
+        return normalized.TrimStart('/');
     }
 
     private static string BuildGameInfoText(System.Xml.Linq.XElement element, string fileName)

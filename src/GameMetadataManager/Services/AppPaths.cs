@@ -23,8 +23,32 @@ public static class AppPaths
     public static string GetGamelistPath(string platformId, string sourceName = "ScreenScraper") =>
         Path.Combine(GetSourceDirectory(platformId, sourceName), "gamelist.xml");
 
-    public static string GetMediaDirectory(string platformId, string sourceName, string mediaKey) =>
-        Path.Combine(GetSourceDirectory(platformId, sourceName), GetMediaSubdirectory(mediaKey));
+    public static string GetMediaDirectory(string platformId, string sourceName, string mediaKey,
+        string? relativeRomDirectory = null) =>
+        AppendRomRelativeDirectory(
+            Path.Combine(GetSourceDirectory(platformId, sourceName), GetMediaSubdirectory(mediaKey)),
+            relativeRomDirectory);
+
+    public static string AppendRomRelativeDirectory(string mediaDirectory, string? relativeRomDirectory)
+    {
+        var fullBase = Path.GetFullPath(mediaDirectory);
+        if (string.IsNullOrWhiteSpace(relativeRomDirectory)) return fullBase;
+
+        var normalized = relativeRomDirectory.Replace('\\', Path.DirectorySeparatorChar)
+            .Replace('/', Path.DirectorySeparatorChar);
+        if (Path.IsPathRooted(normalized))
+            throw new ArgumentException("ROM subdirectory must be relative.", nameof(relativeRomDirectory));
+
+        var segments = normalized.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Any(segment => segment is "." or ".."))
+            throw new ArgumentException("ROM subdirectory cannot contain traversal segments.", nameof(relativeRomDirectory));
+
+        var result = Path.GetFullPath(Path.Combine(fullBase, Path.Combine(segments)));
+        var prefix = Path.TrimEndingDirectorySeparator(fullBase) + Path.DirectorySeparatorChar;
+        if (!result.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("ROM subdirectory is outside the media directory.", nameof(relativeRomDirectory));
+        return result;
+    }
 
     private static string SanitizeDirectoryName(string value)
     {
