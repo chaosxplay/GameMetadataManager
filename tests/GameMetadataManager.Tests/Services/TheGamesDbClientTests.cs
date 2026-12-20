@@ -73,7 +73,7 @@ public sealed class TheGamesDbClientTests
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             () => client.TestApiKeyAsync());
 
-        Assert.IsType<System.Text.Json.JsonReaderException>(exception.InnerException);
+        Assert.IsAssignableFrom<System.Text.Json.JsonException>(exception.InnerException);
     }
 
     private static TheGamesDbClient CreateClient(
