@@ -35,6 +35,89 @@ public sealed class SettingsStoreTests
         Assert.Empty(loaded.ApiCredentials);
     }
 
+
+    [Fact]
+    public async Task SaveAndLoad_RoundTripsProtectedApiCredentialsAndProxyPassword()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "gui-settings.json");
+        const string apiKey = "gmm-test-api-key-never-store-plaintext";
+        const string proxyPassword = "gmm-test-proxy-password-never-store-plaintext";
+        var settings = new AppSettings
+        {
+            ApiCredentials = new Dictionary<string, string>
+            {
+                ["TheGamesDB"] = apiKey,
+                ["SteamGridDB"] = "gmm-steamgriddb-test-key"
+            },
+            ProxyPassword = proxyPassword
+        };
+
+        await new SettingsStore(path).SaveAsync(settings);
+        var persistedJson = await File.ReadAllTextAsync(path);
+
+        Assert.DoesNotContain(apiKey, persistedJson);
+        Assert.DoesNotContain(proxyPassword, persistedJson);
+        using (var document = System.Text.Json.JsonDocument.Parse(persistedJson))
+        {
+            Assert.False(document.RootElement.TryGetProperty("ApiCredentials", out _));
+            Assert.False(document.RootElement.TryGetProperty("ProxyPassword", out _));
+            Assert.False(string.IsNullOrWhiteSpace(
+                document.RootElement.GetProperty("EncryptedApiCredentials").GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(
+                document.RootElement.GetProperty("EncryptedProxyPassword").GetString()));
+        }
+
+        var loaded = await new SettingsStore(path).LoadAsync();
+
+        Assert.Equal(apiKey, loaded.ApiCredentials["TheGamesDB"]);
+        Assert.Equal("gmm-steamgriddb-test-key", loaded.ApiCredentials["SteamGridDB"]);
+        Assert.Equal(proxyPassword, loaded.ProxyPassword);
+    }
+
+    [Fact]
+    public async Task LoadAsync_MigratesLegacyPlaintextApiCredentialsToProtectedStorage()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "gui-settings.json");
+        const string legacyApiKey = "legacy-gmm-api-key-to-migrate";
+        await File.WriteAllTextAsync(path, $"""
+            {
+              "ApiCredentials": {
+                "TheGamesDB": "{{legacyApiKey}}"
+              }
+            }
+            """);
+
+        var loaded = await new SettingsStore(path).LoadAsync();
+        var migratedJson = await File.ReadAllTextAsync(path);
+
+        Assert.Equal(legacyApiKey, loaded.ApiCredentials["TheGamesDB"]);
+        Assert.DoesNotContain(legacyApiKey, migratedJson);
+        using var document = System.Text.Json.JsonDocument.Parse(migratedJson);
+        Assert.False(document.RootElement.TryGetProperty("ApiCredentials", out _));
+        Assert.False(string.IsNullOrWhiteSpace(
+            document.RootElement.GetProperty("EncryptedApiCredentials").GetString()));
+    }
+
+    [Fact]
+    public async Task LoadAsync_ClearsCredentialsWhenProtectedPayloadIsInvalid()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "gui-settings.json");
+        await File.WriteAllTextAsync(path, """
+            {
+              "EncryptedApiCredentials": "AQIDBA==",
+              "EncryptedProxyPassword": "AQIDBA=="
+            }
+            """);
+
+        var loaded = await new SettingsStore(path).LoadAsync();
+
+        Assert.Empty(loaded.ApiCredentials);
+        Assert.Equal("", loaded.ProxyPassword);
+    }
+
     [Fact]
     public async Task SaveAsync_PreservesLatestRomFolderAndPlatformFromDisk()
     {
