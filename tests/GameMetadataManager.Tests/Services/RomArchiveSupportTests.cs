@@ -11,9 +11,9 @@ public sealed class RomArchiveSupportTests
     {
         using var temp = new TemporaryDirectory();
         var zipPath = Path.Combine(temp.Path, "game.zip");
-        CreateZip(zipPath, ("nested/Game.nes", [1, 2, 3]));
+        CreateZip(zipPath, ("nested/Game.arduboy", [1, 2, 3]));
 
-        Assert.Equal("fc", RomArchiveSupport.TryDetectPlatform(zipPath)?.Id);
+        Assert.Equal("arduboy", RomArchiveSupport.TryDetectPlatform(zipPath)?.Id);
     }
 
     [Fact]
