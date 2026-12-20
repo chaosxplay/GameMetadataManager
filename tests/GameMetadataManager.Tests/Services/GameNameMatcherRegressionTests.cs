@@ -58,9 +58,9 @@ public sealed class GameNameMatcherRegressionTests
     }
 
     [Fact]
-    public void IsPlausibleCandidate_AcceptsSingleDistinctiveTitleToken()
+    public void IsPlausibleCandidate_RejectsFirstInstallmentForSequelSearch()
     {
-        Assert.True(GameNameMatcher.IsPlausibleCandidate(
+        Assert.False(GameNameMatcher.IsPlausibleCandidate(
             ["Exit 2"], ["Exit"]));
     }
 
