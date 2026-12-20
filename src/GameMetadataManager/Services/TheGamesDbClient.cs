@@ -35,6 +35,14 @@ public sealed class TheGamesDbClient : IDisposable
         _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
     }
 
+    internal TheGamesDbClient(HttpClient http, string apiKey)
+    {
+        _http = http ?? throw new ArgumentNullException(nameof(http));
+        if (string.IsNullOrWhiteSpace(apiKey))
+            throw new ArgumentException("An API key is required.", nameof(apiKey));
+        _apiKey = apiKey.Trim();
+    }
+
     public async Task<string> TestApiKeyAsync(CancellationToken cancellationToken = default)
     {
         using var document = await GetDocumentAsync("v1/API/Limit",
