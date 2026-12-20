@@ -1116,7 +1116,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `RomScanner`：递归扫描、平台扩展名过滤、ZIP 接受规则及媒体/缓存目录排除。
 - `RomNameCnStore`：主机 CSV 与街机三列 CSV 的本地名称匹配。
 - `SettingsStore`：设置读写、代理地址迁移，以及最新 ROM 目录/平台值的并发保护。
-- `AppPaths`：资料来源/平台目录隔离、媒体类别路径、ROM 子目录保留，以及绝对路径和路径穿越防护。
+- `AppPaths`：资料来源/平台目录隔离、媒体类别路径、ROM 子目录保留，以及平台/来源目录名的点路径段拒绝和媒体路径穿越防护。
 - `MetadataJsonStore`：资料 JSON 持久化、来源 ID/媒体字段保留、缺失 ID 和空字典恢复；保存中断或取消时保留旧文件并清理临时文件。
 - `ProviderPlatformMappings`：ScreenScraper、TheGamesDB、MobyGames 独立平台 ID，以及来源别名和 LaunchBox 名称映射。
 - `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
@@ -1158,7 +1158,7 @@ Initial coverage includes:
 - `RomScanner`: recursive scanning, platform extension filtering, ZIP acceptance, and ignored media/cache directories.
 - `RomNameCnStore`: local console CSV lookup and the three-column arcade CSV format.
 - `SettingsStore`: settings round-tripping; DPAPI-protected API credential and proxy-password persistence; plaintext API-key migration; invalid encrypted-payload recovery; legacy proxy-address migration; and preservation of the latest ROM folder/platform values.
-- `AppPaths`: provider/platform directory isolation, media-category paths, ROM subdirectory preservation, and rooted-path/traversal protection.
+- `AppPaths`: provider/platform directory isolation, media-category paths, ROM subdirectory preservation, rejection of dot-segment platform/provider names, and rooted-path/traversal protection.
 - `MetadataJsonStore`: metadata JSON persistence, provider ID/media preservation, recovery of missing IDs or null dictionaries, and atomic-save failure/cancellation cleanup that preserves the previous file.
 - `ProviderPlatformMappings`: provider-specific ScreenScraper, TheGamesDB, and MobyGames IDs, aliases, and LaunchBox platform names.
 - `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, plus GitHub Raw/Libretro platform support and unsupported-platform handling.
