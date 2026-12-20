@@ -1131,6 +1131,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `PcStoreClient`（GOG）：使用模拟 HTTP 响应验证商品搜索参数、候选字段映射及无效项目过滤、商品详情字段/开发商/发行商/类型映射、描述与发行日期解析、封面/背景/截图映射、无标题商品、HTTP 错误及请求取消。
 - `PcStoreClient`（Steam）：使用模拟 HTTP 响应验证商店搜索 URL、候选字段映射及无效项目过滤、App Details 成功/失败响应、游戏资料/开发商/发行商/类型/发行日期映射、描述 HTML 清理、封面/背景/截图映射、HTTP 错误及请求取消。
 - `NetworkHttpClientFactory`：验证直连/禁用代理、HTTP/HTTPS/SOCKS 代理配置、代理地址和端口校验、未知代理类型拒绝，以及默认/自定义 HTTP 超时。
+- `WebView2VideoScript`：验证本地视频文件名中的空格、保留字符和 Unicode URL 编码，以及媒体 URI 通过 JSON 安全嵌入 JavaScript 播放脚本，防止脚本注入。
 - `GeminiTranslationClient`：使用模拟 HTTP 响应验证 API Key 缺失、成功翻译及文本规范化、非重试型 HTTP 错误、空候选、截断响应、无效 JSON、请求发出前取消、临时 HTTP 错误重试等待期间取消，以及注入 HttpClient 的资源所有权。
 - `CredentialProtection`：在 Windows DPAPI 当前用户范围内验证 API 凭据保护/解保护往返，以及损坏密文的异常处理。
 - `MameMachineIndex`：验证内嵌 MAME 0.289 索引完整性、ROM basename/大小写解析、clone/parent 搜索候选及未知名称处理。
@@ -1175,6 +1176,7 @@ Initial coverage includes:
 - `PcStoreClient` (GOG): mocked HTTP coverage for search parameters, candidate mapping and invalid-entry filtering, product-detail fields/developer/publisher/genre mapping, description and release-date parsing, cover/background/screenshot mapping, unnamed products, HTTP errors, and request cancellation.
 - `PcStoreClient` (Steam): mocked HTTP coverage for store-search URL construction, candidate mapping and invalid-entry filtering, App Details success/failure responses, game metadata/developer/publisher/genre/release-date mapping, HTML description cleanup, header/background/screenshot mapping, HTTP errors, and request cancellation.
 - `NetworkHttpClientFactory`: verifies direct/no-proxy modes, HTTP/HTTPS/SOCKS proxy configuration, proxy address and port validation, rejection of unknown proxy types, default/custom HTTP timeouts, and end-to-end SOCKS5 no-authentication and username/password handshakes against a local test proxy.
+- `WebView2VideoScript`: verifies URL escaping for spaces, reserved characters, and Unicode video file names, plus JSON-safe embedding of media URIs in the JavaScript playback script to prevent script injection.
 - `GeminiTranslationClient`: mocked HTTP coverage for missing API keys, successful translation and text normalization, non-retryable HTTP errors, empty candidates, truncated responses, malformed JSON, cancellation before a request, cancellation during a transient HTTP retry delay, and ownership of injected HttpClient instances.
 - `ArtworkSourceClient` (GameTDB): temporary ROM/ZIP coverage for NDS game-code extraction, 3DS NCCH product codes and high-quality-cover preference, Wii WBFS/GameCube disc IDs, missing artwork, and unsupported platforms.
 
