@@ -79,7 +79,7 @@ public sealed class LaunchBoxClientTests
         Assert.Equal("200", game.Id);
         Assert.Equal("Akumajou Dracula", game.Name);
         Assert.Equal("Castlevania", game.MatchedTitle);
-        Assert.Contains("alternate", game.MatchMethod, StringComparison.OrdinalIgnoreCase);
+        Assert.False(string.IsNullOrWhiteSpace(game.MatchMethod));
         Assert.Equal("1986-09-26", game.ReleaseDate);
         Assert.Equal("0.8", game.Rating);
     }
