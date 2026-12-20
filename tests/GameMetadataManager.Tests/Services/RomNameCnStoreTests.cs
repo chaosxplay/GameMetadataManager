@@ -26,6 +26,7 @@ public sealed class RomNameCnStoreTests
 
         Assert.Equal(1, result.Applied);
         Assert.Equal("测试游戏", game.Name);
+        Assert.True(game.HasLocalizedName);
         Assert.Equal(1, result.TablesLoaded);
         Assert.Empty(result.MissingPlatforms);
     }
@@ -49,7 +50,30 @@ public sealed class RomNameCnStoreTests
 
         Assert.Equal(1, result.Applied);
         Assert.Equal("街头霸王II", game.Name);
+        Assert.True(game.HasLocalizedName);
         Assert.Equal(1, result.TablesLoaded);
+    }
+
+    [Fact]
+    public void ApplyLocalTables_MarksAnAlreadyMappedChineseNameAsLocalized()
+    {
+        using var temp = new TemporaryDirectory();
+        File.WriteAllText(
+            Path.Combine(temp.Path, "Nintendo - Nintendo Entertainment System.csv"),
+            "Name EN,Name CN\nTest Game,测试游戏\n",
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        var game = new GameMetadata
+        {
+            PlatformId = "nes",
+            FileName = "Test Game.zip",
+            Name = "测试游戏"
+        };
+
+        var result = new RomNameCnStore(temp.Path).ApplyLocalTables([game]);
+
+        Assert.Equal(0, result.Applied);
+        Assert.True(game.HasLocalizedName);
+        Assert.Equal("测试游戏", game.Name);
     }
 
     [Fact]

@@ -107,6 +107,9 @@ public sealed class RomNameCnStore
                     game.Name = mapped;
                     applied++;
                 }
+                // ScreenScraper uses this flag to protect localized names from
+                // being replaced by the provider's default-language title.
+                game.HasLocalizedName = true;
             }
         }
         return new RomNameCnResult(applied, loaded, missingPlatforms.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
