@@ -1109,6 +1109,10 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 
 - `GameNameMatcher`：标题规范化、发行标签清理、续作识别、候选合理性和评分排序。
 - `GamelistXmlStore`：ROM 子目录相对路径导出/加载，以及不同子目录中同名 ROM 的区分。
+- `UnifiedPlatformDatabase`：ES-DE 与 ScreenScraper 平台目录合并、街机系统映射及 ScreenScraper 独有系统保留。
+- `RomScanner`：递归扫描、平台扩展名过滤、ZIP 接受规则及媒体/缓存目录排除。
+- `RomNameCnStore`：主机 CSV 与街机三列 CSV 的本地名称匹配。
+- `SettingsStore`：设置读写、代理地址迁移，以及最新 ROM 目录/平台值的并发保护。
 
 GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
 

@@ -1,0 +1,68 @@
+using GameMetadataManager.Services;
+using Xunit;
+
+namespace GameMetadataManager.Tests.Services;
+
+public sealed class RomScannerTests
+{
+    [Fact]
+    public async Task ScanAsync_RecursesAndFiltersBySelectedPlatform()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "GameA.nes");
+        WriteFile(temp.Path, Path.Combine("cps1", "GameB.zip"));
+        WriteFile(temp.Path, Path.Combine("cps1", "NotNes.gba"));
+        WriteFile(temp.Path, Path.Combine("media", "ignored.nes"));
+        WriteFile(temp.Path, Path.Combine(".cache", "cached.nes"));
+
+        var games = await new RomScanner().ScanAsync(temp.Path, "fc");
+
+        Assert.Equal(2, games.Count);
+        Assert.Equal(new[] { "GameA.nes", "GameB.zip" }, games.Select(game => game.FileName));
+        Assert.All(games, game => Assert.Equal("fc", game.PlatformId));
+        Assert.Contains(games, game => game.RomPath.EndsWith(
+            Path.Combine("cps1", "GameB.zip"), StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task ScanAsync_ThrowsForMissingDirectory()
+    {
+        using var temp = new TemporaryDirectory();
+        var missing = Path.Combine(temp.Path, "missing");
+
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(() =>
+            new RomScanner().ScanAsync(missing));
+    }
+
+    [Fact]
+    public async Task ScanAsync_ObservesCancellation()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.nes");
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new RomScanner().ScanAsync(temp.Path, "fc", cancellationToken: cancellation.Token));
+    }
+
+    private static void WriteFile(string root, string relativePath)
+    {
+        var path = Path.Combine(root, relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, []);
+    }
+
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "GMM.Tests", Guid.NewGuid().ToString("N"));
+
+        public TemporaryDirectory() => Directory.CreateDirectory(Path);
+
+        public void Dispose()
+        {
+            if (Directory.Exists(Path)) Directory.Delete(Path, recursive: true);
+        }
+    }
+}

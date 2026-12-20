@@ -33,7 +33,12 @@ public sealed class AppSettings
 public sealed class SettingsStore
 {
     private static readonly SemaphoreSlim SaveGate = new(1, 1);
-    private readonly string _path = AppPaths.SettingsFilePath;
+    private readonly string _path;
+
+    public SettingsStore(string? path = null)
+    {
+        _path = string.IsNullOrWhiteSpace(path) ? AppPaths.SettingsFilePath : Path.GetFullPath(path);
+    }
 
     public async Task<AppSettings> LoadAsync()
     {
