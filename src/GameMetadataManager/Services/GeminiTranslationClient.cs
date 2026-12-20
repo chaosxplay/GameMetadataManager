@@ -10,9 +10,9 @@ public sealed class GeminiTranslationClient : IDisposable
 {
     private readonly HttpClient _http;
 
-    public GeminiTranslationClient(AppSettings settings)
+    public GeminiTranslationClient(AppSettings settings, HttpClient? httpClient = null)
     {
-        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(5));
+        _http = httpClient ?? NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(5));
     }
 
     public async Task<string> TranslateDescriptionAsync(string apiKey, string model, string title,
