@@ -188,6 +188,70 @@ public sealed class GamelistXmlStoreRegressionTests
         Assert.Equal(original, restored);
     }
 
+    [Fact]
+    public async Task ImportAsync_UsesRomRootForNestedProviderGamelistsWithDuplicateFileNames()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var cps1Path = Path.Combine(romRoot, "arcade", "cps1", "GameB.zip");
+        var cps2Path = Path.Combine(romRoot, "arcade", "cps2", "GameB.zip");
+        var xmlPath = Path.Combine(temp.Path, "GameData", "arcade", "ScreenScraper", "gamelist.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(cps1Path)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(cps2Path)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(xmlPath)!);
+        await File.WriteAllTextAsync(xmlPath, """
+            <gameList>
+              <game><path>./arcade/cps1/GameB.zip</path><name>街机游戏甲</name></game>
+              <game><path>./arcade/cps2/GameB.zip</path><name>街机游戏乙</name></game>
+            </gameList>
+            """);
+
+        var cps1 = new GameMetadata { RomPath = cps1Path, FileName = "GameB.zip", Name = "GameB" };
+        var cps2 = new GameMetadata { RomPath = cps2Path, FileName = "GameB.zip", Name = "GameB" };
+        var games = new List<GameMetadata> { cps1, cps2 };
+
+        var imported = await new GamelistXmlStore().ImportAsync(xmlPath, games, romRootPath: romRoot);
+
+        Assert.Equal(2, imported);
+        Assert.Equal("街机游戏甲", cps1.Name);
+        Assert.Equal("街机游戏乙", cps2.Name);
+        Assert.True(cps1.HasLocalizedName);
+        Assert.True(cps2.HasLocalizedName);
+    }
+
+    [Fact]
+    public async Task UpdateLocalizationAsync_UsesRomRootForNestedProviderGamelistsWithDuplicateFileNames()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var cps1Path = Path.Combine(romRoot, "arcade", "cps1", "GameB.zip");
+        var cps2Path = Path.Combine(romRoot, "arcade", "cps2", "GameB.zip");
+        var xmlPath = Path.Combine(temp.Path, "GameData", "arcade", "ScreenScraper", "gamelist.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(cps1Path)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(cps2Path)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(xmlPath)!);
+        await File.WriteAllTextAsync(xmlPath, """
+            <gameList>
+              <game><path>./arcade/cps1/GameB.zip</path><name>Old A</name></game>
+              <game><path>./arcade/cps2/GameB.zip</path><name>Old B</name></game>
+            </gameList>
+            """);
+
+        var games = new[]
+        {
+            new GameMetadata { RomPath = cps1Path, FileName = "GameB.zip", Name = "中文游戏甲" },
+            new GameMetadata { RomPath = cps2Path, FileName = "GameB.zip", Name = "中文游戏乙" }
+        };
+
+        var updated = await new GamelistXmlStore().UpdateLocalizationAsync(
+            xmlPath, games, romRootPath: romRoot);
+
+        var document = XDocument.Load(xmlPath);
+        Assert.Equal(2, updated);
+        Assert.Equal(new[] { "中文游戏甲", "中文游戏乙" },
+            document.Root!.Elements("game").Select(game => game.Element("name")!.Value));
+    }
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(
