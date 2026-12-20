@@ -12,16 +12,18 @@ public sealed class MobyGamesClient : IDisposable
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
     private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
     private readonly HttpClient _http;
+    private readonly bool _ownsHttpClient;
     private readonly string _apiKey;
 
-    public MobyGamesClient(AppSettings settings)
+    public MobyGamesClient(AppSettings settings, HttpClient? httpClient = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (!settings.ApiCredentials.TryGetValue("MobyGames.ApiKey", out var apiKey) ||
             string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException(GameMetadataManager.UiText.Get("MobyGamesClient_Message_001"));
         _apiKey = apiKey.Trim();
-        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
+        _ownsHttpClient = httpClient is null;
+        _http = httpClient ?? NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
     }
 
     public async Task<string> TestConnectionAsync(CancellationToken cancellationToken = default)
@@ -264,7 +266,11 @@ public sealed class MobyGamesClient : IDisposable
 
     private static string TrimError(string value) => value.Length > 500 ? value[..500] : value;
 
-    public void Dispose() => _http.Dispose();
+    public void Dispose()
+    {
+        if (_ownsHttpClient)
+            _http.Dispose();
+    }
 }
 
 public sealed record MobyGamesPlatform(string Id, string Name, string ReleaseDate);
