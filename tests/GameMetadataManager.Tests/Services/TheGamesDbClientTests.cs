@@ -192,8 +192,8 @@ public sealed class TheGamesDbClientTests
                     {"status":"Success","data":{"games":{"123":{
                       "id":"123","game_title":"Example Game","overview":"Game overview",
                       "release_date":"1992-04-01","players":"2","rating":"E",
-                      "platform":{"id":"7"},"developers":"dev-1","publishers":"pub-1",
-                      "genres":"genre-1","region_id":"region-1","country_id":"country-1",
+                      "platform":{"id":"7"},"developers":["dev-1"],"publishers":["pub-1"],
+                      "genres":["genre-1"],"region_id":"region-1","country_id":"country-1",
                       "alternates":["Alternate Name"]
                     }}}}
                     """,
