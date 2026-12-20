@@ -62,7 +62,8 @@ public sealed class GamelistXmlStore
     }
 
     public async Task<int> ImportAsync(string xmlPath, IList<GameMetadata> games,
-        CancellationToken token = default, string? romRootPath = null)
+        CancellationToken token = default, string? romRootPath = null,
+        ICollection<string>? unmatchedRomPaths = null)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
         await using var stream = File.OpenRead(xmlPath);
@@ -99,7 +100,11 @@ public sealed class GamelistXmlStore
         {
             token.ThrowIfCancellationRequested();
             var rom = Value(element, "path");
-            if (string.IsNullOrWhiteSpace(rom)) continue;
+            if (string.IsNullOrWhiteSpace(rom))
+            {
+                unmatchedRomPaths?.Add("<empty ROM path>");
+                continue;
+            }
 
             GameMetadata? game = null;
             var resolvedPath = NormalizeFullPath(Path.IsPathRooted(rom)
@@ -112,7 +117,11 @@ public sealed class GamelistXmlStore
             if (game is null)
                 byFileName.TryGetValue(NormalizeFileName(rom), out game);
 
-            if (game is null) continue;
+            if (game is null)
+            {
+                unmatchedRomPaths?.Add(rom);
+                continue;
+            }
 
             var importedName = Value(element, "name");
             var importedDescription = Value(element, "desc");
@@ -185,7 +194,8 @@ public sealed class GamelistXmlStore
     }
 
     public async Task<int> UpdateLocalizationAsync(string xmlPath, IEnumerable<GameMetadata> games,
-        CancellationToken token = default, string? romRootPath = null)
+        CancellationToken token = default, string? romRootPath = null,
+        ICollection<string>? unmatchedRomPaths = null)
     {
         if (!File.Exists(xmlPath))
             throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0847"), xmlPath);
@@ -222,7 +232,11 @@ public sealed class GamelistXmlStore
         {
             token.ThrowIfCancellationRequested();
             var rom = Value(element, "path");
-            if (string.IsNullOrWhiteSpace(rom)) continue;
+            if (string.IsNullOrWhiteSpace(rom))
+            {
+                unmatchedRomPaths?.Add("<empty ROM path>");
+                continue;
+            }
 
             var resolvedPath = NormalizeFullPath(Path.IsPathRooted(rom)
                 ? rom
@@ -232,7 +246,11 @@ public sealed class GamelistXmlStore
                 byFullPath.TryGetValue(resolvedPath, out game);
             if (game is null)
                 byFileName.TryGetValue(NormalizeFileName(rom), out game);
-            if (game is null) continue;
+            if (game is null)
+            {
+                unmatchedRomPaths?.Add(rom);
+                continue;
+            }
 
             if (!string.IsNullOrWhiteSpace(game.Name))
                 SetElementValue(element, "name", game.Name);
