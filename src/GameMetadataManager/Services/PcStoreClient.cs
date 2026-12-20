@@ -14,8 +14,13 @@ public sealed class PcStoreClient : IDisposable
     private readonly HttpClient _http;
 
     public PcStoreClient(AppSettings settings)
+        : this(NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2)))
     {
-        _http = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(2));
+    }
+
+    internal PcStoreClient(HttpClient httpClient)
+    {
+        _http = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _http.DefaultRequestHeaders.UserAgent.ParseAdd("GameMetadataManager/0.2 (+https://github.com/chaosxplay/GameMetadataManager)");
     }
 
