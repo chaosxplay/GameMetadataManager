@@ -94,7 +94,7 @@ public sealed class MetadataJsonStoreTests
     {
         using var temp = new TemporaryDirectory();
         var path = Path.Combine(temp.Path, "games.json");
-        const string originalJson = "[{\\"Id\\":\\"existing\\",\\"Name\\":\\"Existing Game\\"}]";
+        const string originalJson = """[{"Id":"existing","Name":"Existing Game"}]""";
         await File.WriteAllTextAsync(path, originalJson);
 
         static IEnumerable<GameMetadata> FailingGames()
@@ -115,7 +115,7 @@ public sealed class MetadataJsonStoreTests
     {
         using var temp = new TemporaryDirectory();
         var path = Path.Combine(temp.Path, "games.json");
-        const string originalJson = "[{\\"Id\\":\\"existing\\",\\"Name\\":\\"Existing Game\\"}]";
+        const string originalJson = """[{"Id":"existing","Name":"Existing Game"}]""";
         await File.WriteAllTextAsync(path, originalJson);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
