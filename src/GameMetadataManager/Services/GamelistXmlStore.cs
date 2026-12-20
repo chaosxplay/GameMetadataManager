@@ -61,7 +61,8 @@ public sealed class GamelistXmlStore
         return games;
     }
 
-    public async Task<int> ImportAsync(string xmlPath, IList<GameMetadata> games, CancellationToken token = default)
+    public async Task<int> ImportAsync(string xmlPath, IList<GameMetadata> games,
+        CancellationToken token = default, string? romRootPath = null)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
         await using var stream = File.OpenRead(xmlPath);
@@ -88,6 +89,11 @@ public sealed class GamelistXmlStore
             .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
 
         var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        // GMM stores provider gamelists under GameData/<platform>/<provider>, while
+        // their ROM paths are relative to the selected ROM root, not this XML folder.
+        var pathBaseDirectory = string.IsNullOrWhiteSpace(romRootPath)
+            ? xmlDirectory
+            : Path.GetFullPath(romRootPath);
         var imported = 0;
         foreach (var element in root.Elements("game"))
         {
@@ -98,7 +104,7 @@ public sealed class GamelistXmlStore
             GameMetadata? game = null;
             var resolvedPath = NormalizeFullPath(Path.IsPathRooted(rom)
                 ? rom
-                : Path.Combine(xmlDirectory, rom.Replace('/', Path.DirectorySeparatorChar)));
+                : Path.Combine(pathBaseDirectory, rom.Replace('/', Path.DirectorySeparatorChar)));
 
             if (resolvedPath.Length > 0)
                 byFullPath.TryGetValue(resolvedPath, out game);
@@ -179,7 +185,7 @@ public sealed class GamelistXmlStore
     }
 
     public async Task<int> UpdateLocalizationAsync(string xmlPath, IEnumerable<GameMetadata> games,
-        CancellationToken token = default)
+        CancellationToken token = default, string? romRootPath = null)
     {
         if (!File.Exists(xmlPath))
             throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0847"), xmlPath);
@@ -195,6 +201,9 @@ public sealed class GamelistXmlStore
             throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
 
         var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var pathBaseDirectory = string.IsNullOrWhiteSpace(romRootPath)
+            ? xmlDirectory
+            : Path.GetFullPath(romRootPath);
         var gameList = games.ToList();
         var byFullPath = gameList
             .Select(game => (Game: game, Key: NormalizeFullPath(game.RomPath)))
@@ -217,7 +226,7 @@ public sealed class GamelistXmlStore
 
             var resolvedPath = NormalizeFullPath(Path.IsPathRooted(rom)
                 ? rom
-                : Path.Combine(xmlDirectory, rom.Replace('/', Path.DirectorySeparatorChar)));
+                : Path.Combine(pathBaseDirectory, rom.Replace('/', Path.DirectorySeparatorChar)));
             GameMetadata? game = null;
             if (resolvedPath.Length > 0)
                 byFullPath.TryGetValue(resolvedPath, out game);
