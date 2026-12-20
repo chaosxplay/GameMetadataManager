@@ -140,6 +140,56 @@ public sealed class GitHubRawArtworkClientTests
     }
 
     [Fact]
+    public async Task GetLibretroMediaUrlsAsync_TriesCommaToDashVariantForLongPspTitles()
+    {
+        const string expectedUrl =
+            "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/The%20Legend%20of%20Heroes%20-%20Trails%20in%20the%20Sky.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.Method == HttpMethod.Head && request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
+            NewGame("psp", "The Legend of Heroes, Trails in the Sky.zip",
+                "The Legend of Heroes, Trails in the Sky"), ["image"], http);
+
+        Assert.Equal(expectedUrl, result["image"]);
+        Assert.Contains(handler.Requests, request =>
+            request.Method == HttpMethod.Head && request.Url == expectedUrl);
+        Assert.DoesNotContain(handler.Requests, request =>
+            request.Url.Contains("api.github.com", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task GetLibretroMediaUrlsAsync_ResolvesMameShortRomNameToDescriptiveArtwork()
+    {
+        Assert.True(MameMachineIndex.TryGetMachine("pacman.zip", out var machine));
+        Assert.NotNull(machine);
+        var description = MameMachineIndex.GetSearchTitleCandidates("pacman.zip").First();
+        var expectedUrl =
+            "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/" +
+            Uri.EscapeDataString(description) + ".png";
+
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.Method == HttpMethod.Head && request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
+            NewGame("arcade", "pacman.zip", "Pac-Man"), ["image"], http);
+
+        Assert.Equal(expectedUrl, result["image"]);
+        Assert.Contains(handler.Requests, request =>
+            request.Method == HttpMethod.Head && request.Url == expectedUrl);
+        Assert.DoesNotContain(handler.Requests, request =>
+            request.Url.Contains("api.github.com", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public async Task GetLibretroMediaUrlsAsync_PropagatesCancellationBeforeMakingRequests()
     {
         using var handler = new RecordingHandler((_, _) =>
