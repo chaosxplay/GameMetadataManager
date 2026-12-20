@@ -200,7 +200,7 @@ public sealed class GameTdbArtworkClientTests
 
         public TemporaryRomFile(string extension, byte[] content)
         {
-            _directory = Path.Combine(Path.GetTempPath(), "GMM-GameTdbTests-" + Guid.NewGuid().ToString("N"));
+            _directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "GMM-GameTdbTests-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_directory);
             Path = System.IO.Path.Combine(_directory, "TestGame" + extension);
             DirectoryPath = _directory;
