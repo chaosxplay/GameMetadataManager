@@ -252,6 +252,93 @@ public sealed class GamelistXmlStoreRegressionTests
             document.Root!.Elements("game").Select(game => game.Element("name")!.Value));
     }
 
+    [Fact]
+    public async Task ImportAndUpdateLocalizationAsync_MatchesRootAndCps1CopiesWithSameFileNamesAcrossFullList()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "Arcade");
+        var xmlPath = Path.Combine(temp.Path, "GameData", "Arcade", "ScreenScraper", "gamelist.xml");
+        Directory.CreateDirectory(romRoot);
+        Directory.CreateDirectory(Path.GetDirectoryName(xmlPath)!);
+
+        var games = new List<GameMetadata>();
+        var xmlGames = new List<XElement>();
+
+        for (var i = 0; i < 116; i++)
+        {
+            var fileName = $"unique-{i:D3}.zip";
+            var romPath = Path.Combine(romRoot, fileName);
+            games.Add(new GameMetadata { RomPath = romPath, FileName = fileName, Name = $"Original {i:D3}" });
+            xmlGames.Add(new XElement("game",
+                new XElement("path", "./" + fileName),
+                new XElement("name", $"Provider {i:D3}"),
+                new XElement("desc", $"Description {i:D3}")));
+        }
+
+        for (var i = 0; i < 6; i++)
+        {
+            var fileName = $"duplicate-{i:D2}.zip";
+            var rootGame = new GameMetadata
+            {
+                RomPath = Path.Combine(romRoot, fileName),
+                FileName = fileName,
+                Name = $"Original root {i:D2}"
+            };
+            var nestedGame = new GameMetadata
+            {
+                RomPath = Path.Combine(romRoot, "cps1", fileName),
+                FileName = fileName,
+                Name = $"Original cps1 {i:D2}"
+            };
+            games.Add(rootGame);
+            games.Add(nestedGame);
+            xmlGames.Add(new XElement("game",
+                new XElement("path", "./" + fileName),
+                new XElement("name", $"Provider root {i:D2}"),
+                new XElement("desc", $"Root description {i:D2}")));
+            xmlGames.Add(new XElement("game",
+                new XElement("path", "./cps1/" + fileName),
+                new XElement("name", $"Provider cps1 {i:D2}"),
+                new XElement("desc", $"CPS1 description {i:D2}")));
+        }
+
+        await File.WriteAllTextAsync(xmlPath, new XDocument(new XElement("gameList", xmlGames)).ToString());
+        var store = new GamelistXmlStore();
+        var unmatchedDuringImport = new List<string>();
+
+        var imported = await store.ImportAsync(xmlPath, games,
+            romRootPath: romRoot, unmatchedRomPaths: unmatchedDuringImport);
+
+        Assert.Equal(128, imported);
+        Assert.Empty(unmatchedDuringImport);
+        for (var i = 0; i < 6; i++)
+        {
+            Assert.Equal($"Provider root {i:D2}", games[116 + i * 2].Name);
+            Assert.Equal($"Provider cps1 {i:D2}", games[117 + i * 2].Name);
+        }
+
+        for (var i = 0; i < games.Count; i++)
+        {
+            games[i].Name = $"简体中文名称 {i:D3}";
+            games[i].Description = $"简体中文简介 {i:D3}";
+        }
+
+        var unmatchedDuringSave = new List<string>();
+        var updated = await store.UpdateLocalizationAsync(xmlPath, games,
+            romRootPath: romRoot, unmatchedRomPaths: unmatchedDuringSave);
+
+        Assert.Equal(128, updated);
+        Assert.Empty(unmatchedDuringSave);
+
+        var reloaded = await store.LoadAsync(xmlPath, romRootPath: romRoot);
+        Assert.Equal(128, reloaded.Count);
+        for (var i = 0; i < 6; i++)
+        {
+            Assert.Equal($"简体中文名称 {116 + i * 2:D3}", reloaded[116 + i * 2].Name);
+            Assert.Equal($"简体中文名称 {117 + i * 2:D3}", reloaded[117 + i * 2].Name);
+        }
+    }
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(

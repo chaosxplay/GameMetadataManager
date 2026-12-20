@@ -1792,8 +1792,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var imported = 0;
             if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
             {
-                imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
+                var unmatchedRomPaths = new List<string>();
+                imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games,
+                    romRootPath: _romRootFolder, unmatchedRomPaths: unmatchedRomPaths);
                 Log(UiText.Format("MainForm_Message_008", imported));
+                LogUnmatchedGamelistRomPaths("startup import", unmatchedRomPaths);
             }
             else if (!string.IsNullOrWhiteSpace(_currentGamelistPath))
             {
@@ -2192,8 +2195,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             if (File.Exists(_currentGamelistPath))
             {
-                var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
+                var unmatchedRomPaths = new List<string>();
+                var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, _games,
+                    romRootPath: _romRootFolder, unmatchedRomPaths: unmatchedRomPaths);
                 Log(UiText.Format("MainForm_Message_024", updated));
+                LogUnmatchedGamelistRomPaths("localization save", unmatchedRomPaths);
             }
             else
             {
@@ -2213,6 +2219,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             ShowMessage(this, ex.Message, UiText.Get("Dialog_SaveGamelistFailed"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private void LogUnmatchedGamelistRomPaths(string operation, IReadOnlyCollection<string> unmatchedRomPaths)
+    {
+        if (unmatchedRomPaths.Count == 0) return;
+
+        Log($"Gamelist path diagnostics ({operation}): ROM root='{_romRootFolder}', " +
+            $"unmatched XML records={unmatchedRomPaths.Count}: {string.Join(" | ", unmatchedRomPaths.Take(30))}" +
+            (unmatchedRomPaths.Count > 30 ? $" | ... and {unmatchedRomPaths.Count - 30} more" : ""));
     }
 
     private static bool IsDescriptionAlreadyInTargetLanguage(string description, string targetLanguage)
