@@ -1616,7 +1616,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 try
                 {
                     _romFilesList.Items.Clear();
-                    foreach (var game in _games)
+                    foreach (var game in GetGamesInDisplayOrder())
                         _romFilesList.Items.Add(new ListViewItem(GetGameRomDisplayPath(game)) { Tag = game, Checked = true });
                 }
                 finally { _romFilesList.EndUpdate(); }
@@ -1792,7 +1792,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var imported = 0;
             if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
             {
-                imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games);
+                imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
                 Log(UiText.Format("MainForm_Message_008", imported));
             }
             else if (!string.IsNullOrWhiteSpace(_currentGamelistPath))
@@ -1807,7 +1807,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
                     _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
             RefreshGameRows();
-            foreach (var game in _games)
+            foreach (var game in GetGamesInDisplayOrder())
             {
                 var item = new ListViewItem(GetGameRomDisplayPath(game)) { Tag = game, Checked = true };
                 _romFilesList.Items.Add(item);
@@ -2192,7 +2192,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             if (File.Exists(_currentGamelistPath))
             {
-                var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, _games);
+                var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
                 Log(UiText.Format("MainForm_Message_024", updated));
             }
             else
@@ -2255,7 +2255,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var result = await _xmlStore.AdaptDescriptionsForEsDeAsync(_currentGamelistPath);
             if (result.Changed > 0)
             {
-                await _xmlStore.ImportAsync(_currentGamelistPath, _games);
+                await _xmlStore.ImportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
                 RefreshGameRows();
                 Log(UiText.Format("MainForm_Message_028", result.Descriptions, result.Changed));
                 _statusLabel.Text = UiText.Format("MainForm_Message_029", result.Changed);
@@ -2305,7 +2305,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var result = await _xmlStore.RestoreDescriptionsForEsDeAsync(_currentGamelistPath);
             if (result.Changed > 0)
             {
-                await _xmlStore.ImportAsync(_currentGamelistPath, _games);
+                await _xmlStore.ImportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
                 RefreshGameRows();
                 Log(UiText.Format("MainForm_Message_033", result.Descriptions, result.Changed));
                 _statusLabel.Text = UiText.Format("MainForm_Message_034", result.Changed);
@@ -2535,6 +2535,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         catch (Exception ex) { ShowMessage(this, ex.Message, UiText.Get("Legacy_0596"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
+    private IReadOnlyList<GameMetadata> GetGamesInDisplayOrder() =>
+        RomPathOrdering.OrderSubdirectoriesFirst(_games, _romRootFolder);
+
     private void RefreshGameRows()
     {
         var selectedId = _gamesList.SelectedItems.Count > 0
@@ -2546,7 +2549,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _gamesList.Items.Clear();
             if (_hasLoadedGamelistForListEditor)
             {
-                foreach (var game in _games)
+                foreach (var game in GetGamesInDisplayOrder())
                 {
                     var item = new ListViewItem(GetGameListDisplayName(game)) { Tag = game };
                     item.SubItems.Add(GetGameRomDisplayPath(game));
@@ -3344,7 +3347,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (File.Exists(targetPath))
         {
-            var imported = await _xmlStore.ImportAsync(targetPath, _games);
+            var imported = await _xmlStore.ImportAsync(targetPath, _games, romRootPath: _romRootFolder);
             Log(UiText.Format("MainForm_Message_085", provider, imported));
         }
         else
