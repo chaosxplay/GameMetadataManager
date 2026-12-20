@@ -76,8 +76,8 @@ public sealed class GameNameMatcherRegressionTests
     {
         var candidates = new[]
         {
-            new Candidate("Game One", ["Game Alpha"]),
-            new Candidate("Game Two", ["Game Alpha 2"]),
+            new Candidate("Game Alpha", ["Game One"]),
+            new Candidate("Game Alpha 2 Special Edition", ["Game Alpha 2"]),
             new Candidate("Unrelated", ["Completely Different"])
         };
 
@@ -88,7 +88,7 @@ public sealed class GameNameMatcherRegressionTests
             candidate => candidate.Title,
             candidate => candidate.Aliases);
 
-        Assert.Equal("Game Two", Assert.Single(filtered).Title);
+        Assert.Equal("Game Alpha 2 Special Edition", Assert.Single(filtered).Title);
     }
 
     [Fact]
