@@ -4921,7 +4921,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 return string.IsNullOrWhiteSpace(expectedRomDirectory);
 
             var actualDirectorySegments = segments.Skip(mediaCategoryIndex + 1).SkipLast(1);
-            var actualDirectory = string.Join(Path.DirectorySeparatorChar, actualDirectorySegments);
+            var actualDirectory = string.Join(Path.DirectorySeparatorChar.ToString(), actualDirectorySegments);
             var expected = (expectedRomDirectory ?? "")
                 .Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
                 .Trim(Path.DirectorySeparatorChar);
