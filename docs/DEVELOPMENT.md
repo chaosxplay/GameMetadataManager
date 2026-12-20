@@ -1111,7 +1111,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `RegionVersionPriority`：地区别名归一化、默认/自定义优先级、重复与无效项目清理，以及不同资料来源之间的优先级隔离。
 - `RomArchiveSupport`：ZIP 内 ROM 平台识别、歧义平台拒绝、单 ROM 文件名识别、macOS 元数据排除、文件头读取及取消处理。
 - `HashService`：CRC32、MD5、SHA-1 已知值校验；单 ROM ZIP 按内部 ROM 内容计算，多 ROM 压缩包及无受支持 ROM 条目的压缩包按容器计算，并忽略 macOS 元数据和嵌套 ZIP 条目。
-- `GamelistXmlStore`：XML 特殊字符往返、所有 XML 读取入口拒绝 DTD/外部实体、独立资料来源工作区中的多层 ROM 子目录相对路径、不同深层子目录同名 ROM 区分。
+- `GamelistXmlStore`：XML 特殊字符往返、所有 XML 读取入口拒绝 DTD/外部实体、独立资料来源工作区中的多层 ROM 子目录相对路径、不同深层子目录同名 ROM 区分，以及各资料来源导入时游戏资料和媒体路径隔离。
 - `UnifiedPlatformDatabase`：ES-DE 与 ScreenScraper 平台目录合并、街机系统映射及 ScreenScraper 独有系统保留。
 - `RomScanner`：递归扫描、平台扩展名过滤、未指定平台时的唯一扩展名自动识别、歧义扩展名保持 unknown、ZIP 内 ROM 平台识别、媒体/缓存目录排除、扫描进度和取消行为。
 - `RomNameCnStore`：主机 CSV 与街机三列 CSV 的本地名称匹配。
@@ -1158,7 +1158,7 @@ Initial coverage includes:
 - `RegionVersionPriority`: region alias normalization, default/custom ordering, invalid/duplicate entry cleanup, and provider-specific preference isolation.
 - `RomArchiveSupport`: ZIP platform inference, ambiguous-platform rejection, single-ROM filename detection, macOS metadata exclusion, entry-prefix reading, and cancellation.
 - `HashService`: known CRC32/MD5/SHA-1 values; single-ROM ZIP payload hashing, multi-ROM or unsupported-entry archive-container hashing, and exclusion of macOS metadata and nested ZIP entries.
-- `GamelistXmlStore`: XML special-character round trips, DTD/external-entity rejection across every XML read entry point, multi-level ROM subdirectory paths from separate provider workspaces, and disambiguation of same-named ROMs in different nested folders.
+- `GamelistXmlStore`: XML special-character round trips, DTD/external-entity rejection across every XML read entry point, multi-level ROM subdirectory paths from separate provider workspaces, disambiguation of same-named ROMs in different nested folders, and provider-specific metadata/media isolation during import.
 - `UnifiedPlatformDatabase`: ES-DE and ScreenScraper catalogue union, generic arcade mapping, and preservation of ScreenScraper-only systems.
 - `RomScanner`: recursive scanning, selected-platform extension filtering, unique-extension auto-detection when no platform is selected, ambiguous extensions remaining unknown, platform detection from ZIP contents, ignored media/cache directories, progress reporting, and cancellation.
 - `RomNameCnStore`: local console CSV lookup and the three-column arcade CSV format.
