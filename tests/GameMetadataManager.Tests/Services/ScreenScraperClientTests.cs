@@ -116,6 +116,68 @@ public sealed class ScreenScraperClientTests
         Assert.IsAssignableFrom<System.Text.Json.JsonException>(exception.InnerException);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData((HttpStatusCode)426)]
+    [InlineData((HttpStatusCode)430)]
+    [InlineData((HttpStatusCode)431)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    public async Task SearchGamesAsync_PreservesAdditionalHttpErrorStatuses(HttpStatusCode statusCode)
+    {
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(statusCode)
+            {
+                Content = new StringContent("provider error", Encoding.UTF8, "text/plain")
+            }));
+
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(
+            () => client.SearchGamesAsync(Credentials, "http error game"));
+
+        Assert.Equal(statusCode, exception.StatusCode);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_ClassifiesProviderQuotaErrors()
+    {
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"false","error":"Daily quota limit exceeded"}
+                }
+                """)));
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => client.SearchGamesAsync(Credentials, "quota limited game"));
+
+        Assert.Equal("ScreenScraperQuotaException", exception.GetType().Name);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_RedactsCredentialsFromMalformedHtmlResponsePreview()
+    {
+        const string developerSecret = "developer-secret-value";
+        const string memberSecret = "member-secret-value";
+        const string passwordSecret = "password-secret-value";
+        var responseBody = $"""
+            <!DOCTYPE html><html><body>
+            ssid={memberSecret} sspassword={passwordSecret} api_key={developerSecret}
+            </body></html> trailing-invalid-json
+            """;
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(responseBody, Encoding.UTF8, "text/html")
+            }));
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => client.SearchGamesAsync(Credentials, "challenge response"));
+
+        Assert.DoesNotContain(memberSecret, exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(passwordSecret, exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(developerSecret, exception.Message, StringComparison.Ordinal);
+        Assert.Contains("[redacted]", exception.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task GetSystemsAsync_ParsesSystemEntriesAndAlternateNames()
     {
