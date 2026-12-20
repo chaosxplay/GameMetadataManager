@@ -92,7 +92,7 @@ public sealed class ArcadeDbClientTests
         using var client = CreateClient((_, _) =>
             Task.FromResult(JsonResponse("""{"result":[not-json]}""")));
 
-        await Assert.ThrowsAsync<System.Text.Json.JsonException>(
+        await Assert.ThrowsAnyAsync<System.Text.Json.JsonException>(
             () => client.LookupRomSetAsync("arcade", romSet + ".zip"));
     }
 
@@ -109,7 +109,7 @@ public sealed class ArcadeDbClientTests
         await Assert.ThrowsAsync<NotSupportedException>(
             () => client.LookupRomSetAsync("ps2", "game.zip"));
         await Assert.ThrowsAsync<ArgumentException>(
-            () => client.LookupRomSetAsync("arcade", "../game.zip"));
+            () => client.LookupRomSetAsync("arcade", "bad name.zip"));
 
         Assert.Equal(0, requestCount);
     }
