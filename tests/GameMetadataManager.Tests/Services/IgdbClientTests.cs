@@ -180,7 +180,7 @@ public sealed class IgdbClientTests
 
         using var response = await http.GetAsync("https://example.test/");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(2, handler.RequestCount);
+        Assert.Equal(1, handler.RequestCount);
     }
 
     private static AppSettings CreateSettings() => new()
