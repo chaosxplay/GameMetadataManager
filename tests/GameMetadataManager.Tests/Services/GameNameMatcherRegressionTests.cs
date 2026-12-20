@@ -1,0 +1,113 @@
+using GameMetadataManager.Services;
+using Xunit;
+
+namespace GameMetadataManager.Tests.Services;
+
+public sealed class GameNameMatcherRegressionTests
+{
+    [Theory]
+    [InlineData("Crisis Core Final Fantasy VII (USA, Australia)", "Crisis Core Final Fantasy VII")]
+    [InlineData("Patapon 2 EU Chinese", "Patapon 2")]
+    [InlineData("Ridge Racer 2 (En,Fr,De,Es,It,Nl)", "Ridge Racer 2")]
+    public void BuildTitleCandidates_RemovesCombinedRegionLanguageAndTrailingTags(
+        string input, string expected)
+    {
+        Assert.Contains(expected, GameNameMatcher.BuildTitleCandidates(input));
+    }
+
+    [Fact]
+    public void BuildTitleCandidates_PreservesMeaningfulParentheticalSubtitle()
+    {
+        var candidates = GameNameMatcher.BuildTitleCandidates(
+            "The Legend of Zelda (A Link to the Past)");
+
+        Assert.Contains("The Legend of Zelda A Link to the Past", candidates);
+    }
+
+    [Fact]
+    public void NormalizeTitle_AppliesUnicodeCompatibilityNormalization()
+    {
+        Assert.Equal("finalfantasy7",
+            GameNameMatcher.NormalizeTitle("Ｆｉｎａｌ Ｆａｎｔａｓｙ ７"));
+    }
+
+    [Theory]
+    [InlineData("Final Fantasy 2nd", "Final Fantasy II", true)]
+    [InlineData("Street Fighter III", "Street Fighter 3", true)]
+    [InlineData("NBA 2K24", "NBA 2K23", false)]
+    [InlineData("Game 10", "Game 9", false)]
+    [InlineData("Game", "Game 2", false)]
+    public void HasCompatibleSequelMarkers_HandlesOrdinalsRomanNumeralsAndSeriesIds(
+        string requested, string candidate, bool expected)
+    {
+        Assert.Equal(expected,
+            GameNameMatcher.HasCompatibleSequelMarkers(requested, candidate));
+    }
+
+    [Fact]
+    public void BuildTokenPrefixes_IgnoresGenericWordsAndDeduplicatesTokens()
+    {
+        var prefixes = GameNameMatcher.BuildTokenPrefixes(
+            ["The Legend of Zelda", "Zelda: The Wind Waker"]);
+
+        Assert.Contains("lege", prefixes);
+        Assert.Contains("zeld", prefixes);
+        Assert.Contains("wind", prefixes);
+        Assert.DoesNotContain("the", prefixes);
+        Assert.Equal(prefixes.Count, prefixes.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void IsPlausibleCandidate_RejectsFirstInstallmentForSequelSearch()
+    {
+        Assert.False(GameNameMatcher.IsPlausibleCandidate(
+            ["Exit 2"], ["Exit"]));
+    }
+
+    [Fact]
+    public void IsPlausibleCandidate_RejectsShortSingleTokenOverlap()
+    {
+        Assert.False(GameNameMatcher.IsPlausibleCandidate(
+            ["The Amazing Spider-Man"], ["Man"]));
+    }
+
+    [Fact]
+    public void FilterPlausibleCandidates_UsesAlternateTitlesButKeepsSequelIdentity()
+    {
+        var candidates = new[]
+        {
+            new Candidate("Game Alpha", ["Game One"]),
+            new Candidate("Game Alpha 2 Special Edition", ["Game Alpha 2"]),
+            new Candidate("Unrelated", ["Completely Different"])
+        };
+
+        var filtered = GameNameMatcher.FilterPlausibleCandidates(
+            candidates,
+            ["Game Alpha 2"],
+            "Game Alpha 2",
+            candidate => candidate.Title,
+            candidate => candidate.Aliases);
+
+        Assert.Equal("Game Alpha 2 Special Edition", Assert.Single(filtered).Title);
+    }
+
+    [Fact]
+    public void ScoreBest_ReturnsZeroForEmptyTermsOrTitles()
+    {
+        Assert.Equal(0, GameNameMatcher.ScoreBest([], ["Some Game"]));
+        Assert.Equal(0, GameNameMatcher.ScoreBest(["Some Game"], []));
+    }
+
+    [Fact]
+    public void FindBest_ReturnsEmptyResultWhenThereAreNoCandidates()
+    {
+        var result = GameNameMatcher.FindBest(
+            Array.Empty<string>(), ["Some Game"], title => title);
+
+        Assert.Null(result.Candidate);
+        Assert.Equal(0, result.Score);
+        Assert.Equal(0, result.RunnerUpScore);
+    }
+
+    private sealed record Candidate(string Title, IReadOnlyList<string> Aliases);
+}

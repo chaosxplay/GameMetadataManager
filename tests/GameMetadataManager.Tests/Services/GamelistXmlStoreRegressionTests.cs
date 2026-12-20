@@ -1,0 +1,204 @@
+using System.Xml;
+using System.Xml.Linq;
+using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
+using Xunit;
+
+namespace GameMetadataManager.Tests.Services;
+
+public sealed class GamelistXmlStoreRegressionTests
+{
+    [Fact]
+    public async Task ExportAndLoadAsync_RoundTripsXmlSpecialCharacters()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        var game = new GameMetadata
+        {
+            RomPath = Path.Combine(temp.Path, "Game.zip"),
+            FileName = "Game.zip",
+            Name = "Game & <B> \"quoted\"",
+            Description = "A <description> & B"
+        };
+
+        var store = new GamelistXmlStore();
+        await store.ExportAsync(xmlPath, [game], romRootPath: temp.Path);
+        var loaded = Assert.Single(await store.LoadAsync(xmlPath, romRootPath: temp.Path));
+
+        Assert.Equal(game.Name, loaded.Name);
+        Assert.Equal(game.Description, loaded.Description);
+        var xml = await File.ReadAllTextAsync(xmlPath);
+        Assert.Contains("&amp;", xml);
+        Assert.Contains("&lt;", xml);
+    }
+
+    [Fact]
+    public async Task LoadAsync_RejectsUnexpectedRootElement()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        await File.WriteAllTextAsync(xmlPath, "<notAGameList />");
+
+        await Assert.ThrowsAsync<InvalidDataException>(
+            () => new GamelistXmlStore().LoadAsync(xmlPath));
+    }
+
+    [Fact]
+    public async Task LoadAsync_RejectsDtdDeclarations()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        await File.WriteAllTextAsync(xmlPath, """
+            <!DOCTYPE gameList [<!ENTITY external SYSTEM "file:///should-not-be-read">]>
+            <gameList><game><name>&external;</name></game></gameList>
+            """);
+
+        await Assert.ThrowsAsync<XmlException>(
+            () => new GamelistXmlStore().LoadAsync(xmlPath));
+    }
+
+    [Fact]
+    public async Task ImportAsync_PrefersExactFullRomPath()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "cps1", "GameB.zip");
+        var xmlPath = Path.Combine(romRoot, "gamelist.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        await File.WriteAllTextAsync(xmlPath, """
+            <gameList>
+              <game><path>./cps1/GameB.zip</path><name>Imported Game B</name><desc>Imported description</desc></game>
+            </gameList>
+            """);
+        var game = new GameMetadata
+        {
+            RomPath = romPath,
+            FileName = "GameB.zip",
+            Name = "Original Game B"
+        };
+
+        var imported = await new GamelistXmlStore().ImportAsync(xmlPath, [game]);
+
+        Assert.Equal(1, imported);
+        Assert.Equal("Imported Game B", game.Name);
+        Assert.Equal("Imported description", game.Description);
+    }
+
+    [Fact]
+    public async Task ImportAsync_DoesNotGuessWhenDuplicateFilenamePathsDoNotMatch()
+    {
+        using var temp = new TemporaryDirectory();
+        var metadataDirectory = Path.Combine(temp.Path, "metadata");
+        Directory.CreateDirectory(metadataDirectory);
+        var xmlPath = Path.Combine(metadataDirectory, "gamelist.xml");
+        await File.WriteAllTextAsync(xmlPath, """
+            <gameList>
+              <game><path>./unknown/GameB.zip</path><name>Wrong Match</name></game>
+            </gameList>
+            """);
+        var cps1 = new GameMetadata
+        {
+            RomPath = Path.Combine(temp.Path, "roms", "cps1", "GameB.zip"),
+            FileName = "GameB.zip",
+            Name = "CPS-1 Game"
+        };
+        var cps2 = new GameMetadata
+        {
+            RomPath = Path.Combine(temp.Path, "roms", "cps2", "GameB.zip"),
+            FileName = "GameB.zip",
+            Name = "CPS-2 Game"
+        };
+
+        var imported = await new GamelistXmlStore().ImportAsync(xmlPath, [cps1, cps2]);
+
+        Assert.Equal(0, imported);
+        Assert.Equal("CPS-1 Game", cps1.Name);
+        Assert.Equal("CPS-2 Game", cps2.Name);
+    }
+
+    [Fact]
+    public async Task ImportAsync_UsesFilenameFallbackWhenItIsUnambiguous()
+    {
+        using var temp = new TemporaryDirectory();
+        var metadataDirectory = Path.Combine(temp.Path, "metadata");
+        Directory.CreateDirectory(metadataDirectory);
+        var xmlPath = Path.Combine(metadataDirectory, "gamelist.xml");
+        await File.WriteAllTextAsync(xmlPath, """
+            <gameList>
+              <game><path>./previous-folder/GameB.zip</path><name>Imported Game B</name></game>
+            </gameList>
+            """);
+        var game = new GameMetadata
+        {
+            RomPath = Path.Combine(temp.Path, "roms", "cps1", "GameB.zip"),
+            FileName = "GameB.zip",
+            Name = "Original Game B"
+        };
+
+        var imported = await new GamelistXmlStore().ImportAsync(xmlPath, [game]);
+
+        Assert.Equal(1, imported);
+        Assert.Equal("Imported Game B", game.Name);
+    }
+
+    [Fact]
+    public async Task AdaptAndRestoreDescriptionsForEsDeAsync_AreIdempotentAndPreserveVisibleText()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        const string original = "中文ABC测试。";
+        await File.WriteAllTextAsync(xmlPath,
+            new XDocument(new XElement("gameList",
+                new XElement("game", new XElement("desc", original)))).ToString());
+
+        var store = new GamelistXmlStore();
+        var firstAdapt = await store.AdaptDescriptionsForEsDeAsync(xmlPath);
+        var adapted = XDocument.Load(xmlPath).Root!.Element("game")!.Element("desc")!.Value;
+        var secondAdapt = await store.AdaptDescriptionsForEsDeAsync(xmlPath);
+
+        Assert.Equal(1, firstAdapt.Descriptions);
+        Assert.Equal(1, firstAdapt.Changed);
+        Assert.Contains('\u200B', adapted);
+        Assert.Contains('\u2060', adapted);
+        Assert.Equal(0, secondAdapt.Changed);
+
+        var restored = await store.RestoreDescriptionsForEsDeAsync(xmlPath);
+        var restoredText = XDocument.Load(xmlPath).Root!.Element("game")!.Element("desc")!.Value;
+
+        Assert.Equal(1, restored.Descriptions);
+        Assert.Equal(1, restored.Changed);
+        Assert.Equal(original, restoredText);
+    }
+
+    [Fact]
+    public async Task RestoreDescriptionsForEsDeAsync_RemovesLegacyZeroWidthJoiners()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        const string original = "中文测试";
+        var decorated = "中\u200D文\u200B测\u2060试";
+        await File.WriteAllTextAsync(xmlPath,
+            new XDocument(new XElement("gameList",
+                new XElement("game", new XElement("desc", decorated)))).ToString());
+
+        var result = await new GamelistXmlStore().RestoreDescriptionsForEsDeAsync(xmlPath);
+        var restored = XDocument.Load(xmlPath).Root!.Element("game")!.Element("desc")!.Value;
+
+        Assert.Equal(1, result.Changed);
+        Assert.Equal(original, restored);
+    }
+
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "GMM.Tests", Guid.NewGuid().ToString("N"));
+
+        public TemporaryDirectory() => Directory.CreateDirectory(Path);
+
+        public void Dispose()
+        {
+            if (Directory.Exists(Path))
+                Directory.Delete(Path, recursive: true);
+        }
+    }
+}

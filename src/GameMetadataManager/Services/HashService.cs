@@ -32,7 +32,13 @@ public static class HashService
         // Hash a single contained ROM as the actual ROM payload. Multi-file
         // archives (for example MAME sets) keep archive-level hashing so no
         // arbitrary chip/track is selected as the identity of the whole set.
-        await using var stream = romEntries.Length == 1
+        // Reading the ZIP central directory moves the underlying file stream;
+        // rewind it before computing the hash of the complete archive.
+        var hashSingleEntry = romEntries.Length == 1;
+        if (archive is not null && !hashSingleEntry)
+            fileStream.Position = 0;
+
+        await using var stream = hashSingleEntry
             ? romEntries[0].Open()
             : fileStream;
 
