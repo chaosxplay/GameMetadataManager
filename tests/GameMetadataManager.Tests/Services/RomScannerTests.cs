@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using GameMetadataManager.Services;
 using Xunit;
 
@@ -108,6 +109,49 @@ public sealed class RomScannerTests
 
         await Assert.ThrowsAsync<DirectoryNotFoundException>(() =>
             new RomScanner().ScanAsync(missing));
+    }
+
+    [Fact]
+    public async Task ScanAsync_DetectsUniquePlatformFromExtensionWhenNoPlatformIsSelected()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.arduboy");
+
+        var games = await new RomScanner().ScanAsync(temp.Path);
+
+        var game = Assert.Single(games);
+        Assert.Equal("arduboy", game.PlatformId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_LeavesAmbiguousExtensionUnknownWhenNoPlatformIsSelected()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.bin");
+
+        var games = await new RomScanner().ScanAsync(temp.Path);
+
+        var game = Assert.Single(games);
+        Assert.Equal("unknown", game.PlatformId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_DetectsPlatformFromSingleRomInsideZipWhenNoPlatformIsSelected()
+    {
+        using var temp = new TemporaryDirectory();
+        var archivePath = Path.Combine(temp.Path, "Game.zip");
+        using (var archive = ZipFile.Open(archivePath, ZipArchiveMode.Create))
+        {
+            var entry = archive.CreateEntry("nested/Game.arduboy");
+            using var stream = entry.Open();
+            stream.Write([1, 2, 3]);
+        }
+
+        var games = await new RomScanner().ScanAsync(temp.Path);
+
+        var game = Assert.Single(games);
+        Assert.Equal("arduboy", game.PlatformId);
+        Assert.Equal("Game.zip", game.FileName);
     }
 
     private static void WriteFile(string root, string relativePath)
