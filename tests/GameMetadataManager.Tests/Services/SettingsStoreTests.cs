@@ -115,6 +115,68 @@ public sealed class SettingsStoreTests
         Assert.Equal("", loaded.ProxyPassword);
     }
 
+
+    [Fact]
+    public async Task SaveAndLoad_RoundTripsProviderSpecificCategoriesAndRegionPriorities()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "gui-settings.json");
+        var settings = new AppSettings
+        {
+            SourceDataCategories = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["ScreenScraper"] = ["metadata"],
+                ["TheGamesDB"] = ["metadata"]
+            },
+            SourceMediaCategories = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["ScreenScraper"] = ["image", "screenshot", "titlescreen"],
+                ["TheGamesDB"] = ["image", "boxback"]
+            },
+            SourceRegionPriorities = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["ScreenScraper"] = ["japan", "mainland", "usa"],
+                ["TheGamesDB"] = ["usa", "world", "japan"]
+            }
+        };
+
+        await new SettingsStore(path).SaveAsync(settings);
+        var loaded = await new SettingsStore(path).LoadAsync();
+
+        Assert.Equal(new[] { "metadata" }, loaded.SourceDataCategories["ScreenScraper"]);
+        Assert.Equal(new[] { "metadata" }, loaded.SourceDataCategories["TheGamesDB"]);
+        Assert.Equal(new[] { "image", "screenshot", "titlescreen" },
+            loaded.SourceMediaCategories["ScreenScraper"]);
+        Assert.Equal(new[] { "image", "boxback" }, loaded.SourceMediaCategories["TheGamesDB"]);
+        Assert.Equal(new[] { "japan", "mainland", "usa" },
+            loaded.SourceRegionPriorities["ScreenScraper"]);
+        Assert.Equal(new[] { "usa", "world", "japan" },
+            loaded.SourceRegionPriorities["TheGamesDB"]);
+    }
+
+    [Fact]
+    public async Task LoadAsync_RestoresEmptyCollectionsWhenOptionalSettingsAreNull()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "gui-settings.json");
+        await File.WriteAllTextAsync(path,
+            """
+            {
+              "SourceMediaCategories": null,
+              "SourceDataCategories": null,
+              "SourceRegionPriorities": null,
+              "EnabledMetadataSources": null
+            }
+            """);
+
+        var loaded = await new SettingsStore(path).LoadAsync();
+
+        Assert.Empty(loaded.SourceMediaCategories);
+        Assert.Empty(loaded.SourceDataCategories);
+        Assert.Empty(loaded.SourceRegionPriorities);
+        Assert.Equal(new[] { "ScreenScraper" }, loaded.EnabledMetadataSources);
+    }
+
     [Fact]
     public async Task SaveAsync_PreservesLatestRomFolderAndPlatformFromDisk()
     {
