@@ -1505,6 +1505,33 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return ".\\" + relativePath.TrimStart('\\');
     }
 
+    private string GetGameListDisplayName(GameMetadata game)
+    {
+        var name = game.Name ?? "";
+        var romPath = game.RomPath;
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(romPath))
+            return name;
+
+        try
+        {
+            var normalizedPath = romPath.Replace('/', Path.DirectorySeparatorChar)
+                .Replace('\\', Path.DirectorySeparatorChar);
+            var parentName = Path.GetFileName(Path.GetDirectoryName(normalizedPath) ?? "");
+            if (!string.IsNullOrWhiteSpace(parentName))
+            {
+                var suffix = " (" + parentName + ")";
+                if (name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                    return name[..^suffix.Length];
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            // Keep the provider's original title if the ROM path cannot be parsed.
+        }
+
+        return name;
+    }
+
     private string GetGameRomRelativeDirectory(GameMetadata game)
     {
         if (string.IsNullOrWhiteSpace(_romRootFolder) || string.IsNullOrWhiteSpace(game.RomPath))
@@ -2521,7 +2548,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 foreach (var game in _games)
                 {
-                    var item = new ListViewItem(game.Name) { Tag = game };
+                    var item = new ListViewItem(GetGameListDisplayName(game)) { Tag = game };
                     item.SubItems.Add(GetGameRomDisplayPath(game));
                     _gamesList.Items.Add(item);
                     if (string.Equals(game.Id, selectedId, StringComparison.Ordinal)) item.Selected = true;
@@ -4793,18 +4820,29 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private List<(string Key, string Path, string Provider)> DiscoverGameMediaFiles(GameMetadata game)
     {
         var found = new Dictionary<string, (string Key, string Path, string Provider)>(StringComparer.OrdinalIgnoreCase);
+        var platformId = GetScrapePlatformId(game);
+        var platformRoot = "";
+        if (!string.IsNullOrWhiteSpace(platformId))
+        {
+            try { platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId)); }
+            catch { }
+        }
+        var expectedRomDirectory = GetGameRomRelativeDirectory(game);
+
         foreach (var item in game.Media)
         {
-            if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value))
-            {                var provider = GetMediaProviderFromPath(item.Value, game, GetScrapePlatformId(game));
+            if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value) &&
+                (string.IsNullOrWhiteSpace(platformRoot) ||
+                 IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
+            {
+                var provider = GetMediaProviderFromPath(item.Value, game, platformId ?? "");
                 found[item.Value] = (item.Key, item.Value, provider);
             }
         }
 
-        var platformId = GetScrapePlatformId(game);
-        if (string.IsNullOrWhiteSpace(platformId)) return found.Values.ToList();
-        var platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId));
-        if (!Directory.Exists(platformRoot)) return found.Values.ToList();
+        if (string.IsNullOrWhiteSpace(platformId) || string.IsNullOrWhiteSpace(platformRoot) ||
+            !Directory.Exists(platformRoot))
+            return found.Values.ToList();
 
         var baseName = Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(baseName)) return found.Values.ToList();
@@ -4823,6 +4861,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 : Enumerable.Empty<string>());
         foreach (var path in screenScraperFiles)
         {
+            if (!IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory))
+                continue;
             var fileName = Path.GetFileName(path);
             if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
@@ -4836,6 +4876,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             catch (Exception ex) { Log(UiText.Get("Legacy_0436") + source.Root + " - " + ex.Message); continue; }
             foreach (var path in files)
             {
+                if (!IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory))
+                    continue;
                 var fileName = Path.GetFileName(path);
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
@@ -4846,6 +4888,49 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         foreach (var item in found.Values)
             game.Media[item.Key] = item.Path;
         return found.Values.ToList();
+    }
+
+    private static bool IsMediaPathForRomDirectory(string mediaPath, string platformRoot, string expectedRomDirectory)
+    {
+        try
+        {
+            var root = Path.GetFullPath(platformRoot);
+            var fullPath = Path.GetFullPath(mediaPath);
+            var relative = Path.GetRelativePath(root, fullPath);
+            if (Path.IsPathRooted(relative) ||
+                relative.Equals("..", StringComparison.Ordinal) ||
+                relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                return true;
+
+            var segments = relative.Split(
+                [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+                StringSplitOptions.RemoveEmptyEntries);
+            var mediaCategoryIndex = Array.FindIndex(segments, segment =>
+                segment.Equals("covers", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("screenshots", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("titlescreens", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("wheels", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("marquees", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("fanart", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("bezels", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("videos", StringComparison.OrdinalIgnoreCase) ||
+                segment.Equals("manuals", StringComparison.OrdinalIgnoreCase));
+
+            if (mediaCategoryIndex < 0)
+                return string.IsNullOrWhiteSpace(expectedRomDirectory);
+
+            var actualDirectorySegments = segments.Skip(mediaCategoryIndex + 1).SkipLast(1);
+            var actualDirectory = string.Join(Path.DirectorySeparatorChar, actualDirectorySegments);
+            var expected = (expectedRomDirectory ?? "")
+                .Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
+                .Trim(Path.DirectorySeparatorChar);
+            return actualDirectory.Equals(expected, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return false;
+        }
     }
 
     private string GetMediaProviderFromPath(string path, GameMetadata game, string platformId)
@@ -4866,7 +4951,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private static string InferMediaKey(string path)
     {
-        var folder = Path.GetFileName(Path.GetDirectoryName(path) ?? "").ToLowerInvariant();
+        var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
+        var folder = "";
+        while (directory is not null)
+        {
+            if (new[] { "covers", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals" }
+                .Contains(directory.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                folder = directory.Name.ToLowerInvariant();
+                break;
+            }
+            directory = directory.Parent;
+        }
         return folder switch
         {
             "covers" => "cover", "screenshots" => "screenshot", "titlescreens" => "titlescreen",
