@@ -1128,6 +1128,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `PcStoreClient`（SteamGridDB）：使用模拟 HTTP 响应验证候选搜索及 ID 去重、Bearer API Key、401/429 错误、缺少 API Key、Grid/Hero/Logo/Icon 媒体映射、媒体缺失与 404、非 HTTP 图片地址过滤，以及请求取消。
 - `PcStoreClient`（GOG）：使用模拟 HTTP 响应验证商品搜索参数、候选字段映射及无效项目过滤、商品详情字段/开发商/发行商/类型映射、描述与发行日期解析、封面/背景/截图映射、无标题商品、HTTP 错误及请求取消。
 - `PcStoreClient`（Steam）：使用模拟 HTTP 响应验证商店搜索 URL、候选字段映射及无效项目过滤、App Details 成功/失败响应、游戏资料/开发商/发行商/类型/发行日期映射、描述 HTML 清理、封面/背景/截图映射、HTTP 错误及请求取消。
+- `NetworkHttpClientFactory`：验证直连/禁用代理、HTTP/HTTPS/SOCKS 代理配置、代理地址和端口校验、未知代理类型拒绝，以及默认/自定义 HTTP 超时。
 
 GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
 
@@ -1165,5 +1166,6 @@ Initial coverage includes:
 - `PcStoreClient` (SteamGridDB): mocked HTTP coverage for candidate search and ID deduplication, Bearer API-key authentication, 401/429 errors, missing API keys, Grid/Hero/Logo/Icon media mapping, missing media and 404 responses, rejection of non-HTTP artwork URLs, and request cancellation.
 - `PcStoreClient` (GOG): mocked HTTP coverage for search parameters, candidate mapping and invalid-entry filtering, product-detail fields/developer/publisher/genre mapping, description and release-date parsing, cover/background/screenshot mapping, unnamed products, HTTP errors, and request cancellation.
 - `PcStoreClient` (Steam): mocked HTTP coverage for store-search URL construction, candidate mapping and invalid-entry filtering, App Details success/failure responses, game metadata/developer/publisher/genre/release-date mapping, HTML description cleanup, header/background/screenshot mapping, HTTP errors, and request cancellation.
+- `NetworkHttpClientFactory`: verifies direct/no-proxy modes, HTTP/HTTPS/SOCKS proxy configuration, proxy address and port validation, rejection of unknown proxy types, and default/custom HTTP timeouts.
 
 The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
