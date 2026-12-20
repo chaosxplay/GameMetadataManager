@@ -57,6 +57,41 @@ public sealed class HashServiceTests
     }
 
     [Fact]
+    public async Task ComputeAllAsync_IgnoresMacMetadataAndNestedZipWhenSelectingSingleRomPayload()
+    {
+        using var temp = new TemporaryDirectory();
+        var zipPath = Path.Combine(temp.Path, "game.zip");
+        CreateZip(zipPath,
+            ("__MACOSX/._Game.nes", [9, 9, 9]),
+            ("nested/Game.nes", "abc"u8.ToArray()),
+            ("nested/another.zip", [1, 2, 3]));
+
+        var hashes = await HashService.ComputeAllAsync(zipPath);
+
+        Assert.Equal(3, hashes.SizeBytes);
+        Assert.Equal("352441C2", hashes.Crc32);
+        Assert.Equal("900150983CD24FB0D6963F7D28E17F72", hashes.Md5);
+        Assert.Equal("A9993E364706816ABA3E25717850C26C9CD0D89D", hashes.Sha1);
+    }
+
+    [Fact]
+    public async Task ComputeAllAsync_HashesArchiveContainerWhenNoSupportedRomEntryExists()
+    {
+        using var temp = new TemporaryDirectory();
+        var zipPath = Path.Combine(temp.Path, "data.zip");
+        CreateZip(zipPath,
+            ("readme.txt", "not a rom"u8.ToArray()),
+            ("__MACOSX/._readme.txt", [1, 2, 3]));
+        var containerBytes = await File.ReadAllBytesAsync(zipPath);
+
+        var hashes = await HashService.ComputeAllAsync(zipPath);
+
+        Assert.Equal(containerBytes.LongLength, hashes.SizeBytes);
+        Assert.Equal(Convert.ToHexString(MD5.HashData(containerBytes)), hashes.Md5);
+        Assert.Equal(Convert.ToHexString(SHA1.HashData(containerBytes)), hashes.Sha1);
+    }
+
+    [Fact]
     public async Task ComputeAllAsync_CanExplicitlyHashZipContainerWithSingleEntry()
     {
         using var temp = new TemporaryDirectory();
