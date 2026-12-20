@@ -1122,6 +1122,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
 - `ArcadeDbClient`：使用模拟 HTTP 响应验证 MAME ROM-set 查询字段映射、扩展媒体合并、空结果缓存、HTTP 429 错误、无效 JSON 和输入校验。
 - `TheGamesDbClient`：使用模拟 HTTP 响应验证 API Key 额度解析、密钥查询参数编码、API 状态错误、HTTP 429 和无效 JSON。
+- `IgdbClient`：使用模拟 HTTP 响应验证 Twitch 客户端凭据令牌、IGDB 平台解析与别名过滤、游戏字段/发行日期/公司/媒体/备用名称映射、未知平台与空标题校验、令牌端点错误，以及注入 HttpClient 的资源所有权。
 - `ScreenScraperClient`：使用模拟 HTTP 响应验证游戏字段/多语言名称/媒体映射、系统目录解析、404 空结果、HTTP 429、无效 JSON、媒体文件识别与 NOMEDIA 响应，以及取消请求。
 - `LaunchBoxClient`：使用临时 SQLite 数据库验证本地资料字段和评分映射、发行日期回退、媒体类别映射、备用名称匹配、续作编号保护、无匹配结果，以及指定数据库路径时不发起网络请求。
 - `ArtworkSourceClient`（GitHub Raw）：使用模拟 HTTP 响应验证精确文件名、HEAD 不支持时的 GET 回退、cover 到 image 的类别映射、长 PSP 标题逗号/短横线变体、MAME 短 ROM 名到机器描述的映射、仓库目录索引及高置信度模糊匹配、目录不可用时的空结果，以及请求取消。
@@ -1164,6 +1165,7 @@ Initial coverage includes:
 - `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, plus GitHub Raw/Libretro platform support and unsupported-platform handling.
 - `ArcadeDbClient`: mocked HTTP coverage for MAME ROM-set field mapping, extended-media merging, cached empty results, HTTP 429 handling, malformed JSON, and input validation.
 - `TheGamesDbClient`: mocked HTTP coverage for API-key allowance parsing, API-key query encoding, API-level errors, HTTP 429 handling, and malformed JSON.
+- `IgdbClient`: mocked HTTP coverage for Twitch client-credential tokens, IGDB platform resolution and alias filtering, game/release-date/company/artwork/alternate-name mapping, unknown-platform and blank-title validation, token-endpoint errors, and ownership of injected HttpClient instances.
 - `ScreenScraperClient`: mocked HTTP coverage for game-field/multilingual-title/media mapping, system-catalog parsing, 404 no-result handling, HTTP 429, malformed JSON, media-file detection and NOMEDIA responses, and request cancellation.
 - `LaunchBoxClient`: temporary SQLite database coverage for local metadata/rating mapping, release-date fallback, media-category mapping, alternate-title matching, sequel-marker protection, no-result handling, and zero network requests when a database path is configured.
 - `ArtworkSourceClient` (GitHub Raw): mocked HTTP coverage for exact filename lookup, GET fallback when HEAD is unsupported, cover-to-image category mapping, comma/dash variants in long PSP titles, MAME short-ROM-name to machine-description lookup, repository directory indexing and high-confidence fuzzy matching, unavailable-directory no-result handling, and request cancellation.
