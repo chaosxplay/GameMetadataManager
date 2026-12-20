@@ -1111,7 +1111,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `RegionVersionPriority`：地区别名归一化、默认/自定义优先级、重复与无效项目清理，以及不同资料来源之间的优先级隔离。
 - `RomArchiveSupport`：ZIP 内 ROM 平台识别、歧义平台拒绝、单 ROM 文件名识别、macOS 元数据排除、文件头读取及取消处理。
 - `HashService`：CRC32、MD5、SHA-1 已知值校验；单 ROM ZIP 按内部 ROM 内容计算，多 ROM 压缩包按容器计算。
-- `GamelistXmlStore`：ROM 子目录相对路径导出/加载，以及不同子目录中同名 ROM 的区分。
+- `GamelistXmlStore`：从独立资料来源工作区导出/加载多层 ROM 子目录相对路径，以及不同深层子目录中同名 ROM 的区分。
 - `UnifiedPlatformDatabase`：ES-DE 与 ScreenScraper 平台目录合并、街机系统映射及 ScreenScraper 独有系统保留。
 - `RomScanner`：递归扫描、平台扩展名过滤、ZIP 接受规则及媒体/缓存目录排除。
 - `RomNameCnStore`：主机 CSV 与街机三列 CSV 的本地名称匹配。
@@ -1151,7 +1151,7 @@ Initial coverage includes:
 - `RegionVersionPriority`: region alias normalization, default/custom ordering, invalid/duplicate entry cleanup, and provider-specific preference isolation.
 - `RomArchiveSupport`: ZIP platform inference, ambiguous-platform rejection, single-ROM filename detection, macOS metadata exclusion, entry-prefix reading, and cancellation.
 - `HashService`: known CRC32/MD5/SHA-1 values; single-ROM ZIP payload hashing and multi-ROM archive-container hashing.
-- `GamelistXmlStore`: ROM subdirectory path export/loading and disambiguation of same-named ROMs in different subdirectories.
+- `GamelistXmlStore`: export/loading of multi-level ROM subdirectory paths from separate provider workspaces, and disambiguation of same-named ROMs in different nested folders.
 - `UnifiedPlatformDatabase`: ES-DE and ScreenScraper catalogue union, generic arcade mapping, and preservation of ScreenScraper-only systems.
 - `RomScanner`: recursive scanning, platform extension filtering, ZIP acceptance, and ignored media/cache directories.
 - `RomNameCnStore`: local console CSV lookup and the three-column arcade CSV format.
