@@ -1116,6 +1116,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `AppPaths`：资料来源/平台目录隔离、媒体类别路径、ROM 子目录保留，以及绝对路径和路径穿越防护。
 - `MetadataJsonStore`：资料 JSON 持久化、来源 ID/媒体字段保留、缺失 ID 和空字典恢复。
 - `ProviderPlatformMappings`：ScreenScraper、TheGamesDB、MobyGames 独立平台 ID，以及来源别名和 LaunchBox 名称映射。
+- `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
 
 GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
 
@@ -1141,5 +1142,6 @@ Initial coverage includes:
 - `AppPaths`: provider/platform directory isolation, media-category paths, ROM subdirectory preservation, and rooted-path/traversal protection.
 - `MetadataJsonStore`: metadata JSON persistence, provider ID/media preservation, and recovery of missing IDs or null dictionaries.
 - `ProviderPlatformMappings`: provider-specific ScreenScraper, TheGamesDB, and MobyGames IDs, aliases, and LaunchBox platform names.
+- `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, plus GitHub Raw/Libretro platform support and unsupported-platform handling.
 
 The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
