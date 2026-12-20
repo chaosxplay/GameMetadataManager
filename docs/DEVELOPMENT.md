@@ -1131,5 +1131,9 @@ Initial coverage includes:
 
 - `GameNameMatcher`: title normalization, release-tag cleanup, sequel detection, candidate plausibility, and score ranking.
 - `GamelistXmlStore`: ROM subdirectory path export/loading and disambiguation of same-named ROMs in different subdirectories.
+- `UnifiedPlatformDatabase`: ES-DE and ScreenScraper catalogue union, generic arcade mapping, and preservation of ScreenScraper-only systems.
+- `RomScanner`: recursive scanning, platform extension filtering, ZIP acceptance, and ignored media/cache directories.
+- `RomNameCnStore`: local console CSV lookup and the three-column arcade CSV format.
+- `SettingsStore`: settings round-tripping, legacy proxy-address migration, and protection of the latest ROM folder/platform values.
 
 The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
