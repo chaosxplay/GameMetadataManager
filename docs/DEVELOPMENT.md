@@ -1123,7 +1123,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `SourceProviderLocalization`: verifies every provider description, unavailable-state message, and supported media-category label exists with a non-empty value and no duplicate key in all three language resource files.
 - `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
 - `ArcadeDbClient`：使用模拟 HTTP 响应验证 MAME ROM-set 查询字段映射、扩展媒体合并、空结果缓存、HTTP 429 错误、无效 JSON 和输入校验。
-- `TheGamesDbClient`：使用模拟 HTTP 响应验证 API Key 额度解析、密钥查询参数编码、API 状态错误、HTTP 429、无效 JSON，以及游戏图片集合解析、原始图片 URL 拼接和缺失图片集合处理。
+- `TheGamesDbClient`：使用模拟 HTTP 响应验证 API Key 额度解析、密钥查询参数编码、API 状态错误、HTTP 429、无效 JSON、来源专属平台 ID 解析与搜索过滤/排序、游戏详情字段及开发商/发行商/类型/地区名称解析、空搜索输入和取消请求，以及游戏图片集合解析、原始图片 URL 拼接和缺失图片集合处理。
 - `IgdbClient`：使用模拟 HTTP 响应验证 Twitch 客户端凭据令牌、IGDB 平台解析与别名过滤、游戏字段/发行日期/公司/媒体/备用名称映射、未知平台与空标题校验、令牌端点错误，以及注入 HttpClient 的资源所有权。
 - `MobyGamesClient`：使用模拟 HTTP 响应验证 API Key 查询参数、MobyGames 平台 ID 与别名过滤、搜索结果平台字段、详细资料/开发商/发行商/类型/平台发行日期映射、封面与截图平台筛选及 HTTPS 规范化、输入校验，以及注入 HttpClient 的资源所有权。
 - `ScreenScraperClient`：使用模拟 HTTP 响应验证游戏字段/多语言名称/媒体映射、系统目录解析、404 空结果、HTTP 状态码映射、服务端额度错误分类、HTML/无效 JSON 响应诊断与凭据脱敏、媒体文件识别与 NOMEDIA 响应，以及取消请求。
@@ -1170,7 +1170,7 @@ Initial coverage includes:
 - `SourceProviderLocalization`: verifies every provider description, unavailable-state message, and supported media-category label exists with a non-empty value and no duplicate key in all three language resource files.
 - `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, plus GitHub Raw/Libretro platform support and unsupported-platform handling.
 - `ArcadeDbClient`: mocked HTTP coverage for MAME ROM-set field mapping, extended-media merging, cached empty results, HTTP 429 handling, malformed JSON, and input validation.
-- `TheGamesDbClient`: mocked HTTP coverage for API-key allowance parsing, API-key query encoding, API-level errors, HTTP 429 handling, malformed JSON, game-image collection parsing, original image URL construction, and missing image collections.
+- `TheGamesDbClient`: mocked HTTP coverage for API-key allowance parsing and query encoding, API-level errors, HTTP 429 and malformed JSON, provider-specific platform ID resolution, platform-filtered natural search and candidate ordering, game-detail fields and developer/publisher/genre/region/country lookup resolution, blank search input and cancellation, plus image collection parsing, original URL construction, and missing image collections.
 - `IgdbClient`: mocked HTTP coverage for Twitch client-credential tokens, IGDB platform resolution and alias filtering, game/release-date/company/artwork/alternate-name mapping, unknown-platform and blank-title validation, token-endpoint errors, and ownership of injected HttpClient instances.
 - `MobyGamesClient`: mocked HTTP coverage for API-key query parameters, MobyGames platform IDs and alias filtering, search-result platform fields, detail/developer/publisher/genre/platform-release-date mapping, platform-filtered cover and screenshot selection with HTTPS normalization, input validation, and ownership of injected HttpClient instances.
 - `ScreenScraperClient`: mocked HTTP coverage for game-field/multilingual-title/media mapping, system-catalog parsing, 404 no-result handling, HTTP status mapping, provider quota-error classification, HTML/malformed-JSON diagnostics with credential redaction, media-file detection and NOMEDIA responses, and request cancellation.
