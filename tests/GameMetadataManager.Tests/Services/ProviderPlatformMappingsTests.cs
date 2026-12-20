@@ -11,7 +11,7 @@ public sealed class ProviderPlatformMappingsTests
         Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("arcade", out var screenScraperId));
         Assert.Equal("75", screenScraperId);
 
-        Assert.Equal(["23"], ProviderPlatformMappings.GetTheGamesDbIds("arcade"));
+        Assert.Equal(new[] { "23" }, ProviderPlatformMappings.GetTheGamesDbIds("arcade"));
 
         Assert.True(ProviderPlatformMappings.TryGetMobyGamesId("arcade", out var mobyGamesId));
         Assert.Equal("143", mobyGamesId);
@@ -22,7 +22,7 @@ public sealed class ProviderPlatformMappingsTests
     {
         Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("ARCADE", out var systemId));
         Assert.Equal("75", systemId);
-        Assert.Equal(["7"], ProviderPlatformMappings.GetTheGamesDbIds("FC"));
+        Assert.Equal(new[] { "7" }, ProviderPlatformMappings.GetTheGamesDbIds("FC"));
     }
 
     [Fact]
