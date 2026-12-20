@@ -58,6 +58,8 @@ public static class AppPaths
             Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray());
         if (string.IsNullOrWhiteSpace(safe))
             throw new ArgumentException(GameMetadataManager.UiText.Get("AppPaths_InvalidFolderName"), nameof(value));
+        if (safe is "." or "..")
+            throw new ArgumentException("Folder name cannot be a relative path segment.", nameof(value));
         return safe;
     }
 
