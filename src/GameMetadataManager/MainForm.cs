@@ -1465,6 +1465,46 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
+    private string GetGameRomDisplayPath(GameMetadata game)
+    {
+        var romPath = game.RomPath;
+        if (string.IsNullOrWhiteSpace(romPath))
+            romPath = game.FileName;
+
+        string relativePath;
+        if (!string.IsNullOrWhiteSpace(_romRootFolder) && Path.IsPathRooted(romPath))
+        {
+            try
+            {
+                var root = Path.GetFullPath(_romRootFolder);
+                var fullRomPath = Path.GetFullPath(romPath);
+                relativePath = Path.GetRelativePath(root, fullRomPath);
+                if (Path.IsPathRooted(relativePath) ||
+                    relativePath.Equals("..", StringComparison.Ordinal) ||
+                    relativePath.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                    relativePath.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                    relativePath = game.FileName;
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+            {
+                relativePath = game.FileName;
+            }
+        }
+        else if (!Path.IsPathRooted(romPath))
+        {
+            relativePath = romPath;
+        }
+        else
+        {
+            relativePath = game.FileName;
+        }
+
+        relativePath = relativePath.Replace('/', '\\').Replace('/', '\\');
+        if (relativePath.StartsWith(".\\", StringComparison.Ordinal))
+            return relativePath;
+        return ".\\" + relativePath.TrimStart('\\');
+    }
+
     private string GetGameRomRelativeDirectory(GameMetadata game)
     {
         if (string.IsNullOrWhiteSpace(_romRootFolder) || string.IsNullOrWhiteSpace(game.RomPath))
@@ -1550,7 +1590,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 {
                     _romFilesList.Items.Clear();
                     foreach (var game in _games)
-                        _romFilesList.Items.Add(new ListViewItem(game.FileName) { Tag = game, Checked = true });
+                        _romFilesList.Items.Add(new ListViewItem(GetGameRomDisplayPath(game)) { Tag = game, Checked = true });
                 }
                 finally { _romFilesList.EndUpdate(); }
 
@@ -1742,7 +1782,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             RefreshGameRows();
             foreach (var game in _games)
             {
-                var item = new ListViewItem(game.FileName) { Tag = game, Checked = true };
+                var item = new ListViewItem(GetGameRomDisplayPath(game)) { Tag = game, Checked = true };
                 _romFilesList.Items.Add(item);
             }
             Log(UiText.Get("Legacy_0694") + _games.Count + UiText.Get("Legacy_0695") + (string.IsNullOrWhiteSpace(_currentGamelistPath) ? UiText.Get("Legacy_0573") : _currentGamelistPath));
@@ -2482,7 +2522,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 foreach (var game in _games)
                 {
                     var item = new ListViewItem(game.Name) { Tag = game };
-                    item.SubItems.Add(game.FileName);
+                    item.SubItems.Add(GetGameRomDisplayPath(game));
                     _gamesList.Items.Add(item);
                     if (string.Equals(game.Id, selectedId, StringComparison.Ordinal)) item.Selected = true;
                 }
