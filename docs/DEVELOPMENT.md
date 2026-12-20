@@ -1124,6 +1124,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `TheGamesDbClient`：使用模拟 HTTP 响应验证 API Key 额度解析、密钥查询参数编码、API 状态错误、HTTP 429 和无效 JSON。
 - `ScreenScraperClient`：使用模拟 HTTP 响应验证游戏字段/多语言名称/媒体映射、系统目录解析、404 空结果、HTTP 429、无效 JSON、媒体文件识别与 NOMEDIA 响应，以及取消请求。
 - `LaunchBoxClient`：使用临时 SQLite 数据库验证本地资料字段和评分映射、发行日期回退、媒体类别映射、备用名称匹配、续作编号保护、无匹配结果，以及指定数据库路径时不发起网络请求。
+- `ArtworkSourceClient`（GitHub Raw）：使用模拟 HTTP 响应验证精确文件名、HEAD 不支持时的 GET 回退、cover 到 image 的类别映射、仓库目录索引及高置信度模糊匹配、目录不可用时的空结果，以及请求取消。
 
 GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
 
@@ -1157,5 +1158,6 @@ Initial coverage includes:
 - `TheGamesDbClient`: mocked HTTP coverage for API-key allowance parsing, API-key query encoding, API-level errors, HTTP 429 handling, and malformed JSON.
 - `ScreenScraperClient`: mocked HTTP coverage for game-field/multilingual-title/media mapping, system-catalog parsing, 404 no-result handling, HTTP 429, malformed JSON, media-file detection and NOMEDIA responses, and request cancellation.
 - `LaunchBoxClient`: temporary SQLite database coverage for local metadata/rating mapping, release-date fallback, media-category mapping, alternate-title matching, sequel-marker protection, no-result handling, and zero network requests when a database path is configured.
+- `ArtworkSourceClient` (GitHub Raw): mocked HTTP coverage for exact filename lookup, GET fallback when HEAD is unsupported, cover-to-image category mapping, repository directory indexing and high-confidence fuzzy matching, unavailable-directory no-result handling, and request cancellation.
 
 The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
