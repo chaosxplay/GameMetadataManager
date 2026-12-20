@@ -76,6 +76,70 @@ public sealed class TheGamesDbClientTests
         Assert.IsAssignableFrom<System.Text.Json.JsonException>(exception.InnerException);
     }
 
+    [Fact]
+    public async Task GetImagesAsync_MapsImageMetadataAndBuildsOriginalUrls()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        using var client = CreateClient("test-key", (request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse(
+                """
+                {
+                  "status": "Success",
+                  "data": {
+                    "base_url": { "original": "https://cdn.example.test/original" },
+                    "images": {
+                      "123": [
+                        {
+                          "type": "boxart",
+                          "side": "front",
+                          "filename": "boxart/front.png",
+                          "resolution": "600x900"
+                        },
+                        {
+                          "type": "screenshot",
+                          "side": "1",
+                          "url": "https://cdn.example.test/screenshots/shot-1.png",
+                          "resolution": "1920x1080"
+                        },
+                        {
+                          "type": "fanart",
+                          "filename": ""
+                        }
+                      ]
+                    }
+                  }
+                }
+                """));
+        });
+
+        var images = await client.GetImagesAsync("123");
+
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/v1/Games/Images", capturedRequest!.RequestUri!.AbsolutePath);
+        Assert.Contains("games_id=123", capturedRequest.RequestUri.Query);
+        Assert.Equal(2, images.Count);
+        Assert.Equal("boxart", images[0].Type);
+        Assert.Equal("front", images[0].Side);
+        Assert.Equal("https://cdn.example.test/original/boxart/front.png", images[0].Url);
+        Assert.Equal("600x900", images[0].Resolution);
+        Assert.Equal("screenshot", images[1].Type);
+        Assert.Equal("https://cdn.example.test/screenshots/shot-1.png", images[1].Url);
+    }
+
+    [Fact]
+    public async Task GetImagesAsync_ReturnsEmptyWhenImageCollectionIsMissing()
+    {
+        using var client = CreateClient("test-key", (_, _) =>
+            Task.FromResult(JsonResponse(
+                """{"status":"Success","data":{"images":[]}}""")));
+
+        var images = await client.GetImagesAsync("missing-images");
+
+        Assert.Empty(images);
+    }
+
     private static TheGamesDbClient CreateClient(
         string apiKey,
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responseFactory)
