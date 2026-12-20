@@ -6,6 +6,13 @@ namespace GameMetadataManager.Services;
 
 public sealed class RomNameCnStore
 {
+    private readonly string _directory;
+
+    public RomNameCnStore(string? directory = null)
+    {
+        _directory = string.IsNullOrWhiteSpace(directory) ? AppPaths.RomNameCnDirectory : Path.GetFullPath(directory);
+    }
+
     private static readonly string[] CsvFiles =
     [
         "Nintendo - Game Boy Advance.csv", "Nintendo - Game Boy.csv", "Nintendo - Game Boy Color.csv",
@@ -71,7 +78,7 @@ public sealed class RomNameCnStore
                 continue;
             }
             var existingPaths = fileNames
-                .Select(fileName => Path.Combine(AppPaths.RomNameCnDirectory, fileName))
+                .Select(fileName => Path.Combine(_directory, fileName))
                 .Where(File.Exists).ToArray();
             if (existingPaths.Length == 0)
             {
