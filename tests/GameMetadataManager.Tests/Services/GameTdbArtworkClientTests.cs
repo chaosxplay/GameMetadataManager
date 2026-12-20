@@ -1,0 +1,236 @@
+using System.IO.Compression;
+using System.Net;
+using System.Text;
+using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
+using Xunit;
+
+namespace GameMetadataManager.Tests.Services;
+
+public sealed class GameTdbArtworkClientTests
+{
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_UsesNdsGameCodeAndFirstAvailableRegion()
+    {
+        using var rom = new TemporaryRomFile(".nds", CreateNdsRom("ABCE"));
+        const string expectedUrl = "https://art.gametdb.com/ds/cover/EN/ABCE.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+        var diagnostics = new List<string>();
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame("nds", rom.Path), http, diagnostic: diagnostics.Add);
+
+        Assert.Equal(expectedUrl, result);
+        Assert.Contains(diagnostics, message => message.Contains("ABCE", StringComparison.Ordinal));
+        Assert.Equal(HttpMethod.Head, Assert.Single(handler.Requests).Method);
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_ReadsNdsGameCodeFromZipWithoutExtractingRom()
+    {
+        using var rom = new TemporaryRomFile(".zip", CreateNdsZip("NTRJ"));
+        const string expectedUrl = "https://art.gametdb.com/ds/cover/EN/NTRJ.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame("nds", rom.Path), http);
+
+        Assert.Equal(expectedUrl, result);
+        Assert.DoesNotContain(Directory.GetFiles(rom.DirectoryPath),
+            path => path.EndsWith(".nds", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_UsesThreeDsHighQualityCoverBeforeStandardCover()
+    {
+        using var rom = new TemporaryRomFile(".3ds", CreateThreeDsRom("CTR-P-ABCD"));
+        const string expectedUrl = "https://art.gametdb.com/3ds/coverHQ/EN/ABCD.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame("3ds", rom.Path), http);
+
+        Assert.Equal(expectedUrl, result);
+        Assert.Equal(expectedUrl, Assert.Single(handler.Requests).Url);
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_UsesWiiDiscIdForWbfs()
+    {
+        using var rom = new TemporaryRomFile(".wbfs", CreateWiiDisc("RABC01", wbfs: true));
+        const string expectedUrl = "https://art.gametdb.com/wii/cover/EN/RABC01.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame("wii", rom.Path), http);
+
+        Assert.Equal(expectedUrl, result);
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_UsesGameCubeDiscIdForIso()
+    {
+        using var rom = new TemporaryRomFile(".iso", CreateGameCubeDisc("GABC01"));
+        const string expectedUrl = "https://art.gametdb.com/wii/cover/EN/GABC01.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame("gamecube", rom.Path), http);
+
+        Assert.Equal(expectedUrl, result);
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_ReturnsNullWhenNoCoverExists()
+    {
+        using var rom = new TemporaryRomFile(".nds", CreateNdsRom("ABCE"));
+        using var handler = new RecordingHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame("nds", rom.Path), http);
+
+        Assert.Null(result);
+        Assert.Equal(12, handler.Requests.Count);
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_RejectsUnsupportedPlatformBeforeNetworkRequest()
+    {
+        using var handler = new RecordingHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using var http = new HttpClient(handler);
+
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+                NewGame("psp", "unused.iso"), http));
+
+        Assert.Empty(handler.Requests);
+    }
+
+    private static GameMetadata NewGame(string platformId, string romPath) => new()
+    {
+        PlatformId = platformId,
+        FileName = Path.GetFileName(romPath),
+        RomPath = romPath,
+        Name = "Test Game"
+    };
+
+    private static byte[] CreateNdsRom(string gameCode)
+    {
+        var bytes = new byte[0x200];
+        Encoding.ASCII.GetBytes(gameCode).CopyTo(bytes, 0x0C);
+        return bytes;
+    }
+
+    private static byte[] CreateNdsZip(string gameCode)
+    {
+        using var memory = new MemoryStream();
+        using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var entry = archive.CreateEntry("game.nds");
+            using var stream = entry.Open();
+            stream.Write(CreateNdsRom(gameCode));
+        }
+        return memory.ToArray();
+    }
+
+    private static byte[] CreateThreeDsRom(string productCode)
+    {
+        var bytes = new byte[0x200];
+        Encoding.ASCII.GetBytes("NCCH").CopyTo(bytes, 0x100);
+        Encoding.ASCII.GetBytes(productCode).CopyTo(bytes, 0x150);
+        return bytes;
+    }
+
+    private static byte[] CreateWiiDisc(string gameId, bool wbfs)
+    {
+        var bytes = new byte[wbfs ? 0x220 : 0x20];
+        if (wbfs)
+        {
+            Encoding.ASCII.GetBytes("WBFS").CopyTo(bytes, 0);
+            Encoding.ASCII.GetBytes(gameId).CopyTo(bytes, 0x200);
+            new byte[] { 0x5D, 0x1C, 0x9E, 0xA3 }.CopyTo(bytes, 0x218);
+        }
+        else
+        {
+            Encoding.ASCII.GetBytes(gameId).CopyTo(bytes, 0);
+            new byte[] { 0x5D, 0x1C, 0x9E, 0xA3 }.CopyTo(bytes, 0x18);
+        }
+        return bytes;
+    }
+
+    private static byte[] CreateGameCubeDisc(string gameId)
+    {
+        var bytes = new byte[0x20];
+        Encoding.ASCII.GetBytes(gameId).CopyTo(bytes, 0);
+        new byte[] { 0xC2, 0x33, 0x9F, 0x3D }.CopyTo(bytes, 0x1C);
+        return bytes;
+    }
+
+    private sealed class TemporaryRomFile : IDisposable
+    {
+        private readonly string _directory;
+
+        public TemporaryRomFile(string extension, byte[] content)
+        {
+            _directory = Path.Combine(Path.GetTempPath(), "GMM-GameTdbTests-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_directory);
+            Path = System.IO.Path.Combine(_directory, "TestGame" + extension);
+            DirectoryPath = _directory;
+            File.WriteAllBytes(Path, content);
+        }
+
+        public string Path { get; }
+        public string DirectoryPath { get; }
+
+        public void Dispose()
+        {
+            try { Directory.Delete(_directory, recursive: true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private sealed class RecordingHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responder)
+        : HttpMessageHandler
+    {
+        public List<RecordedRequest> Requests { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Requests.Add(new RecordedRequest(request.Method, request.RequestUri!.AbsoluteUri));
+            return await responder(request, cancellationToken);
+        }
+    }
+
+    private sealed record RecordedRequest(HttpMethod Method, string Url);
+}
