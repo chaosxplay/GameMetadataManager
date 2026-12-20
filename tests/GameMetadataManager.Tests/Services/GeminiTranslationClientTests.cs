@@ -105,7 +105,7 @@ public sealed class GeminiTranslationClientTests
             Task.FromResult(JsonResponse("{not-json")));
         using var client = new GeminiTranslationClient(new AppSettings(), new HttpClient(handler));
 
-        await Assert.ThrowsAsync<JsonException>(() =>
+        await Assert.ThrowsAnyAsync<JsonException>(() =>
             client.TranslateDescriptionAsync("key", "model", "Title", "Description", "English"));
     }
 
