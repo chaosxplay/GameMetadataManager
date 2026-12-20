@@ -89,6 +89,46 @@ public sealed class MetadataJsonStoreTests
         Assert.Equal("game-2", document.RootElement[0].GetProperty("Id").GetString());
     }
 
+    [Fact]
+    public async Task SaveAsync_WhenEnumerationFails_PreservesExistingFileAndCleansTemporaryFile()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "games.json");
+        const string originalJson = """[{"Id":"existing","Name":"Existing Game"}]""";
+        await File.WriteAllTextAsync(path, originalJson);
+
+        static IEnumerable<GameMetadata> FailingGames()
+        {
+            yield return new GameMetadata { Id = "replacement", Name = "Replacement Game" };
+            throw new InvalidOperationException("Synthetic enumeration failure.");
+        }
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new MetadataJsonStore().SaveAsync(path, FailingGames()));
+
+        Assert.Equal(originalJson, await File.ReadAllTextAsync(path));
+        Assert.Empty(Directory.GetFiles(temp.Path, ".games.json.*.tmp"));
+    }
+
+    [Fact]
+    public async Task SaveAsync_WhenCanceled_PreservesExistingFileAndCleansTemporaryFile()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "games.json");
+        const string originalJson = """[{"Id":"existing","Name":"Existing Game"}]""";
+        await File.WriteAllTextAsync(path, originalJson);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new MetadataJsonStore().SaveAsync(path,
+                [new GameMetadata { Id = "replacement", Name = "Replacement Game" }],
+                cancellation.Token));
+
+        Assert.Equal(originalJson, await File.ReadAllTextAsync(path));
+        Assert.Empty(Directory.GetFiles(temp.Path, ".games.json.*.tmp"));
+    }
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(

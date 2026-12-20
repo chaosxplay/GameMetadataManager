@@ -1117,7 +1117,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `RomNameCnStore`：主机 CSV 与街机三列 CSV 的本地名称匹配。
 - `SettingsStore`：设置读写、代理地址迁移，以及最新 ROM 目录/平台值的并发保护。
 - `AppPaths`：资料来源/平台目录隔离、媒体类别路径、ROM 子目录保留，以及绝对路径和路径穿越防护。
-- `MetadataJsonStore`：资料 JSON 持久化、来源 ID/媒体字段保留、缺失 ID 和空字典恢复。
+- `MetadataJsonStore`：资料 JSON 持久化、来源 ID/媒体字段保留、缺失 ID 和空字典恢复；保存中断或取消时保留旧文件并清理临时文件。
 - `ProviderPlatformMappings`：ScreenScraper、TheGamesDB、MobyGames 独立平台 ID，以及来源别名和 LaunchBox 名称映射。
 - `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
 - `ArcadeDbClient`：使用模拟 HTTP 响应验证 MAME ROM-set 查询字段映射、扩展媒体合并、空结果缓存、HTTP 429 错误、无效 JSON 和输入校验。
@@ -1159,7 +1159,7 @@ Initial coverage includes:
 - `RomNameCnStore`: local console CSV lookup and the three-column arcade CSV format.
 - `SettingsStore`: settings round-tripping; DPAPI-protected API credential and proxy-password persistence; plaintext API-key migration; invalid encrypted-payload recovery; legacy proxy-address migration; and preservation of the latest ROM folder/platform values.
 - `AppPaths`: provider/platform directory isolation, media-category paths, ROM subdirectory preservation, and rooted-path/traversal protection.
-- `MetadataJsonStore`: metadata JSON persistence, provider ID/media preservation, and recovery of missing IDs or null dictionaries.
+- `MetadataJsonStore`: metadata JSON persistence, provider ID/media preservation, recovery of missing IDs or null dictionaries, and atomic-save failure/cancellation cleanup that preserves the previous file.
 - `ProviderPlatformMappings`: provider-specific ScreenScraper, TheGamesDB, and MobyGames IDs, aliases, and LaunchBox platform names.
 - `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, plus GitHub Raw/Libretro platform support and unsupported-platform handling.
 - `ArcadeDbClient`: mocked HTTP coverage for MAME ROM-set field mapping, extended-media merging, cached empty results, HTTP 429 handling, malformed JSON, and input validation.
