@@ -16,9 +16,9 @@ public sealed class SteamGridDbClientTests
         {
             Assert.Equal(HttpMethod.Get, request.Method);
             Assert.Equal("Bearer " + ApiKey, request.Headers.Authorization?.ToString());
-            Assert.EndsWith("/api/v2/search/autocomplete/Sonic%20Adventure", request.Url);
-            return Json(HttpStatusCode.OK,
-                """{"success":true,"data":[{"id":101,"name":"Sonic Adventure"},{"id":"101","name":"Duplicate"},{"id":202,"name":"Sonic Adventure 2"},{"id":303,"name":""},{"name":"Missing ID"}]}""");
+            Assert.EndsWith("/api/v2/search/autocomplete/Sonic%20Adventure", request.RequestUri!.AbsoluteUri);
+            return Task.FromResult(Json(HttpStatusCode.OK,
+                """{"success":true,"data":[{"id":101,"name":"Sonic Adventure"},{"id":"101","name":"Duplicate"},{"id":202,"name":"Sonic Adventure 2"},{"id":303,"name":""},{"name":"Missing ID"}]}"""));
         });
         using var client = new PcStoreClient(new HttpClient(handler));
 
@@ -136,7 +136,7 @@ public sealed class SteamGridDbClientTests
             if (request.Url.Contains("/grids/game/404?", StringComparison.Ordinal))
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
             return Json(HttpStatusCode.OK,
-                """{"data":[{"url":"file:///local/artwork.png","thumb":"not-a-url"}]}""");
+                """{"data":[{"url":"file:///local/artwork.png","thumb":"not-a-url"}]}"""));
         });
         using var client = new PcStoreClient(new HttpClient(handler));
 
