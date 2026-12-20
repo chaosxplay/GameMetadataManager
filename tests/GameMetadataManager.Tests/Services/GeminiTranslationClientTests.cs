@@ -99,6 +99,21 @@ public sealed class GeminiTranslationClientTests
     }
 
     [Fact]
+    public async Task Dispose_DoesNotDisposeInjectedHttpClient()
+    {
+        using var handler = new StubHttpMessageHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using var http = new HttpClient(handler);
+        var client = new GeminiTranslationClient(new AppSettings(), http);
+
+        client.Dispose();
+
+        using var response = await http.GetAsync("https://example.test/");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task TranslateDescriptionAsync_PropagatesMalformedJson()
     {
         using var handler = new StubHttpMessageHandler((_, _) =>
