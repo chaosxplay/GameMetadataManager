@@ -78,12 +78,16 @@ public sealed class NetworkHttpClientFactoryTests
         Assert.Throws<ArgumentException>(() => NetworkHttpClientFactory.Create(settings));
     }
 
-    [Fact]
-    public void Create_AcceptsConfiguredHttpProxy()
+    [Theory]
+    [InlineData("HTTP")]
+    [InlineData("HTTPS")]
+    [InlineData("SOCKS5")]
+    [InlineData("SOCKS")]
+    public void Create_AcceptsConfiguredProxy(string proxyType)
     {
         var settings = new AppSettings
         {
-            ProxyType = "HTTP",
+            ProxyType = proxyType,
             ProxyAddress = "127.0.0.1",
             ProxyPort = 8080
         };
