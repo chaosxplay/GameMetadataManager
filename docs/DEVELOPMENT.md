@@ -1124,7 +1124,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `TheGamesDbClient`：使用模拟 HTTP 响应验证 API Key 额度解析、密钥查询参数编码、API 状态错误、HTTP 429 和无效 JSON。
 - `ScreenScraperClient`：使用模拟 HTTP 响应验证游戏字段/多语言名称/媒体映射、系统目录解析、404 空结果、HTTP 429、无效 JSON、媒体文件识别与 NOMEDIA 响应，以及取消请求。
 - `LaunchBoxClient`：使用临时 SQLite 数据库验证本地资料字段和评分映射、发行日期回退、媒体类别映射、备用名称匹配、续作编号保护、无匹配结果，以及指定数据库路径时不发起网络请求。
-- `ArtworkSourceClient`（GitHub Raw）：使用模拟 HTTP 响应验证精确文件名、HEAD 不支持时的 GET 回退、cover 到 image 的类别映射、仓库目录索引及高置信度模糊匹配、目录不可用时的空结果，以及请求取消。
+- `ArtworkSourceClient`（GitHub Raw）：使用模拟 HTTP 响应验证精确文件名、HEAD 不支持时的 GET 回退、cover 到 image 的类别映射、长 PSP 标题逗号/短横线变体、MAME 短 ROM 名到机器描述的映射、仓库目录索引及高置信度模糊匹配、目录不可用时的空结果，以及请求取消。
 - `PcStoreClient`（SteamGridDB）：使用模拟 HTTP 响应验证候选搜索及 ID 去重、Bearer API Key、401/429 错误、缺少 API Key、Grid/Hero/Logo/Icon 媒体映射、媒体缺失与 404、非 HTTP 图片地址过滤，以及请求取消。
 - `PcStoreClient`（GOG）：使用模拟 HTTP 响应验证商品搜索参数、候选字段映射及无效项目过滤、商品详情字段/开发商/发行商/类型映射、描述与发行日期解析、封面/背景/截图映射、无标题商品、HTTP 错误及请求取消。
 - `PcStoreClient`（Steam）：使用模拟 HTTP 响应验证商店搜索 URL、候选字段映射及无效项目过滤、App Details 成功/失败响应、游戏资料/开发商/发行商/类型/发行日期映射、描述 HTML 清理、封面/背景/截图映射、HTTP 错误及请求取消。
@@ -1166,7 +1166,7 @@ Initial coverage includes:
 - `TheGamesDbClient`: mocked HTTP coverage for API-key allowance parsing, API-key query encoding, API-level errors, HTTP 429 handling, and malformed JSON.
 - `ScreenScraperClient`: mocked HTTP coverage for game-field/multilingual-title/media mapping, system-catalog parsing, 404 no-result handling, HTTP 429, malformed JSON, media-file detection and NOMEDIA responses, and request cancellation.
 - `LaunchBoxClient`: temporary SQLite database coverage for local metadata/rating mapping, release-date fallback, media-category mapping, alternate-title matching, sequel-marker protection, no-result handling, and zero network requests when a database path is configured.
-- `ArtworkSourceClient` (GitHub Raw): mocked HTTP coverage for exact filename lookup, GET fallback when HEAD is unsupported, cover-to-image category mapping, repository directory indexing and high-confidence fuzzy matching, unavailable-directory no-result handling, and request cancellation.
+- `ArtworkSourceClient` (GitHub Raw): mocked HTTP coverage for exact filename lookup, GET fallback when HEAD is unsupported, cover-to-image category mapping, comma/dash variants in long PSP titles, MAME short-ROM-name to machine-description lookup, repository directory indexing and high-confidence fuzzy matching, unavailable-directory no-result handling, and request cancellation.
 - `PcStoreClient` (SteamGridDB): mocked HTTP coverage for candidate search and ID deduplication, Bearer API-key authentication, 401/429 errors, missing API keys, Grid/Hero/Logo/Icon media mapping, missing media and 404 responses, rejection of non-HTTP artwork URLs, and request cancellation.
 - `PcStoreClient` (GOG): mocked HTTP coverage for search parameters, candidate mapping and invalid-entry filtering, product-detail fields/developer/publisher/genre mapping, description and release-date parsing, cover/background/screenshot mapping, unnamed products, HTTP errors, and request cancellation.
 - `PcStoreClient` (Steam): mocked HTTP coverage for store-search URL construction, candidate mapping and invalid-entry filtering, App Details success/failure responses, game metadata/developer/publisher/genre/release-date mapping, HTML description cleanup, header/background/screenshot mapping, HTTP errors, and request cancellation.
