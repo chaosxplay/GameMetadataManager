@@ -4095,13 +4095,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             Log(UiText.Format("MainForm_Message_110", platformId, term, matches.Count, results.Count - beforeCount, results.Count));
 
-            var best = GameNameMatcher.FindBest(results, terms, getTitle);
-            if (best.Candidate is not null && best.Score >= 0.999 &&
-                (best.RunnerUpScore == 0 || best.Score - best.RunnerUpScore >= 0.08))
-            {
-                Log(UiText.Format("MainForm_Message_111", platformId, getTitle(best.Candidate), best.Score));
-                break;
-            }
+            // Search every safe title variant before deciding uniqueness. Stopping
+            // after an early apparent winner can hide a duplicate regional edition
+            // returned by a later query and would bypass second-stage review.
         }
         return results;
     }
