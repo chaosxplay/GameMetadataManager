@@ -57,7 +57,7 @@ public sealed class CandidateScreenshotCache : IDisposable
                 if (response.StatusCode != HttpStatusCode.OK ||
                     response.Content.Headers.ContentLength is > MaximumImageBytes)
                 {
-                    results[index] = WithoutScreenshot(candidate, assets, screenshotIndex);
+                    results[index] = WithoutScreenshot(candidate, assets);
                     continue;
                 }
 
@@ -65,7 +65,7 @@ public sealed class CandidateScreenshotCache : IDisposable
                 if (bytes.Length == 0 || bytes.Length > MaximumImageBytes ||
                     !TryGetImageExtension(bytes, out var extension))
                 {
-                    results[index] = WithoutScreenshot(candidate, assets, screenshotIndex);
+                    results[index] = WithoutScreenshot(candidate, assets);
                     continue;
                 }
 
@@ -81,7 +81,7 @@ public sealed class CandidateScreenshotCache : IDisposable
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException or IOException or UnauthorizedAccessException)
             {
-                results[index] = WithoutScreenshot(candidate, assets, screenshotIndex);
+                results[index] = WithoutScreenshot(candidate, assets);
             }
         }
 
@@ -93,7 +93,7 @@ public sealed class CandidateScreenshotCache : IDisposable
         asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase);
 
     private static ScreenScraperGame WithoutScreenshot(
-        ScreenScraperGame candidate, ScreenScraperMediaAsset[] assets, int screenshotIndex) =>
+        ScreenScraperGame candidate, ScreenScraperMediaAsset[] assets) =>
         candidate with
         {
             MediaAssets = assets.Where(asset => !IsScreenshotAsset(asset)).ToArray()
