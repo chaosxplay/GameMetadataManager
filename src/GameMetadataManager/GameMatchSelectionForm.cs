@@ -37,6 +37,8 @@ public sealed class GameMatchSelectionForm : Form
     private readonly bool _ownsPreviewClient;
     private CancellationTokenSource? _previewCancellation;
 
+    public bool RefineSearchRequested { get; private set; }
+
     public ScreenScraperGame? SelectedGame =>
         _results.SelectedItems.Count > 0
             ? _results.SelectedItems[0].Tag as ScreenScraperGame
@@ -108,7 +110,20 @@ public sealed class GameMatchSelectionForm : Form
         };
         _acceptButton.Click += (_, _) => AcceptSelection();
         var cancelButton = new Button { Text = UiText.Get("Dialog_MatchSelection_Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true };
+        var refineButton = new Button
+        {
+            Text = UiText.Get("Button_RefineSearch"),
+            DialogResult = DialogResult.None,
+            AutoSize = true
+        };
+        refineButton.Click += (_, _) =>
+        {
+            RefineSearchRequested = true;
+            DialogResult = DialogResult.Retry;
+            Close();
+        };
         buttons.Controls.Add(cancelButton);
+        buttons.Controls.Add(refineButton);
         buttons.Controls.Add(_acceptButton);
         Controls.Add(split);
         Controls.Add(buttons);
