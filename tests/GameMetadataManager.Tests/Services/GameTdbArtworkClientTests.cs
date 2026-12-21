@@ -106,6 +106,29 @@ public sealed class GameTdbArtworkClientTests
         Assert.Equal(expectedUrl, result);
     }
 
+    [Theory]
+    [InlineData(0u, 0x4000)]
+    [InlineData(0x21u, 0x4200)]
+    public async Task GetGameTdbCoverUrlAsync_UsesNcsdPartitionOffsetForCci(
+        uint partitionOffsetUnits, int expectedPartitionOffset)
+    {
+        using var rom = new TemporaryRomFile(
+            ".cci", CreateNcsdThreeDsRom(partitionOffsetUnits, expectedPartitionOffset, "ABCD"));
+        const string expectedUrl = "https://art.gametdb.com/3ds/coverHQ/EN/ABCD.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame("3ds", rom.Path), http);
+
+        Assert.Equal(expectedUrl, result);
+        Assert.Equal(expectedUrl, Assert.Single(handler.Requests).Url);
+    }
+
     [Fact]
     public async Task GetGameTdbCoverUrlAsync_UsesCiaBootIndexToFindExecutableNcchContent()
     {
@@ -236,6 +259,18 @@ public sealed class GameTdbArtworkClientTests
         RomPath = romPath,
         Name = "Test Game"
     };
+
+    private static byte[] CreateNcsdThreeDsRom(
+        uint partitionOffsetUnits, int partitionOffset, string productCodeSuffix)
+    {
+        var bytes = new byte[partitionOffset + 0x160];
+        Encoding.ASCII.GetBytes("NCSD").CopyTo(bytes, 0x100);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(0x120, 4), partitionOffsetUnits);
+        Encoding.ASCII.GetBytes("CTR-P-AAAA").CopyTo(bytes, 0x150);
+        Encoding.ASCII.GetBytes("CTR-P-" + productCodeSuffix)
+            .CopyTo(bytes, partitionOffset + 0x150);
+        return bytes;
+    }
 
     private static byte[] CreateThreeDsCia(string[] productCodeSuffixes, ushort bootIndex)
     {
