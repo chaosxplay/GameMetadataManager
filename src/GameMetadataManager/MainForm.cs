@@ -4303,15 +4303,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return;
         var selectedCandidate = picker.SelectedGame;
         var sourceCandidate = pending.Candidates.FirstOrDefault(candidate =>
-            candidate.Id.Equals(selectedCandidate.Id, StringComparison.OrdinalIgnoreCase));
-        var selectedGameForScrape = sourceCandidate is null
-            ? selectedCandidate
-            : selectedCandidate with
-            {
-                MediaAssets = sourceCandidate.MediaUrls.Select(pair => new ScreenScraperMediaAsset(
+            candidate.Id.Equals(selectedCandidate.Id, StringComparison.OrdinalIgnoreCase)) ??
+            pending.Candidates.FirstOrDefault(candidate =>
+                candidate.Name.Equals(selectedCandidate.Name, StringComparison.OrdinalIgnoreCase) &&
+                candidate.Region.Equals(selectedCandidate.CountryVersion, StringComparison.OrdinalIgnoreCase) &&
+                candidate.Language.Equals(selectedCandidate.LanguageVersion, StringComparison.OrdinalIgnoreCase));
+        var selectedGameForScrape = selectedCandidate with
+        {
+            MediaAssets = sourceCandidate is not null
+                ? sourceCandidate.MediaUrls.Select(pair => new ScreenScraperMediaAsset(
                     pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase) ? "ss" : pair.Key,
                     pair.Value, "", "", "")).ToArray()
-            };
+                : selectedCandidate.MediaAssets.Where(asset => !File.Exists(asset.Url)).ToArray()
+        };
         if (!_games.Contains(pending.Game) ||
             !_romFilesList.Items.Cast<ListViewItem>().Any(row => ReferenceEquals(row.Tag, pending.Game)))
         {
