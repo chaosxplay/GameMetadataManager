@@ -22,7 +22,7 @@ public sealed record SupplementalScrapeCandidate(
 
 /// <summary>
 /// A short-lived request created only while the user is supplementally scraping one ROM.
-/// It is never retained as a first-stage unmatched-game queue.
+/// It exists only for the duration of the user's explicit manual matching operation.
 /// </summary>
 public sealed record SupplementalScrapeRequest(
     GameMetadata Game,
