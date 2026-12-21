@@ -4244,7 +4244,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var request = new SupplementalScrapeRequest(
             game, provider, searchTerm, GetScrapePlatformId(game), []);
-        await SupplementalScrapeGameAsync(request);
+        try
+        {
+            await SupplementalScrapeGameAsync(request);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Format("MainForm_Message_092", provider, ex));
+            ShowMessage(this, UiText.Normalize(ex.Message),
+                UiText.Format("PendingReview_Search_Title", provider),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private async Task SupplementalScrapeGameAsync(SupplementalScrapeRequest pending)
