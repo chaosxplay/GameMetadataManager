@@ -258,7 +258,11 @@ public sealed class MainForm : Form
         {
             if (e.Button != MouseButtons.Right) return;
             var hit = _romFilesList.GetItemAt(e.X, e.Y);
-            if (hit is null) return;
+            if (hit is null)
+            {
+                _romFilesList.SelectedItems.Clear();
+                return;
+            }
             _romFilesList.SelectedItems.Clear();
             hit.Selected = true;
             hit.Focused = true;
