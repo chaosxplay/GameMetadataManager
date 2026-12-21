@@ -113,6 +113,16 @@ public sealed class PendingGameReviewQueue
         }
     }
 
+    public int Clear()
+    {
+        lock (_sync)
+        {
+            var count = _items.Count;
+            _items.Clear();
+            return count;
+        }
+    }
+
     public int RemoveForGame(string gameId)
     {
         if (string.IsNullOrWhiteSpace(gameId)) return 0;
