@@ -2681,8 +2681,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void ApplyScreenScraperResult(
         GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings)
     {
-        var includeMetadata = !settings.SourceDataCategories.TryGetValue("ScreenScraper", out var categories) ||
-            categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
+        var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
+            "ScreenScraper", settings.SourceDataCategories);
         if (includeMetadata)
         {
             game.HasProviderMetadata |= ProviderMetadataPolicy.HasMetadataContent(
@@ -4510,9 +4510,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private void ApplyExternalProviderResult(
         GameMetadata game, string provider, ExternalScrapeResult result, AppSettings settings)
     {
-        var includeMetadata = settings.SourceDataCategories.TryGetValue(provider, out var categories)
-            ? categories.Contains("metadata", StringComparer.OrdinalIgnoreCase)
-            : provider is not ("GitHub Raw" or "GameTDB" or "SteamGridDB");
+        var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
+            provider, settings.SourceDataCategories);
         if (includeMetadata)
         {
             game.HasProviderMetadata |= ProviderMetadataPolicy.HasMetadataContent(
