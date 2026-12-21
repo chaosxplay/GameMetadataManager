@@ -80,6 +80,30 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task ResolveSystemIdAsync_MapsUnifiedGbaPlatformToScreenScraperNumericId()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"systemes":[
+                    {"id":12,"noms":[{"langue":"en","text":"Game Boy Advance"}]}
+                  ]}
+                }
+                """));
+        });
+
+        var systemId = await client.ResolveSystemIdAsync("gba", Credentials);
+
+        Assert.Equal("12", systemId);
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/api2/systemesListe.php", capturedRequest!.RequestUri!.AbsolutePath);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_ReturnsEmptyForNotFound()
     {
         using var client = CreateClient((_, _) =>
