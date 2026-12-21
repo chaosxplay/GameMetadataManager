@@ -158,6 +158,63 @@ public sealed class IgdbClientTests
         Assert.Equal(1, handler.RequestCount);
     }
 
+
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    public async Task SearchGamesAsync_PropagatesApiErrorStatusCode(HttpStatusCode statusCode)
+    {
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var uri = request.RequestUri!;
+            if (uri.AbsoluteUri.StartsWith("https://id.twitch.tv/oauth2/token", StringComparison.Ordinal))
+                return Task.FromResult(JsonResponse("""{"access_token":"api-error-token","expires_in":3600}"""));
+
+            if (uri.AbsolutePath.EndsWith("/platforms", StringComparison.Ordinal))
+                return Task.FromResult(JsonResponse("""[{"id":18,"name":"Nintendo Entertainment System"}]"""));
+
+            return Task.FromResult(new HttpResponseMessage(statusCode)
+            {
+                Content = new StringContent("IGDB API error")
+            });
+        });
+        using var client = new IgdbClient(CreateSettings(), new HttpClient(handler));
+
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            client.SearchGamesAsync("Test Game", "fc"));
+
+        Assert.Equal(statusCode, error.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(error.Message));
+        Assert.InRange(handler.RequestCount, 2, 3);
+    }
+
+    [Fact]
+    public async Task TestConnectionAsync_RejectsMalformedTokenResponseBeforeApiRequest()
+    {
+        using var handler = new StubHttpMessageHandler((_, _) =>
+            Task.FromResult(JsonResponse("""{"expires_in":3600}""")));
+        using var client = new IgdbClient(CreateSettings(), new HttpClient(handler));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.TestConnectionAsync());
+
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_PropagatesCancellationBeforeNetworkRequest()
+    {
+        using var handler = new StubHttpMessageHandler();
+        using var client = new IgdbClient(CreateSettings(), new HttpClient(handler));
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.SearchGamesAsync("Test Game", "fc", cancellation.Token));
+
+        Assert.Equal(0, handler.RequestCount);
+    }
+
     [Fact]
     public void Constructor_RejectsMissingClientCredentials()
     {
