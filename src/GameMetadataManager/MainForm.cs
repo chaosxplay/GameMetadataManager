@@ -4338,7 +4338,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (pending.Candidates.Count == 0)
         {
             using var searchForm = new ManualGameSearchForm(pending.Provider, pending.SearchTerm);
-            if (searchForm.ShowDialog(this) != DialogResult.OK) return;
+            var searchDialogResult = searchForm.ShowDialog(this);
+            if (searchDialogResult == DialogResult.Retry)
+            {
+                _pendingReviewQueue.MoveToEnd(pending.ReviewId);
+                RefreshPendingReviewButton();
+                return;
+            }
+            if (searchDialogResult != DialogResult.OK) return;
             var manualSearchTerm = searchForm.SearchTerm;
             var previousSearchStatus = _statusLabel.Text;
             IReadOnlyList<ScreenScraperGame> manualCandidates;
@@ -4390,7 +4397,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         using var previewHttp = NetworkHttpClientFactory.Create(reviewSettings, TimeSpan.FromSeconds(20));
         using var picker = new GameMatchSelectionForm(
             candidates, pending.SearchTerm, pending.Provider, previewHttp);
-        if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null) return;
+        var pickerResult = picker.ShowDialog(this);
+        if (pickerResult == DialogResult.Retry)
+        {
+            _pendingReviewQueue.MoveToEnd(pending.ReviewId);
+            RefreshPendingReviewButton();
+            return;
+        }
+        if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return;
         if (!_games.Contains(pending.Game) ||
             !_romFilesList.Items.Cast<ListViewItem>().Any(row => ReferenceEquals(row.Tag, pending.Game)))
         {
