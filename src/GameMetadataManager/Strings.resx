@@ -931,13 +931,13 @@
   
   
   
-  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>选择 {0} 匹配</value></data>
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>补充刮削：选择 {0} 候选</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>游戏名称</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>国家/地区版本</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>语言版本</value></data>
   <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>发行日期</value></data>
   <data name="Dialog_MatchSelection_Column_Players" xml:space="preserve"><value>玩家人数</value></data>
-  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>使用此匹配</value></data>
+  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>选择此候选</value></data>
   <data name="Dialog_MatchSelection_Cancel" xml:space="preserve"><value>取消</value></data>
   <data name="Dialog_MatchSelection_Heading" xml:space="preserve"><value>名称搜索“{0}”返回 {1} 个候选项。请核对游戏名称、国家/地区版本和语言版本后再选择。</value></data>
   <data name="Group_ChineseHelpers" xml:space="preserve"><value>中文区辅助功能</value></data>
