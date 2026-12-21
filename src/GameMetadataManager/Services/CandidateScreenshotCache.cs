@@ -75,8 +75,8 @@ public sealed class CandidateScreenshotCache : IDisposable
                 assets[screenshotIndex] = assets[screenshotIndex] with { Url = filePath };
                 results[index] = candidate with { MediaAssets = assets };
             }
-            catch (OperationCanceledException) { throw; }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException)
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException or IOException or UnauthorizedAccessException)
             {
                 results[index] = WithoutScreenshot(candidate, assets, screenshotIndex);
             }
