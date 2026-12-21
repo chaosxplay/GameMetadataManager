@@ -6,14 +6,6 @@ namespace GameMetadataManager.Services;
 /// </summary>
 public static class ProviderMetadataPolicy
 {
-    private static readonly HashSet<string> DefaultMetadataExcludedProviders =
-        new(StringComparer.OrdinalIgnoreCase)
-        {
-            "GitHub Raw",
-            "GameTDB",
-            "SteamGridDB"
-        };
-
     public static bool ShouldIncludeMetadata(
         string provider,
         IReadOnlyDictionary<string, List<string>> sourceDataCategories)
@@ -21,7 +13,9 @@ public static class ProviderMetadataPolicy
         if (sourceDataCategories.TryGetValue(provider, out var categories))
             return categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
 
-        return !DefaultMetadataExcludedProviders.Contains(provider);
+        var providerInfo = SourceProviderCatalog.Find(provider);
+        return providerInfo is null || providerInfo.Categories.Any(
+            category => category.Key.Equals("metadata", StringComparison.OrdinalIgnoreCase));
     }
 
     public static bool HasMetadataContent(

@@ -125,15 +125,32 @@ public sealed class GamelistProviderMetadataDetectionTests
     [InlineData("MobyGames", true)]
     [InlineData("Steam", true)]
     [InlineData("GOG", true)]
+    [InlineData("IGDB", true)]
+    [InlineData("MobyGames", true)]
     [InlineData("GitHub Raw", false)]
     [InlineData("GameTDB", false)]
     [InlineData("SteamGridDB", false)]
+    [InlineData("HFSDB", false)]
     public void ProviderMetadataPolicy_UsesExpectedDefaultsWhenNoCategoryIsSaved(
         string provider, bool expected)
     {
         var categories = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
 
         Assert.Equal(expected, ProviderMetadataPolicy.ShouldIncludeMetadata(provider, categories));
+    }
+
+    [Fact]
+    public void ProviderMetadataPolicy_DefaultsMatchEveryProviderCatalogEntry()
+    {
+        var categories = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var provider in SourceProviderCatalog.All)
+        {
+            var expected = provider.Categories.Any(category =>
+                category.Key.Equals("metadata", StringComparison.OrdinalIgnoreCase));
+
+            Assert.Equal(expected, ProviderMetadataPolicy.ShouldIncludeMetadata(provider.Name, categories));
+        }
     }
 
     [Theory]
