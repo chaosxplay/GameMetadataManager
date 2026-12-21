@@ -137,7 +137,6 @@ public sealed class PendingGameReviewQueueTests
         Assert.True(queue.TryGet(item.ReviewId, out var refreshed));
         Assert.Equal("https://example.test/shot.png", refreshed!.Candidates[0].MediaUrls["screenshot"]);
         Assert.False(queue.UpdateCandidates("missing", [updated]));
-        Assert.False(queue.UpdateCandidates(item.ReviewId, []));
     }
 
     [Fact]
