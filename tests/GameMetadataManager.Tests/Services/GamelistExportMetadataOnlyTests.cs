@@ -8,7 +8,7 @@ namespace GameMetadataManager.Tests.Services;
 public sealed class GamelistExportMetadataOnlyTests
 {
     [Fact]
-    public async Task ExportAsync_WritesProviderMetadataMarkerWithoutExportingMediaPaths()
+    public async Task ExportAsync_WritesStandardMetadataWithoutExportingMediaPaths()
     {
         using var temp = new TemporaryDirectory();
         var xmlPath = Path.Combine(temp.Path, "ScreenScraper", "gamelist.xml");
@@ -45,8 +45,7 @@ public sealed class GamelistExportMetadataOnlyTests
         var exportedGames = document.Root!.Elements("game").ToArray();
 
         Assert.Equal(2, exportedGames.Length);
-        Assert.Equal(new[] { "true", "false" },
-            exportedGames.Select(game => game.Element("gmm_metadata")!.Value));
+        Assert.All(exportedGames, game => Assert.Null(game.Element("gmm_metadata")));
         Assert.All(exportedGames, game =>
         {
             Assert.Null(game.Element("image"));
