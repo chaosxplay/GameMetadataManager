@@ -3783,8 +3783,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
             if (selected is null) return null;
             var selectedCandidate = candidates.First(game => game.Id == selected.Id);
-            var includeMetadata = !settings.SourceDataCategories.TryGetValue(provider, out var tgdbDataCategories) ||
-                tgdbDataCategories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
+            var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
+                provider, settings.SourceDataCategories);
             var detail = includeMetadata
                 ? await client.ResolveGameNamesAsync(selectedCandidate, cancellationToken)
                 : selectedCandidate;
