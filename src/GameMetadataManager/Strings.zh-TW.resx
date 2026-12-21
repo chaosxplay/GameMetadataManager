@@ -1484,4 +1484,5 @@ Content-Type：{1}
   <data name="PendingReview_Search_Empty" xml:space="preserve"><value>請輸入搜尋詞。</value></data>
   <data name="PendingReview_Status_Searching" xml:space="preserve"><value>正在重新搜尋 {0}…</value></data>
   <data name="PendingReview_Search_NoResults" xml:space="preserve"><value>重新搜尋 {0} 後仍未找到候選。任務已保留，可稍後再次嘗試。</value></data>
+  <data name="PendingReview_Search_Skip" xml:space="preserve"><value>稍後處理</value></data>
 </root>
