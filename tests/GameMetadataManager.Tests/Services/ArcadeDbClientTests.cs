@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using GameMetadataManager.Services;
 using Xunit;
@@ -110,6 +111,79 @@ public sealed class ArcadeDbClientTests
             () => client.LookupRomSetAsync("ps2", "game.zip"));
         await Assert.ThrowsAsync<ArgumentException>(
             () => client.LookupRomSetAsync("arcade", "bad name.zip"));
+
+        Assert.Equal(0, requestCount);
+    }
+
+    [Fact]
+    public async Task DownloadMediaAsync_UsesContentTypeAndSanitizesOutputFileName()
+    {
+        var destination = Path.Combine(Path.GetTempPath(), "GMM-ArcadeDbMedia-" + Guid.NewGuid().ToString("N"));
+        var requestCount = 0;
+        using var client = CreateClient((request, _) =>
+        {
+            requestCount++;
+            Assert.Equal("https://cdn.example/manual", request.RequestUri!.AbsoluteUri);
+            var content = new ByteArrayContent([0x25, 0x50, 0x44, 0x46]);
+            content.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+        });
+
+        try
+        {
+            var path = await client.DownloadMediaAsync(
+                "https://cdn.example/manual", destination, "Game/Name", "manual\\scan");
+
+            Assert.NotNull(path);
+            Assert.Equal("Game_Name-manual_scan.pdf", Path.GetFileName(path));
+            Assert.Equal(new byte[] { 0x25, 0x50, 0x44, 0x46 }, await File.ReadAllBytesAsync(path));
+            Assert.Equal(1, requestCount);
+        }
+        finally
+        {
+            if (Directory.Exists(destination)) Directory.Delete(destination, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task DownloadMediaAsync_ReturnsNullForHttpErrorsAndEmptyBodiesWithoutCreatingFiles()
+    {
+        var destination = Path.Combine(Path.GetTempPath(), "GMM-ArcadeDbEmpty-" + Guid.NewGuid().ToString("N"));
+        var requestCount = 0;
+        using var client = CreateClient((_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(requestCount == 1
+                ? new HttpResponseMessage(HttpStatusCode.NotFound)
+                : new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([]) });
+        });
+
+        Assert.Null(await client.DownloadMediaAsync(
+            "https://cdn.example/missing.png", destination, "Game", "cover"));
+        Assert.Null(await client.DownloadMediaAsync(
+            "https://cdn.example/empty.png", destination, "Game", "cover"));
+
+        Assert.Equal(2, requestCount);
+        Assert.False(Directory.Exists(destination));
+    }
+
+    [Fact]
+    public async Task DownloadMediaAsync_RejectsNonHttpUrlsAndHonorsCancellationBeforeRequest()
+    {
+        var requestCount = 0;
+        using var client = CreateClient((_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+        });
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Null(await client.DownloadMediaAsync(
+            "file:///tmp/local-media.png", Path.GetTempPath(), "Game", "cover"));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.DownloadMediaAsync(
+                "https://cdn.example/cover.png", Path.GetTempPath(), "Game", "cover", cancellation.Token));
 
         Assert.Equal(0, requestCount);
     }
