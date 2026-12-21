@@ -32,7 +32,7 @@ public sealed class GamelistExportEnumerationFailureTests
         var xmlPath = Path.Combine(outputDirectory, "gamelist.xml");
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new GamelistXmlStore().ExportAsync(xmlPath, ThrowBeforeFirstGame(), romRootPath: temp.Path));
+            new GamelistXmlStore().ExportAsync(xmlPath, ThrowAfterFirstGame(temp.Path), romRootPath: temp.Path));
 
         Assert.False(Directory.Exists(outputDirectory));
         Assert.False(File.Exists(xmlPath));
@@ -47,14 +47,6 @@ public sealed class GamelistExportEnumerationFailureTests
             Name = "First"
         };
         throw new InvalidOperationException("Simulated game enumeration failure.");
-    }
-
-    private static IEnumerable<GameMetadata> ThrowBeforeFirstGame()
-    {
-        throw new InvalidOperationException("Simulated game enumeration failure.");
-#pragma warning disable CS0162
-        yield break;
-#pragma warning restore CS0162
     }
 
     private sealed class TemporaryDirectory : IDisposable
