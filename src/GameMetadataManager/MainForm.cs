@@ -4136,7 +4136,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     candidates[index] = AddScreenshot(candidates[index],
                         new Dictionary<string, string> { ["screenshot"] = screenshot! });
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     Log(UiText.Format("PendingReview_Log_PreviewFailed",
                         pending.Provider, candidates[index].Name));
@@ -4162,7 +4162,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         candidates[index] = updated;
                         }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     Log(UiText.Format("PendingReview_Log_PreviewFailed",
                         pending.Provider, candidates[index].Name));
@@ -4195,7 +4195,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         candidates[index] = updated;
                         }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     Log(UiText.Format("PendingReview_Log_PreviewFailed",
                         pending.Provider, candidates[index].Name));
@@ -4203,7 +4203,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             Log(UiText.Format("PendingReview_Log_PreviewFailed",
                 pending.Provider, pending.SearchTerm));
