@@ -43,7 +43,7 @@ public sealed class CandidateScreenshotCacheTests
     }
 
     [Fact]
-    public async Task CacheAsync_LeavesCandidateUnchangedWhenResponseIsNotAnImage()
+    public async Task CacheAsync_RemovesScreenshotWhenResponseIsNotAnImage()
     {
         var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
         using var cache = new CandidateScreenshotCache(root);
@@ -58,7 +58,7 @@ public sealed class CandidateScreenshotCacheTests
     }
 
     [Fact]
-    public async Task CacheAsync_LeavesCandidateUnchangedWhenRequestFails()
+    public async Task CacheAsync_RemovesScreenshotWhenRequestFails()
     {
         var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
         using var cache = new CandidateScreenshotCache(root);
