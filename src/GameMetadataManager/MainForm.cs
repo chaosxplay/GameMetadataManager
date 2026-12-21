@@ -3575,6 +3575,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (provider == "LaunchBox")
         {
+            var hasManualSearchTerm = _manualReviewSearchTerms.ContainsKey(
+                BuildManualReviewKey(original.Id, provider));
             string? launchBoxSearchTitle = null;
             if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
             {
@@ -3596,8 +3598,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
 
             LaunchBoxGame? detail = null;
-            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
-                !string.IsNullOrWhiteSpace(launchBoxSearchTitle))
+            if (hasManualSearchTerm)
+            {
+                detail = await launchBox!.LookupAsync(
+                    original, mediaHttp, cancellationToken, searchTerm);
+            }
+            else if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
+                     !string.IsNullOrWhiteSpace(launchBoxSearchTitle))
             {
                 var candidates = MameMachineIndex.GetSearchTitleCandidates(
                     string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName);
@@ -3617,9 +3624,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 // For normal platforms, let LookupAsync evaluate the complete
                 // ROM filename and its safe release-tag variants in one pass.
-                // A second-stage manual search may supply a replacement title.
-                detail = await launchBox!.LookupAsync(
-                    original, mediaHttp, cancellationToken, searchTerm);
+                detail = await launchBox!.LookupAsync(original, mediaHttp, cancellationToken);
             }
             if (detail is null)
             {
@@ -4153,6 +4158,19 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 var games = await client.SearchSteamGridGamesAsync(searchTerm, apiKey, cancellationToken);
                 return games.Select(game => new ScreenScraperGame(
                     game.Id, game.Name, "", "", "", "", "", "", "", [], [])).ToArray();
+            }
+            case "ArcadeDB":
+            {
+                using var client = new ArcadeDbClient(settings);
+                var result = await client.LookupRomSetAsync(
+                    pending.PlatformId, searchTerm, false, cancellationToken);
+                if (result is null) return [];
+                return
+                [
+                    new ScreenScraperGame(result.RomSet, result.Title, result.Manufacturer, "",
+                        result.Players, result.Rating, result.Description, result.ReleaseYear,
+                        result.Genre, [], ToReviewMediaAssets(result.MediaUrls))
+                ];
             }
             case "LaunchBox":
             {
