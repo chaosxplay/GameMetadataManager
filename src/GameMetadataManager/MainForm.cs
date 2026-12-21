@@ -4305,6 +4305,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     manualCandidates = await SearchSupplementalCandidatesAsync(
                         pending, manualSearchTerm, reviewSettings, cancellationToken);
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     ShowMessage(this, UiText.Normalize(ex.Message),
