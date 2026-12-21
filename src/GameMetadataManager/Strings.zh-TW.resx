@@ -74,7 +74,9 @@
   
   
   
-  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>補充刮削：選擇 {0} 候選</value></data>
+  <data name="Button_FuzzySearch" xml:space="preserve"><value>模糊搜尋</value></data>
+  <data name="Button_RefineSearch" xml:space="preserve"><value>修改關鍵字</value></data>
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>模糊搜尋：選擇 {0} 候選</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>遊戲名稱</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>國家／地區版本</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>語言版本</value></data>
@@ -1466,10 +1468,10 @@ Content-Type：{1}
   
   
   
-  <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} 補充刮削確認匹配：{1} → {2}</value></data>
-  <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} 補充刮削時未能重新取得候選遊戲：{1}</value></data>
-  <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>資料來源「{0}」目前無法使用，無法補充刮削。</value></data>
-  <data name="PendingReview_Status_Applying" xml:space="preserve"><value>正在套用補充刮削結果：「{0}」</value></data>
+  <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} 模糊搜尋確認比對：{1} → {2}</value></data>
+  <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} 模糊搜尋時未能重新取得候選遊戲：{1}</value></data>
+  <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>資料來源「{0}」目前無法使用，無法進行模糊搜尋。</value></data>
+  <data name="PendingReview_Status_Applying" xml:space="preserve"><value>正在套用模糊搜尋結果：「{0}」</value></data>
   <data name="Dialog_MatchSelection_NoScreenshot" xml:space="preserve"><value>此候選沒有可用截圖。</value></data>
   <data name="Dialog_MatchSelection_LoadingScreenshot" xml:space="preserve"><value>正在載入候選截圖…</value></data>
   <data name="PendingReview_Status_LoadingPreviews" xml:space="preserve"><value>正在快取 {0} 的候選截圖…</value></data>
@@ -1477,7 +1479,7 @@ Content-Type：{1}
   <data name="Dialog_MatchSelection_Column_Screenshot" xml:space="preserve"><value>截圖</value></data>
   <data name="Dialog_MatchSelection_ScreenshotAvailable" xml:space="preserve"><value>有</value></data>
   <data name="Dialog_MatchSelection_ScreenshotUnavailable" xml:space="preserve"><value>無</value></data>
-  <data name="PendingReview_Search_Title" xml:space="preserve"><value>補充刮削 - {0}</value></data>
+  <data name="PendingReview_Search_Title" xml:space="preserve"><value>模糊搜尋 - {0}</value></data>
   <data name="PendingReview_Search_Heading" xml:space="preserve"><value>為目前遊戲搜尋 {0} 的候選。可以修改關鍵字後重新搜尋。</value></data>
   <data name="PendingReview_Search_Label" xml:space="preserve"><value>遊戲名稱或搜尋關鍵字</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>搜尋</value></data>
@@ -1485,10 +1487,8 @@ Content-Type：{1}
   <data name="PendingReview_Status_Searching" xml:space="preserve"><value>正在搜尋 {0}…</value></data>
   <data name="PendingReview_Search_NoResults" xml:space="preserve"><value>沒有找到候選。請修改搜尋關鍵字後再次搜尋。</value></data>
   
-  <data name="ContextMenu_SupplementalScrape" xml:space="preserve">
-    <value>補充刮削</value>
-  </data>
+  
   <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
-    <value>資料來源「{0}」暫不支援人工候選搜尋。</value>
+    <value>資料來源「{0}」暫不支援模糊搜尋。</value>
   </data>
 </root>

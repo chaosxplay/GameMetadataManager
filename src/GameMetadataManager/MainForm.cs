@@ -62,6 +62,7 @@ public sealed class MainForm : Form
     private CancellationTokenSource? _selectedScrapeCancellation;
     private CancellationTokenSource? _translationCancellation;
     private Button? _cancelScrapeButton;
+    private Button? _fuzzySearchButton;
     private Button? _cancelTranslationButton;
     private readonly Dictionary<Control, bool> _busyControlStates = new();
     private Panel? _sourceSettingsHost;
@@ -232,6 +233,10 @@ public sealed class MainForm : Form
         };
         _romFilesList.SelectedIndexChanged += (_, _) =>
         {
+            if (_fuzzySearchButton is not null)
+                _fuzzySearchButton.Enabled = _romFilesList.SelectedItems.Count == 1 &&
+                    _romFilesList.SelectedItems[0].Tag is GameMetadata;
+
             if (_romFilesList.SelectedItems.Count > 0 &&
                 _romFilesList.SelectedItems[0].Tag is GameMetadata game)
             {
@@ -242,32 +247,6 @@ public sealed class MainForm : Form
             }
             else _scrapeResultsPanel.Controls.Clear();
         };
-        var supplementalScrapeMenu = new ContextMenuStrip();
-        supplementalScrapeMenu.Items.Add(UiText.Get("ContextMenu_SupplementalScrape"), null,
-            async (_, _) => await StartSupplementalScrapeForSelectedGameAsync());
-        supplementalScrapeMenu.Opening += (_, e) =>
-        {
-            var hasSingleSelection = _romFilesList.SelectedItems.Count == 1 &&
-                                     _romFilesList.SelectedItems[0].Tag is GameMetadata;
-            foreach (ToolStripItem item in supplementalScrapeMenu.Items)
-                item.Enabled = hasSingleSelection;
-            if (!hasSingleSelection) e.Cancel = true;
-        };
-        _romFilesList.ContextMenuStrip = supplementalScrapeMenu;
-        _romFilesList.MouseDown += (_, e) =>
-        {
-            if (e.Button != MouseButtons.Right) return;
-            var hit = _romFilesList.GetItemAt(e.X, e.Y);
-            if (hit is null)
-            {
-                _romFilesList.SelectedItems.Clear();
-                return;
-            }
-            _romFilesList.SelectedItems.Clear();
-            hit.Selected = true;
-            hit.Focused = true;
-        };
-
         var gameContextMenu = new ContextMenuStrip();
         gameContextMenu.Items.Add(UiText.Get("Legacy_0675"), null, (_, _) => RevealSelectedRom());
         gameContextMenu.Items.Add(UiText.Get("Legacy_0676"), null, (_, _) => OpenSelectedRomFolder());
@@ -370,6 +349,10 @@ public sealed class MainForm : Form
             await Task.CompletedTask;
         }));
         romFooter.Controls.Add(CreateActionButton(UiText.Get("Legacy_0542"), async () => await LookupSelectedGamesAsync()));
+        _fuzzySearchButton = CreateActionButton(UiText.Get("Button_FuzzySearch"),
+            async () => await StartSupplementalScrapeForSelectedGameAsync());
+        _fuzzySearchButton.Enabled = false;
+        romFooter.Controls.Add(_fuzzySearchButton);
         _cancelScrapeButton = CreateActionButton(UiText.Get("Legacy_0543"), () =>
         {
             if (_selectedScrapeCancellation is { IsCancellationRequested: false } cancellation)
@@ -4035,6 +4018,46 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
         CancellationToken cancellationToken)
     {
+        var searchTerms = GameNameMatcher.BuildFuzzySearchTerms(searchTerm);
+        var candidates = new List<ScreenScraperGame>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var term in searchTerms)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var matches = await SearchSupplementalCandidatesForTermAsync(
+                pending, term, settings, cancellationToken);
+            foreach (var candidate in matches)
+            {
+                var key = !string.IsNullOrWhiteSpace(candidate.Id)
+                    ? "id:" + candidate.Id.Trim()
+                    : "title:" + GameNameMatcher.NormalizeTitle(candidate.Name) + "|" +
+                      candidate.CountryVersion + "|" + candidate.LanguageVersion;
+                if (seen.Add(key)) candidates.Add(candidate);
+            }
+        }
+
+        // Manual fuzzy search is deliberately more permissive than automatic
+        // matching: retain provider results and rank them by token coverage so
+        // a single meaningful word can find a title containing several words.
+        return candidates
+            .Select((candidate, index) => new
+            {
+                Candidate = candidate,
+                Index = index,
+                Score = GameNameMatcher.ScoreFuzzySearch(
+                    searchTerm, candidate.AlternateNames.Append(candidate.Name))
+            })
+            .OrderByDescending(item => item.Score)
+            .ThenBy(item => item.Index)
+            .Select(item => item.Candidate)
+            .ToArray();
+    }
+
+    private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesForTermAsync(
+        SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
+        CancellationToken cancellationToken)
+    {
         switch (pending.Provider)
         {
             case "ScreenScraper":
@@ -4313,108 +4336,128 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SupplementalScrapeRequest pending, CancellationToken cancellationToken)
     {
         var reviewSettings = await _settingsStore.LoadAsync();
-        if (pending.Candidates.Count == 0)
+        var manualSearchTerm = pending.SearchTerm;
+        ScreenScraperGame selectedCandidate;
+        SupplementalScrapeCandidate? sourceCandidate;
+
+        while (true)
         {
-            var manualSearchTerm = pending.SearchTerm;
-            IReadOnlyList<ScreenScraperGame> manualCandidates;
-            while (true)
+            if (pending.Candidates.Count == 0)
             {
-                using var searchForm = new ManualGameSearchForm(pending.Provider, manualSearchTerm);
-                if (searchForm.ShowDialog(this) != DialogResult.OK) return;
-                manualSearchTerm = searchForm.SearchTerm;
-                var previousSearchStatus = _statusLabel.Text;
-                try
+                IReadOnlyList<ScreenScraperGame> manualCandidates;
+                while (true)
                 {
-                    SetBusy(true, UiText.Format("PendingReview_Status_Searching", pending.Provider));
-                    manualCandidates = await SearchSupplementalCandidatesAsync(
-                        pending, manualSearchTerm, reviewSettings, cancellationToken);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    ShowMessage(this, UiText.Normalize(ex.Message),
-                        UiText.Format("PendingReview_Search_Title", pending.Provider),
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                finally
-                {
-                    SetBusy(false);
-                    _statusLabel.Text = previousSearchStatus;
-                }
-
-                manualCandidates = manualCandidates
-                    .Where(candidate => !string.IsNullOrWhiteSpace(candidate.Id) &&
-                                        !string.IsNullOrWhiteSpace(candidate.Name))
-                    .Select(candidate => candidate with
+                    using var searchForm = new ManualGameSearchForm(pending.Provider, manualSearchTerm);
+                    if (searchForm.ShowDialog(this) != DialogResult.OK) return;
+                    manualSearchTerm = searchForm.SearchTerm;
+                    var previousSearchStatus = _statusLabel.Text;
+                    try
                     {
-                        Id = candidate.Id.Trim(),
-                        Name = candidate.Name.Trim()
-                    })
-                    .GroupBy(candidate => candidate.Id, StringComparer.OrdinalIgnoreCase)
-                    .Select(group => group.First())
-                    .ToArray();
+                        SetBusy(true, UiText.Format("PendingReview_Status_Searching", pending.Provider));
+                        manualCandidates = await SearchSupplementalCandidatesAsync(
+                            pending, manualSearchTerm, reviewSettings, cancellationToken);
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowMessage(this, UiText.Normalize(ex.Message),
+                            UiText.Format("PendingReview_Search_Title", pending.Provider),
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    finally
+                    {
+                        SetBusy(false);
+                        _statusLabel.Text = previousSearchStatus;
+                    }
 
-                if (manualCandidates.Count > 0) break;
-                ShowMessage(this, UiText.Format("PendingReview_Search_NoResults", pending.Provider),
-                    UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    manualCandidates = manualCandidates
+                        .Where(candidate => !string.IsNullOrWhiteSpace(candidate.Id) &&
+                                            !string.IsNullOrWhiteSpace(candidate.Name))
+                        .Select(candidate => candidate with
+                        {
+                            Id = candidate.Id.Trim(),
+                            Name = candidate.Name.Trim()
+                        })
+                        .GroupBy(candidate => candidate.Id, StringComparer.OrdinalIgnoreCase)
+                        .Select(group => group.First())
+                        .ToArray();
+
+                    if (manualCandidates.Count > 0) break;
+                    ShowMessage(this, UiText.Format("PendingReview_Search_NoResults", pending.Provider),
+                        UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+
+                pending = pending with
+                {
+                    SearchTerm = manualSearchTerm,
+                    Candidates = manualCandidates.Select(ToSupplementalScrapeCandidate).ToArray()
+                };
             }
 
-            pending = pending with
+            var previousStatus = _statusLabel.Text;
+            try
             {
-                SearchTerm = manualSearchTerm,
-                Candidates = manualCandidates.Select(ToSupplementalScrapeCandidate).ToArray()
-            };
+                SetBusy(true, UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider));
+                pending = await EnrichSupplementalScrapePreviewsAsync(
+                    pending, reviewSettings, cancellationToken);
+            }
+            finally
+            {
+                SetBusy(false);
+                _statusLabel.Text = previousStatus;
+            }
+
+            var candidates = pending.Candidates.Select(candidate => new ScreenScraperGame(
+                candidate.Id, candidate.Name, candidate.Developer, candidate.Publisher,
+                candidate.Players, candidate.Rating, candidate.Description, candidate.ReleaseDate,
+                candidate.Genre, candidate.AlternateNames.ToArray(),
+                candidate.MediaUrls.Select(pair => new ScreenScraperMediaAsset(
+                    pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase) ? "ss" : pair.Key,
+                    pair.Value, "", "", "")).ToArray(),
+                candidate.Region, candidate.Language, "", candidate.MatchedTitle, candidate.MatchScore)).ToArray();
+
+            using var screenshotCache = new CandidateScreenshotCache();
+            using var screenshotHttp = NetworkHttpClientFactory.Create(reviewSettings, TimeSpan.FromSeconds(20));
+            var cacheStatus = _statusLabel.Text;
+            try
+            {
+                SetBusy(true, UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider));
+                candidates = (await screenshotCache.CacheAsync(
+                    candidates, screenshotHttp, cancellationToken)).ToArray();
+            }
+            finally
+            {
+                SetBusy(false);
+                _statusLabel.Text = cacheStatus;
+            }
+
+            using var picker = new GameMatchSelectionForm(
+                candidates, pending.SearchTerm, pending.Provider);
+            var pickerResult = picker.ShowDialog(this);
+            if (picker.RefineSearchRequested)
+            {
+                // Keep the current query as the starting point and let the user
+                // refine it just as in ES-DE's REFINE SEARCH flow.
+                manualSearchTerm = pending.SearchTerm;
+                pending = pending with { Candidates = [] };
+                continue;
+            }
+
+            if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return;
+            selectedCandidate = picker.SelectedGame;
+            sourceCandidate = pending.Candidates.FirstOrDefault(candidate =>
+                candidate.Id.Equals(selectedCandidate.Id, StringComparison.OrdinalIgnoreCase)) ??
+                pending.Candidates.FirstOrDefault(candidate =>
+                    candidate.Name.Equals(selectedCandidate.Name, StringComparison.OrdinalIgnoreCase) &&
+                    candidate.Region.Equals(selectedCandidate.CountryVersion, StringComparison.OrdinalIgnoreCase) &&
+                    candidate.Language.Equals(selectedCandidate.LanguageVersion, StringComparison.OrdinalIgnoreCase));
+            break;
         }
 
-        var previousStatus = _statusLabel.Text;
-        try
-        {
-            SetBusy(true, UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider));
-            pending = await EnrichSupplementalScrapePreviewsAsync(pending, reviewSettings, cancellationToken);
-        }
-        finally
-        {
-            SetBusy(false);
-            _statusLabel.Text = previousStatus;
-        }
-
-        var candidates = pending.Candidates.Select(candidate => new ScreenScraperGame(
-            candidate.Id, candidate.Name, candidate.Developer, candidate.Publisher,
-            candidate.Players, candidate.Rating, candidate.Description, candidate.ReleaseDate,
-            candidate.Genre, candidate.AlternateNames.ToArray(),
-            candidate.MediaUrls.Select(pair => new ScreenScraperMediaAsset(
-                pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase) ? "ss" : pair.Key,
-                pair.Value, "", "", "")).ToArray(),
-            candidate.Region, candidate.Language, "", candidate.MatchedTitle, candidate.MatchScore)).ToArray();
-
-        using var screenshotCache = new CandidateScreenshotCache();
-        using var screenshotHttp = NetworkHttpClientFactory.Create(reviewSettings, TimeSpan.FromSeconds(20));
-        var cacheStatus = _statusLabel.Text;
-        try
-        {
-            SetBusy(true, UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider));
-            candidates = (await screenshotCache.CacheAsync(candidates, screenshotHttp, cancellationToken)).ToArray();
-        }
-        finally
-        {
-            SetBusy(false);
-            _statusLabel.Text = cacheStatus;
-        }
-        using var picker = new GameMatchSelectionForm(
-            candidates, pending.SearchTerm, pending.Provider);
-        var pickerResult = picker.ShowDialog(this);
-        if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return;
-        var selectedCandidate = picker.SelectedGame;
-        var sourceCandidate = pending.Candidates.FirstOrDefault(candidate =>
-            candidate.Id.Equals(selectedCandidate.Id, StringComparison.OrdinalIgnoreCase)) ??
-            pending.Candidates.FirstOrDefault(candidate =>
-                candidate.Name.Equals(selectedCandidate.Name, StringComparison.OrdinalIgnoreCase) &&
-                candidate.Region.Equals(selectedCandidate.CountryVersion, StringComparison.OrdinalIgnoreCase) &&
-                candidate.Language.Equals(selectedCandidate.LanguageVersion, StringComparison.OrdinalIgnoreCase));
         var selectedGameForScrape = selectedCandidate with
         {
             MediaAssets = sourceCandidate is not null

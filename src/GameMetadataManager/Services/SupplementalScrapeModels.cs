@@ -2,7 +2,7 @@ using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
 
-/// <summary>A provider-neutral candidate shown during an explicit supplemental scrape.</summary>
+/// <summary>A provider-neutral candidate shown during an explicit fuzzy search.</summary>
 public sealed record SupplementalScrapeCandidate(
     string Id,
     string Name,
@@ -21,8 +21,8 @@ public sealed record SupplementalScrapeCandidate(
     string MatchedTitle);
 
 /// <summary>
-/// A short-lived request created only while the user is supplementally scraping one ROM.
-/// It exists only for the duration of the user's explicit manual matching operation.
+/// A short-lived request created only while the user is performing a fuzzy search for one ROM.
+/// It exists only for the duration of the user's explicit fuzzy search operation.
 /// </summary>
 public sealed record SupplementalScrapeRequest(
     GameMetadata Game,
