@@ -239,8 +239,8 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 4. **候选检索**：使用有界的前缀或有意义的标题词检索，不只依赖完整标题开头的少量字符。
 5. **统一评分与排序**：对候选标题和别名进行相似度评分。
 6. **第一阶段自动决策**：只有恰好一个候选的规范化标题/别名与搜索标题精确相等时才自动采用。仅模糊相似、多个精确候选（包括不同地区记录）以及无法唯一确定的情况都不自动选择。
-7. **第二阶段人工复核**：第一阶段将合理候选加入按 ROM 与资料来源区分的待复核队列；用户从独立入口查看候选名称、地区、语言、发行日期及可用截图，确认后才重新执行该来源的资料获取流程。
-8. **诊断记录**：记录匹配路径、命中标题、分数、待复核队列状态及必要的搜索摘要。
+7. **第二阶段补充刮削**：第一阶段不会保存未匹配或有歧义的任务。用户在目标游戏右键菜单主动选择「补充刮削」，可修改默认 ROM 文件名并重新搜索；候选显示名称、地区、语言、发行日期及一张截图。截图只写入本次操作的临时缓存，补充刮削结束后清理。无候选时返回搜索窗口修改关键词重试；用户确认候选后才执行该来源的资料获取流程。
+8. **诊断记录**：记录匹配路径、命中标题、分数、跳过结果及必要的搜索摘要；不建立未匹配游戏的后台待处理队列。
 
 ### 5.2 标题规范化注意事项
 
@@ -259,8 +259,9 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 
 - 共享部分：标题规范化、候选生成、候选比较、模糊评分，以及“唯一规范化精确标题才自动选择”的第一阶段决策。
 - 来源专属部分：API 请求方式、平台 ID、哈希查找、服务端 autocomplete、文件名探测、媒体类别和资源索引。
-- 第一阶段没有候选、只有模糊候选或多个精确候选，都会跳过自动刮削并进入待复核队列；候选为空时，第二阶段允许用户修改搜索词并重新搜索。人工确认通过同一来源的重新检索/详情获取流程应用，不在批量刮削过程中阻塞弹窗。
-- 当前待复核队列保存在应用内存中，关闭程序后不会保留。ScreenScraper 和 IGDB 优先使用候选搜索结果自带截图；TheGamesDB、MobyGames、Steam 和 GOG 在打开复核窗口时按需补取候选截图，并通过用户配置的代理下载预览。SteamGridDB autocomplete 不提供游戏截图，因此该来源可能显示“无可用截图”。
+- 第一阶段没有候选、只有模糊候选或多个精确候选时，均直接跳过，不记录待处理状态，也不在批量刮削期间弹出选择窗口。
+- 第二阶段由用户在目标游戏右键菜单主动启动「补充刮削」，仅处理当前选中的单个游戏和当前资料来源。默认搜索词取 ROM 文件名，允许编辑后重搜；无候选时可返回搜索窗口再次修改关键词。候选显示名称、地区、语言、发行日期及截图，确认后通过同一来源的详情获取流程应用。
+- ScreenScraper 和 IGDB 优先使用候选搜索结果自带截图；TheGamesDB、MobyGames、Steam 和 GOG 按需补取候选截图。截图下载到本次操作独立的临时目录，窗口关闭并完成补充刮削后自动清理；SteamGridDB autocomplete 不提供游戏截图时显示“无可用截图”。
 
 PR #58 明确补齐了 SteamGridDB 与 GitHub Raw 的共享评分路径：
 
@@ -1111,8 +1112,8 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 当前首批覆盖：
 
 - `GameNameMatcher`：标题规范化、地区/语言发行标记清理、Unicode 兼容处理、续作编号识别、候选合理性、别名匹配及续作保护、无效候选过滤、搜索词生成（回退标题、ROM 文件名、单 ROM ZIP 内部文件名和游戏资料名）、别名去重和评分排序。
-- `GameMatchDecisionPolicy`：统一第一阶段匹配决策；仅当合理候选中存在唯一的规范化精确标题匹配时自动选择。无候选返回 NoCandidates；只有模糊匹配或多个精确候选时返回 ManualReviewRequired，交由第二阶段人工复核，不在批量刮削期间弹出选择窗口。
-- `PendingGameReviewQueue`：按 ROM 与资料来源隔离待复核任务；覆盖重复任务替换、不同来源并存、候选 ID 去重、空候选任务保存与搜索词更新、无效身份拒绝、按任务/ROM 移除、游戏列表重置时清空、候选截图数据更新及任务查询。
+- `GameMatchDecisionPolicy`：统一第一阶段匹配决策；仅当合理候选中存在唯一的规范化精确标题匹配时自动选择。无候选、模糊候选或多个精确候选均跳过，不创建待处理任务。
+- `CandidateScreenshotCache`：将候选截图下载到单次补充刮削专属临时目录；校验 PNG/JPEG/GIF/BMP 文件签名和大小，网络失败或无效图片不会阻断候选选择，并在操作结束时清理目录。
 - `RegionVersionPriority`：地区别名归一化、默认/自定义优先级、重复与无效项目清理，以及不同资料来源之间的优先级隔离。
 - `RomArchiveSupport`：ZIP 内 ROM 平台识别、歧义平台拒绝、单 ROM 文件名识别、macOS 元数据排除、文件头读取及取消处理。
 - `HashService`：CRC32、MD5、SHA-1 已知值校验；单 ROM ZIP 按内部 ROM 内容计算，多 ROM 压缩包及无受支持 ROM 条目的压缩包按容器计算，并忽略 macOS 元数据和嵌套 ZIP 条目。
@@ -1160,10 +1161,10 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 Initial coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
-- `GameMatchDecisionPolicy`: shared first-stage decision policy; automatically selects only one normalized exact-title candidate. No plausible candidates produce NoCandidates; fuzzy-only or multiple exact candidates produce ManualReviewRequired for the second-stage review instead of opening a blocking picker during batch scraping.
-- First-stage searches with no candidates, fuzzy-only candidates, or multiple exact-title candidates are all deferred to the review queue. When no candidates were returned, the second stage lets the user edit the search term and query the same provider again before selecting a result.
-- The pending review queue is in-memory and is cleared when the ROM list is replaced. ScreenScraper and IGDB reuse screenshots returned with search candidates; TheGamesDB, MobyGames, Steam, and GOG fetch candidate screenshots on demand through the configured proxy. SteamGridDB autocomplete does not expose gameplay screenshots, so its candidates may have no screenshot preview.
-- `PendingGameReviewQueue`: provider/ROM-isolated in-memory review tasks; replacement of duplicate tasks, coexistence across providers, candidate-ID deduplication, empty-result tasks, search-term updates, invalid-identity rejection, task/ROM removal, clearing on game-list resets, preview-media updates, and lookup by review ID.
+- `GameMatchDecisionPolicy`: shared first-stage decision policy; automatically selects only one normalized exact-title candidate. No candidates, fuzzy-only candidates, and multiple exact candidates are skipped without retaining pending work.
+- Second-stage supplemental scraping is started explicitly from the selected game's context menu. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name/region/language/release date and one screenshot, then confirm before metadata is applied.
+- Candidate screenshots are downloaded into an operation-scoped temporary directory, validated, and deleted when supplemental scraping finishes. ScreenScraper and IGDB reuse search-result screenshots; TheGamesDB, MobyGames, Steam, and GOG fetch screenshots on demand through the configured proxy. SteamGridDB autocomplete may not provide gameplay screenshots.
+- `CandidateScreenshotCache`: validates supported image signatures and size limits, tolerates per-candidate network/image failures, and removes the operation cache directory on disposal.
 - `RegionVersionPriority`: region alias normalization, default/custom ordering, invalid/duplicate entry cleanup, and provider-specific preference isolation.
 - `RomArchiveSupport`: ZIP platform inference, ambiguous-platform rejection, single-ROM filename detection, macOS metadata exclusion, entry-prefix reading, and cancellation.
 - `HashService`: known CRC32/MD5/SHA-1 values; single-ROM ZIP payload hashing, multi-ROM or unsupported-entry archive-container hashing, and exclusion of macOS metadata and nested ZIP entries.
