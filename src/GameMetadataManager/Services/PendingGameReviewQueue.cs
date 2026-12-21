@@ -128,5 +128,5 @@ public sealed class PendingGameReviewQueue
     }
 
     private static string BuildKey(string gameId, string provider) =>
-        gameId.Trim() + "\\u001f" + provider.Trim();
+        gameId.Trim() + "\u001f" + provider.Trim();
 }
