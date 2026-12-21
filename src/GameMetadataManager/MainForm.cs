@@ -4300,6 +4300,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             candidates, pending.SearchTerm, pending.Provider);
         var pickerResult = picker.ShowDialog(this);
         if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return;
+        var selectedCandidate = picker.SelectedGame;
+        var sourceCandidate = pending.Candidates.FirstOrDefault(candidate =>
+            candidate.Id.Equals(selectedCandidate.Id, StringComparison.OrdinalIgnoreCase));
+        var selectedGameForScrape = sourceCandidate is null
+            ? selectedCandidate
+            : selectedCandidate with
+            {
+                MediaAssets = sourceCandidate.MediaUrls.Select(pair => new ScreenScraperMediaAsset(
+                    pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase) ? "ss" : pair.Key,
+                    pair.Value, "", "", "")).ToArray()
+            };
         if (!_games.Contains(pending.Game) ||
             !_romFilesList.Items.Cast<ListViewItem>().Any(row => ReferenceEquals(row.Tag, pending.Game)))
         {
@@ -4327,7 +4338,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             try
             {
                 using var client = new ScreenScraperClient(reviewSettings);
-                ApplyScreenScraperResult(pending.Game, picker.SelectedGame,
+                ApplyScreenScraperResult(pending.Game, selectedGameForScrape,
                     pending.PlatformId, reviewSettings);
                 await DownloadConfiguredMediaAsync(pending.Game, reviewSettings, client, CancellationToken.None);
                 RefreshGameRows();
@@ -4357,7 +4368,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             foreach (ListViewItem row in _romFilesList.Items)
                 row.Checked = ReferenceEquals(row.Tag, pending.Game);
             _manualReviewApplied.Remove(reviewKey);
-            _manualReviewSelections[reviewKey] = picker.SelectedGame.Id;
+            _manualReviewSelections[reviewKey] = selectedCandidate.Id;
             _manualReviewSearchTerms[reviewKey] = pending.SearchTerm;
             await LookupSelectedGamesAsync();
 
