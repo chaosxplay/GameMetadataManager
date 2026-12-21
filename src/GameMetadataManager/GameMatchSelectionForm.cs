@@ -68,8 +68,9 @@ public sealed class GameMatchSelectionForm : Form
             var hasScreenshot = game.MediaAssets.Any(asset =>
                 (asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
                  asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase)) &&
-                Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
-                uri is not null && (uri.Scheme == "http" || uri.Scheme == "https"));
+                (File.Exists(asset.Url) ||
+                 (Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
+                  uri is not null && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))));
             item.SubItems.Add(UiText.Get(hasScreenshot
                 ? "Dialog_MatchSelection_ScreenshotAvailable"
                 : "Dialog_MatchSelection_ScreenshotUnavailable"));
@@ -107,14 +108,7 @@ public sealed class GameMatchSelectionForm : Form
         };
         _acceptButton.Click += (_, _) => AcceptSelection();
         var cancelButton = new Button { Text = UiText.Get("Dialog_MatchSelection_Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true };
-        var skipButton = new Button
-        {
-            Text = UiText.Get("PendingReview_Search_Skip"),
-            DialogResult = DialogResult.Retry,
-            AutoSize = true
-        };
         buttons.Controls.Add(cancelButton);
-        buttons.Controls.Add(skipButton);
         buttons.Controls.Add(_acceptButton);
         Controls.Add(split);
         Controls.Add(buttons);
@@ -137,8 +131,9 @@ public sealed class GameMatchSelectionForm : Form
         var screenshot = selected?.MediaAssets.FirstOrDefault(asset =>
             (asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
              asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase)) &&
-            Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
-            uri is not null && (uri.Scheme == "http" || uri.Scheme == "https"));
+            (File.Exists(asset.Url) ||
+             (Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
+              uri is not null && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))));
 
         _previewCancellation?.Cancel();
         _previewCancellation?.Dispose();
@@ -156,10 +151,19 @@ public sealed class GameMatchSelectionForm : Form
         _previewCancellation = cancellation;
         try
         {
-            var bytes = await _previewClient.GetByteArrayAsync(screenshot.Url, cancellation.Token);
-            using var stream = new MemoryStream(bytes);
-            using var source = Image.FromStream(stream);
-            var image = new Bitmap(source);
+            Bitmap image;
+            if (File.Exists(screenshot.Url))
+            {
+                using var source = Image.FromFile(screenshot.Url);
+                image = new Bitmap(source);
+            }
+            else
+            {
+                var bytes = await _previewClient.GetByteArrayAsync(screenshot.Url, cancellation.Token);
+                using var stream = new MemoryStream(bytes);
+                using var source = Image.FromStream(stream);
+                image = new Bitmap(source);
+            }
             if (cancellation.IsCancellationRequested || IsDisposed)
             {
                 image.Dispose();
