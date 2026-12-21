@@ -1469,4 +1469,5 @@ Content-Type：{1}
   <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} 人工确认匹配：{1} → {2}</value></data>
   <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} 复核时未能重新取得候选游戏：{1}</value></data>
   <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>资料来源“{0}”当前不可用，无法复核。</value></data>
+  <data name="PendingReview_Status_Applying" xml:space="preserve"><value>正在应用对游戏“{0}”的人工匹配结果。</value></data>
 </root>
