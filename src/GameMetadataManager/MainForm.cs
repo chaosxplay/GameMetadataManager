@@ -52,6 +52,7 @@ public sealed class MainForm : Form
     private readonly List<GameMetadata> _games = [];
     private readonly PendingGameReviewQueue _pendingReviewQueue = new();
     private readonly Dictionary<string, string> _manualReviewSelections = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _manualReviewSearchTerms = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _manualReviewApplied = new(StringComparer.OrdinalIgnoreCase);
     private Button? _pendingReviewButton;
     private readonly Dictionary<string, Dictionary<string, string>> _originalMetadataValues = new(StringComparer.Ordinal);
@@ -2915,9 +2916,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     var result = lookup.Game;
                     if (result is null)
                     {
-                        if (lookup.RequiresManualReview)
-                            QueuePendingReview(game, "ScreenScraper",
-                                Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
+                        QueuePendingReview(game, "ScreenScraper",
+                            Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
                         notFound++;
                         Log(UiText.Format("MainForm_Message_063", game.Name, GetScrapePlatformId(game)));
                     }
@@ -3134,9 +3134,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             var result = lookup.Game;
                             if (result is null)
                             {
-                                if (lookup.RequiresManualReview)
-                                    QueuePendingReview(game, "ScreenScraper",
-                                        Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
+                                QueuePendingReview(game, "ScreenScraper",
+                                    Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
                                 Interlocked.Increment(ref notFound);
                                 failures.Enqueue(UiText.Format("BatchScrape_Detail_Unmatched", game.Name));
                                 Log(UiText.Format("MainForm_Message_063", game.Name, platformId));
@@ -3251,9 +3250,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (result is null)
             {
                 _statusLabel.Text = UiText.Get("Legacy_0486");
-                if (lookup.RequiresManualReview)
-                    QueuePendingReview(game, "ScreenScraper",
-                        Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
+                QueuePendingReview(game, "ScreenScraper",
+                    Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
                 Log(UiText.Format("MainForm_Message_107", "ScreenScraper"));
                 return;
             }
@@ -3923,7 +3921,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         IReadOnlyList<ScreenScraperGame> candidates, string searchTerm, string provider,
         IReadOnlyList<string>? searchTerms = null, GameMetadata? original = null)
     {
-        if (candidates.Count == 0) return null;
+        if (candidates.Count == 0)
+        {
+            if (original is not null)
+                QueuePendingReview(original, provider, searchTerm,
+                    GetScrapePlatformId(original), []);
+            return null;
+        }
 
         if (original is not null && _manualReviewSelections.TryGetValue(
                 BuildManualReviewKey(original.Id, provider), out var selectedId))
