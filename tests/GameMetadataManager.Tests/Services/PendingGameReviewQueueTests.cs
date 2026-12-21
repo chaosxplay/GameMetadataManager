@@ -108,6 +108,20 @@ public sealed class PendingGameReviewQueueTests
     }
 
     [Fact]
+    public void Clear_RemovesAllQueuedTasks()
+    {
+        var queue = new PendingGameReviewQueue();
+        queue.Enqueue(CreateGame("rom-1"), "IGDB", "Test Game", "arcade",
+            [Candidate("1", "Test Game")]);
+        queue.Enqueue(CreateGame("rom-2"), "MobyGames", "Other Game", "arcade",
+            [Candidate("2", "Other Game")]);
+
+        Assert.Equal(2, queue.Clear());
+        Assert.Equal(0, queue.Count);
+        Assert.Empty(queue.Snapshot());
+    }
+
+    [Fact]
     public void TryGet_ReturnsQueuedItemByReviewId()
     {
         var queue = new PendingGameReviewQueue();
