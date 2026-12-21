@@ -25,10 +25,8 @@ public sealed record SupplementalScrapeCandidate(
 /// It is never retained as a first-stage unmatched-game queue.
 /// </summary>
 public sealed record SupplementalScrapeRequest(
-    string RequestId,
     GameMetadata Game,
     string Provider,
     string SearchTerm,
     string PlatformId,
-    DateTimeOffset CreatedAt,
     IReadOnlyList<SupplementalScrapeCandidate> Candidates);
