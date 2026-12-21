@@ -176,6 +176,7 @@ public sealed class GameMatchSelectionForm : Form
         }
         catch (OperationCanceledException) { }
         catch (HttpRequestException) { ShowPreviewUnavailable(cancellation); }
+        catch (IOException) { ShowPreviewUnavailable(cancellation); }
         catch (InvalidOperationException) { ShowPreviewUnavailable(cancellation); }
         catch (ArgumentException) { ShowPreviewUnavailable(cancellation); }
         catch (OutOfMemoryException) { ShowPreviewUnavailable(cancellation); }
