@@ -180,6 +180,85 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task TestConnectionAsync_UsesDeveloperCredentialsWithoutMemberLogin()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        var developerCredentials = new Dictionary<string, string>
+        {
+            ["ScreenScraper.DeveloperId"] = "test-developer",
+            ["ScreenScraper.DeveloperPassword"] = "test-developer-password"
+        };
+        using var client = CreateClient((request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"systemes":[{"id":1,"noms":[{"langue":"en","text":"Arcade"}]}]}
+                }
+                """));
+        });
+
+        var message = await client.TestConnectionAsync(developerCredentials);
+
+        Assert.False(string.IsNullOrWhiteSpace(message));
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/api2/systemesListe.php", capturedRequest!.RequestUri!.AbsolutePath);
+        Assert.Contains("devid=test-developer", capturedRequest.RequestUri.Query);
+        Assert.Contains("devpassword=test-developer-password", capturedRequest.RequestUri.Query);
+        Assert.DoesNotContain("ssid=", capturedRequest.RequestUri.Query, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("sspassword=", capturedRequest.RequestUri.Query, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task TestConnectionAsync_UsesMemberAccountWhenCredentialsArePresent()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"ssuser":{"id":123}}
+                }
+                """));
+        });
+
+        var message = await client.TestConnectionAsync(Credentials);
+
+        Assert.False(string.IsNullOrWhiteSpace(message));
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/api2/ssuserInfos.php", capturedRequest!.RequestUri!.AbsolutePath);
+        Assert.Contains("ssid=member%20%26%20name", capturedRequest.RequestUri.Query);
+        Assert.Contains("sspassword=member%20password", capturedRequest.RequestUri.Query);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TestConnectionAsync_RejectsPartialMemberCredentialsBeforeRequest(bool includeUserName)
+    {
+        var requestCount = 0;
+        var credentials = new Dictionary<string, string>
+        {
+            ["ScreenScraper.DeveloperId"] = "test-developer",
+            ["ScreenScraper.DeveloperPassword"] = "test-developer-password"
+        };
+        credentials[includeUserName ? "ScreenScraper.UserName" : "ScreenScraper.UserPassword"] = "partial-member-credential";
+        using var client = CreateClient((_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(JsonResponse("{}"));
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.TestConnectionAsync(credentials));
+
+        Assert.Equal(0, requestCount);
+    }
+
+    [Fact]
     public async Task GetUserQuotaAsync_MapsQuotaCountersAndEncodesMemberCredentials()
     {
         HttpRequestMessage? capturedRequest = null;
