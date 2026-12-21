@@ -3232,33 +3232,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"\s+", " ").Trim();
                 if (searchTerm.Length == 0) searchTerm = rawName.Trim();
 
-                _statusLabel.Text = UiText.Format("MainForm_Message_076", searchTerm);
-                var candidates = await client.SearchGamesAsync(
-                    settings.ApiCredentials, searchTerm, systemId, cancellationToken);
-                if (candidates.Count == 0)
-                {
-                    _statusLabel.Text = UiText.Get("Legacy_0486");
-                    ShowMessage(this,
-                        UiText.Format("MainForm_Message_077", searchTerm),
-                        UiText.Get("Legacy_0604"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-
-                Log(UiText.Format("MainForm_Message_078", game.Name, searchTerm, candidates.Count, string.Join("；", candidates.Take(5).Select(item => item.Name))));
-                using var picker = new GameMatchSelectionForm(candidates, searchTerm);
-                if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null)
-                {
-                    Log(UiText.Format("MainForm_Message_079", game.Name));
-                    _statusLabel.Text = UiText.Get("Legacy_0145");
-                    return;
-                }
-                result = picker.SelectedGame with
-                {
-                    MatchMethod = UiText.Get("Legacy_0605"),
-                    MatchedTitle = picker.SelectedGame.Name,
-                    MatchScore = 1d
-                };
-                Log(UiText.Format("MainForm_Message_080", game.Name, result.Name));
+                _statusLabel.Text = UiText.Get("Legacy_0486");
+                // First-stage scraping never opens an interactive picker. The
+                // filename lookup has already searched all shared title terms;
+                // no unique exact result is deferred to the second-stage review.
+                Log(UiText.Format("MainForm_Message_107", "ScreenScraper"));
+                return;
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -3928,59 +3907,35 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (candidates.Count == 0) return null;
 
         var terms = searchTerms ?? [searchTerm];
-        var primarySearchTitle = terms.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))
-            ?? searchTerm;
-        var plausibleCandidates = GameNameMatcher.FilterPlausibleCandidates(
-            candidates, terms, primarySearchTitle,
+        var decision = GameMatchDecisionPolicy.Evaluate(
+            candidates, terms, searchTerm,
             candidate => candidate.Name,
             candidate => candidate.AlternateNames);
-        if (plausibleCandidates.Count == 0) return null;
 
-        var ranked = plausibleCandidates
-            .Select(candidate =>
-            {
-                var bestTitle = candidate.AlternateNames.Append(candidate.Name)
-                    .Where(name => !string.IsNullOrWhiteSpace(name))
-                    .Select(name => (Title: name, Score: GameNameMatcher.ScoreBest(terms, [name])))
-                    .OrderByDescending(item => item.Score)
-                    .FirstOrDefault();
-                return new
-                {
-                    Game = candidate,
-                    Score = bestTitle.Score,
-                    MatchedTitle = bestTitle.Title ?? ""
-                };
-            })
-            .OrderByDescending(item => item.Score)
-            .ToArray();
-
-        var rankingSummary = string.Join("；", ranked.Take(3).Select((item, index) =>
-            UiText.Format("MainForm_Message_103", index + 1, item.Game.Name, item.Score, item.MatchedTitle)));
-        Log(UiText.Format("MainForm_Message_104", provider, searchTerm, ranked.Length, rankingSummary));
-
-        var clearWinner = ranked.Length == 1 ||
-            ranked[0].Score - ranked[1].Score >= 0.08;
-        if (ranked[0].Score >= 0.90 && clearWinner)
+        if (decision.Kind == GameMatchDecisionKind.NoCandidates)
         {
-            Log(UiText.Format("MainForm_Message_105", provider, searchTerm, ranked[0].Game.Name, ranked[0].Score));
-            return ranked[0].Game;
-        }
-        if (ranked.Length == 1 && ranked[0].Score >= 0.84)
-        {
-            Log(UiText.Format("MainForm_Message_106", provider, searchTerm, ranked[0].Game.Name, ranked[0].Score));
-            return ranked[0].Game;
-        }
-
-        Log(UiText.Format("MainForm_Message_107", provider));
-        using var picker = new GameMatchSelectionForm(
-            ranked.Select(item => item.Game).ToArray(), searchTerm, provider);
-        if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null)
-        {
-            Log(UiText.Format("MainForm_Message_108", provider, searchTerm));
+            Log(UiText.Format("MainForm_Message_104", provider, searchTerm, 0, ""));
             return null;
         }
-        Log(UiText.Format("MainForm_Message_109", provider, searchTerm, picker.SelectedGame.Name));
-        return picker.SelectedGame;
+
+        var rankingSummary = string.Join("；", decision.RankedCandidates.Take(3)
+            .Select((item, index) => UiText.Format(
+                "MainForm_Message_103", index + 1, item.Candidate.Name, item.Score, item.MatchedTitle)));
+        Log(UiText.Format("MainForm_Message_104", provider,
+            searchTerm, decision.RankedCandidates.Count, rankingSummary));
+
+        if (decision.Kind != GameMatchDecisionKind.UniqueExactMatch ||
+            decision.Selected is null)
+        {
+            // Ambiguous and fuzzy-only candidates are intentionally left for
+            // the second-stage manual review instead of interrupting batch work.
+            Log(UiText.Format("MainForm_Message_107", provider));
+            return null;
+        }
+
+        Log(UiText.Format("MainForm_Message_105", provider, searchTerm,
+            decision.Selected.Candidate.Name, decision.Selected.Score));
+        return decision.Selected.Candidate;
     }
 
     private async Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
