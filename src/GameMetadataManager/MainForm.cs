@@ -4110,9 +4110,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (candidate.MediaUrls.TryGetValue("screenshot", out var existing) &&
                 IsHttpImageUrl(existing))
                 return candidate;
+
             var screenshot = media.FirstOrDefault(pair =>
                 pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase)).Value;
             if (!IsHttpImageUrl(screenshot)) return candidate;
+
             var updatedMedia = candidate.MediaUrls.ToDictionary(
                 pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
             updatedMedia["screenshot"] = screenshot;
@@ -4123,84 +4125,77 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             if (pending.Provider.Equals("TheGamesDB", StringComparison.OrdinalIgnoreCase))
             {
-            using var client = new TheGamesDbClient(settings);
-            for (var index = 0; index < Math.Min(candidates.Length, 8); index++)
-            {
-                if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
-                try
+                using var client = new TheGamesDbClient(settings);
+                for (var index = 0; index < Math.Min(candidates.Length, 8); index++)
                 {
-                    var images = await client.GetImagesAsync(candidates[index].Id);
-                    var screenshot = images.FirstOrDefault(image =>
-                        image.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase))?.Url;
-                    if (!IsHttpImageUrl(screenshot ?? "")) continue;
-                    candidates[index] = AddScreenshot(candidates[index],
-                        new Dictionary<string, string> { ["screenshot"] = screenshot! });
-                }
-                catch (Exception)
-                {
-                    Log(UiText.Format("PendingReview_Log_PreviewFailed",
-                        pending.Provider, candidates[index].Name));
-                }
-            }
-        }
-        else if (pending.Provider.Equals("Steam", StringComparison.OrdinalIgnoreCase) ||
-                 pending.Provider.Equals("GOG", StringComparison.OrdinalIgnoreCase))
-        {
-            using var client = new PcStoreClient(settings);
-            for (var index = 0; index < Math.Min(candidates.Length, 8); index++)
-            {
-                if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
-                try
-                {
-                    var detail = pending.Provider.Equals("Steam", StringComparison.OrdinalIgnoreCase)
-                        ? await client.GetSteamGameAsync(candidates[index].Id)
-                        : await client.GetGogGameAsync(candidates[index].Id);
-                    if (detail is null) continue;
-                    var updated = AddScreenshot(candidates[index], detail.MediaUrls);
-                    if (!ReferenceEquals(updated, candidates[index]))
+                    if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
+                    try
                     {
-                        candidates[index] = updated;
-                        }
-                }
-                catch (Exception)
-                {
-                    Log(UiText.Format("PendingReview_Log_PreviewFailed",
-                        pending.Provider, candidates[index].Name));
-                }
-            }
-        }
-        else if (pending.Provider.Equals("MobyGames", StringComparison.OrdinalIgnoreCase))
-        {
-            using var client = new MobyGamesClient(settings);
-            // MobyGames applies a conservative request interval. Limit preview
-            // enrichment to the highest-ranked candidates so opening the picker
-            // remains useful without issuing a large burst of detail requests.
-            for (var index = 0; index < Math.Min(candidates.Length, 3); index++)
-            {
-                if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
-                try
-                {
-                    var matches = await client.SearchGamesAsync(
-                        candidates[index].Name, pending.PlatformId);
-                    var match = matches.FirstOrDefault(game =>
-                        game.Id.Equals(candidates[index].Id, StringComparison.OrdinalIgnoreCase));
-                    var platform = match?.Platforms.FirstOrDefault();
-                    if (platform is null) continue;
-                    var detail = await client.GetGameAsync(
-                        match!.Id, platform.Id, platform.Name);
-                    if (detail is null) continue;
-                    var updated = AddScreenshot(candidates[index], detail.MediaUrls);
-                    if (!ReferenceEquals(updated, candidates[index]))
+                        var images = await client.GetImagesAsync(candidates[index].Id);
+                        var screenshot = images.FirstOrDefault(image =>
+                            image.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase))?.Url;
+                        if (!IsHttpImageUrl(screenshot ?? "")) continue;
+                        candidates[index] = AddScreenshot(candidates[index],
+                            new Dictionary<string, string> { ["screenshot"] = screenshot! });
+                    }
+                    catch (Exception)
                     {
-                        candidates[index] = updated;
-                        }
-                }
-                catch (Exception)
-                {
-                    Log(UiText.Format("PendingReview_Log_PreviewFailed",
-                        pending.Provider, candidates[index].Name));
+                        Log(UiText.Format("PendingReview_Log_PreviewFailed",
+                            pending.Provider, candidates[index].Name));
+                    }
                 }
             }
+            else if (pending.Provider.Equals("Steam", StringComparison.OrdinalIgnoreCase) ||
+                     pending.Provider.Equals("GOG", StringComparison.OrdinalIgnoreCase))
+            {
+                using var client = new PcStoreClient(settings);
+                for (var index = 0; index < Math.Min(candidates.Length, 8); index++)
+                {
+                    if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
+                    try
+                    {
+                        var detail = pending.Provider.Equals("Steam", StringComparison.OrdinalIgnoreCase)
+                            ? await client.GetSteamGameAsync(candidates[index].Id)
+                            : await client.GetGogGameAsync(candidates[index].Id);
+                        if (detail is null) continue;
+
+                        candidates[index] = AddScreenshot(candidates[index], detail.MediaUrls);
+                    }
+                    catch (Exception)
+                    {
+                        Log(UiText.Format("PendingReview_Log_PreviewFailed",
+                            pending.Provider, candidates[index].Name));
+                    }
+                }
+            }
+            else if (pending.Provider.Equals("MobyGames", StringComparison.OrdinalIgnoreCase))
+            {
+                using var client = new MobyGamesClient(settings);
+                // MobyGames applies a conservative request interval. Limit preview
+                // enrichment to the highest-ranked candidates to avoid a request burst.
+                for (var index = 0; index < Math.Min(candidates.Length, 3); index++)
+                {
+                    if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
+                    try
+                    {
+                        var matches = await client.SearchGamesAsync(
+                            candidates[index].Name, pending.PlatformId);
+                        var match = matches.FirstOrDefault(game =>
+                            game.Id.Equals(candidates[index].Id, StringComparison.OrdinalIgnoreCase));
+                        var platform = match?.Platforms.FirstOrDefault();
+                        if (platform is null) continue;
+
+                        var detail = await client.GetGameAsync(match!.Id, platform.Id, platform.Name);
+                        if (detail is null) continue;
+
+                        candidates[index] = AddScreenshot(candidates[index], detail.MediaUrls);
+                    }
+                    catch (Exception)
+                    {
+                        Log(UiText.Format("PendingReview_Log_PreviewFailed",
+                            pending.Provider, candidates[index].Name));
+                    }
+                }
             }
         }
         catch (Exception)
