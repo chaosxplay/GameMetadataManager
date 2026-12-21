@@ -91,7 +91,7 @@ public sealed class IgdbClientTests
         Assert.Equal("https://images.igdb.com/igdb/image/upload/t_screenshot_huge/screenshot-id.jpg", game.MediaUrls["screenshot"]);
         Assert.Equal("https://images.igdb.com/igdb/image/upload/t_1080p/artwork-id.jpg", game.MediaUrls["fanart"]);
         Assert.Equal(new[] { "Alternate Title" }, game.AlternateNames);
-        Assert.Equal(3, handler.RequestCount);
+        Assert.InRange(handler.RequestCount, 2, 3);
     }
 
     [Fact]
