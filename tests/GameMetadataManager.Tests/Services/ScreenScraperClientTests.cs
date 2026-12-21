@@ -1,4 +1,5 @@
 using System.Net;
+using System.IO.Compression;
 using System.Text;
 using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
@@ -392,6 +393,107 @@ public sealed class ScreenScraperClientTests
         finally
         {
             if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task LookupGameAsync_UsesWholeArchiveHashesForExactHashMatch()
+    {
+        var romPath = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-Lookup-" + Guid.NewGuid().ToString("N") + ".zip");
+        try
+        {
+            await using (var file = File.Create(romPath))
+            using (var archive = new ZipArchive(file, ZipArchiveMode.Create))
+            await using (var entry = archive.CreateEntry("Metal Slug.nes").Open())
+            {
+                await entry.WriteAsync(new byte[] { 1, 3, 5, 7, 9, 11 });
+            }
+
+            var archiveHashes = await HashService.ComputeAllAsync(romPath, hashArchiveContainer: true);
+            var entryHashes = await HashService.ComputeAllAsync(romPath);
+            Assert.NotEqual(archiveHashes.Md5, entryHashes.Md5);
+            HttpRequestMessage? capturedRequest = null;
+            using var client = CreateClient((request, _) =>
+            {
+                capturedRequest = request;
+                return Task.FromResult(JsonResponse("""
+                    {
+                      "header":{"success":"true"},
+                      "response":{"jeu":{"id":1234,"noms":[{"langue":"en","text":"Metal Slug"}]}}
+                    }
+                    """));
+            });
+            var game = new GameMetadata
+            {
+                RomPath = romPath,
+                FileName = "Metal Slug.zip",
+                Name = "Metal Slug",
+                PlatformId = "fc"
+            };
+
+            var result = await client.LookupGameAsync(Credentials, game, "1");
+
+            Assert.NotNull(result);
+            Assert.Equal(1d, result.MatchScore);
+            Assert.Equal("Metal Slug", result.MatchedTitle);
+            Assert.NotNull(capturedRequest);
+            Assert.Equal("/api2/jeuInfos.php", capturedRequest!.RequestUri!.AbsolutePath);
+            var query = capturedRequest.RequestUri.Query;
+            Assert.Contains($"crc={archiveHashes.Crc32}", query);
+            Assert.Contains($"md5={archiveHashes.Md5}", query);
+            Assert.Contains($"sha1={archiveHashes.Sha1}", query);
+            Assert.Contains("romnom=Metal%20Slug.zip", query);
+            Assert.Contains($"romtaille={archiveHashes.SizeBytes}", query);
+        }
+        finally
+        {
+            if (File.Exists(romPath)) File.Delete(romPath);
+        }
+    }
+
+    [Fact]
+    public async Task LookupGameAsync_FallsBackToFilenameSearchWhenHashLookupReturns404()
+    {
+        var romPath = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-Fallback-" + Guid.NewGuid().ToString("N") + ".zip");
+        await File.WriteAllBytesAsync(romPath, new byte[] { 2, 4, 6, 8 });
+        var requests = new List<HttpRequestMessage>();
+        using var client = CreateClient((request, _) =>
+        {
+            requests.Add(request);
+            if (request.RequestUri!.AbsolutePath.EndsWith("jeuInfos.php", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"jeux":[{"id":1234,"noms":[{"langue":"en","text":"Metal Slug"}]}]}
+                }
+                """));
+        });
+        var game = new GameMetadata
+        {
+            RomPath = romPath,
+            FileName = "Metal Slug.zip",
+            Name = "Metal Slug",
+            PlatformId = "fc"
+        };
+
+        try
+        {
+            var result = await client.LookupGameAsync(Credentials, game, "1");
+
+            Assert.NotNull(result);
+            Assert.Equal("Metal Slug", result.MatchedTitle);
+            Assert.True(result.MatchScore >= 0.84);
+            Assert.True(requests.Count >= 2);
+            Assert.EndsWith("jeuInfos.php", requests[0].RequestUri!.AbsolutePath);
+            Assert.All(requests.Skip(1), request =>
+                Assert.EndsWith("jeuRecherche.php", request.RequestUri!.AbsolutePath));
+            Assert.Contains("recherche=Metal%20Slug", requests[1].RequestUri!.Query);
+        }
+        finally
+        {
+            if (File.Exists(romPath)) File.Delete(romPath);
         }
     }
 
