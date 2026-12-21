@@ -52,6 +52,7 @@ public sealed class MainForm : Form
     private readonly List<GameMetadata> _games = [];
     private readonly PendingGameReviewQueue _pendingReviewQueue = new();
     private readonly Dictionary<string, string> _manualReviewSelections = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _manualReviewApplied = new(StringComparer.OrdinalIgnoreCase);
     private Button? _pendingReviewButton;
     private readonly Dictionary<string, Dictionary<string, string>> _originalMetadataValues = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TextBox> _metadataInputs = new(StringComparer.Ordinal);
@@ -4107,11 +4108,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 .First(value => value.ToString()?.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) == true);
             foreach (ListViewItem row in _romFilesList.Items)
                 row.Checked = ReferenceEquals(row.Tag, pending.Game);
+            _manualReviewApplied.Remove(reviewKey);
             _manualReviewSelections[reviewKey] = picker.SelectedGame.Id;
             await LookupSelectedGamesAsync();
 
-            if (pending.Game.Source.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) &&
-                pending.Game.SourceGameIds.ContainsKey(pending.Provider))
+            if (_manualReviewApplied.Remove(reviewKey))
                 _pendingReviewQueue.Remove(pending.ReviewId);
         }
         finally
@@ -4193,6 +4194,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         game.SourceGameIds[provider] = result.Id;
         game.Source = provider;
+        var reviewKey = BuildManualReviewKey(game.Id, provider);
+        if (_manualReviewSelections.ContainsKey(reviewKey))
+            _manualReviewApplied.Add(reviewKey);
     }
 
     private async Task DownloadExternalProviderMediaAsync(
