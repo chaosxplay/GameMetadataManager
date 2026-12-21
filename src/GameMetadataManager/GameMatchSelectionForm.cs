@@ -58,12 +58,21 @@ public sealed class GameMatchSelectionForm : Form
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Country"), 150);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Language"), 130);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_ReleaseDate"), 120);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Screenshot"), 90);
         foreach (var game in games)
         {
             var item = new ListViewItem(game.Name) { Tag = game };
             item.SubItems.Add(game.CountryVersion);
             item.SubItems.Add(game.LanguageVersion);
             item.SubItems.Add(game.ReleaseDate);
+            var hasScreenshot = game.MediaAssets.Any(asset =>
+                (asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
+                 asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase)) &&
+                Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
+                uri is not null && (uri.Scheme == "http" || uri.Scheme == "https"));
+            item.SubItems.Add(UiText.Get(hasScreenshot
+                ? "Dialog_MatchSelection_ScreenshotAvailable"
+                : "Dialog_MatchSelection_ScreenshotUnavailable"));
             _results.Items.Add(item);
         }
         _results.SelectedIndexChanged += async (_, _) => await LoadSelectedPreviewAsync();
