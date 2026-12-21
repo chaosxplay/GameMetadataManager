@@ -1113,7 +1113,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `HashService`：CRC32、MD5、SHA-1 已知值校验；单 ROM ZIP 按内部 ROM 内容计算，多 ROM 压缩包及无受支持 ROM 条目的压缩包按容器计算，并忽略 macOS 元数据和嵌套 ZIP 条目。
 - `GamelistXmlStore`：XML 特殊字符往返、所有 XML 读取入口拒绝 DTD/外部实体、独立资料来源工作区中的多层 ROM 子目录相对路径、不同深层子目录同名 ROM 区分、各资料来源导入时游戏资料和媒体路径隔离，以及旧版 gamelist 媒体路径相对于资料来源工作区解析。
 - `UnifiedPlatformDatabase`：ES-DE 与 ScreenScraper 平台目录合并、街机系统映射及 ScreenScraper 独有系统保留。
-- `RomScanner`：递归扫描、平台扩展名过滤、未指定平台时的唯一扩展名自动识别、歧义扩展名保持 unknown、ZIP 内 ROM 平台识别、媒体/缓存目录排除、扫描进度和取消行为。
+- `RomScanner`：递归扫描、平台扩展名过滤、根目录与 `cps1` 子目录中同名 ROM 的独立保留及完整路径区分、未指定平台时的唯一扩展名自动识别、歧义扩展名保持 unknown、ZIP 内 ROM 平台识别、媒体/缓存目录排除、扫描进度和取消行为。
 - `RomNameCnStore`：主机 CSV 与街机三列 CSV 的本地名称匹配。
 - `SettingsStore`：设置读写、各资料来源独立的资料/媒体类别与地区优先级持久化、空配置集合恢复、代理地址迁移，以及最新 ROM 目录/平台值的并发保护。
 - `AppPaths`：资料来源/平台目录隔离、媒体类别路径、ROM 子目录保留，以及平台/来源目录名的点路径段拒绝和媒体路径穿越防护。
@@ -1160,7 +1160,7 @@ Initial coverage includes:
 - `HashService`: known CRC32/MD5/SHA-1 values; single-ROM ZIP payload hashing, multi-ROM or unsupported-entry archive-container hashing, and exclusion of macOS metadata and nested ZIP entries.
 - `GamelistXmlStore`: XML special-character round trips, DTD/external-entity rejection across every XML read entry point, multi-level ROM subdirectory paths from separate provider workspaces, disambiguation of same-named ROMs in different nested folders, provider-specific metadata/media isolation during import, and legacy gamelist media paths resolved relative to each provider workspace.
 - `UnifiedPlatformDatabase`: ES-DE and ScreenScraper catalogue union, generic arcade mapping, and preservation of ScreenScraper-only systems.
-- `RomScanner`: recursive scanning, selected-platform extension filtering, unique-extension auto-detection when no platform is selected, ambiguous extensions remaining unknown, platform detection from ZIP contents, ignored media/cache directories, progress reporting, and cancellation.
+- `RomScanner`: recursive scanning, selected-platform extension filtering, preservation and full-path distinction of same-named ROMs in the root and `cps1` subdirectory, unique-extension auto-detection when no platform is selected, ambiguous extensions remaining unknown, platform detection from ZIP contents, ignored media/cache directories, progress reporting, and cancellation.
 - `RomNameCnStore`: local console CSV lookup and the three-column arcade CSV format.
 - `SettingsStore`: settings round-tripping; independent per-provider metadata/media category and region-priority persistence; recovery of null optional collections; DPAPI-protected API credential and proxy-password persistence; plaintext API-key migration; invalid encrypted-payload recovery; legacy proxy-address migration; and preservation of the latest ROM folder/platform values.
 - `AppPaths`: provider/platform directory isolation, media-category paths, ROM subdirectory preservation, rejection of dot-segment platform/provider names, and rooted-path/traversal protection.
