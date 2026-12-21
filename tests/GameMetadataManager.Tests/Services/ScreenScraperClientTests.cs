@@ -442,7 +442,8 @@ public sealed class ScreenScraperClientTests
             Assert.Contains($"crc={archiveHashes.Crc32}", query);
             Assert.Contains($"md5={archiveHashes.Md5}", query);
             Assert.Contains($"sha1={archiveHashes.Sha1}", query);
-            Assert.Contains("romnom=Metal%20Slug.zip", query);
+            var decodedQuery = Uri.UnescapeDataString(query.Replace("+", " "));
+            Assert.Contains("romnom=Metal Slug.zip", decodedQuery);
             Assert.Contains($"romtaille={archiveHashes.SizeBytes}", query);
         }
         finally
