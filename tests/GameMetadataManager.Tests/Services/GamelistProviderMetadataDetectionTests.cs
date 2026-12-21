@@ -139,6 +139,20 @@ public sealed class GamelistProviderMetadataDetectionTests
         Assert.Equal(expected, ProviderMetadataPolicy.ShouldIncludeMetadata(provider, categories));
     }
 
+    [Fact]
+    public void ProviderMetadataPolicy_DefaultsMatchEveryProviderCatalogEntry()
+    {
+        var categories = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var provider in SourceProviderCatalog.All)
+        {
+            var expected = provider.Categories.Any(category =>
+                category.Key.Equals("metadata", StringComparison.OrdinalIgnoreCase));
+
+            Assert.Equal(expected, ProviderMetadataPolicy.ShouldIncludeMetadata(provider.Name, categories));
+        }
+    }
+
     [Theory]
     [InlineData("ScreenScraper", "metadata", true)]
     [InlineData("ScreenScraper", "media", false)]
