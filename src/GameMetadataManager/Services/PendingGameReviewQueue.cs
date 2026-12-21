@@ -78,7 +78,6 @@ public sealed class PendingGameReviewQueue
             .GroupBy(candidate => candidate.Id, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First())
             .ToArray();
-        if (validCandidates.Length == 0) return null;
 
         var key = BuildKey(game.Id, provider);
         var item = new PendingGameReviewItem(
@@ -93,7 +92,8 @@ public sealed class PendingGameReviewQueue
     }
 
     public bool UpdateCandidates(
-        string reviewId, IEnumerable<PendingGameReviewCandidate> candidates)
+        string reviewId, IEnumerable<PendingGameReviewCandidate> candidates,
+        string? searchTerm = null)
     {
         if (string.IsNullOrWhiteSpace(reviewId)) return false;
         ArgumentNullException.ThrowIfNull(candidates);
@@ -104,14 +104,18 @@ public sealed class PendingGameReviewQueue
             .GroupBy(candidate => candidate.Id, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First())
             .ToArray();
-        if (validCandidates.Length == 0) return false;
 
         lock (_sync)
         {
             var pair = _items.FirstOrDefault(entry =>
                 entry.Value.ReviewId.Equals(reviewId, StringComparison.OrdinalIgnoreCase));
             if (pair.Key is null) return false;
-            _items[pair.Key] = pair.Value with { Candidates = validCandidates };
+            _items[pair.Key] = pair.Value with
+            {
+                Candidates = validCandidates,
+                SearchTerm = string.IsNullOrWhiteSpace(searchTerm)
+                    ? pair.Value.SearchTerm : searchTerm.Trim()
+            };
             return true;
         }
     }
