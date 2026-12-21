@@ -106,6 +106,41 @@ public sealed class GameTdbArtworkClientTests
         Assert.Equal(expectedUrl, result);
     }
 
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_UsesCiaBootIndexToFindExecutableNcchContent()
+    {
+        using var rom = new TemporaryRomFile(
+            ".cia", CreateThreeDsCia(["AAAA", "ABCD"], bootIndex: 1));
+        const string expectedUrl = "https://art.gametdb.com/3ds/coverHQ/EN/ABCD.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame("3ds", rom.Path), http);
+
+        Assert.Equal(expectedUrl, result);
+        Assert.Equal(expectedUrl, Assert.Single(handler.Requests).Url);
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_RejectsCiaWhenBootIndexDoesNotIdentifyContent()
+    {
+        using var rom = new TemporaryRomFile(
+            ".cia", CreateThreeDsCia(["AAAA", "ABCD"], bootIndex: 2));
+        using var handler = new RecordingHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using var http = new HttpClient(handler);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            ArtworkSourceClient.GetGameTdbCoverUrlAsync(NewGame("3ds", rom.Path), http));
+
+        Assert.Empty(handler.Requests);
+    }
+
     [Theory]
     [InlineData(".wia", "WIA", "wii", 2u, "RABC01")]
     [InlineData(".rvz", "RVZ", "wii", 2u, "RABC01")]
@@ -201,6 +236,43 @@ public sealed class GameTdbArtworkClientTests
         RomPath = romPath,
         Name = "Test Game"
     };
+
+    private static byte[] CreateThreeDsCia(string[] productCodeSuffixes, ushort bootIndex)
+    {
+        const int tmdOffset = 0x40;
+        const int tmdSize = 0x240;
+        const int bodyOffset = 4 + 0x100;
+        const int contentCountOffset = bodyOffset + 0x9E;
+        const int bootIndexOffset = bodyOffset + 0xA0;
+        const int recordsOffset = bodyOffset + 0xA4;
+        const ulong contentSize = 0x180;
+        const ulong alignedContentSize = (contentSize + 0x3F) & ~0x3FUL;
+        var contentBase = tmdOffset + tmdSize;
+        var contentOffsets = Enumerable.Range(0, productCodeSuffixes.Length)
+            .Select(index => (long)contentBase + (long)index * (long)alignedContentSize)
+            .ToArray();
+        var fileLength = contentBase +
+            (long)productCodeSuffixes.Length * (long)alignedContentSize + 0x160;
+        var bytes = new byte[fileLength];
+
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(0, 4), 0x20);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(12, 4), tmdSize);
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(tmdOffset, 4), 0x00010001);
+        BinaryPrimitives.WriteUInt16BigEndian(
+            bytes.AsSpan(tmdOffset + contentCountOffset, 2), (ushort)productCodeSuffixes.Length);
+        BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(tmdOffset + bootIndexOffset, 2), bootIndex);
+
+        for (var index = 0; index < productCodeSuffixes.Length; index++)
+        {
+            var recordOffset = tmdOffset + recordsOffset + index * 0x30;
+            BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(recordOffset + 4, 2), (ushort)index);
+            BinaryPrimitives.WriteUInt64BigEndian(bytes.AsSpan(recordOffset + 8, 8), contentSize);
+            Encoding.ASCII.GetBytes("CTR-P-" + productCodeSuffixes[index])
+                .CopyTo(bytes, checked((int)contentOffsets[index] + 0x150));
+        }
+
+        return bytes;
+    }
 
     private static byte[] CreateWiaOrRvzDisc(string magic, string gameId, uint discType)
     {
