@@ -1137,7 +1137,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `GeminiTranslationClient`：使用模拟 HTTP 响应验证 API Key 缺失、成功翻译及文本规范化、非重试型 HTTP 错误、空候选、截断响应、无效 JSON、请求发出前取消、临时 HTTP 错误重试等待期间取消，以及注入 HttpClient 的资源所有权。
 - `CredentialProtection`：在 Windows DPAPI 当前用户范围内验证 API 凭据保护/解保护往返，以及损坏密文的异常处理。
 - `MameMachineIndex`：验证内嵌 MAME 0.289 索引完整性、ROM basename/大小写解析、clone/parent 搜索候选及未知名称处理。
-- `ArtworkSourceClient`（GameTDB）：使用临时 ROM/ZIP 验证 NDS 游戏代码读取、3DS NCCH product code 与高质量封面优先级、NCSD/CCI 分区偏移及零偏移默认值、CIA TMD boot index 对可执行 NCCH 内容的选择及无效索引拒绝、Wii WBFS/GameCube 光盘 ID、WIA/RVZ 压缩光盘头偏移与主机类型校验、无封面结果、不支持平台处理，以及首次区域请求后取消时停止后续查询。
+- `ArtworkSourceClient`（GameTDB）：使用临时 ROM/ZIP 验证 NDS 游戏代码读取、3DS NCCH product code 与高质量封面优先级、CTAP 保留代码及 GBA/3DS 平台不匹配拒绝、NCSD/CCI 分区偏移及零偏移默认值、CIA TMD boot index 对可执行 NCCH 内容的选择及无效索引拒绝、Wii WBFS/GameCube 光盘 ID、WIA/RVZ 压缩光盘头偏移与主机类型校验、无封面结果、不支持平台处理，以及首次区域请求后取消时停止后续查询。
 
 GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
 
@@ -1182,6 +1182,6 @@ Initial coverage includes:
 - `NetworkHttpClientFactory`: verifies direct/no-proxy modes, HTTP/HTTPS/SOCKS proxy configuration, proxy address and port validation, rejection of unknown proxy types, default/custom HTTP timeouts, and end-to-end SOCKS5 no-authentication and username/password handshakes against a local test proxy.
 - `WebView2VideoScript`: verifies URL escaping for spaces, reserved characters, and Unicode video file names, plus JSON-safe embedding of media URIs in the JavaScript playback script to prevent script injection.
 - `GeminiTranslationClient`: mocked HTTP coverage for missing API keys, successful translation and text normalization, non-retryable HTTP errors, empty candidates, truncated responses, malformed JSON, cancellation before a request, cancellation during a transient HTTP retry delay, and ownership of injected HttpClient instances.
-- `ArtworkSourceClient` (GameTDB): temporary ROM/ZIP coverage for NDS game-code extraction, 3DS NCCH product codes and high-quality-cover preference, NCSD/CCI partition offsets and the zero-offset default, CIA TMD boot-index selection of the executable NCCH content and invalid-index rejection, Wii WBFS/GameCube disc IDs, WIA/RVZ compressed-disc header offsets and console-type validation, missing artwork, unsupported platforms, and stopping subsequent region lookups when cancellation occurs after the first request.
+- `ArtworkSourceClient` (GameTDB): temporary ROM/ZIP coverage for NDS game-code extraction, 3DS NCCH product codes and high-quality-cover preference, rejection of the reserved CTAP code and GBA/3DS platform mismatch, NCSD/CCI partition offsets and the zero-offset default, CIA TMD boot-index selection of the executable NCCH content and invalid-index rejection, Wii WBFS/GameCube disc IDs, WIA/RVZ compressed-disc header offsets and console-type validation, missing artwork, unsupported platforms, and stopping subsequent region lookups when cancellation occurs after the first request.
 
 The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
