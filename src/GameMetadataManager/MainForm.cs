@@ -50,7 +50,6 @@ public sealed class MainForm : Form
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
     private readonly Panel _metadataEditor = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.White };
     private readonly List<GameMetadata> _games = [];
-    private readonly PendingGameReviewQueue _pendingReviewQueue = new();
     private readonly Dictionary<string, string> _manualReviewSelections = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _manualReviewSearchTerms = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _manualReviewApplied = new(StringComparer.OrdinalIgnoreCase);
@@ -3969,7 +3968,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return decision.Selected.Candidate;
     }
 
-    private static PendingGameReviewCandidate ToPendingReviewCandidate(ScreenScraperGame candidate) =>
+    private static SupplementalScrapeCandidate ToSupplementalScrapeCandidate(ScreenScraperGame candidate) =>
         new(
             candidate.Id, candidate.Name, candidate.Developer, candidate.Publisher,
             candidate.Players, candidate.Rating, candidate.Synopsis, candidate.ReleaseDate,
@@ -4008,8 +4007,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             pair.Value, "", "", ""))
         .ToArray();
 
-    private async Task<IReadOnlyList<ScreenScraperGame>> SearchManualReviewCandidatesAsync(
-        PendingGameReviewItem pending, string searchTerm, AppSettings settings)
+    private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesAsync(
+        SupplementalScrapeRequest pending, string searchTerm, AppSettings settings)
     {
         var cancellationToken = CancellationToken.None;
         switch (pending.Provider)
@@ -4100,14 +4099,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
-    private async Task<PendingGameReviewItem> EnrichPendingReviewPreviewsAsync(
-        PendingGameReviewItem pending, AppSettings settings)
+    private async Task<SupplementalScrapeRequest> EnrichSupplementalScrapePreviewsAsync(
+        SupplementalScrapeRequest pending, AppSettings settings)
     {
         var candidates = pending.Candidates.ToArray();
-        var changed = false;
 
-        PendingGameReviewCandidate AddScreenshot(
-            PendingGameReviewCandidate candidate, IReadOnlyDictionary<string, string> media)
+        SupplementalScrapeCandidate AddScreenshot(
+            SupplementalScrapeCandidate candidate, IReadOnlyDictionary<string, string> media)
         {
             if (candidate.MediaUrls.TryGetValue("screenshot", out var existing) &&
                 IsHttpImageUrl(existing))
@@ -4137,7 +4135,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (!IsHttpImageUrl(screenshot ?? "")) continue;
                     candidates[index] = AddScreenshot(candidates[index],
                         new Dictionary<string, string> { ["screenshot"] = screenshot! });
-                    changed = true;
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -4163,8 +4160,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (!ReferenceEquals(updated, candidates[index]))
                     {
                         candidates[index] = updated;
-                        changed = true;
-                    }
+                        }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -4197,8 +4193,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (!ReferenceEquals(updated, candidates[index]))
                     {
                         candidates[index] = updated;
-                        changed = true;
-                    }
+                        }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -4214,7 +4209,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 pending.Provider, pending.SearchTerm));
         }
 
-        return changed ? pending with { Candidates = candidates } : pending;
+        return pending with { Candidates = candidates };
     }
 
     private async Task StartSupplementalScrapeForSelectedGameAsync()
@@ -4242,18 +4237,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             searchTerm = Path.GetFileNameWithoutExtension(
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
 
-        var pending = _pendingReviewQueue.Enqueue(
-            game, provider, searchTerm, GetScrapePlatformId(game), []);
-        if (pending is null) return;
-
-        try { await ReviewPendingGamesAsync(pending.ReviewId); }
-        finally { _pendingReviewQueue.Remove(pending.ReviewId); }
+        var request = new SupplementalScrapeRequest(
+            Guid.NewGuid().ToString("N"), game, provider, searchTerm,
+            GetScrapePlatformId(game), DateTimeOffset.UtcNow, []);
+        await SupplementalScrapeGameAsync(request);
     }
 
-    private async Task ReviewPendingGamesAsync(string reviewId)
+    private async Task SupplementalScrapeGameAsync(SupplementalScrapeRequest pending)
     {
-        if (!_pendingReviewQueue.TryGet(reviewId, out var pending) || pending is null) return;
-
         var reviewSettings = await _settingsStore.LoadAsync();
         if (pending.Candidates.Count == 0)
         {
@@ -4268,7 +4259,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 try
                 {
                     _statusLabel.Text = UiText.Format("PendingReview_Status_Searching", pending.Provider);
-                    manualCandidates = await SearchManualReviewCandidatesAsync(
+                    manualCandidates = await SearchSupplementalCandidatesAsync(
                         pending, manualSearchTerm, reviewSettings);
                 }
                 finally { _statusLabel.Text = previousSearchStatus; }
@@ -4281,7 +4272,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             pending = pending with
             {
                 SearchTerm = manualSearchTerm,
-                Candidates = manualCandidates.Select(ToPendingReviewCandidate).ToArray()
+                Candidates = manualCandidates.Select(ToSupplementalScrapeCandidate).ToArray()
             };
         }
 
@@ -4289,7 +4280,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             _statusLabel.Text = UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider);
-            pending = await EnrichPendingReviewPreviewsAsync(pending, reviewSettings);
+            pending = await EnrichSupplementalScrapePreviewsAsync(pending, reviewSettings);
         }
         finally { _statusLabel.Text = previousStatus; }
 
