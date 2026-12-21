@@ -60,12 +60,6 @@ public sealed class ManualGameSearchForm : Form
             DialogResult = DialogResult.Cancel,
             AutoSize = true
         };
-        var skipButton = new Button
-        {
-            Text = UiText.Get("PendingReview_Search_Skip"),
-            DialogResult = DialogResult.Retry,
-            AutoSize = true
-        };
         var searchButton = new Button
         {
             Text = UiText.Get("PendingReview_Search_Button"),
@@ -73,7 +67,6 @@ public sealed class ManualGameSearchForm : Form
         };
         searchButton.Click += (_, _) => AcceptSearch();
         buttons.Controls.Add(cancelButton);
-        buttons.Controls.Add(skipButton);
         buttons.Controls.Add(searchButton);
 
         Controls.Add(inputPanel);
