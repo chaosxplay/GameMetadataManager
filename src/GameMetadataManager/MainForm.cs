@@ -2885,7 +2885,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                                 GetScrapePlatformId(game), settings.ApiCredentials, batchCancellation.Token);
                             systemIds.Add(GetScrapePlatformId(game), systemId);
                         }
-                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        catch (Exception ex)
                         {
                             platformResolutionErrors[GetScrapePlatformId(game)] = ex.Message;
                             throw;
@@ -4136,7 +4136,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     candidates[index] = AddScreenshot(candidates[index],
                         new Dictionary<string, string> { ["screenshot"] = screenshot! });
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex)
                 {
                     Log(UiText.Format("PendingReview_Log_PreviewFailed",
                         pending.Provider, candidates[index].Name));
@@ -4162,7 +4162,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         candidates[index] = updated;
                         }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex)
                 {
                     Log(UiText.Format("PendingReview_Log_PreviewFailed",
                         pending.Provider, candidates[index].Name));
@@ -4195,7 +4195,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         candidates[index] = updated;
                         }
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex)
                 {
                     Log(UiText.Format("PendingReview_Log_PreviewFailed",
                         pending.Provider, candidates[index].Name));
@@ -4203,7 +4203,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             }
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex)
         {
             Log(UiText.Format("PendingReview_Log_PreviewFailed",
                 pending.Provider, pending.SearchTerm));
@@ -4262,7 +4262,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     manualCandidates = await SearchSupplementalCandidatesAsync(
                         pending, manualSearchTerm, reviewSettings);
                 }
-                catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
                     ShowMessage(this, UiText.Normalize(ex.Message),
