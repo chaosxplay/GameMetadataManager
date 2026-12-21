@@ -27,6 +27,14 @@ public sealed class CandidateScreenshotCacheTests
 
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0];
 
+    private sealed class TimeoutHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromException<HttpResponseMessage>(new TaskCanceledException("request timed out"));
+    }
+
+
     [Fact]
     public async Task CacheAsync_CopiesScreenshotIntoTemporaryDirectory()
     {
@@ -90,6 +98,51 @@ public sealed class CandidateScreenshotCacheTests
 
         Assert.Same(candidate, result[0]);
         Assert.Equal(0, requestCount);
+    }
+
+    [Fact]
+    public async Task CacheAsync_RemovesEveryRemoteScreenshotWhenCachingFails()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
+        using var cache = new CandidateScreenshotCache(root);
+        using var client = CreateClient(PngSignature, HttpStatusCode.NotFound);
+        var candidate = Candidate("https://example.test/first.png") with
+        {
+            MediaAssets =
+            [
+                new ScreenScraperMediaAsset("ss", "https://example.test/first.png", "", "", ""),
+                new ScreenScraperMediaAsset("screenshot", "https://example.test/second.png", "", "", "")
+            ]
+        };
+
+        var result = await cache.CacheAsync([candidate], client);
+
+        Assert.Empty(result[0].MediaAssets);
+    }
+
+    [Fact]
+    public async Task CacheAsync_TreatsRequestTimeoutAsUnavailablePreview()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
+        using var cache = new CandidateScreenshotCache(root);
+        using var client = new HttpClient(new TimeoutHandler());
+
+        var result = await cache.CacheAsync([Candidate("https://example.test/timeout.png")], client);
+
+        Assert.Empty(result[0].MediaAssets);
+    }
+
+    [Fact]
+    public async Task CacheAsync_PropagatesCallerCancellation()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
+        using var cache = new CandidateScreenshotCache(root);
+        using var client = CreateClient(PngSignature);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            cache.CacheAsync([Candidate("https://example.test/cancel.png")], client, cancellation.Token));
     }
 
     [Fact]
