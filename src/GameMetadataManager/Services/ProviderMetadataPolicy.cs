@@ -1,12 +1,29 @@
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Defines the representative standard fields used to determine whether a provider
-/// has supplied usable basic game metadata. The same rule is used before export and
-/// when reloading a provider gamelist.
+/// Defines the provider metadata inclusion and presence rules used by scraping
+/// and gamelist persistence.
 /// </summary>
 public static class ProviderMetadataPolicy
 {
+    private static readonly HashSet<string> DefaultMetadataExcludedProviders =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            "GitHub Raw",
+            "GameTDB",
+            "SteamGridDB"
+        };
+
+    public static bool ShouldIncludeMetadata(
+        string provider,
+        IReadOnlyDictionary<string, List<string>> sourceDataCategories)
+    {
+        if (sourceDataCategories.TryGetValue(provider, out var categories))
+            return categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
+
+        return !DefaultMetadataExcludedProviders.Contains(provider);
+    }
+
     public static bool HasMetadataContent(
         string? description, string? developer, string? publisher) =>
         !string.IsNullOrWhiteSpace(description) ||
