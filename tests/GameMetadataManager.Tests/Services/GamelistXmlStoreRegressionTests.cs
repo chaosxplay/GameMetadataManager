@@ -33,6 +33,39 @@ public sealed class GamelistXmlStoreRegressionTests
     }
 
     [Fact]
+    public async Task LoadAsync_ResolvesLegacyMediaPathsRelativeToProviderWorkspace()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "arcade", "cps1", "GameB.zip");
+        var providerDirectory = Path.Combine(temp.Path, "GameData", "arcade", "ScreenScraper");
+        var mediaPath = Path.Combine(providerDirectory, "covers", "cps1", "GameB.png");
+        var xmlPath = Path.Combine(providerDirectory, "gamelist.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(mediaPath)!);
+        await File.WriteAllTextAsync(xmlPath, """
+            <gameList>
+              <game>
+                <path>./arcade/cps1/GameB.zip</path>
+                <name>Legacy Arcade Game</name>
+                <image>./covers/cps1/GameB.png</image>
+                <manual>./manuals/cps1/GameB.pdf</manual>
+              </game>
+            </gameList>
+            """);
+
+        var game = Assert.Single(await new GamelistXmlStore().LoadAsync(
+            xmlPath, romRootPath: romRoot));
+
+        Assert.Equal(Path.GetFullPath(romPath), game.RomPath);
+        Assert.Equal("arcade", game.PlatformId);
+        Assert.Equal(Path.GetFullPath(mediaPath), game.Media["image"]);
+        Assert.Equal(
+            Path.GetFullPath(Path.Combine(providerDirectory, "manuals", "cps1", "GameB.pdf")),
+            game.Media["manual"]);
+    }
+
+    [Fact]
     public async Task LoadAsync_RejectsUnexpectedRootElement()
     {
         using var temp = new TemporaryDirectory();
