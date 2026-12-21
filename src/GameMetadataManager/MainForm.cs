@@ -3285,35 +3285,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
     }
 
-    private bool IsProviderGamelistPath(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path)) return false;
-        var fullPath = Path.GetFullPath(path);
-        string[] providers =
-        [
-            "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw",
-            "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB"
-        ];
-        foreach (var platform in PlatformDefinition.All)
-        foreach (var provider in providers)
-        {
-            var providerPath = AppPaths.GetGamelistPath(platform.Id, provider);
-            if (Path.GetFullPath(providerPath).Equals(fullPath, StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-
-        var currentDataFolder = GetGameDataFolderName();
-        if (!string.IsNullOrWhiteSpace(currentDataFolder))
-        {
-            foreach (var provider in providers)
-            {
-                var providerPath = AppPaths.GetGamelistPath(currentDataFolder, provider);
-                if (Path.GetFullPath(providerPath).Equals(fullPath, StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-        }
-        return false;
-    }
+    private bool IsProviderGamelistPath(string? path) =>
+        ProviderGamelistPathPolicy.IsProviderGamelistPath(
+            path,
+            PlatformDefinition.All.Select(platform => platform.Id),
+            GetGameDataFolderName());
 
     private async Task<bool> PrepareProviderWorkspaceAsync(string provider)
     {
