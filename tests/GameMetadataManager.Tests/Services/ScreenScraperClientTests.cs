@@ -180,6 +180,62 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task GetUserQuotaAsync_MapsQuotaCountersAndEncodesMemberCredentials()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "response":{"ssuser":{
+                    "maxrequestsperdmin":"6",
+                    "maxrequestsperday":20000,
+                    "maxrequestskoperday":"invalid",
+                    "requeststoday":123,
+                    "requestskotoday":-5,
+                    "maxthreads":"6"
+                  }}
+                }
+                """));
+        });
+
+        var quota = await client.GetUserQuotaAsync(Credentials);
+
+        Assert.Equal(6, quota.MaxRequestsPerMinute);
+        Assert.Equal(20000, quota.MaxRequestsPerDay);
+        Assert.Equal(0, quota.MaxFailedRequestsPerDay);
+        Assert.Equal(123, quota.RequestsToday);
+        Assert.Equal(0, quota.FailedRequestsToday);
+        Assert.Equal(6, quota.MaxThreads);
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/api2/ssuserInfos.php", capturedRequest!.RequestUri!.AbsolutePath);
+        Assert.Contains("ssid=member%20%26%20name", capturedRequest.RequestUri.Query);
+        Assert.Contains("sspassword=member%20password", capturedRequest.RequestUri.Query);
+    }
+
+    [Fact]
+    public async Task GetUserQuotaAsync_RequiresMemberCredentialsBeforeSendingRequest()
+    {
+        var requestCount = 0;
+        var developerCredentials = new Dictionary<string, string>
+        {
+            ["ScreenScraper.DeveloperId"] = "test-developer",
+            ["ScreenScraper.DeveloperPassword"] = "test-developer-password"
+        };
+        using var client = CreateClient((_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(JsonResponse("{}"));
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.GetUserQuotaAsync(developerCredentials));
+
+        Assert.Equal(0, requestCount);
+    }
+
+    [Fact]
     public async Task GetSystemsAsync_ParsesSystemEntriesAndAlternateNames()
     {
         using var client = CreateClient((_, _) =>
