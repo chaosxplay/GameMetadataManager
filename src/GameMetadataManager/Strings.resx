@@ -932,6 +932,7 @@
   
   
   <data name="Button_FuzzySearch" xml:space="preserve"><value>模糊搜索</value></data>
+  <data name="Button_RefineSearch" xml:space="preserve"><value>修改关键词</value></data>
   <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>模糊搜索：选择 {0} 候选</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>游戏名称</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>国家/地区版本</value></data>
