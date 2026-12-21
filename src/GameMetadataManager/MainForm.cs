@@ -4008,9 +4008,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         .ToArray();
 
     private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesAsync(
-        SupplementalScrapeRequest pending, string searchTerm, AppSettings settings)
+        SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
+        CancellationToken cancellationToken)
     {
-        var cancellationToken = CancellationToken.None;
         switch (pending.Provider)
         {
             case "ScreenScraper":
@@ -4101,7 +4101,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private async Task<SupplementalScrapeRequest> EnrichSupplementalScrapePreviewsAsync(
-        SupplementalScrapeRequest pending, AppSettings settings)
+        SupplementalScrapeRequest pending, AppSettings settings, CancellationToken cancellationToken)
     {
         var candidates = pending.Candidates.ToArray();
 
@@ -4132,12 +4132,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
                     try
                     {
-                        var images = await client.GetImagesAsync(candidates[index].Id);
+                        var images = await client.GetImagesAsync(candidates[index].Id, cancellationToken);
                         var screenshot = images.FirstOrDefault(image =>
                             image.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase))?.Url;
                         if (!IsHttpImageUrl(screenshot ?? "")) continue;
                         candidates[index] = AddScreenshot(candidates[index],
                             new Dictionary<string, string> { ["screenshot"] = screenshot! });
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
                     }
                     catch (Exception)
                     {
@@ -4156,11 +4160,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     try
                     {
                         var detail = pending.Provider.Equals("Steam", StringComparison.OrdinalIgnoreCase)
-                            ? await client.GetSteamGameAsync(candidates[index].Id)
-                            : await client.GetGogGameAsync(candidates[index].Id);
+                            ? await client.GetSteamGameAsync(candidates[index].Id, cancellationToken)
+                            : await client.GetGogGameAsync(candidates[index].Id, cancellationToken);
                         if (detail is null) continue;
 
                         candidates[index] = AddScreenshot(candidates[index], detail.MediaUrls);
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
                     }
                     catch (Exception)
                     {
@@ -4180,16 +4188,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     try
                     {
                         var matches = await client.SearchGamesAsync(
-                            candidates[index].Name, pending.PlatformId);
+                            candidates[index].Name, pending.PlatformId, cancellationToken);
                         var match = matches.FirstOrDefault(game =>
                             game.Id.Equals(candidates[index].Id, StringComparison.OrdinalIgnoreCase));
                         var platform = match?.Platforms.FirstOrDefault();
                         if (platform is null) continue;
 
-                        var detail = await client.GetGameAsync(match!.Id, platform.Id, platform.Name);
+                        var detail = await client.GetGameAsync(match!.Id, platform.Id, platform.Name, cancellationToken);
                         if (detail is null) continue;
 
                         candidates[index] = AddScreenshot(candidates[index], detail.MediaUrls);
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
                     }
                     catch (Exception)
                     {
@@ -4198,6 +4210,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
                 }
             }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception)
         {
@@ -4245,9 +4261,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         var request = new SupplementalScrapeRequest(
             game, provider, searchTerm, GetScrapePlatformId(game), []);
+        using var supplementalCancellation = new CancellationTokenSource();
+        _selectedScrapeCancellation = supplementalCancellation;
         try
         {
-            await SupplementalScrapeGameAsync(request);
+            await SupplementalScrapeGameAsync(request, supplementalCancellation.Token);
+        }
+        catch (OperationCanceledException) when (supplementalCancellation.IsCancellationRequested)
+        {
+            Log(UiText.Get("Legacy_0426"));
+            _statusLabel.Text = UiText.Get("Legacy_0603");
         }
         catch (Exception ex)
         {
@@ -4256,9 +4279,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 UiText.Format("PendingReview_Search_Title", provider),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
+        finally
+        {
+            _selectedScrapeCancellation = null;
+        }
     }
 
-    private async Task SupplementalScrapeGameAsync(SupplementalScrapeRequest pending)
+    private async Task SupplementalScrapeGameAsync(
+        SupplementalScrapeRequest pending, CancellationToken cancellationToken)
     {
         var reviewSettings = await _settingsStore.LoadAsync();
         if (pending.Candidates.Count == 0)
@@ -4275,7 +4303,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 {
                     SetBusy(true, UiText.Format("PendingReview_Status_Searching", pending.Provider));
                     manualCandidates = await SearchSupplementalCandidatesAsync(
-                        pending, manualSearchTerm, reviewSettings);
+                        pending, manualSearchTerm, reviewSettings, cancellationToken);
                 }
                 catch (Exception ex)
                 {
@@ -4318,7 +4346,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             SetBusy(true, UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider));
-            pending = await EnrichSupplementalScrapePreviewsAsync(pending, reviewSettings);
+            pending = await EnrichSupplementalScrapePreviewsAsync(pending, reviewSettings, cancellationToken);
         }
         finally
         {
@@ -4341,7 +4369,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             SetBusy(true, UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider));
-            candidates = (await screenshotCache.CacheAsync(candidates, screenshotHttp)).ToArray();
+            candidates = (await screenshotCache.CacheAsync(candidates, screenshotHttp, cancellationToken)).ToArray();
         }
         finally
         {
@@ -4387,14 +4415,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             finally { _isSwitchingScrapeProvider = false; }
 
             SetBusy(true, UiText.Format("PendingReview_Status_Applying", pending.Game.Name));
+            var metadataApplied = false;
             try
             {
                 using var client = new ScreenScraperClient(reviewSettings);
                 ApplyScreenScraperResult(pending.Game, selectedGameForScrape,
                     pending.PlatformId, reviewSettings);
-                await DownloadConfiguredMediaAsync(pending.Game, reviewSettings, client, CancellationToken.None);
+                metadataApplied = true;
+                await DownloadConfiguredMediaAsync(pending.Game, reviewSettings, client, cancellationToken);
                 RefreshGameRows();
                 await PromptSavePlatformGamelistAsync(1);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                RefreshGameRows();
+                if (metadataApplied)
+                    await PromptSavePlatformGamelistAsync(1);
+                throw;
             }
             finally
             {
@@ -4419,7 +4456,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _manualReviewSelections[reviewKey] = selectedCandidate.Id;
             _manualReviewSearchTerms[reviewKey] = pending.SearchTerm;
             await LookupSelectedWithExternalProviderAsync(
-                [pending.Game], pending.Provider, CancellationToken.None);
+                [pending.Game], pending.Provider, cancellationToken);
             _manualReviewApplied.Remove(reviewKey);
         }
         finally
