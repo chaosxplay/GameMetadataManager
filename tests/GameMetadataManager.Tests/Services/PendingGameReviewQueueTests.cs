@@ -78,14 +78,29 @@ public sealed class PendingGameReviewQueueTests
     }
 
     [Fact]
-    public void Enqueue_RejectsEmptyCandidateSetAndInvalidIdentity()
+    public void Enqueue_RetainsNoCandidateSearchForSecondStage()
     {
         var queue = new PendingGameReviewQueue();
+        var item = queue.Enqueue(CreateGame("rom-1"), "IGDB", "Unmatched Title", "arcade", []);
 
-        Assert.Null(queue.Enqueue(CreateGame("rom-1"), "IGDB", "Test Game", "arcade", []));
-        Assert.Null(queue.Enqueue(CreateGame("rom-1"), "", "Test Game", "arcade",
+        Assert.NotNull(item);
+        Assert.Empty(item!.Candidates);
+        Assert.Equal(1, queue.Count);
+        Assert.Null(queue.Enqueue(CreateGame("rom-2"), "", "Test Game", "arcade",
             [Candidate("1", "Test Game")]));
-        Assert.Equal(0, queue.Count);
+    }
+
+    [Fact]
+    public void UpdateCandidates_CanRetainEmptyResultsAndUpdateSearchTerm()
+    {
+        var queue = new PendingGameReviewQueue();
+        var item = queue.Enqueue(CreateGame("rom-1"), "IGDB", "Original Title", "arcade",
+            [Candidate("1", "Old Candidate")]);
+
+        Assert.True(queue.UpdateCandidates(item!.ReviewId, [], "Revised Search"));
+        Assert.True(queue.TryGet(item.ReviewId, out var refreshed));
+        Assert.Empty(refreshed!.Candidates);
+        Assert.Equal("Revised Search", refreshed.SearchTerm);
     }
 
     [Fact]
