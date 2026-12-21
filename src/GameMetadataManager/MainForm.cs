@@ -4293,6 +4293,41 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         var reviewSettings = await _settingsStore.LoadAsync();
+        if (pending.Candidates.Count == 0)
+        {
+            using var searchForm = new ManualGameSearchForm(pending.Provider, pending.SearchTerm);
+            if (searchForm.ShowDialog(this) != DialogResult.OK) return;
+            var manualSearchTerm = searchForm.SearchTerm;
+            var previousSearchStatus = _statusLabel.Text;
+            IReadOnlyList<ScreenScraperGame> manualCandidates;
+            try
+            {
+                _statusLabel.Text = UiText.Format("PendingReview_Status_Searching", pending.Provider);
+                manualCandidates = await SearchManualReviewCandidatesAsync(
+                    pending, manualSearchTerm, reviewSettings);
+            }
+            finally { _statusLabel.Text = previousSearchStatus; }
+
+            if (manualCandidates.Count == 0)
+            {
+                _pendingReviewQueue.UpdateCandidates(pending.ReviewId, [], manualSearchTerm);
+                if (_pendingReviewQueue.TryGet(pending.ReviewId, out var noResultsItem) &&
+                    noResultsItem is not null)
+                    pending = noResultsItem;
+                ShowMessage(this, UiText.Format("PendingReview_Search_NoResults", pending.Provider),
+                    UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                RefreshPendingReviewButton();
+                return;
+            }
+
+            _pendingReviewQueue.UpdateCandidates(
+                pending.ReviewId, manualCandidates.Select(ToPendingReviewCandidate), manualSearchTerm);
+            if (_pendingReviewQueue.TryGet(pending.ReviewId, out var updatedPending) &&
+                updatedPending is not null)
+                pending = updatedPending;
+            RefreshPendingReviewButton();
+        }
+
         var previousStatus = _statusLabel.Text;
         try
         {
