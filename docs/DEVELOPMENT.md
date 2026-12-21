@@ -239,7 +239,7 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 4. **候选检索**：使用有界的前缀或有意义的标题词检索，不只依赖完整标题开头的少量字符。
 5. **统一评分与排序**：对候选标题和别名进行相似度评分。
 6. **第一阶段自动决策**：只有恰好一个候选的规范化标题/别名与搜索标题精确相等时才自动采用。仅模糊相似、多个精确候选（包括不同地区记录）以及无法唯一确定的情况都不自动选择。
-7. **第二阶段补充刮削**：第一阶段不会保存未匹配或有歧义的任务。用户在目标游戏右键菜单主动选择「补充刮削」，可修改默认 ROM 文件名并重新搜索；候选显示名称、地区、语言、发行日期及一张截图。截图只写入本次操作的临时缓存，补充刮削结束后清理。无候选时返回搜索窗口修改关键词重试；用户确认候选后才执行该来源的资料获取流程。
+7. **第二阶段补充刮削**：第一阶段不会保存未匹配或有歧义的任务。用户在「列表编辑」页选中目标游戏并打开右键菜单，主动选择「补充刮削」，可修改默认 ROM 文件名并重新搜索；候选显示名称、地区、语言、发行日期及一张截图。截图只写入本次操作的临时缓存，补充刮削结束后清理。无候选时返回搜索窗口修改关键词重试；用户确认候选后才执行该来源的资料获取流程。
 8. **诊断记录**：记录匹配路径、命中标题、分数、跳过结果及必要的搜索摘要；不建立未匹配游戏的后台待处理队列。
 
 ### 5.2 标题规范化注意事项
@@ -1162,7 +1162,7 @@ Initial coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
 - `GameMatchDecisionPolicy`: shared first-stage decision policy; automatically selects only one normalized exact-title candidate. No candidates, fuzzy-only candidates, and multiple exact candidates are skipped without retaining pending work.
-- Second-stage supplemental scraping is started explicitly from the selected game's context menu. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name/region/language/release date and one screenshot, then confirm before metadata is applied.
+- Second-stage supplemental scraping is started explicitly by right-clicking a selected game in the Game List editor and choosing **Supplemental scrape**. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name/region/language/release date and one screenshot, then confirm before metadata is applied.
 - Candidate screenshots are downloaded into an operation-scoped temporary directory, validated, and deleted when supplemental scraping finishes. ScreenScraper and IGDB reuse search-result screenshots; TheGamesDB, MobyGames, Steam, and GOG fetch screenshots on demand through the configured proxy. SteamGridDB autocomplete may not provide gameplay screenshots.
 - `CandidateScreenshotCache`: validates supported image signatures and size limits, tolerates per-candidate network/image failures, and removes the operation cache directory on disposal.
 - `RegionVersionPriority`: region alias normalization, default/custom ordering, invalid/duplicate entry cleanup, and provider-specific preference isolation.
