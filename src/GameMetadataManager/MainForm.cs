@@ -4069,8 +4069,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return candidate with { MediaUrls = updatedMedia };
         }
 
-        if (pending.Provider.Equals("TheGamesDB", StringComparison.OrdinalIgnoreCase))
+        try
         {
+            if (pending.Provider.Equals("TheGamesDB", StringComparison.OrdinalIgnoreCase))
+            {
             using var client = new TheGamesDbClient(settings);
             for (var index = 0; index < Math.Min(candidates.Length, 8); index++)
             {
@@ -4152,6 +4154,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         pending.Provider, candidates[index].Name));
                 }
             }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log(UiText.Format("PendingReview_Log_PreviewFailed",
+                pending.Provider, pending.SearchTerm));
         }
 
         if (!changed || !_pendingReviewQueue.UpdateCandidates(pending.ReviewId, candidates))
