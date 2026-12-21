@@ -3975,7 +3975,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private static string BuildManualReviewKey(string gameId, string provider) =>
-        gameId + "\\u001f" + provider;
+        gameId + "\u001f" + provider;
 
     private static bool IsHttpImageUrl(string value) =>
         Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
