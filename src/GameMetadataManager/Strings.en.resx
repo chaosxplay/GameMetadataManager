@@ -1461,4 +1461,10 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PlatformCategory_OtherConsoles" xml:space="preserve"><value>Other Game Consoles</value></data>
   <data name="PlatformCategory_Computers" xml:space="preserve"><value>Computers and Computing Platforms</value></data>
   <data name="PlatformCategory_OtherEmerging" xml:space="preserve"><value>Other and Emerging Platforms</value></data>
+  <data name="PendingReview_Button_Count" xml:space="preserve"><value>Manual review ({0})</value></data>
+  <data name="PendingReview_Empty" xml:space="preserve"><value>There are no games waiting for manual review.</value></data>
+  <data name="PendingReview_Log_Queued" xml:space="preserve"><value>Queued {0} game “{1}” for manual review with {2} candidates.</value></data>
+  <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} manually confirmed match: {1} → {2}</value></data>
+  <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} could not retrieve the selected review candidate again: {1}</value></data>
+  <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>Metadata source “{0}” is currently unavailable for review.</value></data>
 </root>
