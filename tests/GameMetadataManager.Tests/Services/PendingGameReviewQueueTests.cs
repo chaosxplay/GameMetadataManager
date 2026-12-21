@@ -108,6 +108,24 @@ public sealed class PendingGameReviewQueueTests
     }
 
     [Fact]
+    public void UpdateCandidates_ReplacesCandidateSnapshotForExistingTask()
+    {
+        var queue = new PendingGameReviewQueue();
+        var item = queue.Enqueue(CreateGame("rom-1"), "Steam", "Test Game", "windows",
+            [Candidate("1", "Test Game")]);
+        var updated = Candidate("1", "Test Game") with
+        {
+            MediaUrls = new Dictionary<string, string> { ["screenshot"] = "https://example.test/shot.png" }
+        };
+
+        Assert.True(queue.UpdateCandidates(item!.ReviewId, [updated]));
+        Assert.True(queue.TryGet(item.ReviewId, out var refreshed));
+        Assert.Equal("https://example.test/shot.png", refreshed!.Candidates[0].MediaUrls["screenshot"]);
+        Assert.False(queue.UpdateCandidates("missing", [updated]));
+        Assert.False(queue.UpdateCandidates(item.ReviewId, []));
+    }
+
+    [Fact]
     public void Clear_RemovesAllQueuedTasks()
     {
         var queue = new PendingGameReviewQueue();
