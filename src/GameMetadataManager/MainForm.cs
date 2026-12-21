@@ -3437,8 +3437,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         {
                             var game = selectedGames[index];
                             var platformId = GetScrapePlatformId(game);
+                            var searchTerm = _manualReviewSearchTerms.TryGetValue(
+                                BuildManualReviewKey(game.Id, provider), out var manualTerm)
+                                ? manualTerm : GetExternalSearchTerm(game);
                             igdbCandidatesByGame[index] = await SearchProviderCandidatesAsync(
-                                game, GetExternalSearchTerm(game), platformId,
+                                game, searchTerm, platformId,
                                 (term, ct) => igdb!.SearchGamesAsync(term, platformId, ct),
                                 candidate => candidate.Id, candidate => candidate.Name, token);
                         }
@@ -3454,7 +3457,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 try
                 {
                     var platformId = GetScrapePlatformId(game);
-                    var searchTerm = GetExternalSearchTerm(game);
+                    var searchTerm = _manualReviewSearchTerms.TryGetValue(
+                        BuildManualReviewKey(game.Id, provider), out var manualTerm)
+                        ? manualTerm : GetExternalSearchTerm(game);
                     _statusLabel.Text = UiText.Format("ExternalScrape_Status_Game", provider, index + 1, selectedGames.Count, game.Name);
                     ExternalScrapeResult? result;
                     if (provider == "IGDB")
@@ -3564,6 +3569,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         IgdbClient? igdb, MobyGamesClient? moby, PcStoreClient? pcStore, LaunchBoxClient? launchBox, HttpClient mediaHttp,
         CancellationToken cancellationToken)
     {
+        if (_manualReviewSearchTerms.TryGetValue(
+                BuildManualReviewKey(original.Id, provider), out var manualSearchTerm))
+            searchTerm = manualSearchTerm;
+
         if (provider == "LaunchBox")
         {
             string? launchBoxSearchTitle = null;
@@ -4411,6 +4420,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 row.Checked = ReferenceEquals(row.Tag, pending.Game);
             _manualReviewApplied.Remove(reviewKey);
             _manualReviewSelections[reviewKey] = picker.SelectedGame.Id;
+            _manualReviewSearchTerms[reviewKey] = pending.SearchTerm;
             await LookupSelectedGamesAsync();
 
             if (_manualReviewApplied.Remove(reviewKey))
@@ -4419,6 +4429,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         finally
         {
             _manualReviewSelections.Remove(reviewKey);
+            _manualReviewSearchTerms.Remove(reviewKey);
             foreach (ListViewItem row in _romFilesList.Items)
                 row.Checked = row.Tag is GameMetadata game && checkedGames.Contains(game);
             RefreshPendingReviewButton();
