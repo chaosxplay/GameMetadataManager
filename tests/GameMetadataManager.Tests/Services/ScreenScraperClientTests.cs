@@ -501,6 +501,83 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task LookupGameAsync_DoesNotAutoSelectAmbiguousExactFilenameResults()
+    {
+        var romPath = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-Ambiguous-" + Guid.NewGuid().ToString("N") + ".zip");
+        await File.WriteAllBytesAsync(romPath, new byte[] { 2, 4, 6, 8 });
+        using var client = CreateClient((request, _) =>
+        {
+            if (request.RequestUri!.AbsolutePath.EndsWith("jeuInfos.php", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"jeux":[
+                    {"id":1234,"noms":[{"langue":"en","text":"Metal Slug"}],"region":"us"},
+                    {"id":5678,"noms":[{"langue":"en","text":"Metal Slug"}],"region":"jp"}
+                  ]}
+                }
+                """));
+        });
+        var game = new GameMetadata
+        {
+            RomPath = romPath,
+            FileName = "Metal Slug.zip",
+            Name = "Metal Slug",
+            PlatformId = "fc"
+        };
+
+        try
+        {
+            var result = await client.LookupGameAsync(Credentials, game, "1");
+            Assert.Null(result);
+        }
+        finally
+        {
+            if (File.Exists(romPath)) File.Delete(romPath);
+        }
+    }
+
+    [Fact]
+    public async Task LookupGameAsync_DefersFuzzyOnlyFilenameCandidate()
+    {
+        var romPath = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-Fuzzy-" + Guid.NewGuid().ToString("N") + ".zip");
+        await File.WriteAllBytesAsync(romPath, new byte[] { 2, 4, 6, 8 });
+        using var client = CreateClient((request, _) =>
+        {
+            if (request.RequestUri!.AbsolutePath.EndsWith("jeuInfos.php", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"jeux":[
+                    {"id":1234,"noms":[{"langue":"en","text":"Metal Slug X"}]}
+                  ]}
+                }
+                """));
+        });
+        var game = new GameMetadata
+        {
+            RomPath = romPath,
+            FileName = "Metal Slug.zip",
+            Name = "Metal Slug",
+            PlatformId = "fc"
+        };
+
+        try
+        {
+            var result = await client.LookupGameAsync(Credentials, game, "1");
+            Assert.Null(result);
+        }
+        finally
+        {
+            if (File.Exists(romPath)) File.Delete(romPath);
+        }
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_HonorsCancellationBeforeSendingRequest()
     {
         var requestCount = 0;

@@ -288,34 +288,22 @@ public sealed class ScreenScraperClient : IDisposable
                 if (seen.Add(candidate.Id)) candidates.Add(candidate);
         }
 
-        candidates = GameNameMatcher.FilterPlausibleCandidates(
+        var decision = GameMatchDecisionPolicy.Evaluate(
             candidates, terms, raw,
             candidate => candidate.Name,
-            candidate => candidate.AlternateNames).ToList();
-        if (candidates.Count == 0) return null;
-
-        var ranked = candidates.Select(candidate =>
-        {
-            var names = candidate.AlternateNames.Append(candidate.Name)
-                .Where(name => !string.IsNullOrWhiteSpace(name)).ToArray();
-            var bestName = names.Select(name => (Name: name,
-                    Score: GameNameMatcher.ScoreBest(terms, [name])))
-                .OrderByDescending(item => item.Score)
-                .FirstOrDefault();
-            return (Game: candidate, Score: bestName.Score, MatchedTitle: bestName.Name,
-                RegionRank: RegionVersionPriority.GetRank(_settings, "ScreenScraper", candidate.CountryVersion));
-        }).OrderBy(item => item.RegionRank).ThenByDescending(item => item.Score).ToArray();
-
-        if (ranked.Length == 0 || ranked[0].Score < 0.84) return null;
-        if (ranked.Length > 1 && ranked[0].RegionRank == ranked[1].RegionRank &&
-            ranked[0].Score - ranked[1].Score < 0.08)
+            candidate => candidate.AlternateNames);
+        if (decision.Kind != GameMatchDecisionKind.UniqueExactMatch ||
+            decision.Selected is null)
             return null;
-        return ranked[0].Game with
+
+        var selected = decision.Selected;
+        return selected.Candidate with
         {
             MatchMethod = GameMetadataManager.UiText.Get("Legacy_0809"),
-            MatchedTitle = ranked[0].MatchedTitle ?? "",
-            MatchScore = ranked[0].Score,
-            RunnerUpScore = ranked.Length > 1 ? ranked[1].Score : 0d
+            MatchedTitle = selected.MatchedTitle,
+            MatchScore = selected.Score,
+            RunnerUpScore = decision.RankedCandidates.Count > 1
+                ? decision.RankedCandidates[1].Score : 0d
         };
     }
 

@@ -12,6 +12,12 @@ public sealed class GameMatchSelectionForm : Form
         GridLines = true,
         MultiSelect = false
     };
+    private readonly PictureBox _preview = new()
+    {
+        Dock = DockStyle.Fill,
+        SizeMode = PictureBoxSizeMode.Zoom,
+        BackColor = Color.FromArgb(32, 32, 32)
+    };
     private readonly Button _acceptButton = new()
     {
         Text = UiText.Get("Dialog_MatchSelection_Accept"),
@@ -19,18 +25,26 @@ public sealed class GameMatchSelectionForm : Form
         AutoSize = true,
         Enabled = false
     };
+    private readonly HttpClient _previewClient;
+    private readonly bool _ownsPreviewClient;
+    private CancellationTokenSource? _previewCancellation;
 
     public ScreenScraperGame? SelectedGame =>
         _results.SelectedItems.Count > 0
             ? _results.SelectedItems[0].Tag as ScreenScraperGame
             : null;
 
-    public GameMatchSelectionForm(IReadOnlyList<ScreenScraperGame> games, string searchTerm, string provider = "ScreenScraper")
+    public GameMatchSelectionForm(
+        IReadOnlyList<ScreenScraperGame> games, string searchTerm,
+        string provider = "ScreenScraper", HttpClient? previewHttpClient = null)
     {
+        _ownsPreviewClient = previewHttpClient is null;
+        _previewClient = previewHttpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+
         Text = UiText.Format("Dialog_MatchSelection_Title", provider);
         StartPosition = FormStartPosition.CenterParent;
-        MinimumSize = new Size(820, 420);
-        Size = new Size(1050, 560);
+        MinimumSize = new Size(900, 460);
+        Size = new Size(1120, 620);
         Font = new Font("Microsoft YaHei UI", 9F);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_GameName"), 300);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Country"), 150);
@@ -44,13 +58,27 @@ public sealed class GameMatchSelectionForm : Form
             item.SubItems.Add(game.ReleaseDate);
             _results.Items.Add(item);
         }
-        _results.SelectedIndexChanged += (_, _) => _acceptButton.Enabled = _results.SelectedItems.Count > 0;
+        _results.SelectedIndexChanged += async (_, _) => await LoadSelectedPreviewAsync();
         _results.DoubleClick += (_, _) => AcceptSelection();
+
         var heading = new Label
         {
             Dock = DockStyle.Top, Height = 42, Padding = new Padding(10, 12, 8, 4),
             Text = UiText.Format("Dialog_MatchSelection_Heading", searchTerm, games.Count), AutoEllipsis = true
         };
+        var split = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Size = new Size(1100, 520),
+            Orientation = Orientation.Vertical,
+            SplitterWidth = 6,
+            Panel1MinSize = 520,
+            Panel2MinSize = 250,
+            SplitterDistance = 680
+        };
+        split.Panel1.Controls.Add(_results);
+        split.Panel2.Controls.Add(_preview);
+
         var buttons = new FlowLayoutPanel
         {
             Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.RightToLeft,
@@ -60,11 +88,59 @@ public sealed class GameMatchSelectionForm : Form
         var cancelButton = new Button { Text = UiText.Get("Dialog_MatchSelection_Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true };
         buttons.Controls.Add(cancelButton);
         buttons.Controls.Add(_acceptButton);
-        Controls.Add(_results);
+        Controls.Add(split);
         Controls.Add(buttons);
         Controls.Add(heading);
         AcceptButton = _acceptButton;
         CancelButton = cancelButton;
+        FormClosed += (_, _) =>
+        {
+            _previewCancellation?.Cancel();
+            _previewCancellation?.Dispose();
+            _preview.Image?.Dispose();
+            _preview.Image = null;
+            if (_ownsPreviewClient) _previewClient.Dispose();
+        };
+    }
+
+    private async Task LoadSelectedPreviewAsync()
+    {
+        var selected = SelectedGame;
+        var screenshot = selected?.MediaAssets.FirstOrDefault(asset =>
+            (asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
+             asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase)) &&
+            Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
+            uri is not null && (uri.Scheme == "http" || uri.Scheme == "https"));
+
+        _previewCancellation?.Cancel();
+        _previewCancellation?.Dispose();
+        _previewCancellation = null;
+        var previousImage = _preview.Image;
+        _preview.Image = null;
+        previousImage?.Dispose();
+        if (screenshot is null || IsDisposed) return;
+
+        var cancellation = new CancellationTokenSource();
+        _previewCancellation = cancellation;
+        try
+        {
+            var bytes = await _previewClient.GetByteArrayAsync(screenshot.Url, cancellation.Token);
+            using var stream = new MemoryStream(bytes);
+            using var source = Image.FromStream(stream);
+            var image = new Bitmap(source);
+            if (cancellation.IsCancellationRequested || IsDisposed)
+            {
+                image.Dispose();
+                return;
+            }
+            previousImage = _preview.Image;
+            _preview.Image = image;
+            previousImage?.Dispose();
+        }
+        catch (OperationCanceledException) { }
+        catch (HttpRequestException) { }
+        catch (InvalidOperationException) { }
+        catch (ArgumentException) { }
     }
 
     private void AcceptSelection()
