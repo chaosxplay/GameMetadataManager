@@ -110,7 +110,6 @@ public sealed class GameMatchDecisionPolicyTests
         Assert.Equal(GameMatchDecisionKind.NoCandidates, result.Kind);
         Assert.False(evaluated);
     }
-}
 
     [Fact]
     public void Evaluate_UsesNormalizedTitleEqualityForUniqueExactMatch()
