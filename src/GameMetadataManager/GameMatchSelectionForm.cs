@@ -107,7 +107,14 @@ public sealed class GameMatchSelectionForm : Form
         };
         _acceptButton.Click += (_, _) => AcceptSelection();
         var cancelButton = new Button { Text = UiText.Get("Dialog_MatchSelection_Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true };
+        var skipButton = new Button
+        {
+            Text = UiText.Get("PendingReview_Search_Skip"),
+            DialogResult = DialogResult.Retry,
+            AutoSize = true
+        };
         buttons.Controls.Add(cancelButton);
+        buttons.Controls.Add(skipButton);
         buttons.Controls.Add(_acceptButton);
         Controls.Add(split);
         Controls.Add(buttons);
