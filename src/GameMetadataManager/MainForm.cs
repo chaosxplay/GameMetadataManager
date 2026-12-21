@@ -242,12 +242,36 @@ public sealed class MainForm : Form
             }
             else _scrapeResultsPanel.Controls.Clear();
         };
+        var supplementalScrapeMenu = new ContextMenuStrip();
+        supplementalScrapeMenu.Items.Add(UiText.Get("ContextMenu_SupplementalScrape"), null,
+            async (_, _) => await StartSupplementalScrapeForSelectedGameAsync());
+        supplementalScrapeMenu.Opening += (_, e) =>
+        {
+            var hasSingleSelection = _romFilesList.SelectedItems.Count == 1 &&
+                                     _romFilesList.SelectedItems[0].Tag is GameMetadata;
+            foreach (ToolStripItem item in supplementalScrapeMenu.Items)
+                item.Enabled = hasSingleSelection;
+            if (!hasSingleSelection) e.Cancel = true;
+        };
+        _romFilesList.ContextMenuStrip = supplementalScrapeMenu;
+        _romFilesList.MouseDown += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Right) return;
+            var hit = _romFilesList.GetItemAt(e.X, e.Y);
+            if (hit is null)
+            {
+                _romFilesList.SelectedItems.Clear();
+                return;
+            }
+            _romFilesList.SelectedItems.Clear();
+            hit.Selected = true;
+            hit.Focused = true;
+        };
+
         var gameContextMenu = new ContextMenuStrip();
         gameContextMenu.Items.Add(UiText.Get("Legacy_0675"), null, (_, _) => RevealSelectedRom());
         gameContextMenu.Items.Add(UiText.Get("Legacy_0676"), null, (_, _) => OpenSelectedRomFolder());
         gameContextMenu.Items.Add(UiText.Get("Legacy_0677"), null, (_, _) => CopySelectedRomPath());
-        gameContextMenu.Items.Add(UiText.Get("ContextMenu_SupplementalScrape"), null,
-            async (_, _) => await StartSupplementalScrapeForSelectedGameAsync());
         gameContextMenu.Items.Add(new ToolStripSeparator());
         gameContextMenu.Items.Add(UiText.Get("Legacy_0678"), null, (_, _) => RemoveSelectedGame());
         gameContextMenu.Opening += (_, _) =>
@@ -4231,8 +4255,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     private async Task StartSupplementalScrapeForSelectedGameAsync()
     {
         if (_busyControlStates.Count > 0) return;
-        if (_gamesList.SelectedItems.Count != 1 ||
-            _gamesList.SelectedItems[0].Tag is not GameMetadata game)
+        if (_romFilesList.SelectedItems.Count != 1 ||
+            _romFilesList.SelectedItems[0].Tag is not GameMetadata game)
             return;
 
         if (!_games.Contains(game)) return;
