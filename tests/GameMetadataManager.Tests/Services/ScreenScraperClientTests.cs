@@ -399,7 +399,9 @@ public sealed class ScreenScraperClientTests
     [Fact]
     public async Task LookupGameAsync_UsesWholeArchiveHashesForExactHashMatch()
     {
-        var romPath = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-Lookup-" + Guid.NewGuid().ToString("N") + ".zip");
+        var romDirectory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-Lookup-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(romDirectory);
+        var romPath = Path.Combine(romDirectory, "Metal Slug.zip");
         try
         {
             await using (var file = File.Create(romPath))
@@ -426,7 +428,7 @@ public sealed class ScreenScraperClientTests
             var game = new GameMetadata
             {
                 RomPath = romPath,
-                FileName = "Metal Slug.zip",
+                FileName = Path.GetFileName(romPath),
                 Name = "Metal Slug",
                 PlatformId = "fc"
             };
@@ -448,7 +450,7 @@ public sealed class ScreenScraperClientTests
         }
         finally
         {
-            if (File.Exists(romPath)) File.Delete(romPath);
+            if (Directory.Exists(romDirectory)) Directory.Delete(romDirectory, recursive: true);
         }
     }
 
