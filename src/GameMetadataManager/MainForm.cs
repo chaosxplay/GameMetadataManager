@@ -4018,40 +4018,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
         CancellationToken cancellationToken)
     {
-        var searchTerms = GameNameMatcher.BuildFuzzySearchTerms(searchTerm);
-        var candidates = new List<ScreenScraperGame>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var term in searchTerms)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var matches = await SearchSupplementalCandidatesForTermAsync(
-                pending, term, settings, cancellationToken);
-            foreach (var candidate in matches)
-            {
-                var key = !string.IsNullOrWhiteSpace(candidate.Id)
-                    ? "id:" + candidate.Id.Trim()
-                    : "title:" + GameNameMatcher.NormalizeTitle(candidate.Name) + "|" +
-                      candidate.CountryVersion + "|" + candidate.LanguageVersion;
-                if (seen.Add(key)) candidates.Add(candidate);
-            }
-        }
-
-        // Manual fuzzy search is deliberately more permissive than automatic
-        // matching: retain provider results and rank them by token coverage so
-        // a single meaningful word can find a title containing several words.
-        return candidates
-            .Select((candidate, index) => new
-            {
-                Candidate = candidate,
-                Index = index,
-                Score = GameNameMatcher.ScoreFuzzySearch(
-                    searchTerm, candidate.AlternateNames.Append(candidate.Name))
-            })
-            .OrderByDescending(item => item.Score)
-            .ThenBy(item => item.Index)
-            .Select(item => item.Candidate)
-            .ToArray();
+        // Match ES-DE's REFINE SEARCH behavior: submit the user's current
+        // search string as-is. Do not fan it out into unrelated single-word
+        // searches; the user can refine the query and run it again.
+        cancellationToken.ThrowIfCancellationRequested();
+        return await SearchSupplementalCandidatesForTermAsync(
+            pending, searchTerm.Trim(), settings, cancellationToken);
     }
 
     private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesForTermAsync(
@@ -4063,8 +4035,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             case "ScreenScraper":
             {
                 using var client = new ScreenScraperClient(settings);
+                // ScreenScraper's systemeid parameter requires its numeric
+                // system ID, not GMM's unified platform key (for example "gba").
+                // Resolve the provider-specific ID before searching so results
+                // are scoped to the selected platform, as in ES-DE.
+                var screenScraperSystemId = await client.ResolveSystemIdAsync(
+                    pending.PlatformId, settings.ApiCredentials, cancellationToken);
                 return await client.SearchGamesAsync(
-                    settings.ApiCredentials, searchTerm, pending.PlatformId, cancellationToken);
+                    settings.ApiCredentials, searchTerm, screenScraperSystemId, cancellationToken);
             }
             case "TheGamesDB":
             {
