@@ -1616,7 +1616,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
                 }
 
-                _games.Clear();
+                _pendingReviewQueue.Clear();
+        RefreshPendingReviewButton();
+        _games.Clear();
                 _games.AddRange(loaded);
                 _originalMetadataValues.Clear();
                 _romFilesList.BeginUpdate();
@@ -1741,6 +1743,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _progressBar.Minimum = 0;
         _progressBar.Maximum = 100;
         _progressBar.Value = 0;
+        _pendingReviewQueue.Clear();
+        RefreshPendingReviewButton();
         _games.Clear();
         _gamesList.Items.Clear();
         _romFilesList.Items.Clear();
@@ -1993,7 +1997,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             var loaded = await _xmlStore.LoadAsync(dialog.FileName, romRootPath: _romRootFolder);
-            _games.Clear();
+            _pendingReviewQueue.Clear();
+        RefreshPendingReviewButton();
+        _games.Clear();
             _games.AddRange(loaded);
             _originalMetadataValues.Clear();
             SetCurrentGamelistPath(dialog.FileName);
@@ -2435,7 +2441,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     game.Source = existing.Source;
                 }
             }
-            _games.Clear();
+            _pendingReviewQueue.Clear();
+        RefreshPendingReviewButton();
+        _games.Clear();
             _games.AddRange(loaded);
             SetCurrentGamelistPath(dialog.FileName);
             _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
@@ -2780,6 +2788,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             UiText.Get("Legacy_0599"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (result != DialogResult.Yes) return;
         _games.Remove(game);
+        _pendingReviewQueue.RemoveForGame(game.Id);
+        RefreshPendingReviewButton();
         _metadataEditor.Controls.Clear();
         RefreshGameRows();
         _statusLabel.Text = UiText.Get("Legacy_0600") + game.Name + UiText.Get("Legacy_0711");
