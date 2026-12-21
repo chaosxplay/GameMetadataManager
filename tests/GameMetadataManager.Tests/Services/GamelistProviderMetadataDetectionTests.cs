@@ -62,6 +62,49 @@ public sealed class GamelistProviderMetadataDetectionTests
         Assert.True(games[0].HasProviderMetadata);
     }
 
+    [Fact]
+    public async Task ImportAsync_DetectsStandardMetadataButIgnoresNameOnlyAndMediaOnlyEntries()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        await File.WriteAllTextAsync(xmlPath, """
+            <gameList>
+              <game><path>./description.zip</path><name>Description</name><desc>Provider description</desc></game>
+              <game><path>./developer.zip</path><name>Developer</name><developer>Studio</developer></game>
+              <game><path>./publisher.zip</path><name>Publisher</name><publisher>Publisher</publisher></game>
+              <game><path>./name-only.zip</path><name>Name only</name></game>
+              <game><path>./media-only.zip</path><name>Media only</name><image>./covers/media-only.png</image></game>
+              <game><path>./blank-fields.zip</path><name>Blank fields</name><desc>  </desc><developer></developer><publisher /></game>
+            </gameList>
+            """);
+
+        var games = new[]
+        {
+            CreateGame(romRoot, "description.zip"),
+            CreateGame(romRoot, "developer.zip"),
+            CreateGame(romRoot, "publisher.zip"),
+            CreateGame(romRoot, "name-only.zip"),
+            CreateGame(romRoot, "media-only.zip"),
+            CreateGame(romRoot, "blank-fields.zip")
+        };
+
+        var imported = await new GamelistXmlStore().ImportAsync(
+            xmlPath, games, romRootPath: romRoot);
+
+        Assert.Equal(games.Length, imported);
+        Assert.Equal(new[] { true, true, true, false, false, false },
+            games.Select(game => game.HasProviderMetadata));
+        Assert.Contains("image", games[4].Media.Keys);
+    }
+
+    private static GameMetadata CreateGame(string romRoot, string fileName) => new()
+    {
+        RomPath = Path.Combine(romRoot, fileName),
+        FileName = fileName,
+        Name = Path.GetFileNameWithoutExtension(fileName)
+    };
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(
