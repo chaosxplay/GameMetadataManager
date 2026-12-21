@@ -4061,7 +4061,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 if (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var apiKey) ||
                     string.IsNullOrWhiteSpace(apiKey))
-                    return [];
+                    throw new InvalidOperationException(UiText.Get("PcStore_SteamGridDB_ApiKeyRequired"));
                 using var client = new PcStoreClient(settings);
                 var games = await client.SearchSteamGridGamesAsync(searchTerm, apiKey, cancellationToken);
                 return games.Select(game => new ScreenScraperGame(
@@ -4261,6 +4261,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     _statusLabel.Text = UiText.Format("PendingReview_Status_Searching", pending.Provider);
                     manualCandidates = await SearchSupplementalCandidatesAsync(
                         pending, manualSearchTerm, reviewSettings);
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    ShowMessage(this, UiText.Normalize(ex.Message),
+                        UiText.Format("PendingReview_Search_Title", pending.Provider),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
                 finally { _statusLabel.Text = previousSearchStatus; }
 
