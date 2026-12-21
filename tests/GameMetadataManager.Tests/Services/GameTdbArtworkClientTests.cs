@@ -134,6 +134,25 @@ public sealed class GameTdbArtworkClientTests
         Assert.Empty(handler.Requests);
     }
 
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_StopsRegionLookupWhenCancellationOccursAfterFirstRequest()
+    {
+        using var rom = new TemporaryRomFile(".nds", CreateNdsRom("ABCE"));
+        using var cancellation = new CancellationTokenSource();
+        using var handler = new RecordingHandler((_, _) =>
+        {
+            cancellation.Cancel();
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        });
+        using var http = new HttpClient(handler);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+                NewGame("nds", rom.Path), http, cancellation.Token));
+
+        Assert.Single(handler.Requests);
+    }
+
     private static GameMetadata NewGame(string platformId, string romPath) => new()
     {
         PlatformId = platformId,
