@@ -1480,4 +1480,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PendingReview_Search_Label" xml:space="preserve"><value>Game title or search term</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>Search</value></data>
   <data name="PendingReview_Search_Empty" xml:space="preserve"><value>Enter a search term.</value></data>
+  <data name="PendingReview_Status_Searching" xml:space="preserve"><value>Searching {0} again…</value></data>
+  <data name="PendingReview_Search_NoResults" xml:space="preserve"><value>No candidates were returned by {0}. The task remains queued so you can try another search term later.</value></data>
 </root>
