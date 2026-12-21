@@ -1,8 +1,7 @@
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Describes the first-stage outcome of provider-independent candidate ranking.
-/// A fuzzy or tied result is deliberately deferred to the second-stage review UI.
+/// Describes the outcome of provider-independent automatic candidate ranking.
 /// </summary>
 public enum GameMatchDecisionKind
 {
@@ -23,7 +22,7 @@ public sealed record GameMatchDecision<T>(
 /// <summary>
 /// Applies shared plausibility rules, then permits automatic selection only
 /// when exactly one provider candidate has a normalized exact-title match.
-/// All other plausible results are retained for explicit second-stage review.
+/// Other plausible results are not selected automatically.
 /// </summary>
 public static class GameMatchDecisionPolicy
 {
