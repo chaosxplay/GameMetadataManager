@@ -27,6 +27,28 @@ public sealed class RomScannerTests
             Path.Combine("cps1", "GameB.zip"), StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public async Task ScanAsync_PreservesRootAndNestedRomsWithTheSameFileName()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "GameB.zip");
+        WriteFile(temp.Path, Path.Combine("cps1", "GameB.zip"));
+
+        var games = await new RomScanner().ScanAsync(temp.Path, "arcade");
+
+        Assert.Equal(2, games.Count);
+        Assert.All(games, game =>
+        {
+            Assert.Equal("GameB.zip", game.FileName);
+            Assert.Equal("arcade", game.PlatformId);
+        });
+        Assert.Contains(games, game => Path.GetRelativePath(temp.Path, game.RomPath) == "GameB.zip");
+        Assert.Contains(games, game => Path.GetRelativePath(temp.Path, game.RomPath) ==
+            Path.Combine("cps1", "GameB.zip"));
+        Assert.Equal(2, games.Select(game => game.RomPath)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
     [Theory]
     [InlineData("media")]
     [InlineData("MEDIA")]
