@@ -3813,10 +3813,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     category.Equals("fanart", StringComparison.OrdinalIgnoreCase) ||
                     category.Equals("wheel", StringComparison.OrdinalIgnoreCase) ||
                     category.Equals("bezel", StringComparison.OrdinalIgnoreCase));
-            var result = await arcade!.LookupRomSetAsync(platformId,
-                string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
-                needsExtendedMedia, cancellationToken);
-            if (result is null && MameMachineIndex.TryGetMachine(
+            var hasManualSearchTerm = _manualReviewSearchTerms.ContainsKey(
+                BuildManualReviewKey(original.Id, provider));
+            var romSearchName = hasManualSearchTerm ? searchTerm :
+                (string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName);
+            var result = await arcade!.LookupRomSetAsync(
+                platformId, romSearchName, needsExtendedMedia, cancellationToken);
+            if (!hasManualSearchTerm && result is null && MameMachineIndex.TryGetMachine(
                     string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
                     out var mameMachine) &&
                 !string.IsNullOrWhiteSpace(mameMachine?.CloneOf))
