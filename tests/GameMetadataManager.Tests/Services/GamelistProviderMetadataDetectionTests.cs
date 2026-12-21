@@ -125,9 +125,12 @@ public sealed class GamelistProviderMetadataDetectionTests
     [InlineData("MobyGames", true)]
     [InlineData("Steam", true)]
     [InlineData("GOG", true)]
+    [InlineData("IGDB", true)]
+    [InlineData("MobyGames", true)]
     [InlineData("GitHub Raw", false)]
     [InlineData("GameTDB", false)]
     [InlineData("SteamGridDB", false)]
+    [InlineData("HFSDB", false)]
     public void ProviderMetadataPolicy_UsesExpectedDefaultsWhenNoCategoryIsSaved(
         string provider, bool expected)
     {
