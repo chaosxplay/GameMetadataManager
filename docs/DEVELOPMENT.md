@@ -259,7 +259,7 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 
 - 共享部分：标题规范化、候选生成、候选比较、模糊评分，以及“唯一规范化精确标题才自动选择”的第一阶段决策。
 - 来源专属部分：API 请求方式、平台 ID、哈希查找、服务端 autocomplete、文件名探测、媒体类别和资源索引。
-- 第一阶段的模糊候选与多个精确候选进入待复核队列；人工确认通过同一来源的重新检索/详情获取流程应用，不在批量刮削过程中阻塞弹窗。
+- 第一阶段没有候选、只有模糊候选或多个精确候选，都会跳过自动刮削并进入待复核队列；候选为空时，第二阶段允许用户修改搜索词并重新搜索。人工确认通过同一来源的重新检索/详情获取流程应用，不在批量刮削过程中阻塞弹窗。
 - 当前待复核队列保存在应用内存中，关闭程序后不会保留。ScreenScraper 和 IGDB 优先使用候选搜索结果自带截图；TheGamesDB、MobyGames、Steam 和 GOG 在打开复核窗口时按需补取候选截图，并通过用户配置的代理下载预览。SteamGridDB autocomplete 不提供游戏截图，因此该来源可能显示“无可用截图”。
 
 PR #58 明确补齐了 SteamGridDB 与 GitHub Raw 的共享评分路径：
@@ -1161,8 +1161,9 @@ Initial coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
 - `GameMatchDecisionPolicy`: shared first-stage decision policy; automatically selects only one normalized exact-title candidate. No plausible candidates produce NoCandidates; fuzzy-only or multiple exact candidates produce ManualReviewRequired for the second-stage review instead of opening a blocking picker during batch scraping.
+- First-stage searches with no candidates, fuzzy-only candidates, or multiple exact-title candidates are all deferred to the review queue. When no candidates were returned, the second stage lets the user edit the search term and query the same provider again before selecting a result.
 - The pending review queue is in-memory and is cleared when the ROM list is replaced. ScreenScraper and IGDB reuse screenshots returned with search candidates; TheGamesDB, MobyGames, Steam, and GOG fetch candidate screenshots on demand through the configured proxy. SteamGridDB autocomplete does not expose gameplay screenshots, so its candidates may have no screenshot preview.
-- `PendingGameReviewQueue`: provider/ROM-isolated in-memory review tasks; replacement of duplicate tasks, coexistence across providers, candidate-ID deduplication, invalid-task rejection, task/ROM removal, clearing on game-list resets, preview-media updates, and lookup by review ID.
+- `PendingGameReviewQueue`: provider/ROM-isolated in-memory review tasks; replacement of duplicate tasks, coexistence across providers, candidate-ID deduplication, empty-result tasks, search-term updates, invalid-identity rejection, task/ROM removal, clearing on game-list resets, preview-media updates, and lookup by review ID.
 - `RegionVersionPriority`: region alias normalization, default/custom ordering, invalid/duplicate entry cleanup, and provider-specific preference isolation.
 - `RomArchiveSupport`: ZIP platform inference, ambiguous-platform rejection, single-ROM filename detection, macOS metadata exclusion, entry-prefix reading, and cancellation.
 - `HashService`: known CRC32/MD5/SHA-1 values; single-ROM ZIP payload hashing, multi-ROM or unsupported-entry archive-container hashing, and exclusion of macOS metadata and nested ZIP entries.
