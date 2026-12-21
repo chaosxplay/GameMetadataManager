@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 using Xunit;
 
