@@ -261,6 +261,7 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 - 来源专属部分：API 请求方式、平台 ID、哈希查找、服务端 autocomplete、文件名探测、媒体类别和资源索引。
 - 正常刮削没有候选、只有模糊候选、存在多个精确候选或无法唯一确定时，均直接跳过，不弹出人工选择窗口，也不保留待处理任务。
 - 模糊搜索是独立的人工操作：用户在「资料刮削」页主动启动「模糊搜索」，仅处理当前选中的单个游戏和当前资料来源；无论此前是否执行过正常刮削，都可以直接使用。默认搜索词取 ROM 文件名，允许编辑后重搜；无候选时可修改关键词再次搜索。候选显示名称、地区、语言、发行日期及截图，确认后通过同一来源的详情获取流程应用。
+- 模糊搜索参考 ES-DE 的 REFINE SEARCH 交互：默认填入当前游戏名称，允许用户直接编辑关键词；查询时先搜索完整词组，再按有意义的单词分别查询，合并去重候选，并按关键词覆盖率排序。该宽松评分只用于人工候选排序，不改变正常刮削的严格自动匹配规则。
 - ScreenScraper 和 IGDB 优先使用候选搜索结果自带截图；TheGamesDB、MobyGames、Steam 和 GOG 按需补取候选截图。截图下载到本次操作独立的临时目录，窗口关闭并完成模糊搜索后自动清理；SteamGridDB autocomplete 不提供游戏截图时显示“无可用截图”。
 
 PR #58 明确补齐了 SteamGridDB 与 GitHub Raw 的共享评分路径：
@@ -1162,7 +1163,7 @@ Initial coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
 - `GameMatchDecisionPolicy`: shared automatic matching policy for normal scraping; automatically selects only one normalized exact-title candidate. No candidates, fuzzy-only candidates, multiple exact candidates, and otherwise ambiguous results are skipped without opening manual selection or retaining pending work.
-- Supplemental scraping is an independent manual matching action started from the **Metadata Scraping** page by selecting a game and choosing **Fuzzy search**. It can be used whether or not normal scraping has run. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name/region/language/release date and screenshots, then confirm before metadata is applied.
+- Fuzzy search is an independent manual matching action started from the **Metadata Scraping** page by selecting a game and choosing **Fuzzy Search**. It can be used whether or not normal scraping has run. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name/region/language/release date and screenshots, then confirm before metadata is applied.
 - Candidate screenshots are downloaded into an operation-scoped temporary directory, validated, and deleted when fuzzy search finishes. ScreenScraper and IGDB reuse search-result screenshots; TheGamesDB, MobyGames, Steam, and GOG fetch screenshots on demand through the configured proxy. SteamGridDB autocomplete may not provide gameplay screenshots.
 - `CandidateScreenshotCache`: validates supported image signatures and size limits, tolerates per-candidate network/image failures, and removes the operation cache directory on disposal.
 - `RegionVersionPriority`: region alias normalization, default/custom ordering, invalid/duplicate entry cleanup, and provider-specific preference isolation.
