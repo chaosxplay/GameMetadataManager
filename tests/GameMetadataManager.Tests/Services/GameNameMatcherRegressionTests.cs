@@ -110,4 +110,52 @@ public sealed class GameNameMatcherRegressionTests
     }
 
     private sealed record Candidate(string Title, IReadOnlyList<string> Aliases);
+
+    [Fact]
+    public void BuildFuzzySearchTerms_IncludesMeaningfulWordsFromTheWholeTitle()
+    {
+        var terms = GameNameMatcher.BuildFuzzySearchTerms(
+            "Inazuma Eleven GO 2: Chrono Stone");
+
+        Assert.Equal(
+            ["Inazuma Eleven GO 2: Chrono Stone", "Inazuma", "Eleven", "Chrono", "Stone"],
+            terms);
+    }
+
+    [Fact]
+    public void ScoreFuzzySearch_MatchesSingleWordInsideLongCandidateTitle()
+    {
+        var score = GameNameMatcher.ScoreFuzzySearch(
+            "Eleven",
+            ["Inazuma Eleven GO 2: Chrono Stone"]);
+
+        Assert.True(score >= 0.80, $"Expected a strong token match, got {score}.");
+    }
+
+    [Fact]
+    public void ScoreFuzzySearch_PrioritizesFullTitleMatchOverSingleWordOverlap()
+    {
+        var exact = GameNameMatcher.ScoreFuzzySearch(
+            "Inazuma Eleven GO 2: Chrono Stone",
+            ["Inazuma Eleven GO 2: Chrono Stone"]);
+        var partial = GameNameMatcher.ScoreFuzzySearch(
+            "Inazuma Eleven GO 2: Chrono Stone",
+            ["Inazuma Eleven"]);
+
+        Assert.True(exact > partial);
+    }
+
+    [Fact]
+    public void ScoreFuzzySearch_ReducesDifferentInstallmentWhenQuerySpecifiesNumber()
+    {
+        var exact = GameNameMatcher.ScoreFuzzySearch(
+            "SteamWorld Dig 2",
+            ["SteamWorld Dig 2"]);
+        var wrongInstallment = GameNameMatcher.ScoreFuzzySearch(
+            "SteamWorld Dig 2",
+            ["SteamWorld Dig"]);
+
+        Assert.True(exact > wrongInstallment);
+    }
+
 }
