@@ -1112,7 +1112,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 
 - `GameNameMatcher`：标题规范化、地区/语言发行标记清理、Unicode 兼容处理、续作编号识别、候选合理性、别名匹配及续作保护、无效候选过滤、搜索词生成（回退标题、ROM 文件名、单 ROM ZIP 内部文件名和游戏资料名）、别名去重和评分排序。
 - `GameMatchDecisionPolicy`：统一第一阶段匹配决策；仅当合理候选中存在唯一的规范化精确标题匹配时自动选择。无候选返回 NoCandidates；只有模糊匹配或多个精确候选时返回 ManualReviewRequired，交由第二阶段人工复核，不在批量刮削期间弹出选择窗口。
-- `PendingGameReviewQueue`：按 ROM 与资料来源隔离待复核任务；覆盖重复任务替换、不同来源并存、候选 ID 去重、无效任务拒绝、按任务/ROM 移除、游戏列表重置时清空、候选截图数据更新及任务查询。
+- `PendingGameReviewQueue`：按 ROM 与资料来源隔离待复核任务；覆盖重复任务替换、不同来源并存、候选 ID 去重、空候选任务保存与搜索词更新、无效身份拒绝、按任务/ROM 移除、游戏列表重置时清空、候选截图数据更新及任务查询。
 - `RegionVersionPriority`：地区别名归一化、默认/自定义优先级、重复与无效项目清理，以及不同资料来源之间的优先级隔离。
 - `RomArchiveSupport`：ZIP 内 ROM 平台识别、歧义平台拒绝、单 ROM 文件名识别、macOS 元数据排除、文件头读取及取消处理。
 - `HashService`：CRC32、MD5、SHA-1 已知值校验；单 ROM ZIP 按内部 ROM 内容计算，多 ROM 压缩包及无受支持 ROM 条目的压缩包按容器计算，并忽略 macOS 元数据和嵌套 ZIP 条目。
