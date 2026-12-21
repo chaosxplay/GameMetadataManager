@@ -929,13 +929,13 @@ Log location: </value></data>
   
   
   
-  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Select {0} match</value></data>
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Supplemental scrape: choose a {0} candidate</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>Game name</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>Country / region</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
   <data name="Dialog_MatchSelection_Column_Players" xml:space="preserve"><value>Players</value></data>
-  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>Use this match</value></data>
+  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>Select candidate</value></data>
   <data name="Dialog_MatchSelection_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Dialog_MatchSelection_Heading" xml:space="preserve"><value>The name search for “{0}” returned {1} candidates. Verify the game name, country/region, and language before selecting one.</value></data>
   <data name="Group_ChineseHelpers" xml:space="preserve"><value>Chinese-language helpers</value></data>
