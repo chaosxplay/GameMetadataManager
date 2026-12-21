@@ -71,4 +71,105 @@ public sealed class GameNameMatcherTests
         Assert.Equal(1, result.Score);
         Assert.Equal(0, result.RunnerUpScore);
     }
+
+    private sealed record Candidate(string PrimaryTitle, string[] Aliases);
+
+    [Fact]
+    public void FilterPlausibleCandidates_RetainsCandidateWhenAlternateTitleMatches()
+    {
+        var candidates = new[]
+        {
+            new Candidate("Zelda Adventure Collection", ["The Legend of Zelda: A Link to the Past"])
+        };
+
+        var result = GameNameMatcher.FilterPlausibleCandidates(
+            candidates,
+            ["The Legend of Zelda A Link to the Past"],
+            "The Legend of Zelda A Link to the Past",
+            candidate => candidate.PrimaryTitle,
+            candidate => candidate.Aliases);
+
+        Assert.Same(candidates[0], Assert.Single(result));
+    }
+
+    [Fact]
+    public void FilterPlausibleCandidates_DoesNotLetAlternateTitleBypassSequelProtection()
+    {
+        var candidates = new[]
+        {
+            new Candidate("SteamWorld Dig", ["SteamWorld Dig 2"])
+        };
+
+        var result = GameNameMatcher.FilterPlausibleCandidates(
+            candidates,
+            ["SteamWorld Dig 2"],
+            "SteamWorld Dig 2",
+            candidate => candidate.PrimaryTitle,
+            candidate => candidate.Aliases);
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public void FilterPlausibleCandidates_ExcludesBlankPrimaryTitlesAndIgnoresBlankAliases()
+    {
+        var candidates = new[]
+        {
+            new Candidate("", ["SteamWorld Dig 2"]),
+            new Candidate("SteamWorld Dig 2", ["", "   "])
+        };
+
+        var result = GameNameMatcher.FilterPlausibleCandidates(
+            candidates,
+            ["SteamWorld Dig 2"],
+            "SteamWorld Dig 2",
+            candidate => candidate.PrimaryTitle,
+            candidate => candidate.Aliases);
+
+        var match = Assert.Single(result);
+        Assert.Equal("SteamWorld Dig 2", match.PrimaryTitle);
+    }
+
+    [Fact]
+    public void FilterPlausibleCandidates_ReturnsEmptyForMissingSearchTermsWithoutEvaluatingCandidates()
+    {
+        var evaluated = false;
+        var candidates = new[] { new Candidate("SteamWorld Dig 2", []) };
+
+        var result = GameNameMatcher.FilterPlausibleCandidates(
+            candidates,
+            ["", "   "],
+            "SteamWorld Dig 2",
+            candidate =>
+            {
+                evaluated = true;
+                return candidate.PrimaryTitle;
+            });
+
+        Assert.Empty(result);
+        Assert.False(evaluated);
+    }
+
+    [Fact]
+    public void FilterPlausibleCandidates_DeduplicatesAliasesWithoutChangingMatch()
+    {
+        var candidates = new[]
+        {
+            new Candidate("The Legend of Zelda", [
+                "A Link to the Past",
+                "A Link to the Past",
+                "The Legend of Zelda"
+            ])
+        };
+
+        var result = GameNameMatcher.FilterPlausibleCandidates(
+            candidates,
+            ["A Link to the Past"],
+            "A Link to the Past",
+            candidate => candidate.PrimaryTitle,
+            candidate => candidate.Aliases);
+
+        Assert.Same(candidates[0], Assert.Single(result));
+    }
+
 }
