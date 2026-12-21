@@ -2488,9 +2488,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var sourcePath = AppPaths.GetGamelistPath(GetGameDataFolderName(platformId), sourceName);
             var currentPathIsCustom = sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) &&
                 !string.IsNullOrWhiteSpace(_currentGamelistPath) &&
-                !Path.GetFullPath(_currentGamelistPath).StartsWith(
-                    Path.GetFullPath(AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId))),
-                    StringComparison.OrdinalIgnoreCase);
+                !PathBoundaryPolicy.IsSameOrDescendant(
+                    _currentGamelistPath,
+                    AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId)));
             path = currentPathIsCustom ? _currentGamelistPath : sourcePath;
         }
 
@@ -5419,7 +5419,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try { platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId)); } catch { }
         var directory = Path.GetDirectoryName(path) ?? "";
         if (!string.IsNullOrEmpty(platformRoot) &&
-            directory.StartsWith(platformRoot, StringComparison.OrdinalIgnoreCase))
+            PathBoundaryPolicy.IsSameOrDescendant(directory, platformRoot))
         {
             var relative = Path.GetRelativePath(platformRoot, directory);
             var first = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
