@@ -99,6 +99,23 @@ public sealed class GamelistProviderMetadataDetectionTests
         Assert.Contains("image", games[4].Media.Keys);
     }
 
+    [Theory]
+    [InlineData("Description", null, null)]
+    [InlineData(null, "Studio", null)]
+    [InlineData(null, null, "Publisher")]
+    public void ProviderMetadataPolicy_RecognizesEachRepresentativeStandardField(
+        string? description, string? developer, string? publisher)
+    {
+        Assert.True(ProviderMetadataPolicy.HasMetadataContent(description, developer, publisher));
+    }
+
+    [Fact]
+    public void ProviderMetadataPolicy_IgnoresEmptyOrWhitespaceFields()
+    {
+        Assert.False(ProviderMetadataPolicy.HasMetadataContent(null, null, null));
+        Assert.False(ProviderMetadataPolicy.HasMetadataContent("  ", "\\t", ""));
+    }
+
     private static GameMetadata CreateGame(string romRoot, string fileName) => new()
     {
         RomPath = Path.Combine(romRoot, fileName),
