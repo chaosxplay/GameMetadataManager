@@ -110,4 +110,72 @@ public sealed class GameMatchDecisionPolicyTests
         Assert.Equal(GameMatchDecisionKind.NoCandidates, result.Kind);
         Assert.False(evaluated);
     }
+
+    [Fact]
+    public void Evaluate_UsesNormalizedTitleEqualityForUniqueExactMatch()
+    {
+        var candidate = new Candidate("normalized", "  SONIC_the-Hedgehog!  ", []);
+        var result = Evaluate([candidate], "Sonic the Hedgehog");
+
+        Assert.Equal(GameMatchDecisionKind.UniqueExactMatch, result.Kind);
+        Assert.Equal("normalized", result.Selected?.Candidate.Id);
+        Assert.Equal(1d, result.Selected?.Score);
+    }
+
+    [Fact]
+    public void Evaluate_RequiresManualReview_WhenDifferentRecordsShareAnExactAlternateTitle()
+    {
+        var result = Evaluate(
+        [
+            new Candidate("regional-us", "Sonic the Hedgehog (USA)", ["Sonic the Hedgehog"]),
+            new Candidate("regional-jp", "Sonic the Hedgehog (Japan)", ["Sonic the Hedgehog"])
+        ],
+        "Sonic the Hedgehog");
+
+        Assert.Equal(GameMatchDecisionKind.ManualReviewRequired, result.Kind);
+        Assert.Null(result.Selected);
+        Assert.Equal(2, result.RankedCandidates.Count);
+        Assert.All(result.RankedCandidates, item => Assert.Equal(1d, item.Score));
+    }
+
+    [Fact]
+    public void Evaluate_SelectsOneExactMatch_WhenOtherPlausibleCandidatesAreOnlyFuzzyMatches()
+    {
+        var exact = new Candidate("exact", "Sonic the Hedgehog", []);
+        var fuzzy = new Candidate("fuzzy", "Sonic Hedgehog Adventure", []);
+        var result = Evaluate([fuzzy, exact], "Sonic the Hedgehog");
+
+        Assert.Equal(GameMatchDecisionKind.UniqueExactMatch, result.Kind);
+        Assert.Equal("exact", result.Selected?.Candidate.Id);
+        Assert.Equal(2, result.RankedCandidates.Count);
+    }
+
+    [Fact]
+    public void Evaluate_DoesNotTreatRepeatedSearchTermsAsMultipleExactCandidates()
+    {
+        var exact = new Candidate("exact", "Sonic the Hedgehog", []);
+        var result = GameMatchDecisionPolicy.Evaluate(
+            [exact],
+            ["Sonic the Hedgehog", "sonic the hedgehog", "Sonic_the_Hedgehog"],
+            "Sonic the Hedgehog",
+            candidate => candidate.Title);
+
+        Assert.Equal(GameMatchDecisionKind.UniqueExactMatch, result.Kind);
+        Assert.Equal("exact", result.Selected?.Candidate.Id);
+        Assert.Single(result.RankedCandidates);
+    }
+
+    [Fact]
+    public void Evaluate_ConsidersAllAliasesButKeepsOneProviderRecordAsOneCandidate()
+    {
+        var candidate = new Candidate(
+            "one-record", "Sonic Origins",
+            ["Sonic the Hedgehog", "Sonic The Hedgehog"]);
+
+        var result = Evaluate([candidate], "Sonic the Hedgehog");
+
+        Assert.Equal(GameMatchDecisionKind.UniqueExactMatch, result.Kind);
+        Assert.Equal("one-record", result.Selected?.Candidate.Id);
+        Assert.Single(result.RankedCandidates);
+    }
 }
