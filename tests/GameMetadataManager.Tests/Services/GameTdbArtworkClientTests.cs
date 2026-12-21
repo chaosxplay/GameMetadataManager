@@ -106,6 +106,34 @@ public sealed class GameTdbArtworkClientTests
         Assert.Equal(expectedUrl, result);
     }
 
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_RejectsReservedCtApProductCodeBeforeNetworkRequest()
+    {
+        using var rom = new TemporaryRomFile(
+            ".cia", CreateThreeDsCia(["CTAP"], bootIndex: 0));
+        using var handler = new RecordingHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using var http = new HttpClient(handler);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            ArtworkSourceClient.GetGameTdbCoverUrlAsync(NewGame("3ds", rom.Path), http));
+
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_RejectsGbaFileForThreeDsPlatformBeforeNetworkRequest()
+    {
+        using var handler = new RecordingHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using var http = new HttpClient(handler);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            ArtworkSourceClient.GetGameTdbCoverUrlAsync(NewGame("3ds", "mismatched.gba"), http));
+
+        Assert.Empty(handler.Requests);
+    }
+
     [Theory]
     [InlineData(0u, 0x4000)]
     [InlineData(0x21u, 0x4200)]
