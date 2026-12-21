@@ -165,6 +165,42 @@ public sealed class SteamGridDbClientTests
         Assert.Single(handler.Requests);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    public async Task GetSteamGridMediaByGameIdAsync_PropagatesHttpErrors(HttpStatusCode status)
+    {
+        using var handler = new RecordingHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(status)));
+        using var client = new PcStoreClient(new HttpClient(handler));
+
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            client.GetSteamGridMediaByGameIdAsync("101", ApiKey, ["image"]));
+
+        Assert.Equal(status, exception.StatusCode);
+        Assert.Equal("Bearer " + ApiKey, Assert.Single(handler.Requests).Authorization);
+    }
+
+    [Fact]
+    public async Task GetSteamGridMediaByGameIdAsync_PropagatesCancellationBeforeRequestingFurtherCategories()
+    {
+        using var handler = new RecordingHandler((_, cancellationToken) =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(Json(HttpStatusCode.OK, """{"data":[]}"""));
+        });
+        using var client = new PcStoreClient(new HttpClient(handler));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.GetSteamGridMediaByGameIdAsync(
+                "101", ApiKey, ["image", "fanart", "wheel"], cancellation.Token));
+
+        Assert.Single(handler.Requests);
+    }
+
     private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
         new(status)
         {
