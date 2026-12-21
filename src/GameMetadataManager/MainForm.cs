@@ -4032,7 +4032,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 var key = !string.IsNullOrWhiteSpace(candidate.Id)
                     ? "id:" + candidate.Id.Trim()
                     : "title:" + GameNameMatcher.NormalizeTitle(candidate.Name) + "|" +
-                      candidate.Region + "|" + candidate.Language;
+                      candidate.CountryVersion + "|" + candidate.LanguageVersion;
                 if (seen.Add(key)) candidates.Add(candidate);
             }
         }
