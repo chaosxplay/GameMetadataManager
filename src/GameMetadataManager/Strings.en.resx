@@ -1470,4 +1470,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PendingReview_Status_Applying" xml:space="preserve"><value>Applying the manual match for “{0}”.</value></data>
   <data name="Dialog_MatchSelection_NoScreenshot" xml:space="preserve"><value>No screenshot is available for this candidate.</value></data>
   <data name="Dialog_MatchSelection_LoadingScreenshot" xml:space="preserve"><value>Loading candidate screenshot…</value></data>
+  <data name="PendingReview_Status_LoadingPreviews" xml:space="preserve"><value>Loading candidate screenshots from {0}…</value></data>
+  <data name="PendingReview_Log_PreviewFailed" xml:space="preserve"><value>Could not load a screenshot for {0} candidate “{1}”; continuing without it.</value></data>
 </root>
