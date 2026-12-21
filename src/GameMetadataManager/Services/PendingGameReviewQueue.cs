@@ -92,6 +92,30 @@ public sealed class PendingGameReviewQueue
         }
     }
 
+    public bool UpdateCandidates(
+        string reviewId, IEnumerable<PendingGameReviewCandidate> candidates)
+    {
+        if (string.IsNullOrWhiteSpace(reviewId)) return false;
+        ArgumentNullException.ThrowIfNull(candidates);
+        var validCandidates = candidates
+            .Where(candidate => candidate is not null &&
+                !string.IsNullOrWhiteSpace(candidate.Id) &&
+                !string.IsNullOrWhiteSpace(candidate.Name))
+            .GroupBy(candidate => candidate.Id, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToArray();
+        if (validCandidates.Length == 0) return false;
+
+        lock (_sync)
+        {
+            var pair = _items.FirstOrDefault(entry =>
+                entry.Value.ReviewId.Equals(reviewId, StringComparison.OrdinalIgnoreCase));
+            if (pair.Key is null) return false;
+            _items[pair.Key] = pair.Value with { Candidates = validCandidates };
+            return true;
+        }
+    }
+
     public bool TryGet(string reviewId, out PendingGameReviewItem? item)
     {
         lock (_sync)
