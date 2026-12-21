@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Net;
 using System.Text;
@@ -105,6 +106,46 @@ public sealed class GameTdbArtworkClientTests
         Assert.Equal(expectedUrl, result);
     }
 
+    [Theory]
+    [InlineData(".wia", "WIA", "wii", 2u, "RABC01")]
+    [InlineData(".rvz", "RVZ", "wii", 2u, "RABC01")]
+    [InlineData(".wia", "WIA", "gamecube", 1u, "GABC01")]
+    [InlineData(".rvz", "RVZ", "gamecube", 1u, "GABC01")]
+    public async Task GetGameTdbCoverUrlAsync_ExtractsDiscIdFromWiaAndRvzHeaders(
+        string extension, string magic, string platformId, uint discType, string gameId)
+    {
+        using var rom = new TemporaryRomFile(
+            extension, CreateWiaOrRvzDisc(magic, gameId, discType));
+        var expectedUrl = $"https://art.gametdb.com/wii/cover/EN/{gameId}.png";
+        using var handler = new RecordingHandler((request, _) =>
+            Task.FromResult(new HttpResponseMessage(
+                request.RequestUri!.AbsoluteUri == expectedUrl
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.NotFound)));
+        using var http = new HttpClient(handler);
+
+        var result = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
+            NewGame(platformId, rom.Path), http);
+
+        Assert.Equal(expectedUrl, result);
+        Assert.Equal(expectedUrl, Assert.Single(handler.Requests).Url);
+    }
+
+    [Fact]
+    public async Task GetGameTdbCoverUrlAsync_RejectsWiaDiscTypeThatDoesNotMatchSelectedPlatform()
+    {
+        using var rom = new TemporaryRomFile(
+            ".wia", CreateWiaOrRvzDisc("WIA", "GABC01", discType: 1));
+        using var handler = new RecordingHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using var http = new HttpClient(handler);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            ArtworkSourceClient.GetGameTdbCoverUrlAsync(NewGame("wii", rom.Path), http));
+
+        Assert.Empty(handler.Requests);
+    }
+
     [Fact]
     public async Task GetGameTdbCoverUrlAsync_ReturnsNullWhenNoCoverExists()
     {
@@ -160,6 +201,16 @@ public sealed class GameTdbArtworkClientTests
         RomPath = romPath,
         Name = "Test Game"
     };
+
+    private static byte[] CreateWiaOrRvzDisc(string magic, string gameId, uint discType)
+    {
+        var bytes = new byte[0xD8];
+        Encoding.ASCII.GetBytes(magic).CopyTo(bytes, 0);
+        bytes[3] = 1;
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(0x48, 4), discType);
+        Encoding.ASCII.GetBytes(gameId).CopyTo(bytes, 0x58);
+        return bytes;
+    }
 
     private static byte[] CreateNdsRom(string gameCode)
     {
