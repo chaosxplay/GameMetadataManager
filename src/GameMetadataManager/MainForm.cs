@@ -2685,14 +2685,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             categories.Contains("metadata", StringComparer.OrdinalIgnoreCase);
         if (includeMetadata)
         {
-            game.HasProviderMetadata |= !string.IsNullOrWhiteSpace(result.Name) ||
-                !string.IsNullOrWhiteSpace(result.Synopsis) ||
-                !string.IsNullOrWhiteSpace(result.Developer) ||
-                !string.IsNullOrWhiteSpace(result.Publisher) ||
-                !string.IsNullOrWhiteSpace(result.ReleaseDate) ||
-                !string.IsNullOrWhiteSpace(result.Genre) ||
-                !string.IsNullOrWhiteSpace(result.Players) ||
-                !string.IsNullOrWhiteSpace(result.Rating);
+            game.HasProviderMetadata |= ProviderMetadataPolicy.HasMetadataContent(
+                result.Synopsis, result.Developer, result.Publisher);
             if (!game.HasLocalizedName && !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
             else if (game.HasLocalizedName)
@@ -4521,14 +4515,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             : provider is not ("GitHub Raw" or "GameTDB" or "SteamGridDB");
         if (includeMetadata)
         {
-            game.HasProviderMetadata |= !string.IsNullOrWhiteSpace(result.Name) ||
-                !string.IsNullOrWhiteSpace(result.Description) ||
-                !string.IsNullOrWhiteSpace(result.Developer) ||
-                !string.IsNullOrWhiteSpace(result.Publisher) ||
-                !string.IsNullOrWhiteSpace(result.ReleaseDate) ||
-                !string.IsNullOrWhiteSpace(result.Genre) ||
-                !string.IsNullOrWhiteSpace(result.Players) ||
-                !string.IsNullOrWhiteSpace(result.Rating);
+            game.HasProviderMetadata |= ProviderMetadataPolicy.HasMetadataContent(
+                result.Description, result.Developer, result.Publisher);
             if (!game.HasLocalizedName && !ContainsCjkText(game.Name) &&
                 !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
