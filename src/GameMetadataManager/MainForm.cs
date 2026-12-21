@@ -2900,9 +2900,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
 
                     _statusLabel.Text = UiText.Format("MainForm_Message_062", index + 1, pending.Count, game.Name);
-                    var result = await client.LookupGameAsync(settings.ApiCredentials, game, systemId, batchCancellation.Token);
+                    var lookup = await client.LookupGameDetailedAsync(settings.ApiCredentials, game, systemId, batchCancellation.Token);
+                    var result = lookup.Game;
                     if (result is null)
                     {
+                        if (lookup.RequiresManualReview)
+                            QueuePendingReview(game, "ScreenScraper",
+                                Path.GetFileNameWithoutExtension(game.FileName), systemId, lookup.Candidates);
                         notFound++;
                         Log(UiText.Format("MainForm_Message_063", game.Name, GetScrapePlatformId(game)));
                     }
@@ -3114,10 +3118,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                                 new Lazy<Task<string>>(() => client.ResolveSystemIdAsync(
                                     platformId, settings.ApiCredentials, token))).Value;
                             var systemId = await systemTask;
-                            var result = await client.LookupGameAsync(
+                            var lookup = await client.LookupGameDetailedAsync(
                                 settings.ApiCredentials, game, systemId, token);
+                            var result = lookup.Game;
                             if (result is null)
                             {
+                                if (lookup.RequiresManualReview)
+                                    QueuePendingReview(game, "ScreenScraper",
+                                        Path.GetFileNameWithoutExtension(game.FileName), systemId, lookup.Candidates);
                                 Interlocked.Increment(ref notFound);
                                 failures.Enqueue(UiText.Format("BatchScrape_Detail_Unmatched", game.Name));
                                 Log(UiText.Format("MainForm_Message_063", game.Name, platformId));
@@ -3224,16 +3232,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             using var client = new ScreenScraperClient(settings);
             var systemId = await client.ResolveSystemIdAsync(
                 GetScrapePlatformId(game), settings.ApiCredentials, cancellationToken);
-            var result = await client.LookupGameAsync(
+            var lookup = await client.LookupGameDetailedAsync(
                 settings.ApiCredentials, game, systemId, cancellationToken);
+            var result = lookup.Game;
             if (result is not null)
                 Log(UiText.Format("MainForm_Message_064", game.Name, GetScrapePlatformId(game), result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
             if (result is null)
             {
                 _statusLabel.Text = UiText.Get("Legacy_0486");
-                // First-stage scraping never opens an interactive picker. The
-                // filename lookup has already searched all shared title terms;
-                // no unique exact result is deferred to the second-stage review.
+                if (lookup.RequiresManualReview)
+                    QueuePendingReview(game, "ScreenScraper",
+                        Path.GetFileNameWithoutExtension(game.FileName), systemId, lookup.Candidates);
                 Log(UiText.Format("MainForm_Message_107", "ScreenScraper"));
                 return;
             }
@@ -3943,26 +3952,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             // Keep the complete provider-neutral candidate set for second-stage review.
             if (original is not null)
             {
-                var pendingCandidates = decision.RankedCandidates.Select(item =>
-                    new PendingGameReviewCandidate(
-                        item.Candidate.Id, item.Candidate.Name, item.Candidate.Developer,
-                        item.Candidate.Publisher, item.Candidate.Players, item.Candidate.Rating,
-                        item.Candidate.Synopsis, item.Candidate.ReleaseDate, item.Candidate.Genre,
-                        item.Candidate.CountryVersion, item.Candidate.LanguageVersion,
-                        item.Candidate.AlternateNames,
-                        item.Candidate.MediaAssets
-                            .Where(asset => IsHttpImageUrl(asset.Url))
-                            .GroupBy(asset => NormalizeReviewMediaKey(asset.Type), StringComparer.OrdinalIgnoreCase)
-                            .Where(group => !string.IsNullOrWhiteSpace(group.Key))
-                            .ToDictionary(group => group.Key, group => group.First().Url, StringComparer.OrdinalIgnoreCase),
-                        item.Score, item.MatchedTitle));
-                var queued = _pendingReviewQueue.Enqueue(
-                    original, provider, searchTerm, GetScrapePlatformId(original), pendingCandidates);
-                if (queued is not null)
-                {
-                    RefreshPendingReviewButton();
-                    Log(UiText.Format("PendingReview_Log_Queued", provider, original.Name, queued.Candidates.Count));
-                }
+                var pendingGames = decision.RankedCandidates.Select((item, index) =>
+                    item.Candidate with
+                    {
+                        MatchScore = item.Score,
+                        MatchedTitle = item.MatchedTitle,
+                        RunnerUpScore = index + 1 < decision.RankedCandidates.Count
+                            ? decision.RankedCandidates[index + 1].Score : 0d
+                    });
+                QueuePendingReview(original, provider, searchTerm,
+                    GetScrapePlatformId(original), pendingGames);
             }
             // Ambiguous and fuzzy-only candidates never interrupt first-stage batch scraping.
             Log(UiText.Format("MainForm_Message_107", provider));
@@ -3972,6 +3971,37 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         Log(UiText.Format("MainForm_Message_105", provider, searchTerm,
             decision.Selected.Candidate.Name, decision.Selected.Score));
         return decision.Selected.Candidate;
+    }
+
+    private void QueuePendingReview(
+        GameMetadata game, string provider, string searchTerm, string platformId,
+        IEnumerable<ScreenScraperGame> candidates)
+    {
+        var pendingCandidates = candidates.Select(candidate =>
+            new PendingGameReviewCandidate(
+                candidate.Id, candidate.Name, candidate.Developer, candidate.Publisher,
+                candidate.Players, candidate.Rating, candidate.Synopsis, candidate.ReleaseDate,
+                candidate.Genre, candidate.CountryVersion, candidate.LanguageVersion,
+                candidate.AlternateNames,
+                candidate.MediaAssets
+                    .Where(asset => IsHttpImageUrl(asset.Url))
+                    .GroupBy(asset => NormalizeReviewMediaKey(asset.Type), StringComparer.OrdinalIgnoreCase)
+                    .Where(group => !string.IsNullOrWhiteSpace(group.Key))
+                    .ToDictionary(group => group.Key, group => group.First().Url, StringComparer.OrdinalIgnoreCase),
+                candidate.MatchScore, candidate.MatchedTitle)).ToArray();
+        var queued = _pendingReviewQueue.Enqueue(game, provider, searchTerm, platformId, pendingCandidates);
+        if (queued is null) return;
+
+        if (!IsDisposed && IsHandleCreated)
+        {
+            if (InvokeRequired)
+            {
+                try { BeginInvoke(new Action(RefreshPendingReviewButton)); }
+                catch (InvalidOperationException) { }
+            }
+            else RefreshPendingReviewButton();
+        }
+        Log(UiText.Format("PendingReview_Log_Queued", provider, game.Name, queued.Candidates.Count));
     }
 
     private static string BuildManualReviewKey(string gameId, string provider) =>
@@ -4041,6 +4071,29 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             ShowMessage(this, UiText.Format("PendingReview_ProviderUnavailable", pending.Provider),
                 UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        if (pending.Provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!await PrepareProviderWorkspaceAsync("ScreenScraper")) return;
+            SetBusy(true, UiText.Format("PendingReview_Status_Applying", pending.Game.Name));
+            try
+            {
+                var settings = await _settingsStore.LoadAsync();
+                using var client = new ScreenScraperClient(settings);
+                ApplyScreenScraperResult(pending.Game, picker.SelectedGame,
+                    pending.PlatformId, settings);
+                await DownloadConfiguredMediaAsync(pending.Game, settings, client, CancellationToken.None);
+                RefreshGameRows();
+                await PromptSavePlatformGamelistAsync(1);
+                _pendingReviewQueue.Remove(pending.ReviewId);
+            }
+            finally
+            {
+                SetBusy(false);
+                RefreshPendingReviewButton();
+            }
             return;
         }
 
