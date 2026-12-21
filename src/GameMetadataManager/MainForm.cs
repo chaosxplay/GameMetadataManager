@@ -4290,6 +4290,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     _statusLabel.Text = previousSearchStatus;
                 }
 
+                manualCandidates = manualCandidates
+                    .Where(candidate => !string.IsNullOrWhiteSpace(candidate.Id) &&
+                                        !string.IsNullOrWhiteSpace(candidate.Name))
+                    .Select(candidate => candidate with
+                    {
+                        Id = candidate.Id.Trim(),
+                        Name = candidate.Name.Trim()
+                    })
+                    .GroupBy(candidate => candidate.Id, StringComparer.OrdinalIgnoreCase)
+                    .Select(group => group.First())
+                    .ToArray();
+
                 if (manualCandidates.Count > 0) break;
                 ShowMessage(this, UiText.Format("PendingReview_Search_NoResults", pending.Provider),
                     UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Information);
