@@ -929,7 +929,8 @@ Log location: </value></data>
   
   
   
-  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Supplemental scrape: choose a {0} candidate</value></data>
+  <data name="Button_FuzzySearch" xml:space="preserve"><value>Fuzzy Search</value></data>
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Fuzzy search: choose a {0} candidate</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>Game name</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>Country / region</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>Language</value></data>
@@ -1464,10 +1465,10 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   
   
   
-  <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} supplemental scrape confirmed match: {1} → {2}</value></data>
-  <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} could not retrieve the selected candidate again during supplemental scraping: {1}</value></data>
-  <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>Metadata source “{0}” is currently unavailable for supplemental scraping.</value></data>
-  <data name="PendingReview_Status_Applying" xml:space="preserve"><value>Applying supplemental scrape results for “{0}”.</value></data>
+  <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} fuzzy search confirmed match: {1} → {2}</value></data>
+  <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} could not retrieve the selected candidate again during fuzzy search: {1}</value></data>
+  <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>Metadata source “{0}” is currently unavailable for fuzzy search.</value></data>
+  <data name="PendingReview_Status_Applying" xml:space="preserve"><value>Applying fuzzy search results for “{0}”.</value></data>
   <data name="Dialog_MatchSelection_NoScreenshot" xml:space="preserve"><value>No screenshot is available for this candidate.</value></data>
   <data name="Dialog_MatchSelection_LoadingScreenshot" xml:space="preserve"><value>Loading candidate screenshot…</value></data>
   <data name="PendingReview_Status_LoadingPreviews" xml:space="preserve"><value>Caching candidate screenshots from {0}…</value></data>
@@ -1475,7 +1476,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Dialog_MatchSelection_Column_Screenshot" xml:space="preserve"><value>Screenshot</value></data>
   <data name="Dialog_MatchSelection_ScreenshotAvailable" xml:space="preserve"><value>Yes</value></data>
   <data name="Dialog_MatchSelection_ScreenshotUnavailable" xml:space="preserve"><value>No</value></data>
-  <data name="PendingReview_Search_Title" xml:space="preserve"><value>Supplemental scrape - {0}</value></data>
+  <data name="PendingReview_Search_Title" xml:space="preserve"><value>Fuzzy search - {0}</value></data>
   <data name="PendingReview_Search_Heading" xml:space="preserve"><value>Search {0} for candidates for the selected game. You can edit the search term and try again.</value></data>
   <data name="PendingReview_Search_Label" xml:space="preserve"><value>Game title or search term</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>Search</value></data>
@@ -1483,10 +1484,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PendingReview_Status_Searching" xml:space="preserve"><value>Searching {0}…</value></data>
   <data name="PendingReview_Search_NoResults" xml:space="preserve"><value>No candidates were found. Edit the search term and try again.</value></data>
   
-  <data name="ContextMenu_SupplementalScrape" xml:space="preserve">
-    <value>Supplemental scrape</value>
-  </data>
+  
   <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
-    <value>Metadata source “{0}” does not support manual candidate search.</value>
+    <value>Metadata source “{0}” does not support fuzzy search.</value>
   </data>
 </root>
