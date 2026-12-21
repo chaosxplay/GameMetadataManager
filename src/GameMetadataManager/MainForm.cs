@@ -62,6 +62,7 @@ public sealed class MainForm : Form
     private CancellationTokenSource? _selectedScrapeCancellation;
     private CancellationTokenSource? _translationCancellation;
     private Button? _cancelScrapeButton;
+    private Button? _fuzzySearchButton;
     private Button? _cancelTranslationButton;
     private readonly Dictionary<Control, bool> _busyControlStates = new();
     private Panel? _sourceSettingsHost;
@@ -232,6 +233,10 @@ public sealed class MainForm : Form
         };
         _romFilesList.SelectedIndexChanged += (_, _) =>
         {
+            if (_fuzzySearchButton is not null)
+                _fuzzySearchButton.Enabled = _romFilesList.SelectedItems.Count == 1 &&
+                    _romFilesList.SelectedItems[0].Tag is GameMetadata;
+
             if (_romFilesList.SelectedItems.Count > 0 &&
                 _romFilesList.SelectedItems[0].Tag is GameMetadata game)
             {
@@ -344,8 +349,10 @@ public sealed class MainForm : Form
             await Task.CompletedTask;
         }));
         romFooter.Controls.Add(CreateActionButton(UiText.Get("Legacy_0542"), async () => await LookupSelectedGamesAsync()));
-        romFooter.Controls.Add(CreateActionButton(UiText.Get("Button_FuzzySearch"),
-            async () => await StartSupplementalScrapeForSelectedGameAsync()));
+        _fuzzySearchButton = CreateActionButton(UiText.Get("Button_FuzzySearch"),
+            async () => await StartSupplementalScrapeForSelectedGameAsync());
+        _fuzzySearchButton.Enabled = false;
+        romFooter.Controls.Add(_fuzzySearchButton);
         _cancelScrapeButton = CreateActionButton(UiText.Get("Legacy_0543"), () =>
         {
             if (_selectedScrapeCancellation is { IsCancellationRequested: false } cancellation)
