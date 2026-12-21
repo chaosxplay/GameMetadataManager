@@ -575,11 +575,10 @@ public sealed class GamelistXmlStore
         return "unknown";
     }
 
-    // These representative standard gamelist fields are sufficient to identify provider metadata.
-    // Do not persist a duplicate custom status tag in the XML.
+    // Keep XML loading/import aligned with the same provider metadata rule used by scraping.
     private static bool HasMetadataContent(XElement element) =>
-        new[] { "desc", "developer", "publisher" }
-            .Any(field => !string.IsNullOrWhiteSpace(Value(element, field)));
+        ProviderMetadataPolicy.HasMetadataContent(
+            Value(element, "desc"), Value(element, "developer"), Value(element, "publisher"));
 
     private static bool IsChineseCharacter(char value) => value is >= '\u3400' and <= '\u9FFF';
 
