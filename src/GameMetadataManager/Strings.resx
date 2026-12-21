@@ -1477,4 +1477,12 @@ Content-Type：{1}
   <data name="Dialog_MatchSelection_Column_Screenshot" xml:space="preserve"><value>截图</value></data>
   <data name="Dialog_MatchSelection_ScreenshotAvailable" xml:space="preserve"><value>有</value></data>
   <data name="Dialog_MatchSelection_ScreenshotUnavailable" xml:space="preserve"><value>无</value></data>
+  <data name="PendingReview_Search_Title" xml:space="preserve"><value>手动搜索 - {0}</value></data>
+  <data name="PendingReview_Search_Heading" xml:space="preserve"><value>第一阶段没有找到候选。请修改搜索词，重新搜索 {0}。</value></data>
+  <data name="PendingReview_Search_Label" xml:space="preserve"><value>游戏名称或搜索词</value></data>
+  <data name="PendingReview_Search_Button" xml:space="preserve"><value>搜索</value></data>
+  <data name="PendingReview_Search_Empty" xml:space="preserve"><value>请输入搜索词。</value></data>
+  <data name="PendingReview_Status_Searching" xml:space="preserve"><value>正在重新搜索 {0}…</value></data>
+  <data name="PendingReview_Search_NoResults" xml:space="preserve"><value>重新搜索 {0} 后仍未找到候选。任务已保留，可稍后再次尝试。</value></data>
+  <data name="PendingReview_Search_Skip" xml:space="preserve"><value>稍后处理</value></data>
 </root>

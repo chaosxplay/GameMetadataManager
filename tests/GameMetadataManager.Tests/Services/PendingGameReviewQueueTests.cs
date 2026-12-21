@@ -78,14 +78,29 @@ public sealed class PendingGameReviewQueueTests
     }
 
     [Fact]
-    public void Enqueue_RejectsEmptyCandidateSetAndInvalidIdentity()
+    public void Enqueue_RetainsNoCandidateSearchForSecondStage()
     {
         var queue = new PendingGameReviewQueue();
+        var item = queue.Enqueue(CreateGame("rom-1"), "IGDB", "Unmatched Title", "arcade", []);
 
-        Assert.Null(queue.Enqueue(CreateGame("rom-1"), "IGDB", "Test Game", "arcade", []));
-        Assert.Null(queue.Enqueue(CreateGame("rom-1"), "", "Test Game", "arcade",
+        Assert.NotNull(item);
+        Assert.Empty(item!.Candidates);
+        Assert.Equal(1, queue.Count);
+        Assert.Null(queue.Enqueue(CreateGame("rom-2"), "", "Test Game", "arcade",
             [Candidate("1", "Test Game")]));
-        Assert.Equal(0, queue.Count);
+    }
+
+    [Fact]
+    public void UpdateCandidates_CanRetainEmptyResultsAndUpdateSearchTerm()
+    {
+        var queue = new PendingGameReviewQueue();
+        var item = queue.Enqueue(CreateGame("rom-1"), "IGDB", "Original Title", "arcade",
+            [Candidate("1", "Old Candidate")]);
+
+        Assert.True(queue.UpdateCandidates(item!.ReviewId, [], "Revised Search"));
+        Assert.True(queue.TryGet(item.ReviewId, out var refreshed));
+        Assert.Empty(refreshed!.Candidates);
+        Assert.Equal("Revised Search", refreshed.SearchTerm);
     }
 
     [Fact]
@@ -122,7 +137,18 @@ public sealed class PendingGameReviewQueueTests
         Assert.True(queue.TryGet(item.ReviewId, out var refreshed));
         Assert.Equal("https://example.test/shot.png", refreshed!.Candidates[0].MediaUrls["screenshot"]);
         Assert.False(queue.UpdateCandidates("missing", [updated]));
-        Assert.False(queue.UpdateCandidates(item.ReviewId, []));
+    }
+
+    [Fact]
+    public void MoveToEnd_DefersTaskBehindOtherPendingReviews()
+    {
+        var queue = new PendingGameReviewQueue();
+        var first = queue.Enqueue(CreateGame("rom-1"), "IGDB", "First", "arcade", []);
+        queue.Enqueue(CreateGame("rom-2"), "IGDB", "Second", "arcade", []);
+
+        Assert.True(queue.MoveToEnd(first!.ReviewId));
+        Assert.Equal("rom-2", queue.Snapshot()[0].Game.Id);
+        Assert.False(queue.MoveToEnd("missing"));
     }
 
     [Fact]
