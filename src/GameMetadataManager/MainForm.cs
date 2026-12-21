@@ -4087,7 +4087,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (pending.Provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
         {
-            if (!await PrepareProviderWorkspaceAsync("ScreenScraper")) return;
+            _isSwitchingScrapeProvider = true;
+            try
+            {
+                _scrapeProviderBox.SelectedItem = "ScreenScraper";
+                if (!await PrepareProviderWorkspaceAsync("ScreenScraper")) return;
+            }
+            finally { _isSwitchingScrapeProvider = false; }
+
             SetBusy(true, UiText.Format("PendingReview_Status_Applying", pending.Game.Name));
             try
             {
@@ -4108,14 +4115,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
-        var previousProvider = _scrapeProviderBox.SelectedItem?.ToString();
         var checkedGames = _romFilesList.CheckedItems.Cast<ListViewItem>()
             .Select(row => row.Tag).OfType<GameMetadata>().ToHashSet();
         var reviewKey = BuildManualReviewKey(pending.Game.Id, pending.Provider);
         try
         {
-            _scrapeProviderBox.SelectedItem = _scrapeProviderBox.Items.Cast<object>()
-                .First(value => value.ToString()?.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) == true);
+            _isSwitchingScrapeProvider = true;
+            try
+            {
+                _scrapeProviderBox.SelectedItem = _scrapeProviderBox.Items.Cast<object>()
+                    .First(value => value.ToString()?.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) == true);
+                if (!await PrepareProviderWorkspaceAsync(pending.Provider)) return;
+            }
+            finally { _isSwitchingScrapeProvider = false; }
+
             foreach (ListViewItem row in _romFilesList.Items)
                 row.Checked = ReferenceEquals(row.Tag, pending.Game);
             _manualReviewApplied.Remove(reviewKey);
@@ -4130,8 +4143,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _manualReviewSelections.Remove(reviewKey);
             foreach (ListViewItem row in _romFilesList.Items)
                 row.Checked = row.Tag is GameMetadata game && checkedGames.Contains(game);
-            if (!string.IsNullOrWhiteSpace(previousProvider))
-                _scrapeProviderBox.SelectedItem = previousProvider;
             RefreshPendingReviewButton();
         }
     }
