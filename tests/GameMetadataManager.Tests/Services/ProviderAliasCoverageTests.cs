@@ -20,13 +20,20 @@ public sealed class ProviderAliasCoverageTests
         Assert.Contains(expectedAlias, aliases);
     }
 
-    [Fact]
-    public void GetAliases_DoesNotLeakProviderSpecificAliasesAcrossSources()
+    [Theory]
+    [InlineData("ScreenScraper", false)]
+    [InlineData("TheGamesDB", true)]
+    [InlineData("IGDB", true)]
+    [InlineData("MobyGames", false)]
+    [InlineData("LaunchBox", false)]
+    public void GetAliases_UsesArcadeAliasesOnlyWhenConfiguredForProvider(
+        string provider, bool expectsAtomiswaveAlias)
     {
-        var launchBoxAliases = ProviderPlatformMappings.GetAliases(
-            "LaunchBox", "arcade", "Arcade").ToArray();
+        var aliases = ProviderPlatformMappings.GetAliases(
+            provider, "arcade", "Arcade").ToArray();
 
-        Assert.DoesNotContain("Sammy Atomiswave", launchBoxAliases);
+        Assert.Equal(expectsAtomiswaveAlias,
+            aliases.Contains("Sammy Atomiswave", StringComparer.OrdinalIgnoreCase));
     }
 
     [Theory]
