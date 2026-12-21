@@ -1486,4 +1486,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="ContextMenu_SupplementalScrape" xml:space="preserve">
     <value>Supplemental scrape</value>
   </data>
+  <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
+    <value>Metadata source “{0}” does not support manual candidate search.</value>
+  </data>
 </root>
