@@ -556,7 +556,7 @@ public sealed class ScreenScraperClientTests
                 {
                   "header":{"success":"true"},
                   "response":{"jeux":[
-                    {"id":1234,"noms":[{"langue":"en","text":"Metal Slug X"}]}
+                    {"id":1234,"noms":[{"langue":"en","text":"Metal Slug DX"}]}
                   ]}
                 }
                 """));
@@ -575,7 +575,7 @@ public sealed class ScreenScraperClientTests
             Assert.Null(result.Game);
             Assert.True(result.RequiresManualReview);
             Assert.Single(result.Candidates);
-            Assert.Equal("Metal Slug X", result.Candidates[0].Name);
+            Assert.Equal("Metal Slug DX", result.Candidates[0].Name);
         }
         finally
         {
