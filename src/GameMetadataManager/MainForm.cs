@@ -4214,7 +4214,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private async Task StartSupplementalScrapeForSelectedGameAsync()
     {
-        if (_isBusy) return;
+        if (_busyControlStates.Count > 0) return;
         if (_gamesList.SelectedItems.Count != 1 ||
             _gamesList.SelectedItems[0].Tag is not GameMetadata game)
             return;
