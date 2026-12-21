@@ -2906,7 +2906,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     {
                         if (lookup.RequiresManualReview)
                             QueuePendingReview(game, "ScreenScraper",
-                                Path.GetFileNameWithoutExtension(game.FileName), systemId, lookup.Candidates);
+                                Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
                         notFound++;
                         Log(UiText.Format("MainForm_Message_063", game.Name, GetScrapePlatformId(game)));
                     }
@@ -3125,7 +3125,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             {
                                 if (lookup.RequiresManualReview)
                                     QueuePendingReview(game, "ScreenScraper",
-                                        Path.GetFileNameWithoutExtension(game.FileName), systemId, lookup.Candidates);
+                                        Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
                                 Interlocked.Increment(ref notFound);
                                 failures.Enqueue(UiText.Format("BatchScrape_Detail_Unmatched", game.Name));
                                 Log(UiText.Format("MainForm_Message_063", game.Name, platformId));
@@ -3242,7 +3242,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = UiText.Get("Legacy_0486");
                 if (lookup.RequiresManualReview)
                     QueuePendingReview(game, "ScreenScraper",
-                        Path.GetFileNameWithoutExtension(game.FileName), systemId, lookup.Candidates);
+                        Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName), systemId, lookup.Candidates);
                 Log(UiText.Format("MainForm_Message_107", "ScreenScraper"));
                 return;
             }
