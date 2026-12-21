@@ -141,6 +141,19 @@ public sealed class PendingGameReviewQueue
         }
     }
 
+    public bool MoveToEnd(string reviewId)
+    {
+        if (string.IsNullOrWhiteSpace(reviewId)) return false;
+        lock (_sync)
+        {
+            var pair = _items.FirstOrDefault(entry =>
+                entry.Value.ReviewId.Equals(reviewId, StringComparison.OrdinalIgnoreCase));
+            if (pair.Key is null) return false;
+            _items[pair.Key] = pair.Value with { CreatedAt = DateTimeOffset.UtcNow };
+            return true;
+        }
+    }
+
     public int Clear()
     {
         lock (_sync)
