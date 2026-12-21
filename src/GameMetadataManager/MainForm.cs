@@ -4051,7 +4051,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var candidates = pending.Candidates.Select(candidate => new ScreenScraperGame(
             candidate.Id, candidate.Name, candidate.Developer, candidate.Publisher,
             candidate.Players, candidate.Rating, candidate.Description, candidate.ReleaseDate,
-            candidate.Genre, candidate.AlternateNames,
+            candidate.Genre, candidate.AlternateNames.ToArray(),
             candidate.MediaUrls.Select(pair => new ScreenScraperMediaAsset(
                 pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase) ? "ss" : pair.Key,
                 pair.Value, "", "", "")).ToArray(),
