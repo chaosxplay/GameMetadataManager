@@ -74,13 +74,13 @@
   
   
   
-  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>選擇 {0} 比對結果</value></data>
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>補充刮削：選擇 {0} 候選</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>遊戲名稱</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>國家／地區版本</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>語言版本</value></data>
   <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>發行日期</value></data>
   <data name="Dialog_MatchSelection_Column_Players" xml:space="preserve"><value>玩家人數</value></data>
-  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>使用此比對</value></data>
+  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>選擇此候選</value></data>
   <data name="Dialog_MatchSelection_Cancel" xml:space="preserve"><value>取消</value></data>
   <data name="Dialog_MatchSelection_Heading" xml:space="preserve"><value>名稱搜尋「{0}」傳回 {1} 個候選項目。請核對遊戲名稱、國家／地區版本及語言版本後再選擇。</value></data>
   <data name="Group_ChineseHelpers" xml:space="preserve"><value>中文輔助功能</value></data>
