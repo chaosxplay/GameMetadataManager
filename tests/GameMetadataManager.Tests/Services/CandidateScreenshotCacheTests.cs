@@ -52,7 +52,8 @@ public sealed class CandidateScreenshotCacheTests
         var candidate = Candidate("https://example.test/not-image");
         var result = await cache.CacheAsync([candidate], client);
 
-        Assert.Equal(candidate, result[0]);
+        Assert.Equal(candidate.Name, result[0].Name);
+        Assert.Empty(result[0].MediaAssets);
         Assert.Empty(Directory.EnumerateFiles(cache.DirectoryPath));
     }
 
@@ -66,7 +67,8 @@ public sealed class CandidateScreenshotCacheTests
         var candidate = Candidate("https://example.test/missing.png");
         var result = await cache.CacheAsync([candidate], client);
 
-        Assert.Equal(candidate, result[0]);
+        Assert.Equal(candidate.Name, result[0].Name);
+        Assert.Empty(result[0].MediaAssets);
         Assert.Empty(Directory.EnumerateFiles(cache.DirectoryPath));
     }
 
