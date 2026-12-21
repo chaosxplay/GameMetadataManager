@@ -169,6 +169,108 @@ public static class GameNameMatcher
             .ToArray();
     }
 
+    /// <summary>
+    /// Builds provider query variants for explicit fuzzy search. The full
+    /// phrase is always searched first, followed by each meaningful title word.
+    /// </summary>
+    public static IReadOnlyList<string> BuildFuzzySearchTerms(
+        string searchTerm, int maximumTokenTerms = 5)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm)) return [];
+        var terms = new List<string>();
+        void Add(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            var term = value.Trim();
+            if (term.Length >= 2 &&
+                !terms.Contains(term, StringComparer.OrdinalIgnoreCase))
+                terms.Add(term);
+        }
+
+        Add(searchTerm);
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "and", "for", "with", "from", "into", "onto", "over",
+            "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
+        };
+        var tokenCount = 0;
+        foreach (var title in BuildTitleCandidates(searchTerm))
+        {
+            foreach (var token in Regex.Split(CleanTitle(title), @"[^\p{L}\p{N}]+"))
+            {
+                if (token.Length < 3 || ignored.Contains(token)) continue;
+                Add(token);
+                tokenCount++;
+                if (tokenCount >= maximumTokenTerms) return terms;
+            }
+        }
+
+        return terms;
+    }
+
+    /// <summary>
+    /// Permissive ranking used only by explicit fuzzy search. Unlike automatic
+    /// match validation, a single meaningful query word can match within a
+    /// longer candidate title. Installment markers still reduce unrelated hits.
+    /// </summary>
+    public static double ScoreFuzzySearch(
+        string searchTerm, IEnumerable<string> candidateTitles)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm)) return 0;
+        var titles = candidateTitles
+            .Where(title => !string.IsNullOrWhiteSpace(title))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (titles.Length == 0) return 0;
+
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "and", "for", "with", "from", "into", "onto", "over",
+            "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
+        };
+        var queryTokens = Tokenize(CleanTitle(searchTerm))
+            .Where(token => token.Length >= 3 && !ignored.Contains(token))
+            .ToArray();
+        if (queryTokens.Length == 0)
+        {
+            var normalizedQuery = NormalizeTitle(searchTerm);
+            return titles.Any(title => NormalizeTitle(title).Contains(
+                normalizedQuery, StringComparison.Ordinal)) ? 0.85 : 0;
+        }
+
+        var hasInstallmentMarker = Regex.IsMatch(
+            searchTerm,
+            @"(?<![\p{L}\p{N}])(?:\d+(?:st|nd|rd|th)?|ii|iii|iv|v|vi|vii|viii|ix|x)(?![\p{L}\p{N}])",
+            RegexOptions.IgnoreCase);
+
+        return titles.Select(title =>
+        {
+            var candidateTokens = Tokenize(CleanTitle(title));
+            if (candidateTokens.Count == 0) return 0d;
+
+            bool Matches(string queryToken, string candidateToken) =>
+                candidateToken.Equals(queryToken, StringComparison.Ordinal) ||
+                (queryToken.Length >= 3 &&
+                 candidateToken.StartsWith(queryToken, StringComparison.Ordinal));
+
+            var matchedQueryTokens = queryTokens
+                .Count(query => candidateTokens.Any(candidate => Matches(query, candidate)));
+            var matchedCandidateTokens = candidateTokens
+                .Count(candidate => queryTokens.Any(query => Matches(query, candidate)));
+            var queryCoverage = (double)matchedQueryTokens / queryTokens.Length;
+            var candidateCoverage = (double)matchedCandidateTokens / candidateTokens.Count;
+            var tokenScore = queryCoverage * 0.80 + candidateCoverage * 0.20;
+            var fullTitleScore = Score(searchTerm, title);
+            var score = Math.Max(tokenScore, fullTitleScore);
+
+            if (hasInstallmentMarker &&
+                !HasCompatibleSequelMarkers(searchTerm, title))
+                score *= 0.35;
+
+            return score;
+        }).DefaultIfEmpty(0).Max();
+    }
+
     /// <summary>Canonical comparison key used by local indexes and providers.</summary>
     public static string NormalizeTitle(string value)
     {
