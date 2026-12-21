@@ -4068,7 +4068,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 pair.Value, "", "", "")).ToArray(),
             candidate.Region, candidate.Language, "", candidate.MatchedTitle, candidate.MatchScore)).ToArray();
 
-        using var picker = new GameMatchSelectionForm(candidates, pending.SearchTerm, pending.Provider);
+        var reviewSettings = await _settingsStore.LoadAsync();
+        using var previewHttp = NetworkHttpClientFactory.Create(reviewSettings, TimeSpan.FromSeconds(20));
+        using var picker = new GameMatchSelectionForm(
+            candidates, pending.SearchTerm, pending.Provider, previewHttp);
         if (picker.ShowDialog(this) != DialogResult.OK || picker.SelectedGame is null) return;
         if (!_games.Contains(pending.Game) ||
             !_romFilesList.Items.Cast<ListViewItem>().Any(row => ReferenceEquals(row.Tag, pending.Game)))
@@ -4098,11 +4101,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             SetBusy(true, UiText.Format("PendingReview_Status_Applying", pending.Game.Name));
             try
             {
-                var settings = await _settingsStore.LoadAsync();
-                using var client = new ScreenScraperClient(settings);
+                using var client = new ScreenScraperClient(reviewSettings);
                 ApplyScreenScraperResult(pending.Game, picker.SelectedGame,
-                    pending.PlatformId, settings);
-                await DownloadConfiguredMediaAsync(pending.Game, settings, client, CancellationToken.None);
+                    pending.PlatformId, reviewSettings);
+                await DownloadConfiguredMediaAsync(pending.Game, reviewSettings, client, CancellationToken.None);
                 RefreshGameRows();
                 await PromptSavePlatformGamelistAsync(1);
                 _pendingReviewQueue.Remove(pending.ReviewId);
