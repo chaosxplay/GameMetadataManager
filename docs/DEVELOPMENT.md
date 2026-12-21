@@ -3,13 +3,13 @@
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
 **当前稳定版本 / Current stable release:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-19
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-21
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
-> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM12”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.1.1 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
+> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM15”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.1.1 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM12” conversations. The current main branch, merged pull requests, and v1.1.1 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
+> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM15” conversations. The current main branch, merged pull requests, and v1.1.1 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
 
 ---
 
@@ -238,8 +238,9 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 3. **候选标题生成**：考虑原始 ROM 名称、平台别名、替代标题、地区/语言/版本标记，以及可安全移除的发行标签。
 4. **候选检索**：使用有界的前缀或有意义的标题词检索，不只依赖完整标题开头的少量字符。
 5. **统一评分与排序**：对候选标题和别名进行相似度评分。
-6. **置信度与歧义判断**：结合最低分数和第一名与第二名的分差，决定自动匹配还是交由用户选择。
-7. **诊断记录**：记录匹配路径、命中标题、分数、次优候选及必要的搜索摘要。
+6. **第一阶段自动决策**：只有恰好一个候选的规范化标题/别名与搜索标题精确相等时才自动采用。仅模糊相似、多个精确候选（包括不同地区记录）以及无法唯一确定的情况都不自动选择。
+7. **第二阶段人工复核**：第一阶段将合理候选加入按 ROM 与资料来源区分的待复核队列；用户从独立入口查看候选名称、地区、语言、发行日期及可用截图，确认后才重新执行该来源的资料获取流程。
+8. **诊断记录**：记录匹配路径、命中标题、分数、待复核队列状态及必要的搜索摘要。
 
 ### 5.2 标题规范化注意事项
 
@@ -256,8 +257,10 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 
 当前实现保留两者：
 
-- 共享部分：标题规范化、候选生成、候选比较、模糊评分、置信度/分差判断。
+- 共享部分：标题规范化、候选生成、候选比较、模糊评分，以及“唯一规范化精确标题才自动选择”的第一阶段决策。
 - 来源专属部分：API 请求方式、平台 ID、哈希查找、服务端 autocomplete、文件名探测、媒体类别和资源索引。
+- 第一阶段的模糊候选与多个精确候选进入待复核队列；人工确认通过同一来源的重新检索/详情获取流程应用，不在批量刮削过程中阻塞弹窗。
+- 当前待复核队列保存在应用内存中，关闭程序后不会保留；截图预览依赖候选数据实际提供的 HTTP 图片 URL。不同来源的候选截图覆盖仍需逐步补齐。
 
 PR #58 明确补齐了 SteamGridDB 与 GitHub Raw 的共享评分路径：
 
@@ -1109,6 +1112,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 
 - `GameNameMatcher`：标题规范化、地区/语言发行标记清理、Unicode 兼容处理、续作编号识别、候选合理性、别名匹配及续作保护、无效候选过滤、搜索词生成（回退标题、ROM 文件名、单 ROM ZIP 内部文件名和游戏资料名）、别名去重和评分排序。
 - `GameMatchDecisionPolicy`：统一第一阶段匹配决策；仅当合理候选中存在唯一的规范化精确标题匹配时自动选择。无候选返回 NoCandidates；只有模糊匹配或多个精确候选时返回 ManualReviewRequired，交由第二阶段人工复核，不在批量刮削期间弹出选择窗口。
+- `PendingGameReviewQueue`：按 ROM 与资料来源隔离待复核任务；覆盖重复任务替换、不同来源并存、候选 ID 去重、无效任务拒绝、按任务/ROM 移除、游戏列表重置时清空及任务查询。
 - `RegionVersionPriority`：地区别名归一化、默认/自定义优先级、重复与无效项目清理，以及不同资料来源之间的优先级隔离。
 - `RomArchiveSupport`：ZIP 内 ROM 平台识别、歧义平台拒绝、单 ROM 文件名识别、macOS 元数据排除、文件头读取及取消处理。
 - `HashService`：CRC32、MD5、SHA-1 已知值校验；单 ROM ZIP 按内部 ROM 内容计算，多 ROM 压缩包及无受支持 ROM 条目的压缩包按容器计算，并忽略 macOS 元数据和嵌套 ZIP 条目。
@@ -1157,6 +1161,7 @@ Initial coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
 - `GameMatchDecisionPolicy`: shared first-stage decision policy; automatically selects only one normalized exact-title candidate. No plausible candidates produce NoCandidates; fuzzy-only or multiple exact candidates produce ManualReviewRequired for the second-stage review instead of opening a blocking picker during batch scraping.
+- `PendingGameReviewQueue`: provider/ROM-isolated in-memory review tasks; replacement of duplicate tasks, coexistence across providers, candidate-ID deduplication, invalid-task rejection, task/ROM removal, clearing on game-list resets, and lookup by review ID.
 - `RegionVersionPriority`: region alias normalization, default/custom ordering, invalid/duplicate entry cleanup, and provider-specific preference isolation.
 - `RomArchiveSupport`: ZIP platform inference, ambiguous-platform rejection, single-ROM filename detection, macOS metadata exclusion, entry-prefix reading, and cancellation.
 - `HashService`: known CRC32/MD5/SHA-1 values; single-ROM ZIP payload hashing, multi-ROM or unsupported-entry archive-container hashing, and exclusion of macOS metadata and nested ZIP entries.

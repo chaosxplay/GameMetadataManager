@@ -530,8 +530,11 @@ public sealed class ScreenScraperClientTests
 
         try
         {
-            var result = await client.LookupGameAsync(Credentials, game, "1");
-            Assert.Null(result);
+                        var result = await client.LookupGameDetailedAsync(Credentials, game, "1");
+            Assert.Null(result.Game);
+            Assert.True(result.RequiresManualReview);
+            Assert.Equal(2, result.Candidates.Count);
+            Assert.All(result.Candidates, candidate => Assert.Equal(1d, candidate.MatchScore));
         }
         finally
         {
@@ -553,7 +556,7 @@ public sealed class ScreenScraperClientTests
                 {
                   "header":{"success":"true"},
                   "response":{"jeux":[
-                    {"id":1234,"noms":[{"langue":"en","text":"Metal Slug X"}]}
+                    {"id":1234,"noms":[{"langue":"en","text":"Metal Slug Advance"}]}
                   ]}
                 }
                 """));
@@ -568,8 +571,11 @@ public sealed class ScreenScraperClientTests
 
         try
         {
-            var result = await client.LookupGameAsync(Credentials, game, "1");
-            Assert.Null(result);
+                        var result = await client.LookupGameDetailedAsync(Credentials, game, "1");
+            Assert.Null(result.Game);
+            Assert.True(result.RequiresManualReview);
+            Assert.Single(result.Candidates);
+            Assert.Equal("Metal Slug Advance", result.Candidates[0].Name);
         }
         finally
         {

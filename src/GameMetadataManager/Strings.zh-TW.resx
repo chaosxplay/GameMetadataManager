@@ -1463,4 +1463,13 @@ Content-Type：{1}
   <data name="PlatformCategory_OtherConsoles" xml:space="preserve"><value>其他遊戲主機</value></data>
   <data name="PlatformCategory_Computers" xml:space="preserve"><value>電腦及計算機平台</value></data>
   <data name="PlatformCategory_OtherEmerging" xml:space="preserve"><value>其他及新型平台</value></data>
+  <data name="PendingReview_Button_Count" xml:space="preserve"><value>人工複核（{0}）</value></data>
+  <data name="PendingReview_Empty" xml:space="preserve"><value>目前沒有等待人工複核的遊戲。</value></data>
+  <data name="PendingReview_Log_Queued" xml:space="preserve"><value>已將 {0} 的遊戲「{1}」加入人工複核佇列，共 {2} 個候選。</value></data>
+  <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} 人工確認匹配：{1} → {2}</value></data>
+  <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} 複核時未能重新取得候選遊戲：{1}</value></data>
+  <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>資料來源「{0}」目前無法使用，不能進行複核。</value></data>
+  <data name="PendingReview_Status_Applying" xml:space="preserve"><value>正在套用遊戲「{0}」的人工匹配結果。</value></data>
+  <data name="Dialog_MatchSelection_NoScreenshot" xml:space="preserve"><value>此候選沒有可用截圖。</value></data>
+  <data name="Dialog_MatchSelection_LoadingScreenshot" xml:space="preserve"><value>正在載入候選截圖…</value></data>
 </root>
