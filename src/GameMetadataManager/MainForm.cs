@@ -3957,8 +3957,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (decision.Kind != GameMatchDecisionKind.UniqueExactMatch ||
             decision.Selected is null)
         {
-            // Keep the complete provider-neutral candidate set for second-stage review.
-            // Ambiguous and fuzzy-only candidates never interrupt first-stage batch scraping.
+            // Keep the complete provider-neutral candidate set for scoring.
+            // Normal scraping skips ambiguous and fuzzy-only results without opening manual selection.
             Log(UiText.Format("MainForm_Message_107", provider));
             return null;
         }
@@ -4496,7 +4496,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
             // Search every safe title variant before deciding uniqueness. Stopping
             // after an early apparent winner can hide a duplicate regional edition
-            // returned by a later query and would bypass second-stage review.
+            // returned by a later query and cause an incomplete candidate set to be selected automatically.
         }
         return results;
     }
