@@ -158,6 +158,7 @@ public sealed class GameMatchSelectionForm : Form
         catch (HttpRequestException) { ShowPreviewUnavailable(cancellation); }
         catch (InvalidOperationException) { ShowPreviewUnavailable(cancellation); }
         catch (ArgumentException) { ShowPreviewUnavailable(cancellation); }
+        catch (OutOfMemoryException) { ShowPreviewUnavailable(cancellation); }
     }
 
     private void ShowPreviewUnavailable(CancellationTokenSource cancellation)
