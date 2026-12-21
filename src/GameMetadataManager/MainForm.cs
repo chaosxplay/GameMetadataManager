@@ -3719,7 +3719,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 : candidates.Where(candidate =>
                     GameNameMatcher.IsPlausibleCandidate(
                         titleCandidates, steamGridSearchTitle, candidate.Name, [candidate.Name])).ToArray();
-            if (relevantCandidates.Length == 0)
+            if (relevantCandidates.Count == 0)
             {
                 QueuePendingReview(original, provider, steamGridSearchTitle, platformId, []);
                 return null;
