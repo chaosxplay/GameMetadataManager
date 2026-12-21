@@ -190,6 +190,37 @@ public sealed class GitHubRawArtworkClientTests
     }
 
     [Fact]
+    public async Task GetLibretroMediaUrlsAsync_ReusesDirectoryIndexAcrossGames()
+    {
+        const string directoryUrl =
+            "https://api.github.com/repos/libretro-thumbnails/ScummVM/contents/Named_Boxarts?ref=master";
+        using var handler = new RecordingHandler((request, _) =>
+        {
+            if (request.RequestUri!.AbsoluteUri == directoryUrl)
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        """[{"type":"file","name":"Unrelated Game.png"}]""",
+                        Encoding.UTF8, "application/json")
+                });
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        });
+        using var http = new HttpClient(handler);
+
+        var first = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
+            NewGame("scummvm", "GMM Cache Probe Alpha.zip", "GMM Cache Probe Alpha"),
+            ["image"], http);
+        var second = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
+            NewGame("scummvm", "GMM Cache Probe Beta.zip", "GMM Cache Probe Beta"),
+            ["image"], http);
+
+        Assert.Empty(first);
+        Assert.Empty(second);
+        Assert.Single(handler.Requests, request => request.Url == directoryUrl);
+    }
+
+    [Fact]
     public async Task GetLibretroMediaUrlsAsync_PropagatesCancellationBeforeMakingRequests()
     {
         using var handler = new RecordingHandler((_, _) =>
