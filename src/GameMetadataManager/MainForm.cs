@@ -4213,9 +4213,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _gamesList.SelectedItems[0].Tag is not GameMetadata game)
             return;
 
-        if (!_games.Contains(game) ||
-            !_romFilesList.Items.Cast<ListViewItem>().Any(row => ReferenceEquals(row.Tag, game)))
-            return;
+        if (!_games.Contains(game)) return;
 
         var provider = GetActiveMetadataProvider();
         if (!SourceProviderCatalog.IsAvailable(provider) ||
@@ -4316,11 +4314,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     pair.Value, "", "", "")).ToArray()
                 : selectedCandidate.MediaAssets.Where(asset => !File.Exists(asset.Url)).ToArray()
         };
-        if (!_games.Contains(pending.Game) ||
-            !_romFilesList.Items.Cast<ListViewItem>().Any(row => ReferenceEquals(row.Tag, pending.Game)))
-        {
-            return;
-        }
+        if (!_games.Contains(pending.Game)) return;
         if (!_scrapeProviderBox.Items.Cast<object>().Any(value =>
                 value.ToString()?.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) == true))
         {
@@ -4356,8 +4350,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             return;
         }
 
-        var checkedGames = _romFilesList.CheckedItems.Cast<ListViewItem>()
-            .Select(row => row.Tag).OfType<GameMetadata>().ToHashSet();
         var reviewKey = BuildManualReviewKey(pending.Game.Id, pending.Provider);
         try
         {
@@ -4370,23 +4362,20 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             finally { _isSwitchingScrapeProvider = false; }
 
-            foreach (ListViewItem row in _romFilesList.Items)
-                row.Checked = ReferenceEquals(row.Tag, pending.Game);
             _manualReviewApplied.Remove(reviewKey);
             _manualReviewSelections[reviewKey] = selectedCandidate.Id;
             _manualReviewSearchTerms[reviewKey] = pending.SearchTerm;
-            await LookupSelectedGamesAsync();
-
+            await LookupSelectedWithExternalProviderAsync(
+                [pending.Game], pending.Provider, CancellationToken.None);
             _manualReviewApplied.Remove(reviewKey);
         }
         finally
         {
             _manualReviewSelections.Remove(reviewKey);
             _manualReviewSearchTerms.Remove(reviewKey);
-            foreach (ListViewItem row in _romFilesList.Items)
-                row.Checked = row.Tag is GameMetadata game && checkedGames.Contains(game);
         }
     }
+
 
     private async Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
         GameMetadata game, string fallbackSearchTerm, string platformId,
