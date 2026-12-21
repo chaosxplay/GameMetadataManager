@@ -4095,7 +4095,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ];
             }
             default:
-                return [];
+                throw new NotSupportedException(
+                    UiText.Format("SupplementalScrape_ProviderUnsupported", pending.Provider));
         }
     }
 
@@ -4207,6 +4208,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return pending with { Candidates = candidates };
     }
 
+    private static bool SupportsSupplementalSearch(string provider) => provider is
+        "ScreenScraper" or "TheGamesDB" or "IGDB" or "MobyGames" or
+        "Steam" or "GOG" or "SteamGridDB" or "ArcadeDB" or "LaunchBox";
+
     private async Task StartSupplementalScrapeForSelectedGameAsync()
     {
         if (_gamesList.SelectedItems.Count != 1 ||
@@ -4216,6 +4221,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (!_games.Contains(game)) return;
 
         var provider = GetActiveMetadataProvider();
+        if (!SupportsSupplementalSearch(provider))
+        {
+            ShowMessage(this, UiText.Format("SupplementalScrape_ProviderUnsupported", provider),
+                UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
         if (!SourceProviderCatalog.IsAvailable(provider) ||
             !IsProviderSupportedOnPlatform(provider, GetScrapePlatformId(game)))
         {
