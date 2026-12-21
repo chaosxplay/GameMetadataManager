@@ -242,32 +242,6 @@ public sealed class MainForm : Form
             }
             else _scrapeResultsPanel.Controls.Clear();
         };
-        var supplementalScrapeMenu = new ContextMenuStrip();
-        supplementalScrapeMenu.Items.Add(UiText.Get("ContextMenu_SupplementalScrape"), null,
-            async (_, _) => await StartSupplementalScrapeForSelectedGameAsync());
-        supplementalScrapeMenu.Opening += (_, e) =>
-        {
-            var hasSingleSelection = _romFilesList.SelectedItems.Count == 1 &&
-                                     _romFilesList.SelectedItems[0].Tag is GameMetadata;
-            foreach (ToolStripItem item in supplementalScrapeMenu.Items)
-                item.Enabled = hasSingleSelection;
-            if (!hasSingleSelection) e.Cancel = true;
-        };
-        _romFilesList.ContextMenuStrip = supplementalScrapeMenu;
-        _romFilesList.MouseDown += (_, e) =>
-        {
-            if (e.Button != MouseButtons.Right) return;
-            var hit = _romFilesList.GetItemAt(e.X, e.Y);
-            if (hit is null)
-            {
-                _romFilesList.SelectedItems.Clear();
-                return;
-            }
-            _romFilesList.SelectedItems.Clear();
-            hit.Selected = true;
-            hit.Focused = true;
-        };
-
         var gameContextMenu = new ContextMenuStrip();
         gameContextMenu.Items.Add(UiText.Get("Legacy_0675"), null, (_, _) => RevealSelectedRom());
         gameContextMenu.Items.Add(UiText.Get("Legacy_0676"), null, (_, _) => OpenSelectedRomFolder());
@@ -370,6 +344,8 @@ public sealed class MainForm : Form
             await Task.CompletedTask;
         }));
         romFooter.Controls.Add(CreateActionButton(UiText.Get("Legacy_0542"), async () => await LookupSelectedGamesAsync()));
+        romFooter.Controls.Add(CreateActionButton(UiText.Get("Button_FuzzySearch"),
+            async () => await StartSupplementalScrapeForSelectedGameAsync()));
         _cancelScrapeButton = CreateActionButton(UiText.Get("Legacy_0543"), () =>
         {
             if (_selectedScrapeCancellation is { IsCancellationRequested: false } cancellation)
@@ -4032,6 +4008,46 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         .ToArray();
 
     private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesAsync(
+        SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
+        CancellationToken cancellationToken)
+    {
+        var searchTerms = GameNameMatcher.BuildFuzzySearchTerms(searchTerm);
+        var candidates = new List<ScreenScraperGame>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var term in searchTerms)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var matches = await SearchSupplementalCandidatesForTermAsync(
+                pending, term, settings, cancellationToken);
+            foreach (var candidate in matches)
+            {
+                var key = !string.IsNullOrWhiteSpace(candidate.Id)
+                    ? "id:" + candidate.Id.Trim()
+                    : "title:" + GameNameMatcher.NormalizeTitle(candidate.Name) + "|" +
+                      candidate.Region + "|" + candidate.Language;
+                if (seen.Add(key)) candidates.Add(candidate);
+            }
+        }
+
+        // Manual fuzzy search is deliberately more permissive than automatic
+        // matching: retain provider results and rank them by token coverage so
+        // a single meaningful word can find a title containing several words.
+        return candidates
+            .Select((candidate, index) => new
+            {
+                Candidate = candidate,
+                Index = index,
+                Score = GameNameMatcher.ScoreFuzzySearch(
+                    searchTerm, candidate.AlternateNames.Append(candidate.Name))
+            })
+            .OrderByDescending(item => item.Score)
+            .ThenBy(item => item.Index)
+            .Select(item => item.Candidate)
+            .ToArray();
+    }
+
+    private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesForTermAsync(
         SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
         CancellationToken cancellationToken)
     {
