@@ -4005,6 +4005,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         if (decision.Kind == GameMatchDecisionKind.NoCandidates)
         {
+            if (original is not null)
+                QueuePendingReview(original, provider, searchTerm,
+                    GetScrapePlatformId(original), []);
             Log(UiText.Format("MainForm_Message_104", provider, searchTerm, 0, ""));
             return null;
         }
