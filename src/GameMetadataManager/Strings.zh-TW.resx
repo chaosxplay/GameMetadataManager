@@ -420,9 +420,9 @@ Content-Type：{1}
   <data name="MainForm_Message_102" xml:space="preserve"><value>尚未实现资料来源：{0}</value></data>
   <data name="MainForm_Message_103" xml:space="preserve"><value>{0}. {1}（{2:P0}；命中标题={3}）</value></data>
   <data name="MainForm_Message_104" xml:space="preserve"><value>{0} 候选排名：输入={1}；候选数={2}；{3}</value></data>
-  <data name="MainForm_Message_105" xml:space="preserve"><value>{0} 模糊匹配自动确认：{1} → {2}（{3:P0}）</value></data>
+  <data name="MainForm_Message_105" xml:space="preserve"><value>{0} 唯一精確標題匹配：{1} → {2}（{3:P0}）</value></data>
   <data name="MainForm_Message_106" xml:space="preserve"><value>{0} 单一高相似度候选自动确认：{1} → {2}（{3:P0}）</value></data>
-  <data name="MainForm_Message_107" xml:space="preserve"><value>{0} 未达到自动匹配条件（最低 90%，领先差距 8%），转入人工确认。</value></data>
+  <data name="MainForm_Message_107" xml:space="preserve"><value>{0} 未找到唯一的精確標題匹配；候選已留待第二階段人工複核。</value></data>
   <data name="MainForm_Message_108" xml:space="preserve"><value>{0} 人工匹配未确认：{1}</value></data>
   <data name="MainForm_Message_109" xml:space="preserve"><value>{0} 人工确认匹配：{1} → {2}</value></data>
   <data name="MainForm_Message_110" xml:space="preserve"><value>{0} 名称检索：{1}；API 返回 {2} 条；新增 {3} 条；累计唯一候选 {4} 条。</value></data>
