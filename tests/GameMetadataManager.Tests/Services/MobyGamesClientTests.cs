@@ -119,6 +119,29 @@ public sealed class MobyGamesClientTests
     }
 
     [Fact]
+    public async Task TestConnectionAsync_UsesPacManProbeAndReportsAvailableWhenGamesArrayIsReturned()
+    {
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            Assert.Equal(HttpMethod.Get, request.Method);
+            Assert.Equal("api.mobygames.com", request.RequestUri!.Host);
+            var query = Uri.UnescapeDataString(request.RequestUri.Query);
+            Assert.Contains("api_key=test-api-key", query);
+            Assert.Contains("title=Pac-Man", query);
+            Assert.Contains("fuzzy=true", query);
+            Assert.Contains("include=platforms,release_date", query);
+            Assert.Contains("limit=1", query);
+            return Task.FromResult(JsonResponse("""{"games":[]}"""));
+        });
+        using var client = new MobyGamesClient(CreateSettings(), new HttpClient(handler));
+
+        var result = await client.TestConnectionAsync();
+
+        Assert.False(string.IsNullOrWhiteSpace(result));
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_RejectsBlankSearchNameBeforeNetworkRequest()
     {
         using var handler = new StubHttpMessageHandler();
