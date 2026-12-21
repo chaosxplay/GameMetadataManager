@@ -18,6 +18,14 @@ public sealed class GameMatchSelectionForm : Form
         SizeMode = PictureBoxSizeMode.Zoom,
         BackColor = Color.FromArgb(32, 32, 32)
     };
+    private readonly Label _previewHint = new()
+    {
+        Dock = DockStyle.Fill,
+        TextAlign = ContentAlignment.MiddleCenter,
+        ForeColor = Color.Gainsboro,
+        BackColor = Color.FromArgb(32, 32, 32),
+        Text = UiText.Get("Dialog_MatchSelection_NoScreenshot")
+    };
     private readonly Button _acceptButton = new()
     {
         Text = UiText.Get("Dialog_MatchSelection_Accept"),
@@ -77,7 +85,11 @@ public sealed class GameMatchSelectionForm : Form
             SplitterDistance = 680
         };
         split.Panel1.Controls.Add(_results);
-        split.Panel2.Controls.Add(_preview);
+        var previewPanel = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(32, 32, 32) };
+        previewPanel.Controls.Add(_preview);
+        previewPanel.Controls.Add(_previewHint);
+        _previewHint.BringToFront();
+        split.Panel2.Controls.Add(previewPanel);
 
         var buttons = new FlowLayoutPanel
         {
@@ -118,6 +130,10 @@ public sealed class GameMatchSelectionForm : Form
         var previousImage = _preview.Image;
         _preview.Image = null;
         previousImage?.Dispose();
+        _previewHint.Text = screenshot is null
+            ? UiText.Get("Dialog_MatchSelection_NoScreenshot")
+            : UiText.Get("Dialog_MatchSelection_LoadingScreenshot");
+        _previewHint.Visible = !IsDisposed;
         if (screenshot is null || IsDisposed) return;
 
         var cancellation = new CancellationTokenSource();
@@ -135,12 +151,20 @@ public sealed class GameMatchSelectionForm : Form
             }
             previousImage = _preview.Image;
             _preview.Image = image;
+            _previewHint.Visible = false;
             previousImage?.Dispose();
         }
         catch (OperationCanceledException) { }
-        catch (HttpRequestException) { }
-        catch (InvalidOperationException) { }
-        catch (ArgumentException) { }
+        catch (HttpRequestException) { ShowPreviewUnavailable(cancellation); }
+        catch (InvalidOperationException) { ShowPreviewUnavailable(cancellation); }
+        catch (ArgumentException) { ShowPreviewUnavailable(cancellation); }
+    }
+
+    private void ShowPreviewUnavailable(CancellationTokenSource cancellation)
+    {
+        if (cancellation.IsCancellationRequested || IsDisposed) return;
+        _previewHint.Text = UiText.Get("Dialog_MatchSelection_NoScreenshot");
+        _previewHint.Visible = true;
     }
 
     private void AcceptSelection()
