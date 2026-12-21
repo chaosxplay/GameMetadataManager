@@ -1474,4 +1474,7 @@ Content-Type：{1}
   <data name="Dialog_MatchSelection_LoadingScreenshot" xml:space="preserve"><value>正在載入候選截圖…</value></data>
   <data name="PendingReview_Status_LoadingPreviews" xml:space="preserve"><value>正在取得 {0} 的候選截圖…</value></data>
   <data name="PendingReview_Log_PreviewFailed" xml:space="preserve"><value>無法取得 {0} 候選「{1}」的截圖，將繼續顯示候選資訊。</value></data>
+  <data name="Dialog_MatchSelection_Column_Screenshot" xml:space="preserve"><value>截圖</value></data>
+  <data name="Dialog_MatchSelection_ScreenshotAvailable" xml:space="preserve"><value>有</value></data>
+  <data name="Dialog_MatchSelection_ScreenshotUnavailable" xml:space="preserve"><value>無</value></data>
 </root>
