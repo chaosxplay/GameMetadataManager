@@ -929,13 +929,13 @@ Log location: </value></data>
   
   
   
-  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Select {0} match</value></data>
+  <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Supplemental scrape: choose a {0} candidate</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>Game name</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>Country / region</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
   <data name="Dialog_MatchSelection_Column_Players" xml:space="preserve"><value>Players</value></data>
-  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>Use this match</value></data>
+  <data name="Dialog_MatchSelection_Accept" xml:space="preserve"><value>Select candidate</value></data>
   <data name="Dialog_MatchSelection_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Dialog_MatchSelection_Heading" xml:space="preserve"><value>The name search for “{0}” returned {1} candidates. Verify the game name, country/region, and language before selecting one.</value></data>
   <data name="Group_ChineseHelpers" xml:space="preserve"><value>Chinese-language helpers</value></data>
@@ -1461,26 +1461,32 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PlatformCategory_OtherConsoles" xml:space="preserve"><value>Other Game Consoles</value></data>
   <data name="PlatformCategory_Computers" xml:space="preserve"><value>Computers and Computing Platforms</value></data>
   <data name="PlatformCategory_OtherEmerging" xml:space="preserve"><value>Other and Emerging Platforms</value></data>
-  <data name="PendingReview_Button_Count" xml:space="preserve"><value>Manual review ({0})</value></data>
-  <data name="PendingReview_Empty" xml:space="preserve"><value>There are no games waiting for manual review.</value></data>
-  <data name="PendingReview_Log_Queued" xml:space="preserve"><value>Queued {0} game “{1}” for manual review with {2} candidates.</value></data>
-  <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} manually confirmed match: {1} → {2}</value></data>
-  <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} could not retrieve the selected review candidate again: {1}</value></data>
-  <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>Metadata source “{0}” is currently unavailable for review.</value></data>
-  <data name="PendingReview_Status_Applying" xml:space="preserve"><value>Applying the manual match for “{0}”.</value></data>
+  
+  
+  
+  <data name="PendingReview_Log_Confirmed" xml:space="preserve"><value>{0} supplemental scrape confirmed match: {1} → {2}</value></data>
+  <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} could not retrieve the selected candidate again during supplemental scraping: {1}</value></data>
+  <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>Metadata source “{0}” is currently unavailable for supplemental scraping.</value></data>
+  <data name="PendingReview_Status_Applying" xml:space="preserve"><value>Applying supplemental scrape results for “{0}”.</value></data>
   <data name="Dialog_MatchSelection_NoScreenshot" xml:space="preserve"><value>No screenshot is available for this candidate.</value></data>
   <data name="Dialog_MatchSelection_LoadingScreenshot" xml:space="preserve"><value>Loading candidate screenshot…</value></data>
-  <data name="PendingReview_Status_LoadingPreviews" xml:space="preserve"><value>Loading candidate screenshots from {0}…</value></data>
-  <data name="PendingReview_Log_PreviewFailed" xml:space="preserve"><value>Could not load a screenshot for {0} candidate “{1}”; continuing without it.</value></data>
+  <data name="PendingReview_Status_LoadingPreviews" xml:space="preserve"><value>Caching candidate screenshots from {0}…</value></data>
+  <data name="PendingReview_Log_PreviewFailed" xml:space="preserve"><value>Could not retrieve a screenshot for {0} candidate “{1}”; candidate details will still be shown.</value></data>
   <data name="Dialog_MatchSelection_Column_Screenshot" xml:space="preserve"><value>Screenshot</value></data>
   <data name="Dialog_MatchSelection_ScreenshotAvailable" xml:space="preserve"><value>Yes</value></data>
   <data name="Dialog_MatchSelection_ScreenshotUnavailable" xml:space="preserve"><value>No</value></data>
-  <data name="PendingReview_Search_Title" xml:space="preserve"><value>Manual search - {0}</value></data>
-  <data name="PendingReview_Search_Heading" xml:space="preserve"><value>No candidates were found in the first stage. Change the search term and search {0} again.</value></data>
+  <data name="PendingReview_Search_Title" xml:space="preserve"><value>Supplemental scrape - {0}</value></data>
+  <data name="PendingReview_Search_Heading" xml:space="preserve"><value>Search {0} for candidates for the selected game. You can edit the search term and try again.</value></data>
   <data name="PendingReview_Search_Label" xml:space="preserve"><value>Game title or search term</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>Search</value></data>
   <data name="PendingReview_Search_Empty" xml:space="preserve"><value>Enter a search term.</value></data>
-  <data name="PendingReview_Status_Searching" xml:space="preserve"><value>Searching {0} again…</value></data>
-  <data name="PendingReview_Search_NoResults" xml:space="preserve"><value>No candidates were returned by {0}. The task remains queued so you can try another search term later.</value></data>
-  <data name="PendingReview_Search_Skip" xml:space="preserve"><value>Skip for now</value></data>
+  <data name="PendingReview_Status_Searching" xml:space="preserve"><value>Searching {0}…</value></data>
+  <data name="PendingReview_Search_NoResults" xml:space="preserve"><value>No candidates were found. Edit the search term and try again.</value></data>
+  
+  <data name="ContextMenu_SupplementalScrape" xml:space="preserve">
+    <value>Supplemental scrape</value>
+  </data>
+  <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
+    <value>Metadata source “{0}” does not support manual candidate search.</value>
+  </data>
 </root>
