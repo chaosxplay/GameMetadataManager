@@ -4016,22 +4016,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return decision.Selected.Candidate;
     }
 
+    private static PendingGameReviewCandidate ToPendingReviewCandidate(ScreenScraperGame candidate) =>
+        new(
+            candidate.Id, candidate.Name, candidate.Developer, candidate.Publisher,
+            candidate.Players, candidate.Rating, candidate.Synopsis, candidate.ReleaseDate,
+            candidate.Genre, candidate.CountryVersion, candidate.LanguageVersion,
+            candidate.AlternateNames,
+            candidate.MediaAssets
+                .Where(asset => IsHttpImageUrl(asset.Url))
+                .GroupBy(asset => NormalizeReviewMediaKey(asset.Type), StringComparer.OrdinalIgnoreCase)
+                .Where(group => !string.IsNullOrWhiteSpace(group.Key))
+                .ToDictionary(group => group.Key, group => group.First().Url, StringComparer.OrdinalIgnoreCase),
+            candidate.MatchScore, candidate.MatchedTitle);
+
     private void QueuePendingReview(
         GameMetadata game, string provider, string searchTerm, string platformId,
         IEnumerable<ScreenScraperGame> candidates)
     {
-        var pendingCandidates = candidates.Select(candidate =>
-            new PendingGameReviewCandidate(
-                candidate.Id, candidate.Name, candidate.Developer, candidate.Publisher,
-                candidate.Players, candidate.Rating, candidate.Synopsis, candidate.ReleaseDate,
-                candidate.Genre, candidate.CountryVersion, candidate.LanguageVersion,
-                candidate.AlternateNames,
-                candidate.MediaAssets
-                    .Where(asset => IsHttpImageUrl(asset.Url))
-                    .GroupBy(asset => NormalizeReviewMediaKey(asset.Type), StringComparer.OrdinalIgnoreCase)
-                    .Where(group => !string.IsNullOrWhiteSpace(group.Key))
-                    .ToDictionary(group => group.Key, group => group.First().Url, StringComparer.OrdinalIgnoreCase),
-                candidate.MatchScore, candidate.MatchedTitle)).ToArray();
+        var pendingCandidates = candidates.Select(ToPendingReviewCandidate).ToArray();
         var queued = _pendingReviewQueue.Enqueue(game, provider, searchTerm, platformId, pendingCandidates);
         if (queued is null) return;
 
@@ -4078,6 +4080,85 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (_pendingReviewButton is null || _pendingReviewButton.IsDisposed) return;
         _pendingReviewButton.Text = UiText.Format("PendingReview_Button_Count", _pendingReviewQueue.Count);
         _pendingReviewButton.Enabled = _pendingReviewQueue.Count > 0;
+    }
+
+    private async Task<IReadOnlyList<ScreenScraperGame>> SearchManualReviewCandidatesAsync(
+        PendingGameReviewItem pending, string searchTerm, AppSettings settings)
+    {
+        var cancellationToken = CancellationToken.None;
+        switch (pending.Provider)
+        {
+            case "ScreenScraper":
+            {
+                using var client = new ScreenScraperClient(settings);
+                return await client.SearchGamesAsync(
+                    settings.ApiCredentials, searchTerm, pending.PlatformId, cancellationToken);
+            }
+            case "TheGamesDB":
+            {
+                using var client = new TheGamesDbClient(settings);
+                var games = await client.SearchGamesAsync(searchTerm, pending.PlatformId, cancellationToken);
+                return games.Select(game => new ScreenScraperGame(
+                    game.Id, game.Title, "", "", game.Players, game.Rating, game.Overview,
+                    game.ReleaseDate, "", game.AlternateTitles?.ToArray() ?? [],
+                    [], game.CountryVersion, game.LanguageVersion)).ToArray();
+            }
+            case "IGDB":
+            {
+                using var client = new IgdbClient(settings);
+                var games = await client.SearchGamesAsync(searchTerm, pending.PlatformId, cancellationToken);
+                return games.Select(game => new ScreenScraperGame(
+                    game.Id, game.Name, game.Developers, game.Publishers, "", game.Rating,
+                    FirstNonEmpty(game.Summary, game.Storyline), game.ReleaseDate, game.Genres,
+                    game.AlternateNames?.ToArray() ?? [], ToReviewMediaAssets(game.MediaUrls)))
+                    .ToArray();
+            }
+            case "MobyGames":
+            {
+                using var client = new MobyGamesClient(settings);
+                var games = await client.SearchGamesAsync(searchTerm, pending.PlatformId, cancellationToken);
+                return games.Select(game => new ScreenScraperGame(
+                    game.Id, game.Title, game.Developer, game.Publisher, game.Players,
+                    game.Rating, game.Description, game.ReleaseDate, game.Genre, [],
+                    ToReviewMediaAssets(game.MediaUrls))).ToArray();
+            }
+            case "Steam":
+            case "GOG":
+            {
+                using var client = new PcStoreClient(settings);
+                var games = pending.Provider.Equals("Steam", StringComparison.OrdinalIgnoreCase)
+                    ? await client.SearchSteamAsync(searchTerm, cancellationToken)
+                    : await client.SearchGogAsync(searchTerm, cancellationToken);
+                return games.Select(game => new ScreenScraperGame(
+                    game.Id, game.Name, "", "", "", "", "", "", "", [], [])).ToArray();
+            }
+            case "SteamGridDB":
+            {
+                if (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var apiKey) ||
+                    string.IsNullOrWhiteSpace(apiKey))
+                    return [];
+                using var client = new PcStoreClient(settings);
+                var games = await client.SearchSteamGridGamesAsync(searchTerm, apiKey, cancellationToken);
+                return games.Select(game => new ScreenScraperGame(
+                    game.Id, game.Name, "", "", "", "", "", "", "", [], [])).ToArray();
+            }
+            case "LaunchBox":
+            {
+                using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
+                using var client = new LaunchBoxClient(settings);
+                await client.EnsureDatabaseAsync(mediaHttp, cancellationToken);
+                var game = await client.LookupAsync(pending.Game, mediaHttp, cancellationToken, searchTerm);
+                if (game is null) return [];
+                return
+                [
+                    new ScreenScraperGame(game.Id, game.Name, game.Developer, game.Publisher,
+                        game.Players, game.Rating, game.Description, game.ReleaseDate, game.Genre,
+                        [], ToReviewMediaAssets(game.MediaUrls))
+                ];
+            }
+            default:
+                return [];
+        }
     }
 
     private async Task<PendingGameReviewItem> EnrichPendingReviewPreviewsAsync(
