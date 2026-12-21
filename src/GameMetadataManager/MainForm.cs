@@ -4214,6 +4214,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private async Task StartSupplementalScrapeForSelectedGameAsync()
     {
+        if (_isBusy) return;
         if (_gamesList.SelectedItems.Count != 1 ||
             _gamesList.SelectedItems[0].Tag is not GameMetadata game)
             return;
@@ -4272,7 +4273,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 var previousSearchStatus = _statusLabel.Text;
                 try
                 {
-                    _statusLabel.Text = UiText.Format("PendingReview_Status_Searching", pending.Provider);
+                    SetBusy(true, UiText.Format("PendingReview_Status_Searching", pending.Provider));
                     manualCandidates = await SearchSupplementalCandidatesAsync(
                         pending, manualSearchTerm, reviewSettings);
                 }
@@ -4283,7 +4284,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                finally { _statusLabel.Text = previousSearchStatus; }
+                finally
+                {
+                    SetBusy(false);
+                    _statusLabel.Text = previousSearchStatus;
+                }
 
                 if (manualCandidates.Count > 0) break;
                 ShowMessage(this, UiText.Format("PendingReview_Search_NoResults", pending.Provider),
@@ -4300,10 +4305,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var previousStatus = _statusLabel.Text;
         try
         {
-            _statusLabel.Text = UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider);
+            SetBusy(true, UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider));
             pending = await EnrichSupplementalScrapePreviewsAsync(pending, reviewSettings);
         }
-        finally { _statusLabel.Text = previousStatus; }
+        finally
+        {
+            SetBusy(false);
+            _statusLabel.Text = previousStatus;
+        }
 
         var candidates = pending.Candidates.Select(candidate => new ScreenScraperGame(
             candidate.Id, candidate.Name, candidate.Developer, candidate.Publisher,
@@ -4316,7 +4325,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
         using var screenshotCache = new CandidateScreenshotCache();
         using var screenshotHttp = NetworkHttpClientFactory.Create(reviewSettings, TimeSpan.FromSeconds(20));
-        candidates = (await screenshotCache.CacheAsync(candidates, screenshotHttp)).ToArray();
+        var cacheStatus = _statusLabel.Text;
+        try
+        {
+            SetBusy(true, UiText.Format("PendingReview_Status_LoadingPreviews", pending.Provider));
+            candidates = (await screenshotCache.CacheAsync(candidates, screenshotHttp)).ToArray();
+        }
+        finally
+        {
+            SetBusy(false);
+            _statusLabel.Text = cacheStatus;
+        }
         using var picker = new GameMatchSelectionForm(
             candidates, pending.SearchTerm, pending.Provider);
         var pickerResult = picker.ShowDialog(this);
