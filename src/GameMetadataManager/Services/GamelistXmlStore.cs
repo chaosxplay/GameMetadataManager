@@ -47,7 +47,7 @@ public sealed class GamelistXmlStore
                 Genre = Value(element, "genre") ?? "",
                 Players = Value(element, "players") ?? "",
                 Rating = Value(element, "rating") ?? "",
-                HasProviderMetadata = string.Equals(Value(element, "gmm_metadata"), "true", StringComparison.OrdinalIgnoreCase) || HasMetadataContent(element),
+                HasProviderMetadata = HasMetadataContent(element),
                 PlatformId = ResolvePlatformId(xmlDirectory)
             };
             foreach (var field in ImportMediaFields)
@@ -137,7 +137,7 @@ public sealed class GamelistXmlStore
             game.Genre = OrCurrent(Value(element, "genre"), game.Genre);
             game.Players = OrCurrent(Value(element, "players"), game.Players);
             game.Rating = OrCurrent(Value(element, "rating"), game.Rating);
-            game.HasProviderMetadata |= string.Equals(Value(element, "gmm_metadata"), "true", StringComparison.OrdinalIgnoreCase) || HasMetadataContent(element);
+            game.HasProviderMetadata |= HasMetadataContent(element);
             foreach (var field in ImportMediaFields)
             {
                 var media = Value(element, field);
@@ -170,8 +170,7 @@ public sealed class GamelistXmlStore
                 new XElement("releasedate", FormatEsdeReleaseDate(game.ReleaseDate)),
                 new XElement("genre", NormalizeEnglishGenre(game.Genre)),
                 new XElement("players", game.Players),
-                new XElement("rating", NormalizeEsdeRating(game.Rating)),
-                new XElement("gmm_metadata", game.HasProviderMetadata ? "true" : "false"));
+                new XElement("rating", NormalizeEsdeRating(game.Rating)));
             root.Add(element);
         }
 
@@ -576,8 +575,10 @@ public sealed class GamelistXmlStore
         return "unknown";
     }
 
+    // These representative standard gamelist fields are sufficient to identify provider metadata.
+    // Do not persist a duplicate custom status tag in the XML.
     private static bool HasMetadataContent(XElement element) =>
-        new[] { "desc", "developer", "publisher", "releasedate", "genre", "players", "rating" }
+        new[] { "desc", "developer", "publisher" }
             .Any(field => !string.IsNullOrWhiteSpace(Value(element, field)));
 
     private static bool IsChineseCharacter(char value) => value is >= '\u3400' and <= '\u9FFF';
