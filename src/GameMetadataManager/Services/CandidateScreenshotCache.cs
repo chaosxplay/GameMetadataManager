@@ -40,8 +40,7 @@ public sealed class CandidateScreenshotCache : IDisposable
             var candidate = candidates[index];
             var assets = candidate.MediaAssets.ToArray();
             var screenshotIndex = Array.FindIndex(assets, asset =>
-                (asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
-                 asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase)) &&
+                IsScreenshotAsset(asset) &&
                 Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
                 uri is not null && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps));
 
@@ -72,8 +71,12 @@ public sealed class CandidateScreenshotCache : IDisposable
 
                 var filePath = Path.Combine(_directory, $"candidate-{index + 1:D3}.{extension}");
                 await File.WriteAllBytesAsync(filePath, bytes, cancellationToken);
-                assets[screenshotIndex] = assets[screenshotIndex] with { Url = filePath };
-                results[index] = candidate with { MediaAssets = assets };
+                var cachedScreenshot = assets[screenshotIndex] with { Url = filePath };
+                results[index] = candidate with
+                {
+                    MediaAssets = assets.Where(asset => !IsScreenshotAsset(asset))
+                        .Append(cachedScreenshot).ToArray()
+                };
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException or IOException or UnauthorizedAccessException)
@@ -85,11 +88,15 @@ public sealed class CandidateScreenshotCache : IDisposable
         return results;
     }
 
+    private static bool IsScreenshotAsset(ScreenScraperMediaAsset asset) =>
+        asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
+        asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase);
+
     private static ScreenScraperGame WithoutScreenshot(
         ScreenScraperGame candidate, ScreenScraperMediaAsset[] assets, int screenshotIndex) =>
         candidate with
         {
-            MediaAssets = assets.Where((_, index) => index != screenshotIndex).ToArray()
+            MediaAssets = assets.Where(asset => !IsScreenshotAsset(asset)).ToArray()
         };
 
     private static bool TryGetImageExtension(byte[] bytes, out string extension)
