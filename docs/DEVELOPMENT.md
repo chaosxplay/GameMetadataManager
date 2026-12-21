@@ -3,13 +3,13 @@
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
 **当前稳定版本 / Current stable release:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-19
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-21
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
-> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM12”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.1.1 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
+> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM15”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.1.1 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM12” conversations. The current main branch, merged pull requests, and v1.1.1 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
+> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM15” conversations. The current main branch, merged pull requests, and v1.1.1 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
 
 ---
 
