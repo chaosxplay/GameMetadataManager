@@ -2885,7 +2885,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                                 GetScrapePlatformId(game), settings.ApiCredentials, batchCancellation.Token);
                             systemIds.Add(GetScrapePlatformId(game), systemId);
                         }
-                        catch (Exception ex)
+                        catch (Exception ex) when (ex is not OperationCanceledException)
                         {
                             platformResolutionErrors[GetScrapePlatformId(game)] = ex.Message;
                             throw;
