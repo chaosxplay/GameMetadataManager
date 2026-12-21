@@ -116,6 +116,42 @@ public sealed class GamelistProviderMetadataDetectionTests
         Assert.False(ProviderMetadataPolicy.HasMetadataContent("  ", "\t", ""));
     }
 
+    [Theory]
+    [InlineData("ScreenScraper", true)]
+    [InlineData("TheGamesDB", true)]
+    [InlineData("LaunchBox", true)]
+    [InlineData("ArcadeDB", true)]
+    [InlineData("IGDB", true)]
+    [InlineData("MobyGames", true)]
+    [InlineData("Steam", true)]
+    [InlineData("GOG", true)]
+    [InlineData("GitHub Raw", false)]
+    [InlineData("GameTDB", false)]
+    [InlineData("SteamGridDB", false)]
+    public void ProviderMetadataPolicy_UsesExpectedDefaultsWhenNoCategoryIsSaved(
+        string provider, bool expected)
+    {
+        var categories = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+        Assert.Equal(expected, ProviderMetadataPolicy.ShouldIncludeMetadata(provider, categories));
+    }
+
+    [Theory]
+    [InlineData("ScreenScraper", "metadata", true)]
+    [InlineData("ScreenScraper", "media", false)]
+    [InlineData("GitHub Raw", "metadata", true)]
+    [InlineData("TheGamesDB", "media", false)]
+    public void ProviderMetadataPolicy_ExplicitCategoryOverridesProviderDefault(
+        string provider, string selectedCategory, bool expected)
+    {
+        var categories = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
+        {
+            [provider] = [selectedCategory]
+        };
+
+        Assert.Equal(expected, ProviderMetadataPolicy.ShouldIncludeMetadata(provider, categories));
+    }
+
     private static GameMetadata CreateGame(string romRoot, string fileName) => new()
     {
         RomPath = Path.Combine(romRoot, fileName),
