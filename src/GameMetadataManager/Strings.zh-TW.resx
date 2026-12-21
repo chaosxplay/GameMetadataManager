@@ -1488,4 +1488,7 @@ Content-Type：{1}
   <data name="ContextMenu_SupplementalScrape" xml:space="preserve">
     <value>補充刮削</value>
   </data>
+  <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
+    <value>資料來源「{0}」暫不支援人工候選搜尋。</value>
+  </data>
 </root>
