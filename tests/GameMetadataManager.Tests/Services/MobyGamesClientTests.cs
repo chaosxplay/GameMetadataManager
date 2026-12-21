@@ -141,6 +141,39 @@ public sealed class MobyGamesClientTests
         Assert.Equal(1, handler.RequestCount);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    public async Task SearchGamesAsync_PropagatesApiErrorStatusCode(HttpStatusCode statusCode)
+    {
+        using var handler = new StubHttpMessageHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(statusCode)
+            {
+                Content = new StringContent("MobyGames provider error")
+            }));
+        using var client = new MobyGamesClient(CreateSettings(), new HttpClient(handler));
+
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            client.SearchGamesAsync("Test Game", "fc"));
+
+        Assert.Equal(statusCode, exception.StatusCode);
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_PropagatesCancellationBeforeNetworkRequest()
+    {
+        using var handler = new StubHttpMessageHandler();
+        using var client = new MobyGamesClient(CreateSettings(), new HttpClient(handler));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.SearchGamesAsync("Test Game", "fc", cancellation.Token));
+
+        Assert.Equal(0, handler.RequestCount);
+    }
+
     [Fact]
     public async Task SearchGamesAsync_RejectsBlankSearchNameBeforeNetworkRequest()
     {
