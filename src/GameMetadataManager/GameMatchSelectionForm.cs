@@ -69,6 +69,7 @@ public sealed class GameMatchSelectionForm : Form
         var split = new SplitContainer
         {
             Dock = DockStyle.Fill,
+            Size = new Size(1100, 520),
             Orientation = Orientation.Vertical,
             SplitterWidth = 6,
             Panel1MinSize = 520,
@@ -109,7 +110,7 @@ public sealed class GameMatchSelectionForm : Form
             (asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
              asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase)) &&
             Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
-            uri.Scheme is "http" or "https");
+            uri is not null && (uri.Scheme == "http" || uri.Scheme == "https"));
 
         _previewCancellation?.Cancel();
         _previewCancellation?.Dispose();
