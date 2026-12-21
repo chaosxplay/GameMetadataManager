@@ -113,7 +113,7 @@ public sealed class GamelistProviderMetadataDetectionTests
     public void ProviderMetadataPolicy_IgnoresEmptyOrWhitespaceFields()
     {
         Assert.False(ProviderMetadataPolicy.HasMetadataContent(null, null, null));
-        Assert.False(ProviderMetadataPolicy.HasMetadataContent("  ", "\\t", ""));
+        Assert.False(ProviderMetadataPolicy.HasMetadataContent("  ", "\t", ""));
     }
 
     private static GameMetadata CreateGame(string romRoot, string fileName) => new()
