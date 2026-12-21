@@ -4238,8 +4238,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
 
         var request = new SupplementalScrapeRequest(
-            Guid.NewGuid().ToString("N"), game, provider, searchTerm,
-            GetScrapePlatformId(game), DateTimeOffset.UtcNow, []);
+            game, provider, searchTerm, GetScrapePlatformId(game), []);
         await SupplementalScrapeGameAsync(request);
     }
 
