@@ -204,8 +204,22 @@ public sealed class ScreenScraperClient : IDisposable
     private static IEnumerable<string> GetPlatformAliases(string platformId, string displayName) =>
         ProviderPlatformMappings.GetAliases("ScreenScraper", platformId, displayName);
 
-    /// <summary>Looks up a ROM using automatically calculated hashes, then falls back to filename search.</summary>
+    /// <summary>Looks up a ROM using hashes first, then returns filename candidates for second-stage review.</summary>
     public async Task<ScreenScraperGame?> LookupGameAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        GameMetadata game,
+        string systemId,
+        CancellationToken cancellationToken = default)
+    {
+        var lookup = await LookupGameDetailedAsync(credentials, game, systemId, cancellationToken);
+        return lookup.Game;
+    }
+
+    /// <summary>
+    /// Performs the normal hash-first lookup. If filename matching is ambiguous or
+    /// fuzzy-only, the plausible candidates are returned for the manual review queue.
+    /// </summary>
+    public async Task<ScreenScraperLookupResult> LookupGameDetailedAsync(
         IReadOnlyDictionary<string, string> credentials,
         GameMetadata game,
         string systemId,
@@ -216,9 +230,6 @@ public sealed class ScreenScraperClient : IDisposable
         if (string.IsNullOrWhiteSpace(game.RomPath) || !File.Exists(game.RomPath))
             throw new FileNotFoundException(GameMetadataManager.UiText.Get("ScreenScraperClient_Message_011"), game.RomPath);
 
-        // Hashes are calculated internally for matching; no standalone hash UI or user action is exposed.
-        // ScreenScraper's established ZIP path hashes the archive itself; keep its
-        // original hash and size semantics while other providers can hash payloads.
         var hashes = await HashService.ComputeAllAsync(game.RomPath, cancellationToken, hashArchiveContainer: true);
         game.FileSizeBytes = hashes.SizeBytes;
 
@@ -227,9 +238,6 @@ public sealed class ScreenScraperClient : IDisposable
         query["md5"] = hashes.Md5;
         query["sha1"] = hashes.Sha1;
         query["systemeid"] = systemId.Trim();
-        // Preserve the established ScreenScraper behavior: the archive filename
-        // is the ROM identity. ZIP entry names are only fallback search terms in
-        // the shared title matcher, not a replacement for the user's ROM name.
         query["romnom"] = Path.GetFileName(game.RomPath);
         query["romtaille"] = game.FileSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
@@ -240,43 +248,39 @@ public sealed class ScreenScraperClient : IDisposable
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
         {
-            // A missing hash match is normal for renamed, patched, or non-standard ROMs.
-            // Continue with filename matching instead of reporting the ROM as a failed task.
-            return await LookupByFilenameAsync(credentials, game, systemId, cancellationToken);
+            return await LookupByFilenameDetailedAsync(credentials, game, systemId, cancellationToken);
         }
+
         using var document = JsonDocument.Parse(body);
         var gameElement = FindObjectProperty(document.RootElement, "jeu");
-        if (gameElement.ValueKind == JsonValueKind.Undefined)
-        {
-            if (ContainsProperty(document.RootElement, "nom") || ContainsProperty(document.RootElement, "noms"))
-                gameElement = FindProperty(document.RootElement, "response");
-        }
+        if (gameElement.ValueKind == JsonValueKind.Undefined &&
+            (ContainsProperty(document.RootElement, "nom") || ContainsProperty(document.RootElement, "noms")))
+            gameElement = FindProperty(document.RootElement, "response");
+
         if (gameElement.ValueKind == JsonValueKind.Object &&
             (!string.IsNullOrWhiteSpace(ReadPreferredName(gameElement)) ||
              !string.IsNullOrWhiteSpace(ReadText(gameElement, "nom"))))
         {
             var hashMatch = ParseGame(gameElement);
-            return hashMatch with
+            return new ScreenScraperLookupResult(hashMatch with
             {
                 MatchMethod = GameMetadataManager.UiText.Get("Legacy_0808"),
                 MatchedTitle = hashMatch.Name,
                 MatchScore = 1d
-            };
+            }, [], false);
         }
 
-        // Hash lookup can miss renamed, patched, archived, or non-standard ROM images.
-        // Fall back to filename search, accepting only a clear high-confidence result.
-        return await LookupByFilenameAsync(credentials, game, systemId, cancellationToken);
+        return await LookupByFilenameDetailedAsync(credentials, game, systemId, cancellationToken);
     }
 
-    private async Task<ScreenScraperGame?> LookupByFilenameAsync(
+    private async Task<ScreenScraperLookupResult> LookupByFilenameDetailedAsync(
         IReadOnlyDictionary<string, string> credentials, GameMetadata game, string systemId,
         CancellationToken cancellationToken)
     {
         var raw = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         var terms = GameNameMatcher.BuildSearchTerms(game, raw, game.PlatformId);
-        if (terms.Count == 0) return null;
+        if (terms.Count == 0) return new ScreenScraperLookupResult(null, [], false);
 
         var candidates = new List<ScreenScraperGame>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -292,19 +296,32 @@ public sealed class ScreenScraperClient : IDisposable
             candidates, terms, raw,
             candidate => candidate.Name,
             candidate => candidate.AlternateNames);
-        if (decision.Kind != GameMatchDecisionKind.UniqueExactMatch ||
-            decision.Selected is null)
-            return null;
-
-        var selected = decision.Selected;
-        return selected.Candidate with
+        if (decision.Kind == GameMatchDecisionKind.UniqueExactMatch && decision.Selected is not null)
         {
-            MatchMethod = GameMetadataManager.UiText.Get("Legacy_0809"),
-            MatchedTitle = selected.MatchedTitle,
-            MatchScore = selected.Score,
-            RunnerUpScore = decision.RankedCandidates.Count > 1
-                ? decision.RankedCandidates[1].Score : 0d
-        };
+            var selected = decision.Selected;
+            return new ScreenScraperLookupResult(selected.Candidate with
+            {
+                MatchMethod = GameMetadataManager.UiText.Get("Legacy_0809"),
+                MatchedTitle = selected.MatchedTitle,
+                MatchScore = selected.Score,
+                RunnerUpScore = decision.RankedCandidates.Count > 1
+                    ? decision.RankedCandidates[1].Score : 0d
+            }, [], false);
+        }
+
+        if (decision.Kind != GameMatchDecisionKind.ManualReviewRequired)
+            return new ScreenScraperLookupResult(null, [], false);
+
+        var rankedCandidates = decision.RankedCandidates.Select((item, index) =>
+            item.Candidate with
+            {
+                MatchMethod = "ManualReview",
+                MatchedTitle = item.MatchedTitle,
+                MatchScore = item.Score,
+                RunnerUpScore = index + 1 < decision.RankedCandidates.Count
+                    ? decision.RankedCandidates[index + 1].Score : 0d
+            }).ToArray();
+        return new ScreenScraperLookupResult(null, rankedCandidates, true);
     }
 
     private static double NameSimilarity(string left, string right)
@@ -1061,6 +1078,8 @@ public sealed class ScreenScraperClient : IDisposable
 
 public sealed class ScreenScraperQuotaException(string message) : InvalidOperationException(message);
 
+public sealed record ScreenScraperLookupResult(
+    ScreenScraperGame? Game, IReadOnlyList<ScreenScraperGame> Candidates, bool RequiresManualReview);
 public sealed record ScreenScraperQuota(
     int MaxRequestsPerMinute, int MaxRequestsPerDay, int MaxFailedRequestsPerDay,
     int RequestsToday, int FailedRequestsToday, int MaxThreads);
