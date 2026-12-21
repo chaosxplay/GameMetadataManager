@@ -3713,9 +3713,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var candidates = await SearchProviderCandidatesAsync(original, steamGridSearchTitle, platformId,
                 (term, token) => client.SearchSteamGridGamesAsync(term, apiKey, token),
                 candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
-            var relevantCandidates = candidates.Where(candidate =>
-                GameNameMatcher.IsPlausibleCandidate(
-                    titleCandidates, steamGridSearchTitle, candidate.Name, [candidate.Name])).ToArray();
+            var relevantCandidates = _manualReviewSelections.ContainsKey(
+                    BuildManualReviewKey(original.Id, provider))
+                ? candidates
+                : candidates.Where(candidate =>
+                    GameNameMatcher.IsPlausibleCandidate(
+                        titleCandidates, steamGridSearchTitle, candidate.Name, [candidate.Name])).ToArray();
             if (relevantCandidates.Length == 0)
             {
                 QueuePendingReview(original, provider, steamGridSearchTitle, platformId, []);
@@ -3770,7 +3773,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var client = tgdb;
             if (client is null) return null;
             var candidates = await SearchTheGamesDbCandidatesAsync(
-                original, searchTerm, platformId, client, cancellationToken);
+                original, searchTerm, platformId, client, cancellationToken,
+                _manualReviewSelections.ContainsKey(BuildManualReviewKey(original.Id, provider)));
             if (candidates.Count == 0)
             {
                 QueuePendingReview(original, provider, searchTerm, platformId, []);
@@ -3905,7 +3909,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private async Task<IReadOnlyList<TheGamesDbGame>> SearchTheGamesDbCandidatesAsync(
         GameMetadata game, string fallbackSearchTerm, string platformId,
-        TheGamesDbClient client, CancellationToken cancellationToken)
+        TheGamesDbClient client, CancellationToken cancellationToken,
+        bool includeAllCandidates = false)
     {
         var searchTerms = new List<string>();
         void AddTerm(string value)
@@ -3954,6 +3959,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         // Keep sequel identity and title plausibility in the shared matcher.
         // TheGamesDB supplies aliases; its primary title remains authoritative
         // for installment identity so a generic alias cannot bypass the check.
+        if (includeAllCandidates) return results.ToArray();
         return results.Where(candidate =>
         {
             var candidateTitles = (candidate.AlternateTitles ?? Array.Empty<string>())
