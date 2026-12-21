@@ -3539,7 +3539,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         IReadOnlyList<IgdbGame> candidates, string searchTerm, string provider,
         GameMetadata original, string platformId)
     {
-        if (candidates.Count == 0) return null;
+        if (candidates.Count == 0)
+        {
+            QueuePendingReview(original, provider, searchTerm, platformId, []);
+            return null;
+        }
         var selected = SelectExternalCandidate(candidates.Select(game =>
             new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
                 "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
@@ -3627,7 +3631,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (client is null) return null;
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
                 (term, token) => client.SearchGogAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
-            if (candidates.Count == 0) return null;
+            if (candidates.Count == 0)
+            {
+                QueuePendingReview(original, provider, searchTerm, platformId, []);
+                return null;
+            }
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
                 searchTerm, provider,
@@ -3646,7 +3654,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (client is null) return null;
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
                 (term, token) => client.SearchSteamAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
-            if (candidates.Count == 0) return null;
+            if (candidates.Count == 0)
+            {
+                QueuePendingReview(original, provider, searchTerm, platformId, []);
+                return null;
+            }
             var selected = SelectExternalCandidate(candidates.Select(candidate =>
                 new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
                 searchTerm, provider,
@@ -3691,7 +3703,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var relevantCandidates = candidates.Where(candidate =>
                 GameNameMatcher.IsPlausibleCandidate(
                     titleCandidates, steamGridSearchTitle, candidate.Name, [candidate.Name])).ToArray();
-            if (relevantCandidates.Length == 0) return null;
+            if (relevantCandidates.Length == 0)
+            {
+                QueuePendingReview(original, provider, steamGridSearchTitle, platformId, []);
+                return null;
+            }
 
             // Candidate retrieval is provider-specific; candidate relevance,
             // scoring, automatic matching, and manual selection use shared logic.
@@ -3742,7 +3758,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (client is null) return null;
             var candidates = await SearchTheGamesDbCandidatesAsync(
                 original, searchTerm, platformId, client, cancellationToken);
-            if (candidates.Count == 0) return null;
+            if (candidates.Count == 0)
+            {
+                QueuePendingReview(original, provider, searchTerm, platformId, []);
+                return null;
+            }
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "",
                     game.Players, game.Rating, game.Overview, game.ReleaseDate, "",
@@ -3813,7 +3833,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
                 (term, token) => igdb!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Name, cancellationToken);
-            if (candidates.Count == 0) return null;
+            if (candidates.Count == 0)
+            {
+                QueuePendingReview(original, provider, searchTerm, platformId, []);
+                return null;
+            }
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
                     "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
@@ -3833,7 +3857,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (client is null) return null;
             var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
                 (term, token) => client.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
-            if (candidates.Count == 0) return null;
+            if (candidates.Count == 0)
+            {
+                QueuePendingReview(original, provider, searchTerm, platformId, []);
+                return null;
+            }
             var selected = SelectExternalCandidate(candidates.Select(game =>
                 new ScreenScraperGame(game.Id, game.Title, "", "", "", game.Rating,
                     game.Description, game.ReleaseDate, game.Genre, [], [])).ToArray(), searchTerm, provider,
