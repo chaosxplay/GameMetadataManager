@@ -4370,7 +4370,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _manualReviewSearchTerms[reviewKey] = pending.SearchTerm;
             await LookupSelectedGamesAsync();
 
-            if (_manualReviewApplied.Remove(reviewKey))
+            _manualReviewApplied.Remove(reviewKey);
         }
         finally
         {
