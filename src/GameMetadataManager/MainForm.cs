@@ -3617,14 +3617,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 // For normal platforms, let LookupAsync evaluate the complete
                 // ROM filename and its safe release-tag variants in one pass.
-                // Retrying progressively shortened search terms here can turn
-                // "CT Special Forces 3: Bioterror" into "CT Special Forces"
-                // and incorrectly accept the first game as an exact match.
+                // A second-stage manual search may supply a replacement title.
                 detail = await launchBox!.LookupAsync(
-                    original, mediaHttp, cancellationToken);
+                    original, mediaHttp, cancellationToken, searchTerm);
             }
             if (detail is null)
             {
+                QueuePendingReview(original, provider, searchTerm, platformId, []);
                 Log(UiText.Format("MainForm_Message_096", searchTerm, platformId, string.Join(" / ", GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId))));
                 return null;
             }
@@ -3821,7 +3820,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 result = await arcade!.LookupRomSetAsync(platformId, mameMachine.CloneOf,
                     needsExtendedMedia, cancellationToken);
             }
-            if (result is null) return null;
+            if (result is null)
+            {
+                QueuePendingReview(original, provider, searchTerm, platformId, []);
+                return null;
+            }
             var arcadeDescription = CleanArcadeHistory(result.Description);
             if (!string.IsNullOrWhiteSpace(result.CopyrightNotice))
                 arcadeDescription = string.IsNullOrWhiteSpace(arcadeDescription)
