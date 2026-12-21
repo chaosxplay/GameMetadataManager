@@ -1275,9 +1275,9 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_Message_102" xml:space="preserve"><value>Metadata source is not implemented yet: {0}</value></data>
   <data name="MainForm_Message_103" xml:space="preserve"><value>{0}. {1}({2:P0}; matched title={3})</value></data>
   <data name="MainForm_Message_104" xml:space="preserve"><value>{0} candidate ranking: input={1}; candidate count={2}; {3}</value></data>
-  <data name="MainForm_Message_105" xml:space="preserve"><value>{0} fuzzy match automatically confirmed: {1} → {2}({3:P0})</value></data>
+  <data name="MainForm_Message_105" xml:space="preserve"><value>{0} unique exact-title match: {1} → {2} ({3:P0})</value></data>
   <data name="MainForm_Message_106" xml:space="preserve"><value>{0} single high-confidence candidate automatically confirmed: {1} → {2}({3:P0})</value></data>
-  <data name="MainForm_Message_107" xml:space="preserve"><value>{0} did not meet the automatic-match threshold (minimum 90%, lead margin 8%); requesting manual confirmation.</value></data>
+  <data name="MainForm_Message_107" xml:space="preserve"><value>{0} has no unique exact-title match; candidates are deferred for second-stage manual review.</value></data>
   <data name="MainForm_Message_108" xml:space="preserve"><value>{0} manual match not confirmed: {1}</value></data>
   <data name="MainForm_Message_109" xml:space="preserve"><value>{0} manually confirmed match: {1} → {2}</value></data>
   <data name="MainForm_Message_110" xml:space="preserve"><value>{0} title search: {1}; API returned {2} results; added {3}; total unique candidates: {4}.</value></data>
