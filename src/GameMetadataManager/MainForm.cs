@@ -3224,14 +3224,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Log(UiText.Format("MainForm_Message_064", game.Name, GetScrapePlatformId(game), result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
             if (result is null)
             {
-                var rawName = Path.GetFileNameWithoutExtension(
-                    string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
-                var searchTerm = System.Text.RegularExpressions.Regex.Replace(
-                    rawName, @"\[[^\]]*\]|\([^)]*\)", " ");
-                searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"[_\.]+", " ");
-                searchTerm = System.Text.RegularExpressions.Regex.Replace(searchTerm, @"\s+", " ").Trim();
-                if (searchTerm.Length == 0) searchTerm = rawName.Trim();
-
                 _statusLabel.Text = UiText.Get("Legacy_0486");
                 // First-stage scraping never opens an interactive picker. The
                 // filename lookup has already searched all shared title terms;
