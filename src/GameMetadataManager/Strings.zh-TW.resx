@@ -75,6 +75,7 @@
   
   
   <data name="Button_FuzzySearch" xml:space="preserve"><value>模糊搜尋</value></data>
+  <data name="Button_RefineSearch" xml:space="preserve"><value>修改關鍵字</value></data>
   <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>模糊搜尋：選擇 {0} 候選</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>遊戲名稱</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>國家／地區版本</value></data>
