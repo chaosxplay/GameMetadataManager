@@ -15,6 +15,7 @@ public sealed class MainForm : Form
     private readonly RomScanner _scanner = new();
     private readonly MediaDownloadService _mediaDownloadService;
     private readonly MediaDiscoveryService _mediaDiscoveryService;
+    private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
     private readonly WebView2VideoPlayer _videoPlayer = new() { Dock = DockStyle.Fill };
     private Task? _videoPlayerInitializationTask;
@@ -95,6 +96,10 @@ public sealed class MainForm : Form
             game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
             () => UiText.Get("Legacy_0437"),
             Log);
+        _providerCandidateMatchingService = new ProviderCandidateMatchingService(
+            Log,
+            (game, provider) => _manualReviewSelections.TryGetValue(
+                BuildManualReviewKey(game.Id, provider), out var selectedId) ? selectedId : null);
         UpdateWindowTitle();
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
         MinimumSize = new Size(1000, 680);
@@ -3788,55 +3793,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         IReadOnlyList<ScreenScraperGame> candidates, string searchTerm, string provider,
         IReadOnlyList<string>? searchTerms = null, GameMetadata? original = null)
     {
-        if (candidates.Count == 0)
-        {
-            return null;
-        }
-
-        if (original is not null && _manualReviewSelections.TryGetValue(
-                BuildManualReviewKey(original.Id, provider), out var selectedId))
-        {
-            var manuallySelected = candidates.FirstOrDefault(candidate =>
-                candidate.Id.Equals(selectedId, StringComparison.OrdinalIgnoreCase));
-            if (manuallySelected is not null)
-            {
-                Log(UiText.Format("PendingReview_Log_Confirmed", provider, original.Name, manuallySelected.Name));
-                return manuallySelected;
-            }
-            Log(UiText.Format("PendingReview_Log_CandidateMissing", provider, original.Name, selectedId));
-            return null;
-        }
-
-        var terms = searchTerms ?? [searchTerm];
-        var decision = GameMatchDecisionPolicy.Evaluate(
-            candidates, terms, searchTerm,
-            candidate => candidate.Name,
-            candidate => candidate.AlternateNames);
-
-        if (decision.Kind == GameMatchDecisionKind.NoCandidates)
-        {
-            Log(UiText.Format("MainForm_Message_104", provider, searchTerm, 0, ""));
-            return null;
-        }
-
-        var rankingSummary = string.Join("；", decision.RankedCandidates.Take(3)
-            .Select((item, index) => UiText.Format(
-                "MainForm_Message_103", index + 1, item.Candidate.Name, item.Score, item.MatchedTitle)));
-        Log(UiText.Format("MainForm_Message_104", provider,
-            searchTerm, decision.RankedCandidates.Count, rankingSummary));
-
-        if (decision.Kind != GameMatchDecisionKind.UniqueExactMatch ||
-            decision.Selected is null)
-        {
-            // Keep the complete provider-neutral candidate set for scoring.
-            // Normal scraping skips ambiguous and fuzzy-only results without opening manual selection.
-            Log(UiText.Format("MainForm_Message_107", provider));
-            return null;
-        }
-
-        Log(UiText.Format("MainForm_Message_105", provider, searchTerm,
-            decision.Selected.Candidate.Name, decision.Selected.Score));
-        return decision.Selected.Candidate;
+        var manualSelectionId = original is not null &&
+            _manualReviewSelections.TryGetValue(BuildManualReviewKey(original.Id, provider), out var selectedId)
+                ? selectedId : null;
+        return _providerCandidateMatchingService.SelectCandidate(
+            candidates, searchTerm, provider, searchTerms, original, manualSelectionId);
     }
 
     private static SupplementalScrapeCandidate ToSupplementalScrapeCandidate(ScreenScraperGame candidate) =>
@@ -4437,35 +4398,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
 
-    private async Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
+    private Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
         GameMetadata game, string fallbackSearchTerm, string platformId,
         Func<string, CancellationToken, Task<IReadOnlyList<T>>> search,
         Func<T, string> getId, Func<T, string> getTitle,
         CancellationToken cancellationToken)
-        where T : class
-    {
-        var terms = GameNameMatcher.BuildSearchTerms(game, fallbackSearchTerm, platformId);
-        var results = new List<T>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var term in terms)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var matches = await search(term, cancellationToken);
-            var beforeCount = results.Count;
-            foreach (var match in matches)
-            {
-                var id = getId(match);
-                if (string.IsNullOrWhiteSpace(id) || seen.Add(id))
-                    results.Add(match);
-            }
-            Log(UiText.Format("MainForm_Message_110", platformId, term, matches.Count, results.Count - beforeCount, results.Count));
-
-            // Search every safe title variant before deciding uniqueness. Stopping
-            // after an early apparent winner can hide a duplicate regional edition
-            // returned by a later query and cause an incomplete candidate set to be selected automatically.
-        }
-        return results;
-    }
+        where T : class =>
+        _providerCandidateMatchingService.SearchCandidatesAsync(
+            game, fallbackSearchTerm, platformId, search, getId, getTitle, cancellationToken);
 
     private void ApplyExternalProviderResult(
         GameMetadata game, string provider, ExternalScrapeResult result, AppSettings settings,
