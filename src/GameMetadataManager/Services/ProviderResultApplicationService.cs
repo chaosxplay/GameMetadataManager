@@ -76,9 +76,9 @@ public static class ProviderResultApplicationService
 
     private static bool ContainsCjkText(string? value) =>
         !string.IsNullOrWhiteSpace(value) && value.Any(ch =>
-            (ch >= '\\u3400' && ch <= '\\u4DBF') ||
-            (ch >= '\\u4E00' && ch <= '\\u9FFF') ||
-            (ch >= '\\uF900' && ch <= '\\uFAFF'));
+            (ch >= '\u3400' && ch <= '\u4DBF') ||
+            (ch >= '\u4E00' && ch <= '\u9FFF') ||
+            (ch >= '\uF900' && ch <= '\uFAFF'));
 
     private static string NormalizeRating(string value)
     {
