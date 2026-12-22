@@ -51,6 +51,69 @@ public sealed class CandidateScreenshotCacheTests
     }
 
     [Fact]
+    public async Task CacheAsync_UsesArtworkPriorityAndFallsBackUntilAnImageIsFound()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
+        using var cache = new CandidateScreenshotCache(root);
+        var requested = new List<string>();
+        using var client = new HttpClient(new StubHandler(request =>
+        {
+            var url = request.RequestUri!.AbsoluteUri;
+            requested.Add(url);
+            return url.EndsWith("/titlescreen", StringComparison.Ordinal)
+                ? new HttpResponseMessage(HttpStatusCode.NotFound)
+                : new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent(PngSignature)
+                };
+        }));
+        var candidate = Candidate("https://example.test/screenshot") with
+        {
+            MediaAssets =
+            [
+                new ScreenScraperMediaAsset("banner", "https://example.test/banner", "", "", ""),
+                new ScreenScraperMediaAsset("screenshot", "https://example.test/screenshot", "", "", ""),
+                new ScreenScraperMediaAsset("image", "https://example.test/cover", "", "", ""),
+                new ScreenScraperMediaAsset("titlescreen", "https://example.test/titlescreen", "", "", ""),
+                new ScreenScraperMediaAsset("logo", "https://example.test/logo", "", "", "")
+            ]
+        };
+
+        var result = await cache.CacheAsync([candidate], client);
+
+        Assert.Equal(
+            ["https://example.test/titlescreen", "https://example.test/cover"],
+            requested);
+        var selectedArtwork = Assert.Single(result[0].MediaAssets);
+        Assert.Equal("image", selectedArtwork.Type);
+        Assert.True(File.Exists(selectedArtwork.Url));
+    }
+
+    [Fact]
+    public async Task CacheAsync_TriesEveryArtworkTypeAndLeavesCandidateWithoutImageWhenAllFail()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
+        using var cache = new CandidateScreenshotCache(root);
+        var requested = new List<string>();
+        using var client = new HttpClient(new StubHandler(request =>
+        {
+            requested.Add(request.RequestUri!.AbsoluteUri);
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        }));
+        var types = new[] { "titlescreen", "image", "screenshot", "logo", "wheel", "marquee", "banner" };
+        var candidate = Candidate("https://example.test/screenshot") with
+        {
+            MediaAssets = types.Select(type =>
+                new ScreenScraperMediaAsset(type, "https://example.test/" + type, "", "", "")).ToArray()
+        };
+
+        var result = await cache.CacheAsync([candidate], client);
+
+        Assert.Equal(types.Select(type => "https://example.test/" + type), requested);
+        Assert.Empty(result[0].MediaAssets);
+    }
+
+    [Fact]
     public async Task CacheAsync_RemovesScreenshotWhenResponseIsNotAnImage()
     {
         var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
