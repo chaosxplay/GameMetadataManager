@@ -1,8 +1,8 @@
 # GMM 软件架构 / GMM Architecture
 
 **项目 / Project：** Game Metadata Manager (GMM)  
-**当前基线 / Current baseline：** v1.1.1  
-**源码核对日期 / Source reconciliation date：** 2026-12-19
+**当前基线 / Current baseline：** v1.2.0  
+**源码核对日期 / Source reconciliation date：** 2026-12-22
 
 本文档描述当前 main 分支中已经实现的软件结构与行为，不是未来路线图。下文先提供完整的简体中文说明，再附英文版本；两种语言描述同一实现基线。若代码发生变化，应以当前源码为准并同步更新本文档。
 
