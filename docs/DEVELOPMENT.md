@@ -7,7 +7,7 @@
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
-> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM15”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.1.1 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
+> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM15”对话中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR 和 v1.2.0 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
 >
 > This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM15” conversations. The current main branch, merged pull requests, and v1.2.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
 
@@ -129,7 +129,7 @@ GameMetadataManager-win-x64/
 - Logo 位于顶部并水平居中。
 - “关于 Game Metadata Manager”和“鸣谢资料来源”作为分开的内容区域并排显示。
 - 内容不需要滚动时，不应因为多余空白而出现垂直滚动条。
-- 显示版本 v1.2.0、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
+- 显示当前程序集版本（v1.2.0）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
 - 项目标题和版本随 UI 语言正确显示。
 
 ## 4. 资料来源与接入状态
@@ -435,6 +435,11 @@ GMM 提供三种 UI 语言：
 - 发布工作流完成 Windows x64 self-contained 构建、发行包完整性检查、SHA-256 生成，以及 Sigstore 签名与验证。
 - 发布包包含启动器、主程序、配置与 GameData 目录占位文件及 RomNameCN 数据集。
 
+
+### 12.2 v1.2.0 已验证发行结果
+
+v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行包可从 [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0) 获取。
+
 ## 13. 重要设计决策与明确放弃的方案
 
 | 主题 | 当前决定 |
@@ -575,12 +580,12 @@ Core workflow:
 5. Maintain an ES-DE-compatible `gamelist.xml`.
 6. Apply local RomNameCN data or translate game descriptions with the Gemini API.
 
-**v1.1.1 has been officially released.** The current main branch includes shared matching improvements, provider isolation, localization, release preparation, and package-integrity validation. The Windows x64 package is self-contained and does not require users to install the .NET Runtime separately.
+**v1.2.0 has been officially released.** The current stable release includes uninterrupted batch scraping, independent fuzzy search, improved provider platform filtering, safer metadata/media replacement, cancellation handling, path-boundary fixes, and expanded automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
 
 - [Repository](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.1.1 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
-- [v1.1.1 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip)
-- [Release notes](releases/v1.1.1.md)
+- [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
+- [v1.2.0 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip)
+- [Release notes](releases/v1.2.0.md)
 - [Privacy policy](PRIVACY.md)
 - [Code signing policy](CODE_SIGNING_POLICY.md)
 
@@ -675,12 +680,12 @@ These are independent features:
 - The logo is centered at the top.
 - “About Game Metadata Manager” and “Acknowledgements” are separate side-by-side sections.
 - Avoid vertical scrolling caused only by excess blank space when the content fits.
-- Show version v1.1.1, author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
+- Show the current assembly version (v1.2.0), author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
 - The application title and version must follow the selected UI language.
 
 ## 4. Providers and integration status
 
-The following providers are verified and enabled in v1.1.1:
+The following providers are verified and enabled in v1.2.0:
 
 | Provider | User credentials | Main purpose / limitations |
 |---|---|---|
@@ -694,7 +699,7 @@ The following providers are verified and enabled in v1.1.1:
 | GOG | No user API key | GOG store metadata and supported artwork |
 | GameTDB | No user API key | Artwork for platforms covered by GameTDB |
 
-The following are not verified usable providers in v1.1.1:
+The following are not verified usable providers in v1.2.0:
 
 - **IGDB**: unverified and disabled.
 - **MobyGames**: unverified and disabled.
