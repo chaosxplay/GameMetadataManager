@@ -8,16 +8,16 @@
 
 **游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源便携式桌面应用，用于扫描和识别游戏 ROM、从多个资料来源获取游戏信息与媒体、管理游戏列表，并维护兼容 ES-DE 的 `gamelist.xml`。正式版采用 .NET 8 self-contained 发布，用户无需另行安装 .NET Runtime。
 
-- **当前稳定版本：** [v1.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
-- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **完整发行说明：** [v1.2.0 简体中文 / English](docs/releases/v1.2.0.md)
+- **当前稳定版本：** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
+- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **完整发行说明：** [v1.1.1 简体中文 / English](docs/releases/v1.1.1.md)
 - **开发与架构文档：** [开发指南](docs/DEVELOPMENT.md) · [软件架构](docs/ARCHITECTURE.md) · [平台映射](docs/PLATFORM_MAPPING.md)
 - **运行平台：** Windows x64
 - **技术：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
 - **作者：** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.2.0 更新重点
+## v1.2.0 发布内容（待正式发布）
 
 - **无中断批量刮削：** 常规刮削只自动采用唯一、明确的精确匹配；无结果、模糊匹配或候选不唯一时跳过当前游戏并继续批量任务。
 - **独立模糊搜索：** 可对单个选中游戏主动搜索、修改关键词并重新查询，不改变常规刮削的严格匹配规则。
@@ -153,16 +153,16 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 
 **Game Metadata Manager (GMM)** is a free and open-source portable Windows x64 desktop application for scanning and identifying game ROMs, retrieving game information and media from multiple sources, managing game lists, and maintaining ES-DE-compatible `gamelist.xml` files. The official package is self-contained and does not require a separate .NET Runtime installation.
 
-- **Latest stable release:** [v1.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
-- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **Release notes:** [v1.2.0 — Simplified Chinese / English](docs/releases/v1.2.0.md)
+- **Latest stable release:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
+- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **Release notes:** [v1.1.1 — Simplified Chinese / English](docs/releases/v1.1.1.md)
 - **Development and architecture:** [Development Guide](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)
 - **Author:** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.2.0 Highlights
+## v1.2.0 Release Highlights (Pending publication)
 
 - **Uninterrupted batch scraping:** Normal scraping accepts only a unique exact-title match. Missing, fuzzy-only, or ambiguous results are skipped while the batch continues.
 - **Independent fuzzy search:** Search one selected game manually, edit the query, and retry without changing the strict automatic matching policy.
