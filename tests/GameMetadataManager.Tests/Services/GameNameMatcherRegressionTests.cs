@@ -136,6 +136,16 @@ public sealed class GameNameMatcherRegressionTests
     }
 
     [Fact]
+    public void ScoreFuzzySearch_ProtectsTwoKSeriesInstallments()
+    {
+        var correct = GameNameMatcher.ScoreFuzzySearch("NBA 2K24", ["NBA 2K24"]);
+        var wrong = GameNameMatcher.ScoreFuzzySearch("NBA 2K24", ["NBA 2K23"]);
+
+        Assert.Equal(1, correct);
+        Assert.True(wrong < 0.2);
+    }
+
+    [Fact]
     public void ScoreFuzzySearch_PrioritizesCompleteTitleAndCompatibleInstallment()
     {
         var exact = GameNameMatcher.ScoreFuzzySearch(
