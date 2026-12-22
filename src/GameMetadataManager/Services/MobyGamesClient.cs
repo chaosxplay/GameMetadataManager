@@ -105,7 +105,7 @@ public sealed class MobyGamesClient : IDisposable
         // catalogue. This prevents stale IDs from silently querying another
         // platform while still supporting provider names not yet in our aliases.
         if (ProviderPlatformMappings.TryGetMobyGamesId(platform.Id, out var knownId) &&
-            catalog.Any(item => item.Id.Equals(knownId, StringComparison.Ordinal)))
+            matches.Any(item => item.Id.Equals(knownId, StringComparison.Ordinal)))
             return knownId;
 
         if (matches.Length > 1)
