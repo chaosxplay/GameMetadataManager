@@ -54,11 +54,12 @@ public sealed class ProviderCandidateMatchingService
 
     public ScreenScraperGame? SelectCandidate(
         IReadOnlyList<ScreenScraperGame> candidates, string searchTerm, string provider,
-        IReadOnlyList<string>? searchTerms, GameMetadata? original, string? manualSelectionId)
+        IReadOnlyList<string>? searchTerms, GameMetadata? original)
     {
         if (candidates.Count == 0)
             return null;
 
+        var manualSelectionId = original is null ? null : _manualSelectionResolver(original, provider);
         if (!string.IsNullOrWhiteSpace(manualSelectionId) && original is not null)
         {
             var manuallySelected = candidates.FirstOrDefault(candidate =>
