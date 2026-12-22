@@ -3164,11 +3164,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         return true;
     }
 
-    private sealed record ExternalScrapeResult(
-        string Id, string Name, string Description, string Developer, string Publisher,
-        string ReleaseDate, string Genre, string Players, string Rating,
-        IReadOnlyDictionary<string, string> MediaUrls);
-
     private async Task LookupSelectedWithExternalProviderAsync(
         IReadOnlyList<GameMetadata> selectedGames, string provider, CancellationToken cancellationToken)
     {
@@ -4377,34 +4372,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         GameMetadata game, string provider, ExternalScrapeResult result, AppSettings settings,
         bool overwriteExisting = false)
     {
-        var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
-            provider, settings.SourceDataCategories);
-        if (includeMetadata)
-        {
-            game.HasProviderMetadata |= ProviderMetadataPolicy.HasMetadataContent(
-                result.Description, result.Developer, result.Publisher);
-            if ((overwriteExisting || (!game.HasLocalizedName && !ContainsCjkText(game.Name))) &&
-                !string.IsNullOrWhiteSpace(result.Name))
-                game.Name = result.Name;
-            else if (game.HasLocalizedName || ContainsCjkText(game.Name))
-                Log(UiText.Format("MainForm_Message_057", game.Name));
+        var outcome = ProviderResultApplicationService.Apply(
+            game, provider, result, settings, overwriteExisting);
+        if (outcome.NamePreserved)
+            Log(UiText.Format("MainForm_Message_057", game.Name));
+        if (outcome.DescriptionPreserved)
+            Log(UiText.Format("MainForm_Message_058", game.Name));
 
-            if ((overwriteExisting || (!game.HasLocalizedDescription && !ContainsCjkText(game.Description))) &&
-                !string.IsNullOrWhiteSpace(result.Description))
-                game.Description = result.Description;
-            else if (game.HasLocalizedDescription || ContainsCjkText(game.Description))
-                Log(UiText.Format("MainForm_Message_058", game.Name));
-
-            if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
-            if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
-            if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
-            if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
-            if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
-            if (!string.IsNullOrWhiteSpace(result.Rating)) game.Rating = NormalizeExternalRating(result.Rating);
-        }
-
-        game.SourceGameIds[provider] = result.Id;
-        game.Source = provider;
         var reviewKey = BuildManualReviewKey(game.Id, provider);
         if (_manualReviewSelections.ContainsKey(reviewKey))
             _manualReviewApplied.Add(reviewKey);
