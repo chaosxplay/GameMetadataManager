@@ -2641,6 +2641,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     cancellationToken, overwriteExisting);
                 if (result.Downloaded)
                 {
+                    if (overwriteExisting)
+                        RemoveReplacedMediaFile(existingPath, result.FilePath);
                     game.Media[media.Key] = result.FilePath;
                     Log(UiText.Format("MainForm_Message_053", game.Name, media.Key));
                 }
@@ -4668,6 +4670,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 var path = Path.Combine(folder,
                     SanitizeExternalFileName(fileBaseName) + mediaSuffix + extension);
                 await File.WriteAllBytesAsync(path, bytes, cancellationToken);
+                if (overwriteExisting)
+                    RemoveReplacedMediaFile(existing, path);
                 game.Media[mediaKey] = path;
                 Log(UiText.Format("MainForm_Message_114", provider, game.Name, mediaKey));
             }
@@ -4745,6 +4749,26 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private static string FirstNonEmpty(params string[] values) =>
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+
+    private static void RemoveReplacedMediaFile(string? previousPath, string replacementPath)
+    {
+        if (string.IsNullOrWhiteSpace(previousPath) ||
+            previousPath.Equals(replacementPath, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        try
+        {
+            if (File.Exists(previousPath))
+                File.Delete(previousPath);
+        }
+        catch (Exception ex)
+        {
+            // The replacement is already saved and referenced. A stale file
+            // cleanup failure must not turn a successful fuzzy search into an error.
+            System.Diagnostics.Debug.WriteLine(
+                $"Unable to remove replaced media '{previousPath}': {ex.Message}");
+        }
+    }
 
     private static string SanitizeExternalFileName(string value)
     {
