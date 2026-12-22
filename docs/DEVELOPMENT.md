@@ -978,6 +978,10 @@ The v1.1.1 official release workflow completed successfully on 2026-12-19:
 - The release workflow completed the Windows x64 self-contained build, package-integrity checks, SHA-256 generation, and Sigstore signing and verification.
 - The package includes the launcher, main application, configuration and GameData placeholders, and RomNameCN datasets.
 
+### 12.2 v1.2.0 release validation
+
+The v1.2.0 GitHub Release has been published with the Windows x64 self-contained ZIP, its SHA-256 checksum, and a Sigstore keyless signing bundle. The release assets are available from the [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0).
+
 ## 13. Important design decisions and rejected approaches
 
 | Topic | Current decision |
