@@ -16,6 +16,17 @@ public sealed class MobyGamesClientTests
             var query = Uri.UnescapeDataString(uri.Query);
 
             Assert.Contains("api_key=test-api-key", query);
+            if (uri.AbsolutePath.EndsWith("/platforms", StringComparison.Ordinal))
+                return Task.FromResult(JsonResponse(
+                    """
+                    {
+                      "platforms": [
+                        {"platform_id": 22, "platform_name": "NES"},
+                        {"platform_id": 7, "platform_name": "PlayStation 2"}
+                      ]
+                    }
+                    """));
+
             if (query.Contains("title=Test Game", StringComparison.Ordinal))
             {
                 Assert.Contains("fuzzy=true", query);
@@ -115,6 +126,52 @@ public sealed class MobyGamesClientTests
         Assert.Equal("", detail.Players);
         Assert.Equal("https://images.example.test/cover.jpg", detail.MediaUrls["image"]);
         Assert.Equal("https://images.example.test/screenshot.jpg", detail.MediaUrls["screenshot"]);
+        Assert.Equal(3, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task SearchGamesAsync_ResolvesUnmappedGmmPlatformFromLiveMobyGamesCatalogue()
+    {
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var uri = request.RequestUri!;
+            var query = Uri.UnescapeDataString(uri.Query);
+            Assert.Contains("api_key=test-api-key", query);
+
+            if (uri.AbsolutePath.EndsWith("/platforms", StringComparison.Ordinal))
+                return Task.FromResult(JsonResponse(
+                    """
+                    {
+                      "platforms": [
+                        {"platform_id": 202, "platform_name": "PlayStation Minis"}
+                      ]
+                    }
+                    """));
+
+            Assert.Contains("title=Test Game", query);
+            Assert.Contains("platform=202", query);
+            return Task.FromResult(JsonResponse(
+                """
+                {
+                  "games": [
+                    {
+                      "game_id": 321,
+                      "title": "Test Game",
+                      "platforms": [
+                        {"platform_id": 202, "name": "PlayStation Minis"}
+                      ]
+                    }
+                  ]
+                }
+                """));
+        });
+        using var client = new MobyGamesClient(CreateSettings(), new HttpClient(handler));
+
+        var results = await client.SearchGamesAsync("Test Game", "pspminis");
+
+        var game = Assert.Single(results);
+        Assert.Equal("321", game.Id);
+        Assert.Equal("202", Assert.Single(game.Platforms).Id);
         Assert.Equal(2, handler.RequestCount);
     }
 
