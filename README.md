@@ -8,22 +8,23 @@
 
 **游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源便携式桌面应用，用于扫描和识别游戏 ROM、从多个资料来源获取游戏信息与媒体、管理游戏列表，并维护兼容 ES-DE 的 `gamelist.xml`。正式版采用 .NET 8 self-contained 发布，用户无需另行安装 .NET Runtime。
 
-- **当前稳定版本：** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
-- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **完整发行说明：** [v1.1.1 简体中文 / English](docs/releases/v1.1.1.md)
+- **当前稳定版本：** [v1.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
+- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **完整发行说明：** [v1.2.0 简体中文 / English](docs/releases/v1.2.0.md)
 - **开发与架构文档：** [开发指南](docs/DEVELOPMENT.md) · [软件架构](docs/ARCHITECTURE.md) · [平台映射](docs/PLATFORM_MAPPING.md)
 - **运行平台：** Windows x64
 - **技术：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
 - **作者：** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.1.1 更新重点
+## v1.2.0 更新重点
 
-- **街机中文名称匹配修复：** 正确解析 `MAME Name`、`EN Name`、`CN Name` 三列格式，街机统一使用包含 9,533 条 ROM 映射的 `RomNameCN/arcade.csv`；普通主机平台原有两列 CSV 格式保持兼容。
-- **街机资料目录隔离：** `cps1`、`cps2`、`cps3`、`mame`、`fbneo`、`neogeo` 等独立 ROM 集合分别保存到 `GameData/<目录名>`，同时保持资料来源查询使用统一的 arcade 平台标识。
-- **列表编辑自动刷新：** 首次刮削创建并保存 `gamelist.xml` 后，列表编辑页立即刷新。
-- **Gemini API Key 保存验证：** 保存后回读并验证 DPAPI 凭据；验证失败不会报告成功，日志不会记录 API Key。
-
+- **无中断批量刮削：** 常规刮削只自动采用唯一、明确的精确匹配；无结果、模糊匹配或候选不唯一时跳过当前游戏并继续批量任务。
+- **独立模糊搜索：** 可对单个选中游戏主动搜索、修改关键词并重新查询，不改变常规刮削的严格匹配规则。
+- **候选信息与图片预览：** 显示名称、平台、发行日期、开发商和发行商；按标题画面、封面、截图、Logo 顺序缓存一张有效预览图。
+- **资料来源平台过滤：** 修正 ScreenScraper 平台 ID，并完善其他来源的平台映射与目录解析，避免错误的跨平台搜索。
+- **资料与媒体替换：** 模糊搜索确认后可更新来源返回的非空资料字段，并替换对应来源的媒体文件。
+- **路径安全与自动化测试：** 加强目录边界检查，并扩展平台解析、匹配排序、媒体替换、图片缓存和取消操作的回归测试。
 ## 主要功能
 
 - **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展平台别名与 ROM 扩展名识别。支持 ZIP 格式 ROM 容器，可根据压缩包内 ROM 文件扩展名辅助识别平台；读取压缩包内容时不会将 ROM 解压到原目录。
@@ -43,7 +44,7 @@
 | 资料来源 | 凭据要求 | 主要用途与说明 |
 |---|---|---|
 | ScreenScraper | 个人账号；应用开发者凭据由正式构建注入 | ROM 哈希及名称匹配；资料和多种媒体类别 |
-| TheGamesDB | API Key | 游戏资料及其支持的图片类别；人工匹配候选可显示资料库提供的地区/国家版本信息 |
+| TheGamesDB | API Key | 游戏资料及其支持的图片类别；模糊搜索候选会显示可用的平台、发行日期、开发商和发行商信息 |
 | LaunchBox | 无需用户 API Key | LaunchBox 游戏资料数据库及对应媒体 |
 | ArcadeDB | 无需 API Key | 适用于兼容的 MAME 街机 ROM-set 短名称 |
 | GitHub Raw | 无需 API Key | Libretro Thumbnails 图片资源；支持候选名称模糊匹配 |
@@ -52,7 +53,7 @@
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 | GameTDB | 无需用户 API Key | GameTDB 提供的游戏图片资源，适用平台依其数据库覆盖情况 |
 
-**尚未作为可用来源开放：** IGDB 和 MobyGames 当前处于未验证/禁用状态；HFSDB 尚未接入。它们不属于 v1.1.1 已验证可用的资料来源。各服务的实际字段、媒体类别、平台覆盖和请求额度以服务商当前 API、账号权限及条款为准。
+**尚未作为可用来源开放：** IGDB 和 MobyGames 当前处于未验证/禁用状态；HFSDB 尚未接入。它们不属于 v1.2.0 已验证可用的资料来源。各服务的实际字段、媒体类别、平台覆盖和请求额度以服务商当前 API、账号权限及条款为准。
 
 ## 使用流程
 
@@ -84,7 +85,7 @@ ScreenScraper 的公开刮削器文档列出已注册用户每日 20,000 次请�
 
 ### 其他来源
 
-- TheGamesDB 需要用户自己的 API Key；人工匹配候选会显示资料库提供的地区/国家版本信息。TheGamesDB 不提供权威语言版本字段，因此未提供的语言信息会保持为空，不会根据发行国家推断。
+- TheGamesDB 需要用户自己的 API Key；模糊搜索候选会在来源提供时显示游戏平台、发行日期、开发商和发行商；候选图片预览遵循统一优先级并使用临时缓存。
 - SteamGridDB 需要用户自己的 API Key。
 - ArcadeDB 仅面向其支持的街机 ROM-set 短名称，不是通用家用机 ROM 搜索服务。
 - LaunchBox、GitHub Raw、Steam、GOG 和 GameTDB 不要求用户填写 API Key；其服务端限制和资源覆盖仍然适用。
@@ -152,22 +153,23 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 
 **Game Metadata Manager (GMM)** is a free and open-source portable Windows x64 desktop application for scanning and identifying game ROMs, retrieving game information and media from multiple sources, managing game lists, and maintaining ES-DE-compatible `gamelist.xml` files. The official package is self-contained and does not require a separate .NET Runtime installation.
 
-- **Latest stable release:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
-- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **Release notes:** [v1.1.1 — Simplified Chinese / English](docs/releases/v1.1.1.md)
+- **Latest stable release:** [v1.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
+- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **Release notes:** [v1.2.0 — Simplified Chinese / English](docs/releases/v1.2.0.md)
 - **Development and architecture:** [Development Guide](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)
 - **Author:** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.1.1 Highlights
+## v1.2.0 Highlights
 
-- **Fixed arcade Chinese title matching:** Correctly parses the three-column `MAME Name`, `EN Name`, and `CN Name` CSV format. Arcade matching now uses `RomNameCN/arcade.csv` with 9,533 ROM mappings and supports both MAME short ROM names and English titles. The existing two-column console CSV format remains supported.
-- **Separated arcade metadata collections:** Independent `cps1`, `cps2`, `cps3`, `mame`, `fbneo`, and `neogeo` ROM folders store data under their corresponding `GameData/<folder-name>` directories while provider lookups retain the unified arcade platform identity.
-- **Automatic List Editor refresh:** The List Editor refreshes immediately after the first scrape creates and saves a `gamelist.xml`.
-- **Gemini API key save verification:** GMM reloads and verifies the DPAPI-protected credential after saving; failed verification is not reported as success, and the key is never written to logs.
-
+- **Uninterrupted batch scraping:** Normal scraping accepts only a unique exact-title match. Missing, fuzzy-only, or ambiguous results are skipped while the batch continues.
+- **Independent fuzzy search:** Search one selected game manually, edit the query, and retry without changing the strict automatic matching policy.
+- **Candidate details and artwork previews:** Show title, platform, release date, developer, and publisher; cache one preview using title screen, cover, screenshot, and logo priority.
+- **Provider platform filtering:** Correct ScreenScraper platform IDs and improve provider-specific platform resolution to avoid unintended cross-platform results.
+- **Metadata and media replacement:** Confirmed fuzzy-search results can update non-empty provider metadata and replace that provider's media.
+- **Path safety and automated tests:** Strengthen directory-boundary checks and expand regression coverage for platform resolution, candidate ranking, media replacement, artwork caching, and cancellation.
 ## Main Features
 
 - **ROM scanning and platform detection:** Scan ROM directories, identify platforms or select them manually, and process individual, selected, or all games. Platform aliases and recognized ROM extensions have been expanded. ZIP ROM containers are supported; GMM can infer a platform from contained ROM extensions when unambiguous and reads entries without extracting them into the ROM folder.
@@ -196,7 +198,7 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 | GOG | No user API key | GOG store metadata and supported artwork |
 | GameTDB | No user API key | GameTDB artwork for platforms covered by its database |
 
-**Not enabled as verified providers:** IGDB and MobyGames remain unverified/disabled. HFSDB is not integrated. They are not presented as verified usable providers in v1.1.1. Actual fields, media categories, platform coverage, and request quotas are subject to each service's current API, account permissions, and terms.
+**Not enabled as verified providers:** IGDB and MobyGames remain unverified/disabled. HFSDB is not integrated. They are not presented as verified usable providers in v1.2.0. Actual fields, media categories, platform coverage, and request quotas are subject to each service's current API, account permissions, and terms.
 
 ## Workflow
 
@@ -228,7 +230,7 @@ These identify the GMM application; they are not users' personal account credent
 
 ### Other providers
 
-- TheGamesDB requires your own API key. Manual-match candidates show region/country version information when available. TheGamesDB does not provide an authoritative language-version field, so unavailable language information is left blank rather than inferred from release country.
+- TheGamesDB requires your own API key. Fuzzy-search candidates show platform, release date, developer, and publisher where available when available. TheGamesDB does not provide an authoritative language-version field, so unavailable language information is left blank rather than inferred from release country.
 - SteamGridDB requires your own API key.
 - ArcadeDB is intended for supported arcade ROM-set short names, not general home-console ROM title searches.
 - LaunchBox, GitHub Raw, Steam, GOG, and GameTDB do not require a user API key; their service limits and database coverage still apply.
