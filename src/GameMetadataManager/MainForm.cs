@@ -4007,11 +4007,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         "sstitle" or "titlescreen" or "title screen" or "title-screen" or "title" => "titlescreen",
         "box-2d" or "box2d" or "boxart" or "image" or "cover" => "image",
-        "ss" or "screenshot" or "snap" => "screenshot",
-        "clearlogo" or "logo" => "logo",
-        "wheel" => "wheel",
-        "marquee" or "screenmarquee" => "marquee",
-        "banner" => "banner",
+        "ss" or "screenshot" or "snap" or "fanart" => "screenshot",
+        "clearlogo" or "logo" or "wheel" => "logo",
         _ => ""
     };
 
@@ -4238,7 +4235,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     throw new InvalidOperationException(UiText.Get("PcStore_SteamGridDB_ApiKeyRequired"));
 
                 using var client = new PcStoreClient(settings);
-                var categories = new[] { "image", "fanart", "wheel", "marquee" };
+                var categories = new[] { "image", "fanart", "wheel" };
                 for (var index = 0; index < candidates.Length; index++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
@@ -4477,8 +4474,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = cacheStatus;
             }
 
+            var platformName = PlatformDefinition.All.FirstOrDefault(platform =>
+                platform.Id.Equals(pending.PlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName
+                ?? pending.PlatformId;
             using var picker = new GameMatchSelectionForm(
-                candidates, pending.SearchTerm, pending.Provider);
+                candidates, pending.SearchTerm, pending.Provider, platformName);
             var pickerResult = picker.ShowDialog(this);
             if (picker.RefineSearchRequested)
             {
