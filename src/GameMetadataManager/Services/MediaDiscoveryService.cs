@@ -50,7 +50,7 @@ public sealed class MediaDiscoveryService
                 (string.IsNullOrWhiteSpace(platformRoot) ||
                  IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
             {
-                var provider = GetMediaProviderFromPath(item.Value, platformRoot);
+                var provider = GetMediaProviderFromPath(item.Value, platformRoot, game);
                 found[item.Value] = (item.Key, item.Value, provider);
             }
         }
@@ -144,8 +144,13 @@ public sealed class MediaDiscoveryService
         }
     }
 
-    private string GetMediaProviderFromPath(string path, string platformRoot)
+    private string GetMediaProviderFromPath(string path, string platformRoot, GameMetadata game)
     {
+        if (string.IsNullOrEmpty(platformRoot))
+        {
+            try { platformRoot = AppPaths.GetPlatformDirectory(_platformFolderResolver(game)); }
+            catch { }
+        }
         var directory = Path.GetDirectoryName(path) ?? "";
         if (!string.IsNullOrEmpty(platformRoot) &&
             PathBoundaryPolicy.IsSameOrDescendant(directory, platformRoot))
