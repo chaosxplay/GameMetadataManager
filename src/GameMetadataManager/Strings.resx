@@ -937,6 +937,7 @@
   <data name="Dialog_MatchSelection_Column_Developer" xml:space="preserve"><value>开发商</value></data>
   <data name="Dialog_MatchSelection_Column_Publisher" xml:space="preserve"><value>发行商</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>游戏名称</value></data>
+  <data name="Dialog_MatchSelection_Column_Platform" xml:space="preserve"><value>游戏平台</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>国家/地区版本</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>语言版本</value></data>
   <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>发行日期</value></data>
