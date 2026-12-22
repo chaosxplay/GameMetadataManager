@@ -104,6 +104,43 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task SearchGamesForPlatformAsync_SendsResolvedNumericSystemId()
+    {
+        HttpRequestMessage? searchRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            if (request.RequestUri!.AbsolutePath.EndsWith("systemesListe.php", StringComparison.Ordinal))
+                return Task.FromResult(JsonResponse("""
+                    {
+                      "header":{"success":"true"},
+                      "response":{"systemes":[
+                        {"id":12,"noms":[{"langue":"en","text":"Game Boy Advance"}]}
+                      ]}
+                    }
+                    """));
+
+            searchRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"jeux":[
+                    {"id":456,"noms":[{"langue":"en","text":"Test Game"}]}
+                  ]}
+                }
+                """));
+        });
+
+        var results = await client.SearchGamesForPlatformAsync(
+            Credentials, "Test Game", "gba");
+
+        Assert.Single(results);
+        Assert.NotNull(searchRequest);
+        var query = Uri.UnescapeDataString(searchRequest!.RequestUri!.Query);
+        Assert.Contains("systemeid=12", query);
+        Assert.DoesNotContain("systemeid=gba", query);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_ReturnsEmptyForNotFound()
     {
         using var client = CreateClient((_, _) =>
