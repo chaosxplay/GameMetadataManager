@@ -169,6 +169,63 @@ public static class GameNameMatcher
             .ToArray();
     }
 
+    /// <summary>
+    /// Ranks candidates already returned by a provider for an explicit fuzzy
+    /// search. This method never creates search queries or removes provider
+    /// results; it only orders the returned candidates for manual review.
+    /// </summary>
+    public static double ScoreFuzzySearch(
+        string searchTerm, IEnumerable<string> candidateTitles)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm)) return 0;
+        var queryTokens = Tokenize(CleanTitle(searchTerm));
+        if (queryTokens.Count == 0) return 0;
+
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "the", "and", "for", "with", "from", "into", "onto", "over",
+            "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
+        };
+        queryTokens.RemoveWhere(token => ignored.Contains(token));
+        if (queryTokens.Count == 0) return 0;
+
+        var queryHasInstallment = Regex.IsMatch(
+            searchTerm,
+            @"(?<![\p{L}\p{N}])(?:\d+(?:st|nd|rd|th)?|ii|iii|iv|v|vi|vii|viii|ix|x)(?![\p{L}\p{N}])",
+            RegexOptions.IgnoreCase);
+
+        return candidateTitles
+            .Where(title => !string.IsNullOrWhiteSpace(title))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(title =>
+            {
+                var candidateTokens = Tokenize(CleanTitle(title));
+                candidateTokens.RemoveWhere(token => ignored.Contains(token));
+                if (candidateTokens.Count == 0) return 0d;
+
+                var overlap = queryTokens.Intersect(candidateTokens, StringComparer.Ordinal).Count();
+                var queryCoverage = (double)overlap / queryTokens.Count;
+                var candidateCoverage = (double)overlap / candidateTokens.Count;
+                var score = queryCoverage * 0.75 + candidateCoverage * 0.20;
+
+                var normalizedQuery = NormalizeTitle(searchTerm);
+                var normalizedCandidate = NormalizeTitle(title);
+                if (normalizedQuery.Length >= 3 &&
+                    normalizedCandidate.Contains(normalizedQuery, StringComparison.Ordinal))
+                    score += 0.05;
+
+                // A supplied installment marker is meaningful evidence. Do not
+                // let a matching franchise word outrank a different sequel.
+                if (queryHasInstallment &&
+                    !HasCompatibleSequelMarkers(searchTerm, title))
+                    score *= 0.20;
+
+                return Math.Clamp(score, 0d, 1d);
+            })
+            .DefaultIfEmpty(0d)
+            .Max();
+    }
+
     /// <summary>Canonical comparison key used by local indexes and providers.</summary>
     public static string NormalizeTitle(string value)
     {
