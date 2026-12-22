@@ -80,7 +80,7 @@
   <data name="Dialog_MatchSelection_Column_Developer" xml:space="preserve"><value>開發商</value></data>
   <data name="Dialog_MatchSelection_Column_Publisher" xml:space="preserve"><value>發行商</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>遊戲名稱</value></data>
-  <data name="Dialog_MatchSelection_Column_Platform" xml:space="preserve"><value>游戏平台</value></data>
+  <data name="Dialog_MatchSelection_Column_Platform" xml:space="preserve"><value>遊戲平台</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>國家／地區版本</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>語言版本</value></data>
   <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>發行日期</value></data>
