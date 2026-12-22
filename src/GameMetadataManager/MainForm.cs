@@ -4022,8 +4022,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         // search string as-is. Do not fan it out into unrelated single-word
         // searches; the user can refine the query and run it again.
         cancellationToken.ThrowIfCancellationRequested();
-        return await SearchSupplementalCandidatesForTermAsync(
+        var candidates = await SearchSupplementalCandidatesForTermAsync(
             pending, searchTerm.Trim(), settings, cancellationToken);
+
+        // Rank only candidates actually returned by the provider. Never split
+        // the user's query into unrelated requests or invent local candidates.
+        return candidates
+            .Select((candidate, index) => new
+            {
+                Candidate = candidate,
+                Index = index,
+                Score = GameNameMatcher.ScoreFuzzySearch(
+                    searchTerm, candidate.AlternateNames.Append(candidate.Name))
+            })
+            .OrderByDescending(item => item.Score)
+            .ThenBy(item => item.Index)
+            .Select(item => item.Candidate)
+            .ToArray();
     }
 
     private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesForTermAsync(
