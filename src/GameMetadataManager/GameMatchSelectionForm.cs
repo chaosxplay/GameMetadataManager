@@ -46,7 +46,7 @@ public sealed class GameMatchSelectionForm : Form
 
     public GameMatchSelectionForm(
         IReadOnlyList<ScreenScraperGame> games, string searchTerm,
-        string provider = "ScreenScraper", HttpClient? previewHttpClient = null)
+        string provider = "ScreenScraper", string platformName = "", HttpClient? previewHttpClient = null)
     {
         _ownsPreviewClient = previewHttpClient is null;
         _previewClient = previewHttpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
@@ -56,13 +56,15 @@ public sealed class GameMatchSelectionForm : Form
         MinimumSize = new Size(900, 460);
         Size = new Size(1120, 620);
         Font = new Font("Microsoft YaHei UI", 9F);
-        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_GameName"), 280);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_GameName"), 250);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Platform"), 145);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_ReleaseDate"), 105);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Developer"), 135);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Publisher"), 135);
         foreach (var game in games)
         {
             var item = new ListViewItem(game.Name) { Tag = game };
+            item.SubItems.Add(platformName);
             item.SubItems.Add(game.ReleaseDate);
             item.SubItems.Add(game.Developer);
             item.SubItems.Add(game.Publisher);
