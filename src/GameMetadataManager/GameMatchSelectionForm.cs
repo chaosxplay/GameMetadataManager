@@ -56,26 +56,16 @@ public sealed class GameMatchSelectionForm : Form
         MinimumSize = new Size(900, 460);
         Size = new Size(1120, 620);
         Font = new Font("Microsoft YaHei UI", 9F);
-        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_GameName"), 300);
-        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Country"), 150);
-        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Language"), 130);
-        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_ReleaseDate"), 120);
-        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Screenshot"), 90);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_GameName"), 280);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_ReleaseDate"), 105);
+        _results.Columns.Add(UiText.Get("Property_Developer"), 135);
+        _results.Columns.Add(UiText.Get("Property_Publisher"), 135);
         foreach (var game in games)
         {
             var item = new ListViewItem(game.Name) { Tag = game };
-            item.SubItems.Add(game.CountryVersion);
-            item.SubItems.Add(game.LanguageVersion);
             item.SubItems.Add(game.ReleaseDate);
-            var hasScreenshot = game.MediaAssets.Any(asset =>
-                (asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
-                 asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase)) &&
-                (File.Exists(asset.Url) ||
-                 (Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
-                  uri is not null && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))));
-            item.SubItems.Add(UiText.Get(hasScreenshot
-                ? "Dialog_MatchSelection_ScreenshotAvailable"
-                : "Dialog_MatchSelection_ScreenshotUnavailable"));
+            item.SubItems.Add(game.Developer);
+            item.SubItems.Add(game.Publisher);
             _results.Items.Add(item);
         }
         _results.SelectedIndexChanged += async (_, _) =>
@@ -149,12 +139,9 @@ public sealed class GameMatchSelectionForm : Form
     private async Task LoadSelectedPreviewAsync()
     {
         var selected = SelectedGame;
-        var screenshot = selected?.MediaAssets.FirstOrDefault(asset =>
-            (asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
-             asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase)) &&
-            (File.Exists(asset.Url) ||
-             (Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
-              uri is not null && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))));
+        // CandidateScreenshotCache stores the single best available artwork
+        // locally after trying all supported artwork types in priority order.
+        var screenshot = selected?.MediaAssets.FirstOrDefault(asset => File.Exists(asset.Url));
 
         _previewCancellation?.Cancel();
         _previewCancellation?.Dispose();
