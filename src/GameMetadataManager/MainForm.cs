@@ -16,6 +16,7 @@ public sealed class MainForm : Form
     private readonly MediaDownloadService _mediaDownloadService;
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
+    private readonly ProviderWorkspaceService _providerWorkspaceService;
     private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
     private readonly WebView2VideoPlayer _videoPlayer = new() { Dock = DockStyle.Fill };
     private Task? _videoPlayerInitializationTask;
@@ -100,6 +101,11 @@ public sealed class MainForm : Form
             Log,
             (game, provider) => _manualReviewSelections.TryGetValue(
                 BuildManualReviewKey(game.Id, provider), out var selectedId) ? selectedId : null);
+        _providerWorkspaceService = new ProviderWorkspaceService(
+            _xmlStore,
+            GetScrapePlatformId,
+            GetGameDataFolderName,
+            Log);
         UpdateWindowTitle();
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
         MinimumSize = new Size(1000, 680);
@@ -3147,50 +3153,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private async Task<bool> PrepareProviderWorkspaceAsync(string provider)
     {
-        // A provider workspace represents the complete platform list, not just
-        // the subset selected for the current scrape. Clear and reload every ROM
-        // so unselected games cannot retain metadata from the previously active source.
-        var platformId = _games.Select(GetScrapePlatformId)
-            .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
-                !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
-        if (string.IsNullOrWhiteSpace(platformId)) return false;
-
-        var targetPath = AppPaths.GetGamelistPath(GetGameDataFolderName(platformId), provider);
-        if (!string.IsNullOrWhiteSpace(_currentGamelistPath) &&
-            Path.GetFullPath(_currentGamelistPath).Equals(
-                Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        foreach (var game in _games)
+        var result = await _providerWorkspaceService.PrepareAsync(
+            _games, provider, _currentGamelistPath, _romRootFolder);
+        if (result is null) return false;
+        if (!result.WasAlreadyActive)
         {
-            game.HasLocalizedName = false;
-            game.HasLocalizedDescription = false;
-            game.Name = Path.GetFileNameWithoutExtension(
-                string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
-            game.Description = "";
-            game.Developer = "";
-            game.Publisher = "";
-            game.ReleaseDate = "";
-            game.Genre = "";
-            game.Players = "";
-            game.Rating = "";
-            game.HasProviderMetadata = false;
-            game.Media.Clear();
-            game.Source = "";
+            SetCurrentGamelistPath(result.CurrentGamelistPath);
+            RefreshGameRows();
         }
-
-        if (File.Exists(targetPath))
-        {
-            var imported = await _xmlStore.ImportAsync(targetPath, _games, romRootPath: _romRootFolder);
-            Log(UiText.Format("MainForm_Message_085", provider, imported));
-        }
-        else
-        {
-            Log(UiText.Format("MainForm_Message_086", provider));
-        }
-
-        SetCurrentGamelistPath(File.Exists(targetPath) ? targetPath : "");
-        RefreshGameRows();
         return true;
     }
 
