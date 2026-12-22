@@ -4,7 +4,7 @@ using GameMetadataManager.Domain;
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Downloads candidate screenshots into an operation-scoped temporary directory.
+/// Downloads one prioritized candidate artwork image into an operation-scoped temporary directory.
 /// The caller owns this instance and must dispose it when supplemental scraping ends.
 /// </summary>
 public sealed class CandidateScreenshotCache : IDisposable
@@ -44,7 +44,7 @@ public sealed class CandidateScreenshotCache : IDisposable
                 .ToArray();
             if (assets.Length == 0)
             {
-                results[index] = candidate;
+                results[index] = candidate with { MediaAssets = [] };
                 continue;
             }
 
@@ -108,9 +108,6 @@ public sealed class CandidateScreenshotCache : IDisposable
         "image" or "cover" or "boxart" or "box-2d" or "box2d" => 1,
         "ss" or "screenshot" or "snap" => 2,
         "logo" or "clearlogo" => 3,
-        "wheel" => 4,
-        "marquee" or "screenmarquee" => 5,
-        "banner" => 6,
         _ => -1
     };
 
