@@ -82,7 +82,7 @@ public sealed class CandidateScreenshotCacheTests
         var result = await cache.CacheAsync([candidate], client);
 
         Assert.Equal(
-            ["https://example.test/titlescreen", "https://example.test/cover"],
+            new[] { "https://example.test/titlescreen", "https://example.test/cover" },
             requested);
         var selectedArtwork = Assert.Single(result[0].MediaAssets);
         Assert.Equal("image", selectedArtwork.Type);
