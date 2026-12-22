@@ -4231,6 +4231,34 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
                 }
             }
+            else if (pending.Provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var apiKey) ||
+                    string.IsNullOrWhiteSpace(apiKey))
+                    throw new InvalidOperationException(UiText.Get("PcStore_SteamGridDB_ApiKeyRequired"));
+
+                using var client = new PcStoreClient(settings);
+                var categories = new[] { "image", "fanart", "wheel", "marquee" };
+                for (var index = 0; index < candidates.Length; index++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    try
+                    {
+                        var artwork = await client.GetSteamGridMediaByGameIdAsync(
+                            candidates[index].Id, apiKey, categories, cancellationToken);
+                        candidates[index] = AddArtwork(candidates[index], artwork);
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception)
+                    {
+                        Log(UiText.Format("PendingReview_Log_PreviewFailed",
+                            pending.Provider, candidates[index].Name));
+                    }
+                }
+            }
             else if (pending.Provider.Equals("MobyGames", StringComparison.OrdinalIgnoreCase))
             {
                 using var client = new MobyGamesClient(settings);
