@@ -218,6 +218,22 @@ public sealed class MobyGamesClientTests
     }
 
     [Fact]
+    public async Task SearchGamesAsync_DoesNotFallBackToUnfilteredSearchWhenPlatformCannotBeResolved()
+    {
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            Assert.EndsWith("/platforms", request.RequestUri!.AbsolutePath);
+            return Task.FromResult(JsonResponse("""{"platforms":[]}"""));
+        });
+        using var client = new MobyGamesClient(CreateSettings(), new HttpClient(handler));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.SearchGamesAsync("Test Game", "arduboy"));
+
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_PropagatesCancellationBeforeNetworkRequest()
     {
         using var handler = new StubHttpMessageHandler();
