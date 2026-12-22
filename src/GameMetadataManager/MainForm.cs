@@ -3791,14 +3791,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private ScreenScraperGame? SelectExternalCandidate(
         IReadOnlyList<ScreenScraperGame> candidates, string searchTerm, string provider,
-        IReadOnlyList<string>? searchTerms = null, GameMetadata? original = null)
-    {
-        var manualSelectionId = original is not null &&
-            _manualReviewSelections.TryGetValue(BuildManualReviewKey(original.Id, provider), out var selectedId)
-                ? selectedId : null;
-        return _providerCandidateMatchingService.SelectCandidate(
-            candidates, searchTerm, provider, searchTerms, original, manualSelectionId);
-    }
+        IReadOnlyList<string>? searchTerms = null, GameMetadata? original = null) =>
+        _providerCandidateMatchingService.SelectCandidate(
+            candidates, searchTerm, provider, searchTerms, original);
 
     private static SupplementalScrapeCandidate ToSupplementalScrapeCandidate(ScreenScraperGame candidate) =>
         new(
