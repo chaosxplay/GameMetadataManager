@@ -191,7 +191,7 @@ public static class GameNameMatcher
 
         var queryHasInstallment = Regex.IsMatch(
             searchTerm,
-            @"(?<![\p{L}\p{N}])(?:\d+(?:st|nd|rd|th)?|ii|iii|iv|v|vi|vii|viii|ix|x)(?![\p{L}\p{N}])",
+            @"(?<![\p{L}\p{N}])(?:2k\d{2,4}|\d+(?:st|nd|rd|th)?|ii|iii|iv|v|vi|vii|viii|ix|x)(?![\p{L}\p{N}])",
             RegexOptions.IgnoreCase);
 
         return candidateTitles
