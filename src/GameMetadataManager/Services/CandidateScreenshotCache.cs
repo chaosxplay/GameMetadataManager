@@ -4,7 +4,7 @@ using GameMetadataManager.Domain;
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Downloads candidate screenshots into an operation-scoped temporary directory.
+/// Downloads one prioritized candidate artwork image into an operation-scoped temporary directory.
 /// The caller owns this instance and must dispose it when supplemental scraping ends.
 /// </summary>
 public sealed class CandidateScreenshotCache : IDisposable
@@ -38,66 +38,81 @@ public sealed class CandidateScreenshotCache : IDisposable
         {
             cancellationToken.ThrowIfCancellationRequested();
             var candidate = candidates[index];
-            var assets = candidate.MediaAssets.ToArray();
-            var screenshotIndex = Array.FindIndex(assets, asset =>
-                IsScreenshotAsset(asset) &&
-                Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
-                uri is not null && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps));
-
-            if (screenshotIndex < 0)
+            var assets = candidate.MediaAssets
+                .Where(asset => GetArtworkPriority(asset.Type) >= 0)
+                .OrderBy(asset => GetArtworkPriority(asset.Type))
+                .ToArray();
+            if (assets.Length == 0)
             {
-                results[index] = candidate;
+                // Preserve candidates that never had artwork; only strip unsupported remote assets.
+                results[index] = candidate.MediaAssets.Count == 0
+                    ? candidate
+                    : candidate with { MediaAssets = [] };
                 continue;
             }
 
-            try
+            foreach (var asset in assets)
             {
-                using var response = await httpClient.GetAsync(
-                    assets[screenshotIndex].Url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-                if (response.StatusCode != HttpStatusCode.OK ||
-                    response.Content.Headers.ContentLength is > MaximumImageBytes)
+                cancellationToken.ThrowIfCancellationRequested();
+                try
                 {
-                    results[index] = WithoutScreenshot(candidate, assets);
-                    continue;
-                }
+                    byte[] bytes;
+                    if (Uri.TryCreate(asset.Url, UriKind.Absolute, out var uri) &&
+                        uri is not null && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                    {
+                        using var response = await httpClient.GetAsync(
+                            asset.Url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                        if (response.StatusCode != HttpStatusCode.OK ||
+                            response.Content.Headers.ContentLength is > MaximumImageBytes)
+                            continue;
+                        bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+                    }
+                    else if (File.Exists(asset.Url))
+                    {
+                        var info = new FileInfo(asset.Url);
+                        if (info.Length > MaximumImageBytes) continue;
+                        bytes = await File.ReadAllBytesAsync(asset.Url, cancellationToken);
+                    }
+                    else
+                    {
+                        continue;
+                    }
 
-                var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-                if (bytes.Length == 0 || bytes.Length > MaximumImageBytes ||
-                    !TryGetImageExtension(bytes, out var extension))
-                {
-                    results[index] = WithoutScreenshot(candidate, assets);
-                    continue;
-                }
+                    if (bytes.Length == 0 || bytes.Length > MaximumImageBytes ||
+                        !TryGetImageExtension(bytes, out var extension))
+                        continue;
 
-                var filePath = Path.Combine(_directory, $"candidate-{index + 1:D3}.{extension}");
-                await File.WriteAllBytesAsync(filePath, bytes, cancellationToken);
-                var cachedScreenshot = assets[screenshotIndex] with { Url = filePath };
-                results[index] = candidate with
+                    var filePath = Path.Combine(_directory, $"candidate-{index + 1:D3}.{extension}");
+                    await File.WriteAllBytesAsync(filePath, bytes, cancellationToken);
+                    var cachedArtwork = asset with { Url = filePath };
+                    results[index] = candidate with { MediaAssets = [cachedArtwork] };
+                    break;
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
-                    MediaAssets = assets.Where(asset => !IsScreenshotAsset(asset))
-                        .Append(cachedScreenshot).ToArray()
-                };
+                    throw;
+                }
+                catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException or IOException or UnauthorizedAccessException)
+                {
+                    // Try the next artwork type when this asset is unavailable.
+                }
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-            catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException or IOException or UnauthorizedAccessException)
-            {
-                results[index] = WithoutScreenshot(candidate, assets);
-            }
+
+            if (results[index] is null)
+                results[index] = candidate with { MediaAssets = [] };
         }
 
         return results;
     }
 
-    private static bool IsScreenshotAsset(ScreenScraperMediaAsset asset) =>
-        asset.Type.Equals("ss", StringComparison.OrdinalIgnoreCase) ||
-        asset.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase);
-
-    private static ScreenScraperGame WithoutScreenshot(
-        ScreenScraperGame candidate, ScreenScraperMediaAsset[] assets) =>
-        candidate with
-        {
-            MediaAssets = assets.Where(asset => !IsScreenshotAsset(asset)).ToArray()
-        };
+    private static int GetArtworkPriority(string type) => type.Trim().ToLowerInvariant() switch
+    {
+        "titlescreen" or "title" or "title-screen" or "sstitle" => 0,
+        "image" or "cover" or "boxart" or "box-2d" or "box2d" => 1,
+        "ss" or "screenshot" or "snap" => 2,
+        "logo" or "clearlogo" => 3,
+        _ => -1
+    };
 
     private static bool TryGetImageExtension(byte[] bytes, out string extension)
     {

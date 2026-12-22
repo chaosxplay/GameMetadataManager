@@ -4003,14 +4003,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
         uri.Scheme is "http" or "https";
 
-    private static string NormalizeReviewMediaKey(string type) => type.ToLowerInvariant() switch
+    private static string NormalizeReviewMediaKey(string type) => type.Trim().ToLowerInvariant() switch
     {
-        "ss" or "screenshot" => "screenshot",
-        "box-2d" or "box2d" or "image" or "cover" => "image",
-        "fanart" or "artwork" => "fanart",
-        "wheel" or "logo" => "wheel",
-        "marquee" or "banner" => "marquee",
-        "titlescreen" or "title" => "titlescreen",
+        "sstitle" or "titlescreen" or "title screen" or "title-screen" or "title" => "titlescreen",
+        "box-2d" or "box2d" or "boxart" or "image" or "cover" => "image",
+        "ss" or "screenshot" or "snap" or "fanart" => "screenshot",
+        "clearlogo" or "logo" or "wheel" => "logo",
         _ => ""
     };
 
@@ -4147,20 +4145,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     {
         var candidates = pending.Candidates.ToArray();
 
-        SupplementalScrapeCandidate AddScreenshot(
+        static SupplementalScrapeCandidate AddArtwork(
             SupplementalScrapeCandidate candidate, IReadOnlyDictionary<string, string> media)
         {
-            if (candidate.MediaUrls.TryGetValue("screenshot", out var existing) &&
-                IsHttpImageUrl(existing))
-                return candidate;
-
-            var screenshot = media.FirstOrDefault(pair =>
-                pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase)).Value;
-            if (!IsHttpImageUrl(screenshot)) return candidate;
-
             var updatedMedia = candidate.MediaUrls.ToDictionary(
                 pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
-            updatedMedia["screenshot"] = screenshot;
+            foreach (var pair in media)
+            {
+                var key = NormalizeReviewMediaKey(pair.Key);
+                if (key.Length > 0 && IsHttpImageUrl(pair.Value) && !updatedMedia.ContainsKey(key))
+                    updatedMedia[key] = pair.Value;
+            }
             return candidate with { MediaUrls = updatedMedia };
         }
 
@@ -4169,17 +4164,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (pending.Provider.Equals("TheGamesDB", StringComparison.OrdinalIgnoreCase))
             {
                 using var client = new TheGamesDbClient(settings);
-                for (var index = 0; index < Math.Min(candidates.Length, 8); index++)
+                for (var index = 0; index < candidates.Length; index++)
                 {
-                    if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
+                    cancellationToken.ThrowIfCancellationRequested();
                     try
                     {
+                        var detail = await client.GetGameAsync(candidates[index].Id, cancellationToken);
+                        if (detail is not null)
+                        {
+                            candidates[index] = candidates[index] with
+                            {
+                                Developer = FirstNonEmpty(detail.DeveloperIds, candidates[index].Developer),
+                                Publisher = FirstNonEmpty(detail.PublisherIds, candidates[index].Publisher),
+                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate)
+                            };
+                        }
                         var images = await client.GetImagesAsync(candidates[index].Id, cancellationToken);
-                        var screenshot = images.FirstOrDefault(image =>
-                            image.Type.Equals("screenshot", StringComparison.OrdinalIgnoreCase))?.Url;
-                        if (!IsHttpImageUrl(screenshot ?? "")) continue;
-                        candidates[index] = AddScreenshot(candidates[index],
-                            new Dictionary<string, string> { ["screenshot"] = screenshot! });
+                        var artwork = MapTheGamesDbImages(images);
+                        candidates[index] = AddArtwork(candidates[index], artwork);
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {
@@ -4196,17 +4198,52 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                      pending.Provider.Equals("GOG", StringComparison.OrdinalIgnoreCase))
             {
                 using var client = new PcStoreClient(settings);
-                for (var index = 0; index < Math.Min(candidates.Length, 8); index++)
+                for (var index = 0; index < candidates.Length; index++)
                 {
-                    if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
+                    cancellationToken.ThrowIfCancellationRequested();
                     try
                     {
                         var detail = pending.Provider.Equals("Steam", StringComparison.OrdinalIgnoreCase)
                             ? await client.GetSteamGameAsync(candidates[index].Id, cancellationToken)
                             : await client.GetGogGameAsync(candidates[index].Id, cancellationToken);
-                        if (detail is null) continue;
+                        if (detail is not null)
+                        {
+                            candidates[index] = candidates[index] with
+                            {
+                                Developer = FirstNonEmpty(detail.Developer, candidates[index].Developer),
+                                Publisher = FirstNonEmpty(detail.Publisher, candidates[index].Publisher),
+                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate)
+                            };
+                            candidates[index] = AddArtwork(candidates[index], detail.MediaUrls);
+                        }
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception)
+                    {
+                        Log(UiText.Format("PendingReview_Log_PreviewFailed",
+                            pending.Provider, candidates[index].Name));
+                    }
+                }
+            }
+            else if (pending.Provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var apiKey) ||
+                    string.IsNullOrWhiteSpace(apiKey))
+                    throw new InvalidOperationException(UiText.Get("PcStore_SteamGridDB_ApiKeyRequired"));
 
-                        candidates[index] = AddScreenshot(candidates[index], detail.MediaUrls);
+                using var client = new PcStoreClient(settings);
+                var categories = new[] { "image", "fanart", "wheel" };
+                for (var index = 0; index < candidates.Length; index++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    try
+                    {
+                        var artwork = await client.GetSteamGridMediaByGameIdAsync(
+                            candidates[index].Id, apiKey, categories, cancellationToken);
+                        candidates[index] = AddArtwork(candidates[index], artwork);
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {
@@ -4222,11 +4259,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             else if (pending.Provider.Equals("MobyGames", StringComparison.OrdinalIgnoreCase))
             {
                 using var client = new MobyGamesClient(settings);
-                // MobyGames applies a conservative request interval. Limit preview
-                // enrichment to the highest-ranked candidates to avoid a request burst.
-                for (var index = 0; index < Math.Min(candidates.Length, 3); index++)
+                // Respect the provider's request interval, but attempt every candidate
+                // so each one gets the same artwork-selection opportunity.
+                for (var index = 0; index < candidates.Length; index++)
                 {
-                    if (candidates[index].MediaUrls.ContainsKey("screenshot")) continue;
+                    cancellationToken.ThrowIfCancellationRequested();
                     try
                     {
                         var matches = await client.SearchGamesAsync(
@@ -4237,9 +4274,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                         if (platform is null) continue;
 
                         var detail = await client.GetGameAsync(match!.Id, platform.Id, platform.Name, cancellationToken);
-                        if (detail is null) continue;
-
-                        candidates[index] = AddScreenshot(candidates[index], detail.MediaUrls);
+                        if (detail is not null)
+                        {
+                            candidates[index] = candidates[index] with
+                            {
+                                Developer = FirstNonEmpty(detail.Developer, candidates[index].Developer),
+                                Publisher = FirstNonEmpty(detail.Publisher, candidates[index].Publisher),
+                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate)
+                            };
+                            candidates[index] = AddArtwork(candidates[index], detail.MediaUrls);
+                        }
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {
@@ -4430,8 +4474,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _statusLabel.Text = cacheStatus;
             }
 
+            var platformName = PlatformDefinition.All.FirstOrDefault(platform =>
+                platform.Id.Equals(pending.PlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName
+                ?? pending.PlatformId;
             using var picker = new GameMatchSelectionForm(
-                candidates, pending.SearchTerm, pending.Provider);
+                candidates, pending.SearchTerm, pending.Provider, platformName);
             var pickerResult = picker.ShowDialog(this);
             if (picker.RefineSearchRequested)
             {
@@ -4693,9 +4740,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 "boxart" when side is "" or "front" => "image",
                 "screenshot" => "screenshot",
                 "titlescreen" or "title screen" => "titlescreen",
-                "fanart" or "background" => "fanart",
-                "clearlogo" or "logo" => "wheel",
-                "banner" or "marquee" => "marquee",
+                "clearlogo" or "logo" => "logo",
+                "wheel" => "wheel",
+                "marquee" or "screenmarquee" => "marquee",
+                "banner" => "banner",
                 _ => ""
             };
             if (key.Length > 0 && !result.ContainsKey(key))

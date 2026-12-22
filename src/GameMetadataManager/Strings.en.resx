@@ -932,7 +932,10 @@ Log location: </value></data>
   <data name="Button_FuzzySearch" xml:space="preserve"><value>Fuzzy Search</value></data>
   <data name="Button_RefineSearch" xml:space="preserve"><value>Refine Search</value></data>
   <data name="Dialog_MatchSelection_Title" xml:space="preserve"><value>Fuzzy search: choose a {0} candidate</value></data>
+  <data name="Dialog_MatchSelection_Column_Developer" xml:space="preserve"><value>Developer</value></data>
+  <data name="Dialog_MatchSelection_Column_Publisher" xml:space="preserve"><value>Publisher</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>Game name</value></data>
+  <data name="Dialog_MatchSelection_Column_Platform" xml:space="preserve"><value>Platform</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>Country / region</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
@@ -1473,8 +1476,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PendingReview_Log_CandidateMissing" xml:space="preserve"><value>{0} could not retrieve the selected candidate again during fuzzy search: {1}</value></data>
   <data name="PendingReview_ProviderUnavailable" xml:space="preserve"><value>Metadata source “{0}” is currently unavailable for fuzzy search.</value></data>
   <data name="PendingReview_Status_Applying" xml:space="preserve"><value>Applying fuzzy search results for “{0}”.</value></data>
-  <data name="Dialog_MatchSelection_NoScreenshot" xml:space="preserve"><value>No screenshot is available for this candidate.</value></data>
-  <data name="Dialog_MatchSelection_LoadingScreenshot" xml:space="preserve"><value>Loading candidate screenshot…</value></data>
+  <data name="Dialog_MatchSelection_NoScreenshot" xml:space="preserve"><value>No artwork is available for this candidate.</value></data>
+  <data name="Dialog_MatchSelection_LoadingScreenshot" xml:space="preserve"><value>Loading candidate artwork…</value></data>
   <data name="PendingReview_Status_LoadingPreviews" xml:space="preserve"><value>Caching candidate screenshots from {0}…</value></data>
   <data name="PendingReview_Log_PreviewFailed" xml:space="preserve"><value>Could not retrieve a screenshot for {0} candidate “{1}”; candidate details will still be shown.</value></data>
   <data name="Dialog_MatchSelection_Column_Screenshot" xml:space="preserve"><value>Screenshot</value></data>

@@ -260,9 +260,9 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 - 共享部分：标题规范化、候选生成、候选比较、模糊评分，以及正常刮削的自动匹配决策。
 - 来源专属部分：API 请求方式、平台 ID、哈希查找、服务端 autocomplete、文件名探测、媒体类别和资源索引。
 - 正常刮削没有候选、只有模糊候选、存在多个精确候选或无法唯一确定时，均直接跳过，不弹出人工选择窗口，也不保留待处理任务。
-- 模糊搜索是独立的人工操作：用户在「资料刮削」页主动启动「模糊搜索」，仅处理当前选中的单个游戏和当前资料来源；无论此前是否执行过正常刮削，都可以直接使用。默认搜索词取 ROM 文件名，允许编辑后重搜；无候选时可修改关键词再次搜索。候选显示名称、地区、语言、发行日期及截图，确认后通过同一来源的详情获取流程应用。
+- 模糊搜索是独立的人工操作：用户在「资料刮削」页主动启动「模糊搜索」，仅处理当前选中的单个游戏和当前资料来源；无论此前是否执行过正常刮削，都可以直接使用。默认搜索词取 ROM 文件名，允许编辑后重搜；无候选时可修改关键词再次搜索。候选显示名称、游戏平台、发行日期、开发商、发行商及优先级图片预览，确认后通过同一来源的详情获取流程应用。
 - 模糊搜索参考 ES-DE 3.5.0 的 REFINE SEARCH：默认填入当前游戏名称，用户编辑关键词后，资料来源只按当前完整输入重新查询；不将标题拆成多个单词并把不同查询的结果混在一起。候选排序只对资料源实际返回的候选计算通用关键词覆盖率，保留所有返回项并稳定排序，不用本地评分伪造检索结果。正常刮削仍使用严格的候选合理性过滤和唯一精确匹配决策。ScreenScraper 查询必须先把 GMM 统一平台 ID 解析为 ScreenScraper 数字系统 ID，再传入 `systemeid`，确保结果限定在当前游戏平台。
-- ScreenScraper 和 IGDB 优先使用候选搜索结果自带截图；TheGamesDB、MobyGames、Steam 和 GOG 按需补取候选截图。截图下载到本次操作独立的临时目录，窗口关闭并完成模糊搜索后自动清理；SteamGridDB autocomplete 不提供游戏截图时显示“无可用截图”。
+- 候选窗口显示游戏名称、游戏平台、发行日期、开发商和发行商，不显示国家/地区版本、语言版本或图片有无状态。每个候选只按标题画面、游戏封面、游戏截图、Logo 四种类别的顺序尝试图片；找到第一张有效图片后立即停止请求并缓存，全部类别均不可用时显示无图片提示。候选缓存属于单次模糊搜索，窗口关闭并完成操作后自动清理。ScreenScraper 使用搜索结果资源；TheGamesDB、MobyGames、Steam、GOG 和 SteamGridDB 会补取候选详情/美术资源后再执行统一优先级选择。
 - 模糊搜索确认候选后的资料应用采用强制覆盖：来源实际返回的非空名称、简介、开发商、发行商、发行日期、类型、玩家数和评分覆盖游戏现有值，包括原有本地化名称/简介；来源未提供或返回空值的字段保留原值。该规则仅用于模糊搜索，不改变正常刮削的字段保护逻辑。
 - 模糊搜索媒体下载不检查来源目录中是否已有同名媒体，直接下载并覆盖目标文件；成功后更新游戏媒体路径。仍遵守资料来源独立目录、ROM 相对目录和媒体类别设置。正常刮削及独立媒体下载的既有跳过/覆盖策略不变。
 
@@ -1116,7 +1116,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 
 - `GameNameMatcher`：标题规范化、地区/语言发行标记清理、Unicode 兼容处理、续作编号识别、候选合理性、别名匹配及续作保护、无效候选过滤、搜索词生成（回退标题、ROM 文件名、单 ROM ZIP 内部文件名和游戏资料名）、别名去重和评分排序。
 - `GameMatchDecisionPolicy`：正常刮削的统一自动匹配决策；仅当合理候选中存在唯一的规范化精确标题匹配时自动选择。无候选、模糊候选或多个精确候选均跳过，不弹出人工选择窗口，也不创建待处理任务。
-- `CandidateScreenshotCache`：将候选截图下载到单次模糊搜索专属临时目录；校验 PNG/JPEG/GIF/BMP 文件签名和大小，网络失败或无效图片不会阻断候选选择，并在操作结束时清理目录。
+- `CandidateScreenshotCache`：按标题画面、游戏封面、游戏截图、Logo 的优先级逐个尝试候选图片；下载首张可用图片到单次模糊搜索专属临时目录，并校验 PNG/JPEG/GIF/BMP 文件签名和大小。某一类资源请求失败或不是有效图片时继续尝试下一类；全部失败不会阻断候选选择，操作结束时清理目录。
 - `RegionVersionPriority`：地区别名归一化、默认/自定义优先级、重复与无效项目清理，以及不同资料来源之间的优先级隔离。
 - `RomArchiveSupport`：ZIP 内 ROM 平台识别、歧义平台拒绝、单 ROM 文件名识别、macOS 元数据排除、文件头读取及取消处理。
 - `HashService`：CRC32、MD5、SHA-1 已知值校验；单 ROM ZIP 按内部 ROM 内容计算，多 ROM 压缩包及无受支持 ROM 条目的压缩包按容器计算，并忽略 macOS 元数据和嵌套 ZIP 条目。
@@ -1165,8 +1165,8 @@ Initial coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
 - `GameMatchDecisionPolicy`: shared automatic matching policy for normal scraping; automatically selects only one normalized exact-title candidate. No candidates, fuzzy-only candidates, multiple exact candidates, and otherwise ambiguous results are skipped without opening manual selection or retaining pending work.
-- Fuzzy search is an independent manual matching action started from the **Metadata Scraping** page by selecting a game and choosing **Fuzzy Search**. It can be used whether or not normal scraping has run. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name/region/language/release date and screenshots, then confirm before metadata is applied.
-- Candidate screenshots are downloaded into an operation-scoped temporary directory, validated, and deleted when fuzzy search finishes. ScreenScraper and IGDB reuse search-result screenshots; TheGamesDB, MobyGames, Steam, and GOG fetch screenshots on demand through the configured proxy. SteamGridDB autocomplete may not provide gameplay screenshots.
+- Fuzzy search is an independent manual matching action started from the **Metadata Scraping** page by selecting a game and choosing **Fuzzy Search**. It can be used whether or not normal scraping has run. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name, platform, release date, developer, publisher, and one cached artwork preview, then confirm before metadata is applied. The preview tries title screen, cover, screenshot, and logo in that order and falls back to the next type when an asset is unavailable.
+- Candidate artwork is downloaded into an operation-scoped temporary directory, validated, and deleted when fuzzy search finishes. ScreenScraper and IGDB reuse search-result screenshots; TheGamesDB, MobyGames, Steam, and GOG fetch screenshots on demand through the configured proxy. SteamGridDB autocomplete may not provide gameplay screenshots.
 - After a candidate is confirmed in fuzzy search, non-empty metadata fields returned by that provider overwrite existing game values, including localized names and descriptions. Fields absent or empty in the new result are preserved. This forced replacement is limited to fuzzy search; normal scraping keeps its existing field-protection behavior.
 - Fuzzy-search media downloads do not skip files because a provider-specific destination already contains the same media. Newly downloaded media replaces the destination file and updates the game media path, while retaining provider-isolated folders, ROM-relative paths, and the configured media-category selection. Normal scraping and standalone media-download policies are unchanged.
 - `CandidateScreenshotCache`: validates supported image signatures and size limits, tolerates per-candidate network/image failures, and removes the operation cache directory on disposal.
