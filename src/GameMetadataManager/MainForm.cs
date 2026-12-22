@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 
@@ -112,7 +113,12 @@ public sealed class MainForm : Form
 
     private void UpdateWindowTitle()
     {
-        Text = UiText.Format("AppTitleVersion", "v1.1.1");
+        var version = typeof(MainForm).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(version))
+        {
+            version = version.Split('+', 2)[0];
+        }
+        Text = UiText.Format("AppTitleVersion", string.IsNullOrWhiteSpace(version) ? "v1.2.0" : $"v{version}");
     }
 
     private void BuildInterface()
