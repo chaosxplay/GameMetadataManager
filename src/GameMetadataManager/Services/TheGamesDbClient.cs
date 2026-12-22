@@ -120,11 +120,6 @@ public sealed class TheGamesDbClient : IDisposable
             ["fields"] = GameFields,
             ["include"] = "platform",
             ["filter[platform]"] = platformId,
-            // TGDB's natural mode performs full-text matching and is more
-            // tolerant of ROM-name ordering/wording than its default mode.
-            // Candidate ranking remains local, so broader API results do not
-            // lower the automatic-match confidence threshold.
-            ["mode"] = "natural",
             ["page"] = "0"
         };
 
@@ -145,9 +140,12 @@ public sealed class TheGamesDbClient : IDisposable
 
         var requestedPlatformIds = platformId.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToHashSet(StringComparer.Ordinal);
+        // Do not trust the API's filter alone: natural/full-text search can
+        // return games from other platforms. Keep only results whose resolved
+        // provider platform ID is one of the requested TheGamesDB IDs.
         return versionedResults
-            .OrderByDescending(game => requestedPlatformIds.Contains(game.PlatformId))
-            .ThenBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Where(game => requestedPlatformIds.Contains(game.PlatformId))
+            .OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
     }
 
