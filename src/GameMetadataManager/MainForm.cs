@@ -14,6 +14,7 @@ public sealed class MainForm : Form
     private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
     private readonly RomScanner _scanner = new();
     private readonly MediaDownloadService _mediaDownloadService;
+    private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
     private readonly WebView2VideoPlayer _videoPlayer = new() { Dock = DockStyle.Fill };
     private Task? _videoPlayerInitializationTask;
@@ -87,6 +88,12 @@ public sealed class MainForm : Form
         _mediaDownloadService = new MediaDownloadService(
             game => GetGameDataFolderName(GetScrapePlatformId(game)),
             game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
+            Log);
+        _mediaDiscoveryService = new MediaDiscoveryService(
+            game => GetScrapePlatformId(game),
+            game => GetGameDataFolderName(GetScrapePlatformId(game)),
+            game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
+            () => UiText.Get("Legacy_0437"),
             Log);
         UpdateWindowTitle();
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
@@ -5155,7 +5162,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             StopActiveVideoPlayback();
             _scrapeResultsPanel.Controls.Clear();
             var order = new[] { "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw", "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB", "HFSDB" };
-            var entries = DiscoverGameMediaFiles(game)
+            var entries = _mediaDiscoveryService.DiscoverGameMediaFiles(game)
                 .OrderBy(x => { var i = Array.FindIndex(order, p => p.Equals(x.Provider, StringComparison.OrdinalIgnoreCase)); return i < 0 ? int.MaxValue : i; })
                 .ThenBy(x => x.Key.Equals("manual", StringComparison.OrdinalIgnoreCase) || x.Key.Equals("game_manual", StringComparison.OrdinalIgnoreCase) ? 0 :
                     x.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || x.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
@@ -5190,164 +5197,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = UiText.Get("ScrapePreview_EmptyState"), ForeColor = Color.Gray });
         }
         finally { _scrapeResultsPanel.ResumeLayout(true); }
-    }
-
-    private List<(string Key, string Path, string Provider)> DiscoverGameMediaFiles(GameMetadata game)
-    {
-        var found = new Dictionary<string, (string Key, string Path, string Provider)>(StringComparer.OrdinalIgnoreCase);
-        var platformId = GetScrapePlatformId(game);
-        var platformRoot = "";
-        if (!string.IsNullOrWhiteSpace(platformId))
-        {
-            try { platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId)); }
-            catch { }
-        }
-        var expectedRomDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder);
-
-        foreach (var item in game.Media)
-        {
-            if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value) &&
-                (string.IsNullOrWhiteSpace(platformRoot) ||
-                 IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
-            {
-                var provider = GetMediaProviderFromPath(item.Value, game, platformId ?? "");
-                found[item.Value] = (item.Key, item.Value, provider);
-            }
-        }
-
-        if (string.IsNullOrWhiteSpace(platformId) || string.IsNullOrWhiteSpace(platformRoot) ||
-            !Directory.Exists(platformRoot))
-            return found.Values.ToList();
-
-        var baseName = Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
-        if (string.IsNullOrWhiteSpace(baseName)) return found.Values.ToList();
-        var safePrefix = baseName + "-";
-        var mediaFolders = new HashSet<string>(new[] { "covers", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals" }, StringComparer.OrdinalIgnoreCase);
-        var scanRoots = new List<(string Provider, string Root)>();
-        foreach (var folder in Directory.EnumerateDirectories(platformRoot))
-        {
-            var name = Path.GetFileName(folder);
-            if (!mediaFolders.Contains(name)) scanRoots.Add((name, folder));
-        }
-
-        var screenScraperFiles = mediaFolders
-            .SelectMany(folder => Directory.Exists(Path.Combine(platformRoot, folder))
-                ? Directory.EnumerateFiles(Path.Combine(platformRoot, folder), "*", SearchOption.AllDirectories)
-                : Enumerable.Empty<string>());
-        foreach (var path in screenScraperFiles)
-        {
-            if (!IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory))
-                continue;
-            var fileName = Path.GetFileName(path);
-            if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
-                Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                found[path] = (InferMediaKey(path), path, "ScreenScraper");
-        }
-
-        foreach (var source in scanRoots)
-        {
-            IEnumerable<string> files;
-            try { files = Directory.EnumerateFiles(source.Root, "*", SearchOption.AllDirectories).ToArray(); }
-            catch (Exception ex) { Log(UiText.Get("Legacy_0436") + source.Root + " - " + ex.Message); continue; }
-            foreach (var path in files)
-            {
-                if (!IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory))
-                    continue;
-                var fileName = Path.GetFileName(path);
-                if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
-                    !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                found[path] = (InferMediaKey(path), path, source.Provider);
-            }
-        }
-        foreach (var item in found.Values)
-            game.Media[item.Key] = item.Path;
-        return found.Values.ToList();
-    }
-
-    private static bool IsMediaPathForRomDirectory(string mediaPath, string platformRoot, string expectedRomDirectory)
-    {
-        try
-        {
-            var root = Path.GetFullPath(platformRoot);
-            var fullPath = Path.GetFullPath(mediaPath);
-            var relative = Path.GetRelativePath(root, fullPath);
-            if (Path.IsPathRooted(relative) ||
-                relative.Equals("..", StringComparison.Ordinal) ||
-                relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
-                relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
-                return true;
-
-            var segments = relative.Split(
-                [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
-                StringSplitOptions.RemoveEmptyEntries);
-            var mediaCategoryIndex = Array.FindIndex(segments, segment =>
-                segment.Equals("covers", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("screenshots", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("titlescreens", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("wheels", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("marquees", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("fanart", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("bezels", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("videos", StringComparison.OrdinalIgnoreCase) ||
-                segment.Equals("manuals", StringComparison.OrdinalIgnoreCase));
-
-            if (mediaCategoryIndex < 0)
-                return string.IsNullOrWhiteSpace(expectedRomDirectory);
-
-            var actualDirectorySegments = segments.Skip(mediaCategoryIndex + 1).SkipLast(1);
-            var actualDirectory = string.Join(Path.DirectorySeparatorChar.ToString(), actualDirectorySegments);
-            var expected = (expectedRomDirectory ?? "")
-                .Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
-                .Trim(Path.DirectorySeparatorChar);
-            return actualDirectory.Equals(expected, StringComparison.OrdinalIgnoreCase);
-        }
-        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
-        {
-            return false;
-        }
-    }
-
-    private string GetMediaProviderFromPath(string path, GameMetadata game, string platformId)
-    {
-        var platformRoot = "";
-        try { platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId)); } catch { }
-        var directory = Path.GetDirectoryName(path) ?? "";
-        if (!string.IsNullOrEmpty(platformRoot) &&
-            PathBoundaryPolicy.IsSameOrDescendant(directory, platformRoot))
-        {
-            var relative = Path.GetRelativePath(platformRoot, directory);
-            var first = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
-            return first is "." or "" || new[] { "covers", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals" }.Contains(first, StringComparer.OrdinalIgnoreCase)
-                ? "ScreenScraper" : first;
-        }
-        return UiText.Get("Legacy_0437");
-    }
-
-    private static string InferMediaKey(string path)
-    {
-        var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
-        var folder = "";
-        while (directory is not null)
-        {
-            if (new[] { "covers", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals" }
-                .Contains(directory.Name, StringComparer.OrdinalIgnoreCase))
-            {
-                folder = directory.Name.ToLowerInvariant();
-                break;
-            }
-            directory = directory.Parent;
-        }
-        return folder switch
-        {
-            "covers" => "cover", "screenshots" => "screenshot", "titlescreens" => "titlescreen",
-            "wheels" => "wheel", "marquees" => "marquee", "fanart" => "fanart",
-            "bezels" => Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-4-3", StringComparison.OrdinalIgnoreCase) ? "bezel-4-3" :
-                Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-16-9", StringComparison.OrdinalIgnoreCase) ? "bezel-16-9" : "bezel",
-            "videos" => "video", "manuals" => "manual",
-            _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
-                 Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
-        };
     }
 
     private void AddScrapePreviewHeader(string title) =>
