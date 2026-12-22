@@ -3563,7 +3563,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var client = tgdb;
             if (client is null) return null;
             var candidates = await _theGamesDbCandidateSearchService.SearchAsync(
-                original, searchTerm, platformId, client, cancellationToken,
+                searchTerm, platformId, client, cancellationToken,
                 _manualReviewSelections.ContainsKey(BuildManualReviewKey(original.Id, provider)));
             if (candidates.Count == 0)
             {
