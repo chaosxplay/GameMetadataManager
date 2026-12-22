@@ -109,6 +109,50 @@ public sealed class GameNameMatcherRegressionTests
         Assert.Equal(0, result.RunnerUpScore);
     }
 
+    [Fact]
+    public void ScoreFuzzySearch_RanksSingleWordMatchesAmongProviderReturnedTitles()
+    {
+        var results = new[]
+        {
+            "Soul Stone",
+            "Chrono Trigger",
+            "Inazuma Eleven GO 2: Chrono Stone"
+        };
+
+        var ranked = results
+            .Select((title, index) => new
+            {
+                Title = title,
+                Index = index,
+                Score = GameNameMatcher.ScoreFuzzySearch("Eleven", [title])
+            })
+            .OrderByDescending(item => item.Score)
+            .ThenBy(item => item.Index)
+            .ToArray();
+
+        Assert.Equal("Inazuma Eleven GO 2: Chrono Stone", ranked[0].Title);
+        Assert.True(ranked[0].Score > 0.8);
+        Assert.Equal(0, GameNameMatcher.ScoreFuzzySearch("Eleven", []));
+    }
+
+    [Fact]
+    public void ScoreFuzzySearch_PrioritizesCompleteTitleAndCompatibleInstallment()
+    {
+        var exact = GameNameMatcher.ScoreFuzzySearch(
+            "Inazuma Eleven GO 2: Chrono Stone",
+            ["Inazuma Eleven GO 2: Chrono Stone"]);
+        var partial = GameNameMatcher.ScoreFuzzySearch(
+            "Inazuma Eleven GO 2: Chrono Stone",
+            ["Inazuma Eleven GO 2"]);
+        var wrongInstallment = GameNameMatcher.ScoreFuzzySearch(
+            "SteamWorld Dig 2",
+            ["SteamWorld Dig 3"]);
+
+        Assert.Equal(1, exact);
+        Assert.True(exact > partial);
+        Assert.True(wrongInstallment < 0.2);
+    }
+
     private sealed record Candidate(string Title, IReadOnlyList<string> Aliases);
 
 
