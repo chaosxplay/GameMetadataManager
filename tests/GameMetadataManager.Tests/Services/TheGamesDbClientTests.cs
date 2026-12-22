@@ -142,7 +142,7 @@ public sealed class TheGamesDbClientTests
 
 
     [Fact]
-    public async Task SearchGamesAsync_UsesProviderPlatformMappingAndRanksRequestedPlatformFirst()
+    public async Task SearchGamesAsync_UsesProviderPlatformMappingAndExcludesOtherPlatforms()
     {
         var requests = new List<Uri>();
         using var client = CreateClient("test-key", (request, _) =>
@@ -172,9 +172,9 @@ public sealed class TheGamesDbClientTests
         Assert.Equal("/v1.1/Games/ByGameName", requests[1].AbsolutePath);
         Assert.Contains("filter%5Bplatform%5D=7", requests[1].Query);
         Assert.Contains("name=Mario", requests[1].Query);
-        Assert.Contains("mode=natural", requests[1].Query);
-        Assert.Equal(new[] { "10", "30", "20" }, games.Select(game => game.Id));
-        Assert.Equal(new[] { "7", "7", "999" }, games.Select(game => game.PlatformId));
+        Assert.DoesNotContain("mode=natural", requests[1].Query);
+        Assert.Equal(new[] { "10", "30" }, games.Select(game => game.Id));
+        Assert.All(games, game => Assert.Equal("7", game.PlatformId));
     }
 
     [Fact]
