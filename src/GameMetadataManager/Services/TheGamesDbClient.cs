@@ -126,9 +126,12 @@ public sealed class TheGamesDbClient : IDisposable
         using var document = await GetDocumentAsync("v1.1/Games/ByGameName", query, cancellationToken);
         var data = FindProperty(document.RootElement, "data");
         var games = FindProperty(data, "games");
+        var requestedPlatformIds = platformId.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToHashSet(StringComparer.Ordinal);
         var results = EnumerateCollection(games)
             .Select(ParseGame)
-            .Where(game => !string.IsNullOrWhiteSpace(game.Id))
+            .Where(game => !string.IsNullOrWhiteSpace(game.Id) &&
+                           requestedPlatformIds.Contains(game.PlatformId))
             .ToList();
 
         var versionedResults = new List<TheGamesDbGame>(results.Count);
@@ -138,13 +141,7 @@ public sealed class TheGamesDbClient : IDisposable
             versionedResults.Add(await ResolveGameVersionInfoAsync(game, cancellationToken));
         }
 
-        var requestedPlatformIds = platformId.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .ToHashSet(StringComparer.Ordinal);
-        // Do not trust the API's filter alone: natural/full-text search can
-        // return games from other platforms. Keep only results whose resolved
-        // provider platform ID is one of the requested TheGamesDB IDs.
         return versionedResults
-            .Where(game => requestedPlatformIds.Contains(game.PlatformId))
             .OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
     }
