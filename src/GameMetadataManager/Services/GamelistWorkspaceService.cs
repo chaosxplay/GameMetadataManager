@@ -89,7 +89,8 @@ public static class GamelistWorkspaceService
         IReadOnlyCollection<GameMetadata> games, string romRootFolder) =>
         RomPathOrdering.OrderSubdirectoriesFirst(games, romRootFolder);
 
-    public static string GetGameRomPathForGamelistLookup(string romPath, string romRootFolder)
+    public static string GetGameRomPathForGamelistLookup(
+        string romPath, string romRootFolder, Action<Exception>? onPathError = null)
     {
         if (string.IsNullOrWhiteSpace(romPath)) return "";
 
@@ -110,7 +111,7 @@ public static class GamelistWorkspaceService
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
         {
-            // The caller logs path diagnostics with the associated gamelist operation.
+            onPathError?.Invoke(ex);
         }
 
         return NormalizeGamelistRomPath(Path.GetFileName(romPath));
