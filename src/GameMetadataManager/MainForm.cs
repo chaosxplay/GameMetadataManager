@@ -3184,13 +3184,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             var settings = await _settingsStore.LoadAsync();
-            using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
-            using var tgdb = provider == "TheGamesDB" ? new TheGamesDbClient(settings) : null;
-            using var arcade = provider == "ArcadeDB" ? new ArcadeDbClient(settings) : null;
-            using var igdb = provider == "IGDB" ? new IgdbClient(settings) : null;
-            using var moby = provider == "MobyGames" ? new MobyGamesClient(settings) : null;
-            using var pcStore = provider is "GOG" or "Steam" or "SteamGridDB" ? new PcStoreClient(settings) : null;
-            using var launchBox = provider == "LaunchBox" ? new LaunchBoxClient(settings) : null;
+            using var providerClients = new ExternalProviderClientSession(provider, settings);
+            var mediaHttp = providerClients.MediaHttp;
+            var tgdb = providerClients.TheGamesDb;
+            var arcade = providerClients.ArcadeDb;
+            var igdb = providerClients.Igdb;
+            var moby = providerClients.MobyGames;
+            var pcStore = providerClients.PcStore;
+            var launchBox = providerClients.LaunchBox;
 
             if (provider == "SteamGridDB" &&
                 (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var steamGridKey) ||
