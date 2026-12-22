@@ -3095,7 +3095,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             cancellationToken.ThrowIfCancellationRequested();
             ApplyScreenScraperResult(game, result, systemId, settings);
             metadataApplied = true;
-            await DownloadConfiguredMediaAsync(game, settings, client, cancellationToken);
+            await _mediaDownloadService.DownloadConfiguredMediaAsync(game, settings, client, cancellationToken);
             RefreshGameRows();
             _statusLabel.Text = UiText.Get("Legacy_0146");
             ShowMessage(this, UiText.Format("MainForm_Message_081", game.Name, result.Id),
@@ -4384,7 +4384,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ApplyScreenScraperResult(pending.Game, selectedGameForScrape,
                     pending.PlatformId, reviewSettings, overwriteExisting: true);
                 metadataApplied = true;
-                await DownloadConfiguredMediaAsync(
+                await _mediaDownloadService.DownloadConfiguredMediaAsync(
                     pending.Game, reviewSettings, client, cancellationToken, overwriteExisting: true);
                 RefreshGameRows();
                 await PromptSavePlatformGamelistAsync(1);
@@ -4859,9 +4859,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder));
                 Directory.CreateDirectory(mediaFolder);
                 var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath)
-                    ? FindStoredMediaFile(mediaFolder, savedMediaPath)
+                    ? MediaDownloadService.FindStoredMediaFile(mediaFolder, savedMediaPath)
                     : null;
-                existingMediaPath ??= FindExistingMediaFile(mediaFolder,
+                existingMediaPath ??= MediaDownloadService.FindExistingMediaFile(mediaFolder,
                     string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
                     media.Key);
                 if (existingMediaPath is not null)
