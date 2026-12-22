@@ -20,11 +20,6 @@ public sealed class TheGamesDbCandidateSearchService
         TheGamesDbClient client, CancellationToken cancellationToken,
         bool includeAllCandidates = false)
     {
-        ArgumentNullException.ThrowIfNull(game);
-        ArgumentException.ThrowIfNullOrWhiteSpace(fallbackSearchTerm);
-        ArgumentException.ThrowIfNullOrWhiteSpace(platformId);
-        ArgumentNullException.ThrowIfNull(client);
-
         var searchTerms = new List<string>();
         void AddTerm(string value)
         {
