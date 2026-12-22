@@ -101,11 +101,12 @@ public sealed class MobyGamesClient : IDisposable
         if (matches.Length == 1)
             return matches[0].Id;
 
-        // A known provider ID may disambiguate multiple live-catalogue matches,
-        // but it must itself be one of those name-matched entries. Never trust
-        // a stale numeric ID merely because another platform currently uses it.
+        // Static mappings are source-specific IDs maintained from the
+        // provider mapping catalogue. Use them only when the live MobyGames
+        // catalogue confirms that the ID still exists; never pass a GMM ID or
+        // silently omit the server-side platform filter.
         if (ProviderPlatformMappings.TryGetMobyGamesId(platform.Id, out var knownId) &&
-            matches.Any(item => item.Id.Equals(knownId, StringComparison.Ordinal)))
+            catalog.Any(item => item.Id.Equals(knownId, StringComparison.Ordinal)))
             return knownId;
 
         if (matches.Length > 1)
