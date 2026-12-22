@@ -101,9 +101,9 @@ public sealed class MobyGamesClient : IDisposable
         if (matches.Length == 1)
             return matches[0].Id;
 
-        // Retain a known provider ID only when it is present in the live
-        // catalogue. This prevents stale IDs from silently querying another
-        // platform while still supporting provider names not yet in our aliases.
+        // A known provider ID may disambiguate multiple live-catalogue matches,
+        // but it must itself be one of those name-matched entries. Never trust
+        // a stale numeric ID merely because another platform currently uses it.
         if (ProviderPlatformMappings.TryGetMobyGamesId(platform.Id, out var knownId) &&
             matches.Any(item => item.Id.Equals(knownId, StringComparison.Ordinal)))
             return knownId;
