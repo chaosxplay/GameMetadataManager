@@ -16,7 +16,7 @@ public sealed class TheGamesDbCandidateSearchService
     }
 
     public async Task<IReadOnlyList<TheGamesDbGame>> SearchAsync(
-        GameMetadata game, string fallbackSearchTerm, string platformId,
+        string fallbackSearchTerm, string platformId,
         TheGamesDbClient client, CancellationToken cancellationToken,
         bool includeAllCandidates = false)
     {
