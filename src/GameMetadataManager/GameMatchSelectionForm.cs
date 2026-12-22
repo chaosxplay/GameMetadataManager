@@ -58,8 +58,8 @@ public sealed class GameMatchSelectionForm : Form
         Font = new Font("Microsoft YaHei UI", 9F);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_GameName"), 280);
         _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_ReleaseDate"), 105);
-        _results.Columns.Add(UiText.Get("Property_Developer"), 135);
-        _results.Columns.Add(UiText.Get("Property_Publisher"), 135);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Developer"), 135);
+        _results.Columns.Add(UiText.Get("Dialog_MatchSelection_Column_Publisher"), 135);
         foreach (var game in games)
         {
             var item = new ListViewItem(game.Name) { Tag = game };
