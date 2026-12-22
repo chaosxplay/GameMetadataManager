@@ -42,6 +42,11 @@ public sealed class CandidateScreenshotCache : IDisposable
                 .Where(asset => GetArtworkPriority(asset.Type) >= 0)
                 .OrderBy(asset => GetArtworkPriority(asset.Type))
                 .ToArray();
+            if (assets.Length == 0)
+            {
+                results[index] = candidate;
+                continue;
+            }
 
             foreach (var asset in assets)
             {
