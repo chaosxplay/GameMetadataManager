@@ -10,10 +10,10 @@ public sealed class MobyGamesClient : IDisposable
 {
     private const string ApiBase = "https://api.mobygames.com/v2";
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
-    private static readonly SemaphoreSlim PlatformCatalogGate = new(1, 1);
+    private readonly SemaphoreSlim _platformCatalogGate = new(1, 1);
     private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
-    private static IReadOnlyList<MobyGamesPlatform>? _platformCatalog;
-    private static DateTimeOffset _platformCatalogTime;
+    private IReadOnlyList<MobyGamesPlatform>? _platformCatalog;
+    private DateTimeOffset _platformCatalogTime;
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
     private readonly string _apiKey;
@@ -123,7 +123,7 @@ public sealed class MobyGamesClient : IDisposable
             DateTimeOffset.UtcNow - _platformCatalogTime < TimeSpan.FromHours(24))
             return _platformCatalog;
 
-        await PlatformCatalogGate.WaitAsync(cancellationToken);
+        await _platformCatalogGate.WaitAsync(cancellationToken);
         try
         {
             if (_platformCatalog is not null &&
@@ -153,7 +153,7 @@ public sealed class MobyGamesClient : IDisposable
         }
         finally
         {
-            PlatformCatalogGate.Release();
+            _platformCatalogGate.Release();
         }
     }
 
