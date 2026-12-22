@@ -4035,14 +4035,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             case "ScreenScraper":
             {
                 using var client = new ScreenScraperClient(settings);
-                // ScreenScraper's systemeid parameter requires its numeric
-                // system ID, not GMM's unified platform key (for example "gba").
-                // Resolve the provider-specific ID before searching so results
-                // are scoped to the selected platform, as in ES-DE.
-                var screenScraperSystemId = await client.ResolveSystemIdAsync(
-                    pending.PlatformId, settings.ApiCredentials, cancellationToken);
-                return await client.SearchGamesAsync(
-                    settings.ApiCredentials, searchTerm, screenScraperSystemId, cancellationToken);
+                return await client.SearchGamesForPlatformAsync(
+                    settings.ApiCredentials, searchTerm, pending.PlatformId, cancellationToken);
             }
             case "TheGamesDB":
             {
