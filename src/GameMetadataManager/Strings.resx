@@ -1357,6 +1357,9 @@ Content-Type：{1}
   <data name="MobyGamesClient_Message_002" xml:space="preserve"><value>MobyGames 搜索名称不能为空。</value></data>
   <data name="MobyGamesClient_Message_003" xml:space="preserve"><value>GMM 平台“{0}”尚无定义。</value></data>
   <data name="MobyGamesClient_Message_004" xml:space="preserve"><value>MobyGames API v2 请求失败（HTTP {0}）：{1}</value></data>
+  <data name="MobyGamesClient_Message_005" xml:space="preserve"><value>MobyGames 平台“{0}”在资料源目录中存在多个匹配项，无法确定唯一平台。</value></data>
+  <data name="MobyGamesClient_Message_006" xml:space="preserve"><value>MobyGames 资料源目录中找不到 GMM 平台“{0}”（{1}）的对应平台。</value></data>
+  <data name="MobyGamesClient_Message_007" xml:space="preserve"><value>无法读取 MobyGames 平台目录，返回内容为空。</value></data>
   <data name="NetworkHttpClientFactory_Message_001" xml:space="preserve"><value>已启用 SOCKS5 代理，请填写代理服务器地址。</value></data>
   <data name="NetworkHttpClientFactory_Message_002" xml:space="preserve"><value>SOCKS5 代理端口必须是 1 到 65535 之间的整数。</value></data>
   <data name="NetworkHttpClientFactory_Message_003" xml:space="preserve"><value>已启用网络代理，请填写代理服务器地址。</value></data>
