@@ -100,7 +100,7 @@ public sealed class CandidateScreenshotCacheTests
             requested.Add(request.RequestUri!.AbsoluteUri);
             return new HttpResponseMessage(HttpStatusCode.NotFound);
         }));
-        var types = new[] { "titlescreen", "image", "screenshot", "logo", "wheel", "marquee", "banner" };
+        var types = new[] { "titlescreen", "image", "screenshot", "logo" };
         var candidate = Candidate("https://example.test/screenshot") with
         {
             MediaAssets = types.Select(type =>
@@ -110,6 +110,29 @@ public sealed class CandidateScreenshotCacheTests
         var result = await cache.CacheAsync([candidate], client);
 
         Assert.Equal(types.Select(type => "https://example.test/" + type), requested);
+        Assert.Empty(result[0].MediaAssets);
+    }
+
+    [Fact]
+    public async Task CacheAsync_IgnoresArtworkTypesOutsideTheFourSupportedPriorities()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "GMM-Tests", Guid.NewGuid().ToString("N"));
+        using var cache = new CandidateScreenshotCache(root);
+        var requestCount = 0;
+        using var client = new HttpClient(new StubHandler(_ =>
+        {
+            requestCount++;
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(PngSignature) };
+        }));
+        var candidate = Candidate("https://example.test/ignored") with
+        {
+            MediaAssets = new[] { "wheel", "marquee", "banner", "fanart" }.Select(type =>
+                new ScreenScraperMediaAsset(type, "https://example.test/" + type, "", "", "")).ToArray()
+        };
+
+        var result = await cache.CacheAsync([candidate], client);
+
+        Assert.Equal(0, requestCount);
         Assert.Empty(result[0].MediaAssets);
     }
 
