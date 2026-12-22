@@ -935,6 +935,7 @@ Log location: </value></data>
   <data name="Dialog_MatchSelection_Column_Developer" xml:space="preserve"><value>Developer</value></data>
   <data name="Dialog_MatchSelection_Column_Publisher" xml:space="preserve"><value>Publisher</value></data>
   <data name="Dialog_MatchSelection_Column_GameName" xml:space="preserve"><value>Game name</value></data>
+  <data name="Dialog_MatchSelection_Column_Platform" xml:space="preserve"><value>Platform</value></data>
   <data name="Dialog_MatchSelection_Column_Country" xml:space="preserve"><value>Country / region</value></data>
   <data name="Dialog_MatchSelection_Column_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Dialog_MatchSelection_Column_ReleaseDate" xml:space="preserve"><value>Release date</value></data>
