@@ -2,14 +2,14 @@
 
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
-**当前稳定版本 / Current stable release:** [v1.1.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-21
+**当前稳定版本 / Current stable release:** [v1.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)  
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-22
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
 > 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM15”对话中的重要需求和设计决策，并以当前 GitHub 主分支及已合并 PR、v1.1.1 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM15” conversations. The current main branch, merged pull requests, and v1.1.1 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
+> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM15” conversations. The current main branch, merged pull requests, and v1.2.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
 
 ---
 
@@ -28,12 +28,12 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 5. 维护 ES-DE 可使用的 `gamelist.xml`。
 6. 使用本地 RomNameCN 数据或 Gemini API 翻译游戏简介。
 
-**v1.1.1 已正式发布。** 当前主分支已包含发布准备、统一匹配、来源隔离、本地化和发行包校验等工作。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
+**v1.2.0 已正式发布。** 当前主分支已包含发布准备、统一匹配、来源隔离、本地化和发行包校验等工作。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
 
 - [项目首页](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.1.1 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.1.1)
-- [v1.1.1 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.1.1/GameMetadataManager-win-x64.zip)
-- [发行说明](releases/v1.1.1.md)
+- [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
+- [v1.2.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip)
+- [发行说明](releases/v1.2.0.md)
 - [隐私政策](PRIVACY.md)
 - [代码签名政策](CODE_SIGNING_POLICY.md)
 
@@ -129,12 +129,12 @@ GameMetadataManager-win-x64/
 - Logo 位于顶部并水平居中。
 - “关于 Game Metadata Manager”和“鸣谢资料来源”作为分开的内容区域并排显示。
 - 内容不需要滚动时，不应因为多余空白而出现垂直滚动条。
-- 显示版本 v1.1.1、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
+- 显示版本 v1.2.0、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
 - 项目标题和版本随 UI 语言正确显示。
 
 ## 4. 资料来源与接入状态
 
-v1.1.1 已验证并开放的资料来源：
+v1.2.0 已验证并开放的资料来源：
 
 | 资料来源 | 用户凭据 | 主要用途 / 限制 |
 |---|---|---|
@@ -148,7 +148,7 @@ v1.1.1 已验证并开放的资料来源：
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 | GameTDB | 无需用户 API Key | GameTDB 覆盖平台的游戏图片 |
 
-以下项目不属于 v1.1.1 已验证可用来源：
+以下项目不属于 v1.2.0 已验证可用来源：
 
 - **IGDB**：未验证，禁用。
 - **MobyGames**：未验证，禁用。
