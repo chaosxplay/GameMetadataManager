@@ -4172,6 +4172,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     cancellationToken.ThrowIfCancellationRequested();
                     try
                     {
+                        var detail = await client.GetGameAsync(candidates[index].Id, cancellationToken);
+                        if (detail is not null)
+                        {
+                            candidates[index] = candidates[index] with
+                            {
+                                Developer = FirstNonEmpty(detail.DeveloperIds, candidates[index].Developer),
+                                Publisher = FirstNonEmpty(detail.PublisherIds, candidates[index].Publisher),
+                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate)
+                            };
+                        }
                         var images = await client.GetImagesAsync(candidates[index].Id, cancellationToken);
                         var artwork = MapTheGamesDbImages(images);
                         candidates[index] = AddArtwork(candidates[index], artwork);
@@ -4200,7 +4210,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             ? await client.GetSteamGameAsync(candidates[index].Id, cancellationToken)
                             : await client.GetGogGameAsync(candidates[index].Id, cancellationToken);
                         if (detail is not null)
+                        {
+                            candidates[index] = candidates[index] with
+                            {
+                                Developer = FirstNonEmpty(detail.Developer, candidates[index].Developer),
+                                Publisher = FirstNonEmpty(detail.Publisher, candidates[index].Publisher),
+                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate)
+                            };
                             candidates[index] = AddArtwork(candidates[index], detail.MediaUrls);
+                        }
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {
@@ -4232,7 +4250,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
                         var detail = await client.GetGameAsync(match!.Id, platform.Id, platform.Name, cancellationToken);
                         if (detail is not null)
+                        {
+                            candidates[index] = candidates[index] with
+                            {
+                                Developer = FirstNonEmpty(detail.Developer, candidates[index].Developer),
+                                Publisher = FirstNonEmpty(detail.Publisher, candidates[index].Publisher),
+                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate)
+                            };
                             candidates[index] = AddArtwork(candidates[index], detail.MediaUrls);
+                        }
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {
