@@ -44,7 +44,10 @@ public sealed class CandidateScreenshotCache : IDisposable
                 .ToArray();
             if (assets.Length == 0)
             {
-                results[index] = candidate with { MediaAssets = [] };
+                // Preserve candidates that never had artwork; only strip unsupported remote assets.
+                results[index] = candidate.MediaAssets.Count == 0
+                    ? candidate
+                    : candidate with { MediaAssets = [] };
                 continue;
             }
 
