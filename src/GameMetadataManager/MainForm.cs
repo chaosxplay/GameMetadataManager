@@ -5701,7 +5701,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         var gameRomPath = string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath;
-        var gameRelativeRomPath = GamelistWorkspaceService.GetGameRomPathForGamelistLookup(gameRomPath, _romRootFolder);
+        var gameRelativeRomPath = GamelistWorkspaceService.GetGameRomPathForGamelistLookup(gameRomPath, _romRootFolder,
+            ex => Log(UiText.Format("MainForm_Message_127", "gamelist.xml", ex.Message)));
         if (string.IsNullOrWhiteSpace(gameRelativeRomPath)) return result;
 
         foreach (var candidate in candidates)
