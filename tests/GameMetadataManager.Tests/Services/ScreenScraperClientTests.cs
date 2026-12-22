@@ -80,6 +80,67 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task ResolveSystemIdAsync_MapsUnifiedGbaPlatformToScreenScraperNumericId()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"systemes":[
+                    {"id":12,"noms":[{"langue":"en","text":"Game Boy Advance"}]}
+                  ]}
+                }
+                """));
+        });
+
+        var systemId = await client.ResolveSystemIdAsync("gba", Credentials);
+
+        Assert.Equal("12", systemId);
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/api2/systemesListe.php", capturedRequest!.RequestUri!.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task SearchGamesForPlatformAsync_SendsResolvedNumericSystemId()
+    {
+        HttpRequestMessage? searchRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            if (request.RequestUri!.AbsolutePath.EndsWith("systemesListe.php", StringComparison.Ordinal))
+                return Task.FromResult(JsonResponse("""
+                    {
+                      "header":{"success":"true"},
+                      "response":{"systemes":[
+                        {"id":12,"noms":[{"langue":"en","text":"Game Boy Advance"}]}
+                      ]}
+                    }
+                    """));
+
+            searchRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"jeux":[
+                    {"id":456,"noms":[{"langue":"en","text":"Test Game"}]}
+                  ]}
+                }
+                """));
+        });
+
+        var results = await client.SearchGamesForPlatformAsync(
+            Credentials, "Test Game", "gba");
+
+        Assert.Single(results);
+        Assert.NotNull(searchRequest);
+        var query = Uri.UnescapeDataString(searchRequest!.RequestUri!.Query);
+        Assert.Contains("systemeid=12", query);
+        Assert.DoesNotContain("systemeid=gba", query);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_ReturnsEmptyForNotFound()
     {
         using var client = CreateClient((_, _) =>
@@ -362,6 +423,40 @@ public sealed class ScreenScraperClientTests
             Assert.Equal("image", result.Key);
             Assert.Equal("Metal Slug.png", Path.GetFileName(result.FilePath));
             Assert.Equal(png, await File.ReadAllBytesAsync(result.FilePath));
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task DownloadMediaAsync_OverwritesExistingMediaFileWhenRequested()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
+        var oldBytes = new byte[] { 1, 2, 3 };
+        var newBytes = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 4, 5, 6 };
+        Directory.CreateDirectory(directory);
+        var existingPath = Path.Combine(directory, "Metal Slug.png");
+        await File.WriteAllBytesAsync(existingPath, oldBytes);
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(newBytes)
+            }));
+
+        try
+        {
+            var result = await client.DownloadMediaAsync(
+                ScreenScraperMediaDefinition.All.Single(item => item.Key == "image"),
+                directory,
+                "Metal Slug",
+                [new ScreenScraperMediaAsset("box-2D", "https://cdn.example/new-cover", "US", "en", "png")],
+                overwriteExisting: true);
+
+            Assert.True(result.Downloaded);
+            Assert.Equal(existingPath, result.FilePath);
+            Assert.Equal(newBytes, await File.ReadAllBytesAsync(existingPath));
         }
         finally
         {

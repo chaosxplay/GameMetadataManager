@@ -10,7 +10,10 @@ public sealed class MobyGamesClient : IDisposable
 {
     private const string ApiBase = "https://api.mobygames.com/v2";
     private static readonly SemaphoreSlim RequestGate = new(1, 1);
+    private readonly SemaphoreSlim _platformCatalogGate = new(1, 1);
     private static DateTimeOffset _lastRequestUtc = DateTimeOffset.MinValue;
+    private IReadOnlyList<MobyGamesPlatform>? _platformCatalog;
+    private DateTimeOffset _platformCatalogTime;
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
     private readonly string _apiKey;
@@ -60,8 +63,9 @@ public sealed class MobyGamesClient : IDisposable
             ["include"] = "platforms,release_date",
             ["limit"] = "100"
         };
-        if (ProviderPlatformMappings.TryGetMobyGamesId(platform.Id, out var mobyPlatformId))
-            query["platform"] = mobyPlatformId;
+        var mobyPlatformId = await ResolveMobyGamesPlatformIdAsync(
+            platform, cancellationToken);
+        query["platform"] = mobyPlatformId;
         using var document = await GetJsonAsync("games", query, cancellationToken);
         var games = Enumerate(FindProperty(document.RootElement, "games"))
             .Select(ParseSearchGame).Where(game => !string.IsNullOrWhiteSpace(game.Id))
@@ -76,6 +80,82 @@ public sealed class MobyGamesClient : IDisposable
             })
             .Where(game => game.Platforms.Count > 0)
             .ToArray();
+    }
+
+    private async Task<string> ResolveMobyGamesPlatformIdAsync(
+        PlatformDefinition platform, CancellationToken cancellationToken)
+    {
+        var catalog = await GetPlatformsAsync(cancellationToken);
+        var aliases = ProviderPlatformMappings.GetAliases(
+                "MobyGames", platform.Id, platform.DisplayName)
+            .Select(ProviderPlatformMappings.NormalizeName)
+            .Where(value => value.Length > 0)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var matches = catalog
+            .Where(item => aliases.Contains(ProviderPlatformMappings.NormalizeName(item.Name)))
+            .GroupBy(item => item.Id, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .ToArray();
+
+        if (matches.Length == 1)
+            return matches[0].Id;
+
+        // Static mappings are source-specific IDs maintained from the
+        // provider mapping catalogue. Use them only when the live MobyGames
+        // catalogue confirms that the ID still exists; never pass a GMM ID or
+        // silently omit the server-side platform filter.
+        if (ProviderPlatformMappings.TryGetMobyGamesId(platform.Id, out var knownId) &&
+            catalog.Any(item => item.Id.Equals(knownId, StringComparison.Ordinal)))
+            return knownId;
+
+        if (matches.Length > 1)
+            throw new InvalidOperationException(
+                GameMetadataManager.UiText.Format("MobyGamesClient_Message_005", platform.DisplayName));
+
+        throw new NotSupportedException(
+            GameMetadataManager.UiText.Format("MobyGamesClient_Message_006", platform.DisplayName, platform.Id));
+    }
+
+    private async Task<IReadOnlyList<MobyGamesPlatform>> GetPlatformsAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_platformCatalog is not null &&
+            DateTimeOffset.UtcNow - _platformCatalogTime < TimeSpan.FromHours(24))
+            return _platformCatalog;
+
+        await _platformCatalogGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (_platformCatalog is not null &&
+                DateTimeOffset.UtcNow - _platformCatalogTime < TimeSpan.FromHours(24))
+                return _platformCatalog;
+
+            using var document = await GetJsonAsync(
+                "platforms", new Dictionary<string, string>(), cancellationToken);
+            var platforms = Enumerate(FindProperty(document.RootElement, "platforms"))
+                .Select(item => new MobyGamesPlatform(
+                    ReadString(item, "platform_id"),
+                    FirstNonEmpty(ReadString(item, "platform_name"), ReadString(item, "name")),
+                    ""))
+                .Where(item => !string.IsNullOrWhiteSpace(item.Id) &&
+                               !string.IsNullOrWhiteSpace(item.Name))
+                .GroupBy(item => item.Id, StringComparer.Ordinal)
+                .Select(group => group.First())
+                .ToArray();
+
+            if (platforms.Length == 0)
+                throw new InvalidOperationException(
+                    GameMetadataManager.UiText.Get("MobyGamesClient_Message_007"));
+
+            _platformCatalog = platforms;
+            _platformCatalogTime = DateTimeOffset.UtcNow;
+            return platforms;
+        }
+        finally
+        {
+            _platformCatalogGate.Release();
+        }
     }
 
     public async Task<MobyGamesGame?> GetGameAsync(

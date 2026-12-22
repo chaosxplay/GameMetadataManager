@@ -78,7 +78,13 @@ public sealed class GameMatchSelectionForm : Form
                 : "Dialog_MatchSelection_ScreenshotUnavailable"));
             _results.Items.Add(item);
         }
-        _results.SelectedIndexChanged += async (_, _) => await LoadSelectedPreviewAsync();
+        _results.SelectedIndexChanged += async (_, _) =>
+        {
+            // The accept button starts disabled and must follow the current
+            // ListView selection; double-click remains a convenience only.
+            _acceptButton.Enabled = SelectedGame is not null;
+            await LoadSelectedPreviewAsync();
+        };
         _results.DoubleClick += (_, _) => AcceptSelection();
 
         var heading = new Label

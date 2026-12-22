@@ -1355,6 +1355,9 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MobyGamesClient_Message_002" xml:space="preserve"><value>The MobyGames search title cannot be empty.</value></data>
   <data name="MobyGamesClient_Message_003" xml:space="preserve"><value>GMM platform &quot;{0}&quot; has no definition.</value></data>
   <data name="MobyGamesClient_Message_004" xml:space="preserve"><value>MobyGames API v2 request failed (HTTP {0}): {1}</value></data>
+  <data name="MobyGamesClient_Message_005" xml:space="preserve"><value>Multiple MobyGames platform entries match “{0}”; the platform cannot be resolved uniquely.</value></data>
+  <data name="MobyGamesClient_Message_006" xml:space="preserve"><value>No MobyGames platform matches GMM platform “{0}” ({1}).</value></data>
+  <data name="MobyGamesClient_Message_007" xml:space="preserve"><value>The MobyGames platform catalogue returned no entries.</value></data>
   <data name="NetworkHttpClientFactory_Message_001" xml:space="preserve"><value>SOCKS5 proxy is enabled. Enter the proxy server address.</value></data>
   <data name="NetworkHttpClientFactory_Message_002" xml:space="preserve"><value>The SOCKS5 proxy port must be an integer between 1 and 65535.</value></data>
   <data name="NetworkHttpClientFactory_Message_003" xml:space="preserve"><value>Network proxy is enabled. Enter the proxy server address.</value></data>

@@ -403,7 +403,7 @@
 
 ### MobyGames
 - 静态 ID 以表格为准；规范 ID 更名不改变资料源原有编号。
-- 另有专用名称别名；无静态 ID 的平台不能根据其他资料源 ID 推导。
+- 另有专用名称别名。查询时优先通过 MobyGames `/platforms` 运行时目录按规范名称/别名解析真实平台 ID；静态 ID 仅在目录中验证存在后作为回退。无法唯一解析的平台会明确报错，不再省略 `platform` 参数后进行无平台限制的搜索。
 
 ### IGDB
 - 映射代码配置平台名称别名（包括 ES-DE 目录名/完整名称），不是 GMM 自行维护的 IGDB 数字 ID 表。
@@ -440,7 +440,7 @@ GMM 以 `PlatformDefinition.cs` 的 built-in 平台为基础，再由 ES-DE snap
 - ES-DE snapshot：`src/GameMetadataManager/Resources/EsDeSystems.json`。
 - canonical ID、目录别名和 tag 唯一性规则：`src/GameMetadataManager/Domain/EsDeSystemCatalog.cs`。
 - GMM built-in 平台定义及扩展名合并：`src/GameMetadataManager/Domain/PlatformDefinition.cs`。
-- ScreenScraper、TheGamesDB、MobyGames 静态 ID 与资料源名称别名：`src/GameMetadataManager/Services/ProviderPlatformMappings.cs`。
+- ScreenScraper、TheGamesDB、MobyGames 静态 ID 与资料源名称别名：`src/GameMetadataManager/Services/ProviderPlatformMappings.cs`；MobyGames 运行时平台目录解析：`src/GameMetadataManager/Services/MobyGamesClient.cs`。
 - ScreenScraper 运行时 union 及唯一名称回退：`src/GameMetadataManager/Services/UnifiedPlatformDatabase.cs`。
 
 **维护要求：** 修改平台目录、tag、canonical ID、资料源 ID 或资料源别名时，应同步更新本文，并检查共享 tag、区域目录和街机目录没有被错误合并。尚未验证的资料源映射应保持空白，不填写猜测值。

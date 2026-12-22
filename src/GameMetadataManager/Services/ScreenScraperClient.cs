@@ -350,6 +350,23 @@ public sealed class ScreenScraperClient : IDisposable
         return Math.Max(edit, tokenScore);
     }
 
+    /// <summary>
+    /// Searches ScreenScraper using a GMM canonical platform ID. The provider's
+    /// numeric system ID is resolved here so callers cannot accidentally pass
+    /// an internal GMM key to the API's systemeid parameter.
+    /// </summary>
+    public async Task<IReadOnlyList<ScreenScraperGame>> SearchGamesForPlatformAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        string searchTerm,
+        string gmmPlatformId,
+        CancellationToken cancellationToken = default)
+    {
+        var systemId = await ResolveSystemIdAsync(
+            gmmPlatformId, credentials, cancellationToken);
+        return await SearchGamesAsync(
+            credentials, searchTerm, systemId, cancellationToken);
+    }
+
     /// <summary>Searches ScreenScraper by title using filename-only matching.</summary>
     public async Task<IReadOnlyList<ScreenScraperGame>> SearchGamesAsync(
         IReadOnlyDictionary<string, string> credentials,

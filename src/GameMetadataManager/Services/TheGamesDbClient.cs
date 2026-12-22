@@ -120,20 +120,18 @@ public sealed class TheGamesDbClient : IDisposable
             ["fields"] = GameFields,
             ["include"] = "platform",
             ["filter[platform]"] = platformId,
-            // TGDB's natural mode performs full-text matching and is more
-            // tolerant of ROM-name ordering/wording than its default mode.
-            // Candidate ranking remains local, so broader API results do not
-            // lower the automatic-match confidence threshold.
-            ["mode"] = "natural",
             ["page"] = "0"
         };
 
         using var document = await GetDocumentAsync("v1.1/Games/ByGameName", query, cancellationToken);
         var data = FindProperty(document.RootElement, "data");
         var games = FindProperty(data, "games");
+        var requestedPlatformIds = platformId.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToHashSet(StringComparer.Ordinal);
         var results = EnumerateCollection(games)
             .Select(ParseGame)
-            .Where(game => !string.IsNullOrWhiteSpace(game.Id))
+            .Where(game => !string.IsNullOrWhiteSpace(game.Id) &&
+                           requestedPlatformIds.Contains(game.PlatformId))
             .ToList();
 
         var versionedResults = new List<TheGamesDbGame>(results.Count);
@@ -143,11 +141,8 @@ public sealed class TheGamesDbClient : IDisposable
             versionedResults.Add(await ResolveGameVersionInfoAsync(game, cancellationToken));
         }
 
-        var requestedPlatformIds = platformId.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .ToHashSet(StringComparer.Ordinal);
         return versionedResults
-            .OrderByDescending(game => requestedPlatformIds.Contains(game.PlatformId))
-            .ThenBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
     }
 

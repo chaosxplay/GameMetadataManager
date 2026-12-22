@@ -2596,7 +2596,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private async Task DownloadConfiguredMediaAsync(
         GameMetadata game, AppSettings settings, ScreenScraperClient client,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, bool overwriteExisting = false)
     {
         if (string.IsNullOrWhiteSpace(game.ScreenScraperGameId) ||
             string.IsNullOrWhiteSpace(game.ScreenScraperSystemId))
@@ -2627,7 +2627,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             existingPath ??= FindExistingMediaFile(mediaFolder,
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName,
                 media.Key);
-            if (existingPath is not null)
+            if (!overwriteExisting && existingPath is not null)
             {
                 game.Media[media.Key] = existingPath;
                 Log(UiText.Format("MainForm_Message_052", game.Name, media.Key));
@@ -2638,9 +2638,11 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 var result = await client.DownloadMediaAsync(
                     media, mediaFolder, fileBaseName, game.ScreenScraperMediaAssets,
-                    cancellationToken, overwriteExisting: false);
+                    cancellationToken, overwriteExisting);
                 if (result.Downloaded)
                 {
+                    if (overwriteExisting)
+                        RemoveReplacedMediaFile(existingPath, result.FilePath);
                     game.Media[media.Key] = result.FilePath;
                     Log(UiText.Format("MainForm_Message_053", game.Name, media.Key));
                 }
@@ -2675,7 +2677,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private void ApplyScreenScraperResult(
-        GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings)
+        GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings,
+        bool overwriteExisting = false)
     {
         var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
             "ScreenScraper", settings.SourceDataCategories);
@@ -2683,12 +2686,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             game.HasProviderMetadata |= ProviderMetadataPolicy.HasMetadataContent(
                 result.Synopsis, result.Developer, result.Publisher);
-            if (!game.HasLocalizedName && !string.IsNullOrWhiteSpace(result.Name))
+            if ((overwriteExisting || !game.HasLocalizedName) &&
+                !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
             else if (game.HasLocalizedName)
                 Log(UiText.Format("MainForm_Message_057", game.Name));
 
-            if (!game.HasLocalizedDescription && !string.IsNullOrWhiteSpace(result.Synopsis))
+            if ((overwriteExisting || !game.HasLocalizedDescription) &&
+                !string.IsNullOrWhiteSpace(result.Synopsis))
                 game.Description = result.Synopsis;
             else if (game.HasLocalizedDescription)
                 Log(UiText.Format("MainForm_Message_058", game.Name));
@@ -3442,9 +3447,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     }
                     else
                     {
-                        ApplyExternalProviderResult(game, provider, result, settings);
+                        var overwriteExisting = _manualReviewSelections.ContainsKey(
+                            BuildManualReviewKey(game.Id, provider));
+                        ApplyExternalProviderResult(game, provider, result, settings, overwriteExisting);
                         await DownloadExternalProviderMediaAsync(
-                            game, provider, result.MediaUrls, settings, mediaHttp, cancellationToken);
+                            game, provider, result.MediaUrls, settings, mediaHttp,
+                            cancellationToken, overwriteExisting);
                         succeeded++;
                         Log(UiText.Format("MainForm_Message_089", provider, game.Name, result.Id));
                     }
@@ -4018,28 +4026,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
         CancellationToken cancellationToken)
     {
-        var searchTerms = GameNameMatcher.BuildFuzzySearchTerms(searchTerm);
-        var candidates = new List<ScreenScraperGame>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Match ES-DE's REFINE SEARCH behavior: submit the user's current
+        // search string as-is. Do not fan it out into unrelated single-word
+        // searches; the user can refine the query and run it again.
+        cancellationToken.ThrowIfCancellationRequested();
+        var candidates = await SearchSupplementalCandidatesForTermAsync(
+            pending, searchTerm.Trim(), settings, cancellationToken);
 
-        foreach (var term in searchTerms)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var matches = await SearchSupplementalCandidatesForTermAsync(
-                pending, term, settings, cancellationToken);
-            foreach (var candidate in matches)
-            {
-                var key = !string.IsNullOrWhiteSpace(candidate.Id)
-                    ? "id:" + candidate.Id.Trim()
-                    : "title:" + GameNameMatcher.NormalizeTitle(candidate.Name) + "|" +
-                      candidate.CountryVersion + "|" + candidate.LanguageVersion;
-                if (seen.Add(key)) candidates.Add(candidate);
-            }
-        }
-
-        // Manual fuzzy search is deliberately more permissive than automatic
-        // matching: retain provider results and rank them by token coverage so
-        // a single meaningful word can find a title containing several words.
+        // Rank only candidates actually returned by the provider. Never split
+        // the user's query into unrelated requests or invent local candidates.
         return candidates
             .Select((candidate, index) => new
             {
@@ -4063,7 +4058,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             case "ScreenScraper":
             {
                 using var client = new ScreenScraperClient(settings);
-                return await client.SearchGamesAsync(
+                return await client.SearchGamesForPlatformAsync(
                     settings.ApiCredentials, searchTerm, pending.PlatformId, cancellationToken);
             }
             case "TheGamesDB":
@@ -4491,9 +4486,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 using var client = new ScreenScraperClient(reviewSettings);
                 ApplyScreenScraperResult(pending.Game, selectedGameForScrape,
-                    pending.PlatformId, reviewSettings);
+                    pending.PlatformId, reviewSettings, overwriteExisting: true);
                 metadataApplied = true;
-                await DownloadConfiguredMediaAsync(pending.Game, reviewSettings, client, cancellationToken);
+                await DownloadConfiguredMediaAsync(
+                    pending.Game, reviewSettings, client, cancellationToken, overwriteExisting: true);
                 RefreshGameRows();
                 await PromptSavePlatformGamelistAsync(1);
             }
@@ -4569,7 +4565,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
     }
 
     private void ApplyExternalProviderResult(
-        GameMetadata game, string provider, ExternalScrapeResult result, AppSettings settings)
+        GameMetadata game, string provider, ExternalScrapeResult result, AppSettings settings,
+        bool overwriteExisting = false)
     {
         var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
             provider, settings.SourceDataCategories);
@@ -4577,13 +4574,13 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             game.HasProviderMetadata |= ProviderMetadataPolicy.HasMetadataContent(
                 result.Description, result.Developer, result.Publisher);
-            if (!game.HasLocalizedName && !ContainsCjkText(game.Name) &&
+            if ((overwriteExisting || (!game.HasLocalizedName && !ContainsCjkText(game.Name))) &&
                 !string.IsNullOrWhiteSpace(result.Name))
                 game.Name = result.Name;
             else if (game.HasLocalizedName || ContainsCjkText(game.Name))
                 Log(UiText.Format("MainForm_Message_057", game.Name));
 
-            if (!game.HasLocalizedDescription && !ContainsCjkText(game.Description) &&
+            if ((overwriteExisting || (!game.HasLocalizedDescription && !ContainsCjkText(game.Description))) &&
                 !string.IsNullOrWhiteSpace(result.Description))
                 game.Description = result.Description;
             else if (game.HasLocalizedDescription || ContainsCjkText(game.Description))
@@ -4606,7 +4603,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private async Task DownloadExternalProviderMediaAsync(
         GameMetadata game, string provider, IReadOnlyDictionary<string, string> mediaUrls,
-        AppSettings settings, HttpClient http, CancellationToken cancellationToken)
+        AppSettings settings, HttpClient http, CancellationToken cancellationToken,
+        bool overwriteExisting = false)
     {
         var selected = settings.SourceMediaCategories.TryGetValue(provider, out var saved)
             ? saved.ToHashSet(StringComparer.OrdinalIgnoreCase)
@@ -4628,7 +4626,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 ? FindStoredMediaFile(folder, stored)
                 : null;
             existing ??= FindExistingMediaFile(folder, fileBaseName, mediaKey);
-            if (existing is not null)
+            if (!overwriteExisting && existing is not null)
             {
                 game.Media[mediaKey] = existing;
                 continue;
@@ -4672,6 +4670,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 var path = Path.Combine(folder,
                     SanitizeExternalFileName(fileBaseName) + mediaSuffix + extension);
                 await File.WriteAllBytesAsync(path, bytes, cancellationToken);
+                if (overwriteExisting)
+                    RemoveReplacedMediaFile(existing, path);
                 game.Media[mediaKey] = path;
                 Log(UiText.Format("MainForm_Message_114", provider, game.Name, mediaKey));
             }
@@ -4749,6 +4749,26 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
     private static string FirstNonEmpty(params string[] values) =>
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+
+    private static void RemoveReplacedMediaFile(string? previousPath, string replacementPath)
+    {
+        if (string.IsNullOrWhiteSpace(previousPath) ||
+            previousPath.Equals(replacementPath, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        try
+        {
+            if (File.Exists(previousPath))
+                File.Delete(previousPath);
+        }
+        catch (Exception ex)
+        {
+            // The replacement is already saved and referenced. A stale file
+            // cleanup failure must not turn a successful fuzzy search into an error.
+            System.Diagnostics.Debug.WriteLine(
+                $"Unable to remove replaced media '{previousPath}': {ex.Message}");
+        }
+    }
 
     private static string SanitizeExternalFileName(string value)
     {

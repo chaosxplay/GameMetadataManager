@@ -109,53 +109,61 @@ public sealed class GameNameMatcherRegressionTests
         Assert.Equal(0, result.RunnerUpScore);
     }
 
-    private sealed record Candidate(string Title, IReadOnlyList<string> Aliases);
-
     [Fact]
-    public void BuildFuzzySearchTerms_IncludesMeaningfulWordsFromTheWholeTitle()
+    public void ScoreFuzzySearch_RanksSingleWordMatchesAmongProviderReturnedTitles()
     {
-        var terms = GameNameMatcher.BuildFuzzySearchTerms(
-            "Inazuma Eleven GO 2: Chrono Stone");
+        var results = new[]
+        {
+            "Soul Stone",
+            "Chrono Trigger",
+            "Inazuma Eleven GO 2: Chrono Stone"
+        };
 
-        Assert.Equal(
-            ["Inazuma Eleven GO 2: Chrono Stone", "Inazuma", "Eleven", "Chrono", "Stone"],
-            terms);
+        var ranked = results
+            .Select((title, index) => new
+            {
+                Title = title,
+                Index = index,
+                Score = GameNameMatcher.ScoreFuzzySearch("Eleven", [title])
+            })
+            .OrderByDescending(item => item.Score)
+            .ThenBy(item => item.Index)
+            .ToArray();
+
+        Assert.Equal("Inazuma Eleven GO 2: Chrono Stone", ranked[0].Title);
+        Assert.True(ranked[0].Score > 0.8);
+        Assert.Equal(0, GameNameMatcher.ScoreFuzzySearch("Eleven", []));
     }
 
     [Fact]
-    public void ScoreFuzzySearch_MatchesSingleWordInsideLongCandidateTitle()
+    public void ScoreFuzzySearch_ProtectsTwoKSeriesInstallments()
     {
-        var score = GameNameMatcher.ScoreFuzzySearch(
-            "Eleven",
-            ["Inazuma Eleven GO 2: Chrono Stone"]);
+        var correct = GameNameMatcher.ScoreFuzzySearch("NBA 2K24", ["NBA 2K24"]);
+        var wrong = GameNameMatcher.ScoreFuzzySearch("NBA 2K24", ["NBA 2K23"]);
 
-        Assert.True(score >= 0.80, $"Expected a strong token match, got {score}.");
+        Assert.Equal(1, correct);
+        Assert.True(wrong < 0.2);
     }
 
     [Fact]
-    public void ScoreFuzzySearch_PrioritizesFullTitleMatchOverSingleWordOverlap()
+    public void ScoreFuzzySearch_PrioritizesCompleteTitleAndCompatibleInstallment()
     {
         var exact = GameNameMatcher.ScoreFuzzySearch(
             "Inazuma Eleven GO 2: Chrono Stone",
             ["Inazuma Eleven GO 2: Chrono Stone"]);
         var partial = GameNameMatcher.ScoreFuzzySearch(
             "Inazuma Eleven GO 2: Chrono Stone",
-            ["Inazuma Eleven"]);
-
-        Assert.True(exact > partial);
-    }
-
-    [Fact]
-    public void ScoreFuzzySearch_ReducesDifferentInstallmentWhenQuerySpecifiesNumber()
-    {
-        var exact = GameNameMatcher.ScoreFuzzySearch(
-            "SteamWorld Dig 2",
-            ["SteamWorld Dig 2"]);
+            ["Inazuma Eleven GO 2"]);
         var wrongInstallment = GameNameMatcher.ScoreFuzzySearch(
             "SteamWorld Dig 2",
-            ["SteamWorld Dig"]);
+            ["SteamWorld Dig 3"]);
 
-        Assert.True(exact > wrongInstallment);
+        Assert.Equal(1, exact);
+        Assert.True(exact > partial);
+        Assert.True(wrongInstallment < 0.2);
     }
+
+    private sealed record Candidate(string Title, IReadOnlyList<string> Aliases);
+
 
 }
