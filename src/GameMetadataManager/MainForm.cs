@@ -2059,6 +2059,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var failed = new List<string>();
         try
         {
+            Log(UiText.Format("MainForm_Message_015", targetLanguage));
             translated = await _descriptionTranslationService.TranslateAsync(
                 targets, settings, targetLanguage,
                 (index, total, gameName) =>
