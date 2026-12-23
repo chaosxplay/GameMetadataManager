@@ -1,8 +1,8 @@
 # GMM 软件架构 / GMM Architecture
 
 **项目 / Project：** Game Metadata Manager (GMM)  
-**当前基线 / Current baseline：** v1.2.0  
-**源码核对日期 / Source reconciliation date：** 2026-12-22
+**当前基线 / Current baseline：** v1.2.0 发布后 MainForm 重构完成状态（main）  
+**源码核对日期 / Source reconciliation date：** 2026-12-23
 
 本文档描述当前 main 分支中已经实现的软件结构与行为，不是未来路线图。下文先提供完整的简体中文说明，再附英文版本；两种语言描述同一实现基线。若代码发生变化，应以当前源码为准并同步更新本文档。
 
@@ -31,7 +31,7 @@ GMM 运行时独立于 Skyscraper，不会启动、依赖或链接 Skyscraper.ex
 GMM.exe
   -> App/GameMetadataManager.exe
   -> Program.cs（设置、UI 语言、WinForms 启动、异常日志）
-  -> MainForm.cs
+  -> MainForm（WinForms 主窗口，按职责拆分为 partial 文件）
        -> ROM 扫描与平台识别
        -> 资料来源选择及工作区切换
        -> ScreenScraper 或其他资料来源的刮削流程
@@ -40,7 +40,7 @@ GMM.exe
        -> GamelistXmlStore
 ```
 
-**实现说明：** MainForm 同时承担 WinForms 界面层和主要工作流程的协调职责。资料来源客户端及辅助服务虽拆分为独立类，但目前没有统一的资料来源适配器接口、独立应用服务层或动态插件加载器。
+**实现说明：** MainForm 仍是 WinForms 表现层和主要工作流协调器，但其代码已按职责拆分到多个 partial 文件。partial 文件仍属于同一个 `MainForm` 类，共享私有字段、控件及生命周期，并非独立服务或独立模块。资料来源客户端及辅助服务虽拆分为独立类，但目前没有统一的资料来源适配器接口、独立应用服务层或动态插件加载器。
 
 ## 2. 源码组织
 
@@ -49,7 +49,7 @@ GMM.exe
 | 模块 | 主要文件 | 职责 |
 |---|---|---|
 | 启动 | Program.cs | 加载设置、设置 UI 语言、初始化 WinForms、处理致命异常及启动日志 |
-| 界面与流程协调 | MainForm.cs | 主页面、ROM 列表、资料来源切换、刮削、编辑、媒体显示、翻译及 gamelist 操作 |
+| 界面与流程协调 | `MainForm.cs` 及 `MainForm.*.cs` | 主窗口协调层；具体职责见下方 MainForm partial 文件表 |
 | 领域模型 | Domain/GameMetadata.cs、Domain/PlatformDefinition.cs、Domain/EsDeSystemCatalog.cs | 游戏内存模型、平台定义、ES-DE 系统目录及 ROM 扩展名 |
 | 资料来源目录 | SourceProviderCatalog.cs | 资料来源可用状态、说明及支持的资料/媒体类别 |
 | 资料来源设置 | SourceSettingsForm.cs | 资料来源选择、凭据及设置控件 |
@@ -68,7 +68,34 @@ GMM.exe
 | 翻译 | Services/GeminiTranslationClient.cs | Google Gemini 简介翻译 |
 | 本地化 | Strings 资源文件、UiText.cs 与 Localization | 简体中文、繁体中文及英文 |
 
-### 2.1 资料来源客户端
+### 2.1 MainForm partial 文件职责
+
+MainForm 已按职责拆分为以下 16 个文件（包含主文件）。这些文件通过 C# partial class 组成同一个 WinForms 窗口类型：
+
+| 文件 | 当前职责 |
+|---|---|
+| `MainForm.cs` | 构造与服务初始化、窗口生命周期、标题、通用消息框、日志及通用 UI 辅助方法 |
+| `MainForm.Interface.cs` | 主界面与各页面控件的构建 |
+| `MainForm.MetadataEditor.cs` | 游戏元数据编辑与显示 |
+| `MainForm.ListEditor.cs` | Gamelist 导入/导出、游戏列表刷新及 ROM 操作 |
+| `MainForm.Scraping.cs` | ScreenScraper 与其他资料来源的刮削协调、候选匹配及补充搜索 |
+| `MainForm.MediaDownloads.cs` | 已匹配游戏的媒体下载工作流 |
+| `MainForm.MediaPreview.cs` | 刮削结果中的资料卡片与媒体预览 |
+| `MainForm.VideoPlayback.cs` | WebView2 视频播放器初始化、播放、停止及释放 |
+| `MainForm.Settings.cs` | 网络、资料来源及应用设置的加载与保存 |
+| `MainForm.PlatformWorkflows.cs` | 刮削平台解析、平台应用及平台工作流 |
+| `MainForm.EsDeDescriptions.cs` | ES-DE 简介适配与恢复 |
+| `MainForm.BusyState.cs` | 忙碌状态下控件状态保存、禁用与恢复 |
+| `MainForm.RomScanning.cs` | ROM 目录选择、扫描、导入及未匹配路径诊断 |
+| `MainForm.Layout.cs` | SplitContainer 初始比例及布局辅助方法 |
+| `MainForm.Localization.cs` | 简介翻译、本地化平台选择及翻译 Gamelist 保存 |
+| `MainForm.RomNameCn.cs` | 本地 ROM 中文名称应用 |
+
+**结构边界：** 这是按文件和职责组织的 partial class 重构，不代表每个文件已经成为独立的应用服务。partial 文件仍共享 MainForm 的字段、控件和事件生命周期。后续架构审查应先识别真实的跨职责依赖，再决定是否抽取独立服务；不应仅根据文件大小或行数继续拆分。
+
+自动化测试位于 `tests/GameMetadataManager.Tests`，并由解决方案及 Windows 构建工作流执行。测试范围、运行方式和具体覆盖项见 [DEVELOPMENT.md](DEVELOPMENT.md)。
+
+### 2.2 资料来源客户端
 
 当前客户端包括 ScreenScraperClient、TheGamesDbClient、LaunchBoxClient、ArcadeDbClient、ArtworkSourceClient 和 PcStoreClient。ArtworkSourceClient 负责 Libretro/GitHub Raw 与 GameTDB 媒体；PcStoreClient 负责 Steam、GOG 与 SteamGridDB 操作。
 
@@ -76,7 +103,7 @@ IgdbClient 和 MobyGamesClient 虽然存在，但在资料来源目录中处于�
 
 资料来源选择与调度由 MainForm 明确执行。ScreenScraper 使用独立流程，其他资料来源使用外部资料来源流程；共用匹配工具仅在明确接入的路径中使用。
 
-### 2.2 启动器
+### 2.3 启动器
 
 源码：`src/Launcher/Launcher.cs`
 
@@ -532,7 +559,7 @@ GMM is independent of Skyscraper at runtime. It does not launch, require, or lin
     GMM.exe
       -> App/GameMetadataManager.exe
       -> Program.cs (settings, UI culture, WinForms startup, exception logging)
-      -> MainForm.cs
+      -> MainForm (WinForms main window, organized into responsibility-based partial files)
            -> ROM scan and platform resolution
            -> provider selection and workspace switching
            -> ScreenScraper or external-provider scraping workflow
@@ -540,7 +567,7 @@ GMM is independent of Skyscraper at runtime. It does not launch, require, or lin
            -> metadata editing and Gemini translation
            -> GamelistXmlStore
 
-**Implementation note:** MainForm is both the WinForms presentation layer and the main workflow orchestrator. Provider clients and supporting services are separate classes, but there is no universal provider-adapter interface, independent application-service layer, or dynamic provider plugin loader.
+**Implementation note:** MainForm remains the WinForms presentation layer and primary workflow orchestrator, but its code is now organized into responsibility-based partial files. These files are still one `MainForm` class and share its private fields, controls and lifecycle; they are not independent services or modules. Provider clients and supporting services are separate classes, but there is no universal provider-adapter interface, independent application-service layer, or dynamic provider plugin loader.
 
 ## 2. Source organization
 
@@ -549,7 +576,7 @@ Main application source root: src/GameMetadataManager/
 | Area | Main files | Responsibility |
 |---|---|---|
 | Startup | Program.cs | Settings load, UI culture, WinForms initialization, fatal exception handling and startup logs |
-| UI and orchestration | MainForm.cs | Main pages, ROM list, provider switching, scraping, editing, media presentation, translation and gamelist actions |
+| UI and orchestration | `MainForm.cs` and `MainForm.*.cs` | Main-window coordination; see the partial-file responsibility table below |
 | Domain | Domain/GameMetadata.cs, Domain/PlatformDefinition.cs, Domain/EsDeSystemCatalog.cs | In-memory game model, platform definitions, ES-DE system catalogue and ROM extensions |
 | Provider catalogue | SourceProviderCatalog.cs | Provider availability, descriptions and supported metadata/media categories |
 | Provider settings | SourceSettingsForm.cs | Provider selection and credential/settings controls |
@@ -568,7 +595,34 @@ Main application source root: src/GameMetadataManager/
 | Translation | Services/GeminiTranslationClient.cs | Google Gemini description translation |
 | Localization | Strings resource files, UiText.cs and Localization | Simplified Chinese, Traditional Chinese and English |
 
-### 2.1 Provider clients
+### 2.1 MainForm partial-file responsibilities
+
+MainForm is organized into the following 16 files, including the main file. They form one WinForms window type through C# partial classes:
+
+| File | Current responsibility |
+|---|---|
+| `MainForm.cs` | Construction and service initialization, window lifecycle, title, common message boxes, logging and shared UI helpers |
+| `MainForm.Interface.cs` | Main interface and page-control construction |
+| `MainForm.MetadataEditor.cs` | Game metadata editing and presentation |
+| `MainForm.ListEditor.cs` | Gamelist import/export, game-list refresh and ROM actions |
+| `MainForm.Scraping.cs` | ScreenScraper and external-provider workflow coordination, candidate matching and supplemental search |
+| `MainForm.MediaDownloads.cs` | Media-download workflows for matched games |
+| `MainForm.MediaPreview.cs` | Metadata cards and media previews in scraping results |
+| `MainForm.VideoPlayback.cs` | WebView2 player initialization, playback, stopping and disposal |
+| `MainForm.Settings.cs` | Loading and saving network, provider and application settings |
+| `MainForm.PlatformWorkflows.cs` | Scraping-platform resolution, platform application and platform workflows |
+| `MainForm.EsDeDescriptions.cs` | ES-DE description adaptation and restoration |
+| `MainForm.BusyState.cs` | Capturing, disabling and restoring controls during busy operations |
+| `MainForm.RomScanning.cs` | ROM-folder selection, scanning, import and unmatched-path diagnostics |
+| `MainForm.Layout.cs` | SplitContainer initial ratios and layout helpers |
+| `MainForm.Localization.cs` | Description translation, localization-platform selection and translated-gamelist saving |
+| `MainForm.RomNameCn.cs` | Applying local Chinese ROM titles |
+
+**Architectural boundary:** This is a file- and responsibility-oriented partial-class refactor. It does not mean each file is already an independent application service. Partial files still share MainForm fields, controls and event lifecycle. Further service extraction should follow an inspection of actual cross-responsibility dependencies, not file size or line count alone.
+
+Automated tests are located in `tests/GameMetadataManager.Tests` and run through the solution and Windows build workflow. See [DEVELOPMENT.md](DEVELOPMENT.md) for test scope, commands and detailed coverage.
+
+### 2.2 Provider clients
 
 Current provider-related classes include ScreenScraperClient, TheGamesDbClient, LaunchBoxClient, ArcadeDbClient, ArtworkSourceClient and PcStoreClient. ArtworkSourceClient handles Libretro/GitHub Raw and GameTDB artwork. PcStoreClient handles Steam, GOG and SteamGridDB operations.
 
@@ -576,7 +630,7 @@ IgdbClient and MobyGamesClient also exist, but those providers are disabled and 
 
 Provider selection and dispatch happen in MainForm. ScreenScraper has a dedicated workflow; other providers use the external-provider workflow. Shared matching is used only where explicitly integrated.
 
-### 2.2 Launcher
+### 2.3 Launcher
 
 Source: src/Launcher/Launcher.cs
 
