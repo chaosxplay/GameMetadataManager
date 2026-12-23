@@ -19,6 +19,7 @@ public sealed class BaiduTranslationClient : IDisposable
     private static readonly TimeSpan MinimumRequestInterval = TimeSpan.FromMilliseconds(1050);
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
+    private readonly SemaphoreSlim _requestGate = new(1, 1);
     private long _lastRequestTimestamp;
 
     public BaiduTranslationClient(AppSettings settings, HttpClient? httpClient = null)
@@ -42,8 +43,16 @@ public sealed class BaiduTranslationClient : IDisposable
         foreach (var chunk in chunks)
         {
             token.ThrowIfCancellationRequested();
-            await WaitForRequestSlotAsync(token);
-            translated.Append(await TranslateChunkAsync(appId.Trim(), secret, chunk, targetCode, token));
+            await _requestGate.WaitAsync(token);
+            try
+            {
+                await WaitForRequestSlotAsync(token);
+                translated.Append(await TranslateChunkAsync(appId.Trim(), secret, chunk, targetCode, token));
+            }
+            finally
+            {
+                _requestGate.Release();
+            }
         }
 
         return translated.ToString();
@@ -92,7 +101,7 @@ public sealed class BaiduTranslationClient : IDisposable
                     ? errorMessage.GetString() ?? "" : "";
                 if (code == "54003" && attempt + 1 < maxAttempts)
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(attempt + 1), token);
+                    await Task.Delay(TimeSpan.FromSeconds(attempt + 2), token);
                     continue;
                 }
                 throw new InvalidOperationException(GameMetadataManager.UiText.Format(
