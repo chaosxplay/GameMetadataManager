@@ -57,6 +57,7 @@ public sealed class DescriptionTranslationService
         string? geminiModel = null;
         string? baiduAppId = null;
         string? baiduApiKey = null;
+        string? baiduSecret = null;
         var useBaiduGeneral = provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase) ||
             provider.Equals("BaiduGeneral", StringComparison.OrdinalIgnoreCase);
         var useBaiduLlm = provider.Equals("BaiduLlm", StringComparison.OrdinalIgnoreCase);
@@ -64,6 +65,7 @@ public sealed class DescriptionTranslationService
         if (useBaiduGeneral)
         {
             settings.ApiCredentials.TryGetValue("Baidu.AppId", out baiduAppId);
+            settings.ApiCredentials.TryGetValue("Baidu.Secret", out baiduSecret);
             settings.ApiCredentials.TryGetValue("Baidu.Secret", out baiduSecret);
             if (string.IsNullOrWhiteSpace(baiduAppId) || string.IsNullOrWhiteSpace(baiduSecret))
                 throw new InvalidOperationException(UiText.Get("Baidu_Error_MissingCredentials"));
