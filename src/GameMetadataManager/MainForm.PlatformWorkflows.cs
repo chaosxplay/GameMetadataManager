@@ -107,7 +107,7 @@ public sealed partial class MainForm
             return;
         }
 
-        if (_platformBox.SelectedItem is not PlatformChoice selected ||
+        if (_platformBox.SelectedItem is not PlatformListItem selected ||
             string.IsNullOrWhiteSpace(selected.Id))
         {
             ShowMessage(this, UiText.Get("Legacy_0130"),
