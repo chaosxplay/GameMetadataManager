@@ -66,8 +66,15 @@ jobs:
       - name: Restore
         run: dotnet restore GameMetadataManager.sln
 
+      - name: Install code coverage tool
+        run: dotnet tool install dotnet-coverage --tool-path ./.tools --version 17.14.1
+
       - name: Run automated tests with coverage
-        run: dotnet test GameMetadataManager.sln --configuration Release --no-restore --collect:"XPlat Code Coverage" --results-directory TestResults
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "TestResults" | Out-Null
+          & ./.tools/dotnet-coverage.exe collect --settings scripts/coverage.settings.xml --output TestResults/coverage.cobertura.xml --output-format cobertura --log-file TestResults/coverage.log --log-level Verbose dotnet test GameMetadataManager.sln --configuration Release --no-restore
+          if ($LASTEXITCODE -ne 0) { throw "Automated tests or code coverage collection failed." }
 
       - name: Summarize code coverage
         if: always()
@@ -91,7 +98,11 @@ jobs:
             $branchesValid += [long]$coverage.'branches-valid'
           }
 
-          $lineRate = if ($linesValid -gt 0) { [math]::Round(100 * $linesCovered / $linesValid, 2) } else { 0 }
+          if ($linesValid -le 0) {
+            throw "Coverage report is empty: no application source lines were instrumented. See TestResults/coverage.log."
+          }
+
+          $lineRate = [math]::Round(100 * $linesCovered / $linesValid, 2)
           $branchRate = if ($branchesValid -gt 0) { [math]::Round(100 * $branchesCovered / $branchesValid, 2) } else { 0 }
           $summary = @(
             "## Automated test coverage",
@@ -111,7 +122,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: gmm-code-coverage
-          path: TestResults/**/coverage.cobertura.xml
+          path: |
+            TestResults/coverage.cobertura.xml
+            TestResults/coverage.log
           if-no-files-found: error
           retention-days: 14
 
