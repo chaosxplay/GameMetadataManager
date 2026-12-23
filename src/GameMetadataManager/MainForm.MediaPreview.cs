@@ -75,9 +75,10 @@ public sealed partial class MainForm
     {
         if (_scrapeResultsPanel.IsDisposed || _scrapeResultsPanel.ClientSize.Width <= 0) return;
 
-        // Clear the previous scroll extent before measuring the restored viewport.
-        // FlowLayoutPanel can otherwise retain the wider maximized layout and keep
-        // showing a horizontal scrollbar after the window is restored.
+        // This preview is a wrapping card grid: it scrolls vertically only.
+        // Disable horizontal scrolling so a stale FlowLayoutPanel extent cannot
+        // leave a redundant horizontal scrollbar after the window is restored.
+        _scrapeResultsPanel.HorizontalScroll.Enabled = false;
         _scrapeResultsPanel.AutoScrollMinSize = Size.Empty;
         _scrapeResultsPanel.AutoScrollPosition = Point.Empty;
 
@@ -98,7 +99,7 @@ public sealed partial class MainForm
         _scrapeResultsPanel.Controls.Add(new Label
         {
             Text = title, AutoSize = false,
-            Width = Math.Max(260, _scrapeResultsPanel.ClientSize.Width - _scrapeResultsPanel.Padding.Horizontal - 35),
+            Width = Math.Max(1, _scrapeResultsPanel.ClientSize.Width - _scrapeResultsPanel.Padding.Horizontal - 35),
             Height = 28, Margin = new Padding(2, 8, 2, 4),
             Font = new Font(Font, FontStyle.Bold), Tag = "ScrapePreviewHeader"
         });
