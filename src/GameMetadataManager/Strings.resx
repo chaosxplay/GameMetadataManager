@@ -1315,7 +1315,7 @@ Content-Type：{1}
   <data name="Platform_AutoDetectOrChoose" xml:space="preserve"><value>自动识别 / 请选择平台</value></data>
   <data name="Label_RomFolder" xml:space="preserve"><value>ROM 目录：</value></data>
   <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini 游戏简介翻译</value></data>
-  <data name="Button_SaveApiSettings" xml:space="preserve"><value>保存 API 设置</value></data>
+  <data name="Button_SaveApiSettings" xml:space="preserve"><value>保存翻译服务设置</value></data>
   <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>选择 ROM 目录：</value></data>
   <data name="Platform_Unrecognized" xml:space="preserve"><value>未识别平台</value></data>
   <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>保存 gamelist.xml 失败</value></data>
