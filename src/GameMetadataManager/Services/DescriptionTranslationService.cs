@@ -66,7 +66,6 @@ public sealed class DescriptionTranslationService
         {
             settings.ApiCredentials.TryGetValue("Baidu.AppId", out baiduAppId);
             settings.ApiCredentials.TryGetValue("Baidu.Secret", out baiduSecret);
-            settings.ApiCredentials.TryGetValue("Baidu.Secret", out baiduSecret);
             if (string.IsNullOrWhiteSpace(baiduAppId) || string.IsNullOrWhiteSpace(baiduSecret))
                 throw new InvalidOperationException(UiText.Get("Baidu_Error_MissingCredentials"));
             baiduClient = new BaiduTranslationClient(settings);
