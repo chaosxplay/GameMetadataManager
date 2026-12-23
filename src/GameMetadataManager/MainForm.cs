@@ -3426,7 +3426,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 return null;
             }
             Log(UiText.Format("MainForm_Message_097", searchTerm, platformId, detail.MatchMethod, detail.MatchedTitle, detail.Name, detail.MatchScore, detail.RunnerUpScore));
-            return ExternalProviderResultMapper.FromPcStore(detail);
+            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
+                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
+                detail.Players, detail.Rating, detail.MediaUrls);
         }
 
         if (provider == "GOG")
@@ -3446,9 +3448,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (selected is null) return null;
             var detail = await client.GetGogGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
-            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
-                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
-                detail.Players, detail.Rating, detail.MediaUrls);
+            return ExternalProviderResultMapper.FromPcStore(detail);
         }
 
         if (provider == "Steam")
@@ -3468,9 +3468,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (selected is null) return null;
             var detail = await client.GetSteamGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
-            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
-                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
-                detail.Players, detail.Rating, detail.MediaUrls);
+            return ExternalProviderResultMapper.FromPcStore(detail);
         }
 
         if (provider == "SteamGridDB")
