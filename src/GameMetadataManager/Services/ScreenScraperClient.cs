@@ -4,7 +4,7 @@ using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
 
-public sealed class ScreenScraperClient : IDisposable
+public class ScreenScraperClient : IDisposable
 {
     private const string ApiBase = "https://api.screenscraper.fr/api2/";
     private static readonly ScreenScraperRequestLimiter RequestLimiter = new();
@@ -60,7 +60,7 @@ public sealed class ScreenScraperClient : IDisposable
     }
 
     /// <summary>Reads the authenticated user's current API quota counters.</summary>
-    public void ConfigureRequestRate(int maxRequestsPerMinute)
+    public virtual void ConfigureRequestRate(int maxRequestsPerMinute)
     {
         RequestLimiter.ConfigureMinimumInterval(maxRequestsPerMinute > 0
             ? TimeSpan.FromMilliseconds(Math.Max(1200,
@@ -68,7 +68,7 @@ public sealed class ScreenScraperClient : IDisposable
             : TimeSpan.FromMilliseconds(1200));
     }
 
-    public async Task<ScreenScraperQuota> GetUserQuotaAsync(
+    public virtual async Task<ScreenScraperQuota> GetUserQuotaAsync(
         IReadOnlyDictionary<string, string> credentials,
         CancellationToken cancellationToken = default)
     {
@@ -133,7 +133,7 @@ public sealed class ScreenScraperClient : IDisposable
     private static DateTimeOffset _systemsCacheTime;
 
     /// <summary>Resolves a GMM platform to the matching ScreenScraper system without exposing IDs to users.</summary>
-    public async Task<string> ResolveSystemIdAsync(
+    public virtual async Task<string> ResolveSystemIdAsync(
         string platformId,
         IReadOnlyDictionary<string, string> credentials,
         CancellationToken cancellationToken = default)
@@ -219,7 +219,7 @@ public sealed class ScreenScraperClient : IDisposable
     /// Performs the normal hash-first lookup. If filename matching is ambiguous or
     /// fuzzy-only, the plausible candidates are returned for the manual review queue.
     /// </summary>
-    public async Task<ScreenScraperLookupResult> LookupGameDetailedAsync(
+    public virtual async Task<ScreenScraperLookupResult> LookupGameDetailedAsync(
         IReadOnlyDictionary<string, string> credentials,
         GameMetadata game,
         string systemId,
@@ -430,7 +430,7 @@ public sealed class ScreenScraperClient : IDisposable
             ReadText(element, "langue"));
     }
 
-    public async Task<ScreenScraperMediaResult> DownloadMediaAsync(
+    public virtual async Task<ScreenScraperMediaResult> DownloadMediaAsync(
         ScreenScraperMediaDefinition media,
         string destinationDirectory,
         string fileBaseName,
@@ -1090,7 +1090,7 @@ public sealed class ScreenScraperClient : IDisposable
         return value.Trim();
     }
 
-    public void Dispose() => _httpClient.Dispose();
+    public virtual void Dispose() => _httpClient.Dispose();
 }
 
 public sealed class ScreenScraperQuotaException(string message) : InvalidOperationException(message);
