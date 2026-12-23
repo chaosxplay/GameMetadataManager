@@ -1498,7 +1498,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Translation_Group_Title" xml:space="preserve"><value>Game Description Translation</value></data>
   <data name="Translation_Label_Provider" xml:space="preserve"><value>Translation provider:</value></data>
   <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>Baidu App ID:</value></data>
-  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>Baidu Secret Key:</value></data>
+  <data name="Translation_Label_GeminiApiKey" xml:space="preserve"><value>Gemini API Key:</value></data>
+  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>Baidu Translate Secret Key:</value></data>
   <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini</value></data>
   <data name="Translation_Provider_Baidu" xml:space="preserve"><value>Baidu Translate</value></data>
   <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>Enter your Baidu Translate App ID and secret key, then save the settings.</value></data>
