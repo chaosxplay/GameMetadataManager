@@ -118,10 +118,10 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
 
             var screenScraperPath = Path.Combine(screenScraperNested, "Game.png");
             var launchBoxPath = Path.Combine(launchBoxNested, "Game.jpg");
-            var unrelatedRootPath = Path.Combine(screenScraperRoot, "Game-root.png");
+            var rootDuplicatePath = Path.Combine(screenScraperRoot, "Game.png");
             await File.WriteAllBytesAsync(screenScraperPath, [1]);
             await File.WriteAllBytesAsync(launchBoxPath, [2]);
-            await File.WriteAllBytesAsync(unrelatedRootPath, [3]);
+            await File.WriteAllBytesAsync(rootDuplicatePath, [3]);
 
             var game = new GameMetadata
             {
@@ -144,7 +144,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
             Assert.Contains(found, item => item.Provider == "LaunchBox" &&
                 Path.GetFullPath(item.Path) == Path.GetFullPath(launchBoxPath));
             Assert.DoesNotContain(found, item =>
-                Path.GetFullPath(item.Path) == Path.GetFullPath(unrelatedRootPath));
+                Path.GetFullPath(item.Path) == Path.GetFullPath(rootDuplicatePath));
             Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["cover"]);
         }
         finally
