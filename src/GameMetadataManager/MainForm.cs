@@ -3589,13 +3589,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var images = wantsImages
                 ? await client.GetImagesAsync(detail.Id, cancellationToken)
                 : Array.Empty<TheGamesDbImage>();
-            var media = MapTheGamesDbImages(images).ToDictionary(
-                item => item.Key, item => item.Value, StringComparer.OrdinalIgnoreCase);
-            var theGamesDbDescription = string.IsNullOrWhiteSpace(detail.Overview)
-                ? "" : detail.Overview + Environment.NewLine + Environment.NewLine + "Data from TheGamesDB.net.";
-            return new ExternalScrapeResult(detail.Id, detail.Title, theGamesDbDescription,
-                detail.DeveloperIds, detail.PublisherIds, detail.ReleaseDate, detail.GenreIds,
-                detail.Players, NormalizeExternalRating(detail.Rating), media);
+            return TheGamesDbResultMapper.ToScrapeResult(detail, images);
         }
 
         if (provider == "ArcadeDB")
@@ -3896,7 +3890,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                             };
                         }
                         var images = await client.GetImagesAsync(candidates[index].Id, cancellationToken);
-                        var artwork = MapTheGamesDbImages(images);
+                        var artwork = TheGamesDbResultMapper.MapImages(images);
                         candidates[index] = AddArtwork(candidates[index], artwork);
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -4322,31 +4316,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             _manualReviewApplied.Add(reviewKey);
     }
 
-    private static IReadOnlyDictionary<string, string> MapTheGamesDbImages(
-        IReadOnlyList<TheGamesDbImage> images)
-    {
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var image in images)
-        {
-            var type = image.Type.ToLowerInvariant();
-            var side = image.Side.ToLowerInvariant();
-            var key = type switch
-            {
-                "boxart" when side is "" or "front" => "image",
-                "screenshot" => "screenshot",
-                "titlescreen" or "title screen" => "titlescreen",
-                "clearlogo" or "logo" => "logo",
-                "wheel" => "wheel",
-                "marquee" or "screenmarquee" => "marquee",
-                "banner" => "banner",
-                _ => ""
-            };
-            if (key.Length > 0 && !result.ContainsKey(key))
-                result[key] = image.Url;
-        }
-        return result;
-    }
-
     private static bool ContainsCjkText(string? value) =>
         !string.IsNullOrWhiteSpace(value) && value.Any(ch =>
             (ch >= '\u3400' && ch <= '\u4DBF') ||
@@ -4377,17 +4346,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         var terms = GameNameMatcher.BuildSearchTerms(game, raw, game.PlatformId);
         return terms.FirstOrDefault() ?? raw.Trim();
-    }
-
-    private static string NormalizeExternalRating(string value)
-    {
-        if (!double.TryParse(value, System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out var score) ||
-            score < 0 || score > 100)
-            return "";
-        var normalized = score > 1 ? score / 100d : score;
-        var rounded = Math.Round(normalized * 10, MidpointRounding.AwayFromZero);
-        return (rounded / 10d).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private static string FirstNonEmpty(params string[] values) =>
