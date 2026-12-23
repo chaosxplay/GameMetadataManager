@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
@@ -57,7 +58,7 @@ public sealed class BaiduTranslationClient : IDisposable
             token.ThrowIfCancellationRequested();
             var salt = RandomNumberGenerator.GetInt32(1, int.MaxValue).ToString(CultureInfo.InvariantCulture);
             var signInput = appId + text + salt + secret;
-            var sign = Convert.ToHexStringLower(MD5.HashData(Encoding.UTF8.GetBytes(signInput)));
+            var sign = Convert.ToHexString(MD5.HashData(Encoding.UTF8.GetBytes(signInput))).ToLowerInvariant();
             using var content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["q"] = text,
