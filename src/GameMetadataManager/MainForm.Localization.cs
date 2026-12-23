@@ -12,6 +12,7 @@ public sealed partial class MainForm
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private CancellationTokenSource? _translationCancellation;
     private int _lastLocalizationPlatformSelectionIndex;
+    private bool _isRestoringLocalizationPlatformSelection;
 
     private void SetLocalizationPlatform(string? platformId)
     {
