@@ -138,7 +138,7 @@ public sealed class BaiduLlmTranslationClient : IDisposable
                     ? errorCode.GetString() ?? "" : errorCode.ToString();
                 var message = root.TryGetProperty("error_msg", out var errorMessage)
                     ? errorMessage.GetString() ?? "" : "";
-                if (code is "2" or "4" or "18" or "31101" or "31102" && attempt + 1 < maxAttempts)
+                if ((code is "2" or "4" or "18" or "31101" or "31102") && attempt + 1 < maxAttempts)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(attempt + 2), token);
                     continue;
