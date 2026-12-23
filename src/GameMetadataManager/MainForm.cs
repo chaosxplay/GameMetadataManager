@@ -17,6 +17,7 @@ public sealed class MainForm : Form
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
+    private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService = new();
     private readonly ProviderWorkspaceService _providerWorkspaceService;
     private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
     private readonly WebView2VideoPlayer _videoPlayer = new() { Dock = DockStyle.Fill };
@@ -103,6 +104,7 @@ public sealed class MainForm : Form
             (game, provider) => _manualReviewSelections.TryGetValue(
                 BuildManualReviewKey(game.Id, provider), out var selectedId) ? selectedId : null);
         _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
+        _supplementalCandidateSearchService = new SupplementalCandidateSearchService();
         _providerWorkspaceService = new ProviderWorkspaceService(
             _xmlStore,
             GetScrapePlatformId,
@@ -3347,7 +3349,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
                 "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
                 game.ReleaseDate, game.Genres, game.AlternateNames?.ToArray() ?? [],
-                ToReviewMediaAssets(game.MediaUrls))).ToArray(), searchTerm, provider,
+                SupplementalCandidateSearchService.ToReviewMediaAssets(game.MediaUrls))).ToArray(), searchTerm, provider,
             GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
         if (selected is null) return null;
         var detail = candidates.First(game => game.Id == selected.Id);
@@ -3700,134 +3702,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _ => ""
     };
 
-    private static IReadOnlyList<ScreenScraperMediaAsset> ToReviewMediaAssets(
-        IReadOnlyDictionary<string, string> mediaUrls) => mediaUrls
-        .Where(pair => IsHttpImageUrl(pair.Value))
-        .Select(pair => new ScreenScraperMediaAsset(
-            pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase) ? "ss" : pair.Key,
-            pair.Value, "", "", ""))
-        .ToArray();
-
-    private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesAsync(
-        SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
-        CancellationToken cancellationToken)
-    {
-        // Match ES-DE's REFINE SEARCH behavior: submit the user's current
-        // search string as-is. Do not fan it out into unrelated single-word
-        // searches; the user can refine the query and run it again.
-        cancellationToken.ThrowIfCancellationRequested();
-        var candidates = await SearchSupplementalCandidatesForTermAsync(
-            pending, searchTerm.Trim(), settings, cancellationToken);
-
-        // Rank only candidates actually returned by the provider. Never split
-        // the user's query into unrelated requests or invent local candidates.
-        return candidates
-            .Select((candidate, index) => new
-            {
-                Candidate = candidate,
-                Index = index,
-                Score = GameNameMatcher.ScoreFuzzySearch(
-                    searchTerm, candidate.AlternateNames.Append(candidate.Name))
-            })
-            .OrderByDescending(item => item.Score)
-            .ThenBy(item => item.Index)
-            .Select(item => item.Candidate)
-            .ToArray();
-    }
-
-    private async Task<IReadOnlyList<ScreenScraperGame>> SearchSupplementalCandidatesForTermAsync(
-        SupplementalScrapeRequest pending, string searchTerm, AppSettings settings,
-        CancellationToken cancellationToken)
-    {
-        switch (pending.Provider)
-        {
-            case "ScreenScraper":
-            {
-                using var client = new ScreenScraperClient(settings);
-                return await client.SearchGamesForPlatformAsync(
-                    settings.ApiCredentials, searchTerm, pending.PlatformId, cancellationToken);
-            }
-            case "TheGamesDB":
-            {
-                using var client = new TheGamesDbClient(settings);
-                var games = await client.SearchGamesAsync(searchTerm, pending.PlatformId, cancellationToken);
-                return games.Select(game => new ScreenScraperGame(
-                    game.Id, game.Title, "", "", game.Players, game.Rating, game.Overview,
-                    game.ReleaseDate, "", game.AlternateTitles?.ToArray() ?? [],
-                    [], game.CountryVersion, game.LanguageVersion)).ToArray();
-            }
-            case "IGDB":
-            {
-                using var client = new IgdbClient(settings);
-                var games = await client.SearchGamesAsync(searchTerm, pending.PlatformId, cancellationToken);
-                return games.Select(game => new ScreenScraperGame(
-                    game.Id, game.Name, game.Developers, game.Publishers, "", game.Rating,
-                    FirstNonEmpty(game.Summary, game.Storyline), game.ReleaseDate, game.Genres,
-                    game.AlternateNames?.ToArray() ?? [], ToReviewMediaAssets(game.MediaUrls)))
-                    .ToArray();
-            }
-            case "MobyGames":
-            {
-                using var client = new MobyGamesClient(settings);
-                var games = await client.SearchGamesAsync(searchTerm, pending.PlatformId, cancellationToken);
-                return games.Select(game => new ScreenScraperGame(
-                    game.Id, game.Title, game.Developer, game.Publisher, game.Players,
-                    game.Rating, game.Description, game.ReleaseDate, game.Genre, [],
-                    ToReviewMediaAssets(game.MediaUrls))).ToArray();
-            }
-            case "Steam":
-            case "GOG":
-            {
-                using var client = new PcStoreClient(settings);
-                var games = pending.Provider.Equals("Steam", StringComparison.OrdinalIgnoreCase)
-                    ? await client.SearchSteamAsync(searchTerm, cancellationToken)
-                    : await client.SearchGogAsync(searchTerm, cancellationToken);
-                return games.Select(game => new ScreenScraperGame(
-                    game.Id, game.Name, "", "", "", "", "", "", "", [], [])).ToArray();
-            }
-            case "SteamGridDB":
-            {
-                if (!settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var apiKey) ||
-                    string.IsNullOrWhiteSpace(apiKey))
-                    throw new InvalidOperationException(UiText.Get("PcStore_SteamGridDB_ApiKeyRequired"));
-                using var client = new PcStoreClient(settings);
-                var games = await client.SearchSteamGridGamesAsync(searchTerm, apiKey, cancellationToken);
-                return games.Select(game => new ScreenScraperGame(
-                    game.Id, game.Name, "", "", "", "", "", "", "", [], [])).ToArray();
-            }
-            case "ArcadeDB":
-            {
-                using var client = new ArcadeDbClient(settings);
-                var result = await client.LookupRomSetAsync(
-                    pending.PlatformId, searchTerm, false, cancellationToken);
-                if (result is null) return [];
-                return
-                [
-                    new ScreenScraperGame(result.RomSet, result.Title, result.Manufacturer, "",
-                        result.Players, result.Rating, result.Description, result.ReleaseYear,
-                        result.Genre, [], ToReviewMediaAssets(result.MediaUrls))
-                ];
-            }
-            case "LaunchBox":
-            {
-                using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
-                using var client = new LaunchBoxClient(settings);
-                await client.EnsureDatabaseAsync(mediaHttp, cancellationToken);
-                var game = await client.LookupAsync(pending.Game, mediaHttp, cancellationToken, searchTerm);
-                if (game is null) return [];
-                return
-                [
-                    new ScreenScraperGame(game.Id, game.Name, game.Developer, game.Publisher,
-                        game.Players, game.Rating, game.Description, game.ReleaseDate, game.Genre,
-                        [], ToReviewMediaAssets(game.MediaUrls))
-                ];
-            }
-            default:
-                throw new NotSupportedException(
-                    UiText.Format("SupplementalScrape_ProviderUnsupported", pending.Provider));
-        }
-    }
-
     private async Task<SupplementalScrapeRequest> EnrichSupplementalScrapePreviewsAsync(
         SupplementalScrapeRequest pending, AppSettings settings, CancellationToken cancellationToken)
     {
@@ -4081,7 +3955,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     try
                     {
                         SetBusy(true, UiText.Format("PendingReview_Status_Searching", pending.Provider));
-                        manualCandidates = await SearchSupplementalCandidatesAsync(
+                        manualCandidates = await _supplementalCandidateSearchService.SearchAsync(
                             pending, manualSearchTerm, reviewSettings, cancellationToken);
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
