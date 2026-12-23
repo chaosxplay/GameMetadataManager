@@ -491,19 +491,24 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         // Provider and credentials share one compact settings block.
         var geminiFields = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 176, ColumnCount = 2, RowCount = 4,
+            Dock = DockStyle.Top, Height = 220, ColumnCount = 2, RowCount = 5,
             Padding = new Padding(2, 0, 2, 0), Margin = Padding.Empty
         };
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < 5; i++)
             geminiFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
 
-        _translationProviderBox.Items.AddRange(new object[] { "Gemini", "Baidu" });
+        _translationProviderBox.Items.AddRange(new object[] { "Gemini", "BaiduGeneral", "BaiduLlm" });
         _translationProviderBox.Format += (_, e) =>
         {
             if (e.ListItem is string provider)
-                e.Value = UiText.Get(provider == "Baidu" ? "Translation_Provider_Baidu" : "Translation_Provider_Gemini");
+                e.Value = UiText.Get(provider switch
+                {
+                    "BaiduGeneral" => "Translation_Provider_Baidu",
+                    "BaiduLlm" => "Translation_Provider_BaiduLlm",
+                    _ => "Translation_Provider_Gemini"
+                });
         };
         _translationProviderBox.Dock = DockStyle.Fill;
         _translationProviderBox.Margin = new Padding(0, 6, 0, 6);
@@ -512,6 +517,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _geminiKeyBox.MinimumSize = new Size(180, 28);
         _baiduAppIdBox.Dock = DockStyle.Fill;
         _baiduAppIdBox.Margin = new Padding(0, 6, 0, 6);
+        _baiduApiKeyBox.Dock = DockStyle.Fill;
+        _baiduApiKeyBox.Margin = new Padding(0, 6, 0, 6);
         _baiduSecretBox.Dock = DockStyle.Fill;
         _baiduSecretBox.Margin = new Padding(0, 6, 0, 6);
 
@@ -527,7 +534,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         AddTranslationField("Translation_Label_Provider", _translationProviderBox, 0);
         AddTranslationField("Translation_Label_GeminiApiKey", _geminiKeyBox, 1);
         AddTranslationField("Translation_Label_BaiduAppId", _baiduAppIdBox, 2);
-        AddTranslationField("Translation_Label_BaiduSecret", _baiduSecretBox, 3);
+        AddTranslationField("Translation_Label_BaiduApiKey", _baiduApiKeyBox, 3);
+        AddTranslationField("Translation_Label_BaiduSecret", _baiduSecretBox, 4);
 
         var translationLanguageRow = new FlowLayoutPanel
         {
