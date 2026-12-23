@@ -119,7 +119,7 @@ public sealed class MediaDownloadServiceRegressionTests
                     ["image"] = "https://cdn.example/assets/game"
                 }, SettingsFor("LaunchBox", "image"), http, CancellationToken.None);
 
-            var savedPath = Assert.Contains("image", game.Media.Keys, StringComparer.OrdinalIgnoreCase);
+            Assert.Contains("image", game.Media.Keys, StringComparer.OrdinalIgnoreCase);
             Assert.EndsWith(".png", game.Media["image"], StringComparison.OrdinalIgnoreCase);
             Assert.Equal(payload, await File.ReadAllBytesAsync(game.Media["image"]));
             Assert.NotNull(MediaDownloadService.FindStoredMediaFile(
