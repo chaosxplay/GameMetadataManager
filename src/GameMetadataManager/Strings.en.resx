@@ -1514,7 +1514,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>Baidu Secret Key (shared):</value></data>
   <data name="Translation_Provider_Baidu" xml:space="preserve"><value>Baidu General Text Translation</value></data>
   <data name="Translation_Provider_BaiduLlm" xml:space="preserve"><value>Baidu LLM Text Translation</value></data>
-  <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>Enter the Baidu LLM Text Translation API Key and Secret Key, then save the settings.</value></data>
+  <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>Enter the Baidu LLM Text Translation API Key, then save the settings.</value></data>
   <data name="BaiduLlm_Error_Token" xml:space="preserve"><value>Failed to obtain a Baidu LLM translation access token ({0}): {1}</value></data>
   <data name="BaiduLlm_Error_EmptyToken" xml:space="preserve"><value>Baidu LLM translation returned no valid access token.</value></data>
 </root>
