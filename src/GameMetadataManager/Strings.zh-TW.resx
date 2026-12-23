@@ -458,7 +458,7 @@ Content-Type：{1}
   <data name="Platform_AutoDetectOrChoose" xml:space="preserve"><value>自動識別 / 請選擇平台</value></data>
   <data name="Label_RomFolder" xml:space="preserve"><value>ROM 目錄：</value></data>
   <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini 遊戲簡介翻譯</value></data>
-  <data name="Button_SaveApiSettings" xml:space="preserve"><value>儲存 API 設定</value></data>
+  <data name="Button_SaveApiSettings" xml:space="preserve"><value>儲存翻譯服務設定</value></data>
   <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>選擇 ROM 目錄：</value></data>
   <data name="Platform_Unrecognized" xml:space="preserve"><value>未識別平台</value></data>
   <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>儲存 gamelist.xml 失敗</value></data>
