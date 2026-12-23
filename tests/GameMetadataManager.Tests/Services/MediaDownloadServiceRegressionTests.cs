@@ -196,8 +196,8 @@ public sealed class MediaDownloadServiceRegressionTests
 
         Assert.DoesNotContain("/", sanitized);
         Assert.DoesNotContain("\\", sanitized);
-        Assert.DoesNotContain(":", sanitized);
-        Assert.DoesNotContain("?", sanitized);
+        foreach (var invalidCharacter in Path.GetInvalidFileNameChars())
+            Assert.DoesNotContain(invalidCharacter, sanitized);
         Assert.NotEqual(".", sanitized);
         Assert.NotEqual("..", sanitized);
     }
