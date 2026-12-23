@@ -174,6 +174,18 @@ public sealed partial class MainForm
             return;
         }
         var settings = await _settingsStore.LoadAsync();
+
+        // The provider dropdown is the user's active choice for this run. Previously
+        // this workflow only read the last-saved setting, so changing the dropdown
+        // and immediately starting translation could silently continue using Gemini.
+        var selectedProvider = _translationProviderBox.SelectedItem?.ToString();
+        if (selectedProvider is "Gemini" or "Baidu")
+        {
+            settings.ApiCredentials["Translation.Provider"] = selectedProvider;
+            await _settingsStore.SaveAsync(settings);
+            Log($"Translation provider selected for this run: {selectedProvider}.");
+        }
+
         var targetLanguageIndex = settings.TranslationTargetLanguage switch
         {
             "zh-TW" => 1, "en" => 2, "ja" => 3, "ko" => 4,
