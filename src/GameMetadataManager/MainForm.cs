@@ -16,6 +16,7 @@ public sealed class MainForm : Form
     private readonly MediaDownloadService _mediaDownloadService;
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
+    private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
     private readonly ProviderWorkspaceService _providerWorkspaceService;
     private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
     private readonly WebView2VideoPlayer _videoPlayer = new() { Dock = DockStyle.Fill };
@@ -101,6 +102,7 @@ public sealed class MainForm : Form
             Log,
             (game, provider) => _manualReviewSelections.TryGetValue(
                 BuildManualReviewKey(game.Id, provider), out var selectedId) ? selectedId : null);
+        _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
         _providerWorkspaceService = new ProviderWorkspaceService(
             _xmlStore,
             GetScrapePlatformId,
@@ -3560,8 +3562,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             var client = tgdb;
             if (client is null) return null;
-            var candidates = await SearchTheGamesDbCandidatesAsync(
-                original, searchTerm, platformId, client, cancellationToken,
+            var candidates = await _theGamesDbCandidateSearchService.SearchAsync(
+                searchTerm, platformId, client, cancellationToken,
                 _manualReviewSelections.ContainsKey(BuildManualReviewKey(original.Id, provider)));
             if (candidates.Count == 0)
             {
@@ -3689,70 +3691,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         }
 
         throw new NotSupportedException(UiText.Format("MainForm_Message_102", provider));
-    }
-
-    private async Task<IReadOnlyList<TheGamesDbGame>> SearchTheGamesDbCandidatesAsync(
-        GameMetadata game, string fallbackSearchTerm, string platformId,
-        TheGamesDbClient client, CancellationToken cancellationToken,
-        bool includeAllCandidates = false)
-    {
-        var searchTerms = new List<string>();
-        void AddTerm(string value)
-        {
-            var term = GameNameMatcher.CleanTitle(value);
-            if (term.Length >= 2 && !searchTerms.Contains(term, StringComparer.OrdinalIgnoreCase))
-                searchTerms.Add(term);
-        }
-
-        // Keep the raw ROM title first, then search a canonical title with
-        // release/language suffixes removed. Natural full-text search can
-        // return games matching only one generic word, so add a distinctive
-        // trailing-token phrase as a separate recall query (e.g. "Ghost Sparta").
-        AddTerm(fallbackSearchTerm);
-        var titleVariants = GameNameMatcher.BuildTitleCandidates(fallbackSearchTerm);
-        foreach (var variant in titleVariants) AddTerm(variant);
-        var canonical = titleVariants.LastOrDefault() ?? fallbackSearchTerm;
-        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "the", "and", "for", "with", "from", "into", "onto", "over",
-            "under", "this", "that", "a", "an", "of", "to", "in", "on", "at", "by"
-        };
-        var tokens = System.Text.RegularExpressions.Regex.Split(
-                GameNameMatcher.CleanTitle(canonical), @"[^\p{L}\p{N}]+")
-            .Where(token => token.Length >= 2 && !ignored.Contains(token))
-            .ToArray();
-        if (tokens.Length >= 2) AddTerm(string.Join(" ", tokens));
-        if (tokens.Length >= 3) AddTerm(string.Join(" ", tokens.TakeLast(2)));
-
-        var results = new List<TheGamesDbGame>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var term in searchTerms)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var matches = await client.SearchGamesAsync(term, platformId, cancellationToken);
-            var beforeCount = results.Count;
-            foreach (var match in matches)
-            {
-                if (!string.IsNullOrWhiteSpace(match.Id) && seen.Add(match.Id))
-                    results.Add(match);
-            }
-            Log(UiText.Format("MainForm_Message_110", platformId, term,
-                matches.Count, results.Count - beforeCount, results.Count));
-        }
-
-        // Keep sequel identity and title plausibility in the shared matcher.
-        // TheGamesDB supplies aliases; its primary title remains authoritative
-        // for installment identity so a generic alias cannot bypass the check.
-        if (includeAllCandidates) return results.ToArray();
-        return results.Where(candidate =>
-        {
-            var candidateTitles = (candidate.AlternateTitles ?? Array.Empty<string>())
-                .Append(candidate.Title)
-                .Where(title => !string.IsNullOrWhiteSpace(title))
-                .ToArray();
-            return GameNameMatcher.IsPlausibleCandidate(
-                searchTerms, canonical, candidate.Title, candidateTitles);
-        }).ToArray();
     }
 
     private ScreenScraperGame? SelectExternalCandidate(
