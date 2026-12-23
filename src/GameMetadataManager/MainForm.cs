@@ -99,7 +99,7 @@ public sealed partial class MainForm : Form
         // SizeChanged event. Queue a second pass once the form resize message settles.
         Resize += (_, _) => QueueScrapePreviewRelayout();
         _videoPlayer.DiagnosticMessage += message => Log(message);
-        FormClosed += (_, _) => DisposeVideoPlayer();
+        FormClosed += (_, _) => { CancelScrapePreviewImageLoads(); DisposeVideoPlayer(); };
         UiText.ApplyLanguage(this);
         UpdateWindowTitle(); // Keep the title independent from general control localization.
         Shown += async (_, _) =>
