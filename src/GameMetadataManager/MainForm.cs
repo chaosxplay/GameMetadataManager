@@ -122,12 +122,12 @@ public sealed class MainForm : Form
             (game, provider) => _manualReviewSelections.TryGetValue(
                 BuildManualReviewKey(game.Id, provider), out var selectedId) ? selectedId : null);
         _catalogProviderLookupService = new CatalogProviderLookupService(_providerCandidateMatchingService);
-        _externalProviderLookupService = new ExternalProviderLookupService(
-            _launchBoxLookupService, _theGamesDbLookupService, _artworkSourceLookupService,
-            _pcStoreLookupService, _catalogProviderLookupService);
         _pcStoreLookupService = new PcStoreLookupService(_providerCandidateMatchingService);
         _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
         _theGamesDbLookupService = new TheGamesDbLookupService(_theGamesDbCandidateSearchService);
+        _externalProviderLookupService = new ExternalProviderLookupService(
+            _launchBoxLookupService, _theGamesDbLookupService, _artworkSourceLookupService,
+            _pcStoreLookupService, _catalogProviderLookupService);
         _supplementalCandidateSearchService = new SupplementalCandidateSearchService();
         _supplementalCandidatePreviewService = new SupplementalCandidatePreviewService(Log);
         _gameInfoDiscoveryService = new GameInfoDiscoveryService(
