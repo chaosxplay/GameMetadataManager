@@ -1510,4 +1510,5 @@ Content-Type：{1}
   <data name="Baidu_Error_UnsupportedLanguage" xml:space="preserve"><value>当前目标语言不受百度翻译客户端支持。</value></data>
   <data name="Translation_Error_CredentialVerification" xml:space="preserve"><value>翻译服务凭证加密保存验证失败。</value></data>
   <data name="Translation_Log_SettingsSaved" xml:space="preserve"><value>已保存翻译服务设置：{0}。</value></data>
+  <data name="Baidu_Error_Chunking" xml:space="preserve"><value>请求文本分段失败，无法在百度翻译接口的长度限制内拆分。</value></data>
 </root>
