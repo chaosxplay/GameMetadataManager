@@ -36,44 +36,44 @@ public sealed class ExternalProviderBatchService
         {
             for (var index = 0; index < selectedGames.Count; index++)
             {
-            cancellationToken.ThrowIfCancellationRequested();
-            var game = selectedGames[index];
-            var stopAfterFailure = false;
-            try
-            {
-                reportGameStatus(game, index + 1, selectedGames.Count);
-                var outcome = await lookupGameAsync(game, index, cancellationToken);
-                if (outcome.Result is null)
+                cancellationToken.ThrowIfCancellationRequested();
+                var game = selectedGames[index];
+                var stopAfterFailure = false;
+                try
                 {
-                    notFound++;
-                    log(UiText.Format("MainForm_Message_088", provider, game.Name, outcome.SearchTerm));
+                    reportGameStatus(game, index + 1, selectedGames.Count);
+                    var outcome = await lookupGameAsync(game, index, cancellationToken);
+                    if (outcome.Result is null)
+                    {
+                        notFound++;
+                        log(UiText.Format("MainForm_Message_088", provider, game.Name, outcome.SearchTerm));
+                    }
+                    else
+                    {
+                        await applyResultAsync(game, outcome.Result, cancellationToken);
+                        succeeded++;
+                        log(UiText.Format("MainForm_Message_089", provider, game.Name, outcome.Result.Id));
+                    }
                 }
-                else
+                catch (OperationCanceledException)
                 {
-                    await applyResultAsync(game, outcome.Result, cancellationToken);
-                    succeeded++;
-                    log(UiText.Format("MainForm_Message_089", provider, game.Name, outcome.Result.Id));
+                    throw;
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                failures.Add(UiText.Format(
-                    "ExternalScrape_Detail_Game", game.Name, UiText.Normalize(ex.Message)));
-                log(UiText.Format("MainForm_Message_090", provider, game.Name, ex.Message));
-                stopAfterFailure = ex is HttpRequestException http &&
-                    http.StatusCode is System.Net.HttpStatusCode.Unauthorized or
-                        System.Net.HttpStatusCode.Forbidden or
-                        System.Net.HttpStatusCode.TooManyRequests or
-                        System.Net.HttpStatusCode.ServiceUnavailable;
-            }
-            finally
-            {
-                reportProgress(index + 1);
-            }
+                catch (Exception ex)
+                {
+                    failures.Add(UiText.Format(
+                        "ExternalScrape_Detail_Game", game.Name, UiText.Normalize(ex.Message)));
+                    log(UiText.Format("MainForm_Message_090", provider, game.Name, ex.Message));
+                    stopAfterFailure = ex is HttpRequestException http &&
+                        http.StatusCode is System.Net.HttpStatusCode.Unauthorized or
+                            System.Net.HttpStatusCode.Forbidden or
+                            System.Net.HttpStatusCode.TooManyRequests or
+                            System.Net.HttpStatusCode.ServiceUnavailable;
+                }
+                finally
+                {
+                    reportProgress(index + 1);
+                }
 
                 if (stopAfterFailure) break;
                 if (index + 1 < selectedGames.Count && provider != "MobyGames")
