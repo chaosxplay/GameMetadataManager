@@ -3430,9 +3430,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 return null;
             }
             Log(UiText.Format("MainForm_Message_097", searchTerm, platformId, detail.MatchMethod, detail.MatchedTitle, detail.Name, detail.MatchScore, detail.RunnerUpScore));
-            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
-                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
-                detail.Players, detail.Rating, detail.MediaUrls);
+            return LaunchBoxResultMapper.ToScrapeResult(detail);
         }
 
         if (provider == "GOG")
@@ -3527,9 +3525,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (media.Count == 0) return null;
             if (!selected.Name.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
                 Log(UiText.Format("MainForm_Message_100", steamGridSearchTitle, selected.Name));
-            return new ExternalScrapeResult(
-                "steamgriddb:" + Path.GetFileNameWithoutExtension(original.FileName),
-                selected.Name, "", "", "", "", "", "", "", media);
+            return ArtworkSourceResultMapper.FromSteamGridDb(original, selected.Name, media);
         }
 
         if (provider == "GitHub Raw")
@@ -3540,8 +3536,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var media = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
                 original, categories, mediaHttp, cancellationToken);
             if (media.Count == 0) return null;
-            return new ExternalScrapeResult(Path.GetFileNameWithoutExtension(original.FileName), original.Name,
-                "", "", "", "", "", "", "", media);
+            return ArtworkSourceResultMapper.FromGitHubRaw(original, media);
         }
 
         if (provider == "GameTDB")
@@ -3549,13 +3544,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             var url = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
                 original, mediaHttp, cancellationToken, message => Log(message));
             if (string.IsNullOrWhiteSpace(url)) return null;
-            var gameId = Path.GetFileNameWithoutExtension(new Uri(url).AbsolutePath);
-            var media = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["image"] = url
-            };
-            return new ExternalScrapeResult(gameId, original.Name,
-                "", "", "", "", "", "", "", media);
+            return ArtworkSourceResultMapper.FromGameTdb(original, url);
         }
 
         if (provider == "TheGamesDB")
