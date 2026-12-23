@@ -143,7 +143,11 @@ public sealed partial class MainForm
                 if (row is not null) row.Selected = true;
                 RefreshScrapeResultPreview(game);
             }
-            else _scrapeResultsPanel.Controls.Clear();
+            else
+            {
+                CancelScrapePreviewImageLoads();
+                DisposeScrapePreviewControls();
+            }
         };
         var gameContextMenu = new ContextMenuStrip();
         gameContextMenu.Items.Add(UiText.Get("Legacy_0675"), null, (_, _) => RevealSelectedRom());

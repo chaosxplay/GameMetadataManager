@@ -6,15 +6,24 @@ namespace GameMetadataManager;
 
 public sealed partial class MainForm
 {
+    private readonly ScrapePreviewImageLoader _scrapePreviewImageLoader = new();
+    private CancellationTokenSource? _scrapePreviewLoadCts;
+    private int _scrapePreviewLoadVersion;
+
     private static readonly Image GameBasicInfoIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png");
     private static readonly Image GameManualIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
     private void RefreshScrapeResultPreview(GameMetadata game)
     {
+        CancelScrapePreviewImageLoads();
+        var loadVersion = _scrapePreviewLoadVersion;
+        var loadCts = new CancellationTokenSource();
+        _scrapePreviewLoadCts = loadCts;
+
         _scrapeResultsPanel.SuspendLayout();
         try
         {
             StopActiveVideoPlayback();
-            _scrapeResultsPanel.Controls.Clear();
+            DisposeScrapePreviewControls();
             var order = new[] { "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB", "GitHubRaw", "SteamGridDB", "IGDB", "MobyGames", "Steam", "GOG", "GameTDB", "HFSDB" };
             var entries = _mediaDiscoveryService.DiscoverGameMediaFiles(game)
                 .OrderBy(x => { var i = Array.FindIndex(order, p => p.Equals(x.Provider, StringComparison.OrdinalIgnoreCase)); return i < 0 ? int.MaxValue : i; })
@@ -50,9 +59,16 @@ public sealed partial class MainForm
             if (entries.Count == 0 && metadataEntries.Count == 0)
                 _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = UiText.Get("ScrapePreview_EmptyState"), ForeColor = Color.Gray });
         }
-        finally { _scrapeResultsPanel.ResumeLayout(true); }
+        // Keep layout suspended until every card exists. Arrange the complete
+        // set synchronously before returning to the message loop so WinForms
+        // cannot paint the newly-created controls at their default (0, 0) positions.
+        finally { _scrapeResultsPanel.ResumeLayout(false); }
+
+        RelayoutScrapeResultPreview();
     }
 
+    // Window resize can complete its child-control layout after SizeChanged.
+    // Queue a follow-up pass for resize only; game selection uses synchronous layout.
     private void QueueScrapePreviewRelayout()
     {
         if (IsDisposed || !IsHandleCreated) return;
@@ -73,26 +89,77 @@ public sealed partial class MainForm
 
     private void RelayoutScrapeResultPreview()
     {
-        if (_scrapeResultsPanel.IsDisposed || _scrapeResultsPanel.ClientSize.Width <= 0) return;
+        ScrapePreviewLayout.Apply(_scrapeResultsPanel);
+    }
 
-        // This preview is a wrapping card grid: it scrolls vertically only.
-        // Disable horizontal scrolling so a stale FlowLayoutPanel extent cannot
-        // leave a redundant horizontal scrollbar after the window is restored.
-        _scrapeResultsPanel.HorizontalScroll.Enabled = false;
-        _scrapeResultsPanel.AutoScrollMinSize = Size.Empty;
-        _scrapeResultsPanel.AutoScrollPosition = Point.Empty;
+    private void CancelScrapePreviewImageLoads()
+    {
+        _scrapePreviewLoadVersion++;
+        var previous = _scrapePreviewLoadCts;
+        _scrapePreviewLoadCts = null;
+        previous?.Cancel();
+        previous?.Dispose();
+    }
 
-        var headerWidth = Math.Max(1,
-            _scrapeResultsPanel.ClientSize.Width - _scrapeResultsPanel.Padding.Horizontal - 35);
+    private void DisposeScrapePreviewControls()
+    {
         foreach (Control control in _scrapeResultsPanel.Controls)
+            DisposeScrapePreviewImages(control);
+        foreach (Control control in _scrapeResultsPanel.Controls.Cast<Control>().ToArray())
+            control.Dispose();
+        _scrapeResultsPanel.Controls.Clear();
+    }
+
+    private static void DisposeScrapePreviewImages(Control control)
+    {
+        if (control is PictureBox picture && picture.Image is { } image &&
+            !ReferenceEquals(image, GameBasicInfoIcon) && !ReferenceEquals(image, GameManualIcon))
         {
-            if (control is Label { Tag: "ScrapePreviewHeader" } header)
-                header.Width = headerWidth;
+            picture.Image = null;
+            image.Dispose();
         }
 
-        // Force FlowLayoutPanel to recalculate wrapping for the existing cards.
-        _scrapeResultsPanel.PerformLayout();
-        _scrapeResultsPanel.Invalidate();
+        foreach (Control child in control.Controls)
+            DisposeScrapePreviewImages(child);
+    }
+
+    private async Task LoadScrapePreviewImageAsync(
+        string path, PictureBox pictureBox, int loadVersion, CancellationToken cancellationToken)
+    {
+        Image? image = null;
+        try
+        {
+            image = await _scrapePreviewImageLoader.LoadAsync(path, cancellationToken);
+            if (cancellationToken.IsCancellationRequested || IsDisposed || pictureBox.IsDisposed ||
+                loadVersion != _scrapePreviewLoadVersion)
+            {
+                image.Dispose();
+                return;
+            }
+
+            pictureBox.Image = image;
+        }
+        catch (OperationCanceledException)
+        {
+            image?.Dispose();
+        }
+        catch
+        {
+            image?.Dispose();
+            if (cancellationToken.IsCancellationRequested || IsDisposed || pictureBox.IsDisposed ||
+                loadVersion != _scrapePreviewLoadVersion)
+                return;
+
+            var host = pictureBox.Parent;
+            if (host is null || host.IsDisposed) return;
+            host.Controls.Remove(pictureBox);
+            pictureBox.Dispose();
+            host.Controls.Add(new Label
+            {
+                Text = UiText.Get("Legacy_0440"), Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
+            });
+        }
     }
 
     private void AddScrapePreviewHeader(string title) =>
@@ -161,32 +228,27 @@ public sealed partial class MainForm
         };
         if (image)
         {
-            try
+            var imagePreview = new PictureBox
             {
-                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                using var source = Image.FromStream(stream);
-                var imagePreview = new PictureBox
+                Dock = DockStyle.Fill,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Cursor = Cursors.Hand
+            };
+            imagePreview.Click += (_, _) =>
+            {
+                try
                 {
-                    Dock = DockStyle.Fill,
-                    Image = new Bitmap(source),
-                    SizeMode = PictureBoxSizeMode.Zoom,
-                    Cursor = Cursors.Hand
-                };
-                imagePreview.Click += (_, _) =>
+                    Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                    Log(UiText.Get("Legacy_0438") + path);
+                }
+                catch (Exception ex)
                 {
-                    try
-                    {
-                        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-                        Log(UiText.Get("Legacy_0438") + path);
-                    }
-                    catch (Exception ex)
-                    {
-                        ShowMessage(this, ex.Message, UiText.Get("Legacy_0439"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    }
-                };
-                preview.Controls.Add(imagePreview);
-            }
-            catch { preview.Controls.Add(new Label { Text = UiText.Get("Legacy_0440"), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter }); }
+                    ShowMessage(this, ex.Message, UiText.Get("Legacy_0439"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+            preview.Controls.Add(imagePreview);
+            if (_scrapePreviewLoadCts is { } loadCts)
+                _ = LoadScrapePreviewImageAsync(path, imagePreview, _scrapePreviewLoadVersion, loadCts.Token);
         }
         else if (video)
         {
