@@ -48,7 +48,10 @@ public sealed class SettingsStoreTests
             ApiCredentials = new Dictionary<string, string>
             {
                 ["TheGamesDB"] = apiKey,
-                ["SteamGridDB"] = "gmm-steamgriddb-test-key"
+                ["SteamGridDB"] = "gmm-steamgriddb-test-key",
+                ["Translation.Provider"] = "Baidu",
+                ["Baidu.AppId"] = "gmm-baidu-app-id",
+                ["Baidu.Secret"] = "gmm-baidu-secret"
             },
             ProxyPassword = proxyPassword
         };
@@ -72,6 +75,10 @@ public sealed class SettingsStoreTests
 
         Assert.Equal(apiKey, loaded.ApiCredentials["TheGamesDB"]);
         Assert.Equal("gmm-steamgriddb-test-key", loaded.ApiCredentials["SteamGridDB"]);
+        Assert.Equal("Baidu", loaded.ApiCredentials["Translation.Provider"]);
+        Assert.Equal("gmm-baidu-app-id", loaded.ApiCredentials["Baidu.AppId"]);
+        Assert.Equal("gmm-baidu-secret", loaded.ApiCredentials["Baidu.Secret"]);
+        Assert.DoesNotContain("gmm-baidu-secret", persistedJson);
         Assert.Equal(proxyPassword, loaded.ProxyPassword);
     }
 
