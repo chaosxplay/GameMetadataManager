@@ -37,6 +37,7 @@ public sealed class MainForm : Form
     private Label? _activeVideoOverlay;
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
+    private readonly GamelistImportService _gamelistImportService;
     private readonly RomNameCnStore _romNameCnStore = new();
     private readonly ListView _gamesList = new()
     {
@@ -100,6 +101,7 @@ public sealed class MainForm : Form
     {
         AppPaths.EnsureDirectories();
         _romLibraryScanService = new RomLibraryScanService(new RomScanner(), _xmlStore);
+        _gamelistImportService = new GamelistImportService(_xmlStore);
         _mediaDownloadService = new MediaDownloadService(
             game => GetGameDataFolderName(GetScrapePlatformId(game)),
             game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
@@ -2225,20 +2227,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            var previous = _games.Where(game => !string.IsNullOrWhiteSpace(game.RomPath))
-                .GroupBy(game => game.RomPath, StringComparer.OrdinalIgnoreCase)
-                .Where(group => group.Count() == 1)
-                .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
-            var loaded = await _xmlStore.LoadAsync(dialog.FileName, romRootPath: _romRootFolder);
-            foreach (var game in loaded)            {
-                if (previous.TryGetValue(game.RomPath, out var existing))
-                {
-                    game.PlatformId = existing.PlatformId;
-                    game.ScreenScraperGameId = existing.ScreenScraperGameId;
-                    game.ScreenScraperSystemId = existing.ScreenScraperSystemId;
-                    game.Source = existing.Source;
-                }
-            }
+            var loaded = await _gamelistImportService.LoadPreservingRuntimeStateAsync(
+                dialog.FileName, _games, _romRootFolder);
         _games.Clear();
             _games.AddRange(loaded);
             SetCurrentGamelistPath(dialog.FileName);
