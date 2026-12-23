@@ -41,6 +41,7 @@ public sealed class MainForm : Form
     private readonly GamelistImportService _gamelistImportService;
     private readonly PlatformWorkspaceService _platformWorkspaceService;
     private readonly ExternalProviderBatchService _externalProviderBatchService = new();
+    private readonly IgdbCandidatePrefetchService _igdbCandidatePrefetchService = new();
     private readonly RomNameCnStore _romNameCnStore = new();
     private readonly ListView _gamesList = new()
     {
@@ -2798,39 +2799,28 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Log(UiText.Get("Legacy_0493") + databasePath);
             }
 
-            IReadOnlyList<IgdbGame>?[]? igdbCandidatesByGame = null;
-            Exception?[]? igdbSearchErrors = null;
+            IgdbCandidatePrefetchResult? igdbPrefetch = null;
             if (provider == "IGDB")
             {
-                // Match Skyscraper's maximum of four IGDB workers. Candidate selection
-                // remains on the UI thread after the parallel network phase completes.
-                igdbCandidatesByGame = new IReadOnlyList<IgdbGame>?[selectedGames.Count];
-                igdbSearchErrors = new Exception?[selectedGames.Count];
+                // Candidate searches run with the same four-worker limit. The
+                // service retains results by original game index so selection
+                // and metadata application remain sequential on the UI thread.
                 _statusLabel.Text = UiText.Format("MainForm_Message_087", selectedGames.Count);
-                await Parallel.ForEachAsync(
-                    Enumerable.Range(0, selectedGames.Count),
-                    new ParallelOptions
+                igdbPrefetch = await _igdbCandidatePrefetchService.SearchAsync(
+                    selectedGames,
+                    async (game, token) =>
                     {
-                        MaxDegreeOfParallelism = 4,
-                        CancellationToken = cancellationToken
+                        var platformId = GetScrapePlatformId(game);
+                        var searchTerm = _manualReviewSearchTerms.TryGetValue(
+                            BuildManualReviewKey(game.Id, provider), out var manualTerm)
+                            ? manualTerm
+                            : GetExternalSearchTerm(game);
+                        return await SearchProviderCandidatesAsync(
+                            game, searchTerm, platformId,
+                            (term, ct) => providerClients.Igdb!.SearchGamesAsync(term, platformId, ct),
+                            candidate => candidate.Id, candidate => candidate.Name, token);
                     },
-                    async (index, token) =>
-                    {
-                        try
-                        {
-                            var game = selectedGames[index];
-                            var platformId = GetScrapePlatformId(game);
-                            var searchTerm = _manualReviewSearchTerms.TryGetValue(
-                                BuildManualReviewKey(game.Id, provider), out var manualTerm)
-                                ? manualTerm : GetExternalSearchTerm(game);
-                            igdbCandidatesByGame[index] = await SearchProviderCandidatesAsync(
-                                game, searchTerm, platformId,
-                                (term, ct) => igdb!.SearchGamesAsync(term, platformId, ct),
-                                candidate => candidate.Id, candidate => candidate.Name, token);
-                        }
-                        catch (OperationCanceledException) { throw; }
-                        catch (Exception ex) { igdbSearchErrors[index] = ex; }
-                    });
+                    cancellationToken);
             }
 
             var batchResult = await _externalProviderBatchService.ExecuteAsync(
@@ -2847,10 +2837,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     ExternalScrapeResult? result;
                     if (provider == "IGDB")
                     {
-                        if (igdbSearchErrors?[index] is Exception searchError)
+                        if (igdbPrefetch?.SearchErrors[index] is Exception searchError)
                             throw searchError;
                         result = _catalogProviderLookupService.CreateIgdbResult(
-                            igdbCandidatesByGame?[index] ?? Array.Empty<IgdbGame>(),
+                            igdbPrefetch?.CandidatesByGame[index] ?? Array.Empty<IgdbGame>(),
                             searchTerm, game, platformId, SelectExternalCandidate);
                     }
                     else
