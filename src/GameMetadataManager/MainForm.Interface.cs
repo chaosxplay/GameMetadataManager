@@ -9,6 +9,8 @@ namespace GameMetadataManager;
 
 public sealed partial class MainForm
 {
+    private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
+
     private void BuildInterface()
     {
         var platformCategories = new[]
