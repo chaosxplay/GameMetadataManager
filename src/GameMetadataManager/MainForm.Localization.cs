@@ -152,8 +152,10 @@ public sealed partial class MainForm
             throw new InvalidOperationException(UiText.Get("Translation_Error_CredentialVerification") +
                 Environment.NewLine + AppPaths.SettingsFilePath);
 
-        Log(UiText.Format("Translation_Log_SettingsSaved", provider));
-        Log("Translation provider credentials passed encrypted settings round-trip verification; credential values were not logged.");
+        var providerDisplayName = UiText.Get(provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
+            ? "Translation_Provider_Baidu" : "Translation_Provider_Gemini");
+        Log(UiText.Format("Translation_Log_SettingsSaved", providerDisplayName));
+        Log(UiText.Get("Translation_Log_CredentialsVerified"));
         _statusLabel.Text = UiText.Get("Legacy_0082");
     }
 
@@ -183,7 +185,9 @@ public sealed partial class MainForm
         {
             settings.ApiCredentials["Translation.Provider"] = selectedProvider;
             await _settingsStore.SaveAsync(settings);
-            Log($"Translation provider selected for this run: {selectedProvider}.");
+            var providerDisplayName = UiText.Get(selectedProvider == "Baidu"
+                ? "Translation_Provider_Baidu" : "Translation_Provider_Gemini");
+            Log(UiText.Format("Translation_Log_ProviderSelected", providerDisplayName));
         }
 
         var targetLanguageIndex = settings.TranslationTargetLanguage switch
@@ -216,11 +220,15 @@ public sealed partial class MainForm
         var failed = new List<string>();
         try
         {
-            Log(UiText.Format("MainForm_Message_015", targetLanguage));
+            var activeProvider = settings.ApiCredentials.TryGetValue("Translation.Provider", out var configuredProvider)
+                && configuredProvider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
+                    ? UiText.Get("Translation_Provider_Baidu")
+                    : UiText.Get("Translation_Provider_Gemini");
+            Log(UiText.Format("MainForm_Message_015", activeProvider, targetLanguage));
             translated = await _descriptionTranslationService.TranslateAsync(
                 targets, settings, targetLanguage, settings.TranslationTargetLanguage,
                 (index, total, gameName) =>
-                    _statusLabel.Text = UiText.Format("MainForm_Message_016", index, total, gameName),
+                    _statusLabel.Text = UiText.Format("MainForm_Message_016", activeProvider, index, total, gameName),
                 gameName => Log(UiText.Format("MainForm_Message_017", gameName)),
                 (gameName, exception) =>
                 {

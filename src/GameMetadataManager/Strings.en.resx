@@ -1190,8 +1190,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_Message_012" xml:space="preserve"><value>Loaded gamelist.xml on the Description Translation page: {0} ({1} items)</value></data>
   <data name="MainForm_Message_013" xml:space="preserve"><value>Loaded gamelist.xml for title localization: {0} records</value></data>
   <data name="MainForm_Message_014" xml:space="preserve"><value>Loaded {0} game records. You can now match Chinese titles or translate descriptions.&#xD;&#xA;Saving updates only game titles and descriptions; media paths and all other metadata in the original file will be preserved.</value></data>
-  <data name="MainForm_Message_015" xml:space="preserve"><value>Gemini translation target language: {0}</value></data>
-  <data name="MainForm_Message_016" xml:space="preserve"><value>Translating description with Gemini: {0}/{1} · {2}</value></data>
+  <data name="MainForm_Message_015" xml:space="preserve"><value>Using {0} for target language: {1}</value></data>
+  <data name="MainForm_Message_016" xml:space="preserve"><value>Translating description with {0}: {1}/{2} · {3}</value></data>
   <data name="MainForm_Message_017" xml:space="preserve"><value>Description Translation Completed: {0}</value></data>
   <data name="MainForm_Message_018" xml:space="preserve"><value>Description Translation Failed: {0} - {1}</value></data>
   <data name="MainForm_Message_019" xml:space="preserve"><value>Localization complete: translated {0}; skipped {1}; failed {2}</value></data>
@@ -1510,4 +1510,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Translation_Error_CredentialVerification" xml:space="preserve"><value>Encrypted translation credentials failed round-trip verification.</value></data>
   <data name="Translation_Log_SettingsSaved" xml:space="preserve"><value>Translation provider settings saved: {0}.</value></data>
   <data name="Baidu_Error_Chunking" xml:space="preserve"><value>Failed to split the request text within the Baidu translation API length limit.</value></data>
+  <data name="Translation_Log_ProviderSelected" xml:space="preserve"><value>Translation provider for this run: {0}.</value></data>
+  <data name="Translation_Log_CredentialsVerified" xml:space="preserve"><value>Translation credentials passed encrypted settings round-trip verification; credential values were not logged.</value></data>
 </root>
