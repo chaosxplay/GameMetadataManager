@@ -53,6 +53,24 @@ public sealed partial class MainForm
         finally { _scrapeResultsPanel.ResumeLayout(true); }
     }
 
+    private void QueueScrapePreviewRelayout()
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+
+        try
+        {
+            BeginInvoke((Action)(() =>
+            {
+                if (IsDisposed || _scrapeResultsPanel.IsDisposed) return;
+                RelayoutScrapeResultPreview();
+            }));
+        }
+        catch (InvalidOperationException)
+        {
+            // The form handle may be closing while a resize notification is queued.
+        }
+    }
+
     private void RelayoutScrapeResultPreview()
     {
         if (_scrapeResultsPanel.IsDisposed || _scrapeResultsPanel.ClientSize.Width <= 0) return;
