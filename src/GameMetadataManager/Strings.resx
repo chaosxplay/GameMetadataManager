@@ -1497,4 +1497,17 @@ Content-Type：{1}
   <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
     <value>资料来源“{0}”暂不支持模糊搜索。</value>
   </data>
+  <data name="Translation_Group_Title" xml:space="preserve"><value>游戏简介翻译服务</value></data>
+  <data name="Translation_Label_Provider" xml:space="preserve"><value>翻译服务：</value></data>
+  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>百度 APP ID：</value></data>
+  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>百度密钥：</value></data>
+  <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini</value></data>
+  <data name="Translation_Provider_Baidu" xml:space="preserve"><value>百度翻译</value></data>
+  <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>请填写百度翻译 APP ID 和密钥，并保存设置。</value></data>
+  <data name="Baidu_Error_Api" xml:space="preserve"><value>百度翻译 API 错误（{0}）：{1}</value></data>
+  <data name="Baidu_Error_Http" xml:space="preserve"><value>百度翻译服务器返回 HTTP {0}：{1}</value></data>
+  <data name="Baidu_Error_EmptyResponse" xml:space="preserve"><value>百度翻译未返回有效译文。</value></data>
+  <data name="Baidu_Error_UnsupportedLanguage" xml:space="preserve"><value>当前目标语言不受百度翻译客户端支持。</value></data>
+  <data name="Translation_Error_CredentialVerification" xml:space="preserve"><value>翻译服务凭证加密保存验证失败。</value></data>
+  <data name="Translation_Log_SettingsSaved" xml:space="preserve"><value>已保存翻译服务设置：{0}。</value></data>
 </root>
