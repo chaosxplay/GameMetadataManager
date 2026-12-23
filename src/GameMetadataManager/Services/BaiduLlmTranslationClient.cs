@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
@@ -8,12 +9,11 @@ namespace GameMetadataManager.Services;
 
 /// <summary>
 /// Baidu Large Language Model Text Translation API client.
-/// Uses Baidu Cloud API Key/Secret Key OAuth credentials and the v2 text
+/// Uses the Baidu API Key Bearer authentication scheme and the v2 text
 /// translation endpoint (up to 6,000 characters per request, 10 QPS).
 /// </summary>
 public sealed class BaiduLlmTranslationClient : IDisposable
 {
-    private const string TokenEndpoint = "https://aip.baidubce.com/oauth/2.0/token";
     private const string TranslationEndpoint = "https://aip.baidubce.com/rpc/2.0/mt/texttrans/v2";
     private const int MaxChunkCharacters = 5800;
     private static readonly TimeSpan MinimumRequestInterval = TimeSpan.FromMilliseconds(110);
@@ -21,8 +21,6 @@ public sealed class BaiduLlmTranslationClient : IDisposable
     private readonly bool _ownsHttpClient;
     private readonly SemaphoreSlim _requestGate = new(1, 1);
     private long _lastRequestTimestamp;
-    private string? _accessToken;
-    private DateTimeOffset _accessTokenExpiresAt;
 
     public BaiduLlmTranslationClient(AppSettings settings, HttpClient? httpClient = null)
     {
@@ -31,10 +29,10 @@ public sealed class BaiduLlmTranslationClient : IDisposable
     }
 
     public async Task<string> TranslateDescriptionAsync(
-        string apiKey, string secret, string description, string targetLanguage,
+        string apiKey, string description, string targetLanguage,
         CancellationToken token = default)
     {
-        if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(secret))
+        if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException(GameMetadataManager.UiText.Get("BaiduLlm_Error_MissingCredentials"));
         if (string.IsNullOrWhiteSpace(description))
             return string.Empty;
@@ -47,9 +45,8 @@ public sealed class BaiduLlmTranslationClient : IDisposable
             await _requestGate.WaitAsync(token);
             try
             {
-                var accessToken = await GetAccessTokenAsync(apiKey.Trim(), secret, token);
                 await WaitForRequestSlotAsync(token);
-                translated.Append(await TranslateChunkAsync(accessToken, chunk, targetCode, token));
+                translated.Append(await TranslateChunkAsync(apiKey.Trim(), chunk, targetCode, token));
             }
             finally
             {
@@ -60,54 +57,14 @@ public sealed class BaiduLlmTranslationClient : IDisposable
         return translated.ToString();
     }
 
-    private async Task<string> GetAccessTokenAsync(string apiKey, string secret, CancellationToken token)
-    {
-        if (!string.IsNullOrWhiteSpace(_accessToken) &&
-            _accessTokenExpiresAt > DateTimeOffset.UtcNow.AddMinutes(1))
-            return _accessToken;
-
-        var url = TokenEndpoint +
-            "?grant_type=client_credentials&client_id=" + Uri.EscapeDataString(apiKey) +
-            "&client_secret=" + Uri.EscapeDataString(secret);
-        using var response = await _http.GetAsync(url, token);
-        var body = await response.Content.ReadAsStringAsync(token);
-        if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(GameMetadataManager.UiText.Format(
-                "Baidu_Error_Http", (int)response.StatusCode, body));
-
-        using var json = JsonDocument.Parse(body);
-        var root = json.RootElement;
-        if (root.TryGetProperty("error", out var error))
-        {
-            var errorDescription = root.TryGetProperty("error_description", out var description)
-                ? description.GetString() ?? "" : "";
-            throw new InvalidOperationException(GameMetadataManager.UiText.Format(
-                "BaiduLlm_Error_Token", error.GetString() ?? error.ToString(), errorDescription));
-        }
-
-        if (!root.TryGetProperty("access_token", out var tokenElement) ||
-            string.IsNullOrWhiteSpace(tokenElement.GetString()))
-            throw new InvalidOperationException(GameMetadataManager.UiText.Get("BaiduLlm_Error_EmptyToken"));
-
-        var expiresIn = root.TryGetProperty("expires_in", out var expiresElement) &&
-            expiresElement.TryGetInt64(out var seconds) ? seconds : 0;
-        if (expiresIn <= 0)
-            throw new InvalidOperationException(GameMetadataManager.UiText.Get("BaiduLlm_Error_EmptyToken"));
-
-        _accessToken = tokenElement.GetString();
-        _accessTokenExpiresAt = DateTimeOffset.UtcNow.AddSeconds(expiresIn);
-        return _accessToken!;
-    }
-
     private async Task<string> TranslateChunkAsync(
-        string accessToken, string text, string targetCode, CancellationToken token)
+        string apiKey, string text, string targetCode, CancellationToken token)
     {
         const int maxAttempts = 3;
         for (var attempt = 0; ; attempt++)
         {
             token.ThrowIfCancellationRequested();
-            using var request = new HttpRequestMessage(HttpMethod.Post,
-                TranslationEndpoint + "?access_token=" + Uri.EscapeDataString(accessToken))
+            using var request = new HttpRequestMessage(HttpMethod.Post, TranslationEndpoint)
             {
                 Content = new StringContent(JsonSerializer.Serialize(new
                 {
@@ -116,6 +73,7 @@ public sealed class BaiduLlmTranslationClient : IDisposable
                     q = text
                 }), Encoding.UTF8, "application/json")
             };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 
             using var response = await _http.SendAsync(request, token);
             var body = await response.Content.ReadAsStringAsync(token);
