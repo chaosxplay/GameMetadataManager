@@ -73,7 +73,7 @@ public sealed class BaiduLlmTranslationClient : IDisposable
         var body = await response.Content.ReadAsStringAsync(token);
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException(GameMetadataManager.UiText.Format(
-                "BaiduLlm_Error_Http", (int)response.StatusCode, body));
+                "Baidu_Error_Http", (int)response.StatusCode, body));
 
         using var json = JsonDocument.Parse(body);
         var root = json.RootElement;
@@ -127,7 +127,7 @@ public sealed class BaiduLlmTranslationClient : IDisposable
                     continue;
                 }
                 throw new InvalidOperationException(GameMetadataManager.UiText.Format(
-                    "BaiduLlm_Error_Http", (int)response.StatusCode, body));
+                    "Baidu_Error_Http", (int)response.StatusCode, body));
             }
 
             using var json = JsonDocument.Parse(body);
@@ -144,13 +144,13 @@ public sealed class BaiduLlmTranslationClient : IDisposable
                     continue;
                 }
                 throw new InvalidOperationException(GameMetadataManager.UiText.Format(
-                    "BaiduLlm_Error_Api", code, message));
+                    "Baidu_Error_Api", code, message));
             }
 
             if (!root.TryGetProperty("result", out var resultObject) ||
                 !resultObject.TryGetProperty("trans_result", out var results) ||
                 results.ValueKind != JsonValueKind.Array || results.GetArrayLength() == 0)
-                throw new InvalidOperationException(GameMetadataManager.UiText.Get("BaiduLlm_Error_EmptyResponse"));
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_EmptyResponse"));
 
             var translated = new StringBuilder();
             foreach (var item in results.EnumerateArray())
@@ -159,7 +159,7 @@ public sealed class BaiduLlmTranslationClient : IDisposable
                     translated.Append(destination.GetString());
             }
             if (translated.Length == 0)
-                throw new InvalidOperationException(GameMetadataManager.UiText.Get("BaiduLlm_Error_EmptyResponse"));
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_EmptyResponse"));
             return translated.ToString();
         }
     }
