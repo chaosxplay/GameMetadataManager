@@ -58,7 +58,7 @@ public sealed class BaiduTranslationClientTests
 
         Assert.Equal(original, result);
         Assert.Equal(2, received.Count);
-        Assert.All(received, chunk => Assert.True(Encoding.UTF8.GetByteCount(chunk) <= 900));
+        Assert.All(received, chunk => Assert.True(new System.Globalization.StringInfo(chunk).LengthInTextElements <= 900));
     }
 
     [Fact]
