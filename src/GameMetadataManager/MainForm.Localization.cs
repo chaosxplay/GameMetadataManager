@@ -5,6 +5,8 @@ namespace GameMetadataManager;
 
 public sealed partial class MainForm
 {
+    private readonly TextBox _geminiKeyBox = new() { UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
+
     private readonly ComboBox _translationLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly LocalizedLabel _localizationPathLabel = new() { AutoEllipsis = true };
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
