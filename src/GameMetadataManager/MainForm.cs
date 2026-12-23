@@ -19,6 +19,7 @@ public sealed class MainForm : Form
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
     private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService;
     private readonly SupplementalCandidatePreviewService _supplementalCandidatePreviewService;
+    private readonly GameInfoDiscoveryService _gameInfoDiscoveryService;
     private readonly DescriptionTranslationService _descriptionTranslationService = new();
     private readonly ProviderWorkspaceService _providerWorkspaceService;
     private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
@@ -108,6 +109,8 @@ public sealed class MainForm : Form
         _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
         _supplementalCandidateSearchService = new SupplementalCandidateSearchService();
         _supplementalCandidatePreviewService = new SupplementalCandidatePreviewService(Log);
+        _gameInfoDiscoveryService = new GameInfoDiscoveryService(
+            GetScrapePlatformId, GetGameDataFolderName, Log);
         _providerWorkspaceService = new ProviderWorkspaceService(
             _xmlStore,
             GetScrapePlatformId,
@@ -4416,7 +4419,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     x.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || x.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
                 .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToList();
 
-            var metadataEntries = DiscoverGameInfoEntries(game);
+            var metadataEntries = _gameInfoDiscoveryService.Discover(game, _romRootFolder);
             var providerNames = entries.Select(item => item.Provider)
                 .Concat(metadataEntries.Keys)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -4589,80 +4592,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         "bezel-4-3" => "Bezel（4:3）", "bezel-16-9" => "Bezel（16:9）", "bezel" => UiText.Get("Legacy_0732"),
         "marquee" or "banner" => UiText.Get("Legacy_0449"), _ => key
     });
-
-    private Dictionary<string, string> DiscoverGameInfoEntries(GameMetadata game)
-    {
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var platformId = GetScrapePlatformId(game);
-        if (string.IsNullOrWhiteSpace(platformId)) return result;
-
-        string platformRoot;
-        try { platformRoot = AppPaths.GetPlatformDirectory(GetGameDataFolderName(platformId)); }
-        catch { return result; }
-        if (!Directory.Exists(platformRoot)) return result;
-
-        var candidates = new List<(string Provider, string GamelistPath)>
-        {
-            ("ScreenScraper", Path.Combine(platformRoot, "gamelist.xml"))
-        };
-        foreach (var sourceDirectory in Directory.EnumerateDirectories(platformRoot))
-        {
-            var sourceName = Path.GetFileName(sourceDirectory);
-            var gamelistPath = Path.Combine(sourceDirectory, "gamelist.xml");
-            if (File.Exists(gamelistPath))
-                candidates.Add((sourceName, gamelistPath));
-        }
-
-        var gameRomPath = string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath;
-        var gameRelativeRomPath = GamelistWorkspaceService.GetGameRomPathForGamelistLookup(gameRomPath, _romRootFolder,
-            ex => Log(UiText.Format("MainForm_Message_127", "gamelist.xml", ex.Message)));
-        if (string.IsNullOrWhiteSpace(gameRelativeRomPath)) return result;
-
-        foreach (var candidate in candidates)
-        {
-            if (!File.Exists(candidate.GamelistPath)) continue;
-            try
-            {
-                var settings = new System.Xml.XmlReaderSettings
-                {
-                    DtdProcessing = System.Xml.DtdProcessing.Prohibit,
-                    XmlResolver = null
-                };
-                using var reader = System.Xml.XmlReader.Create(candidate.GamelistPath, settings);
-                var document = System.Xml.Linq.XDocument.Load(reader);
-                var matchingGame = document.Root?.Elements("game").FirstOrDefault(element =>
-                {
-                    var rom = element.Element("path")?.Value ?? "";
-                    return GamelistWorkspaceService.PathsReferToSameRom(rom, gameRelativeRomPath);
-                });
-                if (matchingGame is not null &&
-                    (string.Equals(matchingGame.Element("gmm_metadata")?.Value, "true", StringComparison.OrdinalIgnoreCase) ||
-                     new[] { "desc", "developer", "publisher", "releasedate", "genre", "players", "rating" }
-                         .Any(field => !string.IsNullOrWhiteSpace(matchingGame.Element(field)?.Value))))
-                    result[candidate.Provider] = BuildGameInfoText(matchingGame, Path.GetFileName(gameRomPath));
-            }
-            catch (Exception ex)
-            {
-                Log(UiText.Format("MainForm_Message_127", candidate.Provider, ex.Message));
-            }
-        }
-        return result;
-    }
-
-    private static string BuildGameInfoText(System.Xml.Linq.XElement element, string fileName)
-    {
-        var ratingText = element.Element("rating")?.Value ?? "";
-        var ratingStars = double.TryParse(ratingText,
-            System.Globalization.NumberStyles.Float,
-            System.Globalization.CultureInfo.InvariantCulture, out var rating)
-            ? Math.Clamp(rating, 0, 1) * 5.0 : 0.0;
-        string Value(string name) => element.Element(name)?.Value ?? "";
-        var text = UiText.Format("MainForm_Message_128", Value("name"), Environment.NewLine, fileName, Environment.NewLine) +
-                   UiText.Format("MainForm_Message_129", Value("releasedate"), Environment.NewLine, Value("developer"), Environment.NewLine) +
-                   UiText.Format("MainForm_Message_130", Value("publisher"), Environment.NewLine, Value("genre"), Environment.NewLine) +
-                   UiText.Format("MainForm_Message_131", ratingStars, Environment.NewLine, Environment.NewLine, Value("desc"));
-        return UiText.Normalize(text);
-    }
 
     private void ShowScrapeText(string title, string content)
     {
