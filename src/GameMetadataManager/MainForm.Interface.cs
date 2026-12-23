@@ -551,7 +551,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = false, Padding = new Padding(0, 3, 0, 0), Margin = Padding.Empty
         };
-        geminiActions.Controls.Add(CreateActionButton(UiText.Get("Button_SaveApiSettings"), async () => await SaveGeminiSettingsAsync()));
+        geminiActions.Controls.Add(CreateActionButton(UiText.Get("Button_SaveApiSettings"), async () => await SaveTranslationSettingsAsync()));
         var geminiNote = new Label
         {
             Dock = DockStyle.Top, AutoSize = true, AutoEllipsis = false, Margin = Padding.Empty,
