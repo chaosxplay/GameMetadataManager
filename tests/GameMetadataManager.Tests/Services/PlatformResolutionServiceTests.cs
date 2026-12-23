@@ -37,7 +37,7 @@ public sealed class PlatformResolutionServiceTests
     [InlineData("fc", "fc")]
     [InlineData("FC", "fc")]
     [InlineData("Nintendo Family Computer / NES", "fc")]
-    [InlineData("PlayStation 2", "ps2")]
+    [InlineData("Sony PlayStation 2", "ps2")]
     public void ResolvePlatformId_ResolvesCanonicalIdsAndDisplayNames(string value, string expected)
     {
         Assert.Equal(expected,
