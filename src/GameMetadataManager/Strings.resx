@@ -1514,4 +1514,12 @@ Content-Type：{1}
   <data name="Baidu_Error_Chunking" xml:space="preserve"><value>请求文本分段失败，无法在百度翻译接口的长度限制内拆分。</value></data>
   <data name="Translation_Log_ProviderSelected" xml:space="preserve"><value>本次翻译使用的服务：{0}。</value></data>
   <data name="Translation_Log_CredentialsVerified" xml:space="preserve"><value>翻译服务凭证已通过加密设置读写验证；未记录凭证内容。</value></data>
+  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>百度 APP ID（通用文本翻译）：</value></data>
+  <data name="Translation_Label_BaiduApiKey" xml:space="preserve"><value>百度 API Key（大模型文本翻译）：</value></data>
+  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>百度 Secret Key（通用/大模型共用）：</value></data>
+  <data name="Translation_Provider_Baidu" xml:space="preserve"><value>百度通用文本翻译</value></data>
+  <data name="Translation_Provider_BaiduLlm" xml:space="preserve"><value>百度大模型文本翻译</value></data>
+  <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>请填写百度大模型文本翻译的 API Key 和 Secret Key，并保存设置。</value></data>
+  <data name="BaiduLlm_Error_Token" xml:space="preserve"><value>获取百度大模型翻译 Access Token 失败（{0}）：{1}</value></data>
+  <data name="BaiduLlm_Error_EmptyToken" xml:space="preserve"><value>百度大模型翻译未返回有效的 Access Token。</value></data>
 </root>
