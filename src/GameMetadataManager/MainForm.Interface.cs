@@ -11,63 +11,43 @@ public sealed partial class MainForm
 {
     private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
 
-    private void BuildInterface()
+    private static void ConfigurePlatformChoiceRendering(ComboBox comboBox)
     {
-        var platformCategories = new[]
+        comboBox.DrawMode = DrawMode.OwnerDrawFixed;
+        comboBox.ItemHeight = Math.Max(comboBox.Font.Height + 4, 20);
+        comboBox.DrawItem += (_, e) =>
         {
-            "PlatformCategory_Arcade",
-            "PlatformCategory_Nintendo",
-            "PlatformCategory_Sega",
-            "PlatformCategory_Sony",
-            "PlatformCategory_Microsoft",
-            "PlatformCategory_OtherConsoles",
-            "PlatformCategory_Computers",
-            "PlatformCategory_OtherEmerging"
-        };
-        var platformsByCategory = PlatformDefinition.All
-            .GroupBy(platform => GetPlatformCategoryKey(platform.Id))
-            .ToDictionary(group => group.Key, group => group
-                .OrderBy(platform => platform.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-                .ToArray(), StringComparer.Ordinal);
-        foreach (var categoryKey in platformCategories)
-        {
-            if (!platformsByCategory.TryGetValue(categoryKey, out var categoryPlatforms) ||
-                categoryPlatforms.Length == 0)
-                continue;
-
-            _platformBox.Items.Add(new PlatformChoice("", UiText.Get(categoryKey), true));
-            foreach (var platform in categoryPlatforms)
-                _platformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
-        }
-        _platformBox.Items.Insert(0, new PlatformChoice("", UiText.Get("Legacy_0533")));
-        _platformBox.DrawMode = DrawMode.OwnerDrawFixed;
-        _platformBox.ItemHeight = Math.Max(_platformBox.Font.Height + 4, 20);
-        _platformBox.DrawItem += (_, e) =>
-        {
-            if (e.Index >= _platformBox.Items.Count) return;
+            if (e.Index >= comboBox.Items.Count) return;
             e.DrawBackground();
             var choice = e.Index >= 0
-                ? _platformBox.Items[e.Index] as PlatformChoice
-                : _platformBox.SelectedItem as PlatformChoice;
+                ? comboBox.Items[e.Index] as PlatformListItem
+                : comboBox.SelectedItem as PlatformListItem;
             if (choice is null) return;
 
             if (choice.IsHeader)
             {
                 using var background = new SolidBrush(Color.FromArgb(235, 239, 244));
                 e.Graphics.FillRectangle(background, e.Bounds);
-                using var headerFont = new Font(_platformBox.Font, FontStyle.Bold);
+                using var headerFont = new Font(comboBox.Font, FontStyle.Bold);
                 TextRenderer.DrawText(e.Graphics, UiText.Normalize(choice.Name), headerFont,
                     e.Bounds, Color.FromArgb(71, 85, 105),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
             else
             {
-                TextRenderer.DrawText(e.Graphics, UiText.Normalize(choice.Name), e.Font ?? _platformBox.Font,
+                TextRenderer.DrawText(e.Graphics, UiText.Normalize(choice.Name), e.Font ?? comboBox.Font,
                     e.Bounds, e.ForeColor,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
             e.DrawFocusRectangle();
         };
+    }
+
+    private void BuildInterface()
+    {
+        _platformBox.Items.AddRange(PlatformListCatalog.Create(
+            UiText.Get, UiText.Get("Legacy_0533")).Cast<object>().ToArray());
+        ConfigurePlatformChoiceRendering(_platformBox);
         _platformBox.SelectedIndex = 0;
         _platformBox.SelectedIndexChanged += async (_, _) =>
         {
@@ -96,13 +76,21 @@ public sealed partial class MainForm
             await ApplySelectedPlatformToGamesAsync();
             RefreshScrapeProviderChoices();
         };
-        foreach (var platform in PlatformDefinition.All)
-            _localizationPlatformBox.Items.Add(new PlatformChoice(platform.Id, platform.DisplayName));
-        _localizationPlatformBox.Items.Insert(0, new PlatformChoice("", UiText.Get("Platform_AutoDetectOrChoose")));
-        _localizationPlatformBox.FormattingEnabled = true;
-        _localizationPlatformBox.Format += (_, e) => { if (e.ListItem is PlatformChoice choice) e.Value = UiText.Normalize(choice.Name); };
+        _localizationPlatformBox.Items.AddRange(PlatformListCatalog.Create(
+            UiText.Get, UiText.Get("Platform_AutoDetectOrChoose")).Cast<object>().ToArray());
+        ConfigurePlatformChoiceRendering(_localizationPlatformBox);
         _localizationPlatformBox.SelectedIndex = 0;
-        _localizationPlatformBox.SelectedIndexChanged += (_, _) => ApplyLocalizationPlatformSelection();
+        _localizationPlatformBox.SelectedIndexChanged += (_, _) =>
+        {
+            if (_localizationPlatformBox.SelectedItem is PlatformListItem { IsHeader: true })
+            {
+                _localizationPlatformBox.SelectedIndex = _lastLocalizationPlatformSelectionIndex;
+                return;
+            }
+
+            _lastLocalizationPlatformSelectionIndex = _localizationPlatformBox.SelectedIndex;
+            ApplyLocalizationPlatformSelection();
+        };
 
         _gamesList.Columns.Add(UiText.Get("Legacy_0534"), 250);
         _gamesList.Columns.Add(UiText.Get("Legacy_0673"), 300);
