@@ -322,7 +322,8 @@ public sealed class ScreenScraperBatchServiceTests
         private int _activeLookups;
         private int _maximumConcurrentLookups;
         private int _resolveSystemIdCalls;
-        private int _lookupCalls;\n        private int _getUserQuotaCalls;
+        private int _lookupCalls;
+        private int _getUserQuotaCalls;
 
         public FakeScreenScraperClient(AppSettings settings)
             : base(new HttpClient(new NoNetworkHandler()), settings) { }
@@ -330,7 +331,8 @@ public sealed class ScreenScraperBatchServiceTests
         public ScreenScraperQuota Quota { get; init; } = new(0, 20000, 100, 0, 0, 1);
         public Func<GameMetadata, Task<ScreenScraperLookupResult>>? Lookup { get; init; }
         public int ResolveSystemIdCalls => Volatile.Read(ref _resolveSystemIdCalls);
-        public int LookupCalls => Volatile.Read(ref _lookupCalls);\n        public int GetUserQuotaCalls => Volatile.Read(ref _getUserQuotaCalls);
+        public int LookupCalls => Volatile.Read(ref _lookupCalls);
+        public int GetUserQuotaCalls => Volatile.Read(ref _getUserQuotaCalls);
         public int MaximumConcurrentLookups => Volatile.Read(ref _maximumConcurrentLookups);
 
         public override void ConfigureRequestRate(int maxRequestsPerMinute) { }
