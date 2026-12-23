@@ -174,7 +174,17 @@ public sealed partial class MainForm
             return;
         }
         var settings = await _settingsStore.LoadAsync();
-        var targetLanguage = _translationLanguageBox.SelectedItem?.ToString() ?? UiText.Get("Legacy_0550");
+        var targetLanguageIndex = settings.TranslationTargetLanguage switch
+        {
+            "zh-TW" => 1, "en" => 2, "ja" => 3, "ko" => 4,
+            "es" => 5, "fr" => 6, "de" => 7, "pt" => 8, "ru" => 9,
+            "ar" => 10, "hi" => 11, "th" => 12, "vi" => 13, "id" => 14,
+            "tr" => 15, "it" => 16, "nl" => 17, "pl" => 18, "uk" => 19,
+            "sv" => 20, "el" => 21, "he" => 22, _ => 0
+        };
+        var targetLanguage = _translationLanguageBox.Items.Count > targetLanguageIndex
+            ? _translationLanguageBox.Items[targetLanguageIndex]?.ToString() ?? UiText.Get("Legacy_0550")
+            : UiText.Get("Legacy_0550");
         var targets = DescriptionTranslationService.GetGamesNeedingTranslation(
             _games, settings.TranslationTargetLanguage);
         if (targets.Count == 0)
