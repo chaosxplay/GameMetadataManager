@@ -14,7 +14,8 @@ public sealed class ScreenScraperLibraryLookupService
         AppSettings settings,
         Func<GameMetadata, string> getPlatformId,
         Action<GameMetadata, ScreenScraperGame, string, AppSettings> applyResult,
-        Action<int, int, string> reportProgress,
+        Action<int, int, string> reportStatus,
+        Action<int, int> reportCompleted,
         Action<string> log,
         CancellationToken cancellationToken)
     {
@@ -22,7 +23,8 @@ public sealed class ScreenScraperLibraryLookupService
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(getPlatformId);
         ArgumentNullException.ThrowIfNull(applyResult);
-        ArgumentNullException.ThrowIfNull(reportProgress);
+        ArgumentNullException.ThrowIfNull(reportStatus);
+        ArgumentNullException.ThrowIfNull(reportCompleted);
         ArgumentNullException.ThrowIfNull(log);
 
         var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -85,7 +87,7 @@ public sealed class ScreenScraperLibraryLookupService
                         }
                     }
 
-                    reportProgress(index + 1, games.Count, game.Name);
+                    reportStatus(index + 1, games.Count, game.Name);
                     var lookup = await client.LookupGameDetailedAsync(
                         settings.ApiCredentials, game, systemId, cancellationToken);
                     var result = lookup.Game;
@@ -128,7 +130,7 @@ public sealed class ScreenScraperLibraryLookupService
                 }
                 finally
                 {
-                    reportProgress(index + 1, games.Count, game.Name);
+                    reportCompleted(index + 1, games.Count);
                 }
 
                 if (index + 1 < games.Count)
