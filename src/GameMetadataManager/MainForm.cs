@@ -17,7 +17,7 @@ public sealed class MainForm : Form
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
-    private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService = new();
+    private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService;
     private readonly ProviderWorkspaceService _providerWorkspaceService;
     private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
     private readonly WebView2VideoPlayer _videoPlayer = new() { Dock = DockStyle.Fill };
