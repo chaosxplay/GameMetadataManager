@@ -18,6 +18,7 @@ public sealed class MainForm : Form
     private readonly ScreenScraperLibraryLookupService _screenScraperLibraryLookupService = new();
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
+    private readonly PcStoreLookupService _pcStoreLookupService;
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
     private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService;
     private readonly SupplementalCandidatePreviewService _supplementalCandidatePreviewService;
@@ -109,6 +110,7 @@ public sealed class MainForm : Form
             Log,
             (game, provider) => _manualReviewSelections.TryGetValue(
                 BuildManualReviewKey(game.Id, provider), out var selectedId) ? selectedId : null);
+        _pcStoreLookupService = new PcStoreLookupService(_providerCandidateMatchingService);
         _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
         _supplementalCandidateSearchService = new SupplementalCandidateSearchService();
         _supplementalCandidatePreviewService = new SupplementalCandidatePreviewService(Log);
@@ -2993,6 +2995,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (_manualReviewSearchTerms.TryGetValue(
                 BuildManualReviewKey(original.Id, provider), out var manualSearchTerm))
             searchTerm = manualSearchTerm;
+        if (provider is "GOG" or "Steam" or "SteamGridDB")
+        {
+            var hasManualSelection = _manualReviewSelections.ContainsKey(
+                BuildManualReviewKey(original.Id, provider));
+            return await _pcStoreLookupService.LookupAsync(
+                provider, original, searchTerm, platformId, settings, pcStore, hasManualSelection,
+                (candidates, term, candidateProvider, terms, sourceGame) =>
+                    SelectExternalCandidate(candidates, term, candidateProvider, terms, sourceGame),
+                Log, cancellationToken);
+        }
+
 
         if (provider == "LaunchBox")
         {
@@ -3054,101 +3067,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             }
             Log(UiText.Format("MainForm_Message_097", searchTerm, platformId, detail.MatchMethod, detail.MatchedTitle, detail.Name, detail.MatchScore, detail.RunnerUpScore));
             return LaunchBoxResultMapper.ToScrapeResult(detail);
-        }
-
-        if (provider == "GOG")
-        {
-            var client = pcStore;
-            if (client is null) return null;
-            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => client.SearchGogAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
-            if (candidates.Count == 0)
-            {
-                return null;
-            }
-            var selected = SelectExternalCandidate(candidates.Select(candidate =>
-                new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
-                searchTerm, provider,
-                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
-            if (selected is null) return null;
-            var detail = await client.GetGogGameAsync(selected.Id, cancellationToken);
-            if (detail is null) return null;
-            return ExternalProviderResultMapper.FromPcStore(detail);
-        }
-
-        if (provider == "Steam")
-        {
-            var client = pcStore;
-            if (client is null) return null;
-            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => client.SearchSteamAsync(term, token), candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
-            if (candidates.Count == 0)
-            {
-                return null;
-            }
-            var selected = SelectExternalCandidate(candidates.Select(candidate =>
-                new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], [])).ToArray(),
-                searchTerm, provider,
-                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
-            if (selected is null) return null;
-            var detail = await client.GetSteamGameAsync(selected.Id, cancellationToken);
-            if (detail is null) return null;
-            return ExternalProviderResultMapper.FromPcStore(detail);
-        }
-
-        if (provider == "SteamGridDB")
-        {
-            var client = pcStore;
-            if (client is null) return null;
-            var apiKey = settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var savedKey)
-                ? savedKey : "";
-            var categories = settings.SourceMediaCategories.TryGetValue(provider, out var selectedCategories)
-                ? selectedCategories : new List<string> { "image", "fanart", "wheel", "marquee" };
-            var steamGridSearchTitle = searchTerm;
-            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
-            {
-                // Arcade ROM filenames are MAME short names. Resolve them from
-                // the embedded offline index before querying SteamGridDB.
-                if (MameMachineIndex.TryResolveTitle(original.FileName, out var mameTitle))
-                {
-                    steamGridSearchTitle = mameTitle;
-                    Log(UiText.Format("MainForm_Message_098", searchTerm, steamGridSearchTitle, MameMachineIndex.Version));
-                }
-                else
-                {
-                    Log(UiText.Format("MainForm_Message_099", searchTerm));
-                }
-            }
-
-            var titleCandidates = GameNameMatcher.BuildSearchTerms(
-                original, steamGridSearchTitle, platformId);
-            var candidates = await SearchProviderCandidatesAsync(original, steamGridSearchTitle, platformId,
-                (term, token) => client.SearchSteamGridGamesAsync(term, apiKey, token),
-                candidate => candidate.Id, candidate => candidate.Name, cancellationToken);
-            var relevantCandidates = _manualReviewSelections.ContainsKey(
-                    BuildManualReviewKey(original.Id, provider))
-                ? candidates
-                : candidates.Where(candidate =>
-                    GameNameMatcher.IsPlausibleCandidate(
-                        titleCandidates, steamGridSearchTitle, candidate.Name, [candidate.Name])).ToArray();
-            if (relevantCandidates.Count == 0)
-            {
-                return null;
-            }
-
-            // Candidate retrieval is provider-specific; candidate relevance,
-            // scoring, automatic matching, and manual selection use shared logic.
-            var selected = SelectExternalCandidate(relevantCandidates.Select(candidate =>
-                new ScreenScraperGame(candidate.Id, candidate.Name, "", "", "", "", "", "", "", [], []))
-                .ToArray(), steamGridSearchTitle, provider, titleCandidates, original);
-            if (selected is null) return null;
-
-            var media = await client.GetSteamGridMediaByGameIdAsync(
-                selected.Id, apiKey, categories, cancellationToken);
-            if (media.Count == 0) return null;
-            if (!selected.Name.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
-                Log(UiText.Format("MainForm_Message_100", steamGridSearchTitle, selected.Name));
-            return ArtworkSourceResultMapper.FromSteamGridDb(original, selected.Name, media);
         }
 
         if (provider == "GitHub Raw")
