@@ -11,6 +11,8 @@ public sealed partial class MainForm
     private readonly LocalizedLabel _localizationPathLabel = new() { AutoEllipsis = true };
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private CancellationTokenSource? _translationCancellation;
+    private int _lastLocalizationPlatformSelectionIndex;
+    private bool _isRestoringLocalizationPlatformSelection;
 
     private void SetLocalizationPlatform(string? platformId)
     {
@@ -19,7 +21,7 @@ public sealed partial class MainForm
         {
             for (var i = 1; i < _localizationPlatformBox.Items.Count; i++)
             {
-                if (_localizationPlatformBox.Items[i] is PlatformChoice choice &&
+                if (_localizationPlatformBox.Items[i] is PlatformListItem choice &&
                     choice.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase))
                 {
                     index = i;
@@ -32,7 +34,7 @@ public sealed partial class MainForm
 
     private void ApplyLocalizationPlatformSelection()
     {
-        if (_localizationPlatformBox.SelectedItem is not PlatformChoice selected ||
+        if (_localizationPlatformBox.SelectedItem is not PlatformListItem selected ||
             string.IsNullOrWhiteSpace(selected.Id) || _games.Count == 0)
             return;
 

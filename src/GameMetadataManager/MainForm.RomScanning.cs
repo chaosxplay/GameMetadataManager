@@ -64,10 +64,10 @@ public sealed partial class MainForm
 
             _directoryScrapePlatformId = result.DirectoryPlatformId;
             if (result.IsArcadeRomFolder ||
-                _platformBox.SelectedItem is not PlatformChoice currentPlatform ||
+                _platformBox.SelectedItem is not PlatformListItem currentPlatform ||
                 string.IsNullOrWhiteSpace(currentPlatform.Id))
             {
-                var detectedChoice = _platformBox.Items.Cast<PlatformChoice>()
+                var detectedChoice = _platformBox.Items.Cast<PlatformListItem>()
                     .FirstOrDefault(choice => choice.Id.Equals(
                         _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
                 _platformBox.SelectedItem = detectedChoice ?? _platformBox.Items[0];

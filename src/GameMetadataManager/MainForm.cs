@@ -241,8 +241,4 @@ public sealed partial class MainForm : Form
     private static string GetPlatformCategoryKey(string platformId) =>
         PlatformResolutionService.GetPlatformCategoryKey(platformId);
 
-    private sealed record PlatformChoice(string Id, string Name, bool IsHeader = false)
-    {
-        public override string ToString() => Name;
-    }
 }
