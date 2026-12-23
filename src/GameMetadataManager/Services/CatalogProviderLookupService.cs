@@ -78,7 +78,7 @@ public sealed class CatalogProviderLookupService
         if (selected is null) return null;
 
         var detail = candidates.FirstOrDefault(game =>
-            game.Id.Equals(selected.Id, StringComparison.OrdinalIgnoreCase));
+            game.Id == selected.Id);
         return detail is null ? null : ExternalProviderResultMapper.FromIgdb(detail);
     }
 
