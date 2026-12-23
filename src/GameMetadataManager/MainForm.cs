@@ -19,6 +19,7 @@ public sealed class MainForm : Form
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly CatalogProviderLookupService _catalogProviderLookupService;
+    private readonly ExternalProviderLookupService _externalProviderLookupService;
     private readonly PcStoreLookupService _pcStoreLookupService;
     private readonly LaunchBoxLookupService _launchBoxLookupService = new();
     private readonly ArtworkSourceLookupService _artworkSourceLookupService = new();
@@ -124,6 +125,9 @@ public sealed class MainForm : Form
         _pcStoreLookupService = new PcStoreLookupService(_providerCandidateMatchingService);
         _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
         _theGamesDbLookupService = new TheGamesDbLookupService(_theGamesDbCandidateSearchService);
+        _externalProviderLookupService = new ExternalProviderLookupService(
+            _launchBoxLookupService, _theGamesDbLookupService, _artworkSourceLookupService,
+            _pcStoreLookupService, _catalogProviderLookupService);
         _supplementalCandidateSearchService = new SupplementalCandidateSearchService();
         _supplementalCandidatePreviewService = new SupplementalCandidatePreviewService(Log);
         _gameInfoDiscoveryService = new GameInfoDiscoveryService(
@@ -2909,66 +2913,23 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
-    private async Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(
+    private Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(
         string provider, string platformId, string searchTerm, GameMetadata original,
         AppSettings settings, TheGamesDbClient? tgdb, ArcadeDbClient? arcade,
-        IgdbClient? igdb, MobyGamesClient? moby, PcStoreClient? pcStore, LaunchBoxClient? launchBox, HttpClient mediaHttp,
+        IgdbClient? igdb, MobyGamesClient? moby, PcStoreClient? pcStore,
+        LaunchBoxClient? launchBox, HttpClient mediaHttp,
         CancellationToken cancellationToken)
     {
-        if (_manualReviewSearchTerms.TryGetValue(
-                BuildManualReviewKey(original.Id, provider), out var manualSearchTerm))
-            searchTerm = manualSearchTerm;
-        if (provider == "LaunchBox")
-        {
-            var hasManualSearchTerm = _manualReviewSearchTerms.ContainsKey(
-                BuildManualReviewKey(original.Id, provider));
-            return await _launchBoxLookupService.LookupAsync(
-                original, searchTerm, platformId, launchBox, mediaHttp,
-                hasManualSearchTerm, Log, cancellationToken);
-        }
+        var reviewKey = BuildManualReviewKey(original.Id, provider);
+        var hasManualSearchTerm = _manualReviewSearchTerms.TryGetValue(
+            reviewKey, out var manualSearchTerm);
+        var hasManualSelection = _manualReviewSelections.ContainsKey(reviewKey);
 
-        if (provider == "TheGamesDB")
-        {
-            var includeAllCandidates = _manualReviewSelections.ContainsKey(
-                BuildManualReviewKey(original.Id, provider));
-            return await _theGamesDbLookupService.LookupAsync(
-                original, searchTerm, platformId, settings, tgdb, includeAllCandidates,
-                (candidates, term, candidateProvider, terms, sourceGame) =>
-                    SelectExternalCandidate(candidates, term, candidateProvider, terms, sourceGame),
-                cancellationToken);
-        }
-
-        if (provider is "GitHub Raw" or "GameTDB")
-            return await _artworkSourceLookupService.LookupAsync(
-                provider, original, settings, mediaHttp, Log, cancellationToken);
-
-        if (provider is "GOG" or "Steam" or "SteamGridDB")
-        {
-            var hasManualSelection = _manualReviewSelections.ContainsKey(
-                BuildManualReviewKey(original.Id, provider));
-            return await _pcStoreLookupService.LookupAsync(
-                provider, original, searchTerm, platformId, settings, pcStore, hasManualSelection,
-                (candidates, term, candidateProvider, terms, sourceGame) =>
-                    SelectExternalCandidate(candidates, term, candidateProvider, terms, sourceGame),
-                Log, cancellationToken);
-        }
-
-
-        if (provider == "ArcadeDB")
-            return await _catalogProviderLookupService.LookupArcadeDbAsync(
-                original, platformId, searchTerm,
-                _manualReviewSearchTerms.ContainsKey(BuildManualReviewKey(original.Id, provider)),
-                settings, arcade, Log, cancellationToken);
-
-        if (provider == "IGDB")
-            return await _catalogProviderLookupService.LookupIgdbAsync(
-                original, searchTerm, platformId, igdb, SelectExternalCandidate, cancellationToken);
-
-        if (provider == "MobyGames")
-            return await _catalogProviderLookupService.LookupMobyGamesAsync(
-                original, searchTerm, platformId, moby, SelectExternalCandidate, cancellationToken);
-
-        throw new NotSupportedException(UiText.Format("MainForm_Message_102", provider));
+        return _externalProviderLookupService.LookupAsync(
+            provider, platformId, searchTerm, original, settings,
+            tgdb, arcade, igdb, moby, pcStore, launchBox, mediaHttp,
+            hasManualSearchTerm, manualSearchTerm, hasManualSelection,
+            SelectExternalCandidate, Log, cancellationToken);
     }
 
     private ScreenScraperGame? SelectExternalCandidate(
