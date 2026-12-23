@@ -227,6 +227,51 @@ public sealed class SettingsStoreTests
         Assert.Equal("ScreenScraper", loaded.LastSelectedMetadataSource);
     }
 
+    [Fact]
+    public async Task SaveLastRomFolderAsync_PreservesExistingSettingsAndPlatformWhenPlatformIsOmitted()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "gui-settings.json");
+        var store = new SettingsStore(path);
+        var romFolder = Path.Combine(temp.Path, "roms", "arcade");
+
+        await store.SaveAsync(new AppSettings
+        {
+            UiLanguage = "en",
+            TranslationTargetLanguage = "ja",
+            LastPlatformId = "arcade",
+            ProxyType = "SOCKS5",
+            ProxyAddress = "proxy.example.test",
+            ProxyPort = 1080
+        });
+
+        await store.SaveLastRomFolderAsync(romFolder);
+        var loaded = await store.LoadAsync();
+
+        Assert.Equal(Path.GetFullPath(romFolder), loaded.LastRomFolder);
+        Assert.Equal("arcade", loaded.LastPlatformId);
+        Assert.Equal("en", loaded.UiLanguage);
+        Assert.Equal("ja", loaded.TranslationTargetLanguage);
+        Assert.Equal("SOCKS5", loaded.ProxyType);
+        Assert.Equal("proxy.example.test", loaded.ProxyAddress);
+        Assert.Equal(1080, loaded.ProxyPort);
+    }
+
+    [Fact]
+    public async Task SaveLastRomFolderAsync_RejectsNonObjectRootWithoutChangingOriginalFile()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "gui-settings.json");
+        const string invalidRoot = "[]";
+        await File.WriteAllTextAsync(path, invalidRoot);
+        var store = new SettingsStore(path);
+
+        await Assert.ThrowsAsync<InvalidDataException>(
+            () => store.SaveLastRomFolderAsync(Path.Combine(temp.Path, "roms")));
+
+        Assert.Equal(invalidRoot, await File.ReadAllTextAsync(path));
+    }
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(
