@@ -48,7 +48,10 @@ public sealed class SettingsStore
             var json = await File.ReadAllTextAsync(_path);
             var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             settings.UiLanguage = settings.UiLanguage is "zh-TW" or "en" ? settings.UiLanguage : "zh-CN";
-            settings.TranslationTargetLanguage = settings.TranslationTargetLanguage is "zh-TW" or "en" or "ja" or "ko"
+            settings.TranslationTargetLanguage = settings.TranslationTargetLanguage is
+                "zh-TW" or "en" or "ja" or "ko" or "es" or "fr" or "de" or "pt" or "ru" or
+                "ar" or "hi" or "th" or "vi" or "id" or "tr" or "it" or "nl" or "pl" or
+                "uk" or "sv" or "el" or "he"
                 ? settings.TranslationTargetLanguage : "zh-CN";
             settings.ApiCredentials ??= new Dictionary<string, string>();
             settings.SourceMediaCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
