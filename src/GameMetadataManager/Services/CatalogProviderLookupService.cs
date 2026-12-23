@@ -77,7 +77,7 @@ public sealed class CatalogProviderLookupService
             GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
         if (selected is null) return null;
 
-        var detail = candidates.FirstOrDefault(game =>
+        var detail = candidates.First(game =>
             game.Id == selected.Id);
         return detail is null ? null : ExternalProviderResultMapper.FromIgdb(detail);
     }
@@ -101,8 +101,8 @@ public sealed class CatalogProviderLookupService
             GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
         if (selected is null) return null;
 
-        var detail = candidates.FirstOrDefault(game =>
-            game.Id.Equals(selected.Id, StringComparison.OrdinalIgnoreCase));
+        var detail = candidates.First(game =>
+            game.Id == selected.Id);
         return detail is null ? null : ExternalProviderResultMapper.FromIgdb(detail);
     }
 
@@ -130,8 +130,8 @@ public sealed class CatalogProviderLookupService
             GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
         if (selected is null) return null;
 
-        var candidate = candidates.FirstOrDefault(game =>
-            game.Id.Equals(selected.Id, StringComparison.OrdinalIgnoreCase));
+        var candidate = candidates.First(game =>
+            game.Id == selected.Id);
         if (candidate is null) return null;
         var candidatePlatform = candidate.Platforms.FirstOrDefault();
         var detail = await client.GetGameAsync(
