@@ -81,7 +81,7 @@ public sealed class GamelistImportServiceTests
 
         var game = Assert.Single(loaded);
         Assert.Equal("CPS2 game", game.Name);
-        Assert.Equal("", game.PlatformId);
+        Assert.Equal("unknown", game.PlatformId);
         Assert.Equal("", game.ScreenScraperGameId);
         Assert.Equal("", game.ScreenScraperSystemId);
         Assert.Equal("", game.Source);
@@ -123,7 +123,7 @@ public sealed class GamelistImportServiceTests
 
         var game = Assert.Single(loaded);
         Assert.Equal("Imported game", game.Name);
-        Assert.Equal("", game.PlatformId);
+        Assert.Equal("unknown", game.PlatformId);
         Assert.Equal("", game.ScreenScraperGameId);
         Assert.Equal("", game.ScreenScraperSystemId);
         Assert.Equal("", game.Source);
