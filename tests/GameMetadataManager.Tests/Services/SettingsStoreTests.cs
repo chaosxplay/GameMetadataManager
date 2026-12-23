@@ -108,6 +108,42 @@ public sealed class SettingsStoreTests
             document.RootElement.GetProperty("EncryptedApiCredentials").GetString()));
     }
 
+    [Theory]
+    [InlineData("zh-CN")]
+    [InlineData("zh-TW")]
+    [InlineData("en")]
+    [InlineData("ja")]
+    [InlineData("ko")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("de")]
+    [InlineData("pt")]
+    [InlineData("ru")]
+    [InlineData("ar")]
+    [InlineData("hi")]
+    [InlineData("th")]
+    [InlineData("vi")]
+    [InlineData("id")]
+    [InlineData("tr")]
+    [InlineData("it")]
+    [InlineData("nl")]
+    [InlineData("pl")]
+    [InlineData("uk")]
+    [InlineData("sv")]
+    [InlineData("el")]
+    [InlineData("he")]
+    public async Task LoadAsync_PreservesEveryAvailableTranslationLanguage(string language)
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "gui-settings.json");
+        await File.WriteAllTextAsync(path,
+            System.Text.Json.JsonSerializer.Serialize(new { TranslationTargetLanguage = language }));
+
+        var loaded = await new SettingsStore(path).LoadAsync();
+
+        Assert.Equal(language, loaded.TranslationTargetLanguage);
+    }
+
     [Fact]
     public async Task LoadAsync_ClearsCredentialsWhenProtectedPayloadIsInvalid()
     {
