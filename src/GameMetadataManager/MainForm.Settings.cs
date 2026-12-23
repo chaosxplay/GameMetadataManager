@@ -187,12 +187,17 @@ public sealed partial class MainForm
         _networkProxyPassword.Text = settings.ProxyPassword;
         var translationProvider = settings.ApiCredentials.TryGetValue("Translation.Provider", out var configuredTranslationProvider)
             ? configuredTranslationProvider : "Gemini";
-        _translationProviderBox.SelectedItem = translationProvider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
-            ? "Baidu" : "Gemini";
+        _translationProviderBox.SelectedItem = translationProvider.Equals("BaiduLlm", StringComparison.OrdinalIgnoreCase)
+            ? "BaiduLlm"
+            : translationProvider.Equals("BaiduGeneral", StringComparison.OrdinalIgnoreCase) ||
+              translationProvider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
+                ? "BaiduGeneral" : "Gemini";
         if (settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var geminiKey))
             _geminiKeyBox.Text = geminiKey;
         if (settings.ApiCredentials.TryGetValue("Baidu.AppId", out var baiduAppId))
             _baiduAppIdBox.Text = baiduAppId;
+        if (settings.ApiCredentials.TryGetValue("Baidu.ApiKey", out var baiduApiKey))
+            _baiduApiKeyBox.Text = baiduApiKey;
         if (settings.ApiCredentials.TryGetValue("Baidu.Secret", out var baiduSecret))
             _baiduSecretBox.Text = baiduSecret;
         if (!string.IsNullOrEmpty(settings.LastPlatformId))
