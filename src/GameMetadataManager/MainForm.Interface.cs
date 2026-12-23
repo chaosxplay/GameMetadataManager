@@ -494,7 +494,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             Dock = DockStyle.Top, Height = 176, ColumnCount = 2, RowCount = 4,
             Padding = new Padding(2, 0, 2, 0), Margin = Padding.Empty
         };
-        geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
+        geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         for (var i = 0; i < 4; i++)
             geminiFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
@@ -525,7 +525,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             geminiFields.Controls.Add(control, 1, row);
         }
         AddTranslationField("Translation_Label_Provider", _translationProviderBox, 0);
-        AddTranslationField("Legacy_0686", _geminiKeyBox, 1);
+        AddTranslationField("Translation_Label_GeminiApiKey", _geminiKeyBox, 1);
         AddTranslationField("Translation_Label_BaiduAppId", _baiduAppIdBox, 2);
         AddTranslationField("Translation_Label_BaiduSecret", _baiduSecretBox, 3);
 
