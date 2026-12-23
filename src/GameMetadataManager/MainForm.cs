@@ -20,6 +20,7 @@ public sealed class MainForm : Form
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly PcStoreLookupService _pcStoreLookupService;
     private readonly LaunchBoxLookupService _launchBoxLookupService = new();
+    private readonly ArtworkSourceLookupService _artworkSourceLookupService = new();
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
     private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService;
     private readonly SupplementalCandidatePreviewService _supplementalCandidatePreviewService;
@@ -3005,6 +3006,10 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 hasManualSearchTerm, Log, cancellationToken);
         }
 
+        if (provider is "GitHub Raw" or "GameTDB")
+            return await _artworkSourceLookupService.LookupAsync(
+                provider, original, settings, mediaHttp, Log, cancellationToken);
+
         if (provider is "GOG" or "Steam" or "SteamGridDB")
         {
             var hasManualSelection = _manualReviewSelections.ContainsKey(
@@ -3016,25 +3021,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Log, cancellationToken);
         }
 
-
-        if (provider == "GitHub Raw")
-        {
-            var categories = settings.SourceMediaCategories.TryGetValue(provider, out var savedCategories)
-                ? savedCategories
-                : new List<string> { "image", "screenshot", "titlescreen" };
-            var media = await ArtworkSourceClient.GetLibretroMediaUrlsAsync(
-                original, categories, mediaHttp, cancellationToken);
-            if (media.Count == 0) return null;
-            return ArtworkSourceResultMapper.FromGitHubRaw(original, media);
-        }
-
-        if (provider == "GameTDB")
-        {
-            var url = await ArtworkSourceClient.GetGameTdbCoverUrlAsync(
-                original, mediaHttp, cancellationToken, message => Log(message));
-            if (string.IsNullOrWhiteSpace(url)) return null;
-            return ArtworkSourceResultMapper.FromGameTdb(original, url);
-        }
 
         if (provider == "TheGamesDB")
         {
