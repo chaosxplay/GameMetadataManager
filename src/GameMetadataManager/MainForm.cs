@@ -15,6 +15,7 @@ public sealed class MainForm : Form
     private readonly RomScanner _scanner = new();
     private readonly MediaDownloadService _mediaDownloadService;
     private readonly ScreenScraperBatchService _screenScraperBatchService;
+    private readonly ScreenScraperLibraryLookupService _screenScraperLibraryLookupService = new();
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
@@ -2521,9 +2522,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         using var batchCancellation = new CancellationTokenSource();
         _batchLookupCancellation = batchCancellation;
 
-        var systemIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var platformResolutionErrors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var delayMilliseconds = 6000;
         var succeeded = 0;
         var notFound = 0;
         var failed = new List<string>();
@@ -2538,105 +2536,22 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             var settings = await _settingsStore.LoadAsync();
-            using var client = new ScreenScraperClient(settings);
-            ScreenScraperQuota? quota = null;
-            if (HasScreenScraperMemberAccount(settings))
-            {
-                quota = await client.GetUserQuotaAsync(settings.ApiCredentials, batchCancellation.Token);
-                client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
-                if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
-                    throw new InvalidOperationException(
-                        UiText.Format("MainForm_Message_060", quota.RequestsToday, quota.MaxRequestsPerDay));
-                if (quota.MaxFailedRequestsPerDay > 0 &&
-                    quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
-                    throw new InvalidOperationException(
-                        UiText.Format("MainForm_Message_061", quota.FailedRequestsToday, quota.MaxFailedRequestsPerDay));
-                if (quota.MaxRequestsPerMinute > 0)
-                    delayMilliseconds = Math.Max(1200,
-                        (int)Math.Ceiling(60000d / quota.MaxRequestsPerMinute) + 250);
-            }
-            else
-            {
-                client.ConfigureRequestRate(0);
-                Log(UiText.Get("Legacy_0425"));
-            }
-
-            for (var index = 0; index < pending.Count; index++)
-            {
-                var game = pending[index];
-                try
-                {
-                    if (!File.Exists(game.RomPath))
-                        throw new FileNotFoundException(UiText.Get("Error_RomFileNotFound"), game.RomPath);
-
-                    if (!systemIds.TryGetValue(GetScrapePlatformId(game), out var systemId))
-                    {
-                        if (platformResolutionErrors.TryGetValue(GetScrapePlatformId(game), out var previousError))
-                            throw new InvalidOperationException(previousError);
-
-                        try
-                        {
-                            systemId = await client.ResolveSystemIdAsync(
-                                GetScrapePlatformId(game), settings.ApiCredentials, batchCancellation.Token);
-                            systemIds.Add(GetScrapePlatformId(game), systemId);
-                        }
-                        catch (Exception ex) when (ex is not OperationCanceledException)
-                        {
-                            platformResolutionErrors[GetScrapePlatformId(game)] = ex.Message;
-                            throw;
-                        }
-                    }
-
-                    _statusLabel.Text = UiText.Format("MainForm_Message_062", index + 1, pending.Count, game.Name);
-                    var lookup = await client.LookupGameDetailedAsync(settings.ApiCredentials, game, systemId, batchCancellation.Token);
-                    var result = lookup.Game;
-                    if (result is null)
-                    {
-                        notFound++;
-                        Log(UiText.Format("MainForm_Message_063", game.Name, GetScrapePlatformId(game)));
-                    }
-                    else
-                    {
-                        Log(UiText.Format("MainForm_Message_064", game.Name, GetScrapePlatformId(game), result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
-                        ApplyScreenScraperResult(game, result, systemId, settings);
-                        succeeded++;
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (ScreenScraperQuotaException ex)
-                {
-                    failed.Add($"{game.Name}：{ex.Message}");
-                    stoppedByQuota = true;
-                    break;
-                }
-                catch (HttpRequestException ex) when (ex.StatusCode is
-                    System.Net.HttpStatusCode.TooManyRequests or
-                    (System.Net.HttpStatusCode)430 or
-                    (System.Net.HttpStatusCode)431)
-                {
-                    failed.Add($"{game.Name}：{ex.Message}");
-                    stoppedByQuota = true;
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    failed.Add($"{game.Name}：{ex.Message}");
-                }
-                finally
-                {
-                    _progressBar.Value = Math.Min(_progressBar.Maximum, index + 1);
-                }
-
-                if (index + 1 < pending.Count)
-                    await Task.Delay(TimeSpan.FromMilliseconds(delayMilliseconds), batchCancellation.Token);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            failed.Add(UiText.Get("Legacy_0426"));
+            var result = await _screenScraperLibraryLookupService.LookupAllAsync(
+                pending,
+                settings,
+                GetScrapePlatformId,
+                (game, scrapeResult, systemId, currentSettings) =>
+                    ApplyScreenScraperResult(game, scrapeResult, systemId, currentSettings),
+                (index, total, gameName) =>
+                    _statusLabel.Text = UiText.Format("MainForm_Message_062", index, total, gameName),
+                (index, total) =>
+                    _progressBar.Value = Math.Min(_progressBar.Maximum, index),
+                Log,
+                batchCancellation.Token);
+            succeeded = result.Succeeded;
+            notFound = result.NotFound;
+            failed.AddRange(result.Failures);
+            stoppedByQuota = result.StoppedByQuota;
         }
         catch (Exception ex)
         {
