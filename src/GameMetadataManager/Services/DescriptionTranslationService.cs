@@ -52,18 +52,31 @@ public sealed class DescriptionTranslationService
             ? configuredProvider : "Gemini";
         GeminiTranslationClient? geminiClient = null;
         BaiduTranslationClient? baiduClient = null;
+        BaiduLlmTranslationClient? baiduLlmClient = null;
         string? geminiApiKey = null;
         string? geminiModel = null;
         string? baiduAppId = null;
+        string? baiduApiKey = null;
         string? baiduSecret = null;
+        var useBaiduGeneral = provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase) ||
+            provider.Equals("BaiduGeneral", StringComparison.OrdinalIgnoreCase);
+        var useBaiduLlm = provider.Equals("BaiduLlm", StringComparison.OrdinalIgnoreCase);
 
-        if (provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase))
+        if (useBaiduGeneral)
         {
             settings.ApiCredentials.TryGetValue("Baidu.AppId", out baiduAppId);
             settings.ApiCredentials.TryGetValue("Baidu.Secret", out baiduSecret);
             if (string.IsNullOrWhiteSpace(baiduAppId) || string.IsNullOrWhiteSpace(baiduSecret))
                 throw new InvalidOperationException(UiText.Get("Baidu_Error_MissingCredentials"));
             baiduClient = new BaiduTranslationClient(settings);
+        }
+        else if (useBaiduLlm)
+        {
+            settings.ApiCredentials.TryGetValue("Baidu.ApiKey", out baiduApiKey);
+            settings.ApiCredentials.TryGetValue("Baidu.Secret", out baiduSecret);
+            if (string.IsNullOrWhiteSpace(baiduApiKey) || string.IsNullOrWhiteSpace(baiduSecret))
+                throw new InvalidOperationException(UiText.Get("BaiduLlm_Error_MissingCredentials"));
+            baiduLlmClient = new BaiduLlmTranslationClient(settings);
         }
         else
         {
@@ -75,7 +88,7 @@ public sealed class DescriptionTranslationService
             geminiClient = new GeminiTranslationClient(settings);
         }
 
-        using var clientLifetime = new TranslationClientLifetime(geminiClient, baiduClient);
+        using var clientLifetime = new TranslationClientLifetime(geminiClient, baiduClient, baiduLlmClient);
         var translated = 0;
         for (var index = 0; index < games.Count; index++)
         {
@@ -84,11 +97,14 @@ public sealed class DescriptionTranslationService
             reportProgress(index + 1, games.Count, game.Name);
             try
             {
-                game.Description = provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
+                game.Description = useBaiduGeneral
                     ? await baiduClient!.TranslateDescriptionAsync(
                         baiduAppId!, baiduSecret!, game.Description, targetLanguageCode, cancellationToken)
-                    : await geminiClient!.TranslateDescriptionAsync(
-                        geminiApiKey!, geminiModel!, game.Name, game.Description, targetLanguage, cancellationToken);
+                    : useBaiduLlm
+                        ? await baiduLlmClient!.TranslateDescriptionAsync(
+                            baiduApiKey!, baiduSecret!, game.Description, targetLanguageCode, cancellationToken)
+                        : await geminiClient!.TranslateDescriptionAsync(
+                            geminiApiKey!, geminiModel!, game.Name, game.Description, targetLanguage, cancellationToken);
                 game.HasLocalizedDescription = true;
                 translated++;
                 reportTranslated(game.Name);
@@ -110,12 +126,14 @@ public sealed class DescriptionTranslationService
     }
 
     private sealed class TranslationClientLifetime(
-        GeminiTranslationClient? geminiClient, BaiduTranslationClient? baiduClient) : IDisposable
+        GeminiTranslationClient? geminiClient, BaiduTranslationClient? baiduClient,
+        BaiduLlmTranslationClient? baiduLlmClient) : IDisposable
     {
         public void Dispose()
         {
             geminiClient?.Dispose();
             baiduClient?.Dispose();
+            baiduLlmClient?.Dispose();
         }
     }
 }
