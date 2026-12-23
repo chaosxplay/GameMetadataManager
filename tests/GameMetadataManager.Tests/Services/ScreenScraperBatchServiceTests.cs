@@ -103,6 +103,7 @@ public sealed class ScreenScraperBatchServiceTests
         try
         {
             var settings = new AppSettings();
+            settings.SourceMediaCategories["ScreenScraper"] = [];
             var client = new FakeScreenScraperClient(settings);
             var result = await CreateService(client).LookupSelectedAsync(
                 games, settings, game => game.PlatformId,
