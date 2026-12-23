@@ -1508,4 +1508,5 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Baidu_Error_UnsupportedLanguage" xml:space="preserve"><value>The selected target language is not supported by the Baidu translation client.</value></data>
   <data name="Translation_Error_CredentialVerification" xml:space="preserve"><value>Encrypted translation credentials failed round-trip verification.</value></data>
   <data name="Translation_Log_SettingsSaved" xml:space="preserve"><value>Translation provider settings saved: {0}.</value></data>
+  <data name="Baidu_Error_Chunking" xml:space="preserve"><value>Failed to split the request text within the Baidu translation API length limit.</value></data>
 </root>
