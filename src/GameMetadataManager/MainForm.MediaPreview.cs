@@ -73,26 +73,7 @@ public sealed partial class MainForm
 
     private void RelayoutScrapeResultPreview()
     {
-        if (_scrapeResultsPanel.IsDisposed || _scrapeResultsPanel.ClientSize.Width <= 0) return;
-
-        // This preview is a wrapping card grid: it scrolls vertically only.
-        // Disable horizontal scrolling so a stale FlowLayoutPanel extent cannot
-        // leave a redundant horizontal scrollbar after the window is restored.
-        _scrapeResultsPanel.HorizontalScroll.Enabled = false;
-        _scrapeResultsPanel.AutoScrollMinSize = Size.Empty;
-        _scrapeResultsPanel.AutoScrollPosition = Point.Empty;
-
-        var headerWidth = Math.Max(1,
-            _scrapeResultsPanel.ClientSize.Width - _scrapeResultsPanel.Padding.Horizontal - 35);
-        foreach (Control control in _scrapeResultsPanel.Controls)
-        {
-            if (control is Label { Tag: "ScrapePreviewHeader" } header)
-                header.Width = headerWidth;
-        }
-
-        // Force FlowLayoutPanel to recalculate wrapping for the existing cards.
-        _scrapeResultsPanel.PerformLayout();
-        _scrapeResultsPanel.Invalidate();
+        ScrapePreviewLayout.Apply(_scrapeResultsPanel);
     }
 
     private void AddScrapePreviewHeader(string title) =>
