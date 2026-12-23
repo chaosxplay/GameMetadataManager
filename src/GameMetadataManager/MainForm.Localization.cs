@@ -120,8 +120,7 @@ public sealed partial class MainForm
                 UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (useBaiduLlm &&
-            (string.IsNullOrWhiteSpace(baiduApiKey) || string.IsNullOrWhiteSpace(baiduSecret)))
+        if (useBaiduLlm && string.IsNullOrWhiteSpace(baiduApiKey))
         {
             ShowMessage(this, UiText.Get("BaiduLlm_Error_MissingCredentials"),
                 UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -159,9 +158,7 @@ public sealed partial class MainForm
               string.Equals(verifiedGeneralSecret, baiduSecret, StringComparison.Ordinal)
             : useBaiduLlm
                 ? verifiedSettings.ApiCredentials.TryGetValue("Baidu.ApiKey", out var verifiedApiKey) &&
-                  verifiedSettings.ApiCredentials.TryGetValue("Baidu.Secret", out var verifiedLlmSecret) &&
-                  string.Equals(verifiedApiKey, baiduApiKey, StringComparison.Ordinal) &&
-                  string.Equals(verifiedLlmSecret, baiduSecret, StringComparison.Ordinal)
+                  string.Equals(verifiedApiKey, baiduApiKey, StringComparison.Ordinal)
                 : verifiedSettings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var verifiedKey) &&
                   string.Equals(verifiedKey, geminiKey, StringComparison.Ordinal);
         if (!verified || !verifiedSettings.ApiCredentials.TryGetValue("Translation.Provider", out var savedProvider) ||

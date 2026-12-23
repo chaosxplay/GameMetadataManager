@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using GameMetadataManager.Domain;
@@ -10,23 +11,15 @@ namespace GameMetadataManager.Tests.Services;
 public sealed class BaiduLlmTranslationClientTests
 {
     [Fact]
-    public async Task TranslateDescriptionAsync_ObtainsAccessTokenAndCallsLlmEndpoint()
+    public async Task TranslateDescriptionAsync_UsesBearerApiKeyAndCallsLlmEndpoint()
     {
         using var handler = new StubHttpMessageHandler(async (request, _) =>
         {
-            if (request.Method == HttpMethod.Get)
-            {
-                Assert.Equal("/oauth/2.0/token", request.RequestUri!.AbsolutePath);
-                var query = ParseQuery(request.RequestUri.Query);
-                Assert.Equal("client_credentials", query["grant_type"]);
-                Assert.Equal("baidu-api-key", query["client_id"]);
-                Assert.Equal("baidu-secret", query["client_secret"]);
-                return JsonResponse("""{"access_token":"test-access-token","expires_in":2592000}""");
-            }
-
             Assert.Equal(HttpMethod.Post, request.Method);
             Assert.Equal("/rpc/2.0/mt/texttrans/v2", request.RequestUri!.AbsolutePath);
-            Assert.Equal("test-access-token", ParseQuery(request.RequestUri.Query)["access_token"]);
+            Assert.Equal("", request.RequestUri.Query);
+            Assert.Equal("Bearer", request.Headers.Authorization?.Scheme);
+            Assert.Equal("baidu-api-key", request.Headers.Authorization?.Parameter);
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
             var root = body.RootElement;
             Assert.Equal("auto", root.GetProperty("from").GetString());
@@ -38,22 +31,21 @@ public sealed class BaiduLlmTranslationClientTests
         using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
         var result = await client.TranslateDescriptionAsync(
-            "baidu-api-key", "baidu-secret", "Original game description", "zh-TW");
+            "baidu-api-key", "Original game description", "zh-TW");
 
         Assert.Equal("繁體中文遊戲簡介", result);
-        Assert.Equal(2, handler.RequestCount);
+        Assert.Equal(1, handler.RequestCount);
     }
 
     [Fact]
-    public async Task TranslateDescriptionAsync_SplitsLongTextAndReusesAccessToken()
+    public async Task TranslateDescriptionAsync_SplitsLongTextWithoutTokenRequests()
     {
         var original = new string('a', 5801);
         var translatedChunks = new List<string>();
         using var handler = new StubHttpMessageHandler(async (request, _) =>
         {
-            if (request.Method == HttpMethod.Get)
-                return JsonResponse("""{"access_token":"cached-token","expires_in":2592000}""");
-
+            Assert.Equal("Bearer", request.Headers.Authorization?.Scheme);
+            Assert.Equal("api-key", request.Headers.Authorization?.Parameter);
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
             var chunk = body.RootElement.GetProperty("q").GetString()!;
             Assert.True(new System.Globalization.StringInfo(chunk).LengthInTextElements <= 5800);
@@ -66,54 +58,37 @@ public sealed class BaiduLlmTranslationClientTests
         using var http = new HttpClient(handler);
         using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
-        var result = await client.TranslateDescriptionAsync("api-key", "secret", original, "en");
+        var result = await client.TranslateDescriptionAsync("api-key", original, "en");
 
         Assert.Equal(original, result);
         Assert.Equal(2, translatedChunks.Count);
-        Assert.Equal(3, handler.RequestCount); // One token request and two translation requests.
+        Assert.Equal(2, handler.RequestCount);
     }
 
     [Fact]
     public async Task TranslateDescriptionAsync_ReportsApiErrors()
     {
-        using var handler = new StubHttpMessageHandler((request, _) =>
-            Task.FromResult(request.Method == HttpMethod.Get
-                ? JsonResponse("""{"access_token":"token","expires_in":2592000}""")
-                : JsonResponse("""{"error_code":20003,"error_msg":"Hit sensitive word"}""")));
+        using var handler = new StubHttpMessageHandler((_, _) =>
+            Task.FromResult(JsonResponse("""{"error_code":20003,"error_msg":"Hit sensitive word"}""")));
         using var http = new HttpClient(handler);
         using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            client.TranslateDescriptionAsync("api-key", "secret", "text", "en"));
+            client.TranslateDescriptionAsync("api-key", "text", "en"));
 
         Assert.Contains("20003", error.Message);
-        Assert.Equal(2, handler.RequestCount);
-    }
-
-    [Fact]
-    public async Task TranslateDescriptionAsync_ReportsTokenErrorsWithoutCallingTranslationApi()
-    {
-        using var handler = new StubHttpMessageHandler((_, _) =>
-            Task.FromResult(JsonResponse("""{"error":"invalid_client","error_description":"Invalid API Key"}""")));
-        using var http = new HttpClient(handler);
-        using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
-
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            client.TranslateDescriptionAsync("bad-key", "secret", "text", "en"));
-
-        Assert.Contains("invalid_client", error.Message);
         Assert.Equal(1, handler.RequestCount);
     }
 
     [Fact]
-    public async Task TranslateDescriptionAsync_RejectsMissingCredentialsBeforeRequest()
+    public async Task TranslateDescriptionAsync_RejectsMissingApiKeyBeforeRequest()
     {
         using var handler = new StubHttpMessageHandler();
         using var http = new HttpClient(handler);
         using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            client.TranslateDescriptionAsync("", "secret", "text", "en"));
+            client.TranslateDescriptionAsync("", "text", "en"));
 
         Assert.Equal(0, handler.RequestCount);
     }
@@ -127,7 +102,7 @@ public sealed class BaiduLlmTranslationClientTests
         cancellation.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            client.TranslateDescriptionAsync("api-key", "secret", "text", "en", cancellation.Token));
+            client.TranslateDescriptionAsync("api-key", "text", "en", cancellation.Token));
 
         Assert.Equal(0, handler.RequestCount);
     }
@@ -136,24 +111,21 @@ public sealed class BaiduLlmTranslationClientTests
     public async Task Dispose_DoesNotDisposeInjectedHttpClient()
     {
         using var handler = new StubHttpMessageHandler((request, _) =>
-            Task.FromResult(request.Method == HttpMethod.Get
-                ? JsonResponse("""{"access_token":"token","expires_in":2592000}""")
-                : JsonResponse("""{"result":{"trans_result":[{"dst":"translated"}]}}""")));
+        {
+            Assert.Equal("Bearer", request.Headers.Authorization?.Scheme);
+            return Task.FromResult(JsonResponse("""{"result":{"trans_result":[{"dst":"translated"}]}}"""));
+        });
         using var http = new HttpClient(handler);
         var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
         client.Dispose();
 
-        using var response = await http.GetAsync("https://example.test/");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://example.test/");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "api-key");
+        using var response = await http.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(1, handler.RequestCount);
     }
-
-    private static Dictionary<string, string> ParseQuery(string query) =>
-        query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
-            .Select(part => part.Split('=', 2))
-            .ToDictionary(pair => Uri.UnescapeDataString(pair[0]),
-                pair => pair.Length > 1 ? Uri.UnescapeDataString(pair[1]) : "");
 
     private static HttpResponseMessage JsonResponse(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
@@ -169,7 +141,7 @@ public sealed class BaiduLlmTranslationClientTests
         {
             RequestCount++;
             return responder?.Invoke(request, cancellationToken)
-                ?? Task.FromResult(JsonResponse("""{"access_token":"test-token","expires_in":2592000}"""));
+                ?? Task.FromResult(JsonResponse("""{"result":{"trans_result":[{"dst":"translated"}]}}"""));
         }
     }
 }
