@@ -75,7 +75,13 @@ public sealed partial class MainForm
     {
         if (_scrapeResultsPanel.IsDisposed || _scrapeResultsPanel.ClientSize.Width <= 0) return;
 
-        var headerWidth = Math.Max(260,
+        // Clear the previous scroll extent before measuring the restored viewport.
+        // FlowLayoutPanel can otherwise retain the wider maximized layout and keep
+        // showing a horizontal scrollbar after the window is restored.
+        _scrapeResultsPanel.AutoScrollMinSize = Size.Empty;
+        _scrapeResultsPanel.AutoScrollPosition = Point.Empty;
+
+        var headerWidth = Math.Max(1,
             _scrapeResultsPanel.ClientSize.Width - _scrapeResultsPanel.Padding.Horizontal - 35);
         foreach (Control control in _scrapeResultsPanel.Controls)
         {
