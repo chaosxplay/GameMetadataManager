@@ -66,8 +66,54 @@ jobs:
       - name: Restore
         run: dotnet restore GameMetadataManager.sln
 
-      - name: Run automated tests
-        run: dotnet test GameMetadataManager.sln --configuration Release --no-restore
+      - name: Run automated tests with coverage
+        run: dotnet test GameMetadataManager.sln --configuration Release --no-restore --collect:"XPlat Code Coverage" --results-directory TestResults
+
+      - name: Summarize code coverage
+        if: always()
+        shell: pwsh
+        run: |
+          $coverageFiles = @(Get-ChildItem -Path "TestResults" -Filter "coverage.cobertura.xml" -Recurse -File -ErrorAction SilentlyContinue)
+          if ($coverageFiles.Count -eq 0) {
+            throw "No Cobertura coverage report was generated."
+          }
+
+          [long]$linesCovered = 0
+          [long]$linesValid = 0
+          [long]$branchesCovered = 0
+          [long]$branchesValid = 0
+          foreach ($file in $coverageFiles) {
+            [xml]$report = Get-Content -LiteralPath $file.FullName
+            $coverage = $report.coverage
+            $linesCovered += [long]$coverage.'lines-covered'
+            $linesValid += [long]$coverage.'lines-valid'
+            $branchesCovered += [long]$coverage.'branches-covered'
+            $branchesValid += [long]$coverage.'branches-valid'
+          }
+
+          $lineRate = if ($linesValid -gt 0) { [math]::Round(100 * $linesCovered / $linesValid, 2) } else { 0 }
+          $branchRate = if ($branchesValid -gt 0) { [math]::Round(100 * $branchesCovered / $branchesValid, 2) } else { 0 }
+          $summary = @(
+            "## Automated test coverage",
+            "",
+            "| Metric | Covered | Valid | Coverage |",
+            "| --- | ---: | ---: | ---: |",
+            "| Lines | $linesCovered | $linesValid | $lineRate% |",
+            "| Branches | $branchesCovered | $branchesValid | $branchRate% |",
+            "",
+            "Raw Cobertura reports are available in the `gmm-code-coverage` workflow artifact."
+          )
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          Write-Host "Line coverage: $lineRate%; branch coverage: $branchRate%"
+
+      - name: Upload code coverage reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gmm-code-coverage
+          path: TestResults/**/coverage.cobertura.xml
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Build
         run: dotnet build GameMetadataManager.sln --configuration Release --no-restore
