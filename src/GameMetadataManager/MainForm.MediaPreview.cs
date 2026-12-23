@@ -58,6 +58,26 @@ public sealed partial class MainForm
         RelayoutScrapeResultPreview();
     }
 
+    // Window resize can complete its child-control layout after SizeChanged.
+    // Queue a follow-up pass for resize only; game selection uses synchronous layout.
+    private void QueueScrapePreviewRelayout()
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+
+        try
+        {
+            BeginInvoke((Action)(() =>
+            {
+                if (IsDisposed || _scrapeResultsPanel.IsDisposed) return;
+                RelayoutScrapeResultPreview();
+            }));
+        }
+        catch (InvalidOperationException)
+        {
+            // The form handle may be closing while a resize notification is queued.
+        }
+    }
+
     private void RelayoutScrapeResultPreview()
     {
         ScrapePreviewLayout.Apply(_scrapeResultsPanel);
