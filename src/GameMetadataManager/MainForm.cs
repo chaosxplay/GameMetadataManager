@@ -3448,9 +3448,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (selected is null) return null;
             var detail = await client.GetGogGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
-            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
-                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
-                detail.Players, detail.Rating, detail.MediaUrls);
+            return ExternalProviderResultMapper.FromPcStore(detail);
         }
 
         if (provider == "Steam")
@@ -3470,9 +3468,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             if (selected is null) return null;
             var detail = await client.GetSteamGameAsync(selected.Id, cancellationToken);
             if (detail is null) return null;
-            return new ExternalScrapeResult(detail.Id, detail.Name, detail.Description,
-                detail.Developer, detail.Publisher, detail.ReleaseDate, detail.Genre,
-                detail.Players, detail.Rating, detail.MediaUrls);
+            return ExternalProviderResultMapper.FromPcStore(detail);
         }
 
         if (provider == "SteamGridDB")
@@ -3650,10 +3646,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
             if (selected is null) return null;
             var detail = candidates.First(game => game.Id == selected.Id);
-            return new ExternalScrapeResult(detail.Id, detail.Name,
-                FirstNonEmpty(detail.Summary, detail.Storyline), detail.Developers,
-                detail.Publishers, detail.ReleaseDate, detail.Genres, "",
-                detail.Rating, detail.MediaUrls);
+            return ExternalProviderResultMapper.FromIgdb(detail);
         }
 
         if (provider == "MobyGames")
@@ -3679,9 +3672,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 selected.Id, selectedPlatform, selectedPlatformName, cancellationToken);
             if (detail is null) return null;
             var mobyReleaseDate = FirstNonEmpty(candidatePlatform?.ReleaseDate ?? "", detail.ReleaseDate);
-            return new ExternalScrapeResult(detail.Id, detail.Title, detail.Description,
-                detail.Developer, detail.Publisher, mobyReleaseDate, detail.Genre,
-                detail.Players, detail.Rating, detail.MediaUrls);
+            return ExternalProviderResultMapper.FromMobyGames(detail, mobyReleaseDate);
         }
 
         throw new NotSupportedException(UiText.Format("MainForm_Message_102", provider));
