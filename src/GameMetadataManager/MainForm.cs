@@ -19,6 +19,7 @@ public sealed class MainForm : Form
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly PcStoreLookupService _pcStoreLookupService;
+    private readonly LaunchBoxLookupService _launchBoxLookupService = new();
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
     private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService;
     private readonly SupplementalCandidatePreviewService _supplementalCandidatePreviewService;
@@ -2995,6 +2996,15 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         if (_manualReviewSearchTerms.TryGetValue(
                 BuildManualReviewKey(original.Id, provider), out var manualSearchTerm))
             searchTerm = manualSearchTerm;
+        if (provider == "LaunchBox")
+        {
+            var hasManualSearchTerm = _manualReviewSearchTerms.ContainsKey(
+                BuildManualReviewKey(original.Id, provider));
+            return await _launchBoxLookupService.LookupAsync(
+                original, searchTerm, platformId, launchBox, mediaHttp,
+                hasManualSearchTerm, Log, cancellationToken);
+        }
+
         if (provider is "GOG" or "Steam" or "SteamGridDB")
         {
             var hasManualSelection = _manualReviewSelections.ContainsKey(
@@ -3006,68 +3016,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Log, cancellationToken);
         }
 
-
-        if (provider == "LaunchBox")
-        {
-            var hasManualSearchTerm = _manualReviewSearchTerms.ContainsKey(
-                BuildManualReviewKey(original.Id, provider));
-            string? launchBoxSearchTitle = null;
-            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
-            {
-                // LaunchBox stores arcade games under their display titles, while
-                // MAME ROM filenames are short set names such as "19xxj".
-                // Resolve MAME short names from the embedded offline index.
-                // This requires no ArcadeDB request and works without network access.
-                var mameRomName = string.IsNullOrWhiteSpace(original.FileName)
-                    ? original.RomPath : original.FileName;
-                if (MameMachineIndex.TryResolveTitle(mameRomName, out var mameTitle))
-                {
-                    launchBoxSearchTitle = mameTitle;
-                    Log(UiText.Format("MainForm_Message_093", searchTerm, launchBoxSearchTitle, MameMachineIndex.Version, MameMachineIndex.Count));
-                }
-                else
-                {
-                    Log(UiText.Format("MainForm_Message_094", searchTerm));
-                }
-            }
-
-            LaunchBoxGame? detail = null;
-            if (hasManualSearchTerm)
-            {
-                detail = await launchBox!.LookupAsync(
-                    original, mediaHttp, cancellationToken, searchTerm);
-            }
-            else if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
-                     !string.IsNullOrWhiteSpace(launchBoxSearchTitle))
-            {
-                var candidates = MameMachineIndex.GetSearchTitleCandidates(
-                    string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName);
-                foreach (var candidate in candidates)
-                {
-                    detail = await launchBox!.LookupAsync(
-                        original, mediaHttp, cancellationToken, candidate);
-                    if (detail is not null)
-                    {
-                        if (!candidate.Equals(launchBoxSearchTitle, StringComparison.OrdinalIgnoreCase))
-                            Log(UiText.Format("MainForm_Message_095", searchTerm, candidate, detail.Name));
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                // For normal platforms, let LookupAsync evaluate the complete
-                // ROM filename and its safe release-tag variants in one pass.
-                detail = await launchBox!.LookupAsync(original, mediaHttp, cancellationToken);
-            }
-            if (detail is null)
-            {
-                Log(UiText.Format("MainForm_Message_096", searchTerm, platformId, string.Join(" / ", GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId))));
-                return null;
-            }
-            Log(UiText.Format("MainForm_Message_097", searchTerm, platformId, detail.MatchMethod, detail.MatchedTitle, detail.Name, detail.MatchScore, detail.RunnerUpScore));
-            return LaunchBoxResultMapper.ToScrapeResult(detail);
-        }
 
         if (provider == "GitHub Raw")
         {
