@@ -14,6 +14,7 @@ public sealed class MainForm : Form
     private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
     private readonly RomScanner _scanner = new();
     private readonly MediaDownloadService _mediaDownloadService;
+    private readonly ScreenScraperBatchService _screenScraperBatchService;
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
@@ -96,6 +97,7 @@ public sealed class MainForm : Form
             game => GetGameDataFolderName(GetScrapePlatformId(game)),
             game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
             Log);
+        _screenScraperBatchService = new ScreenScraperBatchService(_mediaDownloadService);
         _mediaDiscoveryService = new MediaDiscoveryService(
             game => GetScrapePlatformId(game),
             game => GetGameDataFolderName(GetScrapePlatformId(game)),
@@ -2732,7 +2734,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var cancelled = false;
         var stoppedByQuota = 0;
         var failures = new System.Collections.Concurrent.ConcurrentQueue<string>();
-        var completed = 0;
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = selectedGames.Count;
@@ -2740,133 +2741,32 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         try
         {
             var settings = await _settingsStore.LoadAsync();
-            using var client = new ScreenScraperClient(settings);
-            ScreenScraperQuota? quota = null;
-            if (HasScreenScraperMemberAccount(settings))
-            {
-                quota = await client.GetUserQuotaAsync(settings.ApiCredentials, cancellationToken);
-                client.ConfigureRequestRate(quota.MaxRequestsPerMinute);
-                if (quota.MaxRequestsPerDay > 0 && quota.RequestsToday >= quota.MaxRequestsPerDay)
-                    throw new InvalidOperationException(
-                        UiText.Format("MainForm_Message_060", quota.RequestsToday, quota.MaxRequestsPerDay));
-                if (quota.MaxFailedRequestsPerDay > 0 &&
-                    quota.FailedRequestsToday >= quota.MaxFailedRequestsPerDay)
-                    throw new InvalidOperationException(
-                        UiText.Format("MainForm_Message_061", quota.FailedRequestsToday, quota.MaxFailedRequestsPerDay));
-            }
-            else
-            {
-                client.ConfigureRequestRate(0);
-                Log(UiText.Get("Legacy_0425"));
-            }
-
-            // Use the member account's authorized thread count when available; otherwise stay single-threaded.
-            var workerCount = quota is { MaxThreads: > 0 }
-                ? Math.Clamp(quota.MaxThreads, 1, 8)
-                : 1;
-            Log(UiText.Format("MainForm_Message_071", quota?.MaxThreads ?? 1, workerCount));
-
-            var systemIds = new System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Task<string>>>(
-                StringComparer.OrdinalIgnoreCase);
-            using var workerCancellation =
-                CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-
-            try
-            {
-                await Parallel.ForEachAsync(
-                    selectedGames,
-                    new ParallelOptions
-                    {
-                        MaxDegreeOfParallelism = workerCount,
-                        CancellationToken = workerCancellation.Token
-                    },
-                    async (game, token) =>
-                    {
-                        var current = Interlocked.Increment(ref completed);
-                        if (!IsDisposed && IsHandleCreated)
-                            BeginInvoke(new Action(() =>
-                            {
-                                _statusLabel.Text = UiText.Format("BatchScrape_Status_Progress", current, selectedGames.Count, game.Name);
-                                _progressBar.Value = Math.Min(_progressBar.Maximum, current);
-                            }));
-
-                        try
+            var result = await _screenScraperBatchService.LookupSelectedAsync(
+                selectedGames,
+                settings,
+                GetScrapePlatformId,
+                (game, scrapeResult, systemId, currentSettings) =>
+                    ApplyScreenScraperResult(game, scrapeResult, systemId, currentSettings),
+                (current, total, gameName) =>
+                {
+                    if (!IsDisposed && IsHandleCreated)
+                        BeginInvoke(new Action(() =>
                         {
-                            token.ThrowIfCancellationRequested();
-                            if (!File.Exists(game.RomPath))
-                                throw new FileNotFoundException(UiText.Get("Error_RomFileNotFound"), game.RomPath);
+                            _statusLabel.Text = UiText.Format(
+                                "BatchScrape_Status_Progress", current, total, gameName);
+                            _progressBar.Value = Math.Min(_progressBar.Maximum, current);
+                        }));
+                },
+                Log,
+                cancellationToken);
 
-                            var platformId = GetScrapePlatformId(game);
-                            var systemTask = systemIds.GetOrAdd(platformId, _ =>
-                                new Lazy<Task<string>>(() => client.ResolveSystemIdAsync(
-                                    platformId, settings.ApiCredentials, token))).Value;
-                            var systemId = await systemTask;
-                            var lookup = await client.LookupGameDetailedAsync(
-                                settings.ApiCredentials, game, systemId, token);
-                            var result = lookup.Game;
-                            if (result is null)
-                            {
-                                Interlocked.Increment(ref notFound);
-                                failures.Enqueue(UiText.Format("BatchScrape_Detail_Unmatched", game.Name));
-                                Log(UiText.Format("MainForm_Message_063", game.Name, platformId));
-                                return;
-                            }
-
-                            Log(UiText.Format("MainForm_Message_064", game.Name, platformId, result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
-                            ApplyScreenScraperResult(game, result, systemId, settings);
-                            Interlocked.Increment(ref matched);
-                            await _mediaDownloadService.DownloadConfiguredMediaAsync(game, settings, client, token);
-                            Interlocked.Increment(ref succeeded);
-                            Log(UiText.Format("MainForm_Message_072", game.Name));
-                        }
-                        catch (OperationCanceledException) { throw; }
-                        catch (ScreenScraperQuotaException ex)
-                        {
-                            failures.Enqueue(UiText.Format("BatchScrape_Detail_GameFailed", game.Name, ex.Message));
-                            Interlocked.Exchange(ref stoppedByQuota, 1);
-                            workerCancellation.Cancel();
-                        }
-                        catch (HttpRequestException ex) when (ex.StatusCode is
-                            System.Net.HttpStatusCode.TooManyRequests or
-                            (System.Net.HttpStatusCode)430 or
-                            (System.Net.HttpStatusCode)431)
-                        {
-                            failures.Enqueue(UiText.Format("BatchScrape_Detail_GameFailed", game.Name, ex.Message));
-                            Interlocked.Exchange(ref stoppedByQuota, 1);
-                            workerCancellation.Cancel();
-                        }
-                        catch (Exception ex)
-                        {
-                            failures.Enqueue(UiText.Format("BatchScrape_Detail_GameFailed", game.Name, ex.Message));
-                            var quotaError = (ex.Message.Contains(UiText.Get("Legacy_0479"), StringComparison.OrdinalIgnoreCase) || ex.Message.Contains(UiText.GetInvariant("Legacy_0479"), StringComparison.OrdinalIgnoreCase)) ||
-                                (ex.Message.Contains(UiText.Get("Legacy_0480"), StringComparison.OrdinalIgnoreCase) || ex.Message.Contains(UiText.GetInvariant("Legacy_0480"), StringComparison.OrdinalIgnoreCase)) ||
-                                (ex.Message.Contains(UiText.Get("Legacy_0481"), StringComparison.OrdinalIgnoreCase) || ex.Message.Contains(UiText.GetInvariant("Legacy_0481"), StringComparison.OrdinalIgnoreCase)) ||
-                                ex.Message.Contains("HTTP 429", StringComparison.OrdinalIgnoreCase) ||
-                                ex.Message.Contains("HTTP 430", StringComparison.OrdinalIgnoreCase) ||
-                                ex.Message.Contains("HTTP 431", StringComparison.OrdinalIgnoreCase);
-                            if (quotaError)
-                            {
-                                Interlocked.Exchange(ref stoppedByQuota, 1);
-                                workerCancellation.Cancel();
-                                Log(UiText.Format("MainForm_Message_073", ex.Message));
-                            }
-                            else
-                            {
-                                Log(UiText.Format("MainForm_Message_074", game.Name, ex.Message));
-                            }
-                        }
-                    });
-            }
-            catch (OperationCanceledException) when (stoppedByQuota != 0)
-            {
-                // A rate/quota response cancels pending workers; completed results are retained.
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            cancelled = stoppedByQuota == 0;
-            if (cancelled)
-                Log(UiText.Format("MainForm_Message_075", matched, succeeded));
+            succeeded = result.Succeeded;
+            matched = result.Matched;
+            notFound = result.NotFound;
+            cancelled = result.Cancelled;
+            stoppedByQuota = result.StoppedByQuota ? 1 : 0;
+            foreach (var failure in result.Failures)
+                failures.Enqueue(failure);
         }
         catch (Exception ex)
         {
