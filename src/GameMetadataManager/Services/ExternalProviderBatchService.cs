@@ -30,9 +30,12 @@ public sealed class ExternalProviderBatchService
         var succeeded = 0;
         var notFound = 0;
         var failures = new List<string>();
+        var cancelled = false;
 
-        for (var index = 0; index < selectedGames.Count; index++)
+        try
         {
+            for (var index = 0; index < selectedGames.Count; index++)
+            {
             cancellationToken.ThrowIfCancellationRequested();
             var game = selectedGames[index];
             var stopAfterFailure = false;
@@ -72,12 +75,17 @@ public sealed class ExternalProviderBatchService
                 reportProgress(index + 1);
             }
 
-            if (stopAfterFailure) break;
-            if (index + 1 < selectedGames.Count && provider != "MobyGames")
-                await Task.Delay(provider == "TheGamesDB" ? 1200 : 500, cancellationToken);
+                if (stopAfterFailure) break;
+                if (index + 1 < selectedGames.Count && provider != "MobyGames")
+                    await Task.Delay(provider == "TheGamesDB" ? 1200 : 500, cancellationToken);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            cancelled = true;
         }
 
-        return new ExternalProviderBatchResult(succeeded, notFound, failures);
+        return new ExternalProviderBatchResult(succeeded, notFound, failures, cancelled);
     }
 }
 
@@ -88,4 +96,5 @@ public sealed record ExternalProviderLookupOutcome(
 public sealed record ExternalProviderBatchResult(
     int Succeeded,
     int NotFound,
-    IReadOnlyList<string> Failures);
+    IReadOnlyList<string> Failures,
+    bool Cancelled);
