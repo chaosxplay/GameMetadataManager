@@ -73,7 +73,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path "TestResults" | Out-Null
-          & ./.tools/dotnet-coverage.exe collect dotnet test GameMetadataManager.sln --configuration Release --no-restore --settings scripts/coverage.settings.xml --output TestResults/coverage.cobertura.xml --output-format cobertura --log-file TestResults/coverage.log --log-level Verbose
+          & ./.tools/dotnet-coverage.exe collect --settings scripts/coverage.settings.xml --output TestResults/coverage.cobertura.xml --output-format cobertura --log-file TestResults/coverage.log --log-level Verbose dotnet test GameMetadataManager.sln --configuration Release --no-restore
           if ($LASTEXITCODE -ne 0) { throw "Automated tests or code coverage collection failed." }
 
       - name: Summarize code coverage
