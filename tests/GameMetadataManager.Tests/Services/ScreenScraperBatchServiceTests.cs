@@ -337,7 +337,7 @@ public sealed class ScreenScraperBatchServiceTests
 
         public override Task<ScreenScraperQuota> GetUserQuotaAsync(
             IReadOnlyDictionary<string, string> credentials,
-            CancellationToken cancellationToken = default) =>
+            CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _getUserQuotaCalls);
             return Task.FromResult(Quota);
