@@ -51,6 +51,11 @@ public sealed partial class MainForm
                 _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = UiText.Get("ScrapePreview_EmptyState"), ForeColor = Color.Gray });
         }
         finally { _scrapeResultsPanel.ResumeLayout(true); }
+
+        // A plain Panel does not arrange newly added cards automatically.
+        // Run the first layout after all headers/cards have been created, even
+        // when the panel itself has not changed size since the window appeared.
+        QueueScrapePreviewRelayout();
     }
 
     private void QueueScrapePreviewRelayout()
