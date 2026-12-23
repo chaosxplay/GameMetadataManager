@@ -1509,9 +1509,9 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Baidu_Error_Chunking" xml:space="preserve"><value>Failed to split the request text within the Baidu translation API length limit.</value></data>
   <data name="Translation_Log_ProviderSelected" xml:space="preserve"><value>Translation provider for this run: {0}.</value></data>
   <data name="Translation_Log_CredentialsVerified" xml:space="preserve"><value>Translation credentials passed encrypted settings round-trip verification; credential values were not logged.</value></data>
-  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>Baidu App ID (General Text):</value></data>
-  <data name="Translation_Label_BaiduApiKey" xml:space="preserve"><value>Baidu API Key (LLM Text):</value></data>
-  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>Baidu Secret Key (shared by General/LLM):</value></data>
+  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>Baidu App ID (General):</value></data>
+  <data name="Translation_Label_BaiduApiKey" xml:space="preserve"><value>Baidu API Key (LLM):</value></data>
+  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>Baidu Secret Key (shared):</value></data>
   <data name="Translation_Provider_Baidu" xml:space="preserve"><value>Baidu General Text Translation</value></data>
   <data name="Translation_Provider_BaiduLlm" xml:space="preserve"><value>Baidu LLM Text Translation</value></data>
   <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>Enter the Baidu LLM Text Translation API Key and Secret Key, then save the settings.</value></data>
