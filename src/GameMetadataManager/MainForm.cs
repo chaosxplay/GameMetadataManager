@@ -12,7 +12,7 @@ public sealed class MainForm : Form
     private static readonly Image GameBasicInfoIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png");
     private static readonly Image GameManualIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
     private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
-    private readonly RomScanner _scanner = new();
+    private readonly RomLibraryScanService _romLibraryScanService;
     private readonly MediaDownloadService _mediaDownloadService;
     private readonly ScreenScraperBatchService _screenScraperBatchService;
     private readonly ScreenScraperLibraryLookupService _screenScraperLibraryLookupService = new();
@@ -99,6 +99,7 @@ public sealed class MainForm : Form
     public MainForm()
     {
         AppPaths.EnsureDirectories();
+        _romLibraryScanService = new RomLibraryScanService(new RomScanner(), _xmlStore);
         _mediaDownloadService = new MediaDownloadService(
             game => GetGameDataFolderName(GetScrapePlatformId(game)),
             game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
@@ -1575,7 +1576,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         SetBusy(true, UiText.Get("Legacy_0693"));
         // Scrape operations reuse this ToolStripProgressBar with task-specific maxima.
         // ROM scanning reports a percentage (0-100), so restore its full range before
-        // receiving progress updates from RomScanner.
+        // receiving progress updates from the scan service.
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = 100;
@@ -1585,89 +1586,78 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _romFilesList.Items.Clear();
         try
         {
-            var isArcadeRomFolder = TryGetArcadeRomFolderName(_currentFolder, out _);
-            var requestedPlatformId = isArcadeRomFolder ? "arcade" : ResolvePlatformId(_platformBox.Text);
-            var folderPlatformId = InferPlatformIdFromFolderName(_currentFolder);
             var progress = new Progress<int>(value =>
                 _progressBar.Value = Math.Clamp(value, _progressBar.Minimum, _progressBar.Maximum));
-            // Scan all supported extensions first. Per-ROM platform detection remains intact;
-            // the directory platform is used only for ScreenScraper system resolution.
-            var found = await _scanner.ScanAsync(_currentFolder, null, progress);
-            // A manually selected directory platform must also be assigned to ambiguous
-            // extensions (for example .bin/.iso/.zip) so platform-specific name tables work.
-            if (!string.IsNullOrWhiteSpace(requestedPlatformId))
-            {
-                foreach (var game in found)
-                    if (string.IsNullOrWhiteSpace(game.PlatformId) ||
-                        game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase))
-                        game.PlatformId = requestedPlatformId;
-            }
-            if (isArcadeRomFolder)
-            {
-                // The folder determines the collection type. Do not let .zip-based
-                // per-ROM detection split Neo Geo or CPS titles into separate systems.
-                foreach (var game in found)
-                    game.PlatformId = "arcade";
-            }
-            var detectedPlatform = found.Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) && game.PlatformId != "unknown")
-                .GroupBy(game => game.PlatformId, StringComparer.OrdinalIgnoreCase)
-                .OrderByDescending(group => group.Count()).FirstOrDefault()?.Key;
-            var previouslySelectedPlatform = PlatformDefinition.All.Any(platform =>
-                platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
-                ? _directoryScrapePlatformId : null;
-            _directoryScrapePlatformId = isArcadeRomFolder
-                ? "arcade"
-                : requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? previouslySelectedPlatform ?? "";
-            if (isArcadeRomFolder ||
-                _platformBox.SelectedItem is not PlatformChoice currentPlatform || string.IsNullOrWhiteSpace(currentPlatform.Id))
+            var result = await _romLibraryScanService.ScanAsync(
+                _currentFolder,
+                _platformBox.Text,
+                _directoryScrapePlatformId,
+                _romRootFolder,
+                GetActiveMetadataProvider(),
+                UiText.Normalize(UiText.Get("Legacy_0533")),
+                progress);
+
+            _directoryScrapePlatformId = result.DirectoryPlatformId;
+            if (result.IsArcadeRomFolder ||
+                _platformBox.SelectedItem is not PlatformChoice currentPlatform ||
+                string.IsNullOrWhiteSpace(currentPlatform.Id))
             {
                 var detectedChoice = _platformBox.Items.Cast<PlatformChoice>()
-                    .FirstOrDefault(choice => choice.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+                    .FirstOrDefault(choice => choice.Id.Equals(
+                        _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
                 _platformBox.SelectedItem = detectedChoice ?? _platformBox.Items[0];
             }
-            Log(UiText.Get("Legacy_0572") + (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) ? UiText.Get("Runtime_PlatformUndetermined") : _directoryScrapePlatformId));
-            _games.AddRange(found);
+
+            Log(UiText.Get("Legacy_0572") +
+                (string.IsNullOrWhiteSpace(_directoryScrapePlatformId)
+                    ? UiText.Get("Runtime_PlatformUndetermined")
+                    : _directoryScrapePlatformId));
+            _games.AddRange(result.Games);
 
             // Keep the localization page bound to the same scanned game set and
             // restore its platform choice even when the selected item did not change.
             SetLocalizationPlatform(_directoryScrapePlatformId);
             ApplyLocalizationPlatformSelection();
+            SetCurrentGamelistPath(result.GamelistPath);
 
-            SetCurrentGamelistPath(PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
-                ? AppPaths.GetGamelistPath(GetGameDataFolderName(_directoryScrapePlatformId), GetActiveMetadataProvider()) : "");
-            var imported = 0;
-            if (!string.IsNullOrWhiteSpace(_currentGamelistPath) && File.Exists(_currentGamelistPath))
+            if (result.ImportedExistingGamelist)
             {
-                var unmatchedRomPaths = new List<string>();
-                imported = await _xmlStore.ImportAsync(_currentGamelistPath, _games,
-                    romRootPath: _romRootFolder, unmatchedRomPaths: unmatchedRomPaths);
-                Log(UiText.Format("MainForm_Message_008", imported));
-                LogUnmatchedGamelistRomPaths("startup import", unmatchedRomPaths);
+                Log(UiText.Format("MainForm_Message_008", result.ImportedCount));
+                LogUnmatchedGamelistRomPaths("startup import", result.UnmatchedRomPaths);
             }
-            else if (!string.IsNullOrWhiteSpace(_currentGamelistPath))
+            else if (result.MissingProviderGamelist)
             {
                 var provider = GetActiveMetadataProvider();
-                SetCurrentGamelistPath("");
                 // Restoring a ROM folder at startup should not interrupt the user
                 // with an informational dialog when this provider has no gamelist yet.
                 // Keep the explanation in the runtime log and show the empty-file state in the UI.
                 Log(UiText.Format("MainForm_Message_086", provider));
             }
+
             if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
                     _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
-            RefreshGameRows();
+                RefreshGameRows();
+
             foreach (var game in GamelistWorkspaceService.GetGamesInDisplayOrder(_games, _romRootFolder))
             {
-                var item = new ListViewItem(GamelistWorkspaceService.GetGameRomDisplayPath(game, _romRootFolder)) { Tag = game, Checked = true };
+                var item = new ListViewItem(
+                    GamelistWorkspaceService.GetGameRomDisplayPath(game, _romRootFolder))
+                    { Tag = game, Checked = true };
                 _romFilesList.Items.Add(item);
             }
-            Log(UiText.Get("Legacy_0694") + _games.Count + UiText.Get("Legacy_0695") + (string.IsNullOrWhiteSpace(_currentGamelistPath) ? UiText.Get("Legacy_0573") : _currentGamelistPath));
+
+            Log(UiText.Get("Legacy_0694") + _games.Count + UiText.Get("Legacy_0695") +
+                (string.IsNullOrWhiteSpace(_currentGamelistPath)
+                    ? UiText.Get("Legacy_0573")
+                    : _currentGamelistPath));
             if (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && _games.Count > 0)
             {
                 _statusLabel.Text = UiText.Get("Legacy_0103");
-                ShowMessage(this, UiText.Get("Legacy_0104"), UiText.Get("Legacy_0574"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowMessage(this, UiText.Get("Legacy_0104"), UiText.Get("Legacy_0574"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _platformBox.Focus();
             }
+
             _statusLabel.Text = UiText.Format("MainForm_Message_009", _games.Count);
             try
             {
@@ -1678,8 +1668,16 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Log(UiText.Format("Runtime_SaveLastRomFolderFailed", ex.Message));
             }
         }
-        catch (Exception ex) { ShowMessage(this, ex.Message, UiText.Get("Legacy_0575"), MessageBoxButtons.OK, MessageBoxIcon.Error); _statusLabel.Text = UiText.Get("Legacy_0575"); }
-        finally { SetBusy(false); }
+        catch (Exception ex)
+        {
+            ShowMessage(this, ex.Message, UiText.Get("Legacy_0575"),
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _statusLabel.Text = UiText.Get("Legacy_0575");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
     }
 
     private async Task ApplyRomNameCnAsync()
