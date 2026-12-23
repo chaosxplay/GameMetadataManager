@@ -103,7 +103,7 @@ public sealed partial class MainForm
         }
     }
 
-    private async Task SaveGeminiSettingsAsync()
+    private async Task SaveTranslationSettingsAsync()
     {
         var provider = _translationProviderBox.SelectedItem?.ToString() ?? "Gemini";
         var geminiKey = _geminiKeyBox.Text.Trim();
@@ -174,11 +174,7 @@ public sealed partial class MainForm
             return;
         }
         var settings = await _settingsStore.LoadAsync();
-        var targetLanguage = settings.TranslationTargetLanguage switch
-        {
-            "zh-TW" => UiText.Get("Legacy_0551"), "en" => "English", "ja" => UiText.Get("Legacy_0552"),
-            "ko" => "한국어", _ => UiText.Get("Legacy_0550")
-        };
+        var targetLanguage = _translationLanguageBox.SelectedItem?.ToString() ?? UiText.Get("Legacy_0550");
         var targets = DescriptionTranslationService.GetGamesNeedingTranslation(
             _games, settings.TranslationTargetLanguage);
         if (targets.Count == 0)
