@@ -22,6 +22,7 @@ public sealed class MainForm : Form
     private readonly LaunchBoxLookupService _launchBoxLookupService = new();
     private readonly ArtworkSourceLookupService _artworkSourceLookupService = new();
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
+    private readonly TheGamesDbLookupService _theGamesDbLookupService;
     private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService;
     private readonly SupplementalCandidatePreviewService _supplementalCandidatePreviewService;
     private readonly GameInfoDiscoveryService _gameInfoDiscoveryService;
@@ -114,6 +115,7 @@ public sealed class MainForm : Form
                 BuildManualReviewKey(game.Id, provider), out var selectedId) ? selectedId : null);
         _pcStoreLookupService = new PcStoreLookupService(_providerCandidateMatchingService);
         _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
+        _theGamesDbLookupService = new TheGamesDbLookupService(_theGamesDbCandidateSearchService);
         _supplementalCandidateSearchService = new SupplementalCandidateSearchService();
         _supplementalCandidatePreviewService = new SupplementalCandidatePreviewService(Log);
         _gameInfoDiscoveryService = new GameInfoDiscoveryService(
@@ -3006,6 +3008,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 hasManualSearchTerm, Log, cancellationToken);
         }
 
+        if (provider == "TheGamesDB")
+        {
+            var includeAllCandidates = _manualReviewSelections.ContainsKey(
+                BuildManualReviewKey(original.Id, provider));
+            return await _theGamesDbLookupService.LookupAsync(
+                original, searchTerm, platformId, settings, tgdb, includeAllCandidates,
+                (candidates, term, candidateProvider, terms, sourceGame) =>
+                    SelectExternalCandidate(candidates, term, candidateProvider, terms, sourceGame),
+                cancellationToken);
+        }
+
         if (provider is "GitHub Raw" or "GameTDB")
             return await _artworkSourceLookupService.LookupAsync(
                 provider, original, settings, mediaHttp, Log, cancellationToken);
@@ -3021,40 +3034,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 Log, cancellationToken);
         }
 
-
-        if (provider == "TheGamesDB")
-        {
-            var client = tgdb;
-            if (client is null) return null;
-            var candidates = await _theGamesDbCandidateSearchService.SearchAsync(
-                searchTerm, platformId, client, cancellationToken,
-                _manualReviewSelections.ContainsKey(BuildManualReviewKey(original.Id, provider)));
-            if (candidates.Count == 0)
-            {
-                return null;
-            }
-            var selected = SelectExternalCandidate(candidates.Select(game =>
-                new ScreenScraperGame(game.Id, game.Title, "", "",
-                    game.Players, game.Rating, game.Overview, game.ReleaseDate, "",
-                    game.AlternateTitles?.ToArray() ?? [], [],
-                    game.CountryVersion, game.LanguageVersion)).ToArray(),
-                searchTerm, provider,
-                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
-            if (selected is null) return null;
-            var selectedCandidate = candidates.First(game => game.Id == selected.Id);
-            var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
-                provider, settings.SourceDataCategories);
-            var detail = includeMetadata
-                ? await client.ResolveGameNamesAsync(selectedCandidate, cancellationToken)
-                : selectedCandidate;
-            var wantsImages = !settings.SourceMediaCategories.TryGetValue(provider, out var tgdbMediaCategories) ||
-                tgdbMediaCategories.Any(category =>
-                    category is "image" or "cover" or "screenshot" or "titlescreen" or "wheel" or "marquee" or "fanart");
-            var images = wantsImages
-                ? await client.GetImagesAsync(detail.Id, cancellationToken)
-                : Array.Empty<TheGamesDbImage>();
-            return TheGamesDbResultMapper.ToScrapeResult(detail, images);
-        }
 
         if (provider == "ArcadeDB")
         {
