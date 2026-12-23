@@ -2399,50 +2399,12 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings,
         bool overwriteExisting = false)
     {
-        var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
-            "ScreenScraper", settings.SourceDataCategories);
-        if (includeMetadata)
-        {
-            game.HasProviderMetadata |= ProviderMetadataPolicy.HasMetadataContent(
-                result.Synopsis, result.Developer, result.Publisher);
-            if ((overwriteExisting || !game.HasLocalizedName) &&
-                !string.IsNullOrWhiteSpace(result.Name))
-                game.Name = result.Name;
-            else if (game.HasLocalizedName)
-                Log(UiText.Format("MainForm_Message_057", game.Name));
-
-            if ((overwriteExisting || !game.HasLocalizedDescription) &&
-                !string.IsNullOrWhiteSpace(result.Synopsis))
-                game.Description = result.Synopsis;
-            else if (game.HasLocalizedDescription)
-                Log(UiText.Format("MainForm_Message_058", game.Name));
-            if (!string.IsNullOrWhiteSpace(result.Developer)) game.Developer = result.Developer;
-            if (!string.IsNullOrWhiteSpace(result.Publisher)) game.Publisher = result.Publisher;
-            if (!string.IsNullOrWhiteSpace(result.ReleaseDate)) game.ReleaseDate = result.ReleaseDate;
-            if (!string.IsNullOrWhiteSpace(result.Genre)) game.Genre = result.Genre;
-            if (!string.IsNullOrWhiteSpace(result.Players)) game.Players = result.Players;
-            if (!string.IsNullOrWhiteSpace(result.Rating))
-                game.Rating = NormalizeScreenScraperRating(result.Rating);
-        }
-        game.ScreenScraperGameId = result.Id;
-        game.ScreenScraperSystemId = systemId;
-        game.ScreenScraperMediaAssets = result.MediaAssets.ToList();
-        game.Source = "ScreenScraper";
-    }
-
-    private static string NormalizeScreenScraperRating(string value)
-    {
-        if (!double.TryParse(value, System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out var score) ||
-            score < 0 || score > 20)
-            return "";
-
-        // ScreenScraper's "note" is explicitly a score out of 20.
-        // Convert 0–20 directly to ES-DE's 0.0–1.0 ratio, then quantize
-        // to ES-DE's half-star steps (0.1 in the normalized rating field).
-        var normalized = Math.Round(score / 20.0 * 10.0,
-            MidpointRounding.AwayFromZero) / 10.0;
-        return normalized.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        var outcome = ScreenScraperResultApplicationService.Apply(
+            game, result, systemId, settings, overwriteExisting);
+        if (outcome.NamePreserved)
+            Log(UiText.Format("MainForm_Message_057", game.Name));
+        if (outcome.DescriptionPreserved)
+            Log(UiText.Format("MainForm_Message_058", game.Name));
     }
 
     private GameMetadata? GetSelectedGame() =>
