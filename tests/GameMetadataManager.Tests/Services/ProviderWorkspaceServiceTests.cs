@@ -160,7 +160,8 @@ public sealed class ProviderWorkspaceServiceTests
     {
         public TemporaryProviderWorkspace()
         {
-            Path = Path.Combine(System.IO.Path.GetTempPath(), "GMM-provider-workspace-" + Guid.NewGuid().ToString("N"));
+            Path = System.IO.Path.Combine(
+                System.IO.Path.GetTempPath(), "GMM-provider-workspace-" + Guid.NewGuid().ToString("N"));
             PlatformFolder = "test-provider-workspace-" + Guid.NewGuid().ToString("N");
             Directory.CreateDirectory(Path);
         }
