@@ -40,10 +40,12 @@ public sealed class PlatformListCatalogTests
             expectedCategoryOrder.Select(key => $"localized:{key}"),
             choices.Where(choice => choice.IsHeader).Select(choice => choice.Name));
 
-        foreach (var category in choices.Where(choice => choice.IsHeader))
+        var allChoices = choices.ToArray();
+        for (var index = 0; index < allChoices.Length; index++)
         {
-            var headerIndex = choices.IndexOf(category);
-            var categoryPlatforms = choices.Skip(headerIndex + 1)
+            if (!allChoices[index].IsHeader) continue;
+
+            var categoryPlatforms = allChoices.Skip(index + 1)
                 .TakeWhile(choice => !choice.IsHeader)
                 .ToArray();
 
