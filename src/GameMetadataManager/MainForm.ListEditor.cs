@@ -37,8 +37,6 @@ public sealed partial class MainForm
         return name;
     }
 
-    private int _platformSelectionVersion;
-
     private void SetCurrentGamelistPath(string? path)
     {
         _currentGamelistPath = path?.Trim() ?? "";
@@ -61,7 +59,7 @@ public sealed partial class MainForm
         {
             var loaded = await _gamelistImportService.LoadPreservingRuntimeStateAsync(
                 dialog.FileName, _games, _romRootFolder);
-        _games.Clear();
+            _games.Clear();
             _games.AddRange(loaded);
             SetCurrentGamelistPath(dialog.FileName);
             _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
