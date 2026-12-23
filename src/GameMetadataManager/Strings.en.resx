@@ -68,7 +68,7 @@
   <data name="Legacy_0034" xml:space="preserve"><value>Translate game descriptions with Gemini. RomNameCN name matching is a separate helper for Chinese users.</value></data>
   <data name="Legacy_0035" xml:space="preserve"><value>Confirm the platform after selecting gamelist.xml. If it cannot be detected automatically, select it here.</value></data>
   <data name="Legacy_0036" xml:space="preserve"><value>Use the RomNameCN platform CSV lookup tables bundled with GMM. No download is required.</value></data>
-  <data name="Legacy_0038" xml:space="preserve"><value>Translate descriptions already present in the current game list. Scrape game data from a metadata source first. The API key is encrypted locally using Windows DPAPI.</value></data>
+  <data name="Legacy_0038" xml:space="preserve"><value>Translate descriptions already present in the current game list. Scrape game data from a metadata source first. API credentials are encrypted locally using Windows DPAPI.</value></data>
   <data name="Legacy_0039" xml:space="preserve"><value>Check a source to enable it. Select its name to configure the service. The active scraping source is selected separately on the Game Scraping page.</value></data>
   <data name="Legacy_0040" xml:space="preserve"><value>Select the Folder Containing Game ROMs</value></data>
   <data name="Legacy_0041" xml:space="preserve"><value>Scan a ROM folder or import a gamelist.xml first.</value></data>
