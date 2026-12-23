@@ -192,7 +192,7 @@ public sealed partial class MainForm
             var savedPlatform = PlatformDefinition.All.FirstOrDefault(p => p.Id.Equals(settings.LastPlatformId, StringComparison.OrdinalIgnoreCase));
             if (savedPlatform is not null)
             {
-                _platformBox.SelectedItem = _platformBox.Items.Cast<PlatformChoice>()
+                _platformBox.SelectedItem = _platformBox.Items.Cast<PlatformListItem>()
                     .FirstOrDefault(choice => choice.Id.Equals(savedPlatform.Id, StringComparison.OrdinalIgnoreCase));
                 _directoryScrapePlatformId = savedPlatform.Id;
             }
