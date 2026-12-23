@@ -8,6 +8,7 @@ public sealed partial class MainForm
     private readonly ComboBox _translationProviderBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly TextBox _geminiKeyBox = new() { UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
     private readonly TextBox _baiduAppIdBox = new() { PlaceholderText = "Baidu App ID" };
+    private readonly TextBox _baiduApiKeyBox = new() { UseSystemPasswordChar = true, PlaceholderText = "Baidu API Key" };
     private readonly TextBox _baiduSecretBox = new() { UseSystemPasswordChar = true, PlaceholderText = "Baidu Secret Key" };
 
     private readonly ComboBox _translationLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
@@ -108,11 +109,21 @@ public sealed partial class MainForm
         var provider = _translationProviderBox.SelectedItem?.ToString() ?? "Gemini";
         var geminiKey = _geminiKeyBox.Text.Trim();
         var baiduAppId = _baiduAppIdBox.Text.Trim();
+        var baiduApiKey = _baiduApiKeyBox.Text.Trim();
         var baiduSecret = _baiduSecretBox.Text.Trim();
-        if (provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase) &&
+        var useBaiduGeneral = provider.Equals("BaiduGeneral", StringComparison.OrdinalIgnoreCase);
+        var useBaiduLlm = provider.Equals("BaiduLlm", StringComparison.OrdinalIgnoreCase);
+        if (useBaiduGeneral &&
             (string.IsNullOrWhiteSpace(baiduAppId) || string.IsNullOrWhiteSpace(baiduSecret)))
         {
             ShowMessage(this, UiText.Get("Baidu_Error_MissingCredentials"),
+                UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (useBaiduLlm &&
+            (string.IsNullOrWhiteSpace(baiduApiKey) || string.IsNullOrWhiteSpace(baiduSecret)))
+        {
+            ShowMessage(this, UiText.Get("BaiduLlm_Error_MissingCredentials"),
                 UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -127,6 +138,7 @@ public sealed partial class MainForm
         settings.ApiCredentials["Translation.Provider"] = provider;
         SetCredential(settings, "Gemini.ApiKey", geminiKey);
         SetCredential(settings, "Baidu.AppId", baiduAppId);
+        SetCredential(settings, "Baidu.ApiKey", baiduApiKey);
         SetCredential(settings, "Baidu.Secret", baiduSecret);
         settings.TranslationTargetLanguage = _translationLanguageBox.SelectedIndex switch
         {
@@ -140,24 +152,35 @@ public sealed partial class MainForm
 
         // Verify the encrypted credentials can be read back before reporting success.
         var verifiedSettings = await _settingsStore.LoadAsync();
-        var verified = provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
+        var verified = useBaiduGeneral
             ? verifiedSettings.ApiCredentials.TryGetValue("Baidu.AppId", out var verifiedAppId) &&
-              verifiedSettings.ApiCredentials.TryGetValue("Baidu.Secret", out var verifiedSecret) &&
+              verifiedSettings.ApiCredentials.TryGetValue("Baidu.Secret", out var verifiedGeneralSecret) &&
               string.Equals(verifiedAppId, baiduAppId, StringComparison.Ordinal) &&
-              string.Equals(verifiedSecret, baiduSecret, StringComparison.Ordinal)
-            : verifiedSettings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var verifiedKey) &&
-              string.Equals(verifiedKey, geminiKey, StringComparison.Ordinal);
+              string.Equals(verifiedGeneralSecret, baiduSecret, StringComparison.Ordinal)
+            : useBaiduLlm
+                ? verifiedSettings.ApiCredentials.TryGetValue("Baidu.ApiKey", out var verifiedApiKey) &&
+                  verifiedSettings.ApiCredentials.TryGetValue("Baidu.Secret", out var verifiedLlmSecret) &&
+                  string.Equals(verifiedApiKey, baiduApiKey, StringComparison.Ordinal) &&
+                  string.Equals(verifiedLlmSecret, baiduSecret, StringComparison.Ordinal)
+                : verifiedSettings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var verifiedKey) &&
+                  string.Equals(verifiedKey, geminiKey, StringComparison.Ordinal);
         if (!verified || !verifiedSettings.ApiCredentials.TryGetValue("Translation.Provider", out var savedProvider) ||
             !savedProvider.Equals(provider, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException(UiText.Get("Translation_Error_CredentialVerification") +
                 Environment.NewLine + AppPaths.SettingsFilePath);
 
-        var providerDisplayName = UiText.Get(provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
-            ? "Translation_Provider_Baidu" : "Translation_Provider_Gemini");
+        var providerDisplayName = GetTranslationProviderDisplayName(provider);
         Log(UiText.Format("Translation_Log_SettingsSaved", providerDisplayName));
         Log(UiText.Get("Translation_Log_CredentialsVerified"));
         _statusLabel.Text = UiText.Get("Legacy_0082");
     }
+
+    private static string GetTranslationProviderDisplayName(string provider) => UiText.Get(provider switch
+    {
+        "Baidu" or "BaiduGeneral" => "Translation_Provider_Baidu",
+        "BaiduLlm" => "Translation_Provider_BaiduLlm",
+        _ => "Translation_Provider_Gemini"
+    });
 
     private static void SetCredential(AppSettings settings, string key, string value)
     {
@@ -181,12 +204,11 @@ public sealed partial class MainForm
         // this workflow only read the last-saved setting, so changing the dropdown
         // and immediately starting translation could silently continue using Gemini.
         var selectedProvider = _translationProviderBox.SelectedItem?.ToString();
-        if (selectedProvider is "Gemini" or "Baidu")
+        if (selectedProvider is "Gemini" or "BaiduGeneral" or "BaiduLlm")
         {
             settings.ApiCredentials["Translation.Provider"] = selectedProvider;
             await _settingsStore.SaveAsync(settings);
-            var providerDisplayName = UiText.Get(selectedProvider == "Baidu"
-                ? "Translation_Provider_Baidu" : "Translation_Provider_Gemini");
+            var providerDisplayName = GetTranslationProviderDisplayName(selectedProvider);
             Log(UiText.Format("Translation_Log_ProviderSelected", providerDisplayName));
         }
 
@@ -221,9 +243,8 @@ public sealed partial class MainForm
         try
         {
             var activeProvider = settings.ApiCredentials.TryGetValue("Translation.Provider", out var configuredProvider)
-                && configuredProvider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
-                    ? UiText.Get("Translation_Provider_Baidu")
-                    : UiText.Get("Translation_Provider_Gemini");
+                ? GetTranslationProviderDisplayName(configuredProvider)
+                : GetTranslationProviderDisplayName("Gemini");
             Log(UiText.Format("MainForm_Message_015", activeProvider, targetLanguage));
             translated = await _descriptionTranslationService.TranslateAsync(
                 targets, settings, targetLanguage, settings.TranslationTargetLanguage,
