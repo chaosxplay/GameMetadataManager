@@ -1516,7 +1516,7 @@ Content-Type：{1}
   <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>百度 Secret Key（共用）：</value></data>
   <data name="Translation_Provider_Baidu" xml:space="preserve"><value>百度通用文本翻译</value></data>
   <data name="Translation_Provider_BaiduLlm" xml:space="preserve"><value>百度大模型文本翻译</value></data>
-  <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>请填写百度大模型文本翻译的 API Key 和 Secret Key，并保存设置。</value></data>
+  <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>请填写百度大模型文本翻译的 API Key，并保存设置。</value></data>
   <data name="BaiduLlm_Error_Token" xml:space="preserve"><value>获取百度大模型翻译 Access Token 失败（{0}）：{1}</value></data>
   <data name="BaiduLlm_Error_EmptyToken" xml:space="preserve"><value>百度大模型翻译未返回有效的 Access Token。</value></data>
 </root>
