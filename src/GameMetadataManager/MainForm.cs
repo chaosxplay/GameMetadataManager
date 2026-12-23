@@ -19,6 +19,7 @@ public sealed class MainForm : Form
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
     private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService;
     private readonly SupplementalCandidatePreviewService _supplementalCandidatePreviewService;
+    private readonly DescriptionTranslationService _descriptionTranslationService = new();
     private readonly ProviderWorkspaceService _providerWorkspaceService;
     private readonly Panel _videoPlayerParkingHost = new() { Size = new Size(1, 1), Location = new Point(-2, -2), Visible = true };
     private readonly WebView2VideoPlayer _videoPlayer = new() { Dock = DockStyle.Fill };
@@ -2058,37 +2059,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var failed = new List<string>();
         try
         {
-            if (!settings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var apiKey) || string.IsNullOrWhiteSpace(apiKey))
-                throw new InvalidOperationException(UiText.Get("Legacy_0086"));
-            var model = settings.ApiCredentials.TryGetValue("Gemini.Model", out var configuredModel)
-                ? configuredModel : "gemini-3.5-flash-lite";
-
-            Log(UiText.Format("MainForm_Message_015", targetLanguage));
-            using var client = new GeminiTranslationClient(settings);
-            for (var index = 0; index < targets.Count; index++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var game = targets[index];
-                _statusLabel.Text = UiText.Format("MainForm_Message_016", index + 1, targets.Count, game.Name);
-                try
+            translated = await _descriptionTranslationService.TranslateAsync(
+                targets, settings, targetLanguage,
+                (index, total, gameName) =>
+                    _statusLabel.Text = UiText.Format("MainForm_Message_016", index, total, gameName),
+                gameName => Log(UiText.Format("MainForm_Message_017", gameName)),
+                (gameName, exception) =>
                 {
-                    game.Description = await client.TranslateDescriptionAsync(
-                        apiKey, model, game.Name, game.Description, targetLanguage, cancellationToken);
-                    game.HasLocalizedDescription = true;
-                    translated++;
-                    Log(UiText.Format("MainForm_Message_017", game.Name));
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    failed.Add(game.Name + "：" + ex.Message);
-                    Log(UiText.Format("MainForm_Message_018", game.Name, ex.Message));
-                }
-                if (index + 1 < targets.Count) await Task.Delay(350, cancellationToken);
-            }
+                    failed.Add(gameName + "：" + exception.Message);
+                    Log(UiText.Format("MainForm_Message_018", gameName, exception.Message));
+                },
+                cancellationToken);
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_019", translated, skipped, failed.Count);
             var report = UiText.Format("MainForm_Message_020", translated, skipped, failed.Count);
