@@ -38,6 +38,7 @@ public sealed class MainForm : Form
     private readonly SettingsStore _settingsStore = new();
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly GamelistImportService _gamelistImportService;
+    private readonly PlatformWorkspaceService _platformWorkspaceService;
     private readonly RomNameCnStore _romNameCnStore = new();
     private readonly ListView _gamesList = new()
     {
@@ -102,6 +103,7 @@ public sealed class MainForm : Form
         AppPaths.EnsureDirectories();
         _romLibraryScanService = new RomLibraryScanService(new RomScanner(), _xmlStore);
         _gamelistImportService = new GamelistImportService(_xmlStore);
+        _platformWorkspaceService = new PlatformWorkspaceService(_xmlStore);
         _mediaDownloadService = new MediaDownloadService(
             game => GetGameDataFolderName(GetScrapePlatformId(game)),
             game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
@@ -1483,14 +1485,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         {
             try
             {
-                var previousGames = _games
-                    .Select(game => (Game: game, Key: GamelistWorkspaceService.NormalizeRomPathForComparison(game.RomPath)))
-                    .Where(item => item.Key.Length > 0)
-                    .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
-                    .Where(group => group.Count() == 1)
-                    .ToDictionary(group => group.Key, group => group.Single().Game,
-                        StringComparer.OrdinalIgnoreCase);
-                var loaded = await _xmlStore.LoadAsync(targetPath, romRootPath: _romRootFolder);
+                var loaded = await _platformWorkspaceService.LoadExistingGamelistAsync(
+                    targetPath, _games, platformId, _romRootFolder);
                 if (version != _platformSelectionVersion ||
                     !string.Equals(ResolvePlatformId(_platformBox.Text), platformId, StringComparison.OrdinalIgnoreCase))
                     return;
