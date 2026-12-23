@@ -627,7 +627,7 @@ Content-Type：{1}
 <data name="Legacy_0031" xml:space="preserve"><value>感谢所有资料库维护者、开发者和社区成员长期整理、维护并分享游戏资料与媒体。各来源的使用均应遵守其自身服务条款及内容授权要求。</value></data>
 <data name="Legacy_0032" xml:space="preserve"><value>手工编辑当前游戏目录或指定 gamelist.xml 中的游戏资料。</value></data>
 <data name="Legacy_0033" xml:space="preserve"><value>当前文件：使用游戏列表中已载入的记录</value></data>
-<data name="Legacy_0034" xml:space="preserve"><value>使用 Gemini 翻译游戏简介；RomNameCN 中文名称匹配为独立的中文区辅助功能。</value></data>
+<data name="Legacy_0034" xml:space="preserve"><value>使用已設定的翻譯服務翻譯遊戲簡介；RomNameCN 中文名稱比對為獨立的中文區輔助功能。</value></data>
 <data name="Legacy_0035" xml:space="preserve"><value>选择 gamelist.xml 后请确认平台；无法自动识别时可在此手动指定。</value></data>
 <data name="Legacy_0036" xml:space="preserve"><value>自动下载并使用 RomNameCN 平台 CSV 对照表。</value></data>
 <data name="Legacy_0038" xml:space="preserve"><value>翻譯目前遊戲清單中已有的簡介內容。請先從資料來源取得遊戲資料，再執行翻譯。API 憑證使用 Windows DPAPI 加密儲存在本機。</value></data>
