@@ -5,8 +5,6 @@ namespace GameMetadataManager;
 
 internal static class ScrapePreviewLayout
 {
-    private const int CardSpacingFallback = 0;
-
     public static void Apply(Panel panel)
     {
         if (panel.IsDisposed || panel.ClientSize.Width <= 0) return;
