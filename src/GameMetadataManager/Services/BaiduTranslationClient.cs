@@ -165,24 +165,40 @@ public sealed class BaiduTranslationClient : IDisposable
     private static IReadOnlyList<string> SplitIntoChunks(string value, int maxUtf8Bytes)
     {
         var chunks = new List<string>();
-        var current = new StringBuilder();
-        var currentBytes = 0;
-        var enumerator = StringInfo.GetTextElementEnumerator(value);
-        while (enumerator.MoveNext())
+        var remaining = value;
+        const string sentenceBreaks = ".!?;:。！？；：，,";
+        while (remaining.Length > 0)
         {
-            var element = enumerator.GetTextElement();
-            var elementBytes = Encoding.UTF8.GetByteCount(element);
-            if (current.Length > 0 && currentBytes + elementBytes > maxUtf8Bytes)
+            if (Encoding.UTF8.GetByteCount(remaining) <= maxUtf8Bytes)
             {
-                chunks.Add(current.ToString());
-                current.Clear();
-                currentBytes = 0;
+                chunks.Add(remaining);
+                break;
             }
-            current.Append(element);
-            currentBytes += elementBytes;
+
+            var enumerator = StringInfo.GetTextElementEnumerator(remaining);
+            var bytes = 0;
+            var maxSafeCut = 0;
+            var sentenceSafeCut = 0;
+            while (enumerator.MoveNext())
+            {
+                var element = enumerator.GetTextElement();
+                var elementBytes = Encoding.UTF8.GetByteCount(element);
+                if (bytes + elementBytes > maxUtf8Bytes)
+                    break;
+
+                var elementStart = enumerator.ElementIndex;
+                bytes += elementBytes;
+                maxSafeCut = elementStart + element.Length;
+                if (element.Any(char.IsWhiteSpace) || sentenceBreaks.Contains(element[^1]))
+                    sentenceSafeCut = maxSafeCut;
+            }
+
+            var cut = sentenceSafeCut > 0 ? sentenceSafeCut : maxSafeCut;
+            if (cut <= 0)
+                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_Chunking"));
+            chunks.Add(remaining[..cut]);
+            remaining = remaining[cut..];
         }
-        if (current.Length > 0)
-            chunks.Add(current.ToString());
         return chunks;
     }
 
