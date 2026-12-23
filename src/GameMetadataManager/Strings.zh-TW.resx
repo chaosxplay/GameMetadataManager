@@ -335,8 +335,8 @@ Content-Type：{1}
   <data name="MainForm_Message_012" xml:space="preserve"><value>简介翻译页面载入 gamelist.xml：{0}（{1} 条）</value></data>
   <data name="MainForm_Message_013" xml:space="preserve"><value>已载入待中文化 gamelist.xml：{0} 条记录</value></data>
   <data name="MainForm_Message_014" xml:space="preserve"><value>已载入 {0} 条游戏记录。现在可以直接执行中文名称匹配或简介翻译。&#xD;&#xA;保存时只更新游戏名称和简介，原文件中的媒体路径及其他资料会保留。</value></data>
-  <data name="MainForm_Message_015" xml:space="preserve"><value>Gemini 翻译目标语言：{0}</value></data>
-  <data name="MainForm_Message_016" xml:space="preserve"><value>Gemini 翻译简介：{0}/{1} · {2}</value></data>
+  <data name="MainForm_Message_015" xml:space="preserve"><value>使用{0}翻譯，目標語言：{1}</value></data>
+  <data name="MainForm_Message_016" xml:space="preserve"><value>正在使用{0}翻譯簡介：{1}/{2} · {3}</value></data>
   <data name="MainForm_Message_017" xml:space="preserve"><value>简介翻译完成：{0}</value></data>
   <data name="MainForm_Message_018" xml:space="preserve"><value>简介翻译失败：{0} - {1}</value></data>
   <data name="MainForm_Message_019" xml:space="preserve"><value>本地化完成：翻译 {0}，跳过 {1}，失败 {2}</value></data>
@@ -1512,4 +1512,6 @@ Content-Type：{1}
   <data name="Translation_Error_CredentialVerification" xml:space="preserve"><value>翻譯服務憑證加密儲存驗證失敗。</value></data>
   <data name="Translation_Log_SettingsSaved" xml:space="preserve"><value>已儲存翻譯服務設定：{0}。</value></data>
   <data name="Baidu_Error_Chunking" xml:space="preserve"><value>請求文字分段失敗，無法在百度翻譯介面的長度限制內拆分。</value></data>
+  <data name="Translation_Log_ProviderSelected" xml:space="preserve"><value>本次翻譯使用的服務：{0}。</value></data>
+  <data name="Translation_Log_CredentialsVerified" xml:space="preserve"><value>翻譯服務憑證已通過加密設定讀寫驗證；未記錄憑證內容。</value></data>
 </root>
