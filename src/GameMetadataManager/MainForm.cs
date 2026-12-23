@@ -44,7 +44,6 @@ public sealed partial class MainForm : Form
     private GameMetadata? _displayedMetadataGame;
     private bool _updatingMetadataEditor;
     private Button? _cancelTranslationButton;
-    private readonly Dictionary<Control, bool> _busyControlStates = new();
     private string _currentFolder = "";
     private string _romRootFolder = "";
     private string _currentGamelistPath = "";
@@ -407,74 +406,6 @@ public sealed partial class MainForm : Form
         splitter.HandleCreated += (_, _) => ApplyDistance();
         splitter.SizeChanged += (_, _) => ApplyDistance();
         splitter.ParentChanged += (_, _) => ApplyDistance();
-    }
-
-    private void SetBusy(bool busy, string? message = null)
-    {
-        UseWaitCursor = busy;
-        var workspace = Controls.OfType<Panel>().FirstOrDefault();
-        if (workspace is not null)
-        {
-            if (busy)
-            {
-                if (_busyControlStates.Count == 0)
-                    CaptureControlEnabledStates(workspace);
-                ApplyBusyControlState(workspace, true);
-            }
-            else
-            {
-                RestoreControlEnabledStates();
-            }
-        }
-        _progressBar.Visible = busy;
-        _progressBar.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
-        if (message is not null) { _statusLabel.Text = message; Log(message); }
-    }
-
-    private void CaptureControlEnabledStates(Control control)
-    {
-        _busyControlStates[control] = control.Enabled;
-        foreach (Control child in control.Controls)
-            CaptureControlEnabledStates(child);
-    }
-
-    private void RestoreControlEnabledStates()
-    {
-        foreach (var state in _busyControlStates)
-            if (!state.Key.IsDisposed)
-                state.Key.Enabled = state.Value;
-        _busyControlStates.Clear();
-    }
-
-    private bool ContainsCancellationButton(Control control) =>
-        ReferenceEquals(control, _cancelScrapeButton) ||
-        ReferenceEquals(control, _cancelTranslationButton) ||
-        control.Controls.Cast<Control>().Any(ContainsCancellationButton);
-
-    private void ApplyBusyControlState(Control control, bool busy)
-    {
-        if (ReferenceEquals(control, _cancelScrapeButton))
-        {
-            control.Enabled = busy && _selectedScrapeCancellation is not null;
-            return;
-        }
-        if (ReferenceEquals(control, _cancelTranslationButton))
-        {
-            control.Enabled = busy && _translationCancellation is not null;
-            return;
-        }
-
-        if (!control.Controls.Cast<Control>().Any(ContainsCancellationButton))
-        {
-            control.Enabled = !busy;
-            return;
-        }
-
-        // Keep only the ancestor chain of the two cancel buttons enabled so
-        // the user can stop an active operation while the rest of the UI is locked.
-        control.Enabled = true;
-        foreach (Control child in control.Controls)
-            ApplyBusyControlState(child, busy);
     }
 
     private void ShowNotReady(string feature) =>
