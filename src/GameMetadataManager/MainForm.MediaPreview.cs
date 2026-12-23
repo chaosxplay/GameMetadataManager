@@ -50,30 +50,12 @@ public sealed partial class MainForm
             if (entries.Count == 0 && metadataEntries.Count == 0)
                 _scrapeResultsPanel.Controls.Add(new Label { AutoSize = true, Text = UiText.Get("ScrapePreview_EmptyState"), ForeColor = Color.Gray });
         }
-        finally { _scrapeResultsPanel.ResumeLayout(true); }
+        // Keep layout suspended until every card exists. Arrange the complete
+        // set synchronously before returning to the message loop so WinForms
+        // cannot paint the newly-created controls at their default (0, 0) positions.
+        finally { _scrapeResultsPanel.ResumeLayout(false); }
 
-        // A plain Panel does not arrange newly added cards automatically.
-        // Run the first layout after all headers/cards have been created, even
-        // when the panel itself has not changed size since the window appeared.
-        QueueScrapePreviewRelayout();
-    }
-
-    private void QueueScrapePreviewRelayout()
-    {
-        if (IsDisposed || !IsHandleCreated) return;
-
-        try
-        {
-            BeginInvoke((Action)(() =>
-            {
-                if (IsDisposed || _scrapeResultsPanel.IsDisposed) return;
-                RelayoutScrapeResultPreview();
-            }));
-        }
-        catch (InvalidOperationException)
-        {
-            // The form handle may be closing while a resize notification is queued.
-        }
+        RelayoutScrapeResultPreview();
     }
 
     private void RelayoutScrapeResultPreview()
