@@ -1915,8 +1915,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             "zh-TW" => UiText.Get("Legacy_0551"), "en" => "English", "ja" => UiText.Get("Legacy_0552"),
             "ko" => "한국어", _ => UiText.Get("Legacy_0550")
         };
-        var targets = _games.Where(game => !string.IsNullOrWhiteSpace(game.Description) &&
-            !IsDescriptionAlreadyInTargetLanguage(game.Description, settings.TranslationTargetLanguage)).ToList();
+        var targets = DescriptionTranslationService.GetGamesNeedingTranslation(
+            _games, settings.TranslationTargetLanguage);
         if (targets.Count == 0)
         {
             ShowMessage(this, UiText.Get("Legacy_0390"), UiText.Get("Legacy_0084"),
@@ -1929,8 +1929,8 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var cancellationToken = translationCancellation.Token;
         SetBusy(true, UiText.Get("Legacy_0085"));
         var translated = 0;
-        var skipped = _games.Count(game => !string.IsNullOrWhiteSpace(game.Description) &&
-            IsDescriptionAlreadyInTargetLanguage(game.Description, settings.TranslationTargetLanguage));
+        var skipped = DescriptionTranslationService.CountAlreadyTranslated(
+            _games, settings.TranslationTargetLanguage);
         var failed = new List<string>();
         try
         {
@@ -2055,20 +2055,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         Log($"Gamelist path diagnostics ({operation}): ROM root='{_romRootFolder}', " +
             $"unmatched XML records={unmatchedRomPaths.Count}: {string.Join(" | ", unmatchedRomPaths.Take(30))}" +
             (unmatchedRomPaths.Count > 30 ? $" | ... and {unmatchedRomPaths.Count - 30} more" : ""));
-    }
-
-    private static bool IsDescriptionAlreadyInTargetLanguage(string description, string targetLanguage)
-    {
-        var hasCjk = description.Any(character => character >= '\u3400' && character <= '\u9FFF');
-        return targetLanguage switch
-        {
-            "zh-CN" => hasCjk,
-            "zh-TW" => hasCjk && string.Equals(UiText.ToTraditionalChinese(description), description, StringComparison.Ordinal),
-            "ja" => description.Any(character => character is >= '\u3040' and <= '\u30FF'),
-            "ko" => description.Any(character => character is >= '\uAC00' and <= '\uD7AF'),
-            "en" => !hasCjk && description.Any(char.IsLetter),
-            _ => false
-        };
     }
 
     private async Task AdaptEsDeDescriptionsAsync()
