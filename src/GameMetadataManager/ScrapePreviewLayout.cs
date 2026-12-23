@@ -11,11 +11,10 @@ internal static class ScrapePreviewLayout
 
         var scrollOffset = Math.Max(0, -panel.AutoScrollPosition.Y);
         var padding = panel.Padding;
-        // Reserve the vertical scrollbar lane before laying out children. This
-        // keeps every child inside the client width even when vertical scrolling
-        // becomes necessary during this layout pass.
-        var contentWidth = Math.Max(1,
-            panel.ClientSize.Width - padding.Horizontal - SystemInformation.VerticalScrollBarWidth);
+        // ClientSize already reflects the panel's current usable client area.
+        // Subtracting the scrollbar width here again leaves an unnecessary gap
+        // and can force an otherwise fitting card onto the next row.
+        var contentWidth = Math.Max(1, panel.ClientSize.Width - padding.Horizontal);
         var contentRight = padding.Left + contentWidth;
 
         panel.SuspendLayout();
@@ -81,7 +80,7 @@ internal static class ScrapePreviewLayout
             if (rowHasCards) y += rowHeight;
             var contentHeight = Math.Max(0, y + padding.Bottom);
             // A zero width extent makes horizontal scrolling impossible; the
-            // panel's children are positioned within contentWidth above.
+            // panel's children are positioned within the current client width.
             panel.AutoScrollMinSize = new Size(0, contentHeight);
         }
         finally
