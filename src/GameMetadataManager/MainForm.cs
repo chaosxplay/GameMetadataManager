@@ -18,6 +18,7 @@ public sealed class MainForm : Form
     private readonly ScreenScraperLibraryLookupService _screenScraperLibraryLookupService = new();
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
+    private readonly CatalogProviderLookupService _catalogProviderLookupService;
     private readonly PcStoreLookupService _pcStoreLookupService;
     private readonly LaunchBoxLookupService _launchBoxLookupService = new();
     private readonly ArtworkSourceLookupService _artworkSourceLookupService = new();
@@ -113,6 +114,7 @@ public sealed class MainForm : Form
             Log,
             (game, provider) => _manualReviewSelections.TryGetValue(
                 BuildManualReviewKey(game.Id, provider), out var selectedId) ? selectedId : null);
+        _catalogProviderLookupService = new CatalogProviderLookupService(_providerCandidateMatchingService);
         _pcStoreLookupService = new PcStoreLookupService(_providerCandidateMatchingService);
         _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
         _theGamesDbLookupService = new TheGamesDbLookupService(_theGamesDbCandidateSearchService);
@@ -2891,9 +2893,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     {
                         if (igdbSearchErrors?[index] is Exception searchError)
                             throw searchError;
-                        result = CreateIgdbExternalProviderResult(
+                        result = _catalogProviderLookupService.CreateIgdbResult(
                             igdbCandidatesByGame?[index] ?? Array.Empty<IgdbGame>(),
-                            searchTerm, provider, game, platformId);
+                            searchTerm, game, platformId, SelectExternalCandidate);
                     }
                     else
                     {
@@ -2968,28 +2970,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
     }
 
-    private ExternalScrapeResult? CreateIgdbExternalProviderResult(
-        IReadOnlyList<IgdbGame> candidates, string searchTerm, string provider,
-        GameMetadata original, string platformId)
-    {
-        if (candidates.Count == 0)
-        {
-            return null;
-        }
-        var selected = SelectExternalCandidate(candidates.Select(game =>
-            new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
-                "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
-                game.ReleaseDate, game.Genres, game.AlternateNames?.ToArray() ?? [],
-                SupplementalCandidateSearchService.ToReviewMediaAssets(game.MediaUrls))).ToArray(), searchTerm, provider,
-            GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
-        if (selected is null) return null;
-        var detail = candidates.First(game => game.Id == selected.Id);
-        return new ExternalScrapeResult(detail.Id, detail.Name,
-            FirstNonEmpty(detail.Summary, detail.Storyline), detail.Developers,
-            detail.Publishers, detail.ReleaseDate, detail.Genres, "",
-            detail.Rating, detail.MediaUrls);
-    }
-
     private async Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(
         string provider, string platformId, string searchTerm, GameMetadata original,
         AppSettings settings, TheGamesDbClient? tgdb, ArcadeDbClient? arcade,
@@ -3036,78 +3016,18 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
 
 
         if (provider == "ArcadeDB")
-        {
-            var needsExtendedMedia = settings.SourceMediaCategories.TryGetValue("ArcadeDB", out var arcadeCategories) &&
-                arcadeCategories.Any(category =>
-                    category.Equals("manual", StringComparison.OrdinalIgnoreCase) ||
-                    category.Equals("fanart", StringComparison.OrdinalIgnoreCase) ||
-                    category.Equals("wheel", StringComparison.OrdinalIgnoreCase) ||
-                    category.Equals("bezel", StringComparison.OrdinalIgnoreCase));
-            var hasManualSearchTerm = _manualReviewSearchTerms.ContainsKey(
-                BuildManualReviewKey(original.Id, provider));
-            var romSearchName = hasManualSearchTerm ? searchTerm :
-                (string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName);
-            var result = await arcade!.LookupRomSetAsync(
-                platformId, romSearchName, needsExtendedMedia, cancellationToken);
-            if (!hasManualSearchTerm && result is null && MameMachineIndex.TryGetMachine(
-                    string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
-                    out var mameMachine) &&
-                !string.IsNullOrWhiteSpace(mameMachine?.CloneOf))
-            {
-                Log(UiText.Format("MainForm_Message_101", mameMachine.CloneOf));
-                result = await arcade!.LookupRomSetAsync(platformId, mameMachine.CloneOf,
-                    needsExtendedMedia, cancellationToken);
-            }
-            if (result is null)
-            {
-                return null;
-            }
-            return ArcadeDbResultMapper.ToScrapeResult(result);
-        }
+            return await _catalogProviderLookupService.LookupArcadeDbAsync(
+                original, platformId, searchTerm,
+                _manualReviewSearchTerms.ContainsKey(BuildManualReviewKey(original.Id, provider)),
+                settings, arcade, Log, cancellationToken);
 
         if (provider == "IGDB")
-        {
-            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => igdb!.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Name, cancellationToken);
-            if (candidates.Count == 0)
-            {
-                return null;
-            }
-            var selected = SelectExternalCandidate(candidates.Select(game =>
-                new ScreenScraperGame(game.Id, game.Name, game.Developers, game.Publishers,
-                    "", game.Rating, FirstNonEmpty(game.Summary, game.Storyline),
-                    game.ReleaseDate, game.Genres, game.AlternateNames?.ToArray() ?? [], [])).ToArray(), searchTerm, provider,
-                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
-            if (selected is null) return null;
-            var detail = candidates.First(game => game.Id == selected.Id);
-            return ExternalProviderResultMapper.FromIgdb(detail);
-        }
+            return await _catalogProviderLookupService.LookupIgdbAsync(
+                original, searchTerm, platformId, igdb, SelectExternalCandidate, cancellationToken);
 
         if (provider == "MobyGames")
-        {
-            var client = moby;
-            if (client is null) return null;
-            var candidates = await SearchProviderCandidatesAsync(original, searchTerm, platformId,
-                (term, token) => client.SearchGamesAsync(term, platformId, token), game => game.Id, game => game.Title, cancellationToken);
-            if (candidates.Count == 0)
-            {
-                return null;
-            }
-            var selected = SelectExternalCandidate(candidates.Select(game =>
-                new ScreenScraperGame(game.Id, game.Title, "", "", "", game.Rating,
-                    game.Description, game.ReleaseDate, game.Genre, [], [])).ToArray(), searchTerm, provider,
-                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
-            if (selected is null) return null;
-            var candidate = candidates.First(game => game.Id == selected.Id);
-            var candidatePlatform = candidate.Platforms.FirstOrDefault();
-            var selectedPlatform = candidatePlatform?.Id ?? "";
-            var selectedPlatformName = candidatePlatform?.Name ?? "";
-            var detail = await client.GetGameAsync(
-                selected.Id, selectedPlatform, selectedPlatformName, cancellationToken);
-            if (detail is null) return null;
-            var mobyReleaseDate = FirstNonEmpty(candidatePlatform?.ReleaseDate ?? "", detail.ReleaseDate);
-            return ExternalProviderResultMapper.FromMobyGames(detail, mobyReleaseDate);
-        }
+            return await _catalogProviderLookupService.LookupMobyGamesAsync(
+                original, searchTerm, platformId, moby, SelectExternalCandidate, cancellationToken);
 
         throw new NotSupportedException(UiText.Format("MainForm_Message_102", provider));
     }
