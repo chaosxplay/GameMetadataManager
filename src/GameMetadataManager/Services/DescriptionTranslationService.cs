@@ -36,6 +36,7 @@ public sealed class DescriptionTranslationService
         IReadOnlyList<GameMetadata> games,
         AppSettings settings,
         string targetLanguage,
+        string targetLanguageCode,
         Action<int, int, string> reportProgress,
         Action<string> reportTranslated,
         Action<string, Exception> reportFailure,
