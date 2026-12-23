@@ -55,7 +55,7 @@ public sealed class ExternalProviderBatchService
                     log(UiText.Format("MainForm_Message_089", provider, game.Name, outcome.Result.Id));
                 }
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
                 throw;
             }
