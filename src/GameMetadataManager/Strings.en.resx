@@ -1495,4 +1495,17 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
     <value>Metadata source “{0}” does not support fuzzy search.</value>
   </data>
+  <data name="Translation_Group_Title" xml:space="preserve"><value>Game Description Translation</value></data>
+  <data name="Translation_Label_Provider" xml:space="preserve"><value>Translation provider:</value></data>
+  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>Baidu App ID:</value></data>
+  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>Baidu Secret Key:</value></data>
+  <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini</value></data>
+  <data name="Translation_Provider_Baidu" xml:space="preserve"><value>Baidu Translate</value></data>
+  <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>Enter your Baidu Translate App ID and secret key, then save the settings.</value></data>
+  <data name="Baidu_Error_Api" xml:space="preserve"><value>Baidu Translate API error ({0}): {1}</value></data>
+  <data name="Baidu_Error_Http" xml:space="preserve"><value>Baidu Translate server returned HTTP {0}: {1}</value></data>
+  <data name="Baidu_Error_EmptyResponse" xml:space="preserve"><value>Baidu Translate returned no usable translation.</value></data>
+  <data name="Baidu_Error_UnsupportedLanguage" xml:space="preserve"><value>The selected target language is not supported by the Baidu translation client.</value></data>
+  <data name="Translation_Error_CredentialVerification" xml:space="preserve"><value>Encrypted translation credentials failed round-trip verification.</value></data>
+  <data name="Translation_Log_SettingsSaved" xml:space="preserve"><value>Translation provider settings saved: {0}.</value></data>
 </root>
