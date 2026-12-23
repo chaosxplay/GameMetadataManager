@@ -9,13 +9,13 @@ namespace GameMetadataManager.Services;
 
 /// <summary>
 /// Baidu General Text Translation API client.
-/// Requests are kept below the Standard edition's conservative 1,000-byte
-/// payload boundary and throttled to its 1 QPS limit.
+/// Requests stay below the Standard edition's 1,000-character limit and
+/// are throttled to its 1 QPS limit.
 /// </summary>
 public sealed class BaiduTranslationClient : IDisposable
 {
     private const string Endpoint = "https://fanyi-api.baidu.com/api/trans/vip/translate";
-    private const int MaxChunkUtf8Bytes = 900;
+    private const int MaxChunkCharacters = 900;
     private static readonly TimeSpan MinimumRequestInterval = TimeSpan.FromMilliseconds(1050);
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
@@ -37,7 +37,7 @@ public sealed class BaiduTranslationClient : IDisposable
             return string.Empty;
 
         var targetCode = MapTargetLanguage(targetLanguage);
-        var chunks = SplitIntoChunks(description, MaxChunkUtf8Bytes);
+        var chunks = SplitIntoChunks(description, MaxChunkCharacters);
         var translated = new StringBuilder(description.Length);
         foreach (var chunk in chunks)
         {
@@ -75,7 +75,7 @@ public sealed class BaiduTranslationClient : IDisposable
             {
                 if (IsTransientStatus(response.StatusCode) && attempt + 1 < maxAttempts)
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(attempt + 1), token);
+                    await Task.Delay(TimeSpan.FromSeconds(attempt + 2), token);
                     continue;
                 }
                 throw new InvalidOperationException(GameMetadataManager.UiText.Format(
@@ -162,32 +162,31 @@ public sealed class BaiduTranslationClient : IDisposable
             GameMetadataManager.UiText.Get("Baidu_Error_UnsupportedLanguage"))
     };
 
-    private static IReadOnlyList<string> SplitIntoChunks(string value, int maxUtf8Bytes)
+    private static IReadOnlyList<string> SplitIntoChunks(string value, int maxCharacters)
     {
         var chunks = new List<string>();
         var remaining = value;
         const string sentenceBreaks = ".!?;:。！？；：，,";
         while (remaining.Length > 0)
         {
-            if (Encoding.UTF8.GetByteCount(remaining) <= maxUtf8Bytes)
+            if (new StringInfo(remaining).LengthInTextElements <= maxCharacters)
             {
                 chunks.Add(remaining);
                 break;
             }
 
             var enumerator = StringInfo.GetTextElementEnumerator(remaining);
-            var bytes = 0;
+            var characterCount = 0;
             var maxSafeCut = 0;
             var sentenceSafeCut = 0;
             while (enumerator.MoveNext())
             {
                 var element = enumerator.GetTextElement();
-                var elementBytes = Encoding.UTF8.GetByteCount(element);
-                if (bytes + elementBytes > maxUtf8Bytes)
+                if (characterCount >= maxCharacters)
                     break;
 
                 var elementStart = enumerator.ElementIndex;
-                bytes += elementBytes;
+                characterCount++;
                 maxSafeCut = elementStart + element.Length;
                 if (element.Any(char.IsWhiteSpace) || sentenceBreaks.Contains(element[^1]))
                     sentenceSafeCut = maxSafeCut;
