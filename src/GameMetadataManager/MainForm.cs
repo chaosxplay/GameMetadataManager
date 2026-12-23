@@ -1491,26 +1491,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     !string.Equals(ResolvePlatformId(_platformBox.Text), platformId, StringComparison.OrdinalIgnoreCase))
                     return;
 
-                foreach (var game in loaded)
-                {
-                    game.PlatformId = platformId;
-                    var key = GamelistWorkspaceService.NormalizeRomPathForComparison(game.RomPath);
-                    if (previousGames.TryGetValue(key, out var previous))
-                    {
-                        // Workspace gamelists are stored under GameData/<platform>,
-                        // but their ROM paths are relative to the selected ROM root.
-                        // Reattach the freshly scanned absolute path and file details
-                        // before replacing the scanned game objects.
-                        game.RomPath = previous.RomPath;
-                        game.FileName = previous.FileName;
-                        game.FileSizeBytes = previous.FileSizeBytes;
-                        game.ScreenScraperGameId = previous.ScreenScraperGameId;
-                        game.ScreenScraperSystemId = previous.ScreenScraperSystemId;
-                        game.Source = previous.Source;
-                    }
-                }
-
-        _games.Clear();
+                _games.Clear();
                 _games.AddRange(loaded);
                 _originalMetadataValues.Clear();
                 _romFilesList.BeginUpdate();
