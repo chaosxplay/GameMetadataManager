@@ -3615,20 +3615,7 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             {
                 return null;
             }
-            var arcadeDescription = CleanArcadeHistory(result.Description);
-            if (!string.IsNullOrWhiteSpace(result.CopyrightNotice))
-                arcadeDescription = string.IsNullOrWhiteSpace(arcadeDescription)
-                    ? result.CopyrightNotice
-                    : arcadeDescription + Environment.NewLine + Environment.NewLine + result.CopyrightNotice;
-            if (!string.IsNullOrWhiteSpace(arcadeDescription))
-                arcadeDescription += Environment.NewLine + Environment.NewLine +
-                    "Data from Arcade Database by motoschifo (adb.arcadeitalia.net).";
-            var arcadeMedia = result.MediaUrls.ToDictionary(
-                item => item.Key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : item.Key,
-                item => item.Value, StringComparer.OrdinalIgnoreCase);
-            return new ExternalScrapeResult(result.RomSet, result.Title, arcadeDescription,
-                "", result.Manufacturer, result.ReleaseYear, result.Genre.Replace(" / ", ", "),
-                result.Players, result.Rating, arcadeMedia);
+            return ArcadeDbResultMapper.ToScrapeResult(result);
         }
 
         if (provider == "IGDB")
@@ -4312,24 +4299,6 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             (ch >= '\u3400' && ch <= '\u4DBF') ||
             (ch >= '\u4E00' && ch <= '\u9FFF') ||
             (ch >= '\uF900' && ch <= '\uFAFF'));
-
-    private static string CleanArcadeHistory(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return "";
-        var description = value;
-        foreach (var marker in new[] { "- TECHNICAL", "- CONTRIBUTE" })
-        {
-            var index = description.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-            if (index >= 0) description = description[..index];
-        }
-        description = System.Text.RegularExpressions.Regex.Replace(
-            description, @"^.+\\s\\d+\\syears ago.*$", "",
-            System.Text.RegularExpressions.RegexOptions.Multiline);
-        description = System.Text.RegularExpressions.Regex.Replace(
-            description, @"^.+\\s\\([cC]\\).*\\d{2,4}.*$", "",
-            System.Text.RegularExpressions.RegexOptions.Multiline);
-        return description.Trim();
-    }
 
     private static string GetExternalSearchTerm(GameMetadata game)
     {
