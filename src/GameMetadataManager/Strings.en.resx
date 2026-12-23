@@ -1313,7 +1313,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Platform_AutoDetectOrChoose" xml:space="preserve"><value>Auto-detect / select a platform</value></data>
   <data name="Label_RomFolder" xml:space="preserve"><value>ROM folder:</value></data>
   <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini Game Description Translation</value></data>
-  <data name="Button_SaveApiSettings" xml:space="preserve"><value>Save API Settings</value></data>
+  <data name="Button_SaveApiSettings" xml:space="preserve"><value>Save Translation Service Settings</value></data>
   <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>Select ROM folder:</value></data>
   <data name="Platform_Unrecognized" xml:space="preserve"><value>Unrecognized platform</value></data>
   <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>Failed to save gamelist.xml</value></data>
