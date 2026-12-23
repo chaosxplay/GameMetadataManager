@@ -119,6 +119,7 @@ public sealed partial class MainForm
         _gamesList.SizeChanged += (_, _) => ResizeGameListColumns();
         _gamesList.HandleCreated += (_, _) => ResizeGameListColumns();
         _gamesList.SelectedIndexChanged += (_, _) => ShowSelectedGame();
+        _scrapeResultsPanel.SizeChanged += (_, _) => RelayoutScrapeResultPreview();
         _romFilesList.Columns.Add(UiText.Get("Legacy_0674"), 900);
         _romFilesList.ItemChecked += (_, e) =>
         {

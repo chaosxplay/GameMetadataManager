@@ -95,6 +95,9 @@ public sealed partial class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
+        // A restored/maximized form can finish its child layout after the panel's
+        // SizeChanged event. Queue a second pass once the form resize message settles.
+        Resize += (_, _) => QueueScrapePreviewRelayout();
         _videoPlayer.DiagnosticMessage += message => Log(message);
         FormClosed += (_, _) => DisposeVideoPlayer();
         UiText.ApplyLanguage(this);
