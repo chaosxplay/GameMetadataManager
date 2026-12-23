@@ -11,7 +11,7 @@ public sealed partial class MainForm
 {
     private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
 
-    private static void ConfigurePlatformChoiceRendering(ComboBox comboBox)
+    private static void ConfigurePlatformListItemRendering(ComboBox comboBox)
     {
         comboBox.DrawMode = DrawMode.OwnerDrawFixed;
         comboBox.ItemHeight = Math.Max(comboBox.Font.Height + 4, 20);
@@ -47,14 +47,14 @@ public sealed partial class MainForm
     {
         _platformBox.Items.AddRange(PlatformListCatalog.Create(
             UiText.Get, UiText.Get("Legacy_0533")).Cast<object>().ToArray());
-        ConfigurePlatformChoiceRendering(_platformBox);
+        ConfigurePlatformListItemRendering(_platformBox);
         _platformBox.SelectedIndex = 0;
         _platformBox.SelectedIndexChanged += async (_, _) =>
         {
             if (_isRestoringPlatformSelection) return;
             if (TryGetArcadeRomFolderName(_currentFolder, out _))
             {
-                var arcadeChoice = _platformBox.Items.Cast<PlatformChoice>()
+                var arcadeChoice = _platformBox.Items.Cast<PlatformListItem>()
                     .FirstOrDefault(choice => choice.Id.Equals("arcade", StringComparison.OrdinalIgnoreCase));
                 if (arcadeChoice is not null && !ReferenceEquals(_platformBox.SelectedItem, arcadeChoice))
                 {
@@ -64,7 +64,7 @@ public sealed partial class MainForm
                 }
                 return;
             }
-            if (_platformBox.SelectedItem is PlatformChoice { IsHeader: true })
+            if (_platformBox.SelectedItem is PlatformListItem { IsHeader: true })
             {
                 _isRestoringPlatformSelection = true;
                 _platformBox.SelectedIndex = _lastPlatformSelectionIndex;
@@ -78,13 +78,16 @@ public sealed partial class MainForm
         };
         _localizationPlatformBox.Items.AddRange(PlatformListCatalog.Create(
             UiText.Get, UiText.Get("Platform_AutoDetectOrChoose")).Cast<object>().ToArray());
-        ConfigurePlatformChoiceRendering(_localizationPlatformBox);
+        ConfigurePlatformListItemRendering(_localizationPlatformBox);
         _localizationPlatformBox.SelectedIndex = 0;
         _localizationPlatformBox.SelectedIndexChanged += (_, _) =>
         {
+            if (_isRestoringLocalizationPlatformSelection) return;
             if (_localizationPlatformBox.SelectedItem is PlatformListItem { IsHeader: true })
             {
+                _isRestoringLocalizationPlatformSelection = true;
                 _localizationPlatformBox.SelectedIndex = _lastLocalizationPlatformSelectionIndex;
+                _isRestoringLocalizationPlatformSelection = false;
                 return;
             }
 
