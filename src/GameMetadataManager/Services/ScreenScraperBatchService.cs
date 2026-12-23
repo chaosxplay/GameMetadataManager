@@ -12,10 +12,19 @@ namespace GameMetadataManager.Services;
 public sealed class ScreenScraperBatchService
 {
     private readonly MediaDownloadService _mediaDownloadService;
+    private readonly Func<AppSettings, ScreenScraperClient> _clientFactory;
 
-    public ScreenScraperBatchService(MediaDownloadService mediaDownloadService) =>
+    public ScreenScraperBatchService(MediaDownloadService mediaDownloadService)
+        : this(mediaDownloadService, settings => new ScreenScraperClient(settings)) { }
+
+    internal ScreenScraperBatchService(
+        MediaDownloadService mediaDownloadService,
+        Func<AppSettings, ScreenScraperClient> clientFactory)
+    {
         _mediaDownloadService = mediaDownloadService ??
             throw new ArgumentNullException(nameof(mediaDownloadService));
+        _clientFactory = clientFactory ?? throw new ArgumentNullException(nameof(clientFactory));
+    }
 
     public async Task<ScreenScraperBatchResult> LookupSelectedAsync(
         IReadOnlyList<GameMetadata> games,
@@ -43,7 +52,7 @@ public sealed class ScreenScraperBatchService
 
         try
         {
-            using var client = new ScreenScraperClient(settings);
+            using var client = _clientFactory(settings);
             ScreenScraperQuota? quota = null;
             if (HasMemberAccount(settings))
             {
