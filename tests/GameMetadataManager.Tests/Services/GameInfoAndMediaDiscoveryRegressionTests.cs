@@ -1,0 +1,198 @@
+using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
+using Xunit;
+
+namespace GameMetadataManager.Tests.Services;
+
+public sealed class GameInfoAndMediaDiscoveryRegressionTests
+{
+    [Fact]
+    public async Task GameInfoDiscovery_UsesExactRelativeRomPathAcrossProviderGamelists()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        Directory.CreateDirectory(Path.Combine(romRoot, "cps1"));
+        var rootRom = Path.Combine(romRoot, "Game.zip");
+        var nestedRom = Path.Combine(romRoot, "cps1", "Game.zip");
+        await File.WriteAllBytesAsync(rootRom, [1]);
+        await File.WriteAllBytesAsync(nestedRom, [2]);
+
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            await WriteGamelistAsync(
+                AppPaths.GetGamelistPath(platform, "ScreenScraper"),
+                ("./Game.zip", "Root ScreenScraper title"),
+                ("./cps1/Game.zip", "Nested ScreenScraper title"));
+            await WriteGamelistAsync(
+                AppPaths.GetGamelistPath(platform, "LaunchBox"),
+                ("./Game.zip", "Root LaunchBox title"),
+                ("./cps1/Game.zip", "Nested LaunchBox title"));
+
+            var game = new GameMetadata
+            {
+                PlatformId = platform,
+                FileName = "Game.zip",
+                RomPath = nestedRom
+            };
+            var service = new GameInfoDiscoveryService(
+                item => item.PlatformId,
+                id => id,
+                _ => { });
+
+            var discovered = service.Discover(game, romRoot);
+
+            Assert.Equal(2, discovered.Count);
+            Assert.Contains("Nested ScreenScraper title", discovered["ScreenScraper"]);
+            Assert.Contains("Nested LaunchBox title", discovered["LaunchBox"]);
+            Assert.DoesNotContain("Root ScreenScraper title", discovered["ScreenScraper"]);
+            Assert.DoesNotContain("Root LaunchBox title", discovered["LaunchBox"]);
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task GameInfoDiscovery_DoesNotTreatNameOnlyEntriesAsBasicMetadata()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        Directory.CreateDirectory(romRoot);
+        var romPath = Path.Combine(romRoot, "NameOnly.zip");
+        await File.WriteAllBytesAsync(romPath, [1]);
+
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var gamelist = AppPaths.GetGamelistPath(platform, "LaunchBox");
+            Directory.CreateDirectory(Path.GetDirectoryName(gamelist)!);
+            await File.WriteAllTextAsync(gamelist, """
+                <gameList>
+                  <game>
+                    <path>./NameOnly.zip</path>
+                    <name>Name only</name>
+                    <image>./covers/NameOnly.png</image>
+                  </game>
+                </gameList>
+                """);
+
+            var game = new GameMetadata
+            {
+                PlatformId = platform,
+                FileName = "NameOnly.zip",
+                RomPath = romPath
+            };
+            var service = new GameInfoDiscoveryService(
+                item => item.PlatformId,
+                id => id,
+                _ => { });
+
+            Assert.Empty(service.Discover(game, romRoot));
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task MediaDiscovery_SeparatesProvidersAndSameNamedRomsInDifferentDirectories()
+    {
+        using var temp = new TemporaryDirectory();
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var screenScraperNested = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "cover", "cps1");
+            var launchBoxNested = AppPaths.GetMediaDirectory(platform, "LaunchBox", "cover", "cps1");
+            var screenScraperRoot = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "cover");
+            Directory.CreateDirectory(screenScraperNested);
+            Directory.CreateDirectory(launchBoxNested);
+            Directory.CreateDirectory(screenScraperRoot);
+
+            var screenScraperPath = Path.Combine(screenScraperNested, "Game.png");
+            var launchBoxPath = Path.Combine(launchBoxNested, "Game.jpg");
+            var unrelatedRootPath = Path.Combine(screenScraperRoot, "Game-root.png");
+            await File.WriteAllBytesAsync(screenScraperPath, [1]);
+            await File.WriteAllBytesAsync(launchBoxPath, [2]);
+            await File.WriteAllBytesAsync(unrelatedRootPath, [3]);
+
+            var game = new GameMetadata
+            {
+                PlatformId = platform,
+                FileName = "Game.zip",
+                RomPath = Path.Combine(temp.Path, "roms", "cps1", "Game.zip")
+            };
+            var service = new MediaDiscoveryService(
+                item => item.PlatformId,
+                item => item.PlatformId,
+                _ => "cps1",
+                () => "Unknown",
+                _ => { });
+
+            var found = service.DiscoverGameMediaFiles(game);
+
+            Assert.Equal(2, found.Count);
+            Assert.Contains(found, item => item.Provider == "ScreenScraper" &&
+                Path.GetFullPath(item.Path) == Path.GetFullPath(screenScraperPath));
+            Assert.Contains(found, item => item.Provider == "LaunchBox" &&
+                Path.GetFullPath(item.Path) == Path.GetFullPath(launchBoxPath));
+            Assert.DoesNotContain(found, item =>
+                Path.GetFullPath(item.Path) == Path.GetFullPath(unrelatedRootPath));
+            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["cover"]);
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("covers/Game.png", "cps1", false)]
+    [InlineData("covers/cps1/Game.png", "cps1", true)]
+    [InlineData("covers/cps2/Game.png", "cps1", false)]
+    [InlineData("covers/Game.png", "", true)]
+    public void MediaDiscovery_MatchesMediaToExpectedRomSubdirectory(
+        string relativeMediaPath, string expectedRomDirectory, bool expected)
+    {
+        using var temp = new TemporaryDirectory();
+        var platformRoot = Path.Combine(temp.Path, "GameData", "arcade");
+        var mediaPath = Path.Combine(platformRoot,
+            relativeMediaPath.Replace('/', Path.DirectorySeparatorChar));
+
+        Assert.Equal(expected, MediaDiscoveryService.IsMediaPathForRomDirectory(
+            mediaPath, platformRoot, expectedRomDirectory));
+    }
+
+    private static async Task WriteGamelistAsync(
+        string path, params (string RomPath, string Name)[] entries)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var games = string.Join(Environment.NewLine, entries.Select(entry =>
+            $"  <game><path>{entry.RomPath}</path><name>{entry.Name}</name><desc>Description</desc></game>"));
+        await File.WriteAllTextAsync(path, $"<gameList>{Environment.NewLine}{games}{Environment.NewLine}</gameList>");
+    }
+
+    private static string UniquePlatform() => "test-discovery-" + Guid.NewGuid().ToString("N");
+
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "GMM-discovery-tests-" + Guid.NewGuid().ToString("N"));
+
+        public TemporaryDirectory() => Directory.CreateDirectory(Path);
+
+        public void Dispose()
+        {
+            if (Directory.Exists(Path))
+                Directory.Delete(Path, recursive: true);
+        }
+    }
+}
