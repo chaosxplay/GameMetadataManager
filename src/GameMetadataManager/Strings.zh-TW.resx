@@ -627,10 +627,10 @@ Content-Type：{1}
 <data name="Legacy_0031" xml:space="preserve"><value>感谢所有资料库维护者、开发者和社区成员长期整理、维护并分享游戏资料与媒体。各来源的使用均应遵守其自身服务条款及内容授权要求。</value></data>
 <data name="Legacy_0032" xml:space="preserve"><value>手工编辑当前游戏目录或指定 gamelist.xml 中的游戏资料。</value></data>
 <data name="Legacy_0033" xml:space="preserve"><value>当前文件：使用游戏列表中已载入的记录</value></data>
-<data name="Legacy_0034" xml:space="preserve"><value>使用 Gemini 翻译游戏简介；RomNameCN 中文名称匹配为独立的中文区辅助功能。</value></data>
+<data name="Legacy_0034" xml:space="preserve"><value>使用已設定的翻譯服務翻譯遊戲簡介；RomNameCN 中文名稱比對為獨立的中文區輔助功能。</value></data>
 <data name="Legacy_0035" xml:space="preserve"><value>选择 gamelist.xml 后请确认平台；无法自动识别时可在此手动指定。</value></data>
 <data name="Legacy_0036" xml:space="preserve"><value>自动下载并使用 RomNameCN 平台 CSV 对照表。</value></data>
-<data name="Legacy_0038" xml:space="preserve"><value>翻译当前游戏列表中已有的简介内容。请先从资料来源获取游戏资料，再执行翻译。API Key 使用 Windows DPAPI 加密保存在本机。</value></data>
+<data name="Legacy_0038" xml:space="preserve"><value>翻譯目前遊戲清單中已有的簡介內容。請先從資料來源取得遊戲資料，再執行翻譯。API 憑證使用 Windows DPAPI 加密儲存在本機。</value></data>
 <data name="Legacy_0039" xml:space="preserve"><value>勾选来源名称左侧的复选框以启用刮削源；点击来源名称可查看和配置对应服务。实际刮削来源在“游戏刮削”页面单独选择。</value></data>
 <data name="Legacy_0040" xml:space="preserve"><value>选择包含游戏 ROM 的目录</value></data>
 <data name="Legacy_0041" xml:space="preserve"><value>请先扫描 ROM 目录或导入 gamelist.xml。</value></data>
@@ -1497,4 +1497,18 @@ Content-Type：{1}
   <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
     <value>資料來源「{0}」暫不支援模糊搜尋。</value>
   </data>
+  <data name="Translation_Group_Title" xml:space="preserve"><value>遊戲簡介翻譯服務</value></data>
+  <data name="Translation_Label_Provider" xml:space="preserve"><value>翻譯服務：</value></data>
+  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>百度 APP ID：</value></data>
+  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>百度金鑰：</value></data>
+  <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini</value></data>
+  <data name="Translation_Provider_Baidu" xml:space="preserve"><value>百度翻譯</value></data>
+  <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>請填寫百度翻譯 APP ID 和金鑰，並儲存設定。</value></data>
+  <data name="Baidu_Error_Api" xml:space="preserve"><value>百度翻譯 API 錯誤（{0}）：{1}</value></data>
+  <data name="Baidu_Error_Http" xml:space="preserve"><value>百度翻譯伺服器傳回 HTTP {0}：{1}</value></data>
+  <data name="Baidu_Error_EmptyResponse" xml:space="preserve"><value>百度翻譯未傳回有效譯文。</value></data>
+  <data name="Baidu_Error_UnsupportedLanguage" xml:space="preserve"><value>目前目標語言不受百度翻譯用戶端支援。</value></data>
+  <data name="Translation_Error_CredentialVerification" xml:space="preserve"><value>翻譯服務憑證加密儲存驗證失敗。</value></data>
+  <data name="Translation_Log_SettingsSaved" xml:space="preserve"><value>已儲存翻譯服務設定：{0}。</value></data>
+  <data name="Baidu_Error_Chunking" xml:space="preserve"><value>請求文字分段失敗，無法在百度翻譯介面的長度限制內拆分。</value></data>
 </root>

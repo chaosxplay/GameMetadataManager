@@ -65,10 +65,10 @@
   <data name="Legacy_0031" xml:space="preserve"><value>Thank you to all database maintainers, developers, and community members who organize, maintain, and share game data and media. Use of each provider must comply with its own terms of service and content licensing requirements.</value></data>
   <data name="Legacy_0032" xml:space="preserve"><value>Edit game metadata in the current game folder or a selected gamelist.xml.</value></data>
   <data name="Legacy_0033" xml:space="preserve"><value>Current file: Using records loaded in the Game List</value></data>
-  <data name="Legacy_0034" xml:space="preserve"><value>Translate game descriptions with Gemini. RomNameCN name matching is a separate helper for Chinese users.</value></data>
+  <data name="Legacy_0034" xml:space="preserve"><value>Translate game descriptions with the selected translation provider. RomNameCN name matching is a separate helper for Chinese users.</value></data>
   <data name="Legacy_0035" xml:space="preserve"><value>Confirm the platform after selecting gamelist.xml. If it cannot be detected automatically, select it here.</value></data>
   <data name="Legacy_0036" xml:space="preserve"><value>Use the RomNameCN platform CSV lookup tables bundled with GMM. No download is required.</value></data>
-  <data name="Legacy_0038" xml:space="preserve"><value>Translate descriptions already present in the current game list. Scrape game data from a metadata source first. The API key is encrypted locally using Windows DPAPI.</value></data>
+  <data name="Legacy_0038" xml:space="preserve"><value>Translate descriptions already present in the current game list. Scrape game data from a metadata source first. API credentials are encrypted locally using Windows DPAPI.</value></data>
   <data name="Legacy_0039" xml:space="preserve"><value>Check a source to enable it. Select its name to configure the service. The active scraping source is selected separately on the Game Scraping page.</value></data>
   <data name="Legacy_0040" xml:space="preserve"><value>Select the Folder Containing Game ROMs</value></data>
   <data name="Legacy_0041" xml:space="preserve"><value>Scan a ROM folder or import a gamelist.xml first.</value></data>
@@ -1495,4 +1495,18 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SupplementalScrape_ProviderUnsupported" xml:space="preserve">
     <value>Metadata source “{0}” does not support fuzzy search.</value>
   </data>
+  <data name="Translation_Group_Title" xml:space="preserve"><value>Game Description Translation</value></data>
+  <data name="Translation_Label_Provider" xml:space="preserve"><value>Translation provider:</value></data>
+  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>Baidu App ID:</value></data>
+  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>Baidu Secret Key:</value></data>
+  <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini</value></data>
+  <data name="Translation_Provider_Baidu" xml:space="preserve"><value>Baidu Translate</value></data>
+  <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>Enter your Baidu Translate App ID and secret key, then save the settings.</value></data>
+  <data name="Baidu_Error_Api" xml:space="preserve"><value>Baidu Translate API error ({0}): {1}</value></data>
+  <data name="Baidu_Error_Http" xml:space="preserve"><value>Baidu Translate server returned HTTP {0}: {1}</value></data>
+  <data name="Baidu_Error_EmptyResponse" xml:space="preserve"><value>Baidu Translate returned no usable translation.</value></data>
+  <data name="Baidu_Error_UnsupportedLanguage" xml:space="preserve"><value>The selected target language is not supported by the Baidu translation client.</value></data>
+  <data name="Translation_Error_CredentialVerification" xml:space="preserve"><value>Encrypted translation credentials failed round-trip verification.</value></data>
+  <data name="Translation_Log_SettingsSaved" xml:space="preserve"><value>Translation provider settings saved: {0}.</value></data>
+  <data name="Baidu_Error_Chunking" xml:space="preserve"><value>Failed to split the request text within the Baidu translation API length limit.</value></data>
 </root>

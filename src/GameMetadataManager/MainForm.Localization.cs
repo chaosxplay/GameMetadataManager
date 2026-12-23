@@ -5,7 +5,10 @@ namespace GameMetadataManager;
 
 public sealed partial class MainForm
 {
+    private readonly ComboBox _translationProviderBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly TextBox _geminiKeyBox = new() { UseSystemPasswordChar = true, PlaceholderText = "Gemini API Key" };
+    private readonly TextBox _baiduAppIdBox = new() { PlaceholderText = "Baidu App ID" };
+    private readonly TextBox _baiduSecretBox = new() { UseSystemPasswordChar = true, PlaceholderText = "Baidu Secret Key" };
 
     private readonly ComboBox _translationLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly LocalizedLabel _localizationPathLabel = new() { AutoEllipsis = true };
@@ -100,16 +103,31 @@ public sealed partial class MainForm
         }
     }
 
-    private async Task SaveGeminiSettingsAsync()
+    private async Task SaveTranslationSettingsAsync()
     {
-        var key = _geminiKeyBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(key))
+        var provider = _translationProviderBox.SelectedItem?.ToString() ?? "Gemini";
+        var geminiKey = _geminiKeyBox.Text.Trim();
+        var baiduAppId = _baiduAppIdBox.Text.Trim();
+        var baiduSecret = _baiduSecretBox.Text.Trim();
+        if (provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase) &&
+            (string.IsNullOrWhiteSpace(baiduAppId) || string.IsNullOrWhiteSpace(baiduSecret)))
         {
-            ShowMessage(this, UiText.Get("Legacy_0080"), UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowMessage(this, UiText.Get("Baidu_Error_MissingCredentials"),
+                UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        if (provider.Equals("Gemini", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(geminiKey))
+        {
+            ShowMessage(this, UiText.Get("Legacy_0080"), UiText.Get("Legacy_0081"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
         var settings = await _settingsStore.LoadAsync();
-        settings.ApiCredentials["Gemini.ApiKey"] = key;
+        settings.ApiCredentials["Translation.Provider"] = provider;
+        SetCredential(settings, "Gemini.ApiKey", geminiKey);
+        SetCredential(settings, "Baidu.AppId", baiduAppId);
+        SetCredential(settings, "Baidu.Secret", baiduSecret);
         settings.TranslationTargetLanguage = _translationLanguageBox.SelectedIndex switch
         {
             1 => "zh-TW", 2 => "en", 3 => "ja", 4 => "ko",
@@ -120,20 +138,31 @@ public sealed partial class MainForm
         };
         await _settingsStore.SaveAsync(settings);
 
-        // Verify the encrypted DPAPI credential can be read back before reporting
-        // success. Never write the API key itself to the log.
+        // Verify the encrypted credentials can be read back before reporting success.
         var verifiedSettings = await _settingsStore.LoadAsync();
-        if (!verifiedSettings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var verifiedKey) ||
-            !string.Equals(verifiedKey, key, StringComparison.Ordinal))
-        {
-            throw new InvalidOperationException(
-                UiText.Get("Legacy_0086") + Environment.NewLine + AppPaths.SettingsFilePath);
-        }
+        var verified = provider.Equals("Baidu", StringComparison.OrdinalIgnoreCase)
+            ? verifiedSettings.ApiCredentials.TryGetValue("Baidu.AppId", out var verifiedAppId) &&
+              verifiedSettings.ApiCredentials.TryGetValue("Baidu.Secret", out var verifiedSecret) &&
+              string.Equals(verifiedAppId, baiduAppId, StringComparison.Ordinal) &&
+              string.Equals(verifiedSecret, baiduSecret, StringComparison.Ordinal)
+            : verifiedSettings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var verifiedKey) &&
+              string.Equals(verifiedKey, geminiKey, StringComparison.Ordinal);
+        if (!verified || !verifiedSettings.ApiCredentials.TryGetValue("Translation.Provider", out var savedProvider) ||
+            !savedProvider.Equals(provider, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(UiText.Get("Translation_Error_CredentialVerification") +
+                Environment.NewLine + AppPaths.SettingsFilePath);
 
-        _geminiKeyBox.Text = verifiedKey;
-        Log(UiText.Get("Legacy_0112"));
-        Log("Gemini API Key round-trip verification succeeded; credential value was not logged.");
+        Log(UiText.Format("Translation_Log_SettingsSaved", provider));
+        Log("Translation provider credentials passed encrypted settings round-trip verification; credential values were not logged.");
         _statusLabel.Text = UiText.Get("Legacy_0082");
+    }
+
+    private static void SetCredential(AppSettings settings, string key, string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            settings.ApiCredentials.Remove(key);
+        else
+            settings.ApiCredentials[key] = value;
     }
 
     private async Task TranslateDescriptionsAsync()
@@ -145,11 +174,17 @@ public sealed partial class MainForm
             return;
         }
         var settings = await _settingsStore.LoadAsync();
-        var targetLanguage = settings.TranslationTargetLanguage switch
+        var targetLanguageIndex = settings.TranslationTargetLanguage switch
         {
-            "zh-TW" => UiText.Get("Legacy_0551"), "en" => "English", "ja" => UiText.Get("Legacy_0552"),
-            "ko" => "한국어", _ => UiText.Get("Legacy_0550")
+            "zh-TW" => 1, "en" => 2, "ja" => 3, "ko" => 4,
+            "es" => 5, "fr" => 6, "de" => 7, "pt" => 8, "ru" => 9,
+            "ar" => 10, "hi" => 11, "th" => 12, "vi" => 13, "id" => 14,
+            "tr" => 15, "it" => 16, "nl" => 17, "pl" => 18, "uk" => 19,
+            "sv" => 20, "el" => 21, "he" => 22, _ => 0
         };
+        var targetLanguage = _translationLanguageBox.Items.Count > targetLanguageIndex
+            ? _translationLanguageBox.Items[targetLanguageIndex]?.ToString() ?? UiText.Get("Legacy_0550")
+            : UiText.Get("Legacy_0550");
         var targets = DescriptionTranslationService.GetGamesNeedingTranslation(
             _games, settings.TranslationTargetLanguage);
         if (targets.Count == 0)
@@ -171,7 +206,7 @@ public sealed partial class MainForm
         {
             Log(UiText.Format("MainForm_Message_015", targetLanguage));
             translated = await _descriptionTranslationService.TranslateAsync(
-                targets, settings, targetLanguage,
+                targets, settings, targetLanguage, settings.TranslationTargetLanguage,
                 (index, total, gameName) =>
                     _statusLabel.Text = UiText.Format("MainForm_Message_016", index, total, gameName),
                 gameName => Log(UiText.Format("MainForm_Message_017", gameName)),
