@@ -1,0 +1,281 @@
+using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
+
+namespace GameMetadataManager;
+
+public sealed partial class MainForm
+{
+    private readonly ComboBox _translationLanguageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
+    private readonly LocalizedLabel _localizationPathLabel = new() { AutoEllipsis = true };
+    private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
+    private CancellationTokenSource? _translationCancellation;
+
+    private void SetLocalizationPlatform(string? platformId)
+    {
+        var index = 0;
+        if (!string.IsNullOrWhiteSpace(platformId))
+        {
+            for (var i = 1; i < _localizationPlatformBox.Items.Count; i++)
+            {
+                if (_localizationPlatformBox.Items[i] is PlatformChoice choice &&
+                    choice.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase))
+                {
+                    index = i;
+                    break;
+                }
+            }
+        }
+        _localizationPlatformBox.SelectedIndex = index;
+    }
+
+    private void ApplyLocalizationPlatformSelection()
+    {
+        if (_localizationPlatformBox.SelectedItem is not PlatformChoice selected ||
+            string.IsNullOrWhiteSpace(selected.Id) || _games.Count == 0)
+            return;
+
+        if (TryGetArcadeRomFolderName(_currentFolder, out _) &&
+            !selected.Id.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+        {
+            SetLocalizationPlatform("arcade");
+            return;
+        }
+
+        _directoryScrapePlatformId = selected.Id;
+        foreach (var game in _games)
+            game.PlatformId = selected.Id;
+
+        Log(UiText.Format("MainForm_Message_010", selected.Name, selected.Id));
+        _statusLabel.Text = UiText.Format("MainForm_Message_011", selected.Name);
+    }
+
+    private async Task SelectLocalizationGamelistAsync()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = UiText.Get("Legacy_0096"),
+            Filter = UiText.Get("Legacy_0409"),
+            InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory,
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            var loaded = await _xmlStore.LoadAsync(dialog.FileName, romRootPath: _romRootFolder);
+        _games.Clear();
+            _games.AddRange(loaded);
+            _originalMetadataValues.Clear();
+            SetCurrentGamelistPath(dialog.FileName);
+            _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
+            _folderLabel.Text = UiText.Get("Legacy_0097") + Path.GetFileName(dialog.FileName);
+
+            var inferredPlatformId = InferPlatformIdFromFolderName(_currentFolder);
+            var knownGamePlatforms = _games.Select(game => game.PlatformId)
+                .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var selectedLocalizationPlatform = inferredPlatformId ??
+                (knownGamePlatforms.Length == 1 ? knownGamePlatforms[0] : null);
+            _directoryScrapePlatformId = selectedLocalizationPlatform ?? "";
+            SetLocalizationPlatform(selectedLocalizationPlatform);
+            ApplyLocalizationPlatformSelection();
+
+            _localizationPathLabel.Text = UiText.Get("Legacy_0570") + _currentGamelistPath;
+            RefreshGameRows();
+            Log(UiText.Format("MainForm_Message_012", dialog.FileName, loaded.Count));
+            _statusLabel.Text = UiText.Format("MainForm_Message_013", loaded.Count);
+            ShowMessage(this,
+                UiText.Format("MainForm_Message_014", loaded.Count),
+                UiText.Get("Legacy_0579"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Get("Legacy_0389") + ex.Message);
+            ShowMessage(this, ex.Message, UiText.Get("Legacy_0702"),
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private async Task SaveGeminiSettingsAsync()
+    {
+        var key = _geminiKeyBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            ShowMessage(this, UiText.Get("Legacy_0080"), UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        var settings = await _settingsStore.LoadAsync();
+        settings.ApiCredentials["Gemini.ApiKey"] = key;
+        settings.TranslationTargetLanguage = _translationLanguageBox.SelectedIndex switch
+        {
+            1 => "zh-TW", 2 => "en", 3 => "ja", 4 => "ko",
+            5 => "es", 6 => "fr", 7 => "de", 8 => "pt", 9 => "ru",
+            10 => "ar", 11 => "hi", 12 => "th", 13 => "vi", 14 => "id",
+            15 => "tr", 16 => "it", 17 => "nl", 18 => "pl", 19 => "uk",
+            20 => "sv", 21 => "el", 22 => "he", _ => "zh-CN"
+        };
+        await _settingsStore.SaveAsync(settings);
+
+        // Verify the encrypted DPAPI credential can be read back before reporting
+        // success. Never write the API key itself to the log.
+        var verifiedSettings = await _settingsStore.LoadAsync();
+        if (!verifiedSettings.ApiCredentials.TryGetValue("Gemini.ApiKey", out var verifiedKey) ||
+            !string.Equals(verifiedKey, key, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                UiText.Get("Legacy_0086") + Environment.NewLine + AppPaths.SettingsFilePath);
+        }
+
+        _geminiKeyBox.Text = verifiedKey;
+        Log(UiText.Get("Legacy_0112"));
+        Log("Gemini API Key round-trip verification succeeded; credential value was not logged.");
+        _statusLabel.Text = UiText.Get("Legacy_0082");
+    }
+
+    private async Task TranslateDescriptionsAsync()
+    {
+        if (_games.Count == 0)
+        {
+            ShowMessage(this, UiText.Get("Legacy_0083"), UiText.Get("Legacy_0576"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        var settings = await _settingsStore.LoadAsync();
+        var targetLanguage = settings.TranslationTargetLanguage switch
+        {
+            "zh-TW" => UiText.Get("Legacy_0551"), "en" => "English", "ja" => UiText.Get("Legacy_0552"),
+            "ko" => "한국어", _ => UiText.Get("Legacy_0550")
+        };
+        var targets = DescriptionTranslationService.GetGamesNeedingTranslation(
+            _games, settings.TranslationTargetLanguage);
+        if (targets.Count == 0)
+        {
+            ShowMessage(this, UiText.Get("Legacy_0390"), UiText.Get("Legacy_0084"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var translationCancellation = new CancellationTokenSource();
+        _translationCancellation = translationCancellation;
+        var cancellationToken = translationCancellation.Token;
+        SetBusy(true, UiText.Get("Legacy_0085"));
+        var translated = 0;
+        var skipped = DescriptionTranslationService.CountAlreadyTranslated(
+            _games, settings.TranslationTargetLanguage);
+        var failed = new List<string>();
+        try
+        {
+            Log(UiText.Format("MainForm_Message_015", targetLanguage));
+            translated = await _descriptionTranslationService.TranslateAsync(
+                targets, settings, targetLanguage,
+                (index, total, gameName) =>
+                    _statusLabel.Text = UiText.Format("MainForm_Message_016", index, total, gameName),
+                gameName => Log(UiText.Format("MainForm_Message_017", gameName)),
+                (gameName, exception) =>
+                {
+                    failed.Add(gameName + "：" + exception.Message);
+                    Log(UiText.Format("MainForm_Message_018", gameName, exception.Message));
+                },
+                cancellationToken);
+            RefreshGameRows();
+            _statusLabel.Text = UiText.Format("MainForm_Message_019", translated, skipped, failed.Count);
+            var report = UiText.Format("MainForm_Message_020", translated, skipped, failed.Count);
+            if (failed.Count > 0) report += UiText.Get("Legacy_0411") + string.Join("\r\n", failed.Take(15));
+            report += UiText.Get("Legacy_0412");
+            var saveAnswer = ShowMessage(this, report, UiText.Get("Legacy_0087"), MessageBoxButtons.YesNo,
+                failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information,
+                MessageBoxDefaultButton.Button1);
+            if (saveAnswer == DialogResult.Yes)
+                await SaveLocalizationGamelistAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            RefreshGameRows();
+            _statusLabel.Text = UiText.Format("MainForm_Message_021", translated);
+            Log(UiText.Format("MainForm_Message_022", translated));
+            var report = UiText.Format("MainForm_Message_023", translated);
+            if (translated > 0)
+            {
+                if (ShowMessage(this, report, UiText.Get("Legacy_0581"), MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information, MessageBoxDefaultButton.Button1) == DialogResult.Yes)
+                    await SaveLocalizationGamelistAsync();
+            }
+            else
+            {
+                ShowMessage(this, report, UiText.Get("Legacy_0581"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Get("Legacy_0090") + ex.Message);
+            ShowMessage(this, ex.Message, UiText.Get("Legacy_0088"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            _translationCancellation = null;
+            SetBusy(false);
+        }
+    }
+
+    private async Task SaveLocalizationGamelistAsync()
+    {
+        if (_games.Count == 0) return;
+
+        if (string.IsNullOrWhiteSpace(_currentGamelistPath))
+        {
+            var platformId = _games.Select(game => game.PlatformId)
+                .FirstOrDefault(id => PlatformDefinition.All.Any(platform =>
+                    platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
+            if (!string.IsNullOrWhiteSpace(platformId))
+                SetCurrentGamelistPath(AppPaths.GetGamelistPath(GetGameDataFolderName(platformId), GetActiveMetadataProvider()));
+        }
+
+        if (string.IsNullOrWhiteSpace(_currentGamelistPath))
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Filter = UiText.Get("Legacy_0410"),
+                FileName = "gamelist.xml",
+                InitialDirectory = Directory.Exists(_currentFolder) ? _currentFolder : AppPaths.GameDataDirectory
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            SetCurrentGamelistPath(dialog.FileName);
+        }
+
+        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
+        {
+            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
+                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        try
+        {
+            if (File.Exists(_currentGamelistPath))
+            {
+                var unmatchedRomPaths = new List<string>();
+                var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, _games,
+                    romRootPath: _romRootFolder, unmatchedRomPaths: unmatchedRomPaths);
+                Log(UiText.Format("MainForm_Message_024", updated));
+                LogUnmatchedGamelistRomPaths("localization save", unmatchedRomPaths);
+            }
+            else
+            {
+                await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
+                Log(UiText.Get("Legacy_0391"));
+            }
+            SetCurrentGamelistPath(_currentGamelistPath);
+            RefreshGameRows();
+            _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
+            Log(UiText.Format("MainForm_Message_026", _currentGamelistPath, _games.Count));
+            ShowMessage(this, UiText.Format("MainForm_Message_027", _currentGamelistPath),
+                UiText.Get("Legacy_0582"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Get("Legacy_0392") + ex.Message);
+            ShowMessage(this, ex.Message, UiText.Get("Dialog_SaveGamelistFailed"),
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+}
