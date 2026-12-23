@@ -16,6 +16,7 @@ public sealed class MainForm : Form
     private readonly MediaDownloadService _mediaDownloadService;
     private readonly ScreenScraperBatchService _screenScraperBatchService;
     private readonly ScreenScraperLibraryLookupService _screenScraperLibraryLookupService = new();
+    private readonly ScreenScraperLibraryLookupService _screenScraperLibraryLookupService = new();
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly ProviderCandidateMatchingService _providerCandidateMatchingService;
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
