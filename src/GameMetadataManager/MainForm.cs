@@ -28,7 +28,7 @@ public sealed partial class MainForm : Form
         Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
         GridLines = true, MultiSelect = true, CheckBoxes = true
     };
-    private readonly FlowLayoutPanel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(10), BackColor = Color.FromArgb(235, 238, 242) };
+    private readonly Panel _scrapeResultsPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(10), BackColor = Color.FromArgb(235, 238, 242) };
     private readonly LocalizedLabel _folderLabel = new() { AutoSize = true, Text = UiText.Get("Runtime_FolderNotSelected") };
     private readonly ComboBox _platformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly LocalizedStatusLabel _statusLabel = new(UiText.Get("Legacy_0530"));
