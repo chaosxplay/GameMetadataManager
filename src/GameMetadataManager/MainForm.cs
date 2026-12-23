@@ -9,9 +9,6 @@ namespace GameMetadataManager;
 
 public sealed partial class MainForm : Form
 {
-    private static readonly Image GameBasicInfoIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png");
-    private static readonly Image GameManualIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
-    private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
     private readonly RomLibraryScanService _romLibraryScanService;
     private readonly MediaDownloadService _mediaDownloadService;
     private readonly ScreenScraperBatchService _screenScraperBatchService;
