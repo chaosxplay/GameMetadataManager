@@ -33,9 +33,31 @@ public sealed class ScrapePreviewLayoutTests
         Assert.True(header.Width > 0);
         Assert.True(first.Top == second.Top);
         Assert.True(third.Top > first.Top);
-        Assert.True(first.Right <= panel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
-        Assert.True(second.Right <= panel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
-        Assert.True(third.Right <= panel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
+        Assert.True(first.Right <= panel.ClientSize.Width - panel.Padding.Right);
+        Assert.True(second.Right <= panel.ClientSize.Width - panel.Padding.Right);
+        Assert.True(third.Right <= panel.ClientSize.Width - panel.Padding.Right);
+    }
+
+    [Fact]
+    public void Apply_FitsFiveCardsWithoutReservingAnExtraScrollbarLane()
+    {
+        using var panel = new Panel
+        {
+            // 1280px client width minus 20px padding leaves exactly 1260px.
+            // Five 240px cards with 6px margins on each side need 1260px.
+            Size = new Size(1280, 520),
+            Padding = new Padding(10),
+            AutoScroll = true
+        };
+        var cards = Enumerable.Range(0, 6).Select(_ => CreateCard()).ToArray();
+        panel.Controls.AddRange(cards);
+
+        ScrapePreviewLayout.Apply(panel);
+
+        Assert.All(cards.Take(5), card => Assert.Equal(cards[0].Top, card.Top));
+        Assert.True(cards[5].Top > cards[0].Top);
+        Assert.Equal(0, panel.AutoScrollMinSize.Width);
+        Assert.True(cards[4].Right <= panel.ClientSize.Width - panel.Padding.Right);
     }
 
     [Fact]
@@ -58,7 +80,7 @@ public sealed class ScrapePreviewLayoutTests
         ScrapePreviewLayout.Apply(panel);
 
         Assert.Equal(
-            panel.ClientSize.Width - panel.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth - header.Margin.Horizontal,
+            panel.ClientSize.Width - panel.Padding.Horizontal - header.Margin.Horizontal,
             header.Width);
         Assert.Equal(0, panel.AutoScrollMinSize.Width);
     }
