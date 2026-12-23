@@ -39,6 +39,7 @@ public sealed class MainForm : Form
     private readonly GamelistXmlStore _xmlStore = new();
     private readonly GamelistImportService _gamelistImportService;
     private readonly PlatformWorkspaceService _platformWorkspaceService;
+    private readonly ExternalProviderBatchService _externalProviderBatchService = new();
     private readonly RomNameCnStore _romNameCnStore = new();
     private readonly ListView _gamesList = new()
     {
@@ -2828,17 +2829,17 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     });
             }
 
-            for (var index = 0; index < selectedGames.Count; index++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var game = selectedGames[index];
-                try
+            var batchResult = await _externalProviderBatchService.ExecuteAsync(
+                selectedGames,
+                provider,
+                async (game, index, token) =>
                 {
                     var platformId = GetScrapePlatformId(game);
                     var searchTerm = _manualReviewSearchTerms.TryGetValue(
                         BuildManualReviewKey(game.Id, provider), out var manualTerm)
-                        ? manualTerm : GetExternalSearchTerm(game);
-                    _statusLabel.Text = UiText.Format("ExternalScrape_Status_Game", provider, index + 1, selectedGames.Count, game.Name);
+                        ? manualTerm
+                        : GetExternalSearchTerm(game);
+
                     ExternalScrapeResult? result;
                     if (provider == "IGDB")
                     {
@@ -2852,45 +2853,32 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
                     {
                         result = await LookupExternalProviderGameAsync(
                             provider, platformId, searchTerm, game, settings,
-                            tgdb, arcade, igdb, moby, pcStore, launchBox, mediaHttp, cancellationToken);
+                            tgdb, arcade, igdb, moby, pcStore, launchBox, mediaHttp, token);
                     }
 
-                    if (result is null)
-                    {
-                        notFound++;
-                        Log(UiText.Format("MainForm_Message_088", provider, game.Name, searchTerm));
-                    }
-                    else
-                    {
-                        var overwriteExisting = _manualReviewSelections.ContainsKey(
-                            BuildManualReviewKey(game.Id, provider));
-                        ApplyExternalProviderResult(game, provider, result, settings, overwriteExisting);
-                        await _mediaDownloadService.DownloadExternalProviderMediaAsync(
-                            game, provider, result.MediaUrls, settings, mediaHttp,
-                            cancellationToken, overwriteExisting);
-                        succeeded++;
-                        Log(UiText.Format("MainForm_Message_089", provider, game.Name, result.Id));
-                    }
-                }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex)
+                    return new ExternalProviderLookupOutcome(searchTerm, result);
+                },
+                async (game, result, token) =>
                 {
-                    failures.Add(UiText.Format("ExternalScrape_Detail_Game", game.Name, UiText.Normalize(ex.Message)));
-                    Log(UiText.Format("MainForm_Message_090", provider, game.Name, ex.Message));
-                    if (ex is HttpRequestException http &&
-                        http.StatusCode is System.Net.HttpStatusCode.Unauthorized or                            System.Net.HttpStatusCode.Forbidden or
-                            System.Net.HttpStatusCode.TooManyRequests or
-                            System.Net.HttpStatusCode.ServiceUnavailable)
-                        break;
-                }
-                finally
-                {
-                    _progressBar.Value = Math.Min(_progressBar.Maximum, index + 1);
-                }
+                    var overwriteExisting = _manualReviewSelections.ContainsKey(
+                        BuildManualReviewKey(game.Id, provider));
+                    ApplyExternalProviderResult(game, provider, result, settings, overwriteExisting);
+                    await _mediaDownloadService.DownloadExternalProviderMediaAsync(
+                        game, provider, result.MediaUrls, settings, mediaHttp,
+                        token, overwriteExisting);
+                },
+                (game, current, total) =>
+                    _statusLabel.Text = UiText.Format(
+                        "ExternalScrape_Status_Game", provider, current, total, game.Name),
+                value => _progressBar.Value = Math.Min(_progressBar.Maximum, value),
+                Log,
+                cancellationToken);
 
-                if (index + 1 < selectedGames.Count && provider != "MobyGames")
-                    await Task.Delay(provider == "TheGamesDB" ? 1200 : 500, cancellationToken);
-            }
+            succeeded = batchResult.Succeeded;
+            notFound = batchResult.NotFound;
+            failures.AddRange(batchResult.Failures);
+            if (batchResult.Cancelled)
+                Log(UiText.Format("MainForm_Message_091", provider));
         }
         catch (OperationCanceledException)
         {
