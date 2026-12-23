@@ -37,6 +37,28 @@ public sealed class BaiduTranslationClientTests
         Assert.Equal(1, handler.RequestCount);
     }
 
+    [Theory]
+    [InlineData("zh-CN", "zh")]
+    [InlineData("en", "en")]
+    [InlineData("ja", "jp")]
+    [InlineData("ko", "kor")]
+    public async Task TranslateDescriptionAsync_MapsTargetLanguageCodes(string language, string expectedCode)
+    {
+        using var handler = new StubHttpMessageHandler(async (request, _) =>
+        {
+            var fields = await ReadFormAsync(request);
+            Assert.Equal(expectedCode, fields["to"]);
+            return JsonResponse("""{"trans_result":[{"dst":"translated"}]}""");
+        });
+        using var http = new HttpClient(handler);
+        using var client = new BaiduTranslationClient(new AppSettings(), http);
+
+        var result = await client.TranslateDescriptionAsync("app", "secret", "source", language);
+
+        Assert.Equal("translated", result);
+        Assert.Equal(1, handler.RequestCount);
+    }
+
     [Fact]
     public async Task TranslateDescriptionAsync_SplitsLongTextWithoutLosingCharacters()
     {
@@ -52,7 +74,8 @@ public sealed class BaiduTranslationClientTests
             });
             return JsonResponse(json);
         });
-        using var client = new BaiduTranslationClient(new AppSettings(), new HttpClient(handler));
+        using var http = new HttpClient(handler);
+        using var client = new BaiduTranslationClient(new AppSettings(), http);
 
         var result = await client.TranslateDescriptionAsync("app", "secret", original, "en");
 
@@ -66,7 +89,8 @@ public sealed class BaiduTranslationClientTests
     {
         using var handler = new StubHttpMessageHandler((_, _) =>
             Task.FromResult(JsonResponse("""{"error_code":"54001","error_msg":"Invalid Sign"}""")));
-        using var client = new BaiduTranslationClient(new AppSettings(), new HttpClient(handler));
+        using var http = new HttpClient(handler);
+        using var client = new BaiduTranslationClient(new AppSettings(), http);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             client.TranslateDescriptionAsync("app", "wrong-secret", "text", "en"));
@@ -79,7 +103,8 @@ public sealed class BaiduTranslationClientTests
     public async Task TranslateDescriptionAsync_RejectsMissingCredentialsBeforeRequest()
     {
         using var handler = new StubHttpMessageHandler();
-        using var client = new BaiduTranslationClient(new AppSettings(), new HttpClient(handler));
+        using var http = new HttpClient(handler);
+        using var client = new BaiduTranslationClient(new AppSettings(), http);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             client.TranslateDescriptionAsync("", "secret", "text", "en"));
