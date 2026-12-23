@@ -1,10 +1,14 @@
 using System.Diagnostics;
 using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
 
 namespace GameMetadataManager;
 
 public sealed partial class MainForm
 {
+    private static readonly Image GameBasicInfoIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-basic-info.png");
+    private static readonly Image GameManualIcon = LoadEmbeddedIcon("GameMetadataManager.Resources.game-manual.png");
+
     private void RefreshScrapeResultPreview(GameMetadata game)
     {
         _scrapeResultsPanel.SuspendLayout();
