@@ -11,6 +11,7 @@ public sealed partial class MainForm
     private readonly LocalizedLabel _localizationPathLabel = new() { AutoEllipsis = true };
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private CancellationTokenSource? _translationCancellation;
+    private int _lastLocalizationPlatformSelectionIndex;
 
     private void SetLocalizationPlatform(string? platformId)
     {
