@@ -86,6 +86,7 @@ public sealed partial class MainForm : Form
     private string _currentGamelistPath = "";
     private bool _isSwitchingScrapeProvider;
     private string _directoryScrapePlatformId = "";
+    private int _platformSelectionVersion;
     private int _lastPlatformSelectionIndex;
     private bool _isRestoringPlatformSelection;
 
