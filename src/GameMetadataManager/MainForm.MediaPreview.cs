@@ -53,8 +53,31 @@ public sealed partial class MainForm
         finally { _scrapeResultsPanel.ResumeLayout(true); }
     }
 
+    private void RelayoutScrapeResultPreview()
+    {
+        if (_scrapeResultsPanel.IsDisposed || _scrapeResultsPanel.ClientSize.Width <= 0) return;
+
+        var headerWidth = Math.Max(260,
+            _scrapeResultsPanel.ClientSize.Width - _scrapeResultsPanel.Padding.Horizontal - 35);
+        foreach (Control control in _scrapeResultsPanel.Controls)
+        {
+            if (control is Label { Tag: "ScrapePreviewHeader" } header)
+                header.Width = headerWidth;
+        }
+
+        // Force FlowLayoutPanel to recalculate wrapping for the existing cards.
+        _scrapeResultsPanel.PerformLayout();
+        _scrapeResultsPanel.Invalidate();
+    }
+
     private void AddScrapePreviewHeader(string title) =>
-        _scrapeResultsPanel.Controls.Add(new Label { Text = title, AutoSize = false, Width = Math.Max(260, _scrapeResultsPanel.ClientSize.Width - 35), Height = 28, Margin = new Padding(2, 8, 2, 4), Font = new Font(Font, FontStyle.Bold) });
+        _scrapeResultsPanel.Controls.Add(new Label
+        {
+            Text = title, AutoSize = false,
+            Width = Math.Max(260, _scrapeResultsPanel.ClientSize.Width - _scrapeResultsPanel.Padding.Horizontal - 35),
+            Height = 28, Margin = new Padding(2, 8, 2, 4),
+            Font = new Font(Font, FontStyle.Bold), Tag = "ScrapePreviewHeader"
+        });
 
     private static Image LoadEmbeddedIcon(string resourceName)
     {
