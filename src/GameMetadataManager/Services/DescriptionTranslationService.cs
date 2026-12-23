@@ -20,13 +20,13 @@ public sealed class DescriptionTranslationService
 
     public static bool IsDescriptionAlreadyInTargetLanguage(string description, string targetLanguage)
     {
-        var hasCjk = description.Any(character => character >= '\\u3400' && character <= '\\u9FFF');
+        var hasCjk = description.Any(character => character >= '\u3400' && character <= '\u9FFF');
         return targetLanguage switch
         {
             "zh-CN" => hasCjk,
             "zh-TW" => hasCjk && string.Equals(UiText.ToTraditionalChinese(description), description, StringComparison.Ordinal),
-            "ja" => description.Any(character => character is >= '\\u3040' and <= '\\u30FF'),
-            "ko" => description.Any(character => character is >= '\\uAC00' and <= '\\uD7AF'),
+            "ja" => description.Any(character => character is >= '\u3040' and <= '\u30FF'),
+            "ko" => description.Any(character => character is >= '\uAC00' and <= '\uD7AF'),
             "en" => !hasCjk && description.Any(char.IsLetter),
             _ => false
         };
