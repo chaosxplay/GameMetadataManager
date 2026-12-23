@@ -38,7 +38,7 @@ public sealed class RomLibraryScanService
 
         // Scan all supported extensions first. Per-ROM platform detection remains intact;
         // the directory platform is used only for ScreenScraper system resolution.
-        var found = await _scanner.ScanAsync(folder, null, progress, cancellationToken);
+        var found = (await _scanner.ScanAsync(folder, null, progress, cancellationToken)).ToList();
 
         // A manually selected directory platform must also be assigned to ambiguous
         // extensions (for example .bin/.iso/.zip) so platform-specific name tables work.
