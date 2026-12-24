@@ -126,7 +126,7 @@ jobs:
             TestResults/coverage.cobertura.xml
             TestResults/coverage.log
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
       - name: Build
         run: dotnet build GameMetadataManager.sln --configuration Release --no-restore
@@ -386,6 +386,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout release metadata
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
       - name: Download signed release inputs
         uses: actions/download-artifact@v6
         with:
