@@ -491,13 +491,14 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         // Provider and credentials share one compact settings block.
         var geminiFields = new TableLayoutPanel
         {
-            Dock = DockStyle.Top, Height = 220, ColumnCount = 2, RowCount = 5,
+            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2, RowCount = 5,
             Padding = new Padding(2, 0, 2, 0), Margin = Padding.Empty
         };
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
         geminiFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         for (var i = 0; i < 5; i++)
-            geminiFields.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+            geminiFields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         _translationProviderBox.Items.AddRange(new object[] { "Gemini", "BaiduGeneral", "BaiduLlm" });
         _translationProviderBox.Format += (_, e) =>
@@ -522,20 +523,38 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         _baiduSecretBox.Dock = DockStyle.Fill;
         _baiduSecretBox.Margin = new Padding(0, 6, 0, 6);
 
-        void AddTranslationField(string labelKey, Control control, int row)
+        Label AddTranslationField(string labelKey, Control control, int row)
         {
-            geminiFields.Controls.Add(new Label
+            var label = new Label
             {
                 Text = UiText.Get(labelKey), AutoSize = true, Anchor = AnchorStyles.Left,
                 Margin = new Padding(0), Padding = new Padding(0)
-            }, 0, row);
+            };
+            geminiFields.Controls.Add(label, 0, row);
             geminiFields.Controls.Add(control, 1, row);
+            return label;
         }
         AddTranslationField("Translation_Label_Provider", _translationProviderBox, 0);
-        AddTranslationField("Translation_Label_GeminiApiKey", _geminiKeyBox, 1);
-        AddTranslationField("Translation_Label_BaiduAppId", _baiduAppIdBox, 2);
-        AddTranslationField("Translation_Label_BaiduApiKey", _baiduApiKeyBox, 3);
-        AddTranslationField("Translation_Label_BaiduSecret", _baiduSecretBox, 4);
+        var geminiKeyLabel = AddTranslationField("Translation_Label_GeminiApiKey", _geminiKeyBox, 1);
+        var baiduAppIdLabel = AddTranslationField("Translation_Label_BaiduAppId", _baiduAppIdBox, 2);
+        var baiduApiKeyLabel = AddTranslationField("Translation_Label_BaiduApiKey", _baiduApiKeyBox, 3);
+        var baiduSecretLabel = AddTranslationField("Translation_Label_BaiduSecret", _baiduSecretBox, 4);
+
+        void UpdateTranslationCredentialFields()
+        {
+            var provider = _translationProviderBox.SelectedItem?.ToString() ?? "Gemini";
+            var showGemini = provider.Equals("Gemini", StringComparison.OrdinalIgnoreCase);
+            var showBaiduGeneral = provider.Equals("BaiduGeneral", StringComparison.OrdinalIgnoreCase);
+            var showBaiduLlm = provider.Equals("BaiduLlm", StringComparison.OrdinalIgnoreCase);
+            geminiKeyLabel.Visible = _geminiKeyBox.Visible = showGemini;
+            baiduAppIdLabel.Visible = _baiduAppIdBox.Visible = showBaiduGeneral || showBaiduLlm;
+            baiduApiKeyLabel.Visible = _baiduApiKeyBox.Visible = showBaiduLlm;
+            baiduSecretLabel.Visible = _baiduSecretBox.Visible = showBaiduGeneral;
+        }
+        _translationProviderBox.SelectedIndexChanged += (_, _) => UpdateTranslationCredentialFields();
+        if (_translationProviderBox.SelectedIndex < 0)
+            _translationProviderBox.SelectedItem = "Gemini";
+        UpdateTranslationCredentialFields();
 
         var translationLanguageRow = new FlowLayoutPanel
         {
