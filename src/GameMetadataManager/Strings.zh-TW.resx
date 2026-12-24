@@ -1500,7 +1500,7 @@ Content-Type：{1}
   <data name="Translation_Group_Title" xml:space="preserve"><value>遊戲簡介翻譯服務</value></data>
   <data name="Translation_Label_Provider" xml:space="preserve"><value>翻譯服務：</value></data>
   <data name="Translation_Label_GeminiApiKey" xml:space="preserve"><value>Gemini API Key：</value></data>
-  <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini</value></data>
+  <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini 翻譯</value></data>
   <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>請填寫百度翻譯 APP ID 和金鑰，並儲存設定。</value></data>
   <data name="Baidu_Error_Api" xml:space="preserve"><value>百度翻譯 API 錯誤（{0}）：{1}</value></data>
   <data name="Baidu_Error_Http" xml:space="preserve"><value>百度翻譯伺服器傳回 HTTP {0}：{1}</value></data>
