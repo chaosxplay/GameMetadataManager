@@ -65,7 +65,7 @@ GMM.exe
 | 本地名称 | Services/RomNameCnStore.cs | 本地 CSV 查询及中文标题应用 |
 | MAME 名称 | Services/MameMachineIndex.cs | 内嵌压缩 MAME 索引及街机名称解析 |
 | 视频 | Services/WebView2VideoPlayer.cs | 共用 WebView2 HTML5 视频播放器 |
-| 翻译 | Services/GeminiTranslationClient.cs | Google Gemini 简介翻译 |
+| 翻译 | Services/GeminiTranslationClient.cs、Services/BaiduTranslationClient.cs、Services/BaiduLlmTranslationClient.cs | Gemini 双模型互备、百度通用文本翻译及百度大模型文本翻译 |
 | 本地化 | Strings 资源文件、UiText.cs 与 Localization | 简体中文、繁体中文及英文 |
 
 ### 2.1 MainForm partial 文件职责
@@ -351,7 +351,7 @@ GamelistXmlStore 负责：
 - 替换现有 gamelist 前建立带时间戳的备份。
 - 先写入临时文件，序列化成功后再替换目标文件。
 
-当前导出会写入包含 ROM 文件名的相对路径，并导出名称、简介、开发商、发行商、发行日期、类型、玩家人数、评分及 gmm_metadata。**正常导出方法不会导出媒体标签。** 导入现有 XML 时仍可读取旧媒体标签。当前路径导出仅使用 ROM 文件名，不保留嵌套 ROM 子目录；因此不能将其视为已完整解决嵌套目录 ES-DE 路径的专用导出器。媒体路径标签也不会由正常导出生成。
+当前导出会以所选 ROM 根目录为基准，写入包含 ROM 相对目录的路径（例如 `./cps1/captcommj.zip`），并导出名称、简介、开发商、发行商、发行日期、类型、玩家人数、评分及 gmm_metadata。**正常导出方法不会导出媒体标签。** 导入现有 XML 时仍可读取旧媒体标签。若无法根据 ROM 根目录计算安全的相对路径，则回退到可用的相对路径或文件名。媒体路径标签不会由正常导出生成。
 
 XML 存储会规范化 ES-DE 日期、类型及评分值。ScreenScraper 的 0–20 评分会转换为 ES-DE 使用的 0.0–1.0 表示方式。
 
@@ -360,7 +360,7 @@ XML 存储会规范化 ES-DE 日期、类型及评分值。ScreenScraper 的 0�
 替换 gamelist 时，会在同一目录建立临时文件、备份现有 XML，再将临时文件移动到目标位置。备份命名格式：
 
 ```text
-gamelist-YYYYMMDD-HHMMSSbackup.xml
+gamelist-YYYYMMDDHHMMSSbackup.xml
 ```
 
 ### 8.4 媒体目录与命名
@@ -511,7 +511,7 @@ Sigstore 无密钥签名使用 GitHub Actions OIDC、Fulcio 与 Rekor，可验�
 4. **Gamelist 是主要持久化游戏工作区。** 不要假设当前刮削 UI 使用持久化 JSON 元数据数据库。
 5. **媒体标签目前主要用于导入兼容。** 当前 XML 导出输出元数据字段及 gmm_metadata，不输出媒体路径。
 6. **WebView2 是唯一视频后端。** 不要重新引入 VLC、MFPlay 或 FFmpeg 作为隐藏备用方案。
-7. **RomNameCN 是离线本地功能。** Gemini 简介翻译是独立的在线功能。
+7. **RomNameCN 是离线本地功能。** Gemini 和百度简介翻译是独立的在线功能。
 8. **停用的客户端不代表已验证功能。** IGDB 与 MobyGames 仍停用；HFSDB 尚未集成。
 9. **构建成功不能替代用户环境测试。** 资料来源 API、编解码器、配额、代理及 ROM 格式仍需有代表性的回归测试。
 
@@ -564,7 +564,7 @@ GMM is independent of Skyscraper at runtime. It does not launch, require, or lin
            -> provider selection and workspace switching
            -> ScreenScraper or external-provider scraping workflow
            -> provider client, shared matching helpers and media download
-           -> metadata editing and Gemini translation
+           -> metadata editing and description translation (Gemini and Baidu)
            -> GamelistXmlStore
 
 **Implementation note:** MainForm remains the WinForms presentation layer and primary workflow orchestrator, but its code is now organized into responsibility-based partial files. These files are still one `MainForm` class and share its private fields, controls and lifecycle; they are not independent services or modules. Provider clients and supporting services are separate classes, but there is no universal provider-adapter interface, independent application-service layer, or dynamic provider plugin loader.
@@ -592,7 +592,7 @@ Main application source root: src/GameMetadataManager/
 | Local titles | Services/RomNameCnStore.cs | Local CSV lookup and Chinese title application |
 | MAME names | Services/MameMachineIndex.cs | Embedded compressed MAME index and arcade name resolution |
 | Video | Services/WebView2VideoPlayer.cs | Shared WebView2 HTML5 video player |
-| Translation | Services/GeminiTranslationClient.cs | Google Gemini description translation |
+| Translation | Services/GeminiTranslationClient.cs, Services/BaiduTranslationClient.cs and Services/BaiduLlmTranslationClient.cs | Gemini model fallback, Baidu general text translation and Baidu LLM text translation |
 | Localization | Strings resource files, UiText.cs and Localization | Simplified Chinese, Traditional Chinese and English |
 
 ### 2.1 MainForm partial-file responsibilities
@@ -879,7 +879,7 @@ GamelistXmlStore is responsible for:
 - Creating a timestamped backup before replacing an existing gamelist.
 - Writing to a temporary file and replacing the destination after successful serialization.
 
-The current export writes a relative path containing the ROM filename and exports name, description, developer, publisher, release date, genre, players, rating and gmm_metadata. It does **not** export media tags in the normal export method. Legacy media tags can still be read when importing existing XML. The current path export uses only the ROM filename and does not preserve nested ROM subdirectories; it is not a dedicated ES-DE export workflow for nested ROM paths.
+The current export uses the selected ROM root as its base and writes the ROM-relative directory as well as the filename (for example, `./cps1/captcommj.zip`). It exports name, description, developer, publisher, release date, genre, players, rating and gmm_metadata. It does **not** export media tags in the normal export method. Legacy media tags can still be read when importing existing XML. If a safe relative path cannot be calculated from the ROM root, export falls back to the best available relative path or filename.
 
 The XML store normalizes ES-DE date, genre and rating values. ScreenScraper ratings are normalized from its 0–20 scale into the ES-DE 0.0–1.0 rating representation.
 
@@ -887,7 +887,7 @@ The XML store normalizes ES-DE date, genre and rating values. ScreenScraper rati
 
 Gamelist replacement uses a same-directory temporary file, creates a backup of the existing XML, then moves the temporary file into place. The backup naming convention is:
 
-    gamelist-YYYYMMDD-HHMMSSbackup.xml
+    gamelist-YYYYMMDDHHMMSSbackup.xml
 
 ### 8.4 Media layout and naming
 
@@ -1037,7 +1037,7 @@ See PRIVACY.md.
 4. **The gamelist is the primary durable game workspace.** Do not assume a persistent metadata JSON database is used by the current scraping UI.
 5. **Media tags are import compatibility, not current normal export.** The current XML export emits metadata fields and gmm_metadata, not media paths.
 6. **WebView2 is the only video backend.** Do not reintroduce VLC, MFPlay or FFmpeg as hidden fallbacks.
-7. **RomNameCN is offline/local.** Gemini description translation is a separate online feature.
+7. **RomNameCN is offline/local.** Online description translation through Gemini and Baidu is separate from RomNameCN.
 8. **Disabled provider clients are not verified features.** IGDB and MobyGames remain disabled; HFSDB is not integrated.
 9. **Build success is not a substitute for user-environment testing.** Provider APIs, codecs, quotas, proxies and ROM formats still need representative regression tests.
 
