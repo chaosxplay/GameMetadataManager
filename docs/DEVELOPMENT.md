@@ -2,14 +2,14 @@
 
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
-**当前稳定版本 / Current stable release:** [v1.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-22
+**当前稳定版本 / Current stable release:** [v1.3.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)  
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-24
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
-> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM15”对话中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR 和 v1.2.0 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
+> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM19”对话中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR 和 v1.3.0 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM15” conversations. The current main branch, merged pull requests, and v1.2.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
+> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM15” conversations. The current main branch, merged pull requests, and v1.3.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
 
 ---
 
@@ -26,14 +26,14 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 3. 下载该来源实际提供的媒体。
 4. 在来源独立的工作区中查看和编辑资料。
 5. 维护 ES-DE 可使用的 `gamelist.xml`。
-6. 使用本地 RomNameCN 数据或 Gemini API 翻译游戏简介。
+6. 使用本地 RomNameCN 数据，或通过 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 
-**v1.2.0 已正式发布。** 当前主分支已包含发布准备、统一匹配、来源隔离、本地化和发行包校验等工作。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
+**v1.3.0 已正式发布。** 当前主分支在 v1.2.0 的无中断批量刮削和独立模糊搜索基础上，进一步扩展百度翻译服务、优化 Gemini 双模型互备，并完成 MainForm 渐进式职责拆分和自动化回归测试体系扩展。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
 
 - [项目首页](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
-- [v1.2.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip)
-- [发行说明](releases/v1.2.0.md)
+- [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)
+- [v1.3.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.0/GameMetadataManager-win-x64.zip)
+- [发行说明](releases/v1.3.0.md)
 - [隐私政策](PRIVACY.md)
 - [代码签名政策](CODE_SIGNING_POLICY.md)
 
@@ -129,12 +129,12 @@ GameMetadataManager-win-x64/
 - Logo 位于顶部并水平居中。
 - “关于 Game Metadata Manager”和“鸣谢资料来源”作为分开的内容区域并排显示。
 - 内容不需要滚动时，不应因为多余空白而出现垂直滚动条。
-- 显示当前程序集版本（v1.2.0）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
+- 显示当前程序集版本（v1.3.0）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
 - 项目标题和版本随 UI 语言正确显示。
 
 ## 4. 资料来源与接入状态
 
-v1.2.0 已验证并开放的资料来源：
+当前已验证并开放的资料来源：
 
 | 资料来源 | 用户凭据 | 主要用途 / 限制 |
 |---|---|---|
@@ -148,7 +148,7 @@ v1.2.0 已验证并开放的资料来源：
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 | GameTDB | 无需用户 API Key | GameTDB 覆盖平台的游戏图片 |
 
-以下项目不属于 v1.2.0 已验证可用来源：
+以下项目当前仍未验证或尚未接入：
 
 - **IGDB**：未验证，禁用。
 - **MobyGames**：未验证，禁用。
@@ -436,7 +436,7 @@ GMM 提供三种 UI 语言：
 - 发布包包含启动器、主程序、配置与 GameData 目录占位文件及 RomNameCN 数据集。
 
 
-### 12.2 v1.2.0 已验证发行结果
+### 12.3 v1.3.0 已验证发行结果\n\nv1.3.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行资产见 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)。本次发布工作流曾修复 publish job 缺少仓库 checkout 的问题，并将覆盖率 artifact 保留时间调整为仓库允许的 1 天。\n\n### 12.2 v1.2.0 已验证发行结果
 
 v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行包可从 [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0) 获取。
 
@@ -680,7 +680,7 @@ These are independent features:
 - The logo is centered at the top.
 - “About Game Metadata Manager” and “Acknowledgements” are separate side-by-side sections.
 - Avoid vertical scrolling caused only by excess blank space when the content fits.
-- Show the current assembly version (v1.2.0), author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
+- Show the current assembly version (v1.3.0), author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
 - The application title and version must follow the selected UI language.
 
 ## 4. Providers and integration status
@@ -699,7 +699,7 @@ The following providers are verified and enabled in v1.2.0:
 | GOG | No user API key | GOG store metadata and supported artwork |
 | GameTDB | No user API key | Artwork for platforms covered by GameTDB |
 
-The following are not verified usable providers in v1.2.0:
+The following remain unverified or are not integrated:
 
 - **IGDB**: unverified and disabled.
 - **MobyGames**: unverified and disabled.
@@ -978,7 +978,7 @@ The v1.1.1 official release workflow completed successfully on 2026-12-19:
 - The release workflow completed the Windows x64 self-contained build, package-integrity checks, SHA-256 generation, and Sigstore signing and verification.
 - The package includes the launcher, main application, configuration and GameData placeholders, and RomNameCN datasets.
 
-### 12.2 v1.2.0 release validation
+### 12.3 v1.3.0 release validation\n\nThe v1.3.0 GitHub Release has been published with the Windows x64 self-contained ZIP, its SHA-256 checksum, and a Sigstore keyless signing bundle. See the [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0). The release workflow was also corrected to check out the repository in the publish job and to use the repository's one-day artifact-retention limit for coverage reports.\n\n### 12.2 v1.2.0 release validation
 
 The v1.2.0 GitHub Release has been published with the Windows x64 self-contained ZIP, its SHA-256 checksum, and a Sigstore keyless signing bundle. The release assets are available from the [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0).
 
@@ -1152,7 +1152,7 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `PcStoreClient`（Steam）：使用模拟 HTTP 响应验证商店搜索 URL、候选字段映射及无效项目过滤、App Details 成功/失败响应、游戏资料/开发商/发行商/类型/发行日期映射、描述 HTML 清理、封面/背景/截图映射、HTTP 错误及请求取消。
 - `NetworkHttpClientFactory`：验证直连/禁用代理、HTTP/HTTPS/SOCKS 代理配置、代理地址和端口校验、未知代理类型拒绝，以及默认/自定义 HTTP 超时。
 - `WebView2VideoScript`：验证本地视频文件名中的空格、保留字符和 Unicode URL 编码，以及媒体 URI 通过 JSON 安全嵌入 JavaScript 播放脚本，防止脚本注入。
-- `GeminiTranslationClient`：使用模拟 HTTP 响应验证 API Key 缺失、成功翻译及文本规范化、非重试型 HTTP 错误、空候选、截断响应、无效 JSON、请求发出前取消、临时 HTTP 错误重试等待期间取消，以及注入 HttpClient 的资源所有权。
+- `BaiduTranslationClient` 与 `BaiduLlmTranslationClient`：使用模拟 HTTP 响应验证通用翻译和大模型翻译的鉴权、请求构造、长文本分段、响应解析、错误处理及取消行为。\n- `GeminiTranslationClient`：使用模拟 HTTP 响应验证 API Key 缺失、成功翻译及文本规范化、非重试型 HTTP 错误、空候选、截断响应、无效 JSON、请求发出前取消、临时 HTTP 错误重试等待期间取消，以及注入 HttpClient 的资源所有权。
 - `CredentialProtection`：在 Windows DPAPI 当前用户范围内验证 API 凭据保护/解保护往返，以及损坏密文的异常处理。
 - `MameMachineIndex`：验证内嵌 MAME 0.289 索引完整性、ROM basename/大小写解析、clone/parent 搜索候选及未知名称处理。
 - `ArtworkSourceClient`（GameTDB）：使用临时 ROM/ZIP 验证 NDS 游戏代码读取、3DS NCCH product code 与高质量封面优先级、CTAP 保留代码及 GBA/3DS 平台不匹配拒绝、NCSD/CCI 分区偏移及零偏移默认值、CIA TMD boot index 对可执行 NCCH 内容的选择及无效索引拒绝、Wii WBFS/GameCube 光盘 ID、WIA/RVZ 压缩光盘头偏移与主机类型校验、无封面结果、不支持平台处理，以及首次区域请求后取消时停止后续查询。
