@@ -93,47 +93,47 @@ public sealed class BaiduTranslationClient : IDisposable
             using (response)
             {
                 var body = await response.Content.ReadAsStringAsync(token);
-            if (!response.IsSuccessStatusCode)
-            {
-                if (IsTransientStatus(response.StatusCode) && attempt + 1 < maxAttempts)
+                if (!response.IsSuccessStatusCode)
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(attempt + 2), token);
-                    continue;
+                    if (IsTransientStatus(response.StatusCode) && attempt + 1 < maxAttempts)
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(attempt + 2), token);
+                        continue;
+                    }
+                    throw new InvalidOperationException(GameMetadataManager.UiText.Format(
+                        "Baidu_Error_Http", (int)response.StatusCode, body));
                 }
-                throw new InvalidOperationException(GameMetadataManager.UiText.Format(
-                    "Baidu_Error_Http", (int)response.StatusCode, body));
-            }
 
-            using var json = JsonDocument.Parse(body);
-            var root = json.RootElement;
-            if (root.TryGetProperty("error_code", out var errorCode))
-            {
-                var code = errorCode.ValueKind == JsonValueKind.String
-                    ? errorCode.GetString() ?? "" : errorCode.ToString();
-                var message = root.TryGetProperty("error_msg", out var errorMessage)
-                    ? errorMessage.GetString() ?? "" : "";
-                if (ShouldRetryApiError(code) && attempt + 1 < maxAttempts)
+                using var json = JsonDocument.Parse(body);
+                var root = json.RootElement;
+                if (root.TryGetProperty("error_code", out var errorCode))
                 {
-                    await Task.Delay(GetApiRetryDelay(code, attempt), token);
-                    continue;
+                    var code = errorCode.ValueKind == JsonValueKind.String
+                        ? errorCode.GetString() ?? "" : errorCode.ToString();
+                    var message = root.TryGetProperty("error_msg", out var errorMessage)
+                        ? errorMessage.GetString() ?? "" : "";
+                    if (ShouldRetryApiError(code) && attempt + 1 < maxAttempts)
+                    {
+                        await Task.Delay(GetApiRetryDelay(code, attempt), token);
+                        continue;
+                    }
+                    throw new InvalidOperationException(GameMetadataManager.UiText.Format(
+                        "Baidu_Error_Api", code, message));
                 }
-                throw new InvalidOperationException(GameMetadataManager.UiText.Format(
-                    "Baidu_Error_Api", code, message));
-            }
 
-            if (!root.TryGetProperty("trans_result", out var results) ||
-                results.ValueKind != JsonValueKind.Array || results.GetArrayLength() == 0)
-                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_EmptyResponse"));
+                if (!root.TryGetProperty("trans_result", out var results) ||
+                    results.ValueKind != JsonValueKind.Array || results.GetArrayLength() == 0)
+                    throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_EmptyResponse"));
 
-            var result = new StringBuilder();
-            foreach (var item in results.EnumerateArray())
-            {
-                if (item.TryGetProperty("dst", out var destination))
-                    result.Append(destination.GetString());
-            }
-            if (result.Length == 0)
-                throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_EmptyResponse"));
-            return result.ToString();
+                var result = new StringBuilder();
+                foreach (var item in results.EnumerateArray())
+                {
+                    if (item.TryGetProperty("dst", out var destination))
+                        result.Append(destination.GetString());
+                }
+                if (result.Length == 0)
+                    throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_EmptyResponse"));
+                return result.ToString();
             }
         }
     }
