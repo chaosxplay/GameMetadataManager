@@ -16,6 +16,7 @@ public sealed class BaiduTranslationClient : IDisposable
 {
     private const string Endpoint = "https://fanyi-api.baidu.com/api/trans/vip/translate";
     private const int MaxChunkCharacters = 900;
+    private const int MaxChunkUtf8Bytes = 6000;
     private static readonly TimeSpan MinimumRequestInterval = TimeSpan.FromMilliseconds(1050);
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
@@ -38,7 +39,7 @@ public sealed class BaiduTranslationClient : IDisposable
             return string.Empty;
 
         var targetCode = MapTargetLanguage(targetLanguage);
-        var chunks = SplitIntoChunks(description, MaxChunkCharacters);
+        var chunks = SplitIntoChunks(description, MaxChunkCharacters, MaxChunkUtf8Bytes);
         var translated = new StringBuilder(description.Length);
         foreach (var chunk in chunks)
         {
@@ -78,8 +79,20 @@ public sealed class BaiduTranslationClient : IDisposable
                 ["sign"] = sign
             });
 
-            using var response = await _http.PostAsync(Endpoint, content, token);
-            var body = await response.Content.ReadAsStringAsync(token);
+            HttpResponseMessage response;
+            try
+            {
+                response = await _http.PostAsync(Endpoint, content, token);
+            }
+            catch (HttpRequestException) when (attempt + 1 < maxAttempts)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt + 2), token);
+                continue;
+            }
+
+            using (response)
+            {
+                var body = await response.Content.ReadAsStringAsync(token);
             if (!response.IsSuccessStatusCode)
             {
                 if (IsTransientStatus(response.StatusCode) && attempt + 1 < maxAttempts)
@@ -99,9 +112,9 @@ public sealed class BaiduTranslationClient : IDisposable
                     ? errorCode.GetString() ?? "" : errorCode.ToString();
                 var message = root.TryGetProperty("error_msg", out var errorMessage)
                     ? errorMessage.GetString() ?? "" : "";
-                if (code == "54003" && attempt + 1 < maxAttempts)
+                if (ShouldRetryApiError(code) && attempt + 1 < maxAttempts)
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(attempt + 2), token);
+                    await Task.Delay(GetApiRetryDelay(code, attempt), token);
                     continue;
                 }
                 throw new InvalidOperationException(GameMetadataManager.UiText.Format(
@@ -121,8 +134,15 @@ public sealed class BaiduTranslationClient : IDisposable
             if (result.Length == 0)
                 throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_EmptyResponse"));
             return result.ToString();
+            }
         }
     }
+
+    private static bool ShouldRetryApiError(string code) =>
+        code is "52001" or "52002" or "54003" or "54005";
+
+    private static TimeSpan GetApiRetryDelay(string code, int attempt) =>
+        code == "54005" ? TimeSpan.FromSeconds(3) : TimeSpan.FromSeconds(attempt + 2);
 
     private async Task WaitForRequestSlotAsync(CancellationToken token)
     {
@@ -163,22 +183,24 @@ public sealed class BaiduTranslationClient : IDisposable
         "it" => "it",
         "nl" => "nl",
         "pl" => "pl",
-        "uk" => "uk",
+        "uk" => "ukr",
         "sv" => "swe",
         "el" => "el",
-        "he" => "he",
+        "he" => "heb",
         _ => throw new ArgumentOutOfRangeException(nameof(targetLanguage), targetLanguage,
             GameMetadataManager.UiText.Get("Baidu_Error_UnsupportedLanguage"))
     };
 
-    private static IReadOnlyList<string> SplitIntoChunks(string value, int maxCharacters)
+    private static IReadOnlyList<string> SplitIntoChunks(
+        string value, int maxCharacters, int maxUtf8Bytes)
     {
         var chunks = new List<string>();
         var remaining = value;
         const string sentenceBreaks = ".!?;:。！？；：，,";
         while (remaining.Length > 0)
         {
-            if (new StringInfo(remaining).LengthInTextElements <= maxCharacters)
+            if (new StringInfo(remaining).LengthInTextElements <= maxCharacters &&
+                Encoding.UTF8.GetByteCount(remaining) <= maxUtf8Bytes)
             {
                 chunks.Add(remaining);
                 break;
@@ -186,16 +208,19 @@ public sealed class BaiduTranslationClient : IDisposable
 
             var enumerator = StringInfo.GetTextElementEnumerator(remaining);
             var characterCount = 0;
+            var utf8ByteCount = 0;
             var maxSafeCut = 0;
             var sentenceSafeCut = 0;
             while (enumerator.MoveNext())
             {
                 var element = enumerator.GetTextElement();
-                if (characterCount >= maxCharacters)
+                var elementBytes = Encoding.UTF8.GetByteCount(element);
+                if (characterCount >= maxCharacters || utf8ByteCount + elementBytes > maxUtf8Bytes)
                     break;
 
                 var elementStart = enumerator.ElementIndex;
                 characterCount++;
+                utf8ByteCount += elementBytes;
                 maxSafeCut = elementStart + element.Length;
                 if (element.Any(char.IsWhiteSpace) || sentenceBreaks.Contains(element[^1]))
                     sentenceSafeCut = maxSafeCut;
