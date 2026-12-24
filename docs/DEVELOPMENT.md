@@ -9,7 +9,7 @@
 
 > 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM19”对话中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR 和 v1.3.0 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM15” conversations. The current main branch, merged pull requests, and v1.3.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
+> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM19” conversations. The current main branch, merged pull requests, and v1.3.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
 
 ---
 
@@ -109,7 +109,7 @@ GameMetadataManager-win-x64/
 ### 3.2 列表编辑
 
 - 编辑 ES-DE 兼容的 `gamelist.xml`。
-- 保存前生成时间戳备份，格式为 `gamelist-YYYYMMDD-HHMMSSbackup.xml`。
+- 保存前生成时间戳备份，格式为 `gamelist-YYYYMMDDHHMMSSbackup.xml`。
 - 列表和当前文件路径必须与当前选中的资料来源、平台保持一致。
 - 某来源没有自己的 `gamelist.xml` 时，显示空列表和“当前文件：无”，不应弹出误导性错误。
 - 手动导入该来源的 XML 后，列表应重新加载。
@@ -438,7 +438,7 @@ GMM 提供三种 UI 语言：
 
 ### 12.3 v1.3.0 已验证发行结果
 
-v1.3.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行资产见 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)。本次发布工作流曾修复 publish job 缺少仓库 checkout 的问题，并将覆盖率 artifact 保留时间调整为仓库允许的 1 天。
+v1.3.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行资产见 [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)。本次发布工作流曾修复 publish job 缺少仓库 checkout 的问题，并将覆盖率 artifact 保留时间调整为仓库允许的 1 天。
 
 ### 12.2 v1.2.0 已验证发行结果
 
@@ -664,7 +664,7 @@ A runtime log area is shown at the bottom of the main window.
 ### 3.2 List Editor
 
 - Edits ES-DE-compatible `gamelist.xml` files.
-- Creates a timestamped backup before saving, using `gamelist-YYYYMMDD-HHMMSSbackup.xml`.
+- Creates a timestamped backup before saving, using `gamelist-YYYYMMDDHHMMSSbackup.xml`.
 - The list and current-file path must follow the selected provider and platform.
 - If a provider has no gamelist of its own, show an empty list and “Current file: None” rather than a misleading error.
 - A manual XML import should repopulate the editor.
