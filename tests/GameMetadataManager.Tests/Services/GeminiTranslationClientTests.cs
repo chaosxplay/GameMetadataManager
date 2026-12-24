@@ -33,23 +33,81 @@ public sealed class GeminiTranslationClientTests
     }
 
     [Fact]
-    public async Task TranslateDescriptionAsync_DoesNotFallbackToAnotherModel()
+    public async Task TranslateDescriptionAsync_FallsBackFrom35To31WhenRateLimited()
     {
+        var responseCount = 0;
         using var handler = new StubHttpMessageHandler((request, _) =>
         {
-            Assert.Contains("models/gemini-3.5-flash-lite:generateContent", request.RequestUri!.AbsoluteUri);
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)
+            var count = Interlocked.Increment(ref responseCount);
+            if (count == 1)
             {
-                Content = new StringContent("model not found")
-            });
+                Assert.Contains("models/gemini-3.5-flash-lite:generateContent", request.RequestUri!.AbsoluteUri);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+                {
+                    Content = new StringContent("rate limited")
+                });
+            }
+
+            Assert.Contains("models/gemini-3.1-flash-lite:generateContent", request.RequestUri!.AbsoluteUri);
+            return Task.FromResult(JsonResponse(
+                """{"candidates":[{"content":{"parts":[{"text":"translated by backup"}]}}]}"""));
         });
         using var http = new HttpClient(handler);
         using var client = CreateClient(http);
 
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            client.TranslateDescriptionAsync("key", "gemini-3.5-flash-lite", "Title", "Description", "English"));
+        var result = await client.TranslateDescriptionAsync(
+            "key", "gemini-3.5-flash-lite", "Title", "Description", "English");
 
-        Assert.Contains("404", error.Message);
+        Assert.Equal("translated by backup", result);
+        Assert.Equal(2, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task TranslateDescriptionAsync_FallsBackFrom31To35WhenRateLimited()
+    {
+        var responseCount = 0;
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var count = Interlocked.Increment(ref responseCount);
+            if (count == 1)
+            {
+                Assert.Contains("models/gemini-3.1-flash-lite:generateContent", request.RequestUri!.AbsoluteUri);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+                {
+                    Content = new StringContent("rate limited")
+                });
+            }
+
+            Assert.Contains("models/gemini-3.5-flash-lite:generateContent", request.RequestUri!.AbsoluteUri);
+            return Task.FromResult(JsonResponse(
+                """{"candidates":[{"content":{"parts":[{"text":"translated by backup"}]}}]}"""));
+        });
+        using var http = new HttpClient(handler);
+        using var client = CreateClient(http);
+
+        var result = await client.TranslateDescriptionAsync(
+            "key", "gemini-3.1-flash-lite", "Title", "Description", "English");
+
+        Assert.Equal("translated by backup", result);
+        Assert.Equal(2, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task TranslateDescriptionAsync_Uses35ForUnsupportedConfiguredModel()
+    {
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            Assert.Contains("models/gemini-3.5-flash-lite:generateContent", request.RequestUri!.AbsoluteUri);
+            return Task.FromResult(JsonResponse(
+                """{"candidates":[{"content":{"parts":[{"text":"translated"}]}}]}"""));
+        });
+        using var http = new HttpClient(handler);
+        using var client = CreateClient(http);
+
+        var result = await client.TranslateDescriptionAsync(
+            "key", "gemini-3.8-flash", "Title", "Description", "English");
+
+        Assert.Equal("translated", result);
         Assert.Equal(1, handler.RequestCount);
     }
 
@@ -118,7 +176,7 @@ public sealed class GeminiTranslationClientTests
         {
             Assert.Contains("models/gemini-3.5-flash-lite:generateContent", request.RequestUri!.AbsoluteUri);
             var response = Interlocked.Increment(ref responseCount) == 1
-                ? new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("rate limited") }
+                ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("temporarily unavailable") }
                 : JsonResponse("""{"candidates":[{"content":{"parts":[{"text":"translated"}]}}]}""");
             return Task.FromResult(response);
         });
