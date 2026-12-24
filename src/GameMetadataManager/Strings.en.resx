@@ -198,7 +198,7 @@
   <data name="Legacy_0166" xml:space="preserve"><value>Searched for the Chinese game name in the default browser: </value></data>
   <data name="Legacy_0167" xml:space="preserve"><value>Localization platform: </value></data>
   <data name="Legacy_0168" xml:space="preserve"><value>Stop request received. Stopping the current game and its media processing…</value></data>
-  <data name="Legacy_0169" xml:space="preserve"><value>Stop request received. Cancelling the current Gemini translation task…</value></data>
+  <data name="Legacy_0169" xml:space="preserve"><value>Stop request received. Cancelling the current translation task…</value></data>
   <data name="Legacy_0170" xml:space="preserve"><value>Localization completed</value></data>
   <data name="Legacy_0172" xml:space="preserve"><value>Box Art</value></data>
   <data name="Legacy_0173" xml:space="preserve"><value>Video Preview</value></data>
