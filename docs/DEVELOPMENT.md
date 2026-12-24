@@ -1129,7 +1129,7 @@ dotnet restore GameMetadataManager.sln
 dotnet test GameMetadataManager.sln --configuration Release --no-restore
 ```
 
-当前首批覆盖：
+当前自动化测试覆盖：
 
 - `GameNameMatcher`：标题规范化、地区/语言发行标记清理、Unicode 兼容处理、续作编号识别、候选合理性、别名匹配及续作保护、无效候选过滤、搜索词生成（回退标题、ROM 文件名、单 ROM ZIP 内部文件名和游戏资料名）、别名去重和评分排序。
 - `GameMatchDecisionPolicy`：正常刮削的统一自动匹配决策；仅当合理候选中存在唯一的规范化精确标题匹配时自动选择。无候选、模糊候选或多个精确候选均跳过，不弹出人工选择窗口，也不创建待处理任务。
