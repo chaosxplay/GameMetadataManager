@@ -1496,7 +1496,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
     <value>Metadata source “{0}” does not support fuzzy search.</value>
   </data>
   <data name="Translation_Group_Title" xml:space="preserve"><value>Game Description Translation</value></data>
-  <data name="Translation_Label_Provider" xml:space="preserve"><value>Translation provider:</value></data>
+  <data name="Translation_Label_Provider" xml:space="preserve"><value>Translation model:</value></data>
   <data name="Translation_Label_GeminiApiKey" xml:space="preserve"><value>Gemini API Key:</value></data>
   <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini Translation</value></data>
   <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>Enter your Baidu Translate App ID and secret key, then save the settings.</value></data>
