@@ -760,7 +760,7 @@ Content-Type：{1}
 <data name="Legacy_0166" xml:space="preserve"><value>已在默认浏览器搜索游戏中文名称：</value></data>
 <data name="Legacy_0167" xml:space="preserve"><value>中文化平台：</value></data>
 <data name="Legacy_0168" xml:space="preserve"><value>收到终止刮削请求，正在停止当前游戏及其媒体处理…</value></data>
-<data name="Legacy_0169" xml:space="preserve"><value>收到终止翻译请求，正在取消当前 Gemini 翻译任务…</value></data>
+<data name="Legacy_0169" xml:space="preserve"><value>已收到終止翻譯請求，正在取消目前的翻譯工作…</value></data>
 <data name="Legacy_0170" xml:space="preserve"><value>中文化完成</value></data>
 <data name="Legacy_0172" xml:space="preserve"><value>游戏封面</value></data>
 <data name="Legacy_0173" xml:space="preserve"><value>游戏预览视频</value></data>
@@ -1498,9 +1498,9 @@ Content-Type：{1}
     <value>資料來源「{0}」暫不支援模糊搜尋。</value>
   </data>
   <data name="Translation_Group_Title" xml:space="preserve"><value>遊戲簡介翻譯服務</value></data>
-  <data name="Translation_Label_Provider" xml:space="preserve"><value>翻譯服務：</value></data>
+  <data name="Translation_Label_Provider" xml:space="preserve"><value>翻譯模型：</value></data>
   <data name="Translation_Label_GeminiApiKey" xml:space="preserve"><value>Gemini API Key：</value></data>
-  <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini</value></data>
+  <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini 翻譯</value></data>
   <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>請填寫百度翻譯 APP ID 和金鑰，並儲存設定。</value></data>
   <data name="Baidu_Error_Api" xml:space="preserve"><value>百度翻譯 API 錯誤（{0}）：{1}</value></data>
   <data name="Baidu_Error_Http" xml:space="preserve"><value>百度翻譯伺服器傳回 HTTP {0}：{1}</value></data>
@@ -1511,12 +1511,12 @@ Content-Type：{1}
   <data name="Baidu_Error_Chunking" xml:space="preserve"><value>請求文字分段失敗，無法在百度翻譯介面的長度限制內拆分。</value></data>
   <data name="Translation_Log_ProviderSelected" xml:space="preserve"><value>本次翻譯使用的服務：{0}。</value></data>
   <data name="Translation_Log_CredentialsVerified" xml:space="preserve"><value>翻譯服務憑證已通過加密設定讀寫驗證；未記錄憑證內容。</value></data>
-  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>百度 APP ID（通用）：</value></data>
-  <data name="Translation_Label_BaiduApiKey" xml:space="preserve"><value>百度 API Key（大模型）：</value></data>
-  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>百度 Secret Key（共用）：</value></data>
+  <data name="Translation_Label_BaiduAppId" xml:space="preserve"><value>百度 APP ID：</value></data>
+  <data name="Translation_Label_BaiduApiKey" xml:space="preserve"><value>百度 API Key：</value></data>
+  <data name="Translation_Label_BaiduSecret" xml:space="preserve"><value>百度 Secret Key：</value></data>
   <data name="Translation_Provider_Baidu" xml:space="preserve"><value>百度通用文字翻譯</value></data>
   <data name="Translation_Provider_BaiduLlm" xml:space="preserve"><value>百度大型語言模型文字翻譯</value></data>
-  <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>請填寫百度大型語言模型文字翻譯的 API Key，並儲存設定。</value></data>
+  <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>請填寫百度翻譯 APP ID 和大型語言模型文字翻譯 API Key，並儲存設定。</value></data>
   <data name="BaiduLlm_Error_Token" xml:space="preserve"><value>取得百度大型語言模型翻譯 Access Token 失敗（{0}）：{1}</value></data>
   <data name="BaiduLlm_Error_EmptyToken" xml:space="preserve"><value>百度大型語言模型翻譯未傳回有效的 Access Token。</value></data>
 </root>

@@ -11,27 +11,29 @@ namespace GameMetadataManager.Tests.Services;
 public sealed class BaiduLlmTranslationClientTests
 {
     [Fact]
-    public async Task TranslateDescriptionAsync_UsesBearerApiKeyAndCallsLlmEndpoint()
+    public async Task TranslateDescriptionAsync_UsesPlatformApiKeyAndCallsAiTextTranslationEndpoint()
     {
         using var handler = new StubHttpMessageHandler(async (request, _) =>
         {
             Assert.Equal(HttpMethod.Post, request.Method);
-            Assert.Equal("/rpc/2.0/mt/texttrans/v2", request.RequestUri!.AbsolutePath);
+            Assert.Equal("/ait/api/aiTextTranslate", request.RequestUri!.AbsolutePath);
             Assert.Equal("", request.RequestUri.Query);
             Assert.Equal("Bearer", request.Headers.Authorization?.Scheme);
             Assert.Equal("baidu-api-key", request.Headers.Authorization?.Parameter);
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
             var root = body.RootElement;
+            Assert.Equal("app-id", root.GetProperty("appid").GetString());
             Assert.Equal("auto", root.GetProperty("from").GetString());
             Assert.Equal("cht", root.GetProperty("to").GetString());
             Assert.Equal("Original game description", root.GetProperty("q").GetString());
-            return JsonResponse("""{"result":{"from":"en","to":"cht","trans_result":[{"src":"Original game description","dst":"繁體中文遊戲簡介"}]},"log_id":123}""");
+            Assert.Equal("llm", root.GetProperty("model_type").GetString());
+            return JsonResponse("""{"from":"en","to":"cht","trans_result":[{"src":"Original game description","dst":"繁體中文遊戲簡介"}],"log_id":123}""");
         });
         using var http = new HttpClient(handler);
         using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
         var result = await client.TranslateDescriptionAsync(
-            "baidu-api-key", "Original game description", "zh-TW");
+            "app-id", "baidu-api-key", "Original game description", "zh-TW");
 
         Assert.Equal("繁體中文遊戲簡介", result);
         Assert.Equal(1, handler.RequestCount);
@@ -40,7 +42,7 @@ public sealed class BaiduLlmTranslationClientTests
     [Fact]
     public async Task TranslateDescriptionAsync_SplitsLongTextWithoutTokenRequests()
     {
-        var original = new string('a', 5801);
+        var original = new string('a', 2001);
         var translatedChunks = new List<string>();
         using var handler = new StubHttpMessageHandler(async (request, _) =>
         {
@@ -48,17 +50,17 @@ public sealed class BaiduLlmTranslationClientTests
             Assert.Equal("api-key", request.Headers.Authorization?.Parameter);
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
             var chunk = body.RootElement.GetProperty("q").GetString()!;
-            Assert.True(new System.Globalization.StringInfo(chunk).LengthInTextElements <= 5800);
+            Assert.True(new System.Globalization.StringInfo(chunk).LengthInTextElements <= 2000);
             translatedChunks.Add(chunk);
             return JsonResponse(JsonSerializer.Serialize(new
             {
-                result = new { trans_result = new[] { new { src = chunk, dst = chunk } } }
+                from = "en", to = "en", trans_result = new[] { new { src = chunk, dst = chunk } }
             }));
         });
         using var http = new HttpClient(handler);
         using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
-        var result = await client.TranslateDescriptionAsync("api-key", original, "en");
+        var result = await client.TranslateDescriptionAsync("app-id", "api-key", original, "en");
 
         Assert.Equal(original, result);
         Assert.Equal(2, translatedChunks.Count);
@@ -74,7 +76,7 @@ public sealed class BaiduLlmTranslationClientTests
         using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            client.TranslateDescriptionAsync("api-key", "text", "en"));
+            client.TranslateDescriptionAsync("app-id", "api-key", "text", "en"));
 
         Assert.Contains("20003", error.Message);
         Assert.Equal(1, handler.RequestCount);
@@ -88,7 +90,20 @@ public sealed class BaiduLlmTranslationClientTests
         using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            client.TranslateDescriptionAsync("", "text", "en"));
+            client.TranslateDescriptionAsync("app-id", "", "text", "en"));
+
+        Assert.Equal(0, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task TranslateDescriptionAsync_RejectsMissingAppIdBeforeRequest()
+    {
+        using var handler = new StubHttpMessageHandler();
+        using var http = new HttpClient(handler);
+        using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.TranslateDescriptionAsync("", "api-key", "text", "en"));
 
         Assert.Equal(0, handler.RequestCount);
     }
@@ -102,7 +117,7 @@ public sealed class BaiduLlmTranslationClientTests
         cancellation.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            client.TranslateDescriptionAsync("api-key", "text", "en", cancellation.Token));
+            client.TranslateDescriptionAsync("app-id", "api-key", "text", "en", cancellation.Token));
 
         Assert.Equal(0, handler.RequestCount);
     }
@@ -113,7 +128,7 @@ public sealed class BaiduLlmTranslationClientTests
         using var handler = new StubHttpMessageHandler((request, _) =>
         {
             Assert.Equal("Bearer", request.Headers.Authorization?.Scheme);
-            return Task.FromResult(JsonResponse("""{"result":{"trans_result":[{"dst":"translated"}]}}"""));
+            return Task.FromResult(JsonResponse("""{"trans_result":[{"dst":"translated"}]}"""));
         });
         using var http = new HttpClient(handler);
         var client = new BaiduLlmTranslationClient(new AppSettings(), http);
@@ -141,7 +156,7 @@ public sealed class BaiduLlmTranslationClientTests
         {
             RequestCount++;
             return responder?.Invoke(request, cancellationToken)
-                ?? Task.FromResult(JsonResponse("""{"result":{"trans_result":[{"dst":"translated"}]}}"""));
+                ?? Task.FromResult(JsonResponse("""{"trans_result":[{"dst":"translated"}]}"""));
         }
     }
 }

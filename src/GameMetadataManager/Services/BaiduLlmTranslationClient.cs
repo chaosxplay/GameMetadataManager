@@ -9,13 +9,13 @@ namespace GameMetadataManager.Services;
 
 /// <summary>
 /// Baidu Large Language Model Text Translation API client.
-/// Uses the Baidu API Key Bearer authentication scheme and the v2 text
-/// translation endpoint (up to 6,000 characters per request, 10 QPS).
+/// Uses the Baidu Translation Platform API Key with the AI text translation
+/// endpoint. The API accepts up to 6,000 characters per request.
 /// </summary>
 public sealed class BaiduLlmTranslationClient : IDisposable
 {
-    private const string TranslationEndpoint = "https://aip.baidubce.com/rpc/2.0/mt/texttrans/v2";
-    private const int MaxChunkCharacters = 5800;
+    private const string TranslationEndpoint = "https://fanyi-api.baidu.com/ait/api/aiTextTranslate";
+    private const int MaxChunkCharacters = 2000;
     private static readonly TimeSpan MinimumRequestInterval = TimeSpan.FromMilliseconds(110);
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
@@ -29,10 +29,10 @@ public sealed class BaiduLlmTranslationClient : IDisposable
     }
 
     public async Task<string> TranslateDescriptionAsync(
-        string apiKey, string description, string targetLanguage,
+        string appId, string apiKey, string description, string targetLanguage,
         CancellationToken token = default)
     {
-        if (string.IsNullOrWhiteSpace(apiKey))
+        if (string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException(GameMetadataManager.UiText.Get("BaiduLlm_Error_MissingCredentials"));
         if (string.IsNullOrWhiteSpace(description))
             return string.Empty;
@@ -46,7 +46,7 @@ public sealed class BaiduLlmTranslationClient : IDisposable
             try
             {
                 await WaitForRequestSlotAsync(token);
-                translated.Append(await TranslateChunkAsync(apiKey.Trim(), chunk, targetCode, token));
+                translated.Append(await TranslateChunkAsync(appId.Trim(), apiKey.Trim(), chunk, targetCode, token));
             }
             finally
             {
@@ -58,7 +58,7 @@ public sealed class BaiduLlmTranslationClient : IDisposable
     }
 
     private async Task<string> TranslateChunkAsync(
-        string apiKey, string text, string targetCode, CancellationToken token)
+        string appId, string apiKey, string text, string targetCode, CancellationToken token)
     {
         const int maxAttempts = 3;
         for (var attempt = 0; ; attempt++)
@@ -68,9 +68,11 @@ public sealed class BaiduLlmTranslationClient : IDisposable
             {
                 Content = new StringContent(JsonSerializer.Serialize(new
                 {
+                    appid = appId,
                     from = "auto",
                     to = targetCode,
-                    q = text
+                    q = text,
+                    model_type = "llm"
                 }), Encoding.UTF8, "application/json")
             };
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
@@ -105,9 +107,10 @@ public sealed class BaiduLlmTranslationClient : IDisposable
                     "Baidu_Error_Api", code, message));
             }
 
-            if (!root.TryGetProperty("result", out var resultObject) ||
-                !resultObject.TryGetProperty("trans_result", out var results) ||
-                results.ValueKind != JsonValueKind.Array || results.GetArrayLength() == 0)
+            var hasResults = root.TryGetProperty("trans_result", out var results) ||
+                (root.TryGetProperty("result", out var resultObject) &&
+                 resultObject.TryGetProperty("trans_result", out results));
+            if (!hasResults || results.ValueKind != JsonValueKind.Array || results.GetArrayLength() == 0)
                 throw new InvalidOperationException(GameMetadataManager.UiText.Get("Baidu_Error_EmptyResponse"));
 
             var translated = new StringBuilder();

@@ -72,8 +72,9 @@ public sealed class DescriptionTranslationService
         }
         else if (useBaiduLlm)
         {
+            settings.ApiCredentials.TryGetValue("Baidu.AppId", out baiduAppId);
             settings.ApiCredentials.TryGetValue("Baidu.ApiKey", out baiduApiKey);
-            if (string.IsNullOrWhiteSpace(baiduApiKey))
+            if (string.IsNullOrWhiteSpace(baiduAppId) || string.IsNullOrWhiteSpace(baiduApiKey))
                 throw new InvalidOperationException(UiText.Get("BaiduLlm_Error_MissingCredentials"));
             baiduLlmClient = new BaiduLlmTranslationClient(settings);
         }
@@ -101,7 +102,7 @@ public sealed class DescriptionTranslationService
                         baiduAppId!, baiduSecret!, game.Description, targetLanguageCode, cancellationToken)
                     : useBaiduLlm
                         ? await baiduLlmClient!.TranslateDescriptionAsync(
-                            baiduApiKey!, game.Description, targetLanguageCode, cancellationToken)
+                            baiduAppId!, baiduApiKey!, game.Description, targetLanguageCode, cancellationToken)
                         : await geminiClient!.TranslateDescriptionAsync(
                             geminiApiKey!, geminiModel!, game.Name, game.Description, targetLanguage, cancellationToken);
                 game.HasLocalizedDescription = true;

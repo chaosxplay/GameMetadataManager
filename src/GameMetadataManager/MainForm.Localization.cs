@@ -120,7 +120,8 @@ public sealed partial class MainForm
                 UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (useBaiduLlm && string.IsNullOrWhiteSpace(baiduApiKey))
+        if (useBaiduLlm &&
+            (string.IsNullOrWhiteSpace(baiduAppId) || string.IsNullOrWhiteSpace(baiduApiKey)))
         {
             ShowMessage(this, UiText.Get("BaiduLlm_Error_MissingCredentials"),
                 UiText.Get("Legacy_0081"), MessageBoxButtons.OK, MessageBoxIcon.Information);
