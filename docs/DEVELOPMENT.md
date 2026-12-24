@@ -89,7 +89,7 @@ GameMetadataManager-win-x64/
 
 1. **资料刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
 2. **列表编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
-3. **简介翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini 翻译游戏简介。
+3. **简介翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 4. **资料来源**：配置资料来源凭据、来源相关选项及区域/版本优先级。
 5. **其他设置**：通用设置，例如代理等。
 6. **关于**：项目 Logo、项目介绍、版本、作者及鸣谢。
@@ -119,7 +119,7 @@ GameMetadataManager-win-x64/
 两种功能相互独立：
 
 - **RomNameCN**：本地 CSV 游戏中文名称匹配，不调用 Gemini，不提供在线下载或更新按钮。街机统一读取 `RomNameCN/arcade.csv`，按 MAME ROM 短名称及英文标题查找；普通主机平台继续使用两列 CSV 格式。
-- **Gemini 简介翻译**：由用户提供 Gemini API Key 和模型配置，将游戏简介翻译为用户选择的目标语言。
+- **在线简介翻译**：支持 Gemini 3.1 Flash Lite、Gemini 3.5 Flash Lite（互为备用）、百度通用文本翻译和百度大模型文本翻译；按服务类型配置对应 API 凭据。
 - 翻译目标语言独立于 UI 语言。
 - 游戏名称搜索所附加的语言提示，应遵循当前翻译目标语言，而不是固定使用“中文名”。
 - RomNameCN 数据来源说明应保留对开源项目作者及贡献者的致谢。
@@ -396,8 +396,8 @@ GMM 提供三种 UI 语言：
 
 - GMM 不包含广告、分析或遥测功能。
 - 常规 ROM 查找发送的是文件名、标题、平台标识和服务商支持的哈希等标识；正常查找流程不会上传 ROM 文件内容。
-- 启动刮削、下载媒体或 Gemini 翻译时，会向对应第三方发送完成该操作所需的信息。
-- Gemini 翻译会将所选游戏简介文本发送给 Google Gemini API。
+- 启动刮削、下载媒体或在线简介翻译时，会向对应第三方发送完成该操作所需的信息。
+- 在线简介翻译会将所选游戏简介文本发送给用户配置的 Google Gemini 或百度翻译服务。
 - 各第三方服务的 API、配额、条款和隐私政策可能变化。
 - 用户应自行保管 API Key，并了解各服务的使用条款。
 
@@ -438,7 +438,7 @@ GMM 提供三种 UI 语言：
 
 ### 12.3 v1.3.0 已验证发行结果\n\nv1.3.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行资产见 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)。本次发布工作流曾修复 publish job 缺少仓库 checkout 的问题，并将覆盖率 artifact 保留时间调整为仓库允许的 1 天。\n\n### 12.2 v1.2.0 已验证发行结果
 
-v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行包可从 [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0) 获取。
+v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行包可从 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0) 获取。
 
 ## 13. 重要设计决策与明确放弃的方案
 
@@ -578,14 +578,14 @@ Core workflow:
 3. Download media actually offered by that provider.
 4. Review and edit data in a provider-isolated workspace.
 5. Maintain an ES-DE-compatible `gamelist.xml`.
-6. Apply local RomNameCN data or translate game descriptions with the Gemini API.
+6. Apply local RomNameCN data or translate game descriptions using Gemini or Baidu translation services.
 
-**v1.2.0 has been officially released.** The current stable release includes uninterrupted batch scraping, independent fuzzy search, improved provider platform filtering, safer metadata/media replacement, cancellation handling, path-boundary fixes, and expanded automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
+**v1.3.0 has been officially released.** Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, this release adds Baidu translation providers, improves Gemini model fallback, completes the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
 
 - [Repository](https://github.com/chaosxplay/GameMetadataManager)
 - [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
-- [v1.2.0 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip)
-- [Release notes](releases/v1.2.0.md)
+- [v1.3.0 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.0/GameMetadataManager-win-x64.zip)
+- [Release notes](releases/v1.3.0.md)
 - [Privacy policy](PRIVACY.md)
 - [Code signing policy](CODE_SIGNING_POLICY.md)
 
@@ -641,7 +641,7 @@ The main window has six sections in this order:
 
 1. **Game Scraping**: select a ROM directory, confirm the platform, select a provider, and run scraping.
 2. **List Editor**: view and edit the current provider's `gamelist.xml`.
-3. **Description Translation**: apply local RomNameCN titles or translate game descriptions with Gemini.
+3. **Description Translation**: apply local RomNameCN titles or translate descriptions using Gemini or Baidu translation services.
 4. **Metadata Sources**: configure provider credentials, provider options, and region/version priority.
 5. **Other Settings**: general settings such as network proxy configuration.
 6. **About**: project logo, description, version, author, and acknowledgements.
@@ -670,7 +670,7 @@ A runtime log area is shown at the bottom of the main window.
 These are independent features:
 
 - **RomNameCN** performs local CSV-based Chinese game-title matching. It does not call Gemini and has no online download/update button. Arcade matching uses the single three-column `RomNameCN/arcade.csv` dataset (MAME short name, English title, Simplified Chinese title), containing 9,533 unique ROM mappings; console platforms retain the two-column CSV format.
-- **Gemini description translation** uses the user's own Gemini API key and model configuration to translate game descriptions into a selected target language.
+- **Online description translation** supports Gemini 3.1 Flash Lite and Gemini 3.5 Flash Lite with mutual fallback, Baidu General Text Translation, and Baidu LLM Text Translation. Each service uses its corresponding credentials.
 - The translation target language is independent of the UI language.
 - A game-name search suffix must follow the selected translation target language instead of always using a Chinese-name suffix.
 - RomNameCN attribution should acknowledge the open-source project's authors and contributors.
@@ -685,7 +685,7 @@ These are independent features:
 
 ## 4. Providers and integration status
 
-The following providers are verified and enabled in v1.2.0:
+The following providers are currently verified and enabled:
 
 | Provider | User credentials | Main purpose / limitations |
 |---|---|---|
@@ -939,8 +939,8 @@ At the time PR #46 was merged, all three language resource files contained 1,384
 
 - GMM contains no advertising, analytics, or telemetry.
 - Normal ROM lookup sends identifiers such as filenames, titles, platform IDs, and provider-supported hashes; it does not upload ROM file contents as part of the normal lookup workflow.
-- Scraping, media downloads, and Gemini translation send the information required by the selected third-party service.
-- Gemini translation sends the selected game-description text to Google's Gemini API.
+- Scraping, media downloads, and online description translation send the information required by the selected third-party service.
+- Online description translation sends selected game-description text to the configured Google Gemini or Baidu service.
 - Third-party APIs, quotas, terms, and privacy policies may change.
 - Users are responsible for their API keys and for reviewing each service's terms.
 
