@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-12-19
+Last updated: 2026-12-24
 
 Game Metadata Manager (GMM) is a portable Windows desktop application for scanning ROM directories, retrieving game metadata and media, editing provider-specific game lists, and optionally translating game descriptions. This policy describes the application's local data handling and network activity.
 
@@ -10,7 +10,7 @@ GMM does not include advertising, analytics, or telemetry features. It does not 
 
 ## Network connections and information sent
 
-GMM connects to third-party services when the user invokes a feature that requires the connection. Depending on the selected provider and operation, requests may include a game title, ROM filename, platform identifier, ROM hash, provider-specific game ID, API credential, or requested media URL. The exact information varies by provider.
+GMM connects to third-party services when the user invokes a feature that requires the connection. This includes online description translation through Google Gemini, Baidu General Text Translation, or Baidu LLM Text Translation. Depending on the selected provider and operation, requests may include a game title, ROM filename, platform identifier, ROM hash, provider-specific game ID, API credential, or requested media URL. The exact information varies by provider.
 
 - **ScreenScraper:** Account tests, game searches, and media downloads communicate with the ScreenScraper API. Depending on the operation, requests can include the user's ScreenScraper account credentials, GMM application developer credentials, platform/system identifiers, ROM filename, file size, and ROM hashes (CRC32, MD5, and SHA-1). Media is downloaded from the URLs returned by the service. For ZIP ROMs, ScreenScraper retains its archive-level ZIP hash/size behavior. ScreenScraper's own privacy policy and terms apply.
 - **TheGamesDB:** Game searches and media requests can send the search title, selected TheGamesDB platform identifier, and the user's TheGamesDB API key. The API key is stored locally using Windows DPAPI.
