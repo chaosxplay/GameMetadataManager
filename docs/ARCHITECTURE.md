@@ -36,7 +36,7 @@ GMM.exe
        -> 资料来源选择及工作区切换
        -> ScreenScraper 或其他资料来源的刮削流程
        -> 资料来源客户端、共用匹配工具及媒体下载
-       -> 资料编辑与 Gemini 翻译
+       -> 资料编辑与 Gemini / 百度简介翻译
        -> GamelistXmlStore
 ```
 
@@ -334,7 +334,7 @@ MameMachineIndex 从内嵌资源 `Resources/MameMachineIndex.json.gz` 载入压�
 
 目前用户可见的主要持久化数据，是各资料来源独立的 gamelist.xml 及其媒体文件。切换工作区时，当前来源的数据会载入内存中的 GameMetadata 列表。
 
-MetadataJsonStore 虽然作为 JSON 序列化工具存在，但不是当前主窗口刮削流程的主要持久化路径。不要把独立的持久化 JSON 元数据数据库描述为 v1.1.1 正常工作流程的一部分。
+MetadataJsonStore 虽然作为 JSON 序列化工具存在，但不是当前主窗口刮削流程的主要持久化路径。不要把独立的持久化 JSON 元数据数据库描述为当前正常工作流程的一部分。
 
 ### 8.2 GamelistXmlStore
 
@@ -438,7 +438,7 @@ WebView2VideoPlayer 是由 MainForm 承载的共用 WinForms 控件。
 
 应用没有使用 VLC/LibVLCSharp、MFPlay 或 FFmpeg 作为备用播放后端。播放目标是已安装 WebView2 Runtime 与 Windows 底层媒体组件支持的 H.264/AVC1 媒体；这不保证所有 MP4 编码/音频配置都能在每台 Windows 电脑播放。
 
-## 13. 本地 RomNameCN 与 Gemini 翻译
+## 13. 本地 RomNameCN 与在线简介翻译
 
 ### 13.1 RomNameCN
 
@@ -471,7 +471,7 @@ GMM 提供 Google Gemini、百度通用文本翻译和百度大模型文本翻�
 8. 从 GitHub Actions Secrets 注入 ScreenScraper 应用开发者凭据至程序集元数据。
 9. 移除 PDB 文件及未使用的卫星语言目录。
 10. 使用 Windows .NET Framework C# 编译器单独编译启动器，并嵌入启动图片及本地化资源。
-11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；v1.1.1 未配置此类证书。
+11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；当前未配置此类证书；v1.3.0 使用 Sigstore 无密钥签名。
 12. 建立软件包目录结构并复制 RomNameCN CSV 数据集。
 13. 生成逐文件 SHA-256 清单、建立 ZIP，并验证清单条目、ZIP 内容、必需文件及 CSV 存在性。
 14. 对标签发行版或带发行标签的手动工作流程，安装 Cosign，使用 Sigstore 无密钥签名并验证 ZIP。
@@ -479,7 +479,7 @@ GMM 提供 Google Gemini、百度通用文本翻译和百度大模型文本翻�
 
 ### 14.2 发行资产与信任模型
 
-v1.1.1 官方发行资产：
+v1.3.0 官方发行资产：
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256
@@ -862,7 +862,7 @@ See MAME-DATA-NOTICE.md for attribution and data information.
 
 The current user-facing durable workspace is the provider-specific gamelist.xml plus its media files. The active provider's data is loaded into the in-memory GameMetadata list when switching workspaces.
 
-MetadataJsonStore exists as a JSON serialization utility, but it is not the main persistence path used by the current main-window scraping workflow. Do not document a separate persistent metadata JSON database as part of the normal v1.3.0 workflow.
+MetadataJsonStore exists as a JSON serialization utility, but it is not the main persistence path used by the current main-window scraping workflow. Do not document a separate persistent metadata JSON database as part of the current normal workflow.
 
 ### 8.2 GamelistXmlStore
 
@@ -964,7 +964,7 @@ WebView2VideoPlayer is a shared WinForms control hosted by MainForm.
 
 The application does not use VLC/LibVLCSharp, MFPlay or FFmpeg as alternate playback backends. Playback targets H.264/AVC1-compatible media supported by the installed WebView2 runtime and underlying Windows media stack. This does not guarantee that every MP4 encoding/audio profile will play on every Windows installation.
 
-## 13. Local RomNameCN and Gemini translation
+## 13. Local RomNameCN and online description translation
 
 ### 13.1 RomNameCN
 
@@ -997,7 +997,7 @@ The official workflow is .github/workflows/windows-build.yml.
 8. Inject ScreenScraper application developer credentials into assembly metadata from GitHub Actions Secrets.
 9. Remove PDB files and unused satellite language folders.
 10. Compile the separate launcher with the Windows .NET Framework C# compiler, embedding splash and localization resources.
-11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No trusted Authenticode certificate is currently configured; v1.3.0 uses Sigstore keyless signing for the release archive.
+11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No trusted Authenticode certificate is currently configured. The v1.3.0 release archive uses Sigstore keyless signing.
 12. Create the package layout and copy RomNameCN CSV datasets.
 13. Generate the per-file SHA-256 manifest, create the ZIP, and validate manifest entries, ZIP entries, required files and CSV presence.
 14. For tag releases or a manual dispatch with a release tag, install Cosign, sign and verify the ZIP using Sigstore keyless signing.
