@@ -438,11 +438,11 @@ GMM 提供三种 UI 语言：
 
 ### 12.3 v1.3.0 已验证发行结果
 
-v1.3.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行资产见 [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)。本次发布工作流曾修复 publish job 缺少仓库 checkout 的问题，并将覆盖率 artifact 保留时间调整为仓库允许的 1 天。
+v1.3.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行资产见 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)。本次发布工作流曾修复 publish job 缺少仓库 checkout 的问题，并将覆盖率 artifact 保留时间调整为仓库允许的 1 天。
 
 ### 12.2 v1.2.0 已验证发行结果
 
-v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行包可从 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0) 获取。
+v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行包可从 [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0) 获取。
 
 ## 13. 重要设计决策与明确放弃的方案
 
