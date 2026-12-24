@@ -1,8 +1,8 @@
 # GMM 软件架构 / GMM Architecture
 
 **项目 / Project：** Game Metadata Manager (GMM)  
-**当前基线 / Current baseline：** v1.2.0 发布后 MainForm 重构完成状态（main）  
-**源码核对日期 / Source reconciliation date：** 2026-12-23
+**当前基线 / Current baseline：** v1.3.0 发布后的当前实现状态（main）  
+**源码核对日期 / Source reconciliation date：** 2026-12-24
 
 本文档描述当前 main 分支中已经实现的软件结构与行为，不是未来路线图。下文先提供完整的简体中文说明，再附英文版本；两种语言描述同一实现基线。若代码发生变化，应以当前源码为准并同步更新本文档。
 
@@ -212,7 +212,7 @@ GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers
 
 `SourceProviderCatalog.All` 是完整资料来源目录；`SourceProviderCatalog.Available` 筛选可供用户选择的来源。
 
-| 资料来源 | v1.2.0 状态 | 凭据/范围 |
+| 资料来源 | v1.3.0 状态 | 凭据/范围 |
 |---|---|---|
 | ScreenScraper | 启用 | 官方构建包含 GMM 应用开发者凭据；个人会员账号可选 |
 | TheGamesDB | 启用 | 用户 API Key |
@@ -496,7 +496,7 @@ Sigstore 无密钥签名使用 GitHub Actions OIDC、Fulcio 与 Rekor，可验�
 - GMM 不包含广告、分析或遥测功能。
 - 一般元数据查询会发送游戏标题、ROM 文件名、平台 ID 及资料来源支持的哈希等标识；正常查询流程不会上传 ROM 文件内容。
 - 媒体下载从资料来源返回的 URL 获取资源。
-- Gemini 翻译会将所选简介文本发送给 Google。
+- 在线简介翻译会将所选简介文本发送给用户配置的 Google Gemini 或百度翻译服务。
 - 用户 API 凭据与代理密码在本机使用 Windows DPAPI 保护。
 - 桌面版本中嵌入的 ScreenScraper 应用开发者凭据可能被有意提取，并非服务器端秘密。
 - 资料来源的配额、API 行为及隐私条款由第三方控制，可能发生变化。
@@ -742,7 +742,7 @@ Container readers are provider/platform-specific. For example, GameTDB artwork l
 
 SourceProviderCatalog.All is the authoritative provider list; SourceProviderCatalog.Available filters to selectable providers.
 
-| Provider | v1.2.0 status | Credentials / scope |
+| Provider | v1.3.0 status | Credentials / scope |
 |---|---|---|
 | ScreenScraper | Enabled | GMM application developer credentials in official builds; personal member account optional |
 | TheGamesDB | Enabled | User API key |
@@ -862,7 +862,7 @@ See MAME-DATA-NOTICE.md for attribution and data information.
 
 The current user-facing durable workspace is the provider-specific gamelist.xml plus its media files. The active provider's data is loaded into the in-memory GameMetadata list when switching workspaces.
 
-MetadataJsonStore exists as a JSON serialization utility, but it is not the main persistence path used by the current main-window scraping workflow. Do not document a separate persistent metadata JSON database as part of the normal v1.2.0 workflow.
+MetadataJsonStore exists as a JSON serialization utility, but it is not the main persistence path used by the current main-window scraping workflow. Do not document a separate persistent metadata JSON database as part of the normal v1.3.0 workflow.
 
 ### 8.2 GamelistXmlStore
 
@@ -997,7 +997,7 @@ The official workflow is .github/workflows/windows-build.yml.
 8. Inject ScreenScraper application developer credentials into assembly metadata from GitHub Actions Secrets.
 9. Remove PDB files and unused satellite language folders.
 10. Compile the separate launcher with the Windows .NET Framework C# compiler, embedding splash and localization resources.
-11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No such certificate was configured for v1.2.0.
+11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No trusted Authenticode certificate is currently configured; v1.3.0 uses Sigstore keyless signing for the release archive.
 12. Create the package layout and copy RomNameCN CSV datasets.
 13. Generate the per-file SHA-256 manifest, create the ZIP, and validate manifest entries, ZIP entries, required files and CSV presence.
 14. For tag releases or a manual dispatch with a release tag, install Cosign, sign and verify the ZIP using Sigstore keyless signing.
@@ -1005,7 +1005,7 @@ The official workflow is .github/workflows/windows-build.yml.
 
 ### 14.2 Release assets and trust model
 
-Official v1.2.0 release assets:
+Official v1.3.0 release assets:
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256
