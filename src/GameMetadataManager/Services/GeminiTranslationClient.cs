@@ -32,17 +32,49 @@ public sealed class GeminiTranslationClient : IDisposable
         _rateLimiter = rateLimiter ?? throw new ArgumentNullException(nameof(rateLimiter));
     }
 
+    private const string Gemini31FlashLite = "gemini-3.1-flash-lite";
+    private const string Gemini35FlashLite = "gemini-3.5-flash-lite";
+
     public async Task<string> TranslateDescriptionAsync(string apiKey, string model, string title,
         string description, string targetLanguage, CancellationToken token = default)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0813"));
 
-        // Use the model selected by the settings/service layer. Silent model fallback
-        // consumes quota from other models and can make the configured RPM limit ineffective.
-        var candidateModel = string.IsNullOrWhiteSpace(model)
-            ? "gemini-3.5-flash-lite"
-            : model.Trim();
+        // GMM supports only these two models. Keep the configured model as primary,
+        // and use the other supported model only when the primary is unavailable.
+        var primaryModel = NormalizeModel(model);
+        var backupModel = primaryModel == Gemini35FlashLite ? Gemini31FlashLite : Gemini35FlashLite;
+        try
+        {
+            return await TranslateWithModelAsync(apiKey, primaryModel, description, targetLanguage, token);
+        }
+        catch (GeminiModelUnavailableException primaryError)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                return await TranslateWithModelAsync(apiKey, backupModel, description, targetLanguage, token);
+            }
+            catch (GeminiModelUnavailableException backupError)
+            {
+                throw new InvalidOperationException(
+                    GameMetadataManager.UiText.Get("Legacy_0812") +
+                    $" {primaryModel}: {primaryError.Message} {backupModel}: {backupError.Message}",
+                    backupError);
+            }
+        }
+    }
+
+    private static string NormalizeModel(string? model) =>
+        string.Equals(model?.Trim(), Gemini31FlashLite, StringComparison.OrdinalIgnoreCase)
+            ? Gemini31FlashLite
+            : Gemini35FlashLite;
+
+    private async Task<string> TranslateWithModelAsync(
+        string apiKey, string candidateModel, string description, string targetLanguage,
+        CancellationToken token)
+    {
         var promptPrefix = GameMetadataManager.UiText.FormatInvariant("Gemini_Prompt_TranslateDescription", targetLanguage);
         var prompt = promptPrefix + GameMetadataManager.UiText.GetInvariant("Gemini_Prompt_SourceLabel") + description;
         int[] retryDelaysSeconds = [5, 10, 20];
@@ -90,7 +122,14 @@ public sealed class GeminiTranslationClient : IDisposable
             }
 
             var status = (int)response.StatusCode;
-            var transient = status is 429 or 500 or 502 or 503 or 504;
+            if (status == 429)
+                throw new GeminiModelUnavailableException(
+                    GameMetadataManager.UiText.Format("Gemini_Error_Http", candidateModel, status));
+
+            var transient = status is 500 or 502 or 503 or 504;
+            if (status == 404)
+                throw new GeminiModelUnavailableException(
+                    GameMetadataManager.UiText.Format("Gemini_Error_Api", candidateModel, status, responseBody));
             if (!transient)
                 throw new InvalidOperationException(
                     GameMetadataManager.UiText.Format("Gemini_Error_Api", candidateModel, status, responseBody));
@@ -98,7 +137,7 @@ public sealed class GeminiTranslationClient : IDisposable
             if (transientRetries >= retryDelaysSeconds.Length)
             {
                 lastAvailabilityError = GameMetadataManager.UiText.Format("Gemini_Error_Http", candidateModel, status);
-                break;
+                throw new GeminiModelUnavailableException(lastAvailabilityError);
             }
 
             var delay = GetRetryDelay(response, retryDelaysSeconds[transientRetries]);
@@ -111,6 +150,8 @@ public sealed class GeminiTranslationClient : IDisposable
         throw new InvalidOperationException(GameMetadataManager.UiText.Get("Legacy_0812") +
             (details.Length > 0 ? details : ""));
     }
+
+    private sealed class GeminiModelUnavailableException(string message) : Exception(message);
 
     private static TimeSpan GetRetryDelay(HttpResponseMessage response, int fallbackSeconds)
     {
