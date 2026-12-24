@@ -501,6 +501,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
             geminiFields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         _translationProviderBox.Items.AddRange(new object[] { "Gemini", "BaiduGeneral", "BaiduLlm" });
+        // WinForms only raises Format for list items when formatting is enabled.
+        // Without this, the ComboBox displays internal provider IDs instead of localized names.
+        _translationProviderBox.FormattingEnabled = true;
         _translationProviderBox.Format += (_, e) =>
         {
             if (e.ListItem is string provider)
