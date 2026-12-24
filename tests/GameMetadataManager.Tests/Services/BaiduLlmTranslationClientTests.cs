@@ -96,6 +96,19 @@ public sealed class BaiduLlmTranslationClientTests
     }
 
     [Fact]
+    public async Task TranslateDescriptionAsync_RejectsMissingAppIdBeforeRequest()
+    {
+        using var handler = new StubHttpMessageHandler();
+        using var http = new HttpClient(handler);
+        using var client = new BaiduLlmTranslationClient(new AppSettings(), http);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            client.TranslateDescriptionAsync("", "api-key", "text", "en"));
+
+        Assert.Equal(0, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task TranslateDescriptionAsync_PropagatesCancellationBeforeRequest()
     {
         using var handler = new StubHttpMessageHandler();
