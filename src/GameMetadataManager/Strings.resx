@@ -198,7 +198,7 @@
   <data name="Legacy_0166" xml:space="preserve"><value>已在默认浏览器搜索游戏中文名称：</value></data>
   <data name="Legacy_0167" xml:space="preserve"><value>中文化平台：</value></data>
   <data name="Legacy_0168" xml:space="preserve"><value>收到终止刮削请求，正在停止当前游戏及其媒体处理…</value></data>
-  <data name="Legacy_0169" xml:space="preserve"><value>收到终止翻译请求，正在取消当前 Gemini 翻译任务…</value></data>
+  <data name="Legacy_0169" xml:space="preserve"><value>正在取消当前翻译任务…</value></data>
   <data name="Legacy_0170" xml:space="preserve"><value>中文化完成</value></data>
   <data name="Legacy_0172" xml:space="preserve"><value>游戏封面</value></data>
   <data name="Legacy_0173" xml:space="preserve"><value>游戏预览视频</value></data>
