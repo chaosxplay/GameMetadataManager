@@ -1498,7 +1498,7 @@ Content-Type：{1}
     <value>资料来源“{0}”暂不支持模糊搜索。</value>
   </data>
   <data name="Translation_Group_Title" xml:space="preserve"><value>游戏简介翻译服务</value></data>
-  <data name="Translation_Label_Provider" xml:space="preserve"><value>翻译服务：</value></data>
+  <data name="Translation_Label_Provider" xml:space="preserve"><value>翻译模型：</value></data>
   <data name="Translation_Label_GeminiApiKey" xml:space="preserve"><value>Gemini API Key：</value></data>
   <data name="Translation_Provider_Gemini" xml:space="preserve"><value>Gemini翻译</value></data>
   <data name="Baidu_Error_MissingCredentials" xml:space="preserve"><value>请填写百度翻译 APP ID 和密钥，并保存设置。</value></data>
