@@ -113,10 +113,14 @@ public sealed class GeminiTranslationClientTests
     [Fact]
     public async Task TranslateDescriptionAsync_RetriesTransientErrorsOnTheSameModel()
     {
+        var responseCount = 0;
         using var handler = new StubHttpMessageHandler((request, _) =>
         {
             Assert.Contains("models/gemini-3.5-flash-lite:generateContent", request.RequestUri!.AbsoluteUri);
-            return Task.FromResult(handlerRequestCountResponse());
+            var response = Interlocked.Increment(ref responseCount) == 1
+                ? new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("rate limited") }
+                : JsonResponse("""{"candidates":[{"content":{"parts":[{"text":"translated"}]}}]}""");
+            return Task.FromResult(response);
         });
         using var http = new HttpClient(handler);
         using var client = CreateClient(http);
@@ -126,11 +130,6 @@ public sealed class GeminiTranslationClientTests
 
         Assert.Equal("translated", result);
         Assert.Equal(2, handler.RequestCount);
-
-        HttpResponseMessage handlerRequestCountResponse() =>
-            handler.RequestCount == 1
-                ? new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("rate limited") }
-                : JsonResponse("""{"candidates":[{"content":{"parts":[{"text":"translated"}]}}]}""");
     }
 
     [Fact]
