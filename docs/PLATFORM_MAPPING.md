@@ -75,7 +75,7 @@
 | `electron` | Acorn Electron | `electron` | `electron` | — | — | — |
 | `emulators` | Emulators | `pcwindows` | `windows` | — | — | — |
 | `epic` | Epic Games Store | `pcwindows` | `windows` | — | — | — |
-| `famicom` | Nintendo Family Computer | `famicom` | `fc` | — | — | — |
+| `famicom` | Nintendo Family Computer | `famicom` | `fc` | 3 | 7 | 22 |
 | `fba` | FinalBurn Alpha | `arcade` | `arcade` | 75 | 23 | 143 |
 | `fbneo` | FinalBurn Neo | `arcade` | `arcade` | 75 | 23 | 143 |
 | `fds` | Nintendo Famicom Disk System | `fds` | `fds` | — | — | — |
@@ -107,8 +107,8 @@
 | `mame-advmame` | AdvanceMAME | `arcade` | `arcade` | 75 | 23 | 143 |
 | `mark3` | Sega Mark III | `mastersystem` | `mastersystem` | 2 | 35 | 26 |
 | `mastersystem` | Sega Master System | `mastersystem` | `mastersystem` | 2 | 35 | 26 |
-| `megacd` | Sega Mega-CD | `segacd` | `megacd` | — | — | — |
-| `megacdjp` | Sega Mega-CD | `segacd` | `megacd` | — | — | — |
+| `megacd` | Sega Mega-CD | `segacd` | `megacd` | — | 21 | 20 |
+| `megacdjp` | Sega Mega-CD | `segacd` | `megacd` | — | 21 | 20 |
 | `megadrive` | Sega Mega Drive | `megadrive` | `megadrive` | 1 | 18, 36 | 16 |
 | `megadrivejp` | Sega Mega Drive | `megadrive` | `megadrive` | 1 | 18, 36 | 16 |
 | `megaduck` | Creatronic Mega Duck | `megaduck` | `megaduck` | — | — | — |
@@ -132,7 +132,7 @@
 | `neogeo` | SNK Neo Geo | `neogeo` | `neogeo` | 142 | 24 | 36 |
 | `neogeocd` | SNK Neo Geo CD | `neogeocd` | `neogeocd` | — | 4956 | 54 |
 | `neogeocdjp` | SNK Neo Geo CD | `neogeocd` | `neogeocd` | — | 4956 | 54 |
-| `nes` | Nintendo Entertainment System | `nes` | `fc` | — | — | — |
+| `nes` | Nintendo Entertainment System | `nes` | `fc` | 3 | 7 | 22 |
 | `ngage` | Nokia N-Gage | `ngage` | `symbian` | — | — | — |
 | `ngp` | SNK Neo Geo Pocket | `ngp` | `ngp` | — | 4922 | 52 |
 | `ngpc` | SNK Neo Geo Pocket Color | `ngpc` | `ngpc` | — | 4923 | 53 |
@@ -168,12 +168,12 @@
 | `sega32x` | Sega Mega Drive 32X | `sega32x` | `megadrive32x` | — | — | — |
 | `sega32xjp` | Sega Super 32X | `sega32x` | `megadrive32x` | — | — | — |
 | `sega32xna` | Sega Genesis 32X | `sega32x` | `megadrive32x` | — | — | — |
-| `segacd` | Sega CD | `segacd` | `megacd` | — | — | — |
-| `sfc` | Nintendo SFC (Super Famicom) | `snes` | `sfc` | — | — | — |
+| `segacd` | Sega CD | `segacd` | `megacd` | — | 21 | 20 |
+| `sfc` | Nintendo SFC (Super Famicom) | `snes` | `sfc` | 4 | 6 | 15 |
 | `sg-1000` | Sega SG-1000 | `sg-1000` | `sg-1000` | — | — | — |
 | `sgb` | Nintendo Super Game Boy | `sgb` | `sgb` | — | — | — |
-| `snes` | Nintendo SNES (Super Nintendo) | `snes` | `sfc` | — | — | — |
-| `snesna` | Nintendo SNES (Super Nintendo) | `snes` | `sfc` | — | — | — |
+| `snes` | Nintendo SNES (Super Nintendo) | `snes` | `sfc` | 4 | 6 | 15 |
+| `snesna` | Nintendo SNES (Super Nintendo) | `snes` | `sfc` | 4 | 6 | 15 |
 | `solarus` | Solarus Game Engine | `solarus` | `solarus` | — | — | — |
 | `spectravideo` | Spectravideo | `spectravideo` | `spectravideo` | — | — | — |
 | `steam` | Valve Steam | `steam` | `steam` | — | — | — |
@@ -262,7 +262,7 @@
 | `dreamcast` | Sega Dreamcast | `dreamcast` | — | 16 | 8 |
 | `easyrpg` | EasyRPG Game Engine | `easyrpg` | — | — | — |
 | `electron` | Acorn Electron | `electron` | — | — | — |
-| `fc` | Nintendo Family Computer; Nintendo Entertainment System | `famicom`, `nes` | — | — | — |
+| `fc` | Nintendo Family Computer; Nintendo Entertainment System | `famicom`, `nes` | 3 | 7 | 22 |
 | `fds` | Nintendo Famicom Disk System | `fds` | — | — | — |
 | `flash` | Adobe Flash | `flash` | — | — | — |
 | `fm7` | Fujitsu FM-7 | `fm7` | — | — | — |
@@ -286,7 +286,7 @@
 | `lutro` | Lutro Game Engine | `lutro` | — | — | — |
 | `macintosh` | Apple Macintosh | `macintosh` | — | — | — |
 | `mastersystem` | Sega Mark III; Sega Master System | `mark3`, `mastersystem` | 2 | 35 | 26 |
-| `megacd` | Sega Mega-CD; Sega CD | `megacd`, `megacdjp`, `segacd` | — | — | — |
+| `megacd` | Sega Mega-CD; Sega CD | `megacd`, `megacdjp`, `segacd` | — | 21 | 20 |
 | `megadrive` | Sega Genesis; Sega Mega Drive | `genesis`, `megadrive`, `megadrivejp` | 1 | 18, 36 | 16 |
 | `megaduck` | Creatronic Mega Duck | `megaduck` | — | — | — |
 | `mess` | Multi Emulator Super System | `mess` | — | — | — |
@@ -332,11 +332,11 @@
 | `scummvm` | ScummVM Game Engine | `scummvm` | — | 1 | — |
 | `scv` | Epoch Super Cassette Vision | `scv` | — | — | — |
 | `megadrive32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | — | 33 | 21 |
-| `segacd` | — | — | — | 21 | 20 |
-| `sfc` | Nintendo SFC (Super Famicom); Nintendo SNES (Super Nintendo) | `sfc`, `snes`, `snesna` | — | — | — |
+| `segacd` | — | — | — | — | — |
+| `sfc` | Nintendo SFC (Super Famicom); Nintendo SNES (Super Nintendo) | `sfc`, `snes`, `snesna` | 4 | 6 | 15 |
 | `sg-1000` | Othello Multivision; Sega SG-1000 | `multivision`, `sg-1000` | — | — | — |
 | `sgb` | Nintendo Super Game Boy | `sgb` | — | — | — |
-| `snes` | — | — | 4 | 6 | 15 |
+| `snes` | — | — | — | — | — |
 | `solarus` | Solarus Game Engine | `solarus` | — | — | — |
 | `spectravideo` | Spectravideo | `spectravideo` | — | — | — |
 | `steam` | Valve Steam | `steam` | — | — | — |
