@@ -42,6 +42,12 @@ public sealed class BaiduTranslationClientTests
     [InlineData("en", "en")]
     [InlineData("ja", "jp")]
     [InlineData("ko", "kor")]
+    [InlineData("ar", "ara")]
+    [InlineData("hi", "hi")]
+    [InlineData("id", "id")]
+    [InlineData("tr", "tr")]
+    [InlineData("uk", "ukr")]
+    [InlineData("he", "heb")]
     public async Task TranslateDescriptionAsync_MapsTargetLanguageCodes(string language, string expectedCode)
     {
         using var handler = new StubHttpMessageHandler(async (request, _) =>
@@ -82,6 +88,55 @@ public sealed class BaiduTranslationClientTests
         Assert.Equal(original, result);
         Assert.Equal(2, received.Count);
         Assert.All(received, chunk => Assert.True(new System.Globalization.StringInfo(chunk).LengthInTextElements <= 900));
+    }
+
+    [Fact]
+    public async Task TranslateDescriptionAsync_RespectsUtf8ByteLimitForUnicodeText()
+    {
+        const string familyEmoji = "👨‍👩‍👧‍👦";
+        var original = string.Concat(Enumerable.Repeat(familyEmoji, 250));
+        var received = new List<string>();
+        using var handler = new StubHttpMessageHandler(async (request, _) =>
+        {
+            var fields = await ReadFormAsync(request);
+            received.Add(fields["q"]);
+            return JsonResponse(JsonSerializer.Serialize(new
+            {
+                trans_result = new[] { new { src = fields["q"], dst = fields["q"] } }
+            }));
+        });
+        using var http = new HttpClient(handler);
+        using var client = new BaiduTranslationClient(new AppSettings(), http);
+
+        var result = await client.TranslateDescriptionAsync("app", "secret", original, "en");
+
+        Assert.Equal(original, result);
+        Assert.Equal(2, received.Count);
+        Assert.All(received, chunk =>
+        {
+            Assert.True(new System.Globalization.StringInfo(chunk).LengthInTextElements <= 900);
+            Assert.True(Encoding.UTF8.GetByteCount(chunk) <= 6000);
+        });
+    }
+
+    [Fact]
+    public async Task TranslateDescriptionAsync_RetriesTransientBaiduServerErrors()
+    {
+        var requestCount = 0;
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(requestCount == 1
+                ? JsonResponse("""{"error_code":"52002","error_msg":"System error"}""")
+                : JsonResponse("""{"trans_result":[{"dst":"translated"}]}"""));
+        });
+        using var http = new HttpClient(handler);
+        using var client = new BaiduTranslationClient(new AppSettings(), http);
+
+        var result = await client.TranslateDescriptionAsync("app", "secret", "source", "en");
+
+        Assert.Equal("translated", result);
+        Assert.Equal(2, handler.RequestCount);
     }
 
     [Fact]
