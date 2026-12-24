@@ -1120,7 +1120,7 @@ When investigating a failure, reproduce it and inspect the GMM runtime log befor
 
 ### 简体中文
 
-自动化测试项目位于 `tests/GameMetadataManager.Tests`，通过解决方案统一管理。测试项目使用 xUnit，并引用主程序项目；测试只验证核心逻辑，不启动 Windows Forms 界面，也不调用真实资料来源 API。
+自动化测试项目位于 `tests/GameMetadataManager.Tests`，通过解决方案统一管理，当前包含 59 个 C# 测试源文件。测试项目使用 xUnit，目标框架为 `net8.0-windows`，并引用主程序项目；测试覆盖核心逻辑和服务边界，不启动 Windows Forms 主界面，也不调用真实资料来源 API（网络行为通过模拟 HTTP 响应验证）。
 
 在安装 .NET 8 SDK 的 Windows 环境中运行：
 
@@ -1166,11 +1166,11 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `MameMachineIndex`：验证内嵌 MAME 0.289 索引完整性、ROM basename/大小写解析、clone/parent 搜索候选及未知名称处理。
 - `ArtworkSourceClient`（GameTDB）：使用临时 ROM/ZIP 验证 NDS 游戏代码读取、3DS NCCH product code 与高质量封面优先级、CTAP 保留代码及 GBA/3DS 平台不匹配拒绝、NCSD/CCI 分区偏移及零偏移默认值、CIA TMD boot index 对可执行 NCCH 内容的选择及无效索引拒绝、Wii WBFS/GameCube 光盘 ID、WIA/RVZ 压缩光盘头偏移与主机类型校验、无封面结果、不支持平台处理，以及首次区域请求后取消时停止后续查询。
 
-GitHub Actions 的 Windows 构建工作流会在正式构建前运行自动化测试。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、网络服务或 API Key。
+GitHub Actions 的 `Windows Build` 工作流在 `main` 推送、针对 `main` 的 PR、版本标签和手动触发时运行。Windows 构建 job 会先执行本地化验证，再运行自动化测试与覆盖率采集，随后才进行 Release 构建和打包。覆盖率使用 `dotnet-coverage` 生成 Cobertura 报告，仅包含 `GameMetadataManager.dll`；工作流会汇总行覆盖率和分支覆盖率，并上传原始报告及日志（artifact 保留 1 天）。当前工作流要求报告存在且包含已检测的应用程序代码，但没有设置最低覆盖率百分比门槛。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、真实网络服务或 API Key。
 
 ### English
 
-The automated test project is located at `tests/GameMetadataManager.Tests` and is included in the solution. It uses xUnit and references the application project. Tests cover core logic without launching the Windows Forms UI or calling live metadata-provider APIs.
+The automated test project is located at `tests/GameMetadataManager.Tests` and is included in the solution. It currently contains 59 C# test source files, uses xUnit, targets `net8.0-windows`, and references the application project. Tests cover core logic and service boundaries without launching the main Windows Forms UI or calling live metadata-provider APIs; network behavior is verified with mocked HTTP responses.
 
 Run the tests on Windows with the .NET 8 SDK:
 
@@ -1179,7 +1179,7 @@ dotnet restore GameMetadataManager.sln
 dotnet test GameMetadataManager.sln --configuration Release --no-restore
 ```
 
-Initial coverage includes:
+Current automated coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
 - `GameMatchDecisionPolicy`: shared automatic matching policy for normal scraping; automatically selects only one normalized exact-title candidate. No candidates, fuzzy-only candidates, multiple exact candidates, and otherwise ambiguous results are skipped without opening manual selection or retaining pending work.
@@ -1214,7 +1214,9 @@ Initial coverage includes:
 - `PcStoreClient` (Steam): mocked HTTP coverage for store-search URL construction, candidate mapping and invalid-entry filtering, App Details success/failure responses, game metadata/developer/publisher/genre/release-date mapping, HTML description cleanup, header/background/screenshot mapping, HTTP errors, and request cancellation.
 - `NetworkHttpClientFactory`: verifies direct/no-proxy modes, HTTP/HTTPS/SOCKS proxy configuration, proxy address and port validation, rejection of unknown proxy types, default/custom HTTP timeouts, and end-to-end SOCKS5 no-authentication and username/password handshakes against a local test proxy.
 - `WebView2VideoScript`: verifies URL escaping for spaces, reserved characters, and Unicode video file names, plus JSON-safe embedding of media URIs in the JavaScript playback script to prevent script injection.
+- `BaiduTranslationClient` and `BaiduLlmTranslationClient`: mocked HTTP coverage for authentication, request construction, long-text segmentation, response parsing, error handling, and cancellation for both general text translation and LLM translation.
 - `GeminiTranslationClient`: mocked HTTP coverage for missing API keys, successful translation and text normalization, non-retryable HTTP errors, empty candidates, truncated responses, malformed JSON, cancellation before a request, cancellation during a transient HTTP retry delay, and ownership of injected HttpClient instances.
+- `CredentialProtection`: Windows current-user DPAPI protection/unprotection round trips for API credentials and handling of corrupted encrypted payloads.
 - `ArtworkSourceClient` (GameTDB): temporary ROM/ZIP coverage for NDS game-code extraction, 3DS NCCH product codes and high-quality-cover preference, rejection of the reserved CTAP code and GBA/3DS platform mismatch, NCSD/CCI partition offsets and the zero-offset default, CIA TMD boot-index selection of the executable NCCH content and invalid-index rejection, Wii WBFS/GameCube disc IDs, WIA/RVZ compressed-disc header offsets and console-type validation, missing artwork, unsupported platforms, and stopping subsequent region lookups when cancellation occurs after the first request.
 
-The Windows GitHub Actions workflow runs automated tests before the release build. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
+The `Windows Build` GitHub Actions workflow runs on pushes to `main`, pull requests targeting `main`, version tags, and manual dispatch. Its Windows build job validates localization, runs automated tests with coverage, and only then proceeds to the Release build and packaging. `dotnet-coverage` generates a Cobertura report scoped to `GameMetadataManager.dll`; the workflow summarizes line and branch coverage and uploads the report and diagnostic log as a one-day artifact. The workflow requires a non-empty report containing instrumented application code, but does not enforce a minimum coverage percentage. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
