@@ -8,23 +8,24 @@
 
 **游戏资料管理器（Game Metadata Manager，简称 GMM）** 是一款面向 Windows x64 的免费开源便携式桌面应用，用于扫描和识别游戏 ROM、从多个资料来源获取游戏信息与媒体、管理游戏列表，并维护兼容 ES-DE 的 `gamelist.xml`。正式版采用 .NET 8 self-contained 发布，用户无需另行安装 .NET Runtime。
 
-- **当前稳定版本：** [v1.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
-- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **完整发行说明：** [v1.2.0 简体中文 / English](docs/releases/v1.2.0.md)
+- **当前稳定版本：** [v1.3.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)
+- **立即下载：** [Windows x64 发行包](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **完整发行说明：** [v1.3.0 简体中文 / English](docs/releases/v1.3.0.md)
 - **开发与架构文档：** [开发指南](docs/DEVELOPMENT.md) · [软件架构](docs/ARCHITECTURE.md) · [平台映射](docs/PLATFORM_MAPPING.md)
 - **运行平台：** Windows x64
 - **技术：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
 - **作者：** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.2.0 发布内容
+## v1.3.0 发布内容
 
-- **无中断批量刮削：** 常规刮削只自动采用唯一、明确的精确匹配；无结果、模糊匹配或候选不唯一时跳过当前游戏并继续批量任务。
-- **独立模糊搜索：** 可对单个选中游戏主动搜索、修改关键词并重新查询，不改变常规刮削的严格匹配规则。
-- **候选信息与图片预览：** 显示名称、平台、发行日期、开发商和发行商；按标题画面、封面、截图、Logo 顺序缓存一张有效预览图。
-- **资料来源平台过滤：** 修正 ScreenScraper 平台 ID，并完善其他来源的平台映射与目录解析，避免错误的跨平台搜索。
-- **资料与媒体替换：** 模糊搜索确认后可更新来源返回的非空资料字段，并替换对应来源的媒体文件。
-- **路径安全与自动化测试：** 加强目录边界检查，并扩展平台解析、匹配排序、媒体替换、图片缓存和取消操作的回归测试。
+- **双平台翻译服务：** 新增百度通用文本翻译和百度大模型文本翻译，保留 Gemini 翻译；各服务使用独立凭据配置。
+- **Gemini 模型优化：** 仅保留 Gemini 3.1 Flash Lite 和 Gemini 3.5 Flash Lite，互为备用，并完善 RPM 限速和失败回退。
+- **翻译设置优化：** 根据所选模型显示对应凭据，保留其他模型已保存的密钥，完善本地化名称、日志和界面布局。
+- **MainForm 架构重构：** 将刮削、媒体、平台、ROM 扫描、列表编辑、简介翻译、设置及界面等职责拆分为独立模块和服务，降低耦合并保持行为兼容。
+- **自动化测试扩展：** 覆盖 ScreenScraper 批量工作流、媒体下载与来源隔离、模糊搜索、平台解析、设置持久化、gamelist 导入和翻译客户端等场景。
+- **CI 覆盖率报告：** 自动运行测试并生成 Cobertura 覆盖率报告。
+- **刮削预览优化：** 修复窗口缩放时的卡片布局和多余水平滚动条。
 ## 主要功能
 
 - **ROM 扫描与平台识别：** 扫描指定目录，识别或手动指定平台；支持单个、批量和多选游戏处理，并扩展平台别名与 ROM 扩展名识别。支持 ZIP 格式 ROM 容器，可根据压缩包内 ROM 文件扩展名辅助识别平台；读取压缩包内容时不会将 ROM 解压到原目录。
@@ -153,23 +154,24 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布。详见 [LIC
 
 **Game Metadata Manager (GMM)** is a free and open-source portable Windows x64 desktop application for scanning and identifying game ROMs, retrieving game information and media from multiple sources, managing game lists, and maintaining ES-DE-compatible `gamelist.xml` files. The official package is self-contained and does not require a separate .NET Runtime installation.
 
-- **Latest stable release:** [v1.2.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
-- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.2.0/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **Release notes:** [v1.2.0 — Simplified Chinese / English](docs/releases/v1.2.0.md)
+- **Latest stable release:** [v1.3.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)
+- **Download:** [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.0/GameMetadataManager-win-x64.zip) · [All releases](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **Release notes:** [v1.3.0 — Simplified Chinese / English](docs/releases/v1.3.0.md)
 - **Development and architecture:** [Development Guide](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)
 - **Author:** [chaosxplay](https://github.com/chaosxplay)
 
-## v1.2.0 Release Highlights
+## v1.3.0 Release Highlights
 
-- **Uninterrupted batch scraping:** Normal scraping accepts only a unique exact-title match. Missing, fuzzy-only, or ambiguous results are skipped while the batch continues.
-- **Independent fuzzy search:** Search one selected game manually, edit the query, and retry without changing the strict automatic matching policy.
-- **Candidate details and artwork previews:** Show title, platform, release date, developer, and publisher; cache one preview using title screen, cover, screenshot, and logo priority.
-- **Provider platform filtering:** Correct ScreenScraper platform IDs and improve provider-specific platform resolution to avoid unintended cross-platform results.
-- **Metadata and media replacement:** Confirmed fuzzy-search results can update non-empty provider metadata and replace that provider's media.
-- **Path safety and automated tests:** Strengthen directory-boundary checks and expand regression coverage for platform resolution, candidate ranking, media replacement, artwork caching, and cancellation.
+- **Expanded translation providers:** Adds Baidu General Text Translation and Baidu LLM Text Translation alongside Gemini, with provider-specific credentials.
+- **Gemini model improvements:** Retains Gemini 3.1 Flash Lite and Gemini 3.5 Flash Lite with mutual fallback, RPM throttling, and improved failure recovery.
+- **Translation settings:** Shows credentials for the selected provider, preserves credentials for other providers, and improves localization, logs, and layout.
+- **MainForm architecture refactoring:** Separates scraping, media, platform, ROM scanning, list editing, description translation, settings, and UI responsibilities into focused modules and services.
+- **Expanded automated tests:** Covers ScreenScraper batch workflows, media downloads and provider isolation, fuzzy search, platform resolution, settings persistence, gamelist import, and translation clients.
+- **CI coverage reporting:** Runs automated tests and publishes Cobertura coverage reports.
+- **Scraping preview polish:** Fixes card layout on window resize and removes stale horizontal scrolling.
 ## Main Features
 
 - **ROM scanning and platform detection:** Scan ROM directories, identify platforms or select them manually, and process individual, selected, or all games. Platform aliases and recognized ROM extensions have been expanded. ZIP ROM containers are supported; GMM can infer a platform from contained ROM extensions when unambiguous and reads entries without extracting them into the ROM folder.
