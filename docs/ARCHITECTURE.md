@@ -449,11 +449,11 @@ RomNameCnStore 从软件包根目录的 RomNameCN 文件夹载入平台 CSV，�
 - 街机统一读取 `arcade.csv`，其三列数据包含 MAME ROM 短名称、英文标题和简体中文名称，共 9,533 条唯一 ROM 映射；不再分别读取 cps1、cps2、cps3 CSV。
 - 软件内没有在线下载/更新数据集的功能。
 
-### 13.2 Gemini 翻译
+### 13.2 在线简介翻译
 
-GeminiTranslationClient 使用用户配置的 API Key/模型，将选定游戏简介文本发送至 Google Gemini API。翻译目标语言独立于 UI 语言，并与 UiLanguage 分开保存。
+GMM 提供 Google Gemini、百度通用文本翻译和百度大模型文本翻译客户端。Gemini 仅提供 Gemini 3.1 Flash Lite 与 Gemini 3.5 Flash Lite，并配置互为备用、请求速率控制和失败回退。百度通用翻译使用 APP ID 与 Secret Key；百度大模型翻译使用 APP ID 与 API Key。
 
-简介翻译不同于 RomNameCN 本地标题匹配：它需要网络请求，并会将所选简介文本发送给 Google。
+翻译目标语言独立于 UI 语言。在线翻译需要网络请求，并会将用户选定的游戏简介文本发送至所选服务商；本地 RomNameCN 标题匹配则完全在本机执行。
 
 ## 14. 构建与发行架构
 
@@ -536,7 +536,7 @@ Sigstore 无密钥签名使用 GitHub Actions OIDC、Fulcio 与 Rekor，可验�
 ## English Version
 
 **Project:** Game Metadata Manager (GMM)  
-**Current baseline:** v1.2.0  
+**Current baseline:** v1.3.0  
 **Source reconciliation date:** 2026-12-19
 
 This document describes the implementation on the current main branch. It is an implementation reference, not a roadmap.
@@ -977,7 +977,7 @@ RomNameCnStore loads platform-specific CSV files from the package-root RomNameCN
 
 ### 13.2 Gemini translation
 
-GeminiTranslationClient sends selected game-description text to the Google Gemini API using the user's configured API key/model. The selected target language is independent of the UI language. The translation target setting is stored separately from UiLanguage.
+Online description translation supports Google Gemini, Baidu General Text Translation, and Baidu LLM Text Translation. Gemini offers Gemini 3.1 Flash Lite and Gemini 3.5 Flash Lite with mutual fallback and request-rate controls. Baidu General Text Translation uses an App ID and Secret Key; Baidu LLM Text Translation uses an App ID and API Key. The target language is independent of the UI language.
 
 Translation is not the same operation as local RomNameCN title matching. It is a network operation and sends the selected description text to Google.
 
@@ -1022,7 +1022,7 @@ See CODE_SIGNING_POLICY.md.
 - GMM has no advertising, analytics or telemetry feature.
 - Normal metadata lookup sends identifiers such as game titles, ROM filenames, platform IDs and provider-supported hashes; it does not upload ROM file contents as part of the normal lookup workflow.
 - Media downloads retrieve assets from provider-returned URLs.
-- Gemini translation sends selected description text to Google.
+- Online description translation sends selected description text to the configured Google Gemini or Baidu provider.
 - User API credentials and proxy passwords are protected locally with Windows DPAPI.
 - ScreenScraper application developer credentials embedded in a desktop build may be extracted by a determined user; they are not server-side secrets.
 - Provider quotas, API behavior and privacy terms are controlled by third parties and can change.
