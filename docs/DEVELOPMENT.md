@@ -436,7 +436,11 @@ GMM 提供三种 UI 语言：
 - 发布包包含启动器、主程序、配置与 GameData 目录占位文件及 RomNameCN 数据集。
 
 
-### 12.3 v1.3.0 已验证发行结果\n\nv1.3.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行资产见 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)。本次发布工作流曾修复 publish job 缺少仓库 checkout 的问题，并将覆盖率 artifact 保留时间调整为仓库允许的 1 天。\n\n### 12.2 v1.2.0 已验证发行结果
+### 12.3 v1.3.0 已验证发行结果
+
+v1.3.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行资产见 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)。本次发布工作流曾修复 publish job 缺少仓库 checkout 的问题，并将覆盖率 artifact 保留时间调整为仓库允许的 1 天。
+
+### 12.2 v1.2.0 已验证发行结果
 
 v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、ZIP SHA-256 校验文件和 Sigstore keyless 签名 bundle。发行包可从 [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0) 获取。
 
@@ -978,7 +982,11 @@ The v1.1.1 official release workflow completed successfully on 2026-12-19:
 - The release workflow completed the Windows x64 self-contained build, package-integrity checks, SHA-256 generation, and Sigstore signing and verification.
 - The package includes the launcher, main application, configuration and GameData placeholders, and RomNameCN datasets.
 
-### 12.3 v1.3.0 release validation\n\nThe v1.3.0 GitHub Release has been published with the Windows x64 self-contained ZIP, its SHA-256 checksum, and a Sigstore keyless signing bundle. See the [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0). The release workflow was also corrected to check out the repository in the publish job and to use the repository's one-day artifact-retention limit for coverage reports.\n\n### 12.2 v1.2.0 release validation
+### 12.3 v1.3.0 release validation
+
+The v1.3.0 GitHub Release has been published with the Windows x64 self-contained ZIP, its SHA-256 checksum, and a Sigstore keyless signing bundle. See the [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0). The release workflow was also corrected to check out the repository in the publish job and to use the repository's one-day artifact-retention limit for coverage reports.
+
+### 12.2 v1.2.0 release validation
 
 The v1.2.0 GitHub Release has been published with the Windows x64 self-contained ZIP, its SHA-256 checksum, and a Sigstore keyless signing bundle. The release assets are available from the [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0).
 
@@ -1152,7 +1160,8 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `PcStoreClient`（Steam）：使用模拟 HTTP 响应验证商店搜索 URL、候选字段映射及无效项目过滤、App Details 成功/失败响应、游戏资料/开发商/发行商/类型/发行日期映射、描述 HTML 清理、封面/背景/截图映射、HTTP 错误及请求取消。
 - `NetworkHttpClientFactory`：验证直连/禁用代理、HTTP/HTTPS/SOCKS 代理配置、代理地址和端口校验、未知代理类型拒绝，以及默认/自定义 HTTP 超时。
 - `WebView2VideoScript`：验证本地视频文件名中的空格、保留字符和 Unicode URL 编码，以及媒体 URI 通过 JSON 安全嵌入 JavaScript 播放脚本，防止脚本注入。
-- `BaiduTranslationClient` 与 `BaiduLlmTranslationClient`：使用模拟 HTTP 响应验证通用翻译和大模型翻译的鉴权、请求构造、长文本分段、响应解析、错误处理及取消行为。\n- `GeminiTranslationClient`：使用模拟 HTTP 响应验证 API Key 缺失、成功翻译及文本规范化、非重试型 HTTP 错误、空候选、截断响应、无效 JSON、请求发出前取消、临时 HTTP 错误重试等待期间取消，以及注入 HttpClient 的资源所有权。
+- `BaiduTranslationClient` 与 `BaiduLlmTranslationClient`：使用模拟 HTTP 响应验证通用翻译和大模型翻译的鉴权、请求构造、长文本分段、响应解析、错误处理及取消行为。
+- `GeminiTranslationClient`：使用模拟 HTTP 响应验证 API Key 缺失、成功翻译及文本规范化、非重试型 HTTP 错误、空候选、截断响应、无效 JSON、请求发出前取消、临时 HTTP 错误重试等待期间取消，以及注入 HttpClient 的资源所有权。
 - `CredentialProtection`：在 Windows DPAPI 当前用户范围内验证 API 凭据保护/解保护往返，以及损坏密文的异常处理。
 - `MameMachineIndex`：验证内嵌 MAME 0.289 索引完整性、ROM basename/大小写解析、clone/parent 搜索候选及未知名称处理。
 - `ArtworkSourceClient`（GameTDB）：使用临时 ROM/ZIP 验证 NDS 游戏代码读取、3DS NCCH product code 与高质量封面优先级、CTAP 保留代码及 GBA/3DS 平台不匹配拒绝、NCSD/CCI 分区偏移及零偏移默认值、CIA TMD boot index 对可执行 NCCH 内容的选择及无效索引拒绝、Wii WBFS/GameCube 光盘 ID、WIA/RVZ 压缩光盘头偏移与主机类型校验、无封面结果、不支持平台处理，以及首次区域请求后取消时停止后续查询。
