@@ -605,6 +605,5 @@ Before implementation, prioritize official documentation and version-specific so
 - [Batocera Wiki](https://wiki.batocera.org/)
 - [Recalbox Wiki](https://wiki.recalbox.com/)
 - [RetroBat Documentation](https://www.retrobat.org/)
-- [ARRM Wiki](https://www.jujuvincebros.fr/wiki/arrm/doku.php)
 
 Defaults from third-party tools are design references only; they do not replace compatibility verification against the target frontend.
