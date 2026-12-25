@@ -32,7 +32,7 @@ public sealed class WebView2VideoScriptTests
 
         const string assignment = "v.src=";
         var start = script.IndexOf(assignment, StringComparison.Ordinal) + assignment.Length;
-        var end = script.IndexOf(";v.load()", start, StringComparison.Ordinal);
+        var end = script.IndexOf(";v.load();h.style.display", start, StringComparison.Ordinal);
         Assert.True(start >= assignment.Length);
         Assert.True(end > start);
 
@@ -42,7 +42,8 @@ public sealed class WebView2VideoScriptTests
         Assert.Contains("v.pause();", script);
         Assert.Contains("v.removeAttribute('src');v.load();", script);
         Assert.Contains("v.src=", script);
-        Assert.Contains("v.load();v.play().catch", script);
+        Assert.Contains("v.load();h.style.display='block';return true;", script);
+        Assert.DoesNotContain("v.play()", script);
     }
 
     [Fact]
