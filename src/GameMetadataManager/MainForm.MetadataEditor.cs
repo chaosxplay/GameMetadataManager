@@ -148,7 +148,10 @@ public sealed partial class MainForm
                     }
                     await Task.CompletedTask;
                 });
-                searchButton.Dock = DockStyle.Fill;
+                searchButton.AutoSize = false;
+                searchButton.Size = new Size(130, 54);
+                searchButton.Dock = DockStyle.None;
+                searchButton.Anchor = AnchorStyles.Right;
                 searchButton.Margin = new Padding(6, 0, 0, 0);
                 descriptionRow.Controls.Add(input, 0, 0);
                 descriptionRow.Controls.Add(searchButton, 1, 0);
