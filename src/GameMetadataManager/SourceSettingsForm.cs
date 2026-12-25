@@ -195,6 +195,7 @@ internal sealed class SourceSettingsForm : UserControl
                 ["japan"] = "SourceSettings_Region_Japan",
                 ["world"] = "SourceSettings_Region_World",
                 ["usa"] = "SourceSettings_Region_USA",
+                ["europe"] = "SourceSettings_Region_Europe",
                 ["other"] = "SourceSettings_Region_Other"
             };
             foreach (var key in RegionVersionPriority.GetOrder(_settings, provider))
@@ -501,12 +502,12 @@ internal sealed class SourceSettingsForm : UserControl
                     key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key));
             else selected.UnionWith(provider switch
             {
-                "ScreenScraper" => new[] { "image", "screenshot", "titlescreen" },
+                "ScreenScraper" => new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen" },
                 "TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames" =>
                     new[] { "image", "screenshot" },
                 "GitHub Raw" => new[] { "image", "screenshot", "titlescreen" },
                 "GameTDB" => new[] { "image" },
-                "LaunchBox" => new[] { "image", "screenshot", "titlescreen", "wheel", "fanart" },
+                "LaunchBox" => new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart" },
                 "GOG" or "Steam" => new[] { "image", "screenshot", "fanart" },
                 "SteamGridDB" => new[] { "image", "fanart", "wheel", "marquee" },
                 _ => Array.Empty<string>()
