@@ -1522,4 +1522,47 @@ Content-Type：{1}
   <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>請填寫百度翻譯 APP ID 和大型語言模型文字翻譯 API Key，並儲存設定。</value></data>
   <data name="BaiduLlm_Error_Token" xml:space="preserve"><value>取得百度大型語言模型翻譯 Access Token 失敗（{0}）：{1}</value></data>
   <data name="BaiduLlm_Error_EmptyToken" xml:space="preserve"><value>百度大型語言模型翻譯未傳回有效的 Access Token。</value></data>
+  <data name="Miximage_Button" xml:space="preserve"><value>產生 Miximage</value></data>
+  <data name="Miximage_Cancel" xml:space="preserve"><value>取消 Miximage</value></data>
+  <data name="Miximage_Title" xml:space="preserve"><value>Miximage 產生器</value></data>
+  <data name="Miximage_Settings" xml:space="preserve"><value>產生設定</value></data>
+  <data name="Miximage_Assets" xml:space="preserve"><value>素材選項</value></data>
+  <data name="Miximage_Resolution" xml:space="preserve"><value>輸出解析度</value></data>
+  <data name="Miximage_HorizontalFit" xml:space="preserve"><value>橫向截圖適配</value></data>
+  <data name="Miximage_VerticalFit" xml:space="preserve"><value>縱向截圖適配</value></data>
+  <data name="Miximage_AspectThreshold" xml:space="preserve"><value>截圖長寬比容差</value></data>
+  <data name="Miximage_BlankFill" xml:space="preserve"><value>空白區域填充</value></data>
+  <data name="Miximage_Scaling" xml:space="preserve"><value>截圖縮放方式</value></data>
+  <data name="Miximage_BoxSize" xml:space="preserve"><value>遊戲盒尺寸</value></data>
+  <data name="Miximage_PhysicalSize" xml:space="preserve"><value>實體媒介尺寸</value></data>
+  <data name="Miximage_IncludeMarquee" xml:space="preserve"><value>包含 Marquee 標誌圖</value></data>
+  <data name="Miximage_IncludeBox" xml:space="preserve"><value>包含 3D 遊戲盒／封面</value></data>
+  <data name="Miximage_CoverFallback" xml:space="preserve"><value>缺少 3D 遊戲盒時使用 2D 封面</value></data>
+  <data name="Miximage_IncludePhysical" xml:space="preserve"><value>包含實體媒介圖片</value></data>
+  <data name="Miximage_RemoveLetterboxes" xml:space="preserve"><value>移除截圖上下黑邊</value></data>
+  <data name="Miximage_RemovePillarboxes" xml:space="preserve"><value>移除截圖左右黑邊</value></data>
+  <data name="Miximage_RotateHorizontalBoxes" xml:space="preserve"><value>旋轉橫向盒圖</value></data>
+  <data name="Miximage_Overwrite" xml:space="preserve"><value>覆蓋既有 Miximage</value></data>
+  <data name="Miximage_Fit_Crop" xml:space="preserve"><value>裁切填滿</value></data>
+  <data name="Miximage_Fit_Contain" xml:space="preserve"><value>完整顯示</value></data>
+  <data name="Miximage_Fit_Stretch" xml:space="preserve"><value>拉伸填滿</value></data>
+  <data name="Miximage_Threshold_High" xml:space="preserve"><value>寬鬆</value></data>
+  <data name="Miximage_Threshold_Low" xml:space="preserve"><value>嚴格</value></data>
+  <data name="Miximage_Fill_Frame" xml:space="preserve"><value>使用截圖邊框色</value></data>
+  <data name="Miximage_Fill_Black" xml:space="preserve"><value>使用黑色</value></data>
+  <data name="Miximage_Scaling_Sharp" xml:space="preserve"><value>銳利（最近鄰）</value></data>
+  <data name="Miximage_Scaling_Smooth" xml:space="preserve"><value>平滑</value></data>
+  <data name="Miximage_Size_Small" xml:space="preserve"><value>小</value></data>
+  <data name="Miximage_Size_Medium" xml:space="preserve"><value>中</value></data>
+  <data name="Miximage_Size_Large" xml:space="preserve"><value>大</value></data>
+  <data name="Miximage_DialogCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Miximage_NoGames" xml:space="preserve"><value>目前目錄沒有可處理的遊戲。</value></data>
+  <data name="Miximage_Started" xml:space="preserve"><value>開始產生 Miximage：{0} 個遊戲。</value></data>
+  <data name="Miximage_Progress" xml:space="preserve"><value>Miximage 產生進度：{0}/{1}</value></data>
+  <data name="Miximage_Summary" xml:space="preserve"><value>Miximage 產生完成。成功：{0}，已略過：{1}，缺少截圖：{2}，失敗：{3}。</value></data>
+  <data name="Miximage_Cancelled" xml:space="preserve"><value>Miximage 產生已取消。成功：{0}，已略過：{1}，缺少截圖：{2}，失敗：{3}。</value></data>
+  <data name="Miximage_LogGenerated" xml:space="preserve"><value>Miximage 已產生：{0}（{1}）</value></data>
+  <data name="Miximage_LogSkipped" xml:space="preserve"><value>略過既有 Miximage：{0}</value></data>
+  <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>缺少遊戲截圖，未產生 Miximage：{0}</value></data>
+  <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage 產生失敗：{0}（{1}）</value></data>
 </root>
