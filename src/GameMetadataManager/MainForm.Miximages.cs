@@ -54,6 +54,9 @@ public sealed partial class MainForm
         var skipped = 0;
         var missingScreenshot = 0;
         var failed = 0;
+        var exported = 0;
+        var exportSkipped = 0;
+        var exportFailed = 0;
         var cancelled = false;
 
         try
@@ -99,6 +102,30 @@ public sealed partial class MainForm
                             Log(UiText.Format("Miximage_LogFailed", game.Name, result.Message));
                             break;
                     }
+
+                    if (options.ExportToEsDeMediaRoot &&
+                        result.Status is MiximageGenerationStatus.Generated or MiximageGenerationStatus.SkippedExisting)
+                    {
+                        var exportResult = await _miximageExportService.ExportAsync(
+                            result.OutputPath, options.EsDeMediaRoot, platformFolder,
+                            relativeDirectory, options.OverwriteExisting, cancellation.Token);
+                        switch (exportResult.Status)
+                        {
+                            case MiximageExportStatus.Exported:
+                            case MiximageExportStatus.AlreadyInDestination:
+                                exported++;
+                                Log(UiText.Format("Miximage_LogExported", game.Name, exportResult.DestinationPath));
+                                break;
+                            case MiximageExportStatus.SkippedExisting:
+                                exportSkipped++;
+                                Log(UiText.Format("Miximage_LogExportSkipped", game.Name, exportResult.DestinationPath));
+                                break;
+                            default:
+                                exportFailed++;
+                                Log(UiText.Format("Miximage_LogExportFailed", game.Name, exportResult.Message));
+                                break;
+                        }
+                    }
                 }
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
@@ -127,7 +154,7 @@ public sealed partial class MainForm
 
         var summary = UiText.Format(
             cancelled ? "Miximage_Cancelled" : "Miximage_Summary",
-            generated, skipped, missingScreenshot, failed);
+            generated, skipped, missingScreenshot, failed, exported, exportSkipped, exportFailed);
         if (IsDisposed) return;
         Log(summary);
         _statusLabel.Text = summary;

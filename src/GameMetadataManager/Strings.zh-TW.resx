@@ -1559,8 +1559,6 @@ Content-Type：{1}
   <data name="Miximage_NoGames" xml:space="preserve"><value>目前目錄沒有可處理的遊戲。</value></data>
   <data name="Miximage_Started" xml:space="preserve"><value>開始產生 Miximage：{0} 個遊戲。</value></data>
   <data name="Miximage_Progress" xml:space="preserve"><value>Miximage 產生進度：{0}/{1}</value></data>
-  <data name="Miximage_Summary" xml:space="preserve"><value>Miximage 產生完成。成功：{0}，已略過：{1}，缺少截圖：{2}，失敗：{3}。</value></data>
-  <data name="Miximage_Cancelled" xml:space="preserve"><value>Miximage 產生已取消。成功：{0}，已略過：{1}，缺少截圖：{2}，失敗：{3}。</value></data>
   <data name="Miximage_LogGenerated" xml:space="preserve"><value>Miximage 已產生：{0}（{1}）</value></data>
   <data name="Miximage_LogSkipped" xml:space="preserve"><value>略過既有 Miximage：{0}</value></data>
   <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>缺少遊戲截圖，未產生 Miximage：{0}</value></data>
@@ -1572,4 +1570,15 @@ Content-Type：{1}
   <data name="Miximage_AfterScrape" xml:space="preserve"><value>刮削完成後自動產生 Miximage（預設關閉）</value></data>
   <data name="Miximage_AutoStarted" xml:space="preserve"><value>已啟用刮削後自動產生 Miximage：{0} 個遊戲。</value></data>
   <data name="Miximage_AutoFailed" xml:space="preserve"><value>刮削後 Miximage 自動產生失敗：{0}</value></data>
+  <data name="Miximage_ExportGroup" xml:space="preserve"><value>ES-DE 匯出</value></data>
+  <data name="Miximage_ExportToEsDe" xml:space="preserve"><value>同時匯出至 ES-DE 媒體目錄</value></data>
+  <data name="Miximage_EsDeMediaRoot" xml:space="preserve"><value>媒體根目錄</value></data>
+  <data name="Miximage_Browse" xml:space="preserve"><value>瀏覽…</value></data>
+  <data name="Miximage_ChooseEsDeMediaRoot" xml:space="preserve"><value>選擇 ES-DE 的媒體根目錄（通常是 downloaded_media 資料夾）</value></data>
+  <data name="Miximage_InvalidEsDeRoot" xml:space="preserve"><value>請先選擇有效的 ES-DE 媒體根目錄。</value></data>
+  <data name="Miximage_LogExported" xml:space="preserve"><value>已匯出至 ES-DE：{0}（{1}）</value></data>
+  <data name="Miximage_LogExportSkipped" xml:space="preserve"><value>ES-DE 目標檔案已存在，略過：{0}（{1}）</value></data>
+  <data name="Miximage_LogExportFailed" xml:space="preserve"><value>匯出至 ES-DE 失敗：{0}（{1}）</value></data>
+  <data name="Miximage_Summary" xml:space="preserve"><value>Miximage 產生完成。成功：{0}，已略過：{1}，缺少截圖：{2}，失敗：{3}。ES-DE 匯出成功：{4}，略過：{5}，失敗：{6}。</value></data>
+  <data name="Miximage_Cancelled" xml:space="preserve"><value>Miximage 產生已取消。成功：{0}，已略過：{1}，缺少截圖：{2}，失敗：{3}。ES-DE 匯出成功：{4}，略過：{5}，失敗：{6}。</value></data>
 </root>

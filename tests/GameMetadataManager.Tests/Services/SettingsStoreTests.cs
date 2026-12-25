@@ -33,7 +33,9 @@ public sealed class SettingsStoreTests
                 IncludeMarquee = false,
                 UseCoverFallback = false,
                 OverwriteExisting = true,
-                GenerateAfterScrape = true
+                GenerateAfterScrape = true,
+                ExportToEsDeMediaRoot = true,
+                EsDeMediaRoot = "D:\\ES-DE\\downloaded_media"
             }
         };
 
@@ -59,6 +61,8 @@ public sealed class SettingsStoreTests
         Assert.False(loaded.Miximage.UseCoverFallback);
         Assert.True(loaded.Miximage.OverwriteExisting);
         Assert.True(loaded.Miximage.GenerateAfterScrape);
+        Assert.True(loaded.Miximage.ExportToEsDeMediaRoot);
+        Assert.Equal("D:\\ES-DE\\downloaded_media", loaded.Miximage.EsDeMediaRoot);
         Assert.Empty(loaded.ApiCredentials);
     }
 
@@ -250,6 +254,8 @@ public sealed class SettingsStoreTests
         Assert.Equal(1280, loaded.Miximage.Width);
         Assert.Equal(960, loaded.Miximage.Height);
         Assert.False(loaded.Miximage.GenerateAfterScrape);
+        Assert.False(loaded.Miximage.ExportToEsDeMediaRoot);
+        Assert.Equal(string.Empty, loaded.Miximage.EsDeMediaRoot);
     }
 
     [Fact]
