@@ -1559,8 +1559,6 @@ Content-Type：{1}
   <data name="Miximage_NoGames" xml:space="preserve"><value>目前目錄沒有可處理的遊戲。</value></data>
   <data name="Miximage_Started" xml:space="preserve"><value>開始產生 Miximage：{0} 個遊戲。</value></data>
   <data name="Miximage_Progress" xml:space="preserve"><value>Miximage 產生進度：{0}/{1}</value></data>
-  <data name="Miximage_Summary" xml:space="preserve"><value>Miximage 產生完成。成功：{0}，已略過：{1}，缺少截圖：{2}，失敗：{3}。</value></data>
-  <data name="Miximage_Cancelled" xml:space="preserve"><value>Miximage 產生已取消。成功：{0}，已略過：{1}，缺少截圖：{2}，失敗：{3}。</value></data>
   <data name="Miximage_LogGenerated" xml:space="preserve"><value>Miximage 已產生：{0}（{1}）</value></data>
   <data name="Miximage_LogSkipped" xml:space="preserve"><value>略過既有 Miximage：{0}</value></data>
   <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>缺少遊戲截圖，未產生 Miximage：{0}</value></data>
