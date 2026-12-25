@@ -134,6 +134,27 @@ public sealed class GamelistXmlStoreTests
         Assert.Equal(new[] { "Set A", "Set B" }, loaded.Select(game => game.Name));
     }
 
+    [Fact]
+    public async Task LoadAsync_ImportsMiximageMediaPath()
+    {
+        using var temp = new TemporaryDirectory();
+        var xmlPath = Path.Combine(temp.Path, "GameData", "arcade", "LaunchBox", "gamelist.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(xmlPath)!);
+        await File.WriteAllTextAsync(xmlPath, """
+            <gameList>
+              <game>
+                <path>./Game.zip</path>
+                <name>Miximage Test</name>
+                <miximage>./miximages/cps1/Game.png</miximage>
+              </game>
+            </gameList>
+            """);
+
+        var loaded = Assert.Single(await new GamelistXmlStore().LoadAsync(xmlPath));
+        var expectedPath = Path.Combine(Path.GetDirectoryName(xmlPath)!, "miximages", "cps1", "Game.png");
+        Assert.Equal(Path.GetFullPath(expectedPath), Path.GetFullPath(loaded.Media["miximage"]));
+    }
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(
