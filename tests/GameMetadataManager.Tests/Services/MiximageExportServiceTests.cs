@@ -1,4 +1,5 @@
 using GameMetadataManager.Services;
+using Xunit;
 
 namespace GameMetadataManager.Tests.Services;
 
