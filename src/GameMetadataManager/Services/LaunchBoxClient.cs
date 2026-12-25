@@ -659,13 +659,12 @@ public sealed class LaunchBoxClient : IDisposable
 
         if (match is null) return null;
 
-        var media = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var rankedMedia = new Dictionary<string, (int Rank, string Url)>(StringComparer.OrdinalIgnoreCase);
         await using (var command = connection.CreateCommand())
         {
             command.CommandText = """
-                SELECT FileName, Type FROM GameImages
+                SELECT FileName, Type, Region FROM GameImages
                 WHERE DatabaseId = $id
-                ORDER BY CASE WHEN Region IN ('North America', 'World', 'United States') THEN 0 ELSE 1 END
                 """;
             command.Parameters.AddWithValue("$id", match.Id);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -673,12 +672,18 @@ public sealed class LaunchBoxClient : IDisposable
             {
                 var fileName = reader.IsDBNull(0) ? "" : reader.GetString(0);
                 var type = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                var region = reader.IsDBNull(2) ? "" : reader.GetString(2);
                 if (string.IsNullOrWhiteSpace(fileName)) continue;
                 var category = MapImageType(type);
-                if (category is null || media.ContainsKey(category)) continue;
-                media[category] = "https://images.launchbox-app.com/" + Uri.EscapeDataString(fileName);
+                if (category is null) continue;
+                var rank = RegionVersionPriority.GetRank(_settings, "LaunchBox", region);
+                if (rankedMedia.TryGetValue(category, out var current) && current.Rank <= rank) continue;
+                rankedMedia[category] = (rank,
+                    "https://images.launchbox-app.com/" + Uri.EscapeDataString(fileName));
             }
         }
+        var media = rankedMedia.ToDictionary(item => item.Key, item => item.Value.Url,
+            StringComparer.OrdinalIgnoreCase);
 
         return match with { MediaUrls = media, MatchMethod = matchMethod, MatchedTitle = matchedTitle, MatchScore = matchScore, RunnerUpScore = runnerUpScore };
     }
@@ -722,7 +727,9 @@ public sealed class LaunchBoxClient : IDisposable
 
     private static string? MapImageType(string type) => type.ToLowerInvariant() switch
     {
-        "box - front" or "box front" or "box - 3d" => "image",
+        "box - front" or "box front" => "image",
+        "box - 3d" or "box 3d" => "box3d",
+        "cart - front" or "cart - 3d" or "cart front" or "cart 3d" or "disc" => "physicalmedia",
         "screenshot - gameplay" or "screenshot - game select" => "screenshot",
         "title screenshot" or "screenshot - title" => "titlescreen",
         "clear logo" => "wheel",
