@@ -1557,8 +1557,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Miximage_NoGames" xml:space="preserve"><value>There are no games to process in the current folder.</value></data>
   <data name="Miximage_Started" xml:space="preserve"><value>Starting Miximage generation for {0} games.</value></data>
   <data name="Miximage_Progress" xml:space="preserve"><value>Miximage generation progress: {0}/{1}</value></data>
-  <data name="Miximage_Summary" xml:space="preserve"><value>Miximage generation completed. Generated: {0}; skipped: {1}; missing screenshot: {2}; failed: {3}.</value></data>
-  <data name="Miximage_Cancelled" xml:space="preserve"><value>Miximage generation cancelled. Generated: {0}; skipped: {1}; missing screenshot: {2}; failed: {3}.</value></data>
   <data name="Miximage_LogGenerated" xml:space="preserve"><value>Generated Miximage for {0}: {1}</value></data>
   <data name="Miximage_LogSkipped" xml:space="preserve"><value>Skipped existing Miximage for {0}</value></data>
   <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>No gameplay screenshot; skipped Miximage for {0}</value></data>
