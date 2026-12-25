@@ -1564,4 +1564,5 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>No gameplay screenshot; skipped Miximage for {0}</value></data>
   <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage generation failed for {0}: {1}</value></data>
   <data name="Miximage_DisplayName" xml:space="preserve"><value>Miximage</value></data>
+  <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>Game scraping is currently running. Wait for it to finish before generating Miximages.</value></data>
 </root>
