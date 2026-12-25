@@ -15,6 +15,8 @@ internal static class ProviderPlatformMappings
             ["mastersystem"] = "2",
             ["fc"] = "3",
             ["sfc"] = "4",
+            ["megadrive32x"] = "19",
+            ["megacd"] = "20",
             ["gb"] = "9",
             ["gbc"] = "10",
             ["gba"] = "12",
