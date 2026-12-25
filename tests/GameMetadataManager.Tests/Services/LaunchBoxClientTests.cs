@@ -20,6 +20,9 @@ public sealed class LaunchBoxClientTests
             images:
             [
                 new ImageRow("100", "front cover.png", "Box - Front", "North America"),
+                new ImageRow("100", "box3d-eu.png", "Box - 3D", "Europe"),
+                new ImageRow("100", "cart-eu.png", "Cart - Front", "Europe"),
+                new ImageRow("100", "disc-us.png", "Disc", "North America"),
                 new ImageRow("100", "gameplay.png", "Screenshot - Gameplay", "North America"),
                 new ImageRow("100", "title.png", "Title Screenshot", "North America"),
                 new ImageRow("100", "logo.png", "Clear Logo", "North America"),
@@ -45,12 +48,14 @@ public sealed class LaunchBoxClientTests
         Assert.Equal("2", game.Players);
         Assert.Equal("0.9", game.Rating);
         Assert.Equal("https://images.launchbox-app.com/front%20cover.png", game.MediaUrls["image"]);
+        Assert.Equal("https://images.launchbox-app.com/box3d-eu.png", game.MediaUrls["box3d"]);
+        Assert.Equal("https://images.launchbox-app.com/disc-us.png", game.MediaUrls["physicalmedia"]);
         Assert.Equal("https://images.launchbox-app.com/gameplay.png", game.MediaUrls["screenshot"]);
         Assert.Equal("https://images.launchbox-app.com/title.png", game.MediaUrls["titlescreen"]);
         Assert.Equal("https://images.launchbox-app.com/logo.png", game.MediaUrls["wheel"]);
         Assert.Equal("https://images.launchbox-app.com/background.png", game.MediaUrls["fanart"]);
         Assert.Equal("https://images.launchbox-app.com/banner.png", game.MediaUrls["marquee"]);
-        Assert.Equal(6, game.MediaUrls.Count);
+        Assert.Equal(8, game.MediaUrls.Count);
         Assert.Equal("Super Mario Bros.", game.MatchedTitle);
         Assert.Equal(1d, game.MatchScore);
     }
