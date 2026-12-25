@@ -140,9 +140,9 @@ public sealed partial class MainForm
             RefreshScrapeResultPreview(selectedGame);
     }
     private async Task TryGenerateMiximagesAfterScrapeAsync(
-        IReadOnlyList<GameMetadata> games, int successfulCount, string provider)
+        IReadOnlyList<GameMetadata> games, string provider)
     {
-        if (successfulCount <= 0 || games.Count == 0 || IsDisposed) return;
+        if (games.Count == 0 || IsDisposed) return;
 
         try
         {
