@@ -1568,4 +1568,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Miximage_Start" xml:space="preserve"><value>Generate</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>Could not determine the game's platform or ROM filename.</value></data>
   <data name="Miximage_AfterScrape" xml:space="preserve"><value>Automatically generate Miximages after scraping (off by default)</value></data>
+  <data name="Miximage_AutoStarted" xml:space="preserve"><value>Automatic post-scrape Miximage generation enabled for {0} games.</value></data>
+  <data name="Miximage_AutoFailed" xml:space="preserve"><value>Automatic post-scrape Miximage generation failed: {0}</value></data>
 </root>
