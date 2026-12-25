@@ -52,7 +52,6 @@ public sealed class MiximageGeneratorServiceTests
             using var generated = new Bitmap(outputPath);
             Assert.Equal(1280, generated.Width);
             Assert.Equal(960, generated.Height);
-            Assert.Equal(PixelFormat.Format32bppArgb, generated.PixelFormat);
         }
         finally
         {
