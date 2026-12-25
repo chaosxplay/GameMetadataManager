@@ -195,23 +195,28 @@ public sealed class MiximageGeneratorService
             var box = box3d ?? cover;
             using var physical = options.IncludePhysicalMedia ? LoadBitmap(assets.PhysicalMediaPath) : null;
 
-            var scale = options.Width / 1280f;
+            var scale = options.Width / 640f;
             var frameColor = SampleFrameColor(screenshot);
             using var canvas = new Bitmap(options.Width, options.Height, PixelFormat.Format32bppArgb);
             using (var graphics = Graphics.FromImage(canvas))
             {
-                graphics.Clear(frameColor);
+                graphics.Clear(Color.Transparent);
                 graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 graphics.CompositingQuality = CompositingQuality.HighQuality;
                 graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
+                var screenshotWidth = (int)Math.Round(530 * scale);
+                var screenshotHeight = (int)Math.Round(400 * scale);
+                var screenshotOffset = (int)Math.Round(20 * scale);
                 var screenshotRect = new Rectangle(
-                    (int)Math.Round(128 * scale), (int)Math.Round(96 * scale),
-                    (int)Math.Round(1024 * scale), (int)Math.Round(768 * scale));
-                var frameWidth = Math.Max(2, (int)Math.Round(12 * scale));
+                    options.Width / 2 - screenshotWidth / 2 + screenshotOffset,
+                    options.Height / 2 - screenshotHeight / 2,
+                    screenshotWidth, screenshotHeight);
+                var frameWidth = Math.Max(2, (int)Math.Round(6 * scale));
+                var frameRadius = Math.Max(4, (int)Math.Round(8 * scale));
                 using (var framePath = RoundedRectangle(
                     Rectangle.Inflate(screenshotRect, frameWidth, frameWidth),
-                    Math.Max(4, (int)Math.Round(12 * scale))))
+                    frameRadius + frameWidth))
                 using (var frameBrush = new SolidBrush(frameColor))
                     graphics.FillPath(frameBrush, framePath);
 
@@ -219,12 +224,14 @@ public sealed class MiximageGeneratorService
 
                 if (marquee is not null)
                 {
+                    using var trimmedMarquee = TrimTransparentPadding(marquee);
+                    var marqueeSize = CalculateMarqueeSize(
+                        trimmedMarquee.Size, (int)Math.Round(310 * scale), (int)Math.Round(230 * scale));
+                    var shadowOffset = Math.Max(2, (int)Math.Round(6 * scale));
                     var marqueeTarget = new Rectangle(
-                        options.Width - (int)Math.Round(330 * scale),
-                        (int)Math.Round(10 * scale),
-                        (int)Math.Round(310 * scale),
-                        (int)Math.Round(230 * scale));
-                    DrawOverlay(graphics, marquee, marqueeTarget, scale);
+                        options.Width - marqueeSize.Width - shadowOffset, 0,
+                        marqueeSize.Width, marqueeSize.Height);
+                    DrawOverlay(graphics, trimmedMarquee, marqueeTarget, scale);
                 }
 
                 Rectangle? boxDestination = null;
@@ -238,9 +245,9 @@ public sealed class MiximageGeneratorService
                     var maxWidth = usingThreeDimensionalBox ? targetWidth : coverWidth;
                     var bounds = FitBounds(trimmedBox.Size,
                         new Size(maxWidth, targetHeight));
+                    var shadowOffset = Math.Max(2, (int)Math.Round(6 * scale));
                     var boxRect = new Rectangle(
-                        (int)Math.Round(8 * scale),
-                        options.Height - bounds.Height - (int)Math.Round(8 * scale),
+                        0, options.Height - bounds.Height - shadowOffset,
                         bounds.Width, bounds.Height);
                     DrawOverlay(graphics, trimmedBox, boxRect, scale);
                     boxDestination = boxRect;
@@ -251,10 +258,11 @@ public sealed class MiximageGeneratorService
                     var (targetWidth, targetHeight) = GetPhysicalDimensions(options.PhysicalMediaSize, scale);
                     var physicalBounds = FitBounds(physical.Size,
                         new Size(targetWidth, targetHeight));
-                    var boxRight = boxDestination?.Right ?? (int)Math.Round(8 * scale);
+                    var shadowOffset = Math.Max(2, (int)Math.Round(6 * scale));
+                    var boxRight = boxDestination?.Right ?? 0;
                     var physicalRect = new Rectangle(
-                        boxRight + (int)Math.Round(16 * scale),
-                        options.Height - physicalBounds.Height - (int)Math.Round(8 * scale),
+                        boxRight + (int)Math.Round(16 * scale) + (boxDestination is null ? 0 : shadowOffset),
+                        options.Height - physicalBounds.Height - shadowOffset,
                         physicalBounds.Width, physicalBounds.Height);
                     DrawOverlay(graphics, physical, physicalRect, scale);
                 }
@@ -314,7 +322,7 @@ public sealed class MiximageGeneratorService
             : target;
 
         using var clip = graphics.SaveScope();
-        using var clipPath = RoundedRectangle(target, Math.Max(4, options.Width / 160));
+        using var clipPath = RoundedRectangle(target, Math.Max(4, options.Width / 80));
         graphics.SetClip(clipPath);
         if (fit == MiximageScreenshotFit.Crop)
         {
@@ -455,12 +463,12 @@ public sealed class MiximageGeneratorService
         var bounds = FitBounds(trimmed.Size, target.Size);
         var destination = new Rectangle(target.X + (target.Width - bounds.Width) / 2,
             target.Y + (target.Height - bounds.Height) / 2, bounds.Width, bounds.Height);
-        var shadowOffset = Math.Max(2, (int)Math.Round(7 * scale));
+        var shadowOffset = Math.Max(2, (int)Math.Round(6 * scale));
         using (var shadowAttributes = new ImageAttributes())
         {
             var matrix = new ColorMatrix
             {
-                Matrix00 = 0, Matrix11 = 0, Matrix22 = 0, Matrix33 = 0.38f,
+                Matrix00 = 0, Matrix11 = 0, Matrix22 = 0, Matrix33 = 0.6f,
                 Matrix44 = 1
             };
             shadowAttributes.SetColorMatrix(matrix);
@@ -491,6 +499,23 @@ public sealed class MiximageGeneratorService
         return right < left || bottom < top
             ? new Bitmap(source)
             : source.Clone(Rectangle.FromLTRB(left, top, right + 1, bottom + 1), PixelFormat.Format32bppArgb);
+    }
+
+    private static Size CalculateMarqueeSize(Size source, int targetWidth, int targetHeight)
+    {
+        if (source.Width <= 0 || source.Height <= 0) return Size.Empty;
+        var widthRatio = source.Width / (float)source.Height;
+        var widthModifier = Math.Clamp(0.5f + widthRatio / 6.5f, 0f, 1f);
+        if (widthRatio >= 4f)
+            widthModifier += Math.Clamp(widthRatio / 40f, 0f, 0.3f);
+
+        var scale = targetWidth * widthModifier / source.Width;
+        if (scale * source.Height > targetHeight)
+            scale = targetHeight / (float)source.Height;
+
+        return new Size(
+            Math.Max(1, (int)Math.Round(source.Width * scale)),
+            Math.Max(1, (int)Math.Round(source.Height * scale)));
     }
 
     private static (int Width, int Height, int CoverWidth) GetBoxDimensions(MiximageAssetSize size, float scale) =>
