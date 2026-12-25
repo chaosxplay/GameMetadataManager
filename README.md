@@ -90,7 +90,7 @@ GMM 集成多个游戏资料和媒体来源。用户可以选择资料来源、�
 - 简体中文、繁体中文和英文三种界面语言。
 - 支持网络代理配置、运行日志、凭据保护和数据备份。
 - 用户 API 凭据及代理密码在本机使用 Windows DPAPI 保护。
-- 主界面包含六个页面：**资料刮削、列表编辑、简介翻译、资料来源、其他设置、关于**。
+- 主界面包含六个页面：**资料刮削、列表编辑、资料翻译、来源设置、其他设置、关于**。
 
 ## 使用流程
 
@@ -98,8 +98,8 @@ GMM 集成多个游戏资料和媒体来源。用户可以选择资料来源、�
 2. 选择资料来源及该来源支持的资料、媒体类别。
 3. 执行单个游戏、所选游戏或整个目录的刮削；需要人工确认时，可对指定游戏单独使用**模糊搜索**。
 4. 在**列表编辑**页面检查、修改当前来源的游戏资料，并保存对应的 `gamelist.xml`。
-5. 在**简介翻译**页面应用本地 RomNameCN 名称，或配置在线翻译服务翻译游戏简介。
-6. 在**资料来源**和**其他设置**页面配置 API 凭据、代理及其他选项。
+5. 在**资料翻译**页面应用本地 RomNameCN 名称，或配置在线翻译服务翻译游戏简介。
+6. 在**来源设置**和**其他设置**页面配置 API 凭据、代理及其他选项。
 
 每个资料来源拥有自己的数据工作区。首次切换到尚无列表文件的来源时，列表为空；可从该来源开始刮削，或导入该来源自己的 XML 文件。
 
@@ -252,7 +252,7 @@ Provider APIs differ in platform coverage, metadata fields, media categories, an
 - Three UI languages: Simplified Chinese, Traditional Chinese, and English.
 - Network proxy configuration, runtime logs, credential protection, and data backups.
 - User API credentials and proxy passwords are protected locally with Windows DPAPI.
-- Six main sections: **Game Scraping, List Editor, Description Translation, Metadata Sources, Other Settings, and About**.
+- Six main sections: **Game Scraping, List Editor, Metadata Translation, Source Settings, Other Settings, and About**.
 
 ## Workflow
 
@@ -260,8 +260,8 @@ Provider APIs differ in platform coverage, metadata fields, media categories, an
 2. Select a metadata provider and the metadata/media categories supported by that provider.
 3. Scrape one game, selected games, or the entire directory. Use **Fuzzy Search** separately when a specific game needs manual matching.
 4. Review and edit the current provider's metadata in **List Editor**, then save its `gamelist.xml`.
-5. Apply local RomNameCN titles or configure an online translation provider in **Description Translation**.
-6. Configure API credentials, proxy settings, and other options in **Metadata Sources** and **Other Settings**.
+5. Apply local RomNameCN titles or configure an online translation provider in **Metadata Translation**.
+6. Configure API credentials, proxy settings, and other options in **Source Settings** and **Other Settings**.
 
 Each provider has its own data workspace. When switching to a provider that does not yet have a list file, the list is empty; scrape data for that provider or import its own XML file.
 
