@@ -189,6 +189,7 @@ public sealed class SettingsStore
             settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceRegionPriorities ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.EnabledMetadataSources ??= ["ScreenScraper"];
+            settings.Miximage ??= new MiximageOptions();
             settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
                 ? "ScreenScraper" : settings.LastSelectedMetadataSource;
             if (settings.ApiCredentials.Count == 0)
