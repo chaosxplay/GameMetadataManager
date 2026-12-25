@@ -44,13 +44,11 @@ public sealed partial class MainForm
 
         using var cancellation = new CancellationTokenSource();
         _miximageGenerationCts = cancellation;
-        if (_cancelMiximageButton is not null) _cancelMiximageButton.Enabled = true;
+        SetBusy(true, UiText.Format("Miximage_Started", games.Length));
+        _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Value = 0;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = Math.Max(1, games.Length);
-        _progressBar.Visible = true;
-        _statusLabel.Text = UiText.Format("Miximage_Started", games.Length);
-        Log(UiText.Format("Miximage_Started", games.Length));
 
         var generated = 0;
         var skipped = 0;
@@ -122,8 +120,7 @@ public sealed partial class MainForm
             _miximageGenerationCts = null;
             if (!IsDisposed)
             {
-                if (_cancelMiximageButton is not null) _cancelMiximageButton.Enabled = false;
-                _progressBar.Visible = false;
+                SetBusy(false);
                 _progressBar.Value = 0;
             }
         }
