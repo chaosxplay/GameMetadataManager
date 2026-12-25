@@ -154,6 +154,49 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         }
     }
 
+    [Fact]
+    public async Task MediaDiscovery_RecognizesMiximageAssetsForNestedRomDirectories()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var boxFolder = AppPaths.GetMediaDirectory(platform, "LaunchBox", "box3d", "cps1");
+            var mediaFolder = AppPaths.GetMediaDirectory(platform, "LaunchBox", "physicalmedia", "cps1");
+            Directory.CreateDirectory(boxFolder);
+            Directory.CreateDirectory(mediaFolder);
+            var boxPath = Path.Combine(boxFolder, "Game.png");
+            var mediaPath = Path.Combine(mediaFolder, "Game.png");
+            await File.WriteAllBytesAsync(boxPath, [1]);
+            await File.WriteAllBytesAsync(mediaPath, [2]);
+
+            var game = new GameMetadata
+            {
+                PlatformId = platform,
+                FileName = "Game.zip",
+                RomPath = Path.Combine("roms", "cps1", "Game.zip")
+            };
+            var service = new MediaDiscoveryService(
+                item => item.PlatformId,
+                item => item.PlatformId,
+                _ => "cps1",
+                () => "Unknown",
+                _ => { });
+
+            var found = service.DiscoverGameMediaFiles(game);
+
+            Assert.Contains(found, item => item.Key == "box3d" && item.Provider == "LaunchBox" &&
+                Path.GetFullPath(item.Path) == Path.GetFullPath(boxPath));
+            Assert.Contains(found, item => item.Key == "physicalmedia" && item.Provider == "LaunchBox" &&
+                Path.GetFullPath(item.Path) == Path.GetFullPath(mediaPath));
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("covers/Game.png", "cps1", false)]
     [InlineData("covers/cps1/Game.png", "cps1", true)]
