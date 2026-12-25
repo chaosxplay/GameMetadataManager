@@ -401,6 +401,15 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public void MediaDefinitions_IncludeMiximageAssets()
+    {
+        Assert.Contains(ScreenScraperMediaDefinition.All,
+            item => item.Key == "box3d" && item.ApiName == "box-3D");
+        Assert.Contains(ScreenScraperMediaDefinition.All,
+            item => item.Key == "physicalmedia" && item.ApiName == "support-2D");
+    }
+
+    [Fact]
     public async Task DownloadMediaAsync_DetectsPngAndWritesFile()
     {
         var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
