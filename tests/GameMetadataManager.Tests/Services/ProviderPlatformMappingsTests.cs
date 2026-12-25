@@ -50,4 +50,56 @@ public sealed class ProviderPlatformMappingsTests
     {
         Assert.Equal("sega32x", ProviderPlatformMappings.NormalizeName("Ｓｅｇａ 32-X!"));
     }
+
+    [Fact]
+    public void CanonicalPlatforms_UseConfirmedProviderSpecificIds()
+    {
+        Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("fc", out var fcScreenScraper));
+        Assert.Equal("3", fcScreenScraper);
+        Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("sfc", out var sfcScreenScraper));
+        Assert.Equal("4", sfcScreenScraper);
+        Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("ps", out var psScreenScraper));
+        Assert.Equal("57", psScreenScraper);
+        Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("megacd", out var megacdScreenScraper));
+        Assert.Equal("20", megacdScreenScraper);
+        Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("megadrive32x", out var x32ScreenScraper));
+        Assert.Equal("19", x32ScreenScraper);
+
+        var additionalScreenScraperIds = new Dictionary<string, string>
+        {
+            ["3do"] = "29",
+            ["atari2600"] = "26",
+            ["atari5200"] = "40",
+            ["atari7800"] = "41",
+            ["atarijaguar"] = "27",
+            ["atarijaguarcd"] = "171",
+            ["pcenginecd"] = "114",
+            ["pcfx"] = "72",
+            ["saturn"] = "22",
+            ["sg-1000"] = "109"
+        };
+        foreach (var (platformId, expectedId) in additionalScreenScraperIds)
+        {
+            Assert.True(ProviderPlatformMappings.TryGetScreenScraperId(platformId, out var actualId));
+            Assert.Equal(expectedId, actualId);
+        }
+
+        Assert.Equal(new[] { "7" }, ProviderPlatformMappings.GetTheGamesDbIds("fc"));
+        Assert.Equal(new[] { "6" }, ProviderPlatformMappings.GetTheGamesDbIds("sfc"));
+        Assert.Equal(new[] { "21" }, ProviderPlatformMappings.GetTheGamesDbIds("megacd"));
+        Assert.Equal(new[] { "10" }, ProviderPlatformMappings.GetTheGamesDbIds("ps"));
+        Assert.Equal(new[] { "33" }, ProviderPlatformMappings.GetTheGamesDbIds("megadrive32x"));
+
+        Assert.True(ProviderPlatformMappings.TryGetMobyGamesId("fc", out var fcMoby));
+        Assert.Equal("22", fcMoby);
+        Assert.True(ProviderPlatformMappings.TryGetMobyGamesId("sfc", out var sfcMoby));
+        Assert.Equal("15", sfcMoby);
+        Assert.True(ProviderPlatformMappings.TryGetMobyGamesId("megacd", out var megacdMoby));
+        Assert.Equal("20", megacdMoby);
+        Assert.True(ProviderPlatformMappings.TryGetMobyGamesId("ps", out var psMoby));
+        Assert.Equal("6", psMoby);
+        Assert.True(ProviderPlatformMappings.TryGetMobyGamesId("megadrive32x", out var x32Moby));
+        Assert.Equal("21", x32Moby);
+    }
+
 }

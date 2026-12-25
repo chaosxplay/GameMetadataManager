@@ -23,7 +23,7 @@
 
 | ES-DE 目录名 | ES-DE 完整名称 | ES-DE platform tag | GMM canonical ID | ScreenScraper ID | TheGamesDB ID | MobyGames ID |
 |---|---|---|---|---|---|---|
-| `3do` | 3DO Interactive Multiplayer | `3do` | `3do` | — | 25 | 35 |
+| `3do` | 3DO Interactive Multiplayer | `3do` | `3do` | 29 | 25 | 35 |
 | `adam` | Coleco Adam | `adam` | `adam` | — | — | — |
 | `ags` | Adventure Game Studio Game Engine | `pcwindows` | `windows` | — | — | — |
 | `amiga` | Commodore Amiga | `amiga` | `amiga` | — | 4911 | 19 |
@@ -41,12 +41,12 @@
 | `archimedes` | Acorn Archimedes | `archimedes` | `archimedes` | — | — | — |
 | `arduboy` | Arduboy Miniature Game System | `arduboy` | `arduboy` | — | — | — |
 | `astrocde` | Bally Astrocade | `astrocde` | `astrocde` | — | — | — |
-| `atari2600` | Atari 2600 | `atari2600` | `atari2600` | — | 22 | 28 |
-| `atari5200` | Atari 5200 | `atari5200` | `atari5200` | — | 26 | 33 |
-| `atari7800` | Atari 7800 ProSystem | `atari7800` | `atari7800` | — | 27 | 34 |
+| `atari2600` | Atari 2600 | `atari2600` | `atari2600` | 26 | 22 | 28 |
+| `atari5200` | Atari 5200 | `atari5200` | `atari5200` | 40 | 26 | 33 |
+| `atari7800` | Atari 7800 ProSystem | `atari7800` | `atari7800` | 41 | 27 | 34 |
 | `atari800` | Atari 800 | `atari800` | `atari800` | — | — | — |
-| `atarijaguar` | Atari Jaguar | `atarijaguar` | `atarijaguar` | — | 28 | 17 |
-| `atarijaguarcd` | Atari Jaguar CD | `atarijaguarcd` | `atarijaguarcd` | — | 29 | — |
+| `atarijaguar` | Atari Jaguar | `atarijaguar` | `atarijaguar` | 27 | 28 | 17 |
+| `atarijaguarcd` | Atari Jaguar CD | `atarijaguarcd` | `atarijaguarcd` | 171 | 29 | — |
 | `atarilynx` | Atari Lynx | `atarilynx` | `atarilynx` | — | 4924 | 18 |
 | `atarist` | Atari ST | `atarist` | `atarist` | — | 4937 | 24 |
 | `atarixe` | Atari XE | `atarixe` | `atarixe` | — | — | — |
@@ -145,8 +145,8 @@
 | `pc98` | NEC PC-9800 Series | `pc98` | `pc98` | — | — | — |
 | `pcarcade` | PC Arcade Systems | `arcade` | `arcade` | 75 | 23 | 143 |
 | `pcengine` | NEC PC Engine | `pcengine` | `pcengine` | 31 | 34 | 40 |
-| `pcenginecd` | NEC PC Engine CD | `pcenginecd` | `pcenginecd` | — | 4955 | 45 |
-| `pcfx` | NEC PC-FX | `pcfx` | `pcfx` | — | — | — |
+| `pcenginecd` | NEC PC Engine CD | `pcenginecd` | `pcenginecd` | 114 | 4955 | 45 |
+| `pcfx` | NEC PC-FX | `pcfx` | `pcfx` | 72 | — | — |
 | `pico8` | PICO-8 Fantasy Console | `pico8` | `pico8` | — | — | — |
 | `plus4` | Commodore Plus/4 | `plus4` | `plus4` | — | — | — |
 | `pokemini` | Nintendo Pokémon Mini | `pokemini` | `pokemonmini` | — | 4957 | 152 |
@@ -161,7 +161,7 @@
 | `quake` | Quake | `pc`, `pcwindows` | `pc` | — | — | — |
 | `samcoupe` | MGT SAM Coupé | `samcoupe` | `samcoupe` | — | — | — |
 | `satellaview` | Nintendo Satellaview | `satellaview` | `satellaview` | — | — | — |
-| `saturn` | Sega Saturn | `saturn` | `saturn` | — | 17 | 23 |
+| `saturn` | Sega Saturn | `saturn` | `saturn` | 22 | 17 | 23 |
 | `saturnjp` | Sega Saturn | `saturn` | `saturn` | — | 17 | 23 |
 | `scummvm` | ScummVM Game Engine | `scummvm` | `scummvm` | — | 1 | — |
 | `scv` | Epoch Super Cassette Vision | `scv` | `scv` | — | — | — |
@@ -170,7 +170,7 @@
 | `sega32xna` | Sega Genesis 32X | `sega32x` | `megadrive32x` | — | — | — |
 | `segacd` | Sega CD | `segacd` | `megacd` | — | 21 | 20 |
 | `sfc` | Nintendo SFC (Super Famicom) | `snes` | `sfc` | 4 | 6 | 15 |
-| `sg-1000` | Sega SG-1000 | `sg-1000` | `sg-1000` | — | — | — |
+| `sg-1000` | Sega SG-1000 | `sg-1000` | `sg-1000` | 109 | — | — |
 | `sgb` | Nintendo Super Game Boy | `sgb` | `sgb` | — | — | — |
 | `snes` | Nintendo SNES (Super Nintendo) | `snes` | `sfc` | 4 | 6 | 15 |
 | `snesna` | Nintendo SNES (Super Nintendo) | `snes` | `sfc` | 4 | 6 | 15 |
@@ -225,7 +225,7 @@
 
 | GMM canonical ID | ES-DE 名称 | ES-DE 目录 | ScreenScraper ID | TheGamesDB ID | MobyGames ID |
 |---|---|---|---|---|---|
-| `3do` | 3DO Interactive Multiplayer | `3do` | — | 25 | 35 |
+| `3do` | 3DO Interactive Multiplayer | `3do` | 29 | 25 | 35 |
 | `3ds` | Nintendo 3DS | `n3ds` | 17 | — | 101 |
 | `adam` | Coleco Adam | `adam` | — | — | — |
 | `amiga` | Commodore Amiga; Commodore Amiga 1200; Commodore Amiga 600 | `amiga`, `amiga1200`, `amiga600` | — | 4911 | 19 |
@@ -239,12 +239,12 @@
 | `archimedes` | Acorn Archimedes | `archimedes` | — | — | — |
 | `arduboy` | Arduboy Miniature Game System | `arduboy` | — | — | — |
 | `astrocde` | Bally Astrocade | `astrocde` | — | — | — |
-| `atari2600` | Atari 2600 | `atari2600` | — | 22 | 28 |
-| `atari5200` | Atari 5200 | `atari5200` | — | 26 | 33 |
-| `atari7800` | Atari 7800 ProSystem | `atari7800` | — | 27 | 34 |
+| `atari2600` | Atari 2600 | `atari2600` | 26 | 22 | 28 |
+| `atari5200` | Atari 5200 | `atari5200` | 40 | 26 | 33 |
+| `atari7800` | Atari 7800 ProSystem | `atari7800` | 41 | 27 | 34 |
 | `atari800` | Atari 800 | `atari800` | — | — | — |
-| `atarijaguar` | Atari Jaguar | `atarijaguar` | — | 28 | 17 |
-| `atarijaguarcd` | Atari Jaguar CD | `atarijaguarcd` | — | 29 | — |
+| `atarijaguar` | Atari Jaguar | `atarijaguar` | 27 | 28 | 17 |
+| `atarijaguarcd` | Atari Jaguar CD | `atarijaguarcd` | 171 | 29 | — |
 | `atarilynx` | Atari Lynx | `atarilynx` | — | 4924 | 18 |
 | `atarist` | Atari ST | `atarist` | — | 4937 | 24 |
 | `atarixe` | Atari XE | `atarixe` | — | — | — |
@@ -286,7 +286,7 @@
 | `lutro` | Lutro Game Engine | `lutro` | — | — | — |
 | `macintosh` | Apple Macintosh | `macintosh` | — | — | — |
 | `mastersystem` | Sega Mark III; Sega Master System | `mark3`, `mastersystem` | 2 | 35 | 26 |
-| `megacd` | Sega Mega-CD; Sega CD | `megacd`, `megacdjp`, `segacd` | — | 21 | 20 |
+| `megacd` | Sega Mega-CD; Sega CD | `megacd`, `megacdjp`, `segacd` | 20 | 21 | 20 |
 | `megadrive` | Sega Genesis; Sega Mega Drive | `genesis`, `megadrive`, `megadrivejp` | 1 | 18, 36 | 16 |
 | `megaduck` | Creatronic Mega Duck | `megaduck` | — | — | — |
 | `mess` | Multi Emulator Super System | `mess` | — | — | — |
@@ -312,8 +312,8 @@
 | `pc88` | NEC PC-8800 Series | `pc88` | — | — | — |
 | `pc98` | NEC PC-9800 Series | `pc98` | — | — | — |
 | `pcengine` | NEC PC Engine; NEC TurboGrafx-16 | `pcengine`, `tg16` | 31 | 34 | 40 |
-| `pcenginecd` | NEC PC Engine CD; NEC TurboGrafx-CD | `pcenginecd`, `tg-cd` | — | 4955 | 45 |
-| `pcfx` | NEC PC-FX | `pcfx` | — | — | — |
+| `pcenginecd` | NEC PC Engine CD; NEC TurboGrafx-CD | `pcenginecd`, `tg-cd` | 114 | 4955 | 45 |
+| `pcfx` | NEC PC-FX | `pcfx` | 72 | — | — |
 | `pico8` | PICO-8 Fantasy Console | `pico8` | — | — | — |
 | `plus4` | Commodore Plus/4 | `plus4` | — | — | — |
 | `pokemonmini` | Nintendo Pokémon Mini | `pokemini` | — | 4957 | 152 |
@@ -328,13 +328,13 @@
 | `pv1000` | Casio PV-1000 | `pv1000` | — | — | — |
 | `samcoupe` | MGT SAM Coupé | `samcoupe` | — | — | — |
 | `satellaview` | Nintendo Satellaview | `satellaview` | — | — | — |
-| `saturn` | Sega Saturn | `saturn`, `saturnjp` | — | 17 | 23 |
+| `saturn` | Sega Saturn | `saturn`, `saturnjp` | 22 | 17 | 23 |
 | `scummvm` | ScummVM Game Engine | `scummvm` | — | 1 | — |
 | `scv` | Epoch Super Cassette Vision | `scv` | — | — | — |
-| `megadrive32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | — | 33 | 21 |
+| `megadrive32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | 19 | 33 | 21 |
 | `segacd` | — | — | — | — | — |
 | `sfc` | Nintendo SFC (Super Famicom); Nintendo SNES (Super Nintendo) | `sfc`, `snes`, `snesna` | 4 | 6 | 15 |
-| `sg-1000` | Othello Multivision; Sega SG-1000 | `multivision`, `sg-1000` | — | — | — |
+| `sg-1000` | Othello Multivision; Sega SG-1000 | `multivision`, `sg-1000` | 109 | — | — |
 | `sgb` | Nintendo Super Game Boy | `sgb` | — | — | — |
 | `snes` | — | — | — | — | — |
 | `solarus` | Solarus Game Engine | `solarus` | — | — | — |
@@ -392,7 +392,7 @@
 ## 5. 资料源 ID 与名称匹配规则
 
 ### ScreenScraper
-- 静态 ID 以第 2、3 节为准；例如 `fc` 对应原 NES 系统 ID `3`，`sfc` 对应原 SNES 系统 ID `4`，`ps` 对应原 PlayStation 系统 ID `57`，`arcade` 继续使用通用街机系统 ID `75`。
+- 静态 ID 以第 2、3 节为准；例如 `fc` 对应原 NES 系统 ID `3`，`sfc` 对应原 SNES 系统 ID `4`，`megacd` 对应 Mega-CD 系统 ID `20`，`megadrive32x` 对应 Megadrive 32X 系统 ID `19`，`3do` 对应 Panasonic 3DO 系统 ID `29`，`atari2600/5200/7800` 对应 `26/40/41`，`atarijaguar/atarijaguarcd` 对应 `27/171`，`pcenginecd/pcfx` 对应 `114/72`，`saturn` 对应 `22`，`sg-1000` 对应 `109`，`ps` 对应原 PlayStation 系统 ID `57`，`arcade` 继续使用通用街机系统 ID `75`。
 - 其他平台可利用 GMM 显示名、ES-DE 目录名、完整名称、唯一 tag 和 ScreenScraper 专用别名，与运行时系统清单进行名称匹配；只有唯一匹配才采用。
 - 混合街机目录继续使用既有单系统查询顺序（Hash 优先、文件名 fallback），不对所有街机硬件系统进行 fan-out 请求。
 
