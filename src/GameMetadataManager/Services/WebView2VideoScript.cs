@@ -20,9 +20,6 @@ internal static class WebView2VideoScript
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(mediaUri);
         var serializedUri = JsonSerializer.Serialize(mediaUri);
-        // Do not autoplay here: this script runs after asynchronous WinForms/WebView2
-        // work, so the original card click's transient user activation has expired.
-        // The HTML stage click handler starts playback directly inside a real user gesture.
-        return $"(()=>{{const v=document.getElementById('movie');const h=document.getElementById('hint');const b=document.getElementById('error');v.pause();v.removeAttribute('src');v.load();b.textContent='';b.style.display='none';v.src={serializedUri};v.load();h.style.display='block';return true;}})()";
+        return $"(()=>{{const v=document.getElementById('movie');v.pause();v.src={serializedUri};v.load();v.play().catch(e=>{{const b=document.getElementById('error');b.textContent='Playback failed: '+e.message;b.style.display='block';}});}})()";
     }
 }
