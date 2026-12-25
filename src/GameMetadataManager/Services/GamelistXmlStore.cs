@@ -9,7 +9,7 @@ public sealed class GamelistXmlStore
 {
     // Read legacy media tags on import for compatibility, but keep exported gamelists metadata-only.
     private static readonly string[] ImportMediaFields =
-        ["image", "thumbnail", "marquee", "fanart", "screenshot", "titlescreen", "wheel", "manual", "mix"];
+        ["image", "thumbnail", "marquee", "fanart", "screenshot", "titlescreen", "wheel", "manual", "mix", "box3d", "physicalmedia"];
 
     public async Task<IReadOnlyList<GameMetadata>> LoadAsync(string xmlPath, CancellationToken token = default, string? romRootPath = null)
     {
