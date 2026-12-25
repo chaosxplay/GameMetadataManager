@@ -231,10 +231,21 @@ public sealed partial class MainForm
         gameActions.Controls.Add(_scrapeProviderBox);
         var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"), async () => await OpenMiximageGeneratorAsync());
         miximageButton.AutoSize = false;
+        miximageButton.Size = new Size(138, 24);
         miximageButton.MinimumSize = new Size(138, 24);
-        miximageButton.Height = 24;
         miximageButton.Margin = new Padding(5, 3, 3, 3);
         gameActions.Controls.Add(miximageButton);
+        _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
+        {
+            _miximageGenerationCts?.Cancel();
+            return Task.CompletedTask;
+        });
+        _cancelMiximageButton.AutoSize = false;
+        _cancelMiximageButton.Size = new Size(138, 24);
+        _cancelMiximageButton.MinimumSize = new Size(138, 24);
+        _cancelMiximageButton.Margin = new Padding(3, 3, 3, 3);
+        _cancelMiximageButton.Enabled = false;
+        gameActions.Controls.Add(_cancelMiximageButton);
 
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 27, Padding = new Padding(3, 4, 3, 2) };
         _folderLabel.AutoEllipsis = true;
@@ -275,13 +286,6 @@ public sealed partial class MainForm
         });
         _cancelScrapeButton.Enabled = false;
         romFooter.Controls.Add(_cancelScrapeButton);
-        _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
-        {
-            _miximageGenerationCts?.Cancel();
-            return Task.CompletedTask;
-        });
-        _cancelMiximageButton.Enabled = false;
-        romFooter.Controls.Add(_cancelMiximageButton);
         void ResizeRomFileColumn()
 {
     if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
