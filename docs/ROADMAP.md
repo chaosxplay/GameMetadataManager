@@ -5,6 +5,8 @@
 
 This is the single roadmap for GMM. It separates the next planned release from the longer-term major-version goals. The existing v1.x behavior remains ES-DE-oriented.
 
+Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: [TESTING.md](TESTING.md) · Miximage implementation: [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md).
+
 ---
 
 # 简体中文
