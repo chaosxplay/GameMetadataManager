@@ -50,17 +50,17 @@ public sealed class MiximageExportService
                 return new(MiximageExportStatus.Failed, string.Empty, "The platform folder name is invalid.");
 
             var root = Path.GetFullPath(mediaRoot);
-            var rootPrefix = root.EndsWith(Path.DirectorySeparatorChar)
-                ? root
-                : root + Path.DirectorySeparatorChar;
+            var miximagesRoot = Path.GetFullPath(Path.Combine(root, platformFolder, "miximages"));
+            var miximagesPrefix = miximagesRoot.EndsWith(Path.DirectorySeparatorChar)
+                ? miximagesRoot
+                : miximagesRoot + Path.DirectorySeparatorChar;
             var fileName = Path.GetFileName(sourcePath);
             var destinationPath = Path.GetFullPath(Path.Combine(
-                root, platformFolder, "miximages",
-                romRelativeDirectory ?? string.Empty, fileName));
+                miximagesRoot, romRelativeDirectory ?? string.Empty, fileName));
 
-            if (!destinationPath.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+            if (!destinationPath.StartsWith(miximagesPrefix, StringComparison.OrdinalIgnoreCase))
                 return new(MiximageExportStatus.Failed, destinationPath,
-                    "The destination path escapes the ES-DE media root.");
+                    "The destination path escapes the ES-DE system Miximages directory.");
 
             var sourceFullPath = Path.GetFullPath(sourcePath);
             if (string.Equals(sourceFullPath, destinationPath, StringComparison.OrdinalIgnoreCase))
