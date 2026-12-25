@@ -10,6 +10,7 @@ namespace GameMetadataManager;
 public sealed partial class MainForm : Form
 {
     private readonly MediaDownloadService _mediaDownloadService;
+    private readonly MiximageGeneratorService _miximageGeneratorService = new();
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly GameInfoDiscoveryService _gameInfoDiscoveryService;
     private readonly DescriptionTranslationService _descriptionTranslationService = new();
@@ -43,6 +44,8 @@ public sealed partial class MainForm : Form
     private GameMetadata? _displayedMetadataGame;
     private bool _updatingMetadataEditor;
     private Button? _cancelTranslationButton;
+    private Button? _cancelMiximageButton;
+    private CancellationTokenSource? _miximageGenerationCts;
     private string _currentFolder = "";
     private string _romRootFolder = "";
     private string _currentGamelistPath = "";
