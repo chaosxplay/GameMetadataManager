@@ -286,7 +286,7 @@
 | `lutro` | Lutro Game Engine | `lutro` | — | — | — |
 | `macintosh` | Apple Macintosh | `macintosh` | — | — | — |
 | `mastersystem` | Sega Mark III; Sega Master System | `mark3`, `mastersystem` | 2 | 35 | 26 |
-| `megacd` | Sega Mega-CD; Sega CD | `megacd`, `megacdjp`, `segacd` | — | 21 | 20 |
+| `megacd` | Sega Mega-CD; Sega CD | `megacd`, `megacdjp`, `segacd` | 20 | 21 | 20 |
 | `megadrive` | Sega Genesis; Sega Mega Drive | `genesis`, `megadrive`, `megadrivejp` | 1 | 18, 36 | 16 |
 | `megaduck` | Creatronic Mega Duck | `megaduck` | — | — | — |
 | `mess` | Multi Emulator Super System | `mess` | — | — | — |
@@ -331,7 +331,7 @@
 | `saturn` | Sega Saturn | `saturn`, `saturnjp` | — | 17 | 23 |
 | `scummvm` | ScummVM Game Engine | `scummvm` | — | 1 | — |
 | `scv` | Epoch Super Cassette Vision | `scv` | — | — | — |
-| `megadrive32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | — | 33 | 21 |
+| `megadrive32x` | Sega Mega Drive 32X; Sega Super 32X; Sega Genesis 32X | `sega32x`, `sega32xjp`, `sega32xna` | 19 | 33 | 21 |
 | `segacd` | — | — | — | — | — |
 | `sfc` | Nintendo SFC (Super Famicom); Nintendo SNES (Super Nintendo) | `sfc`, `snes`, `snesna` | 4 | 6 | 15 |
 | `sg-1000` | Othello Multivision; Sega SG-1000 | `multivision`, `sg-1000` | — | — | — |
@@ -392,7 +392,7 @@
 ## 5. 资料源 ID 与名称匹配规则
 
 ### ScreenScraper
-- 静态 ID 以第 2、3 节为准；例如 `fc` 对应原 NES 系统 ID `3`，`sfc` 对应原 SNES 系统 ID `4`，`ps` 对应原 PlayStation 系统 ID `57`，`arcade` 继续使用通用街机系统 ID `75`。
+- 静态 ID 以第 2、3 节为准；例如 `fc` 对应原 NES 系统 ID `3`，`sfc` 对应原 SNES 系统 ID `4`，`megacd` 对应 Mega-CD 系统 ID `20`，`megadrive32x` 对应 Megadrive 32X 系统 ID `19`，`ps` 对应原 PlayStation 系统 ID `57`，`arcade` 继续使用通用街机系统 ID `75`。
 - 其他平台可利用 GMM 显示名、ES-DE 目录名、完整名称、唯一 tag 和 ScreenScraper 专用别名，与运行时系统清单进行名称匹配；只有唯一匹配才采用。
 - 混合街机目录继续使用既有单系统查询顺序（Hash 优先、文件名 fallback），不对所有街机硬件系统进行 fan-out 请求。
 
