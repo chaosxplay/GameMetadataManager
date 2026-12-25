@@ -236,6 +236,8 @@ Content-Type：{1}
   <data name="SourceCategory_Grid" xml:space="preserve"><value>Grid 封面</value></data>
   <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero 背景图</value></data>
   <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon 图标</value></data>
+  <data name="SourceCategory_Box3D" xml:space="preserve"><value>3D 遊戲盒</value></data>
+  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>實體卡帶／光碟圖</value></data>
   <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>覆盖众多复古游戏平台，优先通过 ROM 哈希识别游戏；提供文字资料及多种游戏媒体。</value></data>
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。</value></data>
   <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>大型社区游戏资料库，覆盖家用机、掌机和 PC 游戏；下载官方 XML 资料包并在本机建立索引后进行匹配。</value></data>
@@ -1461,6 +1463,7 @@ Content-Type：{1}
   <data name="SourceSettings_Region_Japan" xml:space="preserve"><value>日本版</value></data>
   <data name="SourceSettings_Region_World" xml:space="preserve"><value>世界版</value></data>
   <data name="SourceSettings_Region_USA" xml:space="preserve"><value>美國版</value></data>
+  <data name="SourceSettings_Region_Europe" xml:space="preserve"><value>歐版</value></data>
   <data name="SourceSettings_Region_Other" xml:space="preserve"><value>其他</value></data>
   <data name="ProviderGamelist_NoMetadata" xml:space="preserve"><value>刮削來源「{0}」沒有取得任何遊戲基本資料，因此不會在該來源資料夾中產生 gamelist.xml。</value></data>
   <data name="PlatformCategory_Arcade" xml:space="preserve"><value>街機平台</value></data>
