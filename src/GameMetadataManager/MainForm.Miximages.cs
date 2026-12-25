@@ -60,17 +60,21 @@ public sealed partial class MainForm
             {
                 cancellation.Token.ThrowIfCancellationRequested();
                 var game = games[index];
-                var platformId = GetScrapePlatformId(game);
-                if (string.IsNullOrWhiteSpace(platformId))
-                    platformId = ResolvePlatformId(_platformBox.Text) ?? _directoryScrapePlatformId;
-                var platformFolder = GetGameDataFolderName(platformId);
-                var romFileName = string.IsNullOrWhiteSpace(game.FileName)
-                    ? Path.GetFileName(game.RomPath)
-                    : game.FileName;
-                var relativeDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder);
-
                 try
                 {
+                    var platformId = GetScrapePlatformId(game);
+                    if (string.IsNullOrWhiteSpace(platformId))
+                        platformId = ResolvePlatformId(_platformBox.Text) ?? _directoryScrapePlatformId;
+                    if (string.IsNullOrWhiteSpace(platformId))
+                        throw new InvalidOperationException("Could not determine the game's platform.");
+                    var platformFolder = GetGameDataFolderName(platformId);
+                    var romFileName = string.IsNullOrWhiteSpace(game.FileName)
+                        ? Path.GetFileName(game.RomPath)
+                        : game.FileName;
+                    if (string.IsNullOrWhiteSpace(romFileName))
+                        throw new InvalidOperationException("The game's ROM filename is empty.");
+                    var relativeDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder);
+
                     var result = await _miximageGeneratorService.GenerateForGameAsync(
                         platformFolder, provider, romFileName, relativeDirectory,
                         options, cancellation.Token);
