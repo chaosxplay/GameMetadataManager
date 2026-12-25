@@ -60,7 +60,10 @@ public sealed class ProviderPlatformMappingsTests
         Assert.Equal("4", sfcScreenScraper);
         Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("ps", out var psScreenScraper));
         Assert.Equal("57", psScreenScraper);
-        Assert.False(ProviderPlatformMappings.TryGetScreenScraperId("megacd", out _));
+        Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("megacd", out var megacdScreenScraper));
+        Assert.Equal("20", megacdScreenScraper);
+        Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("megadrive32x", out var x32ScreenScraper));
+        Assert.Equal("19", x32ScreenScraper);
 
         Assert.Equal(new[] { "7" }, ProviderPlatformMappings.GetTheGamesDbIds("fc"));
         Assert.Equal(new[] { "6" }, ProviderPlatformMappings.GetTheGamesDbIds("sfc"));
