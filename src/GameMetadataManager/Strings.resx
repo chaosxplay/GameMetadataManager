@@ -1566,4 +1566,5 @@ Content-Type：{1}
   <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>缺少游戏截图，未生成 Miximage：{0}</value></data>
   <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage 生成失败：{0}（{1}）</value></data>
   <data name="Miximage_DisplayName" xml:space="preserve"><value>Miximage</value></data>
+  <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>当前正在执行游戏资料刮削，请等待刮削完成后再生成 Miximage。</value></data>
 </root>
