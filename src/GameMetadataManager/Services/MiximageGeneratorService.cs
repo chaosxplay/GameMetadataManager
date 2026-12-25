@@ -168,14 +168,14 @@ public sealed class MiximageGeneratorService
         MiximageOptions options,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(assets.ScreenshotPath) ||
-            !File.Exists(assets.ScreenshotPath))
-            return new(MiximageGenerationStatus.MissingScreenshot, outputPath,
-                "A readable gameplay screenshot is required to generate a Miximage.");
-
         if (File.Exists(outputPath) && !options.OverwriteExisting)
             return new(MiximageGenerationStatus.SkippedExisting, outputPath,
                 "The Miximage already exists and overwrite is disabled.");
+
+        if (string.IsNullOrWhiteSpace(assets.ScreenshotPath) ||
+            !File.Exists(assets.ScreenshotPath) || !IsReadableImage(assets.ScreenshotPath))
+            return new(MiximageGenerationStatus.MissingScreenshot, outputPath,
+                "A readable gameplay screenshot is required to generate a Miximage.");
 
         try
         {
@@ -521,8 +521,16 @@ public sealed class MiximageGeneratorService
     private static Bitmap? LoadBitmap(string? path)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
-        using var source = new Bitmap(path);
-        return new Bitmap(source);
+        try
+        {
+            using var source = new Bitmap(path);
+            return new Bitmap(source);
+        }
+        catch
+        {
+            // Optional artwork must not prevent a Miximage from being generated.
+            return null;
+        }
     }
 
     private static bool IsReadableImage(string path)
@@ -530,9 +538,6 @@ public sealed class MiximageGeneratorService
         try { using var image = new Bitmap(path); return image.Width > 0 && image.Height > 0; }
         catch { return false; }
     }
-
-    private static string? FirstExisting(params string?[] paths) =>
-        paths.FirstOrDefault(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path));
 
     private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
     {
