@@ -199,7 +199,15 @@ public sealed partial class MainForm
 
         navigation.SelectedIndexChanged += (_, _) =>
         {
-            if (navigation.SelectedTab?.Tag is string key) ShowPage(key);
+            if (navigation.SelectedTab?.Tag is not string key) return;
+
+            // Video previews belong to the game-scraping page. Stop playback as soon
+            // as the user navigates elsewhere, even though the preview controls remain
+            // alive while their page is hidden.
+            if (!key.Equals("game-select", StringComparison.Ordinal))
+                StopActiveVideoPlayback();
+
+            ShowPage(key);
         };
 
         var gamePage = CreatePage("game-select", UiText.Get("Legacy_0535"), UiText.Get("Legacy_0536"));
