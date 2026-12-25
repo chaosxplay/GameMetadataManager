@@ -231,8 +231,8 @@ public sealed partial class MainForm
         gameActions.Controls.Add(_scrapeProviderBox);
         var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"), async () => await OpenMiximageGeneratorAsync());
         miximageButton.AutoSize = false;
-        miximageButton.Size = new Size(138, 24);
         miximageButton.MinimumSize = new Size(138, 24);
+        miximageButton.Height = 24;
         miximageButton.Margin = new Padding(5, 3, 3, 3);
         gameActions.Controls.Add(miximageButton);
         _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
@@ -241,8 +241,8 @@ public sealed partial class MainForm
             return Task.CompletedTask;
         });
         _cancelMiximageButton.AutoSize = false;
-        _cancelMiximageButton.Size = new Size(138, 24);
         _cancelMiximageButton.MinimumSize = new Size(138, 24);
+        _cancelMiximageButton.Height = miximageButton.Height;
         _cancelMiximageButton.Margin = new Padding(3, 3, 3, 3);
         _cancelMiximageButton.Enabled = false;
         gameActions.Controls.Add(_cancelMiximageButton);
