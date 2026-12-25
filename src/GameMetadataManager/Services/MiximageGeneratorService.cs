@@ -195,6 +195,8 @@ public sealed class MiximageGeneratorService
             var box = box3d ?? cover;
             using var physical = options.IncludePhysicalMedia ? LoadBitmap(assets.PhysicalMediaPath) : null;
 
+            // Layout proportions and marquee sizing are adapted from ES-DE's MIT-licensed
+            // MiximageGenerator.cpp; see licenses/ES-DE-MiximageGenerator-MIT.txt.
             var scale = options.Width / 640f;
             var frameColor = SampleFrameColor(screenshot);
             using var canvas = new Bitmap(options.Width, options.Height, PixelFormat.Format32bppArgb);
