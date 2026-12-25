@@ -89,8 +89,8 @@ GameMetadataManager-win-x64/
 
 1. **资料刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
 2. **列表编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
-3. **简介翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
-4. **资料来源**：配置资料来源凭据、来源相关选项及区域/版本优先级。
+3. **资料翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
+4. **来源设置**：配置资料来源凭据、来源相关选项及区域/版本优先级。
 5. **其他设置**：通用设置，例如代理等。
 6. **关于**：项目 Logo、项目介绍、版本、作者及鸣谢。
 
@@ -645,8 +645,8 @@ The main window has six sections in this order:
 
 1. **Game Scraping**: select a ROM directory, confirm the platform, select a provider, and run scraping.
 2. **List Editor**: view and edit the current provider's `gamelist.xml`.
-3. **Description Translation**: apply local RomNameCN titles or translate descriptions using Gemini or Baidu translation services.
-4. **Metadata Sources**: configure provider credentials, provider options, and region/version priority.
+3. **Metadata Translation**: apply local RomNameCN titles or translate descriptions using Gemini or Baidu translation services.
+4. **Source Settings**: configure provider credentials, provider options, and region/version priority.
 5. **Other Settings**: general settings such as network proxy configuration.
 6. **About**: project logo, description, version, author, and acknowledgements.
 
