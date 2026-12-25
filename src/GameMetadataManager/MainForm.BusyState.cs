@@ -46,6 +46,7 @@ public sealed partial class MainForm
     private bool ContainsCancellationButton(Control control) =>
         ReferenceEquals(control, _cancelScrapeButton) ||
         ReferenceEquals(control, _cancelTranslationButton) ||
+        ReferenceEquals(control, _cancelMiximageButton) ||
         control.Controls.Cast<Control>().Any(ContainsCancellationButton);
 
     private void ApplyBusyControlState(Control control, bool busy)
@@ -58,6 +59,11 @@ public sealed partial class MainForm
         if (ReferenceEquals(control, _cancelTranslationButton))
         {
             control.Enabled = busy && _translationCancellation is not null;
+            return;
+        }
+        if (ReferenceEquals(control, _cancelMiximageButton))
+        {
+            control.Enabled = busy && _miximageGenerationCts is not null;
             return;
         }
 
