@@ -142,7 +142,7 @@ public sealed partial class MainForm
     private async Task TryGenerateMiximagesAfterScrapeAsync(
         IReadOnlyList<GameMetadata> games, string provider)
     {
-        if (games.Count == 0 || IsDisposed) return;
+        if (games.Count == 0 || IsDisposed || _miximageGenerationCts is not null) return;
 
         try
         {
