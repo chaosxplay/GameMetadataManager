@@ -12,7 +12,7 @@ GMM 将 ROM 扫描、资料刮削、媒体管理、列表编辑和简介翻译�
 
 - **当前稳定版本：** [v1.3.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)
 - **下载：** [Windows x64 便携版](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.1/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **文档：** [开发指南](docs/DEVELOPMENT.md) · [开发路线图（v1.4.0 Miximages / 2.0 多前端支持）](docs/ROADMAP.md) · [软件架构](docs/ARCHITECTURE.md) · [前端 Gamelist 与媒体兼容方案](docs/FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) · [平台映射](docs/PLATFORM_MAPPING.md) · [隐私政策](docs/PRIVACY.md) · [代码签名政策](docs/CODE_SIGNING_POLICY.md)
+- **文档：** [项目状态](docs/PROJECT_STATUS.md) · [开发指南](docs/DEVELOPMENT.md) · [开发路线图（v1.4.0 Miximages / 2.0 多前端支持）](docs/ROADMAP.md) · [Miximages 生成器](docs/MIXIMAGE_GENERATOR.md) · [自动化测试指南](docs/TESTING.md) · [软件架构](docs/ARCHITECTURE.md) · [前端 Gamelist 与媒体兼容方案](docs/FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) · [平台映射](docs/PLATFORM_MAPPING.md) · [隐私政策](docs/PRIVACY.md) · [代码签名政策](docs/CODE_SIGNING_POLICY.md)
 - **运行平台：** Windows x64
 - **技术栈：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
@@ -174,7 +174,7 @@ GMM brings ROM scanning, metadata scraping, media management, list editing, and 
 
 - **Latest stable release:** [v1.3.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)
 - **Download:** [Portable Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.1/GameMetadataManager-win-x64.zip) · [All releases and release notes](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **Documentation:** [Development Guide](docs/DEVELOPMENT.md) · [Development Roadmap (v1.4.0 Miximages / 2.0 Multi-Frontend Support)](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md) · [Privacy Policy](docs/PRIVACY.md) · [Code Signing Policy](docs/CODE_SIGNING_POLICY.md)
+- **Documentation:** [Project Status](docs/PROJECT_STATUS.md) · [Development Guide](docs/DEVELOPMENT.md) · [Development Roadmap (v1.4.0 Miximages / 2.0 Multi-Frontend Support)](docs/ROADMAP.md) · [Miximage Generator](docs/MIXIMAGE_GENERATOR.md) · [Automated Testing Guide](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Frontend Gamelist and Media Compatibility](docs/FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md) · [Privacy Policy](docs/PRIVACY.md) · [Code Signing Policy](docs/CODE_SIGNING_POLICY.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)
