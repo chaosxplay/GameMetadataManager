@@ -159,7 +159,7 @@ public sealed class MiximageGeneratorForm : Form
         checks.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         checks.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         for (var row = 0; row < 5; row++)
-            checks.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            checks.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
         checks.Controls.Add(_includeMarquee, 0, 0);
         checks.Controls.Add(_includeBox, 1, 0);
         checks.Controls.Add(_coverFallback, 0, 1);
