@@ -985,6 +985,8 @@ public class ScreenScraperClient : IDisposable
         var acceptedTypes = media.Key.ToLowerInvariant() switch
         {
             "image" => new[] { "box-2d", "flyer" },
+            "box3d" => new[] { "box-3d" },
+            "physicalmedia" => new[] { "support-2d" },
             "screenshot" => new[] { "ss" },
             "titlescreen" => new[] { "sstitle" },
             "wheel" => new[] { "wheel-hd", "wheel" },
@@ -1118,6 +1120,8 @@ public sealed record ScreenScraperMediaDefinition(
     public static IReadOnlyList<ScreenScraperMediaDefinition> All { get; } =
     [
         new("image", "box-2D", "png", ScreenScraperMediaKind.Image, 1000, 1400),
+        new("box3d", "box-3D", "png", ScreenScraperMediaKind.Image, 1000, 1400),
+        new("physicalmedia", "support-2D", "png", ScreenScraperMediaKind.Image, 1000, 1000),
         new("screenshot", "ss", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
         new("titlescreen", "sstitle", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
         new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
