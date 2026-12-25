@@ -206,6 +206,38 @@ public sealed class MiximageGeneratorServiceTests
     }
 
     [Fact]
+    public async Task GenerateForGameAsync_UsesWheelsArtworkAndDoesNotUseMarquees()
+    {
+        var platform = $"miximage-test-{Guid.NewGuid():N}";
+        var source = "LaunchBox";
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var screenshotDirectory = AppPaths.GetMediaDirectory(platform, source, "screenshot");
+            var wheelsDirectory = AppPaths.GetMediaDirectory(platform, source, "wheel");
+            var marqueesDirectory = Path.Combine(AppPaths.GetSourceDirectory(platform, source), "marquees");
+            Directory.CreateDirectory(screenshotDirectory);
+            Directory.CreateDirectory(wheelsDirectory);
+            Directory.CreateDirectory(marqueesDirectory);
+
+            SaveImage(Path.Combine(screenshotDirectory, "Game.png"), 640, 480, Color.DarkSlateBlue);
+            SaveImage(Path.Combine(wheelsDirectory, "Game.png"), 320, 100, Color.Gold);
+            SaveImage(Path.Combine(marqueesDirectory, "Game.png"), 320, 100, Color.Red);
+
+            var result = await _service.GenerateForGameAsync(platform, source, "Game.zip", null);
+
+            Assert.Equal(MiximageGenerationStatus.Generated, result.Status);
+            using var generated = new Bitmap(result.OutputPath);
+            Assert.Equal(Color.Gold.ToArgb(), generated.GetPixel(960, 96).ToArgb());
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task GenerateForGameAsync_DoesNotBorrowScreenshotFromAnotherProvider()
     {
         var platform = $"miximage-test-{Guid.NewGuid():N}";

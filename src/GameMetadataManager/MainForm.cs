@@ -11,7 +11,6 @@ public sealed partial class MainForm : Form
 {
     private readonly MediaDownloadService _mediaDownloadService;
     private readonly MiximageGeneratorService _miximageGeneratorService = new();
-    private readonly MiximageExportService _miximageExportService = new();
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly GameInfoDiscoveryService _gameInfoDiscoveryService;
     private readonly DescriptionTranslationService _descriptionTranslationService = new();

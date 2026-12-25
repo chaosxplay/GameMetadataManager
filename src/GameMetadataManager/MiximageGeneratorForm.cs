@@ -13,7 +13,7 @@ public sealed class MiximageGeneratorForm : Form
     private readonly ComboBox _boxSize = CreateCombo();
     private readonly ComboBox _physicalMediaSize = CreateCombo();
 
-    private readonly CheckBox _includeMarquee = CreateCheckBox("Miximage_IncludeMarquee");
+    private readonly CheckBox _includeWheels = CreateCheckBox("Miximage_IncludeWheels");
     private readonly CheckBox _includeBox = CreateCheckBox("Miximage_IncludeBox");
     private readonly CheckBox _coverFallback = CreateCheckBox("Miximage_CoverFallback");
     private readonly CheckBox _includePhysicalMedia = CreateCheckBox("Miximage_IncludePhysical");
@@ -22,8 +22,6 @@ public sealed class MiximageGeneratorForm : Form
     private readonly CheckBox _rotateHorizontalBoxes = CreateCheckBox("Miximage_RotateHorizontalBoxes");
     private readonly CheckBox _overwrite = CreateCheckBox("Miximage_Overwrite");
     private readonly CheckBox _generateAfterScrape = CreateCheckBox("Miximage_AfterScrape");
-    private readonly CheckBox _exportToEsDe = CreateCheckBox("Miximage_ExportToEsDe");
-    private readonly TextBox _esDeMediaRoot = new() { ReadOnly = true, Dock = DockStyle.Fill };
 
     public MiximageOptions Options => new()
     {
@@ -38,7 +36,7 @@ public sealed class MiximageGeneratorForm : Form
             ? MiximageScaling.Smooth : MiximageScaling.Sharp,
         BoxSize = (MiximageAssetSize)Math.Clamp(_boxSize.SelectedIndex, 0, 2),
         PhysicalMediaSize = (MiximageAssetSize)Math.Clamp(_physicalMediaSize.SelectedIndex, 0, 2),
-        IncludeMarquee = _includeMarquee.Checked,
+        IncludeWheels = _includeWheels.Checked,
         IncludeBox = _includeBox.Checked,
         UseCoverFallback = _coverFallback.Checked,
         IncludePhysicalMedia = _includePhysicalMedia.Checked,
@@ -47,8 +45,6 @@ public sealed class MiximageGeneratorForm : Form
         RotateHorizontalBoxes = _rotateHorizontalBoxes.Checked,
         OverwriteExisting = _overwrite.Checked,
         GenerateAfterScrape = _generateAfterScrape.Checked,
-        ExportToEsDeMediaRoot = _exportToEsDe.Checked,
-        EsDeMediaRoot = _esDeMediaRoot.Text.Trim()
     };
 
     public MiximageGeneratorForm(MiximageOptions? options = null)
@@ -61,8 +57,8 @@ public sealed class MiximageGeneratorForm : Form
         MinimizeBox = false;
         ShowInTaskbar = false;
         Font = new Font("Microsoft YaHei UI", 9F);
-        ClientSize = new Size(700, 720);
-        MinimumSize = new Size(700, 720);
+        ClientSize = new Size(700, 650);
+        MinimumSize = new Size(700, 650);
 
         _horizontalFit.Items.AddRange(new object[]
         {
@@ -101,7 +97,7 @@ public sealed class MiximageGeneratorForm : Form
         _scaling.SelectedIndex = options.ScreenshotScaling == MiximageScaling.Smooth ? 1 : 0;
         _boxSize.SelectedIndex = Enum.IsDefined(options.BoxSize) ? (int)options.BoxSize : 1;
         _physicalMediaSize.SelectedIndex = Enum.IsDefined(options.PhysicalMediaSize) ? (int)options.PhysicalMediaSize : 1;
-        _includeMarquee.Checked = options.IncludeMarquee;
+        _includeWheels.Checked = options.IncludeWheels;
         _includeBox.Checked = options.IncludeBox;
         _coverFallback.Checked = options.UseCoverFallback;
         _includePhysicalMedia.Checked = options.IncludePhysicalMedia;
@@ -110,8 +106,6 @@ public sealed class MiximageGeneratorForm : Form
         _rotateHorizontalBoxes.Checked = options.RotateHorizontalBoxes;
         _overwrite.Checked = options.OverwriteExisting;
         _generateAfterScrape.Checked = options.GenerateAfterScrape;
-        _exportToEsDe.Checked = options.ExportToEsDeMediaRoot;
-        _esDeMediaRoot.Text = options.EsDeMediaRoot ?? string.Empty;
 
         BuildLayout();
     }
@@ -120,12 +114,11 @@ public sealed class MiximageGeneratorForm : Form
     {
         var root = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 1, RowCount = 4,
+            Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 1, RowCount = 3,
             BackColor = Color.FromArgb(248, 249, 251)
         };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 300));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
 
         var settingsGroup = new GroupBox
@@ -167,7 +160,7 @@ public sealed class MiximageGeneratorForm : Form
         checks.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         for (var row = 0; row < 5; row++)
             checks.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
-        checks.Controls.Add(_includeMarquee, 0, 0);
+        checks.Controls.Add(_includeWheels, 0, 0);
         checks.Controls.Add(_includeBox, 1, 0);
         checks.Controls.Add(_coverFallback, 0, 1);
         checks.Controls.Add(_includePhysicalMedia, 1, 1);
@@ -177,48 +170,6 @@ public sealed class MiximageGeneratorForm : Form
         checks.Controls.Add(_overwrite, 1, 3);
         checks.Controls.Add(_generateAfterScrape, 0, 4);
         assetGroup.Controls.Add(checks);
-
-        var exportGroup = new GroupBox
-        {
-            Text = UiText.Get("Miximage_ExportGroup"), Dock = DockStyle.Fill,
-            Padding = new Padding(10), Font = new Font(Font, FontStyle.Bold)
-        };
-        var exportLayout = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2,
-            Padding = new Padding(4), Font = new Font(Font, FontStyle.Regular)
-        };
-        exportLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
-        exportLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        exportLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105));
-        exportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
-        exportLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        exportLayout.Controls.Add(_exportToEsDe, 0, 0);
-        exportLayout.SetColumnSpan(_exportToEsDe, 3);
-        exportLayout.Controls.Add(new Label
-        {
-            Text = UiText.Get("Miximage_EsDeMediaRoot"), Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleLeft, AutoSize = true
-        }, 0, 1);
-        exportLayout.Controls.Add(_esDeMediaRoot, 1, 1);
-        var browse = new Button
-        {
-            Text = UiText.Get("Miximage_Browse"), Dock = DockStyle.Fill,
-            Height = 28, Margin = new Padding(4, 0, 0, 0)
-        };
-        browse.Click += (_, _) =>
-        {
-            using var picker = new FolderBrowserDialog
-            {
-                Description = UiText.Get("Miximage_ChooseEsDeMediaRoot"),
-                UseDescriptionForTitle = true,
-                SelectedPath = Directory.Exists(_esDeMediaRoot.Text) ? _esDeMediaRoot.Text : string.Empty
-            };
-            if (picker.ShowDialog(this) == DialogResult.OK)
-                _esDeMediaRoot.Text = picker.SelectedPath;
-        };
-        exportLayout.Controls.Add(browse, 2, 1);
-        exportGroup.Controls.Add(exportLayout);
 
         var buttons = new FlowLayoutPanel
         {
@@ -232,12 +183,6 @@ public sealed class MiximageGeneratorForm : Form
         };
         save.Click += (_, _) =>
         {
-            if (_exportToEsDe.Checked && !Directory.Exists(_esDeMediaRoot.Text))
-            {
-                MessageBox.Show(this, UiText.Get("Miximage_InvalidEsDeRoot"), Text,
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
             DialogResult = DialogResult.OK;
             Close();
         };
@@ -251,8 +196,7 @@ public sealed class MiximageGeneratorForm : Form
 
         root.Controls.Add(settingsGroup, 0, 0);
         root.Controls.Add(assetGroup, 0, 1);
-        root.Controls.Add(exportGroup, 0, 2);
-        root.Controls.Add(buttons, 0, 3);
+        root.Controls.Add(buttons, 0, 2);
         Controls.Add(root);
         AcceptButton = save;
         CancelButton = cancel;

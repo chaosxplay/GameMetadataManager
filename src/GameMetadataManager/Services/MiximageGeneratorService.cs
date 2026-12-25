@@ -52,7 +52,7 @@ public sealed record MiximageOptions
     public MiximageScaling ScreenshotScaling { get; init; } = MiximageScaling.Sharp;
     public MiximageAssetSize BoxSize { get; init; } = MiximageAssetSize.Medium;
     public MiximageAssetSize PhysicalMediaSize { get; init; } = MiximageAssetSize.Medium;
-    public bool IncludeMarquee { get; init; } = true;
+    public bool IncludeWheels { get; init; } = true;
     public bool IncludeBox { get; init; } = true;
     public bool UseCoverFallback { get; init; } = true;
     public bool IncludePhysicalMedia { get; init; } = true;
@@ -62,8 +62,6 @@ public sealed record MiximageOptions
     public bool UseHighAspectThreshold { get; init; } = true;
     public bool OverwriteExisting { get; init; }
     public bool GenerateAfterScrape { get; init; }
-    public bool ExportToEsDeMediaRoot { get; init; }
-    public string EsDeMediaRoot { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -72,7 +70,7 @@ public sealed record MiximageOptions
 /// </summary>
 public sealed record MiximageAssets(
     string? ScreenshotPath,
-    string? MarqueePath = null,
+    string? WheelPath = null,
     string? Box3DPath = null,
     string? CoverPath = null,
     string? PhysicalMediaPath = null);
@@ -101,7 +99,7 @@ public sealed class MiximageGeneratorService
         options ??= new MiximageOptions();
         var sourceDirectory = AppPaths.GetSourceDirectory(platformId, provider);
         var screenshot = FindAsset(sourceDirectory, "screenshot", romFileName, romRelativeDirectory);
-        var marquee = FindAsset(sourceDirectory, "marquee", romFileName, romRelativeDirectory);
+        var wheel = FindAsset(sourceDirectory, "wheel", romFileName, romRelativeDirectory);
         var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory);
         var cover = FindAsset(sourceDirectory, "image", romFileName, romRelativeDirectory);
         var physicalMedia = FindAsset(sourceDirectory, "physicalmedia", romFileName, romRelativeDirectory);
@@ -110,7 +108,7 @@ public sealed class MiximageGeneratorService
         var outputPath = Path.Combine(outputDirectory,
             Path.GetFileNameWithoutExtension(romFileName) + ".png");
 
-        return await GenerateAsync(new MiximageAssets(screenshot, marquee, box3d, cover, physicalMedia),
+        return await GenerateAsync(new MiximageAssets(screenshot, wheel, box3d, cover, physicalMedia),
             outputPath, options, cancellationToken).ConfigureAwait(false);
     }
 
@@ -138,11 +136,9 @@ public sealed class MiximageGeneratorService
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(romFileName);
 
-        var categories = mediaKey.Equals("marquee", StringComparison.OrdinalIgnoreCase)
-            ? new[] { "marquee", "wheel" }
-            : mediaKey.Equals("image", StringComparison.OrdinalIgnoreCase)
-                ? new[] { "image", "cover" }
-                : new[] { mediaKey };
+        var categories = mediaKey.Equals("image", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "image", "cover" }
+            : new[] { mediaKey };
         var baseName = Path.GetFileNameWithoutExtension(romFileName);
         foreach (var category in categories)
         {
@@ -188,7 +184,7 @@ public sealed class MiximageGeneratorService
                 return new(MiximageGenerationStatus.MissingScreenshot, outputPath,
                     "The gameplay screenshot could not be decoded.");
 
-            using var marquee = options.IncludeMarquee ? LoadBitmap(assets.MarqueePath) : null;
+            using var wheel = options.IncludeWheels ? LoadBitmap(assets.WheelPath) : null;
             using var box3d = options.IncludeBox ? LoadBitmap(assets.Box3DPath) : null;
             using var cover = options.IncludeBox && options.UseCoverFallback && box3d is null
                 ? LoadBitmap(assets.CoverPath)
@@ -197,7 +193,7 @@ public sealed class MiximageGeneratorService
             var box = box3d ?? cover;
             using var physical = options.IncludePhysicalMedia ? LoadBitmap(assets.PhysicalMediaPath) : null;
 
-            // Layout proportions and marquee sizing are adapted from ES-DE's MIT-licensed
+            // Layout proportions and wheel sizing are adapted from ES-DE's MIT-licensed
             // MiximageGenerator.cpp; see licenses/ES-DE-MiximageGenerator-MIT.txt.
             var scale = options.Width / 640f;
             var frameColor = SampleFrameColor(screenshot);
@@ -226,16 +222,16 @@ public sealed class MiximageGeneratorService
 
                 DrawScreenshot(graphics, screenshot, screenshotRect, options, frameColor, cancellationToken);
 
-                if (marquee is not null)
+                if (wheel is not null)
                 {
-                    using var trimmedMarquee = TrimTransparentPadding(marquee);
-                    var marqueeSize = CalculateMarqueeSize(
-                        trimmedMarquee.Size, (int)Math.Round(310 * scale), (int)Math.Round(230 * scale));
+                    using var trimmedWheels = TrimTransparentPadding(wheel);
+                    var wheelSize = CalculateWheelSize(
+                        trimmedWheels.Size, (int)Math.Round(310 * scale), (int)Math.Round(230 * scale));
                     var shadowOffset = Math.Max(2, (int)Math.Round(6 * scale));
-                    var marqueeTarget = new Rectangle(
-                        options.Width - marqueeSize.Width - shadowOffset, 0,
-                        marqueeSize.Width, marqueeSize.Height);
-                    DrawOverlay(graphics, trimmedMarquee, marqueeTarget, scale);
+                    var wheelTarget = new Rectangle(
+                        options.Width - wheelSize.Width - shadowOffset, 0,
+                        wheelSize.Width, wheelSize.Height);
+                    DrawOverlay(graphics, trimmedWheels, wheelTarget, scale);
                 }
 
                 Rectangle? boxDestination = null;
@@ -505,7 +501,7 @@ public sealed class MiximageGeneratorService
             : source.Clone(Rectangle.FromLTRB(left, top, right + 1, bottom + 1), PixelFormat.Format32bppArgb);
     }
 
-    private static Size CalculateMarqueeSize(Size source, int targetWidth, int targetHeight)
+    private static Size CalculateWheelSize(Size source, int targetWidth, int targetHeight)
     {
         if (source.Width <= 0 || source.Height <= 0) return Size.Empty;
         var widthRatio = source.Width / (float)source.Height;
