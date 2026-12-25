@@ -60,6 +60,58 @@ public sealed class MiximageGeneratorServiceTests
     }
 
     [Fact]
+    public async Task GenerateAsync_IgnoresUnreadableOptionalArtwork()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"gmm-miximage-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        var screenshotPath = Path.Combine(directory, "screenshot.png");
+        var invalidMarquee = Path.Combine(directory, "marquee.png");
+        var invalidBox = Path.Combine(directory, "box.png");
+        var invalidPhysical = Path.Combine(directory, "physical.png");
+        var outputPath = Path.Combine(directory, "miximage.png");
+
+        try
+        {
+            SaveImage(screenshotPath, 640, 480, Color.DarkSlateBlue);
+            await File.WriteAllTextAsync(invalidMarquee, "not an image");
+            await File.WriteAllTextAsync(invalidBox, "not an image");
+            await File.WriteAllTextAsync(invalidPhysical, "not an image");
+
+            var result = await _service.GenerateAsync(
+                new MiximageAssets(screenshotPath, invalidMarquee, invalidBox, null, invalidPhysical),
+                outputPath);
+
+            Assert.Equal(MiximageGenerationStatus.Generated, result.Status);
+            Assert.True(File.Exists(outputPath));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task GenerateAsync_SkipsExistingOutputBeforeCheckingScreenshot()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"gmm-miximage-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        var outputPath = Path.Combine(directory, "miximage.png");
+
+        try
+        {
+            SaveImage(outputPath, 32, 32, Color.Red);
+
+            var result = await _service.GenerateAsync(new MiximageAssets(null), outputPath);
+
+            Assert.Equal(MiximageGenerationStatus.SkippedExisting, result.Status);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task GenerateAsync_SkipsExistingOutputUnlessOverwriteIsEnabled()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"gmm-miximage-{Guid.NewGuid():N}");

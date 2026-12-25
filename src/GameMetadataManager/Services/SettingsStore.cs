@@ -18,6 +18,7 @@ public sealed class AppSettings
     public Dictionary<string, List<string>> SourceRegionPriorities { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public List<string> EnabledMetadataSources { get; set; } = ["ScreenScraper"];
     public string LastSelectedMetadataSource { get; set; } = "ScreenScraper";
+    public MiximageOptions Miximage { get; set; } = new();
     [JsonIgnore]
     public Dictionary<string, string> ApiCredentials { get; set; } = new();
     public string EncryptedApiCredentials { get; set; } = "";
@@ -58,6 +59,7 @@ public sealed class SettingsStore
             settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceRegionPriorities ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.EnabledMetadataSources ??= ["ScreenScraper"];
+            settings.Miximage ??= new MiximageOptions();
             settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
                 ? "ScreenScraper" : settings.LastSelectedMetadataSource;
             settings.ProxyType = string.IsNullOrWhiteSpace(settings.ProxyType) ? "NONE" : settings.ProxyType;
@@ -187,6 +189,7 @@ public sealed class SettingsStore
             settings.SourceDataCategories ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.SourceRegionPriorities ??= new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             settings.EnabledMetadataSources ??= ["ScreenScraper"];
+            settings.Miximage ??= new MiximageOptions();
             settings.LastSelectedMetadataSource = string.IsNullOrWhiteSpace(settings.LastSelectedMetadataSource)
                 ? "ScreenScraper" : settings.LastSelectedMetadataSource;
             if (settings.ApiCredentials.Count == 0)

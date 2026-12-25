@@ -229,6 +229,12 @@ public sealed partial class MainForm
         gameActions.Controls.Add(new Label { Text = UiText.Get("Legacy_0539"), AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         _scrapeProviderBox.Width = 170;
         gameActions.Controls.Add(_scrapeProviderBox);
+        var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"), async () => await OpenMiximageGeneratorAsync());
+        miximageButton.AutoSize = false;
+        miximageButton.MinimumSize = new Size(138, 24);
+        miximageButton.Height = 24;
+        miximageButton.Margin = new Padding(5, 3, 3, 3);
+        gameActions.Controls.Add(miximageButton);
 
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 27, Padding = new Padding(3, 4, 3, 2) };
         _folderLabel.AutoEllipsis = true;
@@ -269,6 +275,13 @@ public sealed partial class MainForm
         });
         _cancelScrapeButton.Enabled = false;
         romFooter.Controls.Add(_cancelScrapeButton);
+        _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
+        {
+            _miximageGenerationCts?.Cancel();
+            return Task.CompletedTask;
+        });
+        _cancelMiximageButton.Enabled = false;
+        romFooter.Controls.Add(_cancelMiximageButton);
         void ResizeRomFileColumn()
 {
     if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)

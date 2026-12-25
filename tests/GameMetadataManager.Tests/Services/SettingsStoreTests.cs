@@ -19,7 +19,21 @@ public sealed class SettingsStoreTests
             ProxyAddress = "127.0.0.1",
             ProxyPort = 8080,
             EnabledMetadataSources = ["ScreenScraper", "TheGamesDB"],
-            LastSelectedMetadataSource = "TheGamesDB"
+            LastSelectedMetadataSource = "TheGamesDB",
+            Miximage = new MiximageOptions
+            {
+                Width = 1920,
+                Height = 1440,
+                HorizontalScreenshotFit = MiximageScreenshotFit.Contain,
+                VerticalScreenshotFit = MiximageScreenshotFit.Crop,
+                BlankAreaFill = MiximageBlankAreaFill.Black,
+                ScreenshotScaling = MiximageScaling.Smooth,
+                BoxSize = MiximageAssetSize.Large,
+                PhysicalMediaSize = MiximageAssetSize.Small,
+                IncludeMarquee = false,
+                UseCoverFallback = false,
+                OverwriteExisting = true
+            }
         };
 
         await store.SaveAsync(settings);
@@ -32,6 +46,17 @@ public sealed class SettingsStoreTests
         Assert.Equal(8080, loaded.ProxyPort);
         Assert.Equal(new[] { "ScreenScraper", "TheGamesDB" }, loaded.EnabledMetadataSources);
         Assert.Equal("TheGamesDB", loaded.LastSelectedMetadataSource);
+        Assert.Equal(1920, loaded.Miximage.Width);
+        Assert.Equal(1440, loaded.Miximage.Height);
+        Assert.Equal(MiximageScreenshotFit.Contain, loaded.Miximage.HorizontalScreenshotFit);
+        Assert.Equal(MiximageScreenshotFit.Crop, loaded.Miximage.VerticalScreenshotFit);
+        Assert.Equal(MiximageBlankAreaFill.Black, loaded.Miximage.BlankAreaFill);
+        Assert.Equal(MiximageScaling.Smooth, loaded.Miximage.ScreenshotScaling);
+        Assert.Equal(MiximageAssetSize.Large, loaded.Miximage.BoxSize);
+        Assert.Equal(MiximageAssetSize.Small, loaded.Miximage.PhysicalMediaSize);
+        Assert.False(loaded.Miximage.IncludeMarquee);
+        Assert.False(loaded.Miximage.UseCoverFallback);
+        Assert.True(loaded.Miximage.OverwriteExisting);
         Assert.Empty(loaded.ApiCredentials);
     }
 
@@ -208,7 +233,8 @@ public sealed class SettingsStoreTests
               "SourceMediaCategories": null,
               "SourceDataCategories": null,
               "SourceRegionPriorities": null,
-              "EnabledMetadataSources": null
+              "EnabledMetadataSources": null,
+              "Miximage": null
             }
             """);
 
@@ -218,6 +244,9 @@ public sealed class SettingsStoreTests
         Assert.Empty(loaded.SourceDataCategories);
         Assert.Empty(loaded.SourceRegionPriorities);
         Assert.Equal(new[] { "ScreenScraper" }, loaded.EnabledMetadataSources);
+        Assert.NotNull(loaded.Miximage);
+        Assert.Equal(1280, loaded.Miximage.Width);
+        Assert.Equal(960, loaded.Miximage.Height);
     }
 
     [Fact]
