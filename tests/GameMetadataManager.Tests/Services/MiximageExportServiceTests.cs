@@ -76,6 +76,20 @@ public sealed class MiximageExportServiceTests
     }
 
     [Fact]
+    public async Task ExportAsync_RejectsPlatformFolderTraversal()
+    {
+        using var temp = new TemporaryDirectory();
+        var source = Path.Combine(temp.Path, "source.png");
+        var mediaRoot = Path.Combine(temp.Path, "downloaded_media");
+        Directory.CreateDirectory(mediaRoot);
+        await File.WriteAllBytesAsync(source, [1, 2, 3]);
+
+        var result = await _service.ExportAsync(source, mediaRoot, "..", null, overwriteExisting: false);
+
+        Assert.Equal(MiximageExportStatus.Failed, result.Status);
+    }
+
+    [Fact]
     public async Task ExportAsync_RequiresAnExistingMediaRoot()
     {
         using var temp = new TemporaryDirectory();
