@@ -87,14 +87,14 @@ public sealed class MiximageGeneratorForm : Form
             UiText.Get("Miximage_Size_Small"), UiText.Get("Miximage_Size_Medium"), UiText.Get("Miximage_Size_Large")
         });
 
-        _resolution.SelectedIndex = options.Width switch { 640 => 0, 1920 => 2, _ => 1 };
-        _horizontalFit.SelectedIndex = (int)options.HorizontalScreenshotFit;
-        _verticalFit.SelectedIndex = (int)options.VerticalScreenshotFit;
+        _resolution.SelectedIndex = options.Width switch { 640 when options.Height == 480 => 0, 1920 when options.Height == 1440 => 2, _ => 1 };
+        _horizontalFit.SelectedIndex = Enum.IsDefined(options.HorizontalScreenshotFit) ? (int)options.HorizontalScreenshotFit : 0;
+        _verticalFit.SelectedIndex = Enum.IsDefined(options.VerticalScreenshotFit) ? (int)options.VerticalScreenshotFit : 1;
         _aspectThreshold.SelectedIndex = options.UseHighAspectThreshold ? 0 : 1;
         _blankAreaFill.SelectedIndex = options.BlankAreaFill == MiximageBlankAreaFill.Black ? 1 : 0;
         _scaling.SelectedIndex = options.ScreenshotScaling == MiximageScaling.Smooth ? 1 : 0;
-        _boxSize.SelectedIndex = (int)options.BoxSize;
-        _physicalMediaSize.SelectedIndex = (int)options.PhysicalMediaSize;
+        _boxSize.SelectedIndex = Enum.IsDefined(options.BoxSize) ? (int)options.BoxSize : 1;
+        _physicalMediaSize.SelectedIndex = Enum.IsDefined(options.PhysicalMediaSize) ? (int)options.PhysicalMediaSize : 1;
         _includeMarquee.Checked = options.IncludeMarquee;
         _includeBox.Checked = options.IncludeBox;
         _coverFallback.Checked = options.UseCoverFallback;
