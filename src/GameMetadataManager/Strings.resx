@@ -1569,4 +1569,5 @@ Content-Type：{1}
   <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>当前正在执行游戏资料刮削，请等待刮削完成后再生成 Miximage。</value></data>
   <data name="Miximage_Start" xml:space="preserve"><value>开始生成</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>无法确定该游戏的所属平台或 ROM 文件名。</value></data>
+  <data name="Miximage_AfterScrape" xml:space="preserve"><value>刮削完成后自动生成 Miximage（默认关闭）</value></data>
 </root>
