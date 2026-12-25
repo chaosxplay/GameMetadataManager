@@ -10,8 +10,8 @@
 
 GMM 将 ROM 扫描、资料刮削、媒体管理、列表编辑和简介翻译整合在一个桌面应用中，同时为不同资料来源维护相互独立的数据，方便用户按自己的前端和收藏目录组织游戏资料。
 
-- **当前稳定版本：** [v1.3.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)
-- **下载：** [Windows x64 便携版](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **当前稳定版本：** [v1.3.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)
+- **下载：** [Windows x64 便携版](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.1/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
 - **文档：** [开发指南](docs/DEVELOPMENT.md) · [开发路线图（v1.4.0 Miximages / 2.0 多前端支持）](docs/ROADMAP.md) · [软件架构](docs/ARCHITECTURE.md) · [前端 Gamelist 与媒体兼容方案](docs/FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) · [平台映射](docs/PLATFORM_MAPPING.md) · [隐私政策](docs/PRIVACY.md) · [代码签名政策](docs/CODE_SIGNING_POLICY.md)
 - **运行平台：** Windows x64
 - **技术栈：** C#、.NET 8、Windows Forms、WebView2
@@ -172,8 +172,8 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布，详见 [LIC
 
 GMM brings ROM scanning, metadata scraping, media management, list editing, and description translation into one desktop application. Data from each metadata provider is kept in a separate workspace, allowing users to organize game information independently for their collections and frontend setup.
 
-- **Latest stable release:** [v1.3.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)
-- **Download:** [Portable Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.0/GameMetadataManager-win-x64.zip) · [All releases and release notes](https://github.com/chaosxplay/GameMetadataManager/releases)
+- **Latest stable release:** [v1.3.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)
+- **Download:** [Portable Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.1/GameMetadataManager-win-x64.zip) · [All releases and release notes](https://github.com/chaosxplay/GameMetadataManager/releases)
 - **Documentation:** [Development Guide](docs/DEVELOPMENT.md) · [Development Roadmap (v1.4.0 Miximages / 2.0 Multi-Frontend Support)](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md) · [Privacy Policy](docs/PRIVACY.md) · [Code Signing Policy](docs/CODE_SIGNING_POLICY.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
