@@ -282,6 +282,8 @@ public sealed partial class MainForm
             ShowMessage(this, report, stoppedByQuota != 0 ? UiText.Get("BatchScrape_Title_QuotaStopped") : cancelled ? UiText.Get("BatchScrape_Title_Cancelled") : UiText.Get("BatchScrape_Title_Results"),
                 MessageBoxButtons.OK, stoppedByQuota != 0 || cancelled || !failures.IsEmpty
                     ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        if (matched > 0)
+            await TryGenerateMiximagesAfterScrapeAsync(selectedGames, matched, "ScreenScraper");
     }
 
     private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game, CancellationToken cancellationToken)
@@ -339,6 +341,8 @@ public sealed partial class MainForm
             _selectedScrapeCancellation = null;
             SetBusy(false);
         }
+        if (metadataApplied)
+            await TryGenerateMiximagesAfterScrapeAsync([game], 1, "ScreenScraper");
     }
 
     private bool IsProviderGamelistPath(string? path) =>
@@ -503,6 +507,8 @@ public sealed partial class MainForm
         else
             ShowMessage(this, summary, UiText.Format("ExternalScrape_Title", provider),
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        if (succeeded > 0)
+            await TryGenerateMiximagesAfterScrapeAsync(selectedGames, succeeded, provider);
     }
 
     private Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(
