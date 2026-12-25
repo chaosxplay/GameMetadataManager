@@ -1570,4 +1570,6 @@ Content-Type：{1}
   <data name="Miximage_Start" xml:space="preserve"><value>開始產生</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>無法判斷該遊戲所屬的平台或 ROM 檔名。</value></data>
   <data name="Miximage_AfterScrape" xml:space="preserve"><value>刮削完成後自動產生 Miximage（預設關閉）</value></data>
+  <data name="Miximage_AutoStarted" xml:space="preserve"><value>已啟用刮削後自動產生 Miximage：{0} 個遊戲。</value></data>
+  <data name="Miximage_AutoFailed" xml:space="preserve"><value>刮削後 Miximage 自動產生失敗：{0}</value></data>
 </root>
