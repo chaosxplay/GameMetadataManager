@@ -77,6 +77,10 @@ internal sealed class WebView2VideoPlayer : UserControl
 
     public event Action<string>? DiagnosticMessage;
     private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
+    // Serialize every command sent to the HTML media element. Stop requests are
+    // sometimes initiated while the preview cards are being rebuilt; without this
+    // gate a delayed stop can run after the next video's load/play command.
+    private readonly SemaphoreSlim _mediaCommandGate = new(1, 1);
     private bool _initialized;
     private bool _stopped;
     private string? _mappedFolder;
@@ -150,42 +154,70 @@ internal sealed class WebView2VideoPlayer : UserControl
         if (!File.Exists(fullPath))
             throw new FileNotFoundException("Video file was not found.", fullPath);
 
-        var folder = Path.GetDirectoryName(fullPath)
-            ?? throw new InvalidOperationException("The video folder could not be determined.");
-        var core = _webView.CoreWebView2;
-        var mappingChanged = !string.Equals(_mappedFolder, folder, StringComparison.OrdinalIgnoreCase);
-        if (mappingChanged)
+        await _mediaCommandGate.WaitAsync();
+        try
         {
-            if (_mappedFolder is not null)
-                core.ClearVirtualHostNameToFolderMapping(VirtualHost);
-            core.SetVirtualHostNameToFolderMapping(
-                VirtualHost, folder, CoreWebView2HostResourceAccessKind.Allow);
-            _mappedFolder = folder;
+            if (!IsInitialized)
+                throw new InvalidOperationException("The shared WebView2 player is not initialized.");
 
-            // Recreate the document's resource loader after changing the virtual-host
-            // mapping. The existing NavigateToString document may retain its old loader.
-            await LoadPlayerDocumentAsync(core);
-            DiagnosticMessage?.Invoke($"Video virtual host mapped: https://{VirtualHost}/ -> {folder}");
+            var folder = Path.GetDirectoryName(fullPath)
+                ?? throw new InvalidOperationException("The video folder could not be determined.");
+            var core = _webView.CoreWebView2;
+            var mappingChanged = !string.Equals(_mappedFolder, folder, StringComparison.OrdinalIgnoreCase);
+            if (mappingChanged)
+            {
+                if (_mappedFolder is not null)
+                    core.ClearVirtualHostNameToFolderMapping(VirtualHost);
+                core.SetVirtualHostNameToFolderMapping(
+                    VirtualHost, folder, CoreWebView2HostResourceAccessKind.Allow);
+                _mappedFolder = folder;
+
+                // Recreate the document's resource loader after changing the virtual-host
+                // mapping. The existing NavigateToString document may retain its old loader.
+                await LoadPlayerDocumentAsync(core);
+                DiagnosticMessage?.Invoke($"Video virtual host mapped: https://{VirtualHost}/ -> {folder}");
+            }
+
+            var mediaUri = WebView2VideoScript.CreateMediaUri(Path.GetFileName(fullPath));
+            DiagnosticMessage?.Invoke(
+                $"Loading video: {fullPath}; Size: {new FileInfo(fullPath).Length} bytes; URL: {mediaUri}");
+            await _webView.ExecuteScriptAsync(WebView2VideoScript.CreateLoadScript(mediaUri));
         }
-
-        var mediaUri = WebView2VideoScript.CreateMediaUri(Path.GetFileName(fullPath));
-        DiagnosticMessage?.Invoke(
-            $"Loading video: {fullPath}; Size: {new FileInfo(fullPath).Length} bytes; URL: {mediaUri}");
-        var script = WebView2VideoScript.CreateLoadScript(mediaUri);
-        await _webView.ExecuteScriptAsync(script);
+        finally
+        {
+            _mediaCommandGate.Release();
+        }
     }
 
     public async Task TogglePlaybackAsync()
     {
         if (!IsInitialized) return;
-        await _webView.ExecuteScriptAsync(
-            "(()=>{const v=document.getElementById('movie');if(v.paused)v.play();else v.pause();})()");
+        await _mediaCommandGate.WaitAsync();
+        try
+        {
+            if (!IsInitialized) return;
+            await _webView.ExecuteScriptAsync(
+                "(()=>{const v=document.getElementById('movie');if(v.paused)v.play();else v.pause();})()");
+        }
+        finally
+        {
+            _mediaCommandGate.Release();
+        }
     }
 
     public async Task StopPlaybackAsync()
     {
         if (!IsInitialized) return;
-        await _webView.ExecuteScriptAsync("window.gmmStopVideo&&window.gmmStopVideo()");
+        await _mediaCommandGate.WaitAsync();
+        try
+        {
+            if (!IsInitialized) return;
+            await _webView.ExecuteScriptAsync("window.gmmStopVideo&&window.gmmStopVideo()");
+        }
+        finally
+        {
+            _mediaCommandGate.Release();
+        }
     }
 
     public void StopAndDispose()
