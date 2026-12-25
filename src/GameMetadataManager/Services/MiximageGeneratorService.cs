@@ -61,6 +61,7 @@ public sealed record MiximageOptions
     public bool RotateHorizontalBoxes { get; init; }
     public bool UseHighAspectThreshold { get; init; } = true;
     public bool OverwriteExisting { get; init; }
+    public bool GenerateAfterScrape { get; init; }
 }
 
 /// <summary>
