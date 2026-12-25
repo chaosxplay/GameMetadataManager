@@ -73,8 +73,8 @@ public sealed partial class MainForm
             return;
         }
 
-        // Keep only the ancestor chain of the two cancel buttons enabled so
-        // the user can stop an active operation while the rest of the UI is locked.
+        // Keep only the ancestor chains of active-operation cancel buttons enabled
+        // so the user can stop the current operation while the rest of the UI is locked.
         control.Enabled = true;
         foreach (Control child in control.Controls)
             ApplyBusyControlState(child, busy);
