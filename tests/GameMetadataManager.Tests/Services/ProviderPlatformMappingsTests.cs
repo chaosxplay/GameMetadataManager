@@ -65,6 +65,25 @@ public sealed class ProviderPlatformMappingsTests
         Assert.True(ProviderPlatformMappings.TryGetScreenScraperId("megadrive32x", out var x32ScreenScraper));
         Assert.Equal("19", x32ScreenScraper);
 
+        var additionalScreenScraperIds = new Dictionary<string, string>
+        {
+            ["3do"] = "29",
+            ["atari2600"] = "26",
+            ["atari5200"] = "40",
+            ["atari7800"] = "41",
+            ["atarijaguar"] = "27",
+            ["atarijaguarcd"] = "171",
+            ["pcenginecd"] = "114",
+            ["pcfx"] = "72",
+            ["saturn"] = "22",
+            ["sg-1000"] = "109"
+        };
+        foreach (var (platformId, expectedId) in additionalScreenScraperIds)
+        {
+            Assert.True(ProviderPlatformMappings.TryGetScreenScraperId(platformId, out var actualId));
+            Assert.Equal(expectedId, actualId);
+        }
+
         Assert.Equal(new[] { "7" }, ProviderPlatformMappings.GetTheGamesDbIds("fc"));
         Assert.Equal(new[] { "6" }, ProviderPlatformMappings.GetTheGamesDbIds("sfc"));
         Assert.Equal(new[] { "21" }, ProviderPlatformMappings.GetTheGamesDbIds("megacd"));
