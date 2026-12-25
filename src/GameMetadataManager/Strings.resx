@@ -1526,7 +1526,7 @@ Content-Type：{1}
   <data name="Miximage_Cancel" xml:space="preserve"><value>取消 Miximage</value></data>
   <data name="Miximage_Title" xml:space="preserve"><value>Miximage 生成器</value></data>
   <data name="Miximage_Settings" xml:space="preserve"><value>生成设置</value></data>
-  <data name="Miximage_Assets" xml:space="preserve"><value>素材选项</value></data>
+  <data name="Miximage_Assets" xml:space="preserve"><value>素材与生成选项</value></data>
   <data name="Miximage_Resolution" xml:space="preserve"><value>输出分辨率</value></data>
   <data name="Miximage_HorizontalFit" xml:space="preserve"><value>横向截图适配</value></data>
   <data name="Miximage_VerticalFit" xml:space="preserve"><value>纵向截图适配</value></data>
@@ -1569,4 +1569,7 @@ Content-Type：{1}
   <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>当前正在执行游戏资料刮削，请等待刮削完成后再生成 Miximage。</value></data>
   <data name="Miximage_Start" xml:space="preserve"><value>开始生成</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>无法确定该游戏的所属平台或 ROM 文件名。</value></data>
+  <data name="Miximage_AfterScrape" xml:space="preserve"><value>刮削完成后自动生成 Miximage（默认关闭）</value></data>
+  <data name="Miximage_AutoStarted" xml:space="preserve"><value>已启用刮削后自动生成 Miximage：{0} 个游戏。</value></data>
+  <data name="Miximage_AutoFailed" xml:space="preserve"><value>刮削后 Miximage 自动生成失败：{0}</value></data>
 </root>

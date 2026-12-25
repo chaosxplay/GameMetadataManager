@@ -216,6 +216,7 @@ public sealed partial class MainForm
         var cancelled = false;
         var stoppedByQuota = 0;
         var failures = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var successfullyMatchedGames = new System.Collections.Concurrent.ConcurrentBag<GameMetadata>();
         _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = selectedGames.Count;
@@ -228,7 +229,10 @@ public sealed partial class MainForm
                 settings,
                 GetScrapePlatformId,
                 (game, scrapeResult, systemId, currentSettings) =>
-                    ApplyScreenScraperResult(game, scrapeResult, systemId, currentSettings),
+                {
+                    ApplyScreenScraperResult(game, scrapeResult, systemId, currentSettings);
+                    successfullyMatchedGames.Add(game);
+                },
                 (current, total, gameName) =>
                 {
                     if (!IsDisposed && IsHandleCreated)
@@ -282,6 +286,8 @@ public sealed partial class MainForm
             ShowMessage(this, report, stoppedByQuota != 0 ? UiText.Get("BatchScrape_Title_QuotaStopped") : cancelled ? UiText.Get("BatchScrape_Title_Cancelled") : UiText.Get("BatchScrape_Title_Results"),
                 MessageBoxButtons.OK, stoppedByQuota != 0 || cancelled || !failures.IsEmpty
                     ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        if (matched > 0)
+            await TryGenerateMiximagesAfterScrapeAsync(successfullyMatchedGames.ToArray(), "ScreenScraper");
     }
 
     private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game, CancellationToken cancellationToken)
@@ -339,6 +345,8 @@ public sealed partial class MainForm
             _selectedScrapeCancellation = null;
             SetBusy(false);
         }
+        if (metadataApplied)
+            await TryGenerateMiximagesAfterScrapeAsync([game], "ScreenScraper");
     }
 
     private bool IsProviderGamelistPath(string? path) =>
@@ -365,6 +373,7 @@ public sealed partial class MainForm
     {
         var succeeded = 0;
         var notFound = 0;
+        var successfulGames = new List<GameMetadata>();
         var failures = new List<string>();
         SetBusy(true, UiText.Format("ExternalScrape_Status_Starting", provider, selectedGames.Count));
         _progressBar.Style = ProgressBarStyle.Blocks;
@@ -459,6 +468,7 @@ public sealed partial class MainForm
                     var overwriteExisting = _manualReviewSelections.ContainsKey(
                         BuildManualReviewKey(game.Id, provider));
                     ApplyExternalProviderResult(game, provider, result, settings, overwriteExisting);
+                    successfulGames.Add(game);
                     await _mediaDownloadService.DownloadExternalProviderMediaAsync(
                         game, provider, result.MediaUrls, settings, mediaHttp,
                         token, overwriteExisting);
@@ -503,6 +513,8 @@ public sealed partial class MainForm
         else
             ShowMessage(this, summary, UiText.Format("ExternalScrape_Title", provider),
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        if (successfulGames.Count > 0)
+            await TryGenerateMiximagesAfterScrapeAsync(successfulGames, provider);
     }
 
     private Task<ExternalScrapeResult?> LookupExternalProviderGameAsync(

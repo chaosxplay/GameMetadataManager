@@ -30,23 +30,25 @@ public sealed partial class MainForm
         await GenerateMiximagesForCurrentGamesAsync(settings.Miximage);
     }
 
-    private async Task GenerateMiximagesForCurrentGamesAsync(MiximageOptions options)
+    private async Task GenerateMiximagesForCurrentGamesAsync(
+        MiximageOptions options,
+        IReadOnlyList<GameMetadata>? gamesToProcess = null,
+        string? providerOverride = null,
+        bool showSummary = true)
     {
-        var games = _games.ToArray();
+        var games = (gamesToProcess ?? _games).ToArray();
         if (games.Length == 0) return;
 
-        var provider = _scrapeProviderBox.SelectedItem?.ToString();
+        var provider = providerOverride ?? _scrapeProviderBox.SelectedItem?.ToString();
         if (string.IsNullOrWhiteSpace(provider)) provider = "ScreenScraper";
 
         using var cancellation = new CancellationTokenSource();
         _miximageGenerationCts = cancellation;
-        if (_cancelMiximageButton is not null) _cancelMiximageButton.Enabled = true;
+        SetBusy(true, UiText.Format("Miximage_Started", games.Length));
+        _progressBar.Style = ProgressBarStyle.Blocks;
         _progressBar.Value = 0;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = Math.Max(1, games.Length);
-        _progressBar.Visible = true;
-        _statusLabel.Text = UiText.Format("Miximage_Started", games.Length);
-        Log(UiText.Format("Miximage_Started", games.Length));
 
         var generated = 0;
         var skipped = 0;
@@ -118,8 +120,7 @@ public sealed partial class MainForm
             _miximageGenerationCts = null;
             if (!IsDisposed)
             {
-                if (_cancelMiximageButton is not null) _cancelMiximageButton.Enabled = false;
-                _progressBar.Visible = false;
+                SetBusy(false);
                 _progressBar.Value = 0;
             }
         }
@@ -130,11 +131,33 @@ public sealed partial class MainForm
         if (IsDisposed) return;
         Log(summary);
         _statusLabel.Text = summary;
-        ShowMessage(this, summary, UiText.Get("Miximage_Title"),
-            MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (showSummary)
+            ShowMessage(this, summary, UiText.Get("Miximage_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
 
         if (_romFilesList.SelectedItems.Count > 0 &&
             _romFilesList.SelectedItems[0].Tag is GameMetadata selectedGame)
             RefreshScrapeResultPreview(selectedGame);
     }
+    private async Task TryGenerateMiximagesAfterScrapeAsync(
+        IReadOnlyList<GameMetadata> games, string provider)
+    {
+        if (games.Count == 0 || IsDisposed || _miximageGenerationCts is not null) return;
+
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            if (!settings.Miximage.GenerateAfterScrape) return;
+
+            Log(UiText.Format("Miximage_AutoStarted", games.Count));
+            await GenerateMiximagesForCurrentGamesAsync(
+                settings.Miximage, games, providerOverride: provider, showSummary: false);
+        }
+        catch (Exception ex)
+        {
+            // Miximage generation is optional and must never change the scrape result.
+            Log(UiText.Format("Miximage_AutoFailed", ex.Message));
+        }
+    }
+
 }
