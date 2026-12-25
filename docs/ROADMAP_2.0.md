@@ -1,0 +1,255 @@
+# GMM 2.0 Roadmap — Multi-Frontend and System Support
+
+**Project:** Game Metadata Manager (GMM)  
+**Status:** Planned for GMM 2.0; not implemented  
+**Scope:** Frontend/system compatibility, gamelist serialization, and media layout
+
+> This document records a future product goal. It does not describe functionality available in the current v1.x releases. The existing ES-DE workflow remains the current supported behavior.
+
+---
+
+# 简体中文
+
+## 1. 目标
+
+将**多游戏前端与游戏系统支持**列为 GMM 2.0 的正式开发目标，使 GMM 不再局限于 ES-DE 的游戏列表和媒体组织方式。
+
+GMM 2.0 应在保留现有资料刮削、统一匹配、来源隔离、列表编辑和媒体管理能力的基础上，增加面向不同前端/系统的适配能力。目标是复用同一套游戏资料和刮削流程，根据用户选择的目标前端生成符合其规范的游戏列表和媒体布局。
+
+当前 v1.x 仍以 ES-DE 为目标；本路线图不代表多前端支持已经实现，也不启动该功能的提前开发。
+
+## 2. 兼容目标与优先级
+
+### 第一批目标
+
+1. **ES-DE**：继续作为默认目标，保持现有行为和数据兼容。
+2. **RetroBat**：优先验证 XML 媒体路径、媒体类型后缀和 ROM 目录内媒体布局。
+3. **Batocera**
+4. **RetroPie**
+5. **Recalbox**
+
+RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关历史和格式，但其版本、扩展字段、媒体目录约定及路径解析行为可能不同，必须逐一核实，不能仅凭“支持 gamelist.xml”就宣称完全兼容。
+
+### 后续评估
+
+根据用户需求、规范开放程度和实现成本，再评估 LaunchBox、Pegasus、Daijisho，以及其他桌面、Android、Linux 和掌机前端。是否支持某个前端，应以其实际数据格式和可验证的导入/显示行为为依据。
+
+## 3. 总体设计原则
+
+- **保留统一内部资料模型**：刮削结果、游戏基本资料、来源独立性和媒体元数据不因目标前端而重复实现。
+- **前端适配层**：将内部模型转换为目标前端要求的 XML/其他列表格式、字段和路径。
+- **存储策略与前端格式分离**：媒体存储布局由可配置策略管理；前端适配器负责输出该前端需要的引用方式。
+- **ES-DE 向后兼容**：现有用户不应因升级而被强制迁移媒体目录或重写 gamelist。
+- **来源隔离继续有效**：不同资料来源的 metadata、media、translation 和 gamelist 仍然独立；前端支持不能成为跨来源复制资料的理由。
+- **按规范和实测支持**：每个前端的字段、媒体类别、相对路径基准和扩展行为均须有文档或实测依据；未知行为不得猜测。
+
+## 4. 需要支持的差异
+
+### 4.1 游戏列表格式
+
+建立前端能力定义和序列化适配，处理：
+
+- 必需与可选的基本资料字段，例如 path、name、desc、developer、publisher、releasedate、genre、players、rating。
+- 各前端独有的扩展字段、字段类型、日期格式、评分范围和枚举值。
+- 媒体路径标签，例如 image、thumbnail、video、marquee、fanart、manual 等，以及目标前端实际支持的名称。
+- XML 编码、相对路径基准、路径分隔符和大小写规则。
+- 导入后编辑再保存时，尽可能保留未知但未被修改的扩展字段，避免破坏目标前端自己的数据。
+
+字段名称相同不代表语义、取值格式或解析行为完全相同；必须逐前端验证。
+
+### 4.2 媒体存储策略
+
+至少支持两类可配置策略：
+
+**ES-DE 式目录匹配**
+- 媒体按系统和媒体类别分目录。
+- 使用 ROM 相对路径及 basename 对应媒体。
+- 不要求在 gamelist 中写入媒体路径标签。
+- 保持当前 ES-DE 工作流的目录和命名兼容。
+
+**自定义/显式路径引用**
+- 可配置媒体根目录及各媒体类别子目录。
+- 可按媒体类别配置文件名后缀；允许空后缀。
+- 可选择保留 ROM 子目录结构。
+- XML 中写入媒体实际文件路径，路径基准按目标前端定义。
+- 支持媒体类别目录合并或分离，但不预设所有前端都采用相同目录名。
+
+媒体命名、类别和存储位置必须由配置与目标前端能力共同决定，不为每个前端复制一套刮削引擎。
+
+### 4.3 路径、安全与冲突
+
+- ROM 根目录、ROM 相对路径、媒体根目录和 gamelist 所在目录之间的相对路径计算必须明确且可测试。
+- 对根路径、父目录跳转、非法字符和路径分隔符进行安全处理。
+- 同名 ROM 位于不同子目录时，媒体必须能保持唯一对应，不能互相覆盖或串用。
+- 对目标媒体文件已存在、媒体缺失、扩展名变化和文件重命名制定一致规则。
+- 不为不存在的媒体生成 XML 引用；删除或迁移媒体时同步处理对应引用。
+- 任何迁移操作都必须有预览、冲突检测和可恢复机制。
+
+## 5. 用户体验与配置
+
+- 提供目标前端/系统选择，并显示该目标支持的列表字段和媒体类别。
+- ES-DE 继续使用简洁的默认设置，不要求普通用户配置每个目录和后缀。
+- 自定义模式提供基础设置和高级设置；高级配置允许调整媒体根目录、类别目录、后缀、子目录保留规则和 XML 路径策略。
+- 设置应可保存、校验，并能解释无效路径或不兼容配置。
+- 切换目标前端时，不应自动移动或覆盖用户现有文件。
+- 未来可增加配置导入/导出、布局迁移辅助和迁移前后差异预览；这些操作应是显式、可撤销的用户操作。
+
+## 6. 自动化测试与兼容性验证
+
+每个正式支持的前端至少需要：
+
+- 带有代表性字段和扩展标签的 XML fixture。
+- 导入、解析、编辑、保存和再次读取的往返测试。
+- 相对路径和绝对路径测试，包括不同 ROM 根目录及媒体根目录。
+- 媒体类别、文件后缀、扩展名和缺失媒体测试。
+- 同名 ROM、子目录、路径遍历和冲突处理测试。
+- 未知 XML 字段保留测试。
+- 对目标前端实际版本的导入/启动验证；仅通过 XML 单元测试不足以宣称完整兼容。
+
+测试不得依赖用户真实 ROM 收藏或在线资料来源 API。能使用本地 fixture 验证的逻辑应通过自动化测试覆盖。
+
+## 7. 分阶段实施建议
+
+1. **阶段一：适配架构与首批目标** — 定义内部模型、前端能力描述、序列化接口和媒体存储策略；保持 ES-DE 行为不变，优先实现并验证 RetroBat 的基本列表和媒体路径输出。
+2. **阶段二：EmulationStation 系列扩展** — 根据各自规范和实测结果逐一支持 Batocera、RetroPie、Recalbox；补齐扩展字段、路径差异和媒体类别。
+3. **阶段三：迁移与高级管理** — 增加配置导入/导出、现有媒体识别、布局迁移预览、冲突恢复和更完整的未知字段保留。
+4. **阶段四：其他前端评估** — 依据实际需求和技术可行性评估 LaunchBox、Pegasus、Daijisho 等，不承诺在同一版本中全部实现。
+
+阶段顺序可根据调研结果调整，但不得以牺牲现有 ES-DE 用户的数据兼容性为代价。
+
+## 8. 当前实现边界
+
+以下内容属于 GMM 2.0 规划，当前 v1.x 不应被描述为已支持：
+
+- 多前端配置及前端适配器。
+- RetroBat/Batocera/RetroPie/Recalbox 专用 gamelist 输出保证。
+- 可配置媒体根目录、类别目录和文件名后缀。
+- 通用 XML 媒体路径生成。
+- 完整未知 XML 扩展字段保留。
+- 前端间媒体布局迁移及配置导入/导出。
+
+现有设计分析见 [前端 Gamelist 与媒体兼容方案](FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md)。该文档是设计参考，不表示功能已经实现。
+
+---
+
+# English
+
+## 1. Goal
+
+Make **multi-frontend and multi-system support** an official GMM 2.0 development goal, expanding beyond the current ES-DE-specific game-list and media organization.
+
+GMM 2.0 should retain the existing scraping, unified matching, provider isolation, list editing, and media-management capabilities while adding adapters for different frontend formats and storage conventions. The same internal game data and scraping workflows should be reusable across supported targets.
+
+The current v1.x releases remain ES-DE-oriented. This roadmap records a future goal; it does not claim that multi-frontend support is implemented or authorize starting this work ahead of the planned GMM 2.0 development.
+
+## 2. Target frontends and priority
+
+### Initial targets
+
+1. **ES-DE** — remain the default target and preserve existing behavior and data compatibility.
+2. **RetroBat** — first priority for validating XML media references, media-type filename suffixes, and media stored alongside ROM directories.
+3. **Batocera**
+4. **RetroPie**
+5. **Recalbox**
+
+These projects share EmulationStation-related history and conventions, but their versions, extension fields, media layouts, and path-resolution behavior may differ. Each target must be verified individually; support for `gamelist.xml` alone does not prove full compatibility.
+
+### Further evaluation
+
+Evaluate LaunchBox, Pegasus, Daijisho, and other desktop, Android, Linux, and handheld frontends based on user demand, available specifications, and implementation cost. A frontend should only be declared supported after its data format and actual import/display behavior have been verified.
+
+## 3. Architectural principles
+
+- **One internal metadata model:** Do not duplicate scraping, game metadata, provider isolation, or media metadata for every frontend.
+- **Frontend adapter layer:** Convert the internal model into each target's list format, fields, and path conventions.
+- **Separate storage strategy from frontend serialization:** Configurable policies manage media layout; frontend adapters emit the references required by each target.
+- **Preserve ES-DE compatibility:** Existing users must not be forced to move media or rewrite their game lists after upgrading.
+- **Retain provider isolation:** Metadata, media, translations, and game lists remain independent per provider. Frontend support must not introduce cross-provider copying.
+- **Verify before claiming support:** Fields, media categories, relative-path bases, and extension behavior require documentation or hands-on verification. Unknown behavior must not be guessed.
+
+## 4. Differences to support
+
+### 4.1 Game-list formats
+
+Define frontend capabilities and serialization adapters for:
+
+- Required and optional metadata fields such as path, name, desc, developer, publisher, releasedate, genre, players, and rating.
+- Frontend-specific extension fields, types, date formats, rating scales, and enumerations.
+- Media path tags such as image, thumbnail, video, marquee, fanart, and manual, using only names actually supported by the target.
+- XML encoding, relative-path base, path separators, and case sensitivity.
+- Preserving unknown extension fields during import/edit/save whenever they have not been intentionally changed.
+
+Identical field names do not guarantee identical semantics, value formats, or parser behavior. Verify each frontend separately.
+
+### 4.2 Media storage strategies
+
+Support at least two configurable strategies:
+
+**ES-DE-style directory lookup**
+- Store media in directories organized by system and media category.
+- Match media using the ROM-relative path and basename.
+- Do not require media path tags in gamelist files.
+- Preserve compatibility with the current ES-DE workflow.
+
+**Custom/explicit path references**
+- Configure a media root and per-category subdirectories.
+- Configure filename suffixes per media category, including an empty suffix.
+- Optionally preserve ROM subdirectory structure.
+- Write actual media file paths into XML using the path base defined by the target frontend.
+- Allow categories to share or use separate directories without assuming a universal directory naming convention.
+
+Naming, category, and storage location must be determined by configuration and frontend capabilities. Do not create a separate scraping engine for every frontend.
+
+### 4.3 Paths, safety, and collisions
+
+- Define and test relative-path calculations between ROM roots, ROM-relative paths, media roots, and game-list locations.
+- Handle rooted paths, parent-directory traversal, invalid characters, and path separators safely.
+- Keep same-named ROMs in different subdirectories distinct; their media must not overwrite or reference one another.
+- Define consistent behavior for existing media, missing files, extension changes, and renamed files.
+- Never emit references to nonexistent media; keep references consistent when media is removed or migrated.
+- Migration operations require previews, collision detection, and recovery.
+
+## 5. User experience and configuration
+
+- Allow users to select a target frontend/system and show the fields and media categories supported by that target.
+- Keep ES-DE's default configuration simple; ordinary users should not need to configure every directory and suffix.
+- Provide basic and advanced custom settings. Advanced options may include media root, category directories, suffixes, subdirectory preservation, and XML path policy.
+- Persist and validate settings and explain invalid paths or incompatible combinations.
+- Switching frontend targets must not silently move or overwrite existing files.
+- Configuration import/export, layout migration assistance, and before/after previews may be added later as explicit, reversible user operations.
+
+## 6. Automated testing and compatibility verification
+
+Each officially supported frontend requires at least:
+
+- Representative XML fixtures with common fields and extension tags.
+- Import/parse/edit/save/reload round-trip tests.
+- Relative and absolute path tests across different ROM and media roots.
+- Media category, suffix, extension, and missing-file tests.
+- Same-name ROM, subdirectory, path-traversal, and collision tests.
+- Unknown XML field preservation tests.
+- Import/startup validation against an actual supported frontend version. XML unit tests alone are insufficient to claim full compatibility.
+
+Tests must not depend on users' real ROM collections or live metadata APIs. Logic that can be verified with local fixtures should be covered by automated tests.
+
+## 7. Suggested implementation phases
+
+1. **Phase 1 — Adapter architecture and first targets:** Define the internal model, frontend capability descriptions, serialization interfaces, and media storage strategies. Preserve ES-DE behavior and prioritize basic RetroBat game-list and media-path output.
+2. **Phase 2 — EmulationStation-family expansion:** Add Batocera, RetroPie, and Recalbox individually based on their specifications and hands-on verification; cover extension fields, path differences, and media categories.
+3. **Phase 3 — Migration and advanced management:** Add configuration import/export, existing-media discovery, migration previews, collision recovery, and more complete unknown-field preservation.
+4. **Phase 4 — Other frontend evaluation:** Evaluate LaunchBox, Pegasus, Daijisho, and others based on demand and feasibility; do not promise that every target will ship in the same release.
+
+The phase order may change as research progresses, but not at the expense of existing ES-DE users' data compatibility.
+
+## 8. Current implementation boundary
+
+The following are GMM 2.0 plans and must not be described as implemented in current v1.x releases:
+
+- Multi-frontend configuration and frontend adapters.
+- Guaranteed target-specific game-list output for RetroBat, Batocera, RetroPie, or Recalbox.
+- Configurable media roots, category directories, and filename suffixes.
+- Generic XML media-path generation.
+- Complete preservation of unknown XML extension fields.
+- Cross-frontend media-layout migration and configuration import/export.
+
+See [Frontend Gamelist and Media Compatibility](FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) for the existing design analysis. That document is a design reference, not evidence of implementation.
