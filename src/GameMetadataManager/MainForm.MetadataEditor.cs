@@ -134,7 +134,7 @@ public sealed partial class MainForm
                         Uri.EscapeDataString(gameName + " wiki");
                     try
                     {
-                        Process.Start(new ProcessStartInfo
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                         {
                             FileName = searchUrl,
                             UseShellExecute = true
