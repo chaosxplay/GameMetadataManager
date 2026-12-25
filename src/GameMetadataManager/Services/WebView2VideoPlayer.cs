@@ -126,25 +126,17 @@ internal sealed class WebView2VideoPlayer : UserControl
                 var root = document.RootElement;
                 var eventName = root.TryGetProperty("event", out var eventValue)
                     ? eventValue.GetString() : "unknown";
-                DiagnosticMessage?.Invoke($"WebView2 media event: {eventName}; {message}");
+
+                // Normal HTML5 media lifecycle events are intentionally silent.
+                // Keep the full payload only for failures that help diagnose playback.
+                if (eventName is "media-error" or "play-rejected")
+                    DiagnosticMessage?.Invoke($"Video playback error ({eventName}): {message}");
             }
             catch (Exception ex)
             {
                 DiagnosticMessage?.Invoke("WebView2 media diagnostic could not be parsed: " + ex.Message);
             }
         };
-        core.WebResourceResponseReceived += (_, args) =>
-        {
-            if (Uri.TryCreate(args.Request.Uri, UriKind.Absolute, out var requestUri) &&
-                requestUri.Host.Equals(VirtualHost, StringComparison.OrdinalIgnoreCase))
-            {
-                DiagnosticMessage?.Invoke(
-                    $"Video resource response: HTTP {args.Response.StatusCode}; " +
-                    $"Content-Type: {args.Response.Headers.GetHeader("Content-Type")}; URL: {args.Request.Uri}");
-            }
-        };
-
-
 
         await LoadPlayerDocumentAsync(core);
         _initialized = true;
@@ -203,12 +195,10 @@ internal sealed class WebView2VideoPlayer : UserControl
                 // Recreate the document's resource loader after changing the virtual-host
                 // mapping. The existing NavigateToString document may retain its old loader.
                 await LoadPlayerDocumentAsync(core);
-                DiagnosticMessage?.Invoke($"Video virtual host mapped: https://{VirtualHost}/ -> {folder}");
             }
 
             var mediaUri = WebView2VideoScript.CreateMediaUri(Path.GetFileName(fullPath));
-            DiagnosticMessage?.Invoke(
-                $"Loading video: {fullPath}; Size: {new FileInfo(fullPath).Length} bytes; URL: {mediaUri}");
+            DiagnosticMessage?.Invoke($"Video: {Path.GetFileName(fullPath)}");
             await _webView.ExecuteScriptAsync(WebView2VideoScript.CreateLoadScript(mediaUri));
         }
         finally
