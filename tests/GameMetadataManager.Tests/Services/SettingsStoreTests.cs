@@ -32,7 +32,8 @@ public sealed class SettingsStoreTests
                 PhysicalMediaSize = MiximageAssetSize.Small,
                 IncludeMarquee = false,
                 UseCoverFallback = false,
-                OverwriteExisting = true
+                OverwriteExisting = true,
+                GenerateAfterScrape = true
             }
         };
 
@@ -57,6 +58,7 @@ public sealed class SettingsStoreTests
         Assert.False(loaded.Miximage.IncludeMarquee);
         Assert.False(loaded.Miximage.UseCoverFallback);
         Assert.True(loaded.Miximage.OverwriteExisting);
+        Assert.True(loaded.Miximage.GenerateAfterScrape);
         Assert.Empty(loaded.ApiCredentials);
     }
 
