@@ -107,6 +107,53 @@ public sealed partial class MainForm
                 nameRow.Controls.Add(searchButton, 1, 0);
                 editor.Controls.Add(nameRow, 1, i);
             }
+            else if (field.Property == nameof(GameMetadata.Description))
+            {
+                var descriptionRow = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
+                    Margin = new Padding(3, 5, 3, 5), Padding = Padding.Empty
+                };
+                descriptionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                descriptionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 136));
+                descriptionRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+                var searchButton = CreateActionButton(UiText.Get("Legacy_0618"), async () =>
+                {
+                    var gameName = _metadataInputs.TryGetValue(nameof(GameMetadata.Name), out var nameInput)
+                        ? nameInput.Text.Trim()
+                        : _displayedMetadataGame?.Name?.Trim() ?? "";
+                    if (string.IsNullOrWhiteSpace(gameName))
+                    {
+                        ShowMessage(this, UiText.Get("Legacy_0430"), UiText.Get("Legacy_0619"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        _metadataInputs[nameof(GameMetadata.Name)].Focus();
+                        return;
+                    }
+
+                    var searchUrl = "https://cn.bing.com/search?q=" +
+                        Uri.EscapeDataString(gameName + " wiki");
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = searchUrl,
+                            UseShellExecute = true
+                        });
+                        Log(UiText.Get("Legacy_0618") + " wiki：" + gameName);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowMessage(this, UiText.Get("Legacy_0620") + ex.Message, UiText.Get("Legacy_0621"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                    await Task.CompletedTask;
+                });
+                searchButton.Dock = DockStyle.Fill;
+                searchButton.Margin = new Padding(6, 0, 0, 0);
+                descriptionRow.Controls.Add(input, 0, 0);
+                descriptionRow.Controls.Add(searchButton, 1, 0);
+                editor.Controls.Add(descriptionRow, 1, i);
+            }
             else
             {
                 editor.Controls.Add(input, 1, i);
