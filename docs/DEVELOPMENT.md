@@ -2,14 +2,16 @@
 
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
-**当前稳定版本 / Current stable release:** [v1.3.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-24
+**当前稳定版本 / Current stable release:** [v1.3.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)  
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-25
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
-> 本文整理了 GMM 早期“GMM开发”以及“继续开发GMM1”至“继续开发GMM19”对话中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR 和 v1.3.0 发行包为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码不一致，以代码和实际测试结果为准。
+**项目资料 / Project docs:** [当前状态](PROJECT_STATUS.md) · [开发路线图](ROADMAP.md) · [自动化测试](TESTING.md) · [架构](ARCHITECTURE.md) · [Miximages](MIXIMAGE_GENERATOR.md)
+
+> 本文整理了 GMM 早期“GMM开发”、GMM1～GMM21 及相关专题聊天中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR、v1.3.1 发行包和自动化测试为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码和测试结果不一致，以当前代码和可复现测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the earlier “GMM Development” and “Continue GMM1” through “Continue GMM19” conversations. The current main branch, merged pull requests, and v1.3.0 release package are used to verify implementation status. A historical discussion is not proof that a feature shipped; current code and test results take precedence.
+> This document consolidates important requirements and design decisions from the early “GMM Development” conversation, GMM1–GMM21, and related topic-specific conversations. Implementation status is checked against the current main branch, merged pull requests, the v1.3.1 release, and automated tests. Historical discussion is not proof that a feature shipped; current code and reproducible test results take precedence.
 
 ---
 
@@ -28,12 +30,26 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 5. 维护 ES-DE 可使用的 `gamelist.xml`。
 6. 使用本地 RomNameCN 数据，或通过 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 
-**v1.3.0 已正式发布。** 当前主分支在 v1.2.0 的无中断批量刮削和独立模糊搜索基础上，进一步扩展百度翻译服务、优化 Gemini 双模型互备，并完成 MainForm 渐进式职责拆分和自动化回归测试体系扩展。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
+**v1.3.1 已正式发布。** 该维护版本修复资料刮削页面连续视频预览播放失效及切换页面后仍播放的问题，并精简正常播放日志。当前主分支已进入 v1.4.0 的 Miximages 开发阶段；核心合成、设置、批量生成、刮削后可选自动生成和 ES-DE 媒体目录导出已实现并合并，剩余重点是实际 ES-DE 环境验证及持续回归。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
+
+### 早期专题聊天索引
+
+除 GMM1～GMM21 连续开发记录外，项目历史还包括以下专题讨论：启动画面与应用图标、两阶段刮削提案及其后续废弃、MAME 辅助资料文件、HFSDB 资料来源调研、SteamGridDB API 申请。它们用于追溯需求和技术背景；当前有效规则以本文件“当前项目状态”、路线图和代码实现为准。
+
+### 当前项目状态（2026-12-25）
+
+- 稳定版本：v1.3.1（已发布）。
+- 当前开发版本：v1.4.0，核心目标为 Miximages。
+- Miximages 的 3D Box / Physical Media 素材支持及合成、批量生成、可选刮削后生成、ES-DE downloaded_media 导出均已合并；真实 ES-DE 环境验证仍需完成。
+- Miximages 素材目录采用 ES-DE 一致的名称：`3dboxes` 与 `physicalmedia`。
+- 来源地区优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。
+- GMM 2.0 多前端支持是长期规划；v1.x 继续以 ES-DE 为目标，暂不提前启动多前端适配开发。
+- 当前主线正常刮削保持不中断；未匹配或结果不满意的游戏由独立“模糊搜索”处理。旧的两阶段刮削方案已废弃，不应重新纳入路线图。
 
 - [项目首页](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.3.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.0)
-- [v1.3.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.0/GameMetadataManager-win-x64.zip)
-- [发行说明](releases/v1.3.0.md)
+- [v1.3.1 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)
+- [v1.3.1 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.1/GameMetadataManager-win-x64.zip)
+- [发行说明](releases/v1.3.1.md)
 - [隐私政策](PRIVACY.md)
 - [代码签名政策](CODE_SIGNING_POLICY.md)
 
@@ -129,7 +145,7 @@ GameMetadataManager-win-x64/
 - Logo 位于顶部并水平居中。
 - “关于 Game Metadata Manager”和“鸣谢资料来源”作为分开的内容区域并排显示。
 - 内容不需要滚动时，不应因为多余空白而出现垂直滚动条。
-- 显示当前程序集版本（v1.3.0）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
+- 显示当前程序集版本（v1.3.1）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
 - 项目标题和版本随 UI 语言正确显示。
 
 ## 4. 资料来源与接入状态
@@ -505,6 +521,7 @@ v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、
 
 - 修复 ROM 目录及平台设置被并发旧快照覆盖的问题。
 - 增加各来源独立的地区/版本优先级，默认顺序为中国大陆、台湾、日本、世界、美国、其他。
+- 后续新增“欧洲”地区版本，默认插入美国之后、“其他”之前；旧版设置读取时保持兼容，不因新增选项重置用户已有优先级。
 - 改进 ScreenScraper 404 处理和非 JSON 响应诊断。
 - 调整资料来源列表、About 页面排版和平台选择流程。
 - WebView2 播放器改为启动时初始化并由视频卡片共享，改善本地媒体映射和错误诊断。
@@ -584,12 +601,12 @@ Core workflow:
 5. Maintain an ES-DE-compatible `gamelist.xml`.
 6. Apply local RomNameCN data or translate game descriptions using Gemini or Baidu translation services.
 
-**v1.3.0 has been officially released.** Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, this release adds Baidu translation providers, improves Gemini model fallback, completes the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
+**v1.3.1 has been officially released.** This maintenance release fixes consecutive scraping-page video preview playback and playback continuing after page navigation, and reduces routine playback logs. The main branch is now in the v1.4.0 Miximages development phase. The core compositor, settings, batch generation, opt-in post-scrape generation, and ES-DE media-root export have been implemented and merged; real ES-DE environment verification remains. Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
 
 - [Repository](https://github.com/chaosxplay/GameMetadataManager)
 - [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
-- [v1.3.0 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.0/GameMetadataManager-win-x64.zip)
-- [Release notes](releases/v1.3.0.md)
+- [v1.3.1 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.3.1/GameMetadataManager-win-x64.zip)
+- [Release notes](releases/v1.3.1.md)
 - [Privacy policy](PRIVACY.md)
 - [Code signing policy](CODE_SIGNING_POLICY.md)
 
@@ -684,7 +701,7 @@ These are independent features:
 - The logo is centered at the top.
 - “About Game Metadata Manager” and “Acknowledgements” are separate side-by-side sections.
 - Avoid vertical scrolling caused only by excess blank space when the content fits.
-- Show the current assembly version (v1.3.0), author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
+- Show the current assembly version (v1.3.1), author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
 - The application title and version must follow the selected UI language.
 
 ## 4. Providers and integration status

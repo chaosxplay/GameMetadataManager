@@ -1,6 +1,6 @@
 # GMM Miximage Generator
 
-**Status:** Core compositor, settings UI, offline batch workflow, and opt-in post-scrape generation implemented; ES-DE verification remains.
+**Status:** Core compositor, settings UI, offline batch workflow, opt-in post-scrape generation, 3D Box / Physical Media assets, and ES-DE media-root export implemented and merged; real ES-DE verification remains.
 
 ## 中文说明
 
@@ -51,13 +51,13 @@ Miximage 是由游戏现有本地媒体合成的一张展示图。GMM 参考 ES-
 | 覆盖已有 Miximage | 否 | 默认跳过已有文件 |
 | 刮削后自动生成 | 否 | 默认关闭；失败不会影响已完成的资料刮削 |
 
-当前已实现本地素材查找、截图必需规则、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出和来源隔离；画布采用透明背景，截图框、盒图、实体介质和 Marquee 的尺寸比例及 Marquee 动态缩放已按 ES-DE 的 Miximage 布局校准。设置界面、当前 ROM 目录离线批量生成、进度显示、取消和结果统计也已接入。相关布局与 Marquee 尺寸算法参考 ES-DE 的 MIT 授权实现，见 `licenses/ES-DE-MiximageGenerator-MIT.txt`。刮削完成后可选择自动生成（默认关闭）；自动生成失败不会影响刮削结果。ES-DE 实机验证仍待完成。
+当前已实现本地素材查找、截图必需规则、3D Box 与 Physical Media 素材支持、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出和来源隔离；画布采用透明背景，截图框、盒图、实体介质和 Marquee 的尺寸比例及 Marquee 动态缩放已按 ES-DE 的 Miximage 布局校准。设置界面、当前 ROM 目录离线批量生成、进度显示、取消和结果统计也已接入。相关布局与 Marquee 尺寸算法参考 ES-DE 的 MIT 授权实现，见 `licenses/ES-DE-MiximageGenerator-MIT.txt`。刮削完成后可选择自动生成（默认关闭）；自动生成失败不会影响刮削结果。ES-DE 实机验证仍待完成。
 
 ### 后续阶段
 
-1. 完成核心合成算法、设置持久化、批量生成和取消流程的自动化测试。
-2. 在用户启用时接入正常刮削流程；不得因 Miximage 生成失败而中断或回滚已成功的资料刮削。
-3. 完成 Windows 构建，并在 ES-DE 中验证真实输出效果。
+1. 在真实 ES-DE 环境中验证生成图像、ROM 子目录映射及 `downloaded_media/<system>/miximages/` 导出结果。
+2. 持续回归自动化测试，特别关注来源隔离、缺失素材、同名 ROM 子目录、覆盖策略和刮削失败隔离。
+3. 不得因 Miximage 生成或导出失败而中断或回滚已成功的资料刮削。
 
 ## English
 
@@ -89,6 +89,6 @@ The first phase is fully offline. It does not scrape, make network requests, mod
 
 ### Follow-up phases
 
-1. Complete automated tests for the compositor, persisted settings, batch generation, and cancellation.
-2. Add opt-in generation after normal scraping. A Miximage failure must never interrupt or roll back successful metadata scraping.
-3. Complete Windows builds and verify the output in ES-DE with real media.
+1. Verify generated images, ROM-subdirectory mapping, and export into `downloaded_media/<system>/miximages/` in a real ES-DE environment.
+2. Continue regression testing, especially provider isolation, missing assets, same-named ROMs in subdirectories, overwrite policy, and failure isolation from scraping.
+3. Miximage generation or export failures must never interrupt or roll back successful metadata scraping.

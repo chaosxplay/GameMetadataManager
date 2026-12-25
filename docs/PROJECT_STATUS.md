@@ -1,0 +1,109 @@
+# GMM Project Status
+
+**Project:** Game Metadata Manager (GMM)  
+**Repository:** https://github.com/chaosxplay/GameMetadataManager  
+**Snapshot date:** 2026-12-25  
+**Stable release:** [v1.3.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)
+
+## 简体中文
+
+### 1. 当前状态
+
+| 项目 | 当前状态 |
+|---|---|
+| 最新稳定版本 | v1.3.1，已发布 |
+| 当前开发版本 | v1.4.0 |
+| v1.4.0 核心目标 | Miximages |
+| GMM 2.0 | 多游戏前端 / 系统支持，长期规划，暂不提前开发 |
+| 当前默认前端 | ES-DE |
+| 自动化测试 | 已集成到解决方案和 Windows CI |
+
+本状态快照以 2026-12-25 的 GitHub 主分支、发行记录、已合并 PR 和项目近期确认的需求为依据。后续状态变化应同步更新本文件和相关专题文档。
+
+### 2. v1.3.1 稳定版本
+
+v1.3.1 已正式发布。该维护版本修复资料刮削页面连续视频预览播放失效、离开页面后仍播放的问题，并精简正常播放日志。发行包为 Windows x64 self-contained ZIP，附带 SHA-256 校验文件和 Sigstore keyless 签名证明。
+
+### 3. v1.4.0 — Miximages
+
+**已实现并合并：**
+
+- 本地 Miximage 合成服务和设置界面。
+- 以游戏截图为必需素材；没有可读取截图时不生成。
+- 支持 Marquee、3D Box、2D 封面回退和 Physical Media 等可选素材。
+- ScreenScraper 与 LaunchBox 已增加 3D Box / Physical Media 素材支持（具体可用类别以来源实际提供为准）。
+- 素材目录名与 ES-DE 保持一致：`3dboxes`、`physicalmedia`。
+- 离线批量生成、进度、取消和结果统计。
+- 用户可选在正常刮削后自动生成；该选项默认关闭。
+- 自动生成失败不得中断、回滚或覆盖已成功完成的资料刮削结果。
+- 支持导出到用户指定的 ES-DE `downloaded_media` 根目录，并保留平台及 ROM 相对目录结构。
+- 输出默认 PNG 1280×960；支持 640×480、1280×960、1920×1440。
+- 默认不覆盖已存在的 Miximage；使用安全的临时文件和原子替换策略。
+- 各资料来源的素材和输出保持隔离，不跨来源借用素材。
+
+**仍需完成：**
+
+- 在真实 ES-DE 环境中验证最终图像构图、显示效果、导出目录和 ROM 子目录映射。
+- 对实际用户媒体组合、缺失素材、同名 ROM 子目录和已有文件策略继续进行回归验证。
+
+详细规则见 [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md)。
+
+### 4. 已确认的地区版本优先级规则
+
+来源设置中的地区/版本优先级保持来源独立。新增“欧洲”选项，默认插入“美国”之后、“其他”之前。读取旧版设置时必须兼容，不得因新增地区选项而重置用户已有配置。
+
+### 5. 当前刮削工作流原则
+
+- 正常批量或单个刮削全程不中断，不暂停等待用户人工选择。
+- 没有唯一可信自动匹配结果时跳过该游戏，不创建待处理任务，也不弹出人工候选窗口。
+- 未刮削到或对结果不满意的游戏，由用户通过独立的“模糊搜索”功能手工处理。
+- 旧的“两阶段刮削”方案已废弃，不得重新作为当前路线图或实现目标。
+- 不同资料来源的 metadata、media、translation 和 gamelist 保持独立。
+
+### 6. GMM 2.0 — 多前端支持
+
+GMM 2.0 已确认为长期目标，但当前 v1.x 仍以 ES-DE 为目标，暂不提前启动多前端适配开发。
+
+规划中的首批目标为 ES-DE（持续兼容）、RetroBat、Batocera、RetroPie、Recalbox。后续再评估 LaunchBox、Pegasus、Daijisho 等。每个前端必须依据正式规范和实机验证，不得仅因支持 `gamelist.xml` 就宣称兼容。
+
+### 7. 自动化测试
+
+自动化测试项目位于 `tests/GameMetadataManager.Tests`，使用 xUnit，目标框架为 .NET 8 Windows，并纳入 `GameMetadataManager.sln`。Windows CI 在构建前执行本地化验证、自动化测试和覆盖率收集。
+
+测试运行方法、覆盖范围和手工验证边界见 [TESTING.md](TESTING.md)。
+
+### 8. 历史聊天的使用原则
+
+GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”“推进两阶段刮削”“两段刮削机制”“MAME文件作用解释”“了解hfsdb”“SteamGridDB API申请”等专题聊天用于追溯需求来源和设计过程。
+
+历史内容必须按以下优先级解释：
+
+1. 当前代码、自动化测试和实际运行结果。
+2. 最新合并的 PR、正式发行说明和项目文档。
+3. 用户最近明确确认的产品规则。
+4. 较早的聊天讨论和未实施提案。
+
+旧方案若已被明确废弃，只保留历史背景，不得作为当前实现依据。
+
+## English
+
+### Current snapshot
+
+- Stable release: v1.3.1.
+- Current development target: v1.4.0 Miximages.
+- GMM 2.0 multi-frontend support is a long-term goal; v1.x remains ES-DE-oriented.
+- Automated tests are part of the solution and Windows CI.
+
+### Miximages
+
+The compositor, settings UI, offline batch generation, opt-in post-scrape generation, 3D Box / Physical Media assets, and export to an ES-DE media root are implemented and merged. Asset folders use ES-DE-compatible names `3dboxes` and `physicalmedia`. Real ES-DE verification remains.
+
+### Confirmed product rules
+
+- Europe is inserted after USA and before Other in the region/version priority defaults. Existing user settings must remain compatible.
+- Normal scraping is uninterrupted. Ambiguous or unmatched games are skipped and can be handled separately through fuzzy search.
+- The former two-stage scraping proposal is deprecated.
+- Metadata, media, translations, and game lists remain isolated by provider.
+- Miximage failures must not interrupt or roll back successful scraping.
+
+See [ROADMAP.md](ROADMAP.md), [DEVELOPMENT.md](DEVELOPMENT.md), [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md), and [TESTING.md](TESTING.md) for detailed requirements and implementation notes.
