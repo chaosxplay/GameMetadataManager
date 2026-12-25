@@ -108,10 +108,7 @@ public sealed partial class MainForm
                 settings,
                 GetScrapePlatformId,
                 (game, scrapeResult, systemId, currentSettings) =>
-                {
-                    ApplyScreenScraperResult(game, scrapeResult, systemId, currentSettings);
-                    successfullyMatchedGames.Add(game);
-                },
+                    ApplyScreenScraperResult(game, scrapeResult, systemId, currentSettings),
                 (index, total, gameName) =>
                     _statusLabel.Text = UiText.Format("MainForm_Message_062", index, total, gameName),
                 (index, total) =>
@@ -232,7 +229,10 @@ public sealed partial class MainForm
                 settings,
                 GetScrapePlatformId,
                 (game, scrapeResult, systemId, currentSettings) =>
-                    ApplyScreenScraperResult(game, scrapeResult, systemId, currentSettings),
+                {
+                    ApplyScreenScraperResult(game, scrapeResult, systemId, currentSettings);
+                    successfullyMatchedGames.Add(game);
+                },
                 (current, total, gameName) =>
                 {
                     if (!IsDisposed && IsHandleCreated)
