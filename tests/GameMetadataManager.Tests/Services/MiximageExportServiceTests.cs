@@ -69,7 +69,7 @@ public sealed class MiximageExportServiceTests
         Directory.CreateDirectory(mediaRoot);
         await File.WriteAllBytesAsync(source, [1, 2, 3]);
 
-        var result = await _service.ExportAsync(source, mediaRoot, "arcade", "..\\..\\escape", overwriteExisting: false);
+        var result = await _service.ExportAsync(source, mediaRoot, "arcade", Path.Combine("..", "..", "escape"), overwriteExisting: false);
 
         Assert.Equal(MiximageExportStatus.Failed, result.Status);
         Assert.False(File.Exists(Path.Combine(temp.Path, "escape", "source.png")));
