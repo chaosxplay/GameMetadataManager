@@ -13,6 +13,20 @@ public sealed partial class MainForm
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+
+        // Checked ROM entries are the selection authority on the Game Selection page.
+        var selectedGames = _romFilesList.CheckedItems.Cast<ListViewItem>()
+            .Select(item => item.Tag as GameMetadata)
+            .Where(game => game is not null)
+            .Cast<GameMetadata>()
+            .Distinct()
+            .ToList();
+        if (selectedGames.Count == 0)
+        {
+            ShowMessage(this, UiText.Get("Miximage_SelectGames"), UiText.Get("Miximage_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
         if (_selectedScrapeCancellation is { IsCancellationRequested: false })
         {
             ShowMessage(this, UiText.Get("Miximage_ScrapeInProgress"), UiText.Get("Miximage_Title"),
@@ -27,16 +41,16 @@ public sealed partial class MainForm
 
         settings.Miximage = dialog.Options;
         await _settingsStore.SaveAsync(settings);
-        await GenerateMiximagesForCurrentGamesAsync(settings.Miximage);
+        await GenerateMiximagesForCurrentGamesAsync(settings.Miximage, selectedGames);
     }
 
     private async Task GenerateMiximagesForCurrentGamesAsync(
         MiximageOptions options,
-        IReadOnlyList<GameMetadata>? gamesToProcess = null,
+        IReadOnlyList<GameMetadata> gamesToProcess,
         string? providerOverride = null,
         bool showSummary = true)
     {
-        var games = (gamesToProcess ?? _games).ToArray();
+        var games = gamesToProcess.ToArray();
         if (games.Length == 0) return;
 
         var provider = providerOverride ?? _scrapeProviderBox.SelectedItem?.ToString();
@@ -54,9 +68,6 @@ public sealed partial class MainForm
         var skipped = 0;
         var missingScreenshot = 0;
         var failed = 0;
-        var exported = 0;
-        var exportSkipped = 0;
-        var exportFailed = 0;
         var cancelled = false;
 
         try
@@ -103,29 +114,6 @@ public sealed partial class MainForm
                             break;
                     }
 
-                    if (options.ExportToEsDeMediaRoot &&
-                        result.Status is MiximageGenerationStatus.Generated or MiximageGenerationStatus.SkippedExisting)
-                    {
-                        var exportResult = await _miximageExportService.ExportAsync(
-                            result.OutputPath, options.EsDeMediaRoot, platformFolder,
-                            relativeDirectory, options.OverwriteExisting, cancellation.Token);
-                        switch (exportResult.Status)
-                        {
-                            case MiximageExportStatus.Exported:
-                            case MiximageExportStatus.AlreadyInDestination:
-                                exported++;
-                                Log(UiText.Format("Miximage_LogExported", game.Name, exportResult.DestinationPath));
-                                break;
-                            case MiximageExportStatus.SkippedExisting:
-                                exportSkipped++;
-                                Log(UiText.Format("Miximage_LogExportSkipped", game.Name, exportResult.DestinationPath));
-                                break;
-                            default:
-                                exportFailed++;
-                                Log(UiText.Format("Miximage_LogExportFailed", game.Name, exportResult.Message));
-                                break;
-                        }
-                    }
                 }
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
@@ -154,7 +142,7 @@ public sealed partial class MainForm
 
         var summary = UiText.Format(
             cancelled ? "Miximage_Cancelled" : "Miximage_Summary",
-            generated, skipped, missingScreenshot, failed, exported, exportSkipped, exportFailed);
+            generated, skipped, missingScreenshot, failed);
         if (IsDisposed) return;
         Log(summary);
         _statusLabel.Text = summary;

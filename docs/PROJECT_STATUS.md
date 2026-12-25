@@ -30,20 +30,19 @@ v1.3.1 已正式发布。该维护版本修复资料刮削页面连续视频预�
 
 - 本地 Miximage 合成服务和设置界面。
 - 以游戏截图为必需素材；没有可读取截图时不生成。
-- 支持 Marquee、3D Box、2D 封面回退和 Physical Media 等可选素材。
+- 支持 Wheels、3D Box、2D 封面回退和 Physical Media 等可选素材。
 - ScreenScraper 与 LaunchBox 已增加 3D Box / Physical Media 素材支持（具体可用类别以来源实际提供为准）。
-- 素材目录名与 ES-DE 保持一致：`3dboxes`、`physicalmedia`。
-- 离线批量生成、进度、取消和结果统计。
+- 素材目录名与 ES-DE 保持一致：`wheels`、`3dboxes`、`physicalmedia`。
+- 仅对勾选游戏进行离线批量生成，并提供进度、取消和结果统计。
 - 用户可选在正常刮削后自动生成；该选项默认关闭。
 - 自动生成失败不得中断、回滚或覆盖已成功完成的资料刮削结果。
-- 支持导出到用户指定的 ES-DE `downloaded_media` 根目录，并保留平台及 ROM 相对目录结构。
 - 输出默认 PNG 1280×960；支持 640×480、1280×960、1920×1440。
 - 默认不覆盖已存在的 Miximage；使用安全的临时文件和原子替换策略。
 - 各资料来源的素材和输出保持隔离，不跨来源借用素材。
 
 **仍需完成：**
 
-- 在真实 ES-DE 环境中验证最终图像构图、显示效果、导出目录和 ROM 子目录映射。
+- 在真实 ES-DE 环境中验证最终图像构图、显示效果和 ROM 子目录映射。
 - 对实际用户媒体组合、缺失素材、同名 ROM 子目录和已有文件策略继续进行回归验证。
 
 详细规则见 [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md)。
@@ -96,7 +95,7 @@ GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”
 
 ### Miximages
 
-The compositor, settings UI, offline batch generation, opt-in post-scrape generation, 3D Box / Physical Media assets, and export to an ES-DE media root are implemented and merged. Asset folders use ES-DE-compatible names `3dboxes` and `physicalmedia`. Real ES-DE verification remains.
+The compositor, settings UI, selected-game generation, opt-in post-scrape generation, Wheels, 3D Box, and Physical Media assets are implemented and merged. Asset folders use ES-DE-compatible names `wheels`, `3dboxes`, and `physicalmedia`. Real ES-DE verification remains.
 
 ### Confirmed product rules
 
