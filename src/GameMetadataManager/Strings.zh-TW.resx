@@ -1526,7 +1526,7 @@ Content-Type：{1}
   <data name="Miximage_Cancel" xml:space="preserve"><value>取消 Miximage</value></data>
   <data name="Miximage_Title" xml:space="preserve"><value>Miximage 產生器</value></data>
   <data name="Miximage_Settings" xml:space="preserve"><value>產生設定</value></data>
-  <data name="Miximage_Assets" xml:space="preserve"><value>素材選項</value></data>
+  <data name="Miximage_Assets" xml:space="preserve"><value>素材與產生選項</value></data>
   <data name="Miximage_Resolution" xml:space="preserve"><value>輸出解析度</value></data>
   <data name="Miximage_HorizontalFit" xml:space="preserve"><value>橫向截圖適配</value></data>
   <data name="Miximage_VerticalFit" xml:space="preserve"><value>縱向截圖適配</value></data>
