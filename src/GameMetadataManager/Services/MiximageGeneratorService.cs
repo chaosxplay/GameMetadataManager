@@ -185,9 +185,12 @@ public sealed class MiximageGeneratorService
                     "The gameplay screenshot could not be decoded.");
 
             using var marquee = options.IncludeMarquee ? LoadBitmap(assets.MarqueePath) : null;
-            using var box = options.IncludeBox
-                ? LoadBitmap(FirstExisting(assets.Box3DPath, options.UseCoverFallback ? assets.CoverPath : null))
+            using var box3d = options.IncludeBox ? LoadBitmap(assets.Box3DPath) : null;
+            using var cover = options.IncludeBox && options.UseCoverFallback && box3d is null
+                ? LoadBitmap(assets.CoverPath)
                 : null;
+            var usingThreeDimensionalBox = box3d is not null;
+            var box = box3d ?? cover;
             using var physical = options.IncludePhysicalMedia ? LoadBitmap(assets.PhysicalMediaPath) : null;
 
             var scale = options.Width / 1280f;
@@ -223,6 +226,7 @@ public sealed class MiximageGeneratorService
                 }
 
                 Rectangle? boxDestination = null;
+                Rectangle? boxDestination = null;
                 if (box is not null)
                 {
                     using var trimmedBox = TrimTransparentPadding(box);
@@ -230,8 +234,7 @@ public sealed class MiximageGeneratorService
                         trimmedBox.RotateFlip(RotateFlipType.Rotate90FlipNone);
 
                     var (targetWidth, targetHeight, coverWidth) = GetBoxDimensions(options.BoxSize, scale);
-                    var isThreeDimensional = ReferenceEquals(box, LoadBitmap(assets.Box3DPath));
-                    var maxWidth = isThreeDimensional ? targetWidth : coverWidth;
+                    var maxWidth = usingThreeDimensionalBox ? targetWidth : coverWidth;
                     var bounds = FitBounds(trimmedBox.Size,
                         new Size((int)Math.Round(maxWidth), (int)Math.Round(targetHeight)));
                     var boxRect = new Rectangle(
@@ -293,7 +296,9 @@ public sealed class MiximageGeneratorService
             ? options.HorizontalScreenshotFit : options.VerticalScreenshotFit;
         var ratio = prepared.Width / (float)prepared.Height;
         var targetRatio = target.Width / (float)target.Height;
-        var maxAspect = options.UseHighAspectThreshold ? 1.6f : 1.375f;\n        var minAspect = options.UseHighAspectThreshold ? 1.05f : 1.275f;\n        var thresholdExceeded = ratio > maxAspect || ratio < minAspect;
+        var maxAspect = options.UseHighAspectThreshold ? 1.6f : 1.375f;
+        var minAspect = options.UseHighAspectThreshold ? 1.05f : 1.275f;
+        var thresholdExceeded = ratio > maxAspect || ratio < minAspect;
         if (!thresholdExceeded) fit = MiximageScreenshotFit.Stretch;
 
         var destination = fit switch
