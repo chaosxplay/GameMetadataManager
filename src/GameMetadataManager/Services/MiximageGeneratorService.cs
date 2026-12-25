@@ -236,7 +236,7 @@ public sealed class MiximageGeneratorService
                     var (targetWidth, targetHeight, coverWidth) = GetBoxDimensions(options.BoxSize, scale);
                     var maxWidth = usingThreeDimensionalBox ? targetWidth : coverWidth;
                     var bounds = FitBounds(trimmedBox.Size,
-                        new Size((int)Math.Round(maxWidth), (int)Math.Round(targetHeight)));
+                        new Size(maxWidth, targetHeight));
                     var boxRect = new Rectangle(
                         (int)Math.Round(8 * scale),
                         options.Height - bounds.Height - (int)Math.Round(8 * scale),
@@ -249,7 +249,7 @@ public sealed class MiximageGeneratorService
                 {
                     var (targetWidth, targetHeight) = GetPhysicalDimensions(options.PhysicalMediaSize, scale);
                     var physicalBounds = FitBounds(physical.Size,
-                        new Size((int)Math.Round(targetWidth), (int)Math.Round(targetHeight)));
+                        new Size(targetWidth, targetHeight));
                     var boxRight = boxDestination?.Right ?? (int)Math.Round(8 * scale);
                     var physicalRect = new Rectangle(
                         boxRight + (int)Math.Round(16 * scale),
