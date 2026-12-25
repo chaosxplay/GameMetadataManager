@@ -23,7 +23,7 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 
 GMM v1.4.0 的核心开发目标是实现**混合图像（Miximages）功能**。
 
-核心合成服务、设置界面、勾选游戏的离线批量生成及可选的刮削后自动生成均已实现并合并。自动生成功能默认关闭，生成失败不会影响已完成的资料刮削。3D Box 与 Physical Media 已纳入素材体系；对应来源素材目录使用 ES-DE 一致的 `3dboxes` 和 `physicalmedia`。来源地区版本优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。当前剩余工作是完成真实 ES-DE 环境验证及持续回归。详细设计见 [GMM Miximage Generator](MIXIMAGE_GENERATOR.md)。
+核心合成服务、设置界面、勾选游戏的离线批量生成及可选的刮削后自动生成均已实现并合并。自动生成功能默认关闭，生成失败不会影响已完成的资料刮削。3D Box 与 Physical Media 已纳入素材体系；对应来源素材目录使用 ES-DE 一致的 `wheels`、`3dboxes` 和 `physicalmedia`。来源地区版本优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。当前剩余工作是完成真实 ES-DE 环境验证及持续回归。详细设计见 [GMM Miximage Generator](MIXIMAGE_GENERATOR.md)。
 
 ## GMM 2.0 — 多游戏前端与系统支持
 
@@ -165,7 +165,7 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 
 The primary development goal for **GMM v1.4.0** is to implement **Miximages**.
 
-The local compositor, settings UI, generation for checked games, and opt-in post-scrape generation have been implemented and merged. Automatic generation is disabled by default and its failures are isolated from completed scraping. 3D Box and Physical Media assets are supported; their provider folders use the ES-DE-compatible names `3dboxes` and `physicalmedia`. The region/version priority list adds Europe after USA and before Other, while preserving compatibility with older settings. Remaining work is real-environment verification in ES-DE and ongoing regression testing. See [GMM Miximage Generator](MIXIMAGE_GENERATOR.md) for details.
+The local compositor, settings UI, generation for checked games, and opt-in post-scrape generation have been implemented and merged. Automatic generation is disabled by default and its failures are isolated from completed scraping. 3D Box and Physical Media assets are supported; their provider folders use the ES-DE-compatible names `wheels`, `3dboxes`, and `physicalmedia`. The region/version priority list adds Europe after USA and before Other, while preserving compatibility with older settings. Remaining work is real-environment verification in ES-DE and ongoing regression testing. See [GMM Miximage Generator](MIXIMAGE_GENERATOR.md) for details.
 
 ## GMM 2.0 — Multi-Frontend and System Support
 
