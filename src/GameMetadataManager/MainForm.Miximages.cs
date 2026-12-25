@@ -30,12 +30,16 @@ public sealed partial class MainForm
         await GenerateMiximagesForCurrentGamesAsync(settings.Miximage);
     }
 
-    private async Task GenerateMiximagesForCurrentGamesAsync(MiximageOptions options)
+    private async Task GenerateMiximagesForCurrentGamesAsync(
+        MiximageOptions options,
+        IReadOnlyList<GameMetadata>? gamesToProcess = null,
+        string? providerOverride = null,
+        bool showSummary = true)
     {
-        var games = _games.ToArray();
+        var games = (gamesToProcess ?? _games).ToArray();
         if (games.Length == 0) return;
 
-        var provider = _scrapeProviderBox.SelectedItem?.ToString();
+        var provider = providerOverride ?? _scrapeProviderBox.SelectedItem?.ToString();
         if (string.IsNullOrWhiteSpace(provider)) provider = "ScreenScraper";
 
         using var cancellation = new CancellationTokenSource();
@@ -130,11 +134,33 @@ public sealed partial class MainForm
         if (IsDisposed) return;
         Log(summary);
         _statusLabel.Text = summary;
-        ShowMessage(this, summary, UiText.Get("Miximage_Title"),
-            MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (showSummary)
+            ShowMessage(this, summary, UiText.Get("Miximage_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
 
         if (_romFilesList.SelectedItems.Count > 0 &&
             _romFilesList.SelectedItems[0].Tag is GameMetadata selectedGame)
             RefreshScrapeResultPreview(selectedGame);
     }
+    private async Task TryGenerateMiximagesAfterScrapeAsync(
+        IReadOnlyList<GameMetadata> games, int successfulCount, string provider)
+    {
+        if (successfulCount <= 0 || games.Count == 0 || IsDisposed) return;
+
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            if (!settings.Miximage.GenerateAfterScrape) return;
+
+            Log(UiText.Format("Miximage_AutoStarted", games.Count));
+            await GenerateMiximagesForCurrentGamesAsync(
+                settings.Miximage, games, providerOverride: provider, showSummary: false);
+        }
+        catch (Exception ex)
+        {
+            // Miximage generation is optional and must never change the scrape result.
+            Log(UiText.Format("Miximage_AutoFailed", ex.Message));
+        }
+    }
+
 }
