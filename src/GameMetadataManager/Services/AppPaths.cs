@@ -75,7 +75,7 @@ public static class AppPaths
         {
             "image" or "cover" or "covers" => "covers",
             "box3d" or "3dboxes" => "3dboxes",
-            "physicalmedia" => "physicalmedia",
+            "physicalmedia" => "physicalmedia",\n            "miximage" or "miximages" => "miximages",
             "screenshot" or "screenshots" => "screenshots",
             "titlescreen" or "titlescreens" => "titlescreens",
             "wheel" or "wheels" => "wheels",
