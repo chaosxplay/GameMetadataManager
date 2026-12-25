@@ -468,10 +468,10 @@ public sealed partial class MainForm
                     var overwriteExisting = _manualReviewSelections.ContainsKey(
                         BuildManualReviewKey(game.Id, provider));
                     ApplyExternalProviderResult(game, provider, result, settings, overwriteExisting);
+                    successfulGames.Add(game);
                     await _mediaDownloadService.DownloadExternalProviderMediaAsync(
                         game, provider, result.MediaUrls, settings, mediaHttp,
                         token, overwriteExisting);
-                    successfulGames.Add(game);
                 },
                 (game, current, total) =>
                     _statusLabel.Text = UiText.Format(
@@ -513,7 +513,7 @@ public sealed partial class MainForm
         else
             ShowMessage(this, summary, UiText.Format("ExternalScrape_Title", provider),
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
-        if (succeeded > 0)
+        if (successfulGames.Count > 0)
             await TryGenerateMiximagesAfterScrapeAsync(successfulGames, provider);
     }
 
