@@ -14,7 +14,7 @@ This is the single roadmap for GMM. It separates the next planned release from t
 | 版本 | 核心目标 | 状态 |
 |---|---|---|
 | v1.3.0 | 当前稳定版本 | 已发布 |
-| **v1.4.0** | **混合图像（Miximages）** | 规划中 |
+| **v1.4.0** | **混合图像（Miximages）** | 开发中 |
 | **2.0** | **多游戏前端 / 系统支持** | 长期规划 |
 
 ## v1.4.0 — 混合图像（Miximages）
@@ -158,7 +158,7 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 | Version | Primary goal | Status |
 |---|---|---|
 | v1.3.0 | Current stable release | Released |
-| **v1.4.0** | **Miximages** | Planned |
+| **v1.4.0** | **Miximages** | In development |
 | **2.0** | **Multi-frontend and system support** | Long-term plan |
 
 ## v1.4.0 — Miximages
