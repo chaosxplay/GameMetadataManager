@@ -20,6 +20,6 @@ internal static class WebView2VideoScript
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(mediaUri);
         var serializedUri = JsonSerializer.Serialize(mediaUri);
-        return $"(()=>{{const v=document.getElementById('movie');v.pause();v.src={serializedUri};v.load();v.play().catch(e=>{{const b=document.getElementById('error');b.textContent='Playback failed: '+e.message;b.style.display='block';}});}})()";
+        return $"(()=>{{const v=document.getElementById('movie');const b=document.getElementById('error');v.pause();v.removeAttribute('src');v.load();b.textContent='';b.style.display='none';v.src={serializedUri};v.load();v.play().catch(e=>{{b.textContent='Playback failed: '+e.message;b.style.display='block';}});}})()";
     }
 }
