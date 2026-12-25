@@ -13,12 +13,14 @@ namespace GameMetadataManager.Services;
 /// </summary>
 public sealed class LaunchBoxClient : IDisposable
 {
+    private readonly AppSettings _settings;
     private readonly string _configuredDatabasePath;
     private string? _resolvedDatabasePath;
     private static readonly SemaphoreSlim DatabaseInitializationGate = new(1, 1);
 
     public LaunchBoxClient(AppSettings settings)
     {
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _configuredDatabasePath = settings.ApiCredentials.TryGetValue("LaunchBox.DatabasePath", out var path)
             ? path.Trim() : "";
         if (!string.IsNullOrWhiteSpace(_configuredDatabasePath) && !File.Exists(_configuredDatabasePath))
