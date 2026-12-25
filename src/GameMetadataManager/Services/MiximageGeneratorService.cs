@@ -309,7 +309,8 @@ public sealed class MiximageGeneratorService
             : target;
 
         using var clip = graphics.SaveScope();
-        graphics.SetClip(target);
+        using var clipPath = RoundedRectangle(target, Math.Max(4, options.Width / 160));
+        graphics.SetClip(clipPath);
         if (fit == MiximageScreenshotFit.Crop)
         {
             var scale = Math.Max(target.Width / (float)prepared.Width, target.Height / (float)prepared.Height);
