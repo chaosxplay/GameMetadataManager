@@ -7,6 +7,8 @@
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
+**项目资料 / Project docs:** [当前状态](PROJECT_STATUS.md) · [开发路线图](ROADMAP.md) · [自动化测试](TESTING.md) · [架构](ARCHITECTURE.md) · [Miximages](MIXIMAGE_GENERATOR.md)
+
 > 本文整理了 GMM 早期“GMM开发”、GMM1～GMM21 及相关专题聊天中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR、v1.3.1 发行包和自动化测试为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码和测试结果不一致，以当前代码和可复现测试结果为准。
 >
 > This document consolidates important requirements and design decisions from the early “GMM Development” conversation, GMM1–GMM21, and related topic-specific conversations. Implementation status is checked against the current main branch, merged pull requests, the v1.3.1 release, and automated tests. Historical discussion is not proof that a feature shipped; current code and reproducible test results take precedence.
@@ -29,6 +31,10 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 6. 使用本地 RomNameCN 数据，或通过 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 
 **v1.3.1 已正式发布。** 该维护版本修复资料刮削页面连续视频预览播放失效及切换页面后仍播放的问题，并精简正常播放日志。当前主分支已进入 v1.4.0 的 Miximages 开发阶段；核心合成、设置、批量生成、刮削后可选自动生成和 ES-DE 媒体目录导出已实现并合并，剩余重点是实际 ES-DE 环境验证及持续回归。发行包为 Windows x64 self-contained ZIP，用户无需单独安装 .NET Runtime。
+
+### 早期专题聊天索引
+
+除 GMM1～GMM21 连续开发记录外，项目历史还包括以下专题讨论：启动画面与应用图标、两阶段刮削提案及其后续废弃、MAME 辅助资料文件、HFSDB 资料来源调研、SteamGridDB API 申请。它们用于追溯需求和技术背景；当前有效规则以本文件“当前项目状态”、路线图和代码实现为准。
 
 ### 当前项目状态（2026-12-25）
 
