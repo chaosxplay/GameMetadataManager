@@ -171,25 +171,15 @@ public sealed class MiximageGeneratorForm : Form
         checks.Controls.Add(_generateAfterScrape, 0, 4);
         assetGroup.Controls.Add(checks);
 
-        // Use explicit columns so the visual order is independent of FlowLayoutPanel
-        // flow direction and RightToLeft layout behavior.
-        var buttons = new TableLayoutPanel
+        var buttons = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill,
-            ColumnCount = 3,
-            RowCount = 1,
-            Padding = new Padding(0, 8, 0, 0),
-            RightToLeft = RightToLeft.No
+            Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false, Padding = new Padding(0, 8, 0, 0)
         };
-        buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 142));
-        buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 142));
-        buttons.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var save = new Button
         {
             Text = UiText.Get("Miximage_Start"),
-            Width = 130, Height = 34, Anchor = AnchorStyles.Right,
-            Margin = new Padding(0, 0, 6, 0)
+            Width = 130, Height = 34, Margin = new Padding(6, 0, 0, 0)
         };
         save.Click += (_, _) =>
         {
@@ -199,11 +189,10 @@ public sealed class MiximageGeneratorForm : Form
         var cancel = new Button
         {
             Text = UiText.Get("Miximage_DialogCancel"), DialogResult = DialogResult.Cancel,
-            Width = 130, Height = 34, Anchor = AnchorStyles.Right,
-            Margin = new Padding(0, 0, 6, 0)
+            Width = 110, Height = 34, Margin = new Padding(6, 0, 0, 0)
         };
-        buttons.Controls.Add(save, 1, 0);
-        buttons.Controls.Add(cancel, 2, 0);
+        buttons.Controls.Add(save);
+        buttons.Controls.Add(cancel);
 
         root.Controls.Add(settingsGroup, 0, 0);
         root.Controls.Add(assetGroup, 0, 1);
