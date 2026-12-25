@@ -264,8 +264,10 @@ public sealed partial class MainForm
                 ForeColor = Color.White, BackColor = Color.Black,
                 Cursor = Cursors.Hand
             };
+            // The overlay fills the host and its Click event bubbles to the host.
+            // Registering both handlers starts playback twice; the second call sees
+            // the same active video and toggles it back to paused immediately.
             playOverlay.Click += async (_, _) => await PlayVideoAsync(path, videoHost, playOverlay);
-            videoHost.Click += async (_, _) => await PlayVideoAsync(path, videoHost, playOverlay);
             videoHost.Controls.Add(playOverlay);
             preview.Controls.Add(videoHost);
         }
