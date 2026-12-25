@@ -31,7 +31,7 @@ public sealed class MiximageExportServiceTests
     public async Task ExportAsync_SkipsExistingDestinationWhenOverwriteIsDisabled()
     {
         using var temp = new TemporaryDirectory();
-        var source = Path.Combine(temp.Path, "source.png");
+        var source = Path.Combine(temp.Path, "Game.png");
         var mediaRoot = Path.Combine(temp.Path, "downloaded_media");
         var destination = Path.Combine(mediaRoot, "arcade", "miximages", "Game.png");
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
@@ -48,7 +48,7 @@ public sealed class MiximageExportServiceTests
     public async Task ExportAsync_OverwritesExistingDestinationWhenEnabled()
     {
         using var temp = new TemporaryDirectory();
-        var source = Path.Combine(temp.Path, "source.png");
+        var source = Path.Combine(temp.Path, "Game.png");
         var mediaRoot = Path.Combine(temp.Path, "downloaded_media");
         var destination = Path.Combine(mediaRoot, "arcade", "miximages", "Game.png");
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
@@ -65,7 +65,7 @@ public sealed class MiximageExportServiceTests
     public async Task ExportAsync_RejectsRomRelativePathTraversal()
     {
         using var temp = new TemporaryDirectory();
-        var source = Path.Combine(temp.Path, "source.png");
+        var source = Path.Combine(temp.Path, "Game.png");
         var mediaRoot = Path.Combine(temp.Path, "downloaded_media");
         Directory.CreateDirectory(mediaRoot);
         await File.WriteAllBytesAsync(source, [1, 2, 3]);
@@ -80,7 +80,7 @@ public sealed class MiximageExportServiceTests
     public async Task ExportAsync_RejectsPlatformFolderTraversal()
     {
         using var temp = new TemporaryDirectory();
-        var source = Path.Combine(temp.Path, "source.png");
+        var source = Path.Combine(temp.Path, "Game.png");
         var mediaRoot = Path.Combine(temp.Path, "downloaded_media");
         Directory.CreateDirectory(mediaRoot);
         await File.WriteAllBytesAsync(source, [1, 2, 3]);
@@ -94,7 +94,7 @@ public sealed class MiximageExportServiceTests
     public async Task ExportAsync_RequiresAnExistingMediaRoot()
     {
         using var temp = new TemporaryDirectory();
-        var source = Path.Combine(temp.Path, "source.png");
+        var source = Path.Combine(temp.Path, "Game.png");
         await File.WriteAllBytesAsync(source, [1, 2, 3]);
 
         var result = await _service.ExportAsync(
