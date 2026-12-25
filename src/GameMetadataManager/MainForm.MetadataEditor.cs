@@ -23,7 +23,7 @@ public sealed partial class MainForm
         {
             var field = fields[i];
             editor.RowStyles.Add(new RowStyle(SizeType.Absolute, field.Height));
-            var fieldLabel = new Label { Text = field.Label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Microsoft YaHei UI", 10.5F, FontStyle.Regular), ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0) };
+            var fieldLabel = new Label { Text = field.Label, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleRight, Font = new Font("Microsoft YaHei UI", 10.5F, FontStyle.Regular), ForeColor = Color.FromArgb(51, 65, 85), Padding = new Padding(2, 0, 4, 0) };
             _metadataLabels[field.Property] = fieldLabel;
             editor.Controls.Add(fieldLabel, 0, i);
             var input = new TextBox { Dock = DockStyle.Fill, Multiline = field.Multiline, WordWrap = true, AcceptsReturn = field.Multiline, ScrollBars = field.Property == nameof(GameMetadata.Description) ? ScrollBars.Vertical : ScrollBars.None, Font = new Font("Microsoft YaHei UI", 11F), Margin = field.Property == nameof(GameMetadata.Name) ? new Padding(3, 2, 3, 2) : new Padding(3, 5, 3, 5), BorderStyle = BorderStyle.FixedSingle };
