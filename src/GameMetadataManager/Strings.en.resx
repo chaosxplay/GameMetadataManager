@@ -7,8 +7,8 @@
   <data name="AppTitle" xml:space="preserve"><value>Game Metadata Manager</value></data>
   <data name="Nav_GameScrape" xml:space="preserve"><value>Metadata Scraping</value></data>
   <data name="Nav_GameList" xml:space="preserve"><value>Metadata Editor</value></data>
-  <data name="Nav_Localization" xml:space="preserve"><value>Description Translation</value></data>
-  <data name="Nav_Sources" xml:space="preserve"><value>Metadata Sources</value></data>
+  <data name="Nav_Localization" xml:space="preserve"><value>Metadata Translation</value></data>
+  <data name="Nav_Sources" xml:space="preserve"><value>Source Settings</value></data>
   <data name="Nav_OtherSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="Nav_About" xml:space="preserve"><value>About</value></data>
   <data name="Page_About_Description" xml:space="preserve"><value>About GMM, its author, license, and acknowledgements to third-party metadata providers.</value></data>
@@ -612,7 +612,7 @@ Would you like to update and save this platform's gamelist.xml now?
   <data name="Legacy_0543" xml:space="preserve"><value>Stop Scraping</value></data>
   <data name="Legacy_0544" xml:space="preserve"><value>Stopping scraping…</value></data>
   <data name="Legacy_0545" xml:space="preserve"><value>Current Workspace</value></data>
-  <data name="Legacy_0546" xml:space="preserve"><value>Description Translation</value></data>
+  <data name="Legacy_0546" xml:space="preserve"><value>Metadata Translation</value></data>
   <data name="Legacy_0547" xml:space="preserve"><value>Game Platform:</value></data>
   <data name="Legacy_0548" xml:space="preserve"><value>Chinese Region Utilities</value></data>
   <data name="Legacy_0549" xml:space="preserve"><value>Target Language:</value></data>
@@ -622,7 +622,7 @@ Would you like to update and save this platform's gamelist.xml now?
   <data name="Legacy_0553" xml:space="preserve"><value>Translate Game Descriptions</value></data>
   <data name="Legacy_0554" xml:space="preserve"><value>Stop Translation</value></data>
   <data name="Legacy_0555" xml:space="preserve"><value>Stopping translation…</value></data>
-  <data name="Legacy_0556" xml:space="preserve"><value>Metadata Sources</value></data>
+  <data name="Legacy_0556" xml:space="preserve"><value>Source Settings</value></data>
   <data name="Legacy_0557" xml:space="preserve"><value>(Unverified)</value></data>
   <data name="Legacy_0558" xml:space="preserve"><value>Scraping Sources</value></data>
   <data name="Legacy_0559" xml:space="preserve"><value>Save Source Settings</value></data>
