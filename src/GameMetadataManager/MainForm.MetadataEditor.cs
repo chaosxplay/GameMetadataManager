@@ -157,6 +157,25 @@ public sealed partial class MainForm
                 descriptionRow.Controls.Add(searchButton, 1, 0);
                 editor.Controls.Add(descriptionRow, 1, i);
             }
+            else if (field.Property is nameof(GameMetadata.Developer)
+                or nameof(GameMetadata.Publisher)
+                or nameof(GameMetadata.ReleaseDate)
+                or nameof(GameMetadata.Genre)
+                or nameof(GameMetadata.RatingStars))
+            {
+                // Keep these single-line editors aligned with the Name editor:
+                // reserve the same right-side action column so both edges match.
+                var alignedRow = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
+                    Margin = new Padding(3, 5, 3, 5), Padding = Padding.Empty
+                };
+                alignedRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                alignedRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 136));
+                alignedRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+                alignedRow.Controls.Add(input, 0, 0);
+                editor.Controls.Add(alignedRow, 1, i);
+            }
             else
             {
                 editor.Controls.Add(input, 1, i);
