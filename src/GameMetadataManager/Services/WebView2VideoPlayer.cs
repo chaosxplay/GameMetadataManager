@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -38,10 +39,18 @@ internal sealed class WebView2VideoPlayer : UserControl
                 const hint=document.getElementById('hint');
                 const errorBox=document.getElementById('error');
                 const showError=message=>{errorBox.textContent=message;errorBox.style.display='block';};
+                const report=(eventName,extra={})=>{
+                  try{chrome.webview.postMessage(JSON.stringify({event:eventName,
+                    errorCode:movie.error?movie.error.code:null,
+                    errorMessage:movie.error?movie.error.message:null,
+                    readyState:movie.readyState,networkState:movie.networkState,
+                    paused:movie.paused,ended:movie.ended,currentSrc:movie.currentSrc,...extra}));}
+                  catch(_){}
+                };
                 document.getElementById('stage').addEventListener('click',async()=>{
                   if(movie.paused){
-                    try{await movie.play();}
-                    catch(e){const mediaError=movie.error;
+                    try{await movie.play();report('playing-request-resolved');}
+                    catch(e){report('play-rejected',{message:e.message});const mediaError=movie.error;
                       showError('Playback failed: '+e.message+
                       '\nMedia error code: '+(mediaError?mediaError.code:'none')+
                       '\ncanPlayType(video/mp4): '+movie.canPlayType('video/mp4')+
@@ -51,10 +60,13 @@ internal sealed class WebView2VideoPlayer : UserControl
                       '\nsource: '+movie.currentSrc);}
                   }else{movie.pause();}
                 });
+                for(const eventName of ['loadstart','loadedmetadata','canplay','playing','pause','waiting','stalled','ended'])
+                  movie.addEventListener(eventName,()=>report(eventName));
                 movie.addEventListener('pause',()=>hint.style.display='block');
                 movie.addEventListener('playing',()=>{hint.style.display='none';errorBox.style.display='none';});
                 movie.addEventListener('ended',()=>hint.style.display='block');
                 movie.addEventListener('error',()=>{
+                  report('media-error');
                   const e=movie.error;
                   showError('Video decode/load error'+(e?' (code '+e.code+
                     (e.message?': '+e.message:'')+')':'')+
@@ -105,6 +117,22 @@ internal sealed class WebView2VideoPlayer : UserControl
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.IsZoomControlEnabled = false;
         core.Settings.AreDevToolsEnabled = false;
+        core.WebMessageReceived += (_, args) =>
+        {
+            try
+            {
+                var message = args.TryGetWebMessageAsString();
+                using var document = JsonDocument.Parse(message);
+                var root = document.RootElement;
+                var eventName = root.TryGetProperty("event", out var eventValue)
+                    ? eventValue.GetString() : "unknown";
+                DiagnosticMessage?.Invoke($"WebView2 media event: {eventName}; {message}");
+            }
+            catch (Exception ex)
+            {
+                DiagnosticMessage?.Invoke("WebView2 media diagnostic could not be parsed: " + ex.Message);
+            }
+        };
         core.WebResourceResponseReceived += (_, args) =>
         {
             if (Uri.TryCreate(args.Request.Uri, UriKind.Absolute, out var requestUri) &&
