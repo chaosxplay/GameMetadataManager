@@ -7,8 +7,8 @@
   <data name="AppTitle" xml:space="preserve"><value>游戏资料管理器 - Game Metadata Manager</value></data>
   <data name="Nav_GameScrape" xml:space="preserve"><value>资料刮削</value></data>
   <data name="Nav_GameList" xml:space="preserve"><value>资料编辑</value></data>
-  <data name="Nav_Localization" xml:space="preserve"><value>简介翻译</value></data>
-  <data name="Nav_Sources" xml:space="preserve"><value>资料来源</value></data>
+  <data name="Nav_Localization" xml:space="preserve"><value>资料翻译</value></data>
+  <data name="Nav_Sources" xml:space="preserve"><value>来源设置</value></data>
   <data name="Nav_OtherSettings" xml:space="preserve"><value>其他设置</value></data>
   <data name="Nav_About" xml:space="preserve"><value>关于</value></data>
   <data name="Page_About_Description" xml:space="preserve"><value>查看 GMM 的功能简介、作者、版权许可及第三方资料来源致谢。</value></data>
@@ -612,7 +612,7 @@
   <data name="Legacy_0543" xml:space="preserve"><value>终止刮削</value></data>
   <data name="Legacy_0544" xml:space="preserve"><value>正在终止刮削…</value></data>
   <data name="Legacy_0545" xml:space="preserve"><value>当前工作集</value></data>
-  <data name="Legacy_0546" xml:space="preserve"><value>简介翻译</value></data>
+  <data name="Legacy_0546" xml:space="preserve"><value>资料翻译</value></data>
   <data name="Legacy_0547" xml:space="preserve"><value>游戏平台：</value></data>
   <data name="Legacy_0548" xml:space="preserve"><value>中文区辅助功能</value></data>
   <data name="Legacy_0549" xml:space="preserve"><value>翻译目标语言：</value></data>
@@ -622,7 +622,7 @@
   <data name="Legacy_0553" xml:space="preserve"><value>翻译游戏简介</value></data>
   <data name="Legacy_0554" xml:space="preserve"><value>终止翻译</value></data>
   <data name="Legacy_0555" xml:space="preserve"><value>正在终止翻译…</value></data>
-  <data name="Legacy_0556" xml:space="preserve"><value>资料来源</value></data>
+  <data name="Legacy_0556" xml:space="preserve"><value>来源设置</value></data>
   <data name="Legacy_0557" xml:space="preserve"><value>（未验证）</value></data>
   <data name="Legacy_0558" xml:space="preserve"><value>刮削来源</value></data>
   <data name="Legacy_0559" xml:space="preserve"><value>保存来源设置</value></data>
