@@ -95,6 +95,13 @@ public sealed partial class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9F);
         BuildInterface();
+        // Keep the shared WebView2 control inside the live form handle tree when it is
+        // not attached to a video card. An unattached parking panel can destroy the
+        // WebView2 child HWND during reparenting and leave the cached CoreWebView2 stale.
+        Controls.Add(_videoPlayerParkingHost);
+        _videoPlayerParkingHost.Location = new Point(0, 0);
+        _videoPlayerParkingHost.Size = new Size(1, 1);
+        _videoPlayerParkingHost.SendToBack();
         // A restored/maximized form can finish its child layout after the panel's
         // SizeChanged event. Queue a second pass once the form resize message settles.
         Resize += (_, _) => QueueScrapePreviewRelayout();
