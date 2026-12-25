@@ -40,8 +40,9 @@ public sealed class WebView2VideoScriptTests
         Assert.Equal(mediaUri, JsonSerializer.Deserialize<string>(serializedUri));
         Assert.DoesNotContain("</script>", serializedUri);
         Assert.Contains("v.pause();", script);
-        Assert.Contains("v.load();", script);
-        Assert.Contains("v.play().catch", script);
+        Assert.Contains("v.removeAttribute('src');v.load();", script);
+        Assert.Contains("v.src=", script);
+        Assert.Contains("v.load();v.play().catch", script);
     }
 
     [Fact]
