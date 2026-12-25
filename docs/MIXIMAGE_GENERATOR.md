@@ -26,6 +26,8 @@ Miximage 是由游戏现有本地媒体合成的一张展示图。GMM 参考 ES-
 - 输出目录：每个平台、每个资料来源独立的 `GameData/<platform>/<provider>/miximages/`。
 - 保留 ROM 相对目录。例如 ROM 位于 `cps1/GameB.zip`，输出位于 `miximages/cps1/GameB.png`。
 - 输出文件使用 ROM basename，不添加媒体类别后缀。
+- GMM 为保持资料来源隔离，将输出保存在对应来源的 `GameData/<platform>/<provider>/miximages/`。
+- ES-DE 本身使用 `<mediaRoot>/<system>/miximages/`。要在 ES-DE 中使用某个来源生成的结果，将该来源的 `miximages` 目录内容复制到 ES-DE 对应系统的 `miximages` 目录；ROM 子目录结构保持一致。
 - 写入采用同目录临时文件再原子替换；默认不覆盖已有 Miximage。
 
 ### 合成选项
@@ -81,6 +83,8 @@ The first phase is fully offline. It does not scrape, make network requests, mod
 - Output is isolated under `GameData/<platform>/<provider>/miximages/`.
 - ROM-relative subdirectories are preserved.
 - The output filename uses the ROM basename without a media-category suffix.
+- To preserve provider isolation, GMM stores output under `GameData/<platform>/<provider>/miximages/`.
+- ES-DE expects `<mediaRoot>/<system>/miximages/`. To use GMM-generated artwork in ES-DE, copy the selected provider's `miximages` directory contents into the corresponding ES-DE system's `miximages` directory; ROM-relative subdirectories remain unchanged.
 - Files are written to a temporary sibling file and atomically replaced. Existing Miximages are skipped by default.
 
 ### Follow-up phases
