@@ -66,13 +66,13 @@ public sealed partial class MainForm
                     if (string.IsNullOrWhiteSpace(platformId))
                         platformId = ResolvePlatformId(_platformBox.Text) ?? _directoryScrapePlatformId;
                     if (string.IsNullOrWhiteSpace(platformId))
-                        throw new InvalidOperationException("Could not determine the game's platform.");
+                        throw new InvalidOperationException(UiText.Get("Miximage_InvalidGamePath"));
                     var platformFolder = GetGameDataFolderName(platformId);
                     var romFileName = string.IsNullOrWhiteSpace(game.FileName)
                         ? Path.GetFileName(game.RomPath)
                         : game.FileName;
                     if (string.IsNullOrWhiteSpace(romFileName))
-                        throw new InvalidOperationException("The game's ROM filename is empty.");
+                        throw new InvalidOperationException(UiText.Get("Miximage_InvalidGamePath"));
                     var relativeDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder);
 
                     var result = await _miximageGeneratorService.GenerateForGameAsync(
