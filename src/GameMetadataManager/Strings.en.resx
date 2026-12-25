@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>Game Metadata Manager</value></data>
   <data name="Nav_GameScrape" xml:space="preserve"><value>Metadata Scraping</value></data>
-  <data name="Nav_GameList" xml:space="preserve"><value>Game List</value></data>
+  <data name="Nav_GameList" xml:space="preserve"><value>Metadata Editor</value></data>
   <data name="Nav_Localization" xml:space="preserve"><value>Description Translation</value></data>
   <data name="Nav_Sources" xml:space="preserve"><value>Metadata Sources</value></data>
   <data name="Nav_OtherSettings" xml:space="preserve"><value>Settings</value></data>
