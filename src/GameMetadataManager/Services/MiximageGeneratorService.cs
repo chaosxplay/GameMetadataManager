@@ -222,6 +222,7 @@ public sealed class MiximageGeneratorService
                     DrawOverlay(graphics, marquee, marqueeTarget, scale);
                 }
 
+                Rectangle? boxDestination = null;
                 if (box is not null)
                 {
                     using var trimmedBox = TrimTransparentPadding(box);
@@ -238,6 +239,7 @@ public sealed class MiximageGeneratorService
                         options.Height - bounds.Height - (int)Math.Round(8 * scale),
                         bounds.Width, bounds.Height);
                     DrawOverlay(graphics, trimmedBox, boxRect, scale);
+                    boxDestination = boxRect;
                 }
 
                 if (physical is not null)
@@ -245,8 +247,7 @@ public sealed class MiximageGeneratorService
                     var (targetWidth, targetHeight) = GetPhysicalDimensions(options.PhysicalMediaSize, scale);
                     var physicalBounds = FitBounds(physical.Size,
                         new Size((int)Math.Round(targetWidth), (int)Math.Round(targetHeight)));
-                    var boxRight = box is null ? (int)Math.Round(8 * scale) :
-                        (int)Math.Round(8 * scale) + GetBoxDimensions(options.BoxSize, scale).Width;
+                    var boxRight = boxDestination?.Right ?? (int)Math.Round(8 * scale);
                     var physicalRect = new Rectangle(
                         boxRight + (int)Math.Round(16 * scale),
                         options.Height - physicalBounds.Height - (int)Math.Round(8 * scale),
