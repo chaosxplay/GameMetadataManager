@@ -39,6 +39,8 @@ internal sealed class MediaSelectionForm : Form
         var labels = new Dictionary<string, string>
         {
             ["image"] = "MediaSelection_Category_Image",
+            ["box3d"] = "SourceCategory_Box3D",
+            ["physicalmedia"] = "SourceCategory_PhysicalMedia",
             ["screenshot"] = "MediaSelection_Category_Screenshot",
             ["titlescreen"] = "MediaSelection_Category_Titlescreen",
             ["wheel"] = "MediaSelection_Category_Wheel",
@@ -52,7 +54,7 @@ internal sealed class MediaSelectionForm : Form
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var media in ScreenScraperMediaDefinition.All)
             _mediaList.Items.Add(media, selected is null
-                ? media.Key is "image" or "screenshot" or "titlescreen"
+                ? media.Key is "image" or "box3d" or "physicalmedia" or "screenshot" or "titlescreen"
                 : selected.Contains(media.Key));
 
         _mediaList.Format += (_, e) =>

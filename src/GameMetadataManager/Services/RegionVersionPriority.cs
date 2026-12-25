@@ -7,7 +7,7 @@ namespace GameMetadataManager.Services;
 public static class RegionVersionPriority
 {
     public static readonly string[] DefaultOrder =
-        ["mainland", "taiwan", "japan", "world", "usa", "other"];
+        ["mainland", "taiwan", "japan", "world", "usa", "europe", "other"];
 
     public static IReadOnlyList<string> GetOrder(AppSettings settings, string provider)
     {
@@ -17,8 +17,19 @@ public static class RegionVersionPriority
 
         var result = saved.Where(DefaultOrder.Contains).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         foreach (var item in DefaultOrder)
-            if (!result.Contains(item, StringComparer.OrdinalIgnoreCase))
-                result.Add(item);
+        {
+            if (result.Contains(item, StringComparer.OrdinalIgnoreCase)) continue;
+            // Older saved preferences predate Europe; insert it before Other
+            // without disturbing the user's existing custom ordering.
+            if (item.Equals("europe", StringComparison.OrdinalIgnoreCase))
+            {
+                var otherIndex = result.FindIndex(value =>
+                    value.Equals("other", StringComparison.OrdinalIgnoreCase));
+                if (otherIndex >= 0) result.Insert(otherIndex, item);
+                else result.Add(item);
+            }
+            else result.Add(item);
+        }
         return result;
     }
 
@@ -47,8 +58,11 @@ public static class RegionVersionPriority
         if (value is "WOR" or "WORLD" or "WORLDWIDE" or "GLOBAL" or "WW")
             return "world";
 
-        if (value is "US" or "USA" or "U.S." or "UNITED STATES" or "AMERICA")
+        if (value is "US" or "USA" or "U.S." or "UNITED STATES" or "AMERICA" or "NORTH AMERICA")
             return "usa";
+
+        if (value is "EU" or "EUR" or "EUROPE" or "EUROPEAN UNION" or "EUROPE (EU)")
+            return "europe";
 
         return "other";
     }

@@ -18,6 +18,18 @@ public sealed class SourceProviderCatalogTests
     }
 
     [Fact]
+    public void MiximageAssets_AreAvailableFromScreenScraperAndLaunchBox()
+    {
+        foreach (var provider in new[] { "ScreenScraper", "LaunchBox" })
+        {
+            var categories = SourceProviderCatalog.Find(provider)!.Categories
+                .Select(category => category.Key).ToArray();
+            Assert.Contains("box3d", categories);
+            Assert.Contains("physicalmedia", categories);
+        }
+    }
+
+    [Fact]
     public void All_ContainsUniqueProviderNamesAndCategoryKeys()
     {
         Assert.Equal(

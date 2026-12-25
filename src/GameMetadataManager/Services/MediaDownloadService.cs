@@ -32,7 +32,7 @@ public sealed class MediaDownloadService
 
         var selectedKeys = settings.SourceMediaCategories.TryGetValue("ScreenScraper", out var savedCategories)
             ? savedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase)
-            : new HashSet<string>(["image", "screenshot", "titlescreen"], StringComparer.OrdinalIgnoreCase);
+            : new HashSet<string>(["image", "box3d", "physicalmedia", "screenshot", "titlescreen"], StringComparer.OrdinalIgnoreCase);
         var mediaItems = ScreenScraperMediaDefinition.All
             .Where(media => selectedKeys.Contains(media.Key))
             .ToArray();
@@ -111,7 +111,9 @@ public sealed class MediaDownloadService
     {
         var selected = settings.SourceMediaCategories.TryGetValue(provider, out var saved)
             ? saved.ToHashSet(StringComparer.OrdinalIgnoreCase)
-            : new HashSet<string>(["image", "screenshot"], StringComparer.OrdinalIgnoreCase);
+            : new HashSet<string>(provider.Equals("LaunchBox", StringComparison.OrdinalIgnoreCase)
+                ? new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart" }
+                : new[] { "image", "screenshot"}, StringComparer.OrdinalIgnoreCase);
         if (selected.Contains("cover")) selected.Add("image");
         var fileBaseName = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);

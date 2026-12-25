@@ -74,6 +74,8 @@ public static class AppPaths
         mediaKey.ToLowerInvariant() switch
         {
             "image" or "cover" or "covers" => "covers",
+            "box3d" or "3dboxes" => "3dboxes",
+            "physicalmedia" => "physicalmedia",
             "screenshot" or "screenshots" => "screenshots",
             "titlescreen" or "titlescreens" => "titlescreens",
             "wheel" or "wheels" => "wheels",

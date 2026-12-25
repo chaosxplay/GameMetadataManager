@@ -1091,6 +1091,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceCategory_Grid" xml:space="preserve"><value>Grid cover</value></data>
   <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero background</value></data>
   <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon</value></data>
+  <data name="SourceCategory_Box3D" xml:space="preserve"><value>3D box</value></data>
+  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>Physical media (cartridge / disc)</value></data>
   <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>Covers a wide range of retro gaming platforms. Identifies games primarily by ROM hash and provides metadata and various media assets.</value></data>
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>A community-maintained multi-platform game database. Searches by game title and platform and provides basic metadata, covers, screenshots, and other common media.</value></data>
   <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>A large community game database covering consoles, handhelds, and PC games. Downloads the official XML data package and builds a local index for matching.</value></data>
@@ -1459,6 +1461,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Region_Japan" xml:space="preserve"><value>Japan</value></data>
   <data name="SourceSettings_Region_World" xml:space="preserve"><value>World</value></data>
   <data name="SourceSettings_Region_USA" xml:space="preserve"><value>USA</value></data>
+  <data name="SourceSettings_Region_Europe" xml:space="preserve"><value>Europe</value></data>
   <data name="SourceSettings_Region_Other" xml:space="preserve"><value>Other</value></data>
   <data name="ProviderGamelist_NoMetadata" xml:space="preserve"><value>The {0} source did not return any game metadata, so no gamelist.xml will be created in that provider's folder.</value></data>
   <data name="PlatformCategory_Arcade" xml:space="preserve"><value>Arcade Platforms</value></data>

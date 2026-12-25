@@ -9,7 +9,7 @@ namespace GameMetadataManager.Services;
 public sealed class MediaDiscoveryService
 {
     private static readonly HashSet<string> MediaFolders = new(
-        ["covers", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals"],
+        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals"],
         StringComparer.OrdinalIgnoreCase);
 
     private readonly Func<GameMetadata, string?> _platformIdResolver;
@@ -179,7 +179,8 @@ public sealed class MediaDiscoveryService
         }
         return folder switch
         {
-            "covers" => "cover", "screenshots" => "screenshot", "titlescreens" => "titlescreen",
+            "covers" => "cover", "3dboxes" => "box3d", "physicalmedia" => "physicalmedia",
+            "screenshots" => "screenshot", "titlescreens" => "titlescreen",
             "wheels" => "wheel", "marquees" => "marquee", "fanart" => "fanart",
             "bezels" => Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-4-3", StringComparison.OrdinalIgnoreCase) ? "bezel-4-3" :
                 Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-16-9", StringComparison.OrdinalIgnoreCase) ? "bezel-16-9" : "bezel",

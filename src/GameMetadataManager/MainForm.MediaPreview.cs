@@ -298,7 +298,10 @@ public sealed partial class MainForm
 
     private static string GetMediaDisplayName(string key) => UiText.Normalize(key.ToLowerInvariant() switch
     {
-        "image" or "cover" => UiText.Get("Legacy_0172"), "screenshot" => UiText.Get("Legacy_0622"),
+        "image" or "cover" => UiText.Get("Legacy_0172"),
+        "box3d" => UiText.Get("SourceCategory_Box3D"),
+        "physicalmedia" => UiText.Get("SourceCategory_PhysicalMedia"),
+        "screenshot" => UiText.Get("Legacy_0622"),
         "titlescreen" or "title" => UiText.Get("Legacy_0623"), "wheel" or "logo" => UiText.Get("Legacy_0730"),
         "fanart" or "background" => UiText.Get("Legacy_0447"), "video" or "mixvideo" => UiText.Get("Legacy_0448"),
         "manual" or "game_manual" => UiText.Get("Legacy_0174"),

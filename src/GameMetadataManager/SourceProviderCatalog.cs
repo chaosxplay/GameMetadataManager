@@ -17,7 +17,8 @@ internal static class SourceProviderCatalog
     [
         new("ScreenScraper", true, "", "SourceProvider_ScreenScraper", [
             C("metadata", "SourceCategory_Metadata"),
-            C("image", "SourceCategory_Image"), C("screenshot", "SourceCategory_Screenshot"), C("titlescreen", "SourceCategory_Titlescreen"),
+            C("image", "SourceCategory_Image"), C("box3d", "SourceCategory_Box3D"), C("physicalmedia", "SourceCategory_PhysicalMedia"),
+            C("screenshot", "SourceCategory_Screenshot"), C("titlescreen", "SourceCategory_Titlescreen"),
             C("wheel", "SourceCategory_Wheel"), C("marquee", "SourceCategory_Marquee"), C("fanart", "SourceCategory_Fanart"), C("bezel", "SourceCategory_Bezel"),
             C("video", "SourceCategory_Video"), C("manual", "SourceCategory_Manual")
         ]),
@@ -28,7 +29,8 @@ internal static class SourceProviderCatalog
         ]),
         new("LaunchBox", true, "", "SourceProvider_LaunchBox", [
             C("metadata", "SourceCategory_MetadataPlayers"),
-            C("image", "SourceCategory_Image"), C("screenshot", "SourceCategory_Screenshot"), C("titlescreen", "SourceCategory_Titlescreen"),
+            C("image", "SourceCategory_Image"), C("box3d", "SourceCategory_Box3D"), C("physicalmedia", "SourceCategory_PhysicalMedia"),
+            C("screenshot", "SourceCategory_Screenshot"), C("titlescreen", "SourceCategory_Titlescreen"),
             C("wheel", "SourceCategory_Logo"), C("fanart", "SourceCategory_Fanart"), C("marquee", "SourceCategory_Banner")
         ]),
         new("ArcadeDB", true, "", "SourceProvider_ArcadeDB", [

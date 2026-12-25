@@ -17,6 +17,10 @@ public sealed class RegionVersionPriorityTests
     [InlineData("Worldwide", "world")]
     [InlineData("US", "usa")]
     [InlineData("United States", "usa")]
+    [InlineData("North America", "usa")]
+    [InlineData("EU", "europe")]
+    [InlineData("EUR", "europe")]
+    [InlineData("Europe", "europe")]
     [InlineData("", "other")]
     [InlineData(null, "other")]
     [InlineData("Unknown Region", "other")]
@@ -44,8 +48,20 @@ public sealed class RegionVersionPriorityTests
         var order = RegionVersionPriority.GetOrder(settings, "ScreenScraper");
 
         Assert.Equal(
-            ["japan", "usa", "mainland", "taiwan", "world", "other"],
+            ["japan", "usa", "mainland", "taiwan", "world", "europe", "other"],
             order);
+    }
+
+    [Fact]
+    public void GetOrder_InsertsEuropeBeforeOtherForLegacySavedPreferences()
+    {
+        var settings = new AppSettings();
+        settings.SourceRegionPriorities["ScreenScraper"] =
+            ["mainland", "taiwan", "japan", "world", "usa", "other"];
+
+        Assert.Equal(
+            ["mainland", "taiwan", "japan", "world", "usa", "europe", "other"],
+            RegionVersionPriority.GetOrder(settings, "ScreenScraper"));
     }
 
     [Fact]
@@ -74,7 +90,7 @@ public sealed class RegionVersionPriorityTests
         Assert.Equal(0, RegionVersionPriority.GetRank(settings, "ScreenScraper", "USA"));
         Assert.Equal(1, RegionVersionPriority.GetRank(settings, "ScreenScraper", "JP"));
         Assert.Equal(5, RegionVersionPriority.GetRank(settings, "ScreenScraper", "Europe"));
-        Assert.Equal(5, RegionVersionPriority.GetRank(settings, "ScreenScraper", null));
+        Assert.Equal(6, RegionVersionPriority.GetRank(settings, "ScreenScraper", null));
     }
 
     [Fact]
