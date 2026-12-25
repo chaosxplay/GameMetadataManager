@@ -21,6 +21,7 @@ public sealed class MiximageGeneratorForm : Form
     private readonly CheckBox _removePillarboxes = CreateCheckBox("Miximage_RemovePillarboxes");
     private readonly CheckBox _rotateHorizontalBoxes = CreateCheckBox("Miximage_RotateHorizontalBoxes");
     private readonly CheckBox _overwrite = CreateCheckBox("Miximage_Overwrite");
+    private readonly CheckBox _generateAfterScrape = CreateCheckBox("Miximage_AfterScrape");
 
     public MiximageOptions Options => new()
     {
@@ -42,7 +43,8 @@ public sealed class MiximageGeneratorForm : Form
         RemoveLetterboxes = _removeLetterboxes.Checked,
         RemovePillarboxes = _removePillarboxes.Checked,
         RotateHorizontalBoxes = _rotateHorizontalBoxes.Checked,
-        OverwriteExisting = _overwrite.Checked
+        OverwriteExisting = _overwrite.Checked,
+        GenerateAfterScrape = _generateAfterScrape.Checked
     };
 
     public MiximageGeneratorForm(MiximageOptions? options = null)
@@ -103,6 +105,7 @@ public sealed class MiximageGeneratorForm : Form
         _removePillarboxes.Checked = options.RemovePillarboxes;
         _rotateHorizontalBoxes.Checked = options.RotateHorizontalBoxes;
         _overwrite.Checked = options.OverwriteExisting;
+        _generateAfterScrape.Checked = options.GenerateAfterScrape;
 
         BuildLayout();
     }
@@ -150,12 +153,12 @@ public sealed class MiximageGeneratorForm : Form
         };
         var checks = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4,
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 5,
             Padding = new Padding(6), Font = new Font(Font, FontStyle.Regular)
         };
         checks.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         checks.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (var row = 0; row < 4; row++)
+        for (var row = 0; row < 5; row++)
             checks.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
         checks.Controls.Add(_includeMarquee, 0, 0);
         checks.Controls.Add(_includeBox, 1, 0);
@@ -165,6 +168,7 @@ public sealed class MiximageGeneratorForm : Form
         checks.Controls.Add(_removePillarboxes, 1, 2);
         checks.Controls.Add(_rotateHorizontalBoxes, 0, 3);
         checks.Controls.Add(_overwrite, 1, 3);
+        checks.Controls.Add(_generateAfterScrape, 0, 4);
         assetGroup.Controls.Add(checks);
 
         var buttons = new FlowLayoutPanel
