@@ -13,6 +13,13 @@ public sealed partial class MainForm
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        if (_selectedScrapeCancellation is { IsCancellationRequested: false })
+        {
+            ShowMessage(this, UiText.Get("Miximage_ScrapeInProgress"), UiText.Get("Miximage_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (_miximageGenerationCts is not null) return;
 
         var settings = await _settingsStore.LoadAsync();
         using var dialog = new MiximageGeneratorForm(settings.Miximage);
@@ -34,9 +41,9 @@ public sealed partial class MainForm
         using var cancellation = new CancellationTokenSource();
         _miximageGenerationCts = cancellation;
         if (_cancelMiximageButton is not null) _cancelMiximageButton.Enabled = true;
+        _progressBar.Value = 0;
         _progressBar.Minimum = 0;
         _progressBar.Maximum = Math.Max(1, games.Length);
-        _progressBar.Value = 0;
         _progressBar.Visible = true;
         _statusLabel.Text = UiText.Format("Miximage_Started", games.Length);
         Log(UiText.Format("Miximage_Started", games.Length));
@@ -105,14 +112,18 @@ public sealed partial class MainForm
         finally
         {
             _miximageGenerationCts = null;
-            if (_cancelMiximageButton is not null) _cancelMiximageButton.Enabled = false;
-            _progressBar.Visible = false;
-            _progressBar.Value = 0;
+            if (!IsDisposed)
+            {
+                if (_cancelMiximageButton is not null) _cancelMiximageButton.Enabled = false;
+                _progressBar.Visible = false;
+                _progressBar.Value = 0;
+            }
         }
 
         var summary = UiText.Format(
             cancelled ? "Miximage_Cancelled" : "Miximage_Summary",
             generated, skipped, missingScreenshot, failed);
+        if (IsDisposed) return;
         Log(summary);
         _statusLabel.Text = summary;
         ShowMessage(this, summary, UiText.Get("Miximage_Title"),
