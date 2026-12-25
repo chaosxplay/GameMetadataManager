@@ -1566,4 +1566,5 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Miximage_DisplayName" xml:space="preserve"><value>Miximage</value></data>
   <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>Game scraping is currently running. Wait for it to finish before generating Miximages.</value></data>
   <data name="Miximage_Start" xml:space="preserve"><value>Generate</value></data>
+  <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>Could not determine the game's platform or ROM filename.</value></data>
 </root>
