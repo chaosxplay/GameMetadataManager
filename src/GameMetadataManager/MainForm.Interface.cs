@@ -136,6 +136,9 @@ public sealed partial class MainForm
             }
             else
             {
+                // The shared WebView2 player may still be parented by one of the
+                // preview cards. Detach it before recursively disposing those cards.
+                StopActiveVideoPlayback();
                 CancelScrapePreviewImageLoads();
                 DisposeScrapePreviewControls();
             }
