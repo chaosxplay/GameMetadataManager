@@ -8,6 +8,35 @@ public sealed class MiximageGeneratorServiceTests
 {
     private readonly MiximageGeneratorService _service = new();
 
+    [Theory]
+    [InlineData(640, 480)]
+    [InlineData(1920, 1440)]
+    public async Task GenerateAsync_UsesConfiguredEsDeResolution(int width, int height)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"gmm-miximage-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        var screenshotPath = Path.Combine(directory, "screenshot.png");
+        var outputPath = Path.Combine(directory, "miximage.png");
+
+        try
+        {
+            SaveImage(screenshotPath, 320, 240, Color.DarkSlateBlue);
+            var result = await _service.GenerateAsync(
+                new MiximageAssets(screenshotPath), outputPath,
+                new MiximageOptions { Width = width, Height = height });
+
+            Assert.Equal(MiximageGenerationStatus.Generated, result.Status);
+            using var generated = new Bitmap(outputPath);
+            Assert.Equal(width, generated.Width);
+            Assert.Equal(height, generated.Height);
+            Assert.Equal(0, generated.GetPixel(10, 10).A);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task GenerateAsync_RequiresReadableGameplayScreenshot()
     {
@@ -52,6 +81,11 @@ public sealed class MiximageGeneratorServiceTests
             using var generated = new Bitmap(outputPath);
             Assert.Equal(1280, generated.Width);
             Assert.Equal(960, generated.Height);
+            Assert.Equal(Color.DarkSlateBlue.ToArgb(), generated.GetPixel(680, 480).ToArgb());
+            Assert.Equal(Color.Gold.ToArgb(), generated.GetPixel(960, 96).ToArgb());
+            Assert.Equal(Color.IndianRed.ToArgb(), generated.GetPixel(207, 648).ToArgb());
+            Assert.Equal(Color.SeaGreen.ToArgb(), generated.GetPixel(609, 848).ToArgb());
+            Assert.Equal(0, generated.GetPixel(20, 20).A);
         }
         finally
         {

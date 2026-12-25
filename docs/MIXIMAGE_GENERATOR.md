@@ -26,6 +26,8 @@ Miximage 是由游戏现有本地媒体合成的一张展示图。GMM 参考 ES-
 - 输出目录：每个平台、每个资料来源独立的 `GameData/<platform>/<provider>/miximages/`。
 - 保留 ROM 相对目录。例如 ROM 位于 `cps1/GameB.zip`，输出位于 `miximages/cps1/GameB.png`。
 - 输出文件使用 ROM basename，不添加媒体类别后缀。
+- GMM 为保持资料来源隔离，将输出保存在对应来源的 `GameData/<platform>/<provider>/miximages/`。
+- ES-DE 本身使用 `<mediaRoot>/<system>/miximages/`。要在 ES-DE 中使用某个来源生成的结果，将该来源的 `miximages` 目录内容复制到 ES-DE 对应系统的 `miximages` 目录；ROM 子目录结构保持一致。
 - 写入采用同目录临时文件再原子替换；默认不覆盖已有 Miximage。
 
 ### 合成选项
@@ -49,7 +51,7 @@ Miximage 是由游戏现有本地媒体合成的一张展示图。GMM 参考 ES-
 | 覆盖已有 Miximage | 否 | 默认跳过已有文件 |
 | 刮削后自动生成 | 否 | 默认关闭；失败不会影响已完成的资料刮削 |
 
-当前已实现本地素材查找、截图必需规则、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出和来源隔离；设置界面、当前 ROM 目录离线批量生成、进度显示、取消和结果统计也已接入。刮削完成后可选择自动生成（默认关闭）；自动生成失败不会影响刮削结果。ES-DE 实机验证仍待完成。
+当前已实现本地素材查找、截图必需规则、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出和来源隔离；画布采用透明背景，截图框、盒图、实体介质和 Marquee 的尺寸比例及 Marquee 动态缩放已按 ES-DE 的 Miximage 布局校准。设置界面、当前 ROM 目录离线批量生成、进度显示、取消和结果统计也已接入。相关布局与 Marquee 尺寸算法参考 ES-DE 的 MIT 授权实现，见 `licenses/ES-DE-MiximageGenerator-MIT.txt`。刮削完成后可选择自动生成（默认关闭）；自动生成失败不会影响刮削结果。ES-DE 实机验证仍待完成。
 
 ### 后续阶段
 
@@ -81,6 +83,8 @@ The first phase is fully offline. It does not scrape, make network requests, mod
 - Output is isolated under `GameData/<platform>/<provider>/miximages/`.
 - ROM-relative subdirectories are preserved.
 - The output filename uses the ROM basename without a media-category suffix.
+- To preserve provider isolation, GMM stores output under `GameData/<platform>/<provider>/miximages/`.
+- ES-DE expects `<mediaRoot>/<system>/miximages/`. To use GMM-generated artwork in ES-DE, copy the selected provider's `miximages` directory contents into the corresponding ES-DE system's `miximages` directory; ROM-relative subdirectories remain unchanged.
 - Files are written to a temporary sibling file and atomically replaced. Existing Miximages are skipped by default.
 
 ### Follow-up phases
