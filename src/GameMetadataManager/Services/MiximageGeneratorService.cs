@@ -292,7 +292,7 @@ public sealed class MiximageGeneratorService
             ? options.HorizontalScreenshotFit : options.VerticalScreenshotFit;
         var ratio = prepared.Width / (float)prepared.Height;
         var targetRatio = target.Width / (float)target.Height;
-        var thresholdExceeded = options.Width == 0 || Math.Abs(ratio - targetRatio) > 0.08f;
+        var maxAspect = options.UseHighAspectThreshold ? 1.6f : 1.375f;\n        var minAspect = options.UseHighAspectThreshold ? 1.05f : 1.275f;\n        var thresholdExceeded = ratio > maxAspect || ratio < minAspect;
         if (!thresholdExceeded) fit = MiximageScreenshotFit.Stretch;
 
         var destination = fit switch
