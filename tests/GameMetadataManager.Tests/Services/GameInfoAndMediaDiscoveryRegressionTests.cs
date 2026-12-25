@@ -163,12 +163,16 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         {
             var boxFolder = AppPaths.GetMediaDirectory(platform, "LaunchBox", "box3d", "cps1");
             var mediaFolder = AppPaths.GetMediaDirectory(platform, "LaunchBox", "physicalmedia", "cps1");
+            var miximageFolder = AppPaths.GetMediaDirectory(platform, "LaunchBox", "miximage", "cps1");
             Directory.CreateDirectory(boxFolder);
             Directory.CreateDirectory(mediaFolder);
+            Directory.CreateDirectory(miximageFolder);
             var boxPath = Path.Combine(boxFolder, "Game.png");
             var mediaPath = Path.Combine(mediaFolder, "Game.png");
+            var miximagePath = Path.Combine(miximageFolder, "Game.png");
             await File.WriteAllBytesAsync(boxPath, [1]);
             await File.WriteAllBytesAsync(mediaPath, [2]);
+            await File.WriteAllBytesAsync(miximagePath, [3]);
 
             var game = new GameMetadata
             {
@@ -189,6 +193,9 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
                 Path.GetFullPath(item.Path) == Path.GetFullPath(boxPath));
             Assert.Contains(found, item => item.Key == "physicalmedia" && item.Provider == "LaunchBox" &&
                 Path.GetFullPath(item.Path) == Path.GetFullPath(mediaPath));
+            Assert.Contains(found, item => item.Key == "miximage" && item.Provider == "LaunchBox" &&
+                Path.GetFullPath(item.Path) == Path.GetFullPath(miximagePath));
+            Assert.Equal("miximage", MediaDiscoveryService.InferMediaKey(miximagePath));
         }
         finally
         {
@@ -201,6 +208,8 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("covers/Game.png", "cps1", false)]
     [InlineData("covers/cps1/Game.png", "cps1", true)]
     [InlineData("covers/cps2/Game.png", "cps1", false)]
+    [InlineData("miximages/cps1/Game.png", "cps1", true)]
+    [InlineData("miximages/Game.png", "cps1", false)]
     [InlineData("covers/Game.png", "", true)]
     public void MediaDiscovery_MatchesMediaToExpectedRomSubdirectory(
         string relativeMediaPath, string expectedRomDirectory, bool expected)
