@@ -179,7 +179,7 @@ public sealed class MiximageGeneratorForm : Form
         };
         var cancel = new Button
         {
-            Text = UiText.Get("Button_Cancel"), DialogResult = DialogResult.Cancel,
+            Text = UiText.Get("Miximage_DialogCancel"), DialogResult = DialogResult.Cancel,
             Width = 110, Height = 34, Margin = new Padding(6, 0, 0, 0)
         };
         buttons.Controls.Add(save);
