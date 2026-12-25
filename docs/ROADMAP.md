@@ -21,9 +21,7 @@ This is the single roadmap for GMM. It separates the next planned release from t
 
 GMM v1.4.0 的核心开发目标是实现**混合图像（Miximages）功能**。
 
-该功能将作为 v1.4.0 的主要版本目标进行规划和开发。具体的图像构成、布局方式、可配置项目、生成规则、用户交互、输出格式及自动化测试要求，需在正式开发前进一步梳理并确定。
-
-在需求和设计明确之前，本路线图只记录版本目标，不将尚未确定的行为描述为既定规格，也不代表该功能已经实现。
+核心合成服务、设置界面、当前 ROM 目录的离线批量生成，以及可选的刮削后自动生成均已实现。自动生成功能默认关闭，生成失败不会影响已完成的资料刮削。当前剩余工作是进一步验证触发点和失败隔离，并在 ES-DE 中验证真实输出。详细设计见 [GMM Miximage Generator](MIXIMAGE_GENERATOR.md)。
 
 ## GMM 2.0 — 多游戏前端与系统支持
 
@@ -165,9 +163,7 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 
 The primary development goal for **GMM v1.4.0** is to implement **Miximages**.
 
-The feature is planned as the central goal of the v1.4.0 release. Its exact image composition, layout, configurable options, generation rules, user interaction, output format, and automated test requirements will be specified before implementation.
-
-Until those requirements and the design are agreed upon, this roadmap records only the release goal. It does not define unconfirmed behavior as a specification or imply that the feature has already been implemented.
+The local compositor, settings UI, offline batch generation for the current ROM folder, and opt-in post-scrape generation are implemented. Automatic generation is disabled by default and its failures are isolated from completed scraping. Remaining work is to further verify the trigger points and failure isolation, then validate real output in ES-DE. See [GMM Miximage Generator](MIXIMAGE_GENERATOR.md) for details.
 
 ## GMM 2.0 — Multi-Frontend and System Support
 
