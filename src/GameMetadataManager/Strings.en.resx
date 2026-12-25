@@ -1520,4 +1520,47 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="BaiduLlm_Error_MissingCredentials" xml:space="preserve"><value>Enter the Baidu Translation App ID and LLM Text Translation API Key, then save the settings.</value></data>
   <data name="BaiduLlm_Error_Token" xml:space="preserve"><value>Failed to obtain a Baidu LLM translation access token ({0}): {1}</value></data>
   <data name="BaiduLlm_Error_EmptyToken" xml:space="preserve"><value>Baidu LLM translation returned no valid access token.</value></data>
+  <data name="Miximage_Button" xml:space="preserve"><value>Generate Miximages</value></data>
+  <data name="Miximage_Cancel" xml:space="preserve"><value>Cancel Miximage generation</value></data>
+  <data name="Miximage_Title" xml:space="preserve"><value>Miximage Generator</value></data>
+  <data name="Miximage_Settings" xml:space="preserve"><value>Generation settings</value></data>
+  <data name="Miximage_Assets" xml:space="preserve"><value>Artwork options</value></data>
+  <data name="Miximage_Resolution" xml:space="preserve"><value>Output resolution</value></data>
+  <data name="Miximage_HorizontalFit" xml:space="preserve"><value>Horizontal screenshot fit</value></data>
+  <data name="Miximage_VerticalFit" xml:space="preserve"><value>Vertical screenshot fit</value></data>
+  <data name="Miximage_AspectThreshold" xml:space="preserve"><value>Screenshot aspect threshold</value></data>
+  <data name="Miximage_BlankFill" xml:space="preserve"><value>Blank area fill</value></data>
+  <data name="Miximage_Scaling" xml:space="preserve"><value>Screenshot scaling</value></data>
+  <data name="Miximage_BoxSize" xml:space="preserve"><value>Box size</value></data>
+  <data name="Miximage_PhysicalSize" xml:space="preserve"><value>Physical media size</value></data>
+  <data name="Miximage_IncludeMarquee" xml:space="preserve"><value>Include marquee artwork</value></data>
+  <data name="Miximage_IncludeBox" xml:space="preserve"><value>Include 3D box / cover</value></data>
+  <data name="Miximage_CoverFallback" xml:space="preserve"><value>Use 2D cover when 3D box is missing</value></data>
+  <data name="Miximage_IncludePhysical" xml:space="preserve"><value>Include physical media artwork</value></data>
+  <data name="Miximage_RemoveLetterboxes" xml:space="preserve"><value>Remove horizontal letterboxes</value></data>
+  <data name="Miximage_RemovePillarboxes" xml:space="preserve"><value>Remove vertical pillarboxes</value></data>
+  <data name="Miximage_RotateHorizontalBoxes" xml:space="preserve"><value>Rotate horizontal box artwork</value></data>
+  <data name="Miximage_Overwrite" xml:space="preserve"><value>Overwrite existing Miximages</value></data>
+  <data name="Miximage_Fit_Crop" xml:space="preserve"><value>Crop</value></data>
+  <data name="Miximage_Fit_Contain" xml:space="preserve"><value>Contain</value></data>
+  <data name="Miximage_Fit_Stretch" xml:space="preserve"><value>Stretch</value></data>
+  <data name="Miximage_Threshold_High" xml:space="preserve"><value>High</value></data>
+  <data name="Miximage_Threshold_Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Miximage_Fill_Frame" xml:space="preserve"><value>Sampled frame color</value></data>
+  <data name="Miximage_Fill_Black" xml:space="preserve"><value>Black</value></data>
+  <data name="Miximage_Scaling_Sharp" xml:space="preserve"><value>Sharp (nearest neighbor)</value></data>
+  <data name="Miximage_Scaling_Smooth" xml:space="preserve"><value>Smooth</value></data>
+  <data name="Miximage_Size_Small" xml:space="preserve"><value>Small</value></data>
+  <data name="Miximage_Size_Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Miximage_Size_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Miximage_DialogCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Miximage_NoGames" xml:space="preserve"><value>There are no games to process in the current folder.</value></data>
+  <data name="Miximage_Started" xml:space="preserve"><value>Starting Miximage generation for {0} games.</value></data>
+  <data name="Miximage_Progress" xml:space="preserve"><value>Miximage generation progress: {0}/{1}</value></data>
+  <data name="Miximage_Summary" xml:space="preserve"><value>Miximage generation completed. Generated: {0}; skipped: {1}; missing screenshot: {2}; failed: {3}.</value></data>
+  <data name="Miximage_Cancelled" xml:space="preserve"><value>Miximage generation cancelled. Generated: {0}; skipped: {1}; missing screenshot: {2}; failed: {3}.</value></data>
+  <data name="Miximage_LogGenerated" xml:space="preserve"><value>Generated Miximage for {0}: {1}</value></data>
+  <data name="Miximage_LogSkipped" xml:space="preserve"><value>Skipped existing Miximage for {0}</value></data>
+  <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>No gameplay screenshot; skipped Miximage for {0}</value></data>
+  <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage generation failed for {0}: {1}</value></data>
 </root>
