@@ -59,6 +59,7 @@ public sealed record MiximageOptions
     public bool RemoveLetterboxes { get; init; }
     public bool RemovePillarboxes { get; init; }
     public bool RotateHorizontalBoxes { get; init; }
+    public bool UseHighAspectThreshold { get; init; } = true;
     public bool OverwriteExisting { get; init; }
 }
 
@@ -226,7 +227,6 @@ public sealed class MiximageGeneratorService
                 }
 
                 Rectangle? boxDestination = null;
-                Rectangle? boxDestination = null;
                 if (box is not null)
                 {
                     using var trimmedBox = TrimTransparentPadding(box);
@@ -295,7 +295,6 @@ public sealed class MiximageGeneratorService
         var fit = prepared.Width >= prepared.Height
             ? options.HorizontalScreenshotFit : options.VerticalScreenshotFit;
         var ratio = prepared.Width / (float)prepared.Height;
-        var targetRatio = target.Width / (float)target.Height;
         var maxAspect = options.UseHighAspectThreshold ? 1.6f : 1.375f;
         var minAspect = options.UseHighAspectThreshold ? 1.05f : 1.275f;
         var thresholdExceeded = ratio > maxAspect || ratio < minAspect;
