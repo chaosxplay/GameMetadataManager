@@ -249,6 +249,7 @@ public sealed class SettingsStoreTests
         Assert.NotNull(loaded.Miximage);
         Assert.Equal(1280, loaded.Miximage.Width);
         Assert.Equal(960, loaded.Miximage.Height);
+        Assert.False(loaded.Miximage.GenerateAfterScrape);
     }
 
     [Fact]
