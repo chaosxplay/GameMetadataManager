@@ -45,12 +45,18 @@ public sealed class MiximageExportService
                 return new(MiximageExportStatus.Failed, string.Empty, "The generated Miximage file does not exist.");
             if (string.IsNullOrWhiteSpace(mediaRoot) || !Directory.Exists(mediaRoot))
                 return new(MiximageExportStatus.Failed, string.Empty, "The ES-DE media root directory does not exist.");
-            if (string.IsNullOrWhiteSpace(platformFolder) ||
+            if (string.IsNullOrWhiteSpace(platformFolder) || platformFolder is "." or ".." ||
                 !string.Equals(Path.GetFileName(platformFolder), platformFolder, StringComparison.OrdinalIgnoreCase))
                 return new(MiximageExportStatus.Failed, string.Empty, "The platform folder name is invalid.");
 
             var root = Path.GetFullPath(mediaRoot);
+            var rootPrefix = root.EndsWith(Path.DirectorySeparatorChar)
+                ? root
+                : root + Path.DirectorySeparatorChar;
             var miximagesRoot = Path.GetFullPath(Path.Combine(root, platformFolder, "miximages"));
+            if (!miximagesRoot.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+                return new(MiximageExportStatus.Failed, miximagesRoot,
+                    "The platform folder escapes the ES-DE media root.");
             var miximagesPrefix = miximagesRoot.EndsWith(Path.DirectorySeparatorChar)
                 ? miximagesRoot
                 : miximagesRoot + Path.DirectorySeparatorChar;
