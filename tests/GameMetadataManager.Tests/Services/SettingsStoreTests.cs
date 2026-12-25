@@ -30,12 +30,10 @@ public sealed class SettingsStoreTests
                 ScreenshotScaling = MiximageScaling.Smooth,
                 BoxSize = MiximageAssetSize.Large,
                 PhysicalMediaSize = MiximageAssetSize.Small,
-                IncludeMarquee = false,
+                IncludeWheels = false,
                 UseCoverFallback = false,
                 OverwriteExisting = true,
                 GenerateAfterScrape = true,
-                ExportToEsDeMediaRoot = true,
-                EsDeMediaRoot = "D:\\ES-DE\\downloaded_media"
             }
         };
 
@@ -57,12 +55,10 @@ public sealed class SettingsStoreTests
         Assert.Equal(MiximageScaling.Smooth, loaded.Miximage.ScreenshotScaling);
         Assert.Equal(MiximageAssetSize.Large, loaded.Miximage.BoxSize);
         Assert.Equal(MiximageAssetSize.Small, loaded.Miximage.PhysicalMediaSize);
-        Assert.False(loaded.Miximage.IncludeMarquee);
+        Assert.False(loaded.Miximage.IncludeWheels);
         Assert.False(loaded.Miximage.UseCoverFallback);
         Assert.True(loaded.Miximage.OverwriteExisting);
         Assert.True(loaded.Miximage.GenerateAfterScrape);
-        Assert.True(loaded.Miximage.ExportToEsDeMediaRoot);
-        Assert.Equal("D:\\ES-DE\\downloaded_media", loaded.Miximage.EsDeMediaRoot);
         Assert.Empty(loaded.ApiCredentials);
     }
 
@@ -254,8 +250,7 @@ public sealed class SettingsStoreTests
         Assert.Equal(1280, loaded.Miximage.Width);
         Assert.Equal(960, loaded.Miximage.Height);
         Assert.False(loaded.Miximage.GenerateAfterScrape);
-        Assert.False(loaded.Miximage.ExportToEsDeMediaRoot);
-        Assert.Equal(string.Empty, loaded.Miximage.EsDeMediaRoot);
+        Assert.True(loaded.Miximage.IncludeWheels);
     }
 
     [Fact]
