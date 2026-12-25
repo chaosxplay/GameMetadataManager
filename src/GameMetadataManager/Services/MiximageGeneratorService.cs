@@ -62,6 +62,8 @@ public sealed record MiximageOptions
     public bool UseHighAspectThreshold { get; init; } = true;
     public bool OverwriteExisting { get; init; }
     public bool GenerateAfterScrape { get; init; }
+    public bool ExportToEsDeMediaRoot { get; init; }
+    public string EsDeMediaRoot { get; init; } = string.Empty;
 }
 
 /// <summary>
