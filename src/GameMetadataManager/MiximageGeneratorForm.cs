@@ -61,8 +61,8 @@ public sealed class MiximageGeneratorForm : Form
         MinimizeBox = false;
         ShowInTaskbar = false;
         Font = new Font("Microsoft YaHei UI", 9F);
-        ClientSize = new Size(700, 760);
-        MinimumSize = new Size(700, 760);
+        ClientSize = new Size(700, 720);
+        MinimumSize = new Size(700, 720);
 
         _horizontalFit.Items.AddRange(new object[]
         {
@@ -123,10 +123,10 @@ public sealed class MiximageGeneratorForm : Form
             Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 1, RowCount = 4,
             BackColor = Color.FromArgb(248, 249, 251)
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 330));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 300));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
 
         var settingsGroup = new GroupBox
         {
