@@ -1,6 +1,6 @@
 # GMM Miximage Generator
 
-**Status:** Core compositor in development; UI and batch workflow are not yet implemented.
+**Status:** Core compositor, settings UI, and offline batch workflow implemented; scraper integration and ES-DE verification remain.
 
 ## 中文说明
 
@@ -48,15 +48,13 @@ Miximage 是由游戏现有本地媒体合成的一张展示图。GMM 参考 ES-
 | 旋转横向盒图 | 否 | 可选 |
 | 覆盖已有 Miximage | 否 | 默认跳过已有文件 |
 
-当前核心合成器已实现本地素材查找、截图必需规则、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出和来源隔离。界面设置、批量离线生成入口及刮削后的自动触发将在后续阶段实现。
+当前已实现本地素材查找、截图必需规则、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出和来源隔离；设置界面、当前 ROM 目录离线批量生成、进度显示、取消和结果统计也已接入。刮削后的自动触发和 ES-DE 实机验证仍待完成。
 
 ### 后续阶段
 
-1. 完成核心合成算法与边界条件自动化测试。
-2. 增加 Miximage 设置界面和持久化设置。
-3. 增加按平台/来源批量离线生成、覆盖控制、进度和结果统计。
-4. 在用户启用时接入正常刮削流程；不得因 Miximage 生成失败而中断或回滚已成功的资料刮削。
-5. 完成 Windows 构建，并在 ES-DE 中验证真实输出效果。
+1. 完成核心合成算法、设置持久化、批量生成和取消流程的自动化测试。
+2. 在用户启用时接入正常刮削流程；不得因 Miximage 生成失败而中断或回滚已成功的资料刮削。
+3. 完成 Windows 构建，并在 ES-DE 中验证真实输出效果。
 
 ## English
 
@@ -86,8 +84,6 @@ The first phase is fully offline. It does not scrape, make network requests, mod
 
 ### Follow-up phases
 
-1. Complete compositor and edge-case automated tests.
-2. Add a settings UI and persisted preferences.
-3. Add offline batch generation with progress, overwrite control, and result statistics.
-4. Add opt-in generation after normal scraping. A Miximage failure must never interrupt or roll back successful metadata scraping.
-5. Complete Windows builds and verify the output in ES-DE with real media.
+1. Complete automated tests for the compositor, persisted settings, batch generation, and cancellation.
+2. Add opt-in generation after normal scraping. A Miximage failure must never interrupt or roll back successful metadata scraping.
+3. Complete Windows builds and verify the output in ES-DE with real media.
