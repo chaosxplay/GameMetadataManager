@@ -133,7 +133,7 @@ ROMs/
 </game>
 ```
 
-上例中的 `images`、`videos` 目录名及 `-image`、`-marquee`、`-boxart`、`-video` 后缀只是配置示例，不是所有前端的强制标准。ARRM 的价值参考在于它允许用户按媒体类别自定义目录和文件名后缀；GMM 不应把某一组默认后缀写死为通用规范。
+上例中的 `images`、`videos` 目录名及 `-image`、`-marquee`、`-boxart`、`-video` 后缀只是配置示例，不是所有前端的强制标准。GMM 应允许用户按媒体类别自定义目录和文件名后缀，不应把某一组默认后缀写死为通用规范。
 
 ## 4. 自定义模式配置项
 
@@ -319,7 +319,6 @@ KNULLI、ROCKNIX、ArkOS、AmberELEC、RetroDECK 等衍生系统或整合环境�
 - [Batocera Wiki](https://wiki.batocera.org/)
 - [Recalbox Wiki](https://wiki.recalbox.com/)
 - [RetroBat Documentation](https://www.retrobat.org/)
-- [ARRM Wiki](https://www.jujuvincebros.fr/wiki/arrm/doku.php)
 
 第三方工具的默认目录和后缀只能作为设计参考，不能替代目标前端本身的兼容性验证。
 
@@ -438,7 +437,7 @@ Example XML:
 </game>
 ```
 
-The directory names and suffixes in this example are configurable examples, not universal frontend requirements. ARRM is a useful design reference because it allows users to configure directories and filename suffixes per media category. GMM should not hard-code one set of suffixes as a universal standard.
+The directory names and suffixes in this example are configurable examples, not universal frontend requirements. GMM should allow users to configure directories and filename suffixes per media category rather than hard-code one set of suffixes as a universal standard.
 
 ## 4. Custom-mode settings
 
