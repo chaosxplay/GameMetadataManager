@@ -25,7 +25,7 @@ public sealed class AppPathsTests
     [InlineData("image", "covers")]
     [InlineData("cover", "covers")]
     [InlineData("box3d", "3dboxes")]
-    [InlineData("physicalmedia", "physicalmedia")]
+    [InlineData("physicalmedia", "physicalmedia")]\n    [InlineData("miximage", "miximages")]
     [InlineData("screenshot", "screenshots")]
     [InlineData("titlescreen", "titlescreens")]
     [InlineData("marquee", "marquees")]
