@@ -1094,7 +1094,8 @@ Content-Type：{1}
   <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero 背景图</value></data>
   <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon 图标</value></data>
   <data name="SourceCategory_Box3D" xml:space="preserve"><value>3D 游戏盒</value></data>
-  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>游戏载体平面图</value></data>
+  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>实体卡带／光盘图</value></data>
+  <data name="SourceCategory_Support2D" xml:space="preserve"><value>游戏载体平面图</value></data>
   <data name="SourceCategory_PhysicalMediaTexture" xml:space="preserve"><value>游戏载体纹理图</value></data>
   <data name="SourceCategory_Overlay" xml:space="preserve"><value>Overlay 覆盖层</value></data>
   <data name="SourceCategory_SteamGrid" xml:space="preserve"><value>Steam Grid 图片</value></data>
