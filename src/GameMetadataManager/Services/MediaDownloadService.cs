@@ -33,7 +33,7 @@ public sealed class MediaDownloadService
         var selectedKeys = settings.SourceMediaCategories.TryGetValue("ScreenScraper", out var savedCategories)
             ? savedCategories.Select(key => SourceProviderCatalog.NormalizeMediaCategoryKey("ScreenScraper", key))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase)
-            : new HashSet<string>(["image", "box3d", "support-2d", "screenshot", "titlescreen"], StringComparer.OrdinalIgnoreCase);
+            : new HashSet<string>(["image", "box3d", "physicalmedia", "screenshot", "titlescreen"], StringComparer.OrdinalIgnoreCase);
         var mediaItems = ScreenScraperMediaDefinition.All
             .Where(media => selectedKeys.Contains(media.Key))
             .ToArray();
