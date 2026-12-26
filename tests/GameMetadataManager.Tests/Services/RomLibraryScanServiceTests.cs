@@ -1,0 +1,168 @@
+using GameMetadataManager.Services;
+using Xunit;
+
+namespace GameMetadataManager.Tests.Services;
+
+public sealed class RomLibraryScanServiceTests
+{
+    [Fact]
+    public async Task ScanAsync_AssignsManuallySelectedPlatformToAmbiguousExtensions()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.bin");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "FC", "", temp.Path, "TestProvider", "Unrecognized");
+
+        var game = Assert.Single(result.Games);
+        Assert.Equal("fc", game.PlatformId);
+        Assert.Equal("fc", result.DirectoryPlatformId);
+        Assert.False(result.ImportedExistingGamelist);
+        Assert.True(result.MissingProviderGamelist);
+        Assert.Empty(result.GamelistPath);
+    }
+
+    [Fact]
+    public async Task ScanAsync_UsesArcadeCollectionForEveryRomInArcadeSubfolder()
+    {
+        using var temp = new TemporaryDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "cps1")).FullName;
+        WriteFile(folder, "Game.zip");
+
+        var result = await CreateService().ScanAsync(
+            folder, "fc", "", temp.Path, "TestProvider", "Unrecognized");
+
+        var game = Assert.Single(result.Games);
+        Assert.Equal("arcade", game.PlatformId);
+        Assert.Equal("arcade", result.DirectoryPlatformId);
+        Assert.True(result.IsArcadeRomFolder);
+    }
+
+    [Fact]
+    public async Task ScanAsync_InfersDirectoryPlatformFromFolderWhenNoPlatformIsSelected()
+    {
+        using var temp = new TemporaryDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "fc")).FullName;
+        WriteFile(folder, "Game.nes");
+
+        var result = await CreateService().ScanAsync(
+            folder, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("fc", result.DirectoryPlatformId);
+        Assert.Single(result.Games);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ImportsOnlyTheSelectedProviderGamelist()
+    {
+        using var temp = new TemporaryDirectory();
+        var romFolder = Directory.CreateDirectory(Path.Combine(temp.Path, "fc")).FullName;
+        WriteFile(romFolder, "Game.nes");
+
+        var gamelistPath = AppPaths.GetGamelistPath("fc", "TestProvider");
+        var otherProviderPath = AppPaths.GetGamelistPath("fc", "OtherProvider");
+        Directory.CreateDirectory(Path.GetDirectoryName(gamelistPath)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(otherProviderPath)!);
+        var createdFiles = new[] { gamelistPath, otherProviderPath };
+        try
+        {
+            await File.WriteAllTextAsync(gamelistPath,
+                "<gameList><game><path>./Game.nes</path><name>Selected Provider</name></game></gameList>");
+            await File.WriteAllTextAsync(otherProviderPath,
+                "<gameList><game><path>./Game.nes</path><name>Other Provider</name></game></gameList>");
+
+            var result = await CreateService().ScanAsync(
+                romFolder, "fc", "", temp.Path, "TestProvider", "Unrecognized");
+
+            Assert.True(result.ImportedExistingGamelist);
+            Assert.False(result.MissingProviderGamelist);
+            Assert.Equal(gamelistPath, result.GamelistPath);
+            Assert.Equal(1, result.ImportedCount);
+            Assert.Equal("Selected Provider", Assert.Single(result.Games).Name);
+        }
+        finally
+        {
+            foreach (var file in createdFiles)
+                if (File.Exists(file)) File.Delete(file);
+            foreach (var directory in createdFiles.Select(Path.GetDirectoryName).Distinct())
+                if (directory is not null && Directory.Exists(directory) && !Directory.EnumerateFileSystemEntries(directory).Any())
+                    Directory.Delete(directory);
+        }
+    }
+
+    [Fact]
+    public async Task ScanAsync_ReportsMissingProviderGamelistWithoutCreatingOne()
+    {
+        using var temp = new TemporaryDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "fc")).FullName;
+        WriteFile(folder, "Game.nes");
+        var path = AppPaths.GetGamelistPath("fc", "DefinitelyMissingProvider");
+        Assert.False(File.Exists(path));
+
+        var result = await CreateService().ScanAsync(
+            folder, "fc", "", temp.Path, "DefinitelyMissingProvider", "Unrecognized");
+
+        Assert.True(result.MissingProviderGamelist);
+        Assert.False(result.ImportedExistingGamelist);
+        Assert.Equal(0, result.ImportedCount);
+        Assert.Empty(result.GamelistPath);
+        Assert.False(File.Exists(path));
+    }
+
+    [Fact]
+    public async Task ScanAsync_PropagatesCancellationToRomScanner()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.nes");
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            CreateService().ScanAsync(temp.Path, "fc", "", temp.Path,
+                "TestProvider", "Unrecognized", cancellationToken: cancellation.Token));
+    }
+
+    [Fact]
+    public async Task ScanAsync_RejectsMissingFolderAndProvider()
+    {
+        using var temp = new TemporaryDirectory();
+        var service = CreateService();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.ScanAsync(
+            " ", "fc", "", temp.Path, "TestProvider", "Unrecognized"));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.ScanAsync(
+            temp.Path, "fc", "", temp.Path, "", "Unrecognized"));
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullDependencies()
+    {
+        Assert.Throws<ArgumentNullException>(() =>
+            new RomLibraryScanService(null!, new GamelistXmlStore()));
+        Assert.Throws<ArgumentNullException>(() =>
+            new RomLibraryScanService(new RomScanner(), null!));
+    }
+
+    private static RomLibraryScanService CreateService() =>
+        new(new RomScanner(), new GamelistXmlStore());
+
+    private static void WriteFile(string root, string relativePath)
+    {
+        var path = Path.Combine(root, relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, []);
+    }
+
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "GMM.Tests", Guid.NewGuid().ToString("N"));
+
+        public TemporaryDirectory() => Directory.CreateDirectory(Path);
+
+        public void Dispose()
+        {
+            if (Directory.Exists(Path)) Directory.Delete(Path, recursive: true);
+        }
+    }
+}
