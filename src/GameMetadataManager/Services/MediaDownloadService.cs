@@ -117,7 +117,7 @@ public sealed class MediaDownloadService
             {
                 "LaunchBox" => ["image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart"],
                 "GitHub Raw" => ["image", "screenshot", "titlescreen"],
-                "SteamGridDB" => ["image", "fanart", "wheel", "icon"],
+                "SteamGridDB" => ["steamgrid", "fanart", "wheel", "icon"],
                 "Steam" or "GOG" => ["image", "screenshot", "fanart"],
                 "GameTDB" => ["image"],
                 _ => ["image", "screenshot"]
