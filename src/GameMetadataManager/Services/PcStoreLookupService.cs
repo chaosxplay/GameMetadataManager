@@ -66,7 +66,7 @@ public sealed class PcStoreLookupService
             var apiKey = settings.ApiCredentials.TryGetValue("SteamGridDB.ApiKey", out var savedKey)
                 ? savedKey : "";
             var categories = settings.SourceMediaCategories.TryGetValue(provider, out var selectedCategories)
-                ? selectedCategories : new List<string> { "image", "fanart", "wheel", "marquee" };
+                ? selectedCategories : new List<string> { "image", "fanart", "wheel", "icon" };
             var steamGridSearchTitle = searchTerm;
             if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
             {
