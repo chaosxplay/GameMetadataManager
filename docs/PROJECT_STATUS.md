@@ -12,7 +12,7 @@
 | 项目 | 当前状态 |
 |---|---|
 | 最新稳定版本 | v1.4.0，已正式发布 |
-| 当前开发版本 | v1.5.0，规划中 |
+| 当前开发版本 | v1.5.0，开发目标已确定；第一阶段媒体类型与目录设计中 |
 | v1.4.0 核心目标 | Miximages |
 | GMM 2.0 | 多游戏前端 / 系统支持，长期规划，暂不提前开发 |
 | 当前默认前端 | ES-DE |
@@ -55,11 +55,24 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 
 详细规则见 [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md)。
 
-### 4. 已确认的地区版本优先级规则
+### 4. v1.5.0 — ScreenScraper 主资料体系与跨来源选择性融合
+
+**开发目标已确定，当前处于第一阶段调研/设计：**
+
+- ScreenScraper 成为每个平台的主资料源；其他来源仍独立保存，只允许用户显式选择媒体和简介融合。
+- 核查 ScreenScraper 全部媒体类型及其他来源特色媒体，制定统一类型映射和主媒体目录。
+- ScreenScraper 的 `gamelist.xml` 和媒体目录恢复到 `GameData/<platform>/` 根目录；其他来源目录布局不变。
+- 媒体展示区将 ScreenScraper 标记为“主媒体（ScreenScraper）”；其他来源媒体卡片增加“更新到主媒体”。
+- 资料编辑页增加“更新到主列表”，将当前简介写入主 XML 对应游戏的 `<desc>`。
+- ROM 列表仅在 ScreenScraper 未匹配且主列表无对应游戏资料时显示黄色缺失提示。
+
+第一阶段调研和跨来源媒体对应关系已记录在 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。资料来源设置页已补齐各已启用来源的媒体类型选项：ScreenScraper 现有 17 个独立 API 类型选项；TheGamesDB 的 Logo、Wheel、Marquee、Banner 独立选择；ArcadeDB Decal 与 SteamGridDB Icon 独立选择并使用 extras 目录；SteamGridDB Grid 使用独立 steamgrid 类型键，不与通用封面混淆；其他来源只展示其当前实现支持的类别。ScreenScraper 下载选择改为按 API type 精确匹配，避免把 Flyer 当封面、HD Wheel 当普通 Wheel 或使用已排除类型作为回退；共享目录中的变体使用独立文件名后缀。旧设置中的 `physicalmedia`、`bezel`、ArcadeDB `wheel`、SteamGridDB `marquee` 等键保留兼容映射。媒体目录和映射仍需通过 ScreenScraper 的 `mediasJeuListe.php` 实际目录及代表性游戏媒体响应核验；v1.4.0 旧版 `<platform>/ScreenScraper/` 数据必须非破坏性兼容，不得静默覆盖或删除。PR #265 最新 head `760aedda` 的 Windows Build run `51971209202` 已通过本轮自动化测试、覆盖率、构建、Windows x64 发布构建、启动器构建、ZIP 打包、SHA-256 和包内容校验；PR 仍为 Draft，尚未合并。
+
+### 5. 已确认的地区版本优先级规则
 
 来源设置中的地区/版本优先级保持来源独立。新增“欧洲”选项，默认插入“美国”之后、“其他”之前。读取旧版设置时必须兼容，不得因新增地区选项而重置用户已有配置。
 
-### 5. 当前刮削工作流原则
+### 6. 当前刮削工作流原则
 
 - 正常批量或单个刮削全程不中断，不暂停等待用户人工选择。
 - 没有唯一可信自动匹配结果时跳过该游戏，不创建待处理任务，也不弹出人工候选窗口。
@@ -67,19 +80,19 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 旧的“两阶段刮削”方案已废弃，不得重新作为当前路线图或实现目标。
 - 不同资料来源的 metadata、media、translation 和 gamelist 保持独立。
 
-### 6. GMM 2.0 — 多前端支持
+### 7. GMM 2.0 — 多前端支持
 
 GMM 2.0 已确认为长期目标，但当前 v1.x 仍以 ES-DE 为目标，暂不提前启动多前端适配开发。
 
 规划中的首批目标为 ES-DE（持续兼容）、RetroBat、Batocera、RetroPie、Recalbox。后续再评估 LaunchBox、Pegasus、Daijisho 等。每个前端必须依据正式规范和实机验证，不得仅因支持 `gamelist.xml` 就宣称兼容。
 
-### 7. 自动化测试
+### 8. 自动化测试
 
 自动化测试项目位于 `tests/GameMetadataManager.Tests`，使用 xUnit，目标框架为 .NET 8 Windows，并纳入 `GameMetadataManager.sln`。Windows CI 在构建前执行本地化验证、自动化测试和覆盖率收集。
 
 测试运行方法、覆盖范围和手工验证边界见 [TESTING.md](TESTING.md)。
 
-### 8. 历史聊天的使用原则
+### 9. 历史聊天的使用原则
 
 GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”“推进两阶段刮削”“两段刮削机制”“MAME文件作用解释”“了解hfsdb”“SteamGridDB API申请”等专题聊天用于追溯需求来源和设计过程。
 
@@ -97,6 +110,7 @@ GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”
 ### Current snapshot
 
 - Stable release: v1.4.0, published.
+- v1.5.0 scope is defined: ScreenScraper is the main metadata source, with explicit selective integration of media and descriptions from other providers. The first phase audits media types and defines the main workspace layout; see [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md).
 - v1.4.0 Miximages is complete and released.
 - GMM 2.0 multi-frontend support is a long-term goal; v1.x remains ES-DE-oriented.
 - Automated tests are part of the solution and Windows CI.

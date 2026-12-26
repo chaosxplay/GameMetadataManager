@@ -73,16 +73,17 @@ public static class AppPaths
     public static string GetMediaSubdirectory(string mediaKey) =>
         mediaKey.ToLowerInvariant() switch
         {
-            "image" or "cover" or "covers" => "covers",
+            "image" or "cover" or "covers" or "steamgrid" => "covers",
             "box3d" or "3dboxes" => "3dboxes",
-            "physicalmedia" => "physicalmedia",
+            "physicalmedia" or "support-2d" or "support-texture" => "physicalmedia",
             "miximage" or "miximages" => "miximages",
             "screenshot" or "screenshots" => "screenshots",
             "titlescreen" or "titlescreens" => "titlescreens",
-            "wheel" or "wheels" => "wheels",
-            "marquee" or "marquees" => "marquees",
-            "fanart" => "fanart",
-            "bezel" or "bezel-4-3" or "bezel-16-9" => "bezels",
+            "wheel" or "wheel-hd" or "wheel-tarcisios" or "logo" or "wheels" => "wheels",
+            "decal" or "icon" => "extras",
+            "marquee" or "banner" or "marquees" => "marquees",
+            "fanart" or "flyer" => "fanart",
+            "overlay" or "bezel" or "bezel-16-9" => "bezels",
             "video" or "videos" => "videos",
             "manual" or "manuals" => "manuals",
             _ => "media"

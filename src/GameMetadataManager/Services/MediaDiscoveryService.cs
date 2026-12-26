@@ -9,7 +9,7 @@ namespace GameMetadataManager.Services;
 public sealed class MediaDiscoveryService
 {
     private static readonly HashSet<string> MediaFolders = new(
-        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals", "miximages"],
+        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals", "miximages", "extras"],
         StringComparer.OrdinalIgnoreCase);
 
     private readonly Func<GameMetadata, string?> _platformIdResolver;
@@ -44,14 +44,24 @@ public sealed class MediaDiscoveryService
         }
         var expectedRomDirectory = _romRelativeDirectoryResolver(game);
 
-        foreach (var item in game.Media)
+        foreach (var item in game.Media.ToArray())
         {
             if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value) &&
                 (string.IsNullOrWhiteSpace(platformRoot) ||
                  IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
             {
                 var provider = GetMediaProviderFromPath(item.Value, platformRoot, game);
-                found[item.Value] = (item.Key, item.Value, provider);
+                var mediaKey = provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
+                    item.Key.Equals("wheel", StringComparison.OrdinalIgnoreCase) ? "decal" :
+                    provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
+                    (item.Key.Equals("image", StringComparison.OrdinalIgnoreCase) ||
+                     item.Key.Equals("cover", StringComparison.OrdinalIgnoreCase)) ? "steamgrid" :
+                    provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
+                    item.Key.Equals("marquee", StringComparison.OrdinalIgnoreCase) ? "icon" : item.Key;
+                if (!mediaKey.Equals(item.Key, StringComparison.OrdinalIgnoreCase))
+                    game.Media.Remove(item.Key);
+                game.Media[mediaKey] = item.Value;
+                found[item.Value] = (mediaKey, item.Value, provider);
             }
         }
 
@@ -81,7 +91,7 @@ public sealed class MediaDiscoveryService
             var fileName = Path.GetFileName(path);
             if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                found[path] = (InferMediaKey(path), path, "ScreenScraper");
+                found[path] = (InferMediaKey(path, "ScreenScraper"), path, "ScreenScraper");
         }
 
         foreach (var source in scanRoots)
@@ -101,7 +111,7 @@ public sealed class MediaDiscoveryService
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
                     continue;
-                found[path] = (InferMediaKey(path), path, source.Provider);
+                found[path] = (InferMediaKey(path, source.Provider), path, source.Provider);
             }
         }
 
@@ -164,7 +174,7 @@ public sealed class MediaDiscoveryService
         return _unknownProviderName();
     }
 
-    public static string InferMediaKey(string path)
+    public static string InferMediaKey(string path, string? provider = null)
     {
         var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
         var folder = "";
@@ -177,14 +187,31 @@ public sealed class MediaDiscoveryService
             }
             directory = directory.Parent;
         }
+
+        var name = Path.GetFileNameWithoutExtension(path);
+        bool HasSuffix(string suffix) => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase);
         return folder switch
         {
-            "covers" => "cover", "3dboxes" => "box3d", "physicalmedia" => "physicalmedia",
-            "screenshots" => "screenshot", "titlescreens" => "titlescreen",
-            "wheels" => "wheel", "marquees" => "marquee", "fanart" => "fanart",
-            "bezels" => Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-4-3", StringComparison.OrdinalIgnoreCase) ? "bezel-4-3" :
-                Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-16-9", StringComparison.OrdinalIgnoreCase) ? "bezel-16-9" : "bezel",
-            "videos" => "video", "manuals" => "manual", "miximages" => "miximage",
+            "covers" => HasSuffix("-steamgrid") ||
+                provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "cover",
+            "3dboxes" => "box3d",
+            "physicalmedia" => HasSuffix("-support-texture") ? "support-texture" :
+                "physicalmedia",
+            "screenshots" => "screenshot",
+            "titlescreens" => "titlescreen",
+            "wheels" => HasSuffix("-wheel-hd") ? "wheel-hd" :
+                HasSuffix("-wheel-tarcisios") ? "wheel-tarcisios" :
+                HasSuffix("-logo") ? "logo" :
+                provider?.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) == true ? "decal" : "wheel",
+            "marquees" => HasSuffix("-banner") ? "banner" :
+                provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "icon" : "marquee",
+            "fanart" => HasSuffix("-flyer") ? "flyer" : "fanart",
+            "bezels" => HasSuffix("-overlay") ? "overlay" :
+                HasSuffix("-bezel-16-9") ? "bezel-16-9" : "media",
+            "videos" => "video",
+            "manuals" => "manual",
+            "miximages" => "miximage",
+            "extras" => HasSuffix("-decal") ? "decal" : HasSuffix("-icon") ? "icon" : "media",
             _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
                  Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
         };

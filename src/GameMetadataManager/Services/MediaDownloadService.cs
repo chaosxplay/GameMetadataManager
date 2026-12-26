@@ -31,7 +31,8 @@ public sealed class MediaDownloadService
             return;
 
         var selectedKeys = settings.SourceMediaCategories.TryGetValue("ScreenScraper", out var savedCategories)
-            ? savedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase)
+            ? savedCategories.Select(key => SourceProviderCatalog.NormalizeMediaCategoryKey("ScreenScraper", key))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase)
             : new HashSet<string>(["image", "box3d", "physicalmedia", "screenshot", "titlescreen"], StringComparer.OrdinalIgnoreCase);
         var mediaItems = ScreenScraperMediaDefinition.All
             .Where(media => selectedKeys.Contains(media.Key))
@@ -110,10 +111,17 @@ public sealed class MediaDownloadService
         bool overwriteExisting = false)
     {
         var selected = settings.SourceMediaCategories.TryGetValue(provider, out var saved)
-            ? saved.ToHashSet(StringComparer.OrdinalIgnoreCase)
-            : new HashSet<string>(provider.Equals("LaunchBox", StringComparison.OrdinalIgnoreCase)
-                ? new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart" }
-                : new[] { "image", "screenshot"}, StringComparer.OrdinalIgnoreCase);
+            ? saved.Select(key => SourceProviderCatalog.NormalizeMediaCategoryKey(provider, key))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(provider switch
+            {
+                "LaunchBox" => ["image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart"],
+                "GitHub Raw" => ["image", "screenshot", "titlescreen"],
+                "SteamGridDB" => ["steamgrid", "fanart", "wheel", "icon"],
+                "Steam" or "GOG" => ["image", "screenshot", "fanart"],
+                "GameTDB" => ["image"],
+                _ => ["image", "screenshot"]
+            }, StringComparer.OrdinalIgnoreCase);
         if (selected.Contains("cover")) selected.Add("image");
         var fileBaseName = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
@@ -169,10 +177,7 @@ public sealed class MediaDownloadService
                         "application/pdf" => ".pdf",
                         _ => ".bin"
                     };
-                var mediaSuffix = mediaKey.Equals("bezel-4-3", StringComparison.OrdinalIgnoreCase) ||
-                    mediaKey.Equals("bezel-16-9", StringComparison.OrdinalIgnoreCase)
-                        ? "-" + SanitizeExternalFileName(mediaKey)
-                        : "";
+                var mediaSuffix = GetMediaFileSuffix(mediaKey);
                 var path = Path.Combine(folder,
                     SanitizeExternalFileName(fileBaseName) + mediaSuffix + extension);
                 await File.WriteAllBytesAsync(path, bytes, cancellationToken);
@@ -234,10 +239,7 @@ public sealed class MediaDownloadService
                 .FirstOrDefault(path => new FileInfo(path).Length > 0);
             return fourByThree is not null && sixteenByNine is not null ? fourByThree : null;
         }
-        var mediaSuffix = mediaKey.Equals("bezel-4-3", StringComparison.OrdinalIgnoreCase) ||
-            mediaKey.Equals("bezel-16-9", StringComparison.OrdinalIgnoreCase)
-                ? "-" + safeMediaKey
-                : "";
+        var mediaSuffix = GetMediaFileSuffix(mediaKey);
         var currentPattern = safeName + mediaSuffix + ".*";
         var currentMatch = Directory.EnumerateFiles(mediaFolder, currentPattern)
             .Where(path => new FileInfo(path).Length > 0)
@@ -252,6 +254,23 @@ public sealed class MediaDownloadService
             .Where(path => new FileInfo(path).Length > 0)
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
             .FirstOrDefault();
+    }
+
+    private static string GetMediaFileSuffix(string mediaKey)
+    {
+        var screenScraperDefinition = ScreenScraperMediaDefinition.All.FirstOrDefault(item =>
+            item.Key.Equals(mediaKey, StringComparison.OrdinalIgnoreCase));
+        if (screenScraperDefinition is not null)
+            return screenScraperDefinition.FileNameSuffix;
+
+        return mediaKey.ToLowerInvariant() switch
+        {
+            "logo" => "-logo",
+            "banner" => "-banner",
+            "decal" => "-decal",
+            "icon" => "-icon",
+            _ => ""
+        };
     }
 
     public static void RemoveReplacedMediaFile(string? previousPath, string replacementPath)

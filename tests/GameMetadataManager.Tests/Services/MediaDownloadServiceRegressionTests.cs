@@ -164,6 +164,90 @@ public sealed class MediaDownloadServiceRegressionTests
     }
 
     [Fact]
+    public async Task DownloadExternalProviderMediaAsync_StoresDecalAndIconInExtras()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        using var http = new HttpClient(new StubHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent([1, 2, 3])
+                {
+                    Headers = { ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png") }
+                }
+            })));
+        try
+        {
+            var game = CreateGame(platform);
+            var service = CreateService();
+
+            await service.DownloadExternalProviderMediaAsync(
+                game, "ArcadeDB", new Dictionary<string, string>
+                {
+                    ["decal"] = "https://cdn.example/decal"
+                }, SettingsFor("ArcadeDB", "decal"), http, CancellationToken.None);
+            await service.DownloadExternalProviderMediaAsync(
+                game, "SteamGridDB", new Dictionary<string, string>
+                {
+                    ["icon"] = "https://cdn.example/icon"
+                }, SettingsFor("SteamGridDB", "icon"), http, CancellationToken.None);
+
+            Assert.EndsWith("Game-decal.png", game.Media["decal"]);
+            Assert.EndsWith("Game-icon.png", game.Media["icon"]);
+            Assert.True(File.Exists(game.Media["decal"]));
+            Assert.True(File.Exists(game.Media["icon"]));
+            Assert.EndsWith(Path.Combine("ArcadeDB", "extras"),
+                Path.GetDirectoryName(game.Media["decal"])!);
+            Assert.EndsWith(Path.Combine("SteamGridDB", "extras"),
+                Path.GetDirectoryName(game.Media["icon"])!);
+        }
+        finally
+        {
+            DeletePlatform(platformRoot);
+        }
+    }
+
+    [Fact]
+    public async Task DownloadExternalProviderMediaAsync_KeepsLogoAndWheelVariantsInSeparateFiles()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        using var http = new HttpClient(new StubHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent([1, 2, 3])
+                {
+                    Headers = { ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png") }
+                }
+            })));
+        try
+        {
+            var game = CreateGame(platform);
+            await CreateService().DownloadExternalProviderMediaAsync(
+                game, "TheGamesDB", new Dictionary<string, string>
+                {
+                    ["logo"] = "https://cdn.example/logo",
+                    ["wheel"] = "https://cdn.example/wheel",
+                    ["marquee"] = "https://cdn.example/marquee",
+                    ["banner"] = "https://cdn.example/banner"
+                }, SettingsFor("TheGamesDB", "logo", "wheel", "marquee", "banner"),
+                http, CancellationToken.None);
+
+            Assert.Equal(4, game.Media.Count);
+            Assert.EndsWith("Game-logo.png", game.Media["logo"]);
+            Assert.EndsWith("Game.png", game.Media["wheel"]);
+            Assert.EndsWith("Game.png", game.Media["marquee"]);
+            Assert.EndsWith("Game-banner.png", game.Media["banner"]);
+            Assert.Equal(2, Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "wheel")).Length);
+            Assert.Equal(2, Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "marquee")).Length);
+        }
+        finally
+        {
+            DeletePlatform(platformRoot);
+        }
+    }
+
+    [Fact]
     public void FindStoredMediaFile_RejectsPathsOutsideProviderMediaDirectory()
     {
         using var temp = new TemporaryDirectory();

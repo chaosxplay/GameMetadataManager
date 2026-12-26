@@ -53,7 +53,7 @@ public sealed partial class MainForm
                     .OrderBy(item => item.Key.Equals("manual", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("game_manual", StringComparison.OrdinalIgnoreCase) ? 0 :
                         item.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
                     .ThenBy(item => item.Key, StringComparer.OrdinalIgnoreCase))
-                    AddScrapeMediaCard(item.Key, item.Path);
+                    AddScrapeMediaCard(item.Key, item.Path, provider);
             }
 
             if (entries.Count == 0 && metadataEntries.Count == 0)
@@ -208,7 +208,7 @@ public sealed partial class MainForm
         card.Controls.Add(iconArea); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
-    private void AddScrapeMediaCard(string key, string path)
+    private void AddScrapeMediaCard(string key, string path, string provider)
     {
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var video = ext is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm";
@@ -222,7 +222,7 @@ public sealed partial class MainForm
         var preview = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = tileBackColor };
         var caption = new Label
         {
-            Dock = DockStyle.Bottom, Height = 28, Text = GetMediaDisplayName(key),
+            Dock = DockStyle.Bottom, Height = 28, Text = GetMediaDisplayName(key, provider),
             TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true,
             BackColor = tileBackColor
         };
@@ -296,19 +296,45 @@ public sealed partial class MainForm
         card.Controls.Add(preview); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
-    private static string GetMediaDisplayName(string key) => UiText.Normalize(key.ToLowerInvariant() switch
+    private static string GetMediaDisplayName(string key, string provider)
     {
-        "image" or "cover" => UiText.Get("Legacy_0172"),
-        "box3d" => UiText.Get("SourceCategory_Box3D"),
-        "physicalmedia" => UiText.Get("SourceCategory_PhysicalMedia"),
-        "miximage" => UiText.Get("Miximage_DisplayName"),
-        "screenshot" => UiText.Get("Legacy_0622"),
-        "titlescreen" or "title" => UiText.Get("Legacy_0623"), "wheel" or "logo" => UiText.Get("Legacy_0730"),
-        "fanart" or "background" => UiText.Get("Legacy_0447"), "video" or "mixvideo" => UiText.Get("Legacy_0448"),
-        "manual" or "game_manual" => UiText.Get("Legacy_0174"),
-        "bezel-4-3" => "Bezel（4:3）", "bezel-16-9" => "Bezel（16:9）", "bezel" => UiText.Get("Legacy_0732"),
-        "marquee" or "banner" => UiText.Get("Legacy_0449"), _ => key
-    });
+        var normalizedKey = SourceProviderCatalog.NormalizeMediaCategoryKey(provider, key)
+            .ToLowerInvariant();
+        return UiText.Normalize(normalizedKey switch
+        {
+            "image" => UiText.Get("SourceCategory_Image"),
+            "box3d" => UiText.Get("SourceCategory_Box3D"),
+            "physicalmedia" => provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                ? UiText.Get("SourceCategory_Support2D")
+                : UiText.Get("SourceCategory_PhysicalMedia"),
+            "support-texture" => UiText.Get("SourceCategory_PhysicalMediaTexture"),
+            "miximage" => UiText.Get("Miximage_DisplayName"),
+            "screenshot" => UiText.Get("SourceCategory_Screenshot"),
+            "titlescreen" or "title" => UiText.Get("SourceCategory_Titlescreen"),
+            "wheel" => provider.Equals("TheGamesDB", StringComparison.OrdinalIgnoreCase) ||
+                provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                    ? UiText.Get("SourceCategory_Wheel") : UiText.Get("SourceCategory_Logo"),
+            "wheel-hd" => UiText.Get("SourceCategory_WheelHd"),
+            "wheel-tarcisios" => UiText.Get("SourceCategory_WheelTarcisios"),
+            "logo" => UiText.Get("SourceCategory_Logo"),
+            "fanart" or "background" => provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase)
+                ? UiText.Get("SourceCategory_MachineFanart") : UiText.Get("SourceCategory_Fanart"),
+            "flyer" => UiText.Get("SourceCategory_Flyer"),
+            "steamgrid" => UiText.Get("SourceCategory_SteamGrid"),
+            "overlay" => UiText.Get("SourceCategory_Overlay"),
+            "decal" => UiText.Get("SourceCategory_Decal"),
+            "icon" => UiText.Get("SourceCategory_Icon"),
+            "video" or "mixvideo" => UiText.Get("SourceCategory_Video"),
+            "manual" or "game_manual" => UiText.Get("SourceCategory_Manual"),
+            "bezel-4-3" => "Bezel（4:3）",
+            "bezel-16-9" => UiText.Get("SourceCategory_Bezel"),
+            "bezel" => UiText.Get("Legacy_0732"),
+            "marquee" => provider.Equals("LaunchBox", StringComparison.OrdinalIgnoreCase)
+                ? UiText.Get("SourceCategory_Banner") : UiText.Get("SourceCategory_Marquee"),
+            "banner" => UiText.Get("SourceCategory_Banner"),
+            _ => key
+        });
+    }
 
     private void ShowScrapeText(string title, string content)
     {

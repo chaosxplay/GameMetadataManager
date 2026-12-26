@@ -16,7 +16,7 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 | 版本 | 核心目标 | 状态 |
 |---|---|---|
 | v1.4.0 | 当前稳定版本 | 已正式发布 |
-| **v1.5.0** | **待确定** | 规划中，开发目标尚未锁定 |
+| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 开发目标已确定；第一阶段媒体类型与目录设计中 |
 | **2.0** | **多游戏前端 / 系统支持** | 长期规划 |
 
 ## v1.4.0 — 混合图像（Miximages）
@@ -24,6 +24,30 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 GMM v1.4.0 的核心目标是实现**混合图像（Miximages）功能**，现已完成并正式发布。
 
 核心合成服务、设置界面、勾选游戏的离线批量生成及可选的刮削后自动生成均已实现并合并。自动生成功能默认关闭，生成失败不会影响已完成的资料刮削。3D Box 与 Physical Media 已纳入素材体系；对应来源素材目录使用 ES-DE 一致的 `wheels`、`3dboxes` 和 `physicalmedia`。来源地区版本优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。用户已完成真实 ES-DE 实机验证并反馈没有问题。v1.4.0 已正式发布，Windows x64 发行包、SHA-256 校验文件及 Sigstore keyless 签名证明均已上传。详细设计见 [GMM Miximage Generator](MIXIMAGE_GENERATOR.md)。
+
+## v1.5.0 — ScreenScraper 主资料体系与跨来源选择性融合
+
+### 目标
+
+以 ScreenScraper 作为各游戏平台的主资料源，其他已启用资料来源作为补充来源。用户可将其他来源中有价值的媒体和简介明确融合到 ScreenScraper 主资料集，最终形成每个平台一套完整、可由 ES-DE 使用的主资料。
+
+### 已确定范围
+
+1. 核查 ScreenScraper 支持的游戏媒体类型，以及 TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw、SteamGridDB、Steam、GOG、GameTDB 等来源的特色媒体；制定媒体类型映射和主媒体目录。
+2. ScreenScraper 的 `gamelist.xml` 和媒体目录恢复到 `GameData/<platform>/` 根目录；其他来源继续保留 `GameData/<platform>/<provider>/` 独立工作区。
+3. 资料刮削媒体展示区将 ScreenScraper 标识为“主媒体（ScreenScraper）”。
+4. 其他来源媒体卡片提供“更新到主媒体”，按媒体类型复制到主媒体目录；同名文件安全替换，不同名文件补充，原来源文件保留。
+5. 资料编辑页提供“更新到主列表”，将当前简介写入主 `gamelist.xml` 对应游戏的 `<desc>`。
+6. ROM 列表在该 ROM 未被 ScreenScraper 匹配且主列表没有对应游戏资料时，以黄色背景提示缺少主资料。
+
+### 实施约束
+
+- 来源数据仍然独立保存；只有用户主动执行融合操作才改变主资料。
+- 媒体类型映射必须以 ScreenScraper API 的媒体目录和游戏实际返回资产为依据，不能把 API 全部类型误认为每个平台/游戏均有资源。
+- 恢复主目录布局必须兼容 v1.4.0 已存在的 `<platform>/ScreenScraper/` 数据；迁移不得静默覆盖或删除用户文件。
+- 媒体融合、简介更新和目录恢复都必须有可重复的路径/XML/文件安全回归测试。
+
+详细调研和初步目录映射见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。本设计中的媒体目录建议仍需完成 API 目录和代表性游戏响应复核后才能冻结。
 
 ## GMM 2.0 — 多游戏前端与系统支持
 
@@ -158,7 +182,7 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 | Version | Primary goal | Status |
 |---|---|---|
 | v1.4.0 | Current stable release | Released |
-| **v1.5.0** | **To be determined** | Planned; scope not yet finalized |
+| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | Scope defined; media and directory design in progress |
 | **2.0** | **Multi-frontend and system support** | Long-term plan |
 
 ## v1.4.0 — Miximages
@@ -166,6 +190,30 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 The primary goal of **GMM v1.4.0** was to implement **Miximages**, and the feature has been completed and officially released.
 
 The local compositor, settings UI, generation for checked games, and opt-in post-scrape generation are implemented and merged. Automatic generation is disabled by default and its failures are isolated from completed scraping. 3D Box and Physical Media assets are supported; their provider folders use the ES-DE-compatible names `wheels`, `3dboxes`, and `physicalmedia`. The region/version priority list adds Europe after USA and before Other, while preserving compatibility with older settings. The user completed real ES-DE verification and reported no issues. v1.4.0 has been published with the Windows x64 package, SHA-256 checksum, and Sigstore keyless signing bundle. See [GMM Miximage Generator](MIXIMAGE_GENERATOR.md) for details.
+
+## v1.5.0 — ScreenScraper Main Metadata and Selective Cross-Provider Integration
+
+### Goal
+
+Use ScreenScraper as the primary metadata source for each platform. Other enabled providers remain independent supplemental sources. Users can explicitly integrate selected media and descriptions from those providers into the ScreenScraper main dataset.
+
+### Confirmed scope
+
+1. Audit ScreenScraper game media types and distinctive media from TheGamesDB, LaunchBox, ArcadeDB, GitHub Raw, SteamGridDB, Steam, GOG, and GameTDB; define media mappings and the main media directory layout.
+2. Restore the ScreenScraper `gamelist.xml` and media folders directly under `GameData/<platform>/`; keep all other providers under their existing isolated `GameData/<platform>/<provider>/` workspaces.
+3. Label ScreenScraper in the scraping media preview as “主媒体（ScreenScraper）”.
+4. Add “Update to Main Media” to non-ScreenScraper media cards. Copy by mapped media type, safely replace same-name files, add new files, and retain the source-provider file.
+5. Add “Update to Main List” to the description editor, writing the current description to the matching game's `<desc>` in the main `gamelist.xml`.
+6. Highlight a ROM row in yellow only when it has no ScreenScraper match and no corresponding game entry in the main list.
+
+### Constraints
+
+- Provider data remains isolated. Only explicit user-triggered integration changes the main dataset.
+- Media mapping must be based on the ScreenScraper API media catalogue and assets actually returned for games; a listed type does not imply availability for every platform or game.
+- Restore the main workspace without silently overwriting or deleting existing v1.4.0 `<platform>/ScreenScraper/` data.
+- Add repeatable path, XML, and file-safety regression tests for workspace restoration and integration actions.
+
+See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md). The proposed directory map remains provisional until API catalogue and representative game responses are verified.
 
 ## GMM 2.0 — Multi-Frontend and System Support
 

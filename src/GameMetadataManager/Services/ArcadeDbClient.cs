@@ -63,7 +63,7 @@ public sealed class ArcadeDbClient : IDisposable
             // ArcadeDB exposes the current decal URL through query_mame_media.
             // Do not synthesize the legacy /decals/{romset}.png path: that
             // endpoint can return HTTP 403 even when other media are accessible.
-            CopyUrl(media.RootElement, merged, "wheel", "url_image_decal");
+            CopyUrl(media.RootElement, merged, "decal", "url_image_decal");
             CopyUrl(media.RootElement, merged, "manual", "url_manual");
             if (!merged.ContainsKey("screenshot"))
                 CopyUrl(media.RootElement, merged, "screenshot",

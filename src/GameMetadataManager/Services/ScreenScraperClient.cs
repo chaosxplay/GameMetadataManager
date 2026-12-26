@@ -443,37 +443,6 @@ public class ScreenScraperClient : IDisposable
         if (string.IsNullOrWhiteSpace(destinationDirectory))
             throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0810"), nameof(destinationDirectory));
 
-        if (media.Key.Equals("bezel", StringComparison.OrdinalIgnoreCase))
-        {
-            var variantResults = new List<ScreenScraperMediaResult>();
-            var safeBaseName = SanitizeFileName(fileBaseName);
-            foreach (var variant in new[] { ("bezel-4-3", "4:3"), ("bezel-16-9", "16:9") })
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var existing = Directory.Exists(destinationDirectory)
-                    ? Directory.EnumerateFiles(destinationDirectory, safeBaseName + "-" + variant.Item1 + ".*")
-                        .FirstOrDefault(path => new FileInfo(path).Length > 0)
-                    : null;
-                if (!overwriteExisting && existing is not null)
-                {
-                    variantResults.Add(new ScreenScraperMediaResult(variant.Item1, false, GameMetadataManager.UiText.Get("Legacy_0811"), existing));
-                    continue;
-                }
-
-                var variantDefinition = media with { Key = variant.Item1, ApiName = variant.Item1 };
-                var result = await DownloadMediaAsync(variantDefinition, destinationDirectory,
-                    fileBaseName, mediaAssets, cancellationToken, overwriteExisting);
-                variantResults.Add(result);
-            }
-
-            var downloadedVariants = variantResults.Where(result => result.Downloaded).ToArray();
-            var summary = string.Join("；", variantResults.Select(result =>
-                $"{(result.Key.EndsWith("4-3", StringComparison.Ordinal) ? "4:3" : "16:9")}：{result.Message}"));
-            return new ScreenScraperMediaResult(media.Key, downloadedVariants.Length > 0,
-                summary, downloadedVariants.FirstOrDefault()?.FilePath ??
-                    variantResults.FirstOrDefault(result => !string.IsNullOrWhiteSpace(result.FilePath))?.FilePath ?? "");
-        }
-
         var asset = SelectMediaAsset(media, mediaAssets);
         if (asset is null)
             return new ScreenScraperMediaResult(media.Key, false,
@@ -524,11 +493,7 @@ public class ScreenScraperClient : IDisposable
 
             var extension = DetectMediaExtension(prefix, contentType, media);
             var safeBaseName = SanitizeFileName(fileBaseName);
-            var mediaSuffix = media.Key.Equals("bezel-4-3", StringComparison.OrdinalIgnoreCase) ||
-                media.Key.Equals("bezel-16-9", StringComparison.OrdinalIgnoreCase)
-                    ? "-" + SanitizeFileName(media.Key)
-                    : "";
-            var finalName = safeBaseName + mediaSuffix + extension;
+            var finalName = safeBaseName + media.FileNameSuffix + extension;
             var finalPath = Path.Combine(tempDirectory, finalName);
             File.Move(tempPath, finalPath, true);
             return new ScreenScraperMediaResult(media.Key, true, GameMetadataManager.UiText.Get("Legacy_0772"), finalPath);
@@ -982,42 +947,15 @@ public class ScreenScraperClient : IDisposable
     private ScreenScraperMediaAsset? SelectMediaAsset(
         ScreenScraperMediaDefinition media, IReadOnlyList<ScreenScraperMediaAsset> assets)
     {
-        var acceptedTypes = media.Key.ToLowerInvariant() switch
-        {
-            "image" => new[] { "box-2d", "flyer" },
-            "box3d" => new[] { "box-3d" },
-            "physicalmedia" => new[] { "support-2d" },
-            "screenshot" => new[] { "ss" },
-            "titlescreen" => new[] { "sstitle" },
-            "wheel" => new[] { "wheel-hd", "wheel" },
-            "marquee" => new[] { "screenmarquee", "marquee" },
-            "fanart" => new[] { "fanart" },
-            "bezel" => new[] { "bezel-4-3", "bezel-16-9", "bezel-4-3-v", "bezel-16-9-v", "bezel-4-3-cocktail", "bezel-16-9-cocktail" },
-            "bezel-4-3" => new[] { "bezel-4-3", "bezel-4-3-v", "bezel-4-3-cocktail" },
-            "bezel-16-9" => new[] { "bezel-16-9", "bezel-16-9-v", "bezel-16-9-cocktail" },
-            "video" => new[] { "video-normalized", "video" },
-            "manual" => new[] { "manuel" },
-            _ => Array.Empty<string>()
-        };
-        var matches = assets.Where(asset => acceptedTypes.Contains(asset.Type, StringComparer.OrdinalIgnoreCase)).ToArray();
-        if (matches.Length == 0) return null;
-
-        // Video and fanart are not region-specific in Skyscraper's ScreenScraper adapter.
-        if (media.Key.Equals("video", StringComparison.OrdinalIgnoreCase) ||
-            media.Key.Equals("fanart", StringComparison.OrdinalIgnoreCase))
-            return matches[0];
-
-        var typeRanks = acceptedTypes
-            .Select((type, index) => (type, index))
-            .ToDictionary(item => item.type, item => item.index, StringComparer.OrdinalIgnoreCase);
-        return matches.Select((asset, index) => (
-                asset, index,
-                typeRank: typeRanks.TryGetValue(asset.Type, out var rank) ? rank : int.MaxValue,
-                regionRank: RegionVersionPriority.GetRank(_settings, "ScreenScraper", asset.Region)))
-            .OrderBy(item => item.typeRank)
-            .ThenBy(item => item.regionRank)
+        // Each selector maps to exactly one retained ScreenScraper API type.
+        // Similar-looking and explicitly excluded API types must not be silently substituted.
+        var matches = assets.Select((asset, index) => (asset, index))
+            .Where(item => item.asset.Type.Equals(media.ApiName, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(item => RegionVersionPriority.GetRank(_settings, "ScreenScraper", item.asset.Region))
             .ThenBy(item => item.index)
-            .Select(item => item.asset).First();
+            .Select(item => item.asset)
+            .ToArray();
+        return matches.FirstOrDefault();
     }
 
     private static string ReadText(JsonElement element, string propertyName)
@@ -1115,21 +1053,27 @@ public enum ScreenScraperMediaKind { Image, Video, Manual }
 
 public sealed record ScreenScraperMediaDefinition(
     string Key, string ApiName, string Format, ScreenScraperMediaKind Kind,
-    int MaxWidth = 0, int MaxHeight = 0)
+    int MaxWidth = 0, int MaxHeight = 0, string FileNameSuffix = "")
 {
     public static IReadOnlyList<ScreenScraperMediaDefinition> All { get; } =
     [
         new("image", "box-2D", "png", ScreenScraperMediaKind.Image, 1000, 1400),
         new("box3d", "box-3D", "png", ScreenScraperMediaKind.Image, 1000, 1400),
-        new("physicalmedia", "support-2D", "png", ScreenScraperMediaKind.Image, 1000, 1000),
         new("screenshot", "ss", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
         new("titlescreen", "sstitle", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
-        new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
-        new("marquee", "marquee", "png", ScreenScraperMediaKind.Image, 1200, 600),
         new("fanart", "fanart", "jpg", ScreenScraperMediaKind.Image, 1920, 1080),
-        new("bezel", "bezel-4-3", "png", ScreenScraperMediaKind.Image, 1920, 1080),
+        new("flyer", "flyer", "jpg", ScreenScraperMediaKind.Image, 1000, 1400, "-flyer"),
+        new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
+        new("wheel-hd", "wheel-hd", "png", ScreenScraperMediaKind.Image, 2400, 2400, "-wheel-hd"),
+        new("wheel-tarcisios", "wheel-tarcisios", "png", ScreenScraperMediaKind.Image, 1200, 1200, "-wheel-tarcisios"),
+        new("marquee", "marquee", "png", ScreenScraperMediaKind.Image, 1200, 600),
+        new("steamgrid", "steamgrid", "png", ScreenScraperMediaKind.Image, 1000, 1400, "-steamgrid"),
+        new("overlay", "overlay", "png", ScreenScraperMediaKind.Image, 1920, 1080, "-overlay"),
+        new("bezel-16-9", "bezel-16-9", "png", ScreenScraperMediaKind.Image, 1920, 1080, "-bezel-16-9"),
         new("video", "video", "mp4", ScreenScraperMediaKind.Video),
-        new("manual", "manuel(eu)", "pdf", ScreenScraperMediaKind.Manual)
+        new("manual", "manuel", "pdf", ScreenScraperMediaKind.Manual),
+        new("physicalmedia", "support-2D", "png", ScreenScraperMediaKind.Image, 1000, 1000),
+        new("support-texture", "support-texture", "png", ScreenScraperMediaKind.Image, 1000, 1000, "-support-texture")
     ];
 }
 

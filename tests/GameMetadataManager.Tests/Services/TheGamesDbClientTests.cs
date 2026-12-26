@@ -129,6 +129,28 @@ public sealed class TheGamesDbClientTests
     }
 
     [Fact]
+    public void MapImages_ExposesLogoWheelMarqueeBannerAndFanartIndependently()
+    {
+        var mapped = TheGamesDbResultMapper.MapImages(
+        [
+            new TheGamesDbImage("clearlogo", "", "https://cdn.example/logo.png", "", "logo.png"),
+            new TheGamesDbImage("wheel", "", "https://cdn.example/wheel.png", "", "wheel.png"),
+            new TheGamesDbImage("marquee", "", "https://cdn.example/marquee.png", "", "marquee.png"),
+            new TheGamesDbImage("banner", "", "https://cdn.example/banner.png", "", "banner.png"),
+            new TheGamesDbImage("fanart", "", "https://cdn.example/fanart.jpg", "", "fanart.jpg")
+        ]);
+
+        Assert.Equal(
+            new[] { "banner", "fanart", "logo", "marquee", "wheel" },
+            mapped.Keys.OrderBy(key => key, StringComparer.Ordinal));
+        Assert.Equal("https://cdn.example/logo.png", mapped["logo"]);
+        Assert.Equal("https://cdn.example/wheel.png", mapped["wheel"]);
+        Assert.Equal("https://cdn.example/marquee.png", mapped["marquee"]);
+        Assert.Equal("https://cdn.example/banner.png", mapped["banner"]);
+        Assert.Equal("https://cdn.example/fanart.jpg", mapped["fanart"]);
+    }
+
+    [Fact]
     public async Task GetImagesAsync_ReturnsEmptyWhenImageCollectionIsMissing()
     {
         using var client = CreateClient("test-key", (_, _) =>
