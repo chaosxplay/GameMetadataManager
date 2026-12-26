@@ -2,7 +2,7 @@
 
 **Project:** Game Metadata Manager (GMM)  
 **Repository:** https://github.com/chaosxplay/GameMetadataManager  
-**Snapshot date:** 2026-12-25  
+**Snapshot date:** 2026-12-26  
 **Stable release:** [v1.3.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)
 
 ## 简体中文
@@ -12,13 +12,13 @@
 | 项目 | 当前状态 |
 |---|---|
 | 最新稳定版本 | v1.3.1，已发布 |
-| 当前开发版本 | v1.4.0 |
+| 当前开发版本 | v1.4.0，功能完成，发布准备中 |
 | v1.4.0 核心目标 | Miximages |
 | GMM 2.0 | 多游戏前端 / 系统支持，长期规划，暂不提前开发 |
 | 当前默认前端 | ES-DE |
 | 自动化测试 | 已集成到解决方案和 Windows CI |
 
-本状态快照以 2026-12-25 的 GitHub 主分支、发行记录、已合并 PR 和项目近期确认的需求为依据。后续状态变化应同步更新本文件和相关专题文档。
+本状态快照以 2026-12-26 的 GitHub 主分支、发行记录、已合并 PR、自动化测试结果及用户实机验证反馈为依据。后续状态变化应同步更新本文件和相关专题文档。
 
 ### 2. v1.3.1 稳定版本
 
@@ -40,10 +40,17 @@ v1.3.1 已正式发布。该维护版本修复资料刮削页面连续视频预�
 - 默认不覆盖已存在的 Miximage；使用安全的临时文件和原子替换策略。
 - 各资料来源的素材和输出保持隔离，不跨来源借用素材。
 
-**仍需完成：**
+**完成情况：**
 
-- 在真实 ES-DE 环境中验证最终图像构图、显示效果和 ROM 子目录映射。
-- 对实际用户媒体组合、缺失素材、同名 ROM 子目录和已有文件策略继续进行回归验证。
+- 用户已在真实 ES-DE 环境完成实机验证，反馈显示效果及兼容性没有问题。
+- 自动化测试已纳入 Windows CI；最新 `main` 提交 `92def72` 对应的 Windows Build 工作流成功。
+- Miximage 输出仅保存在各来源独立的 `GameData/<platform>/<provider>/miximages/`，不提供向 ES-DE `downloaded_media` 自动导出的功能。
+
+**发布准备：**
+
+- 统一版本文档、版本号和发行说明。
+- 执行 v1.4.0 最终完整测试、Windows x64 发布构建、ZIP 内容与 SHA-256 校验。
+- 通过后创建 v1.4.0 Tag 和正式 Release。
 
 详细规则见 [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md)。
 
@@ -89,13 +96,13 @@ GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”
 ### Current snapshot
 
 - Stable release: v1.3.1.
-- Current development target: v1.4.0 Miximages.
+- Current target: v1.4.0 Miximages, feature-complete and in release preparation.
 - GMM 2.0 multi-frontend support is a long-term goal; v1.x remains ES-DE-oriented.
 - Automated tests are part of the solution and Windows CI.
 
 ### Miximages
 
-The compositor, settings UI, selected-game generation, opt-in post-scrape generation, Wheels, 3D Box, and Physical Media assets are implemented and merged. Asset folders use ES-DE-compatible names `wheels`, `3dboxes`, and `physicalmedia`. Real ES-DE verification remains.
+The compositor, settings UI, selected-game generation, opt-in post-scrape generation, Wheels, 3D Box, and Physical Media assets are implemented and merged. Asset folders use ES-DE-compatible names `wheels`, `3dboxes`, and `physicalmedia`. The user has completed real ES-DE verification and reported no issues. Miximages remain provider-isolated under `GameData/<platform>/<provider>/miximages/`; automatic export to ES-DE `downloaded_media` is not supported.
 
 ### Confirmed product rules
 
