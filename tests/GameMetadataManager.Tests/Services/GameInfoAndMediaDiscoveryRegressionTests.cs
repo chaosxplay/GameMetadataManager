@@ -215,6 +215,8 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("marquees/Game-banner.png", "banner")]
     [InlineData("extras/Game-decal.png", "decal")]
     [InlineData("extras/Game-icon.png", "icon")]
+    [InlineData("wheels/Game.png", "decal", "ArcadeDB")]
+    [InlineData("marquees/Game.png", "icon", "SteamGridDB")]
     public void MediaDiscovery_InfersDistinctVariantsFromSharedFolders(
         string relativePath, string expectedKey)
     {
@@ -222,6 +224,18 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         var path = Path.Combine(temp.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
 
         Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path));
+    }
+
+    [Theory]
+    [InlineData("wheels/Game.png", "decal", "ArcadeDB")]
+    [InlineData("marquees/Game.png", "icon", "SteamGridDB")]
+    public void MediaDiscovery_RecognizesLegacyProviderSpecificMediaFolders(
+        string relativePath, string expectedKey, string provider)
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path, provider));
     }
 
     [Theory]
