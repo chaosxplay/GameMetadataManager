@@ -80,6 +80,7 @@ public static class AppPaths
             "screenshot" or "screenshots" => "screenshots",
             "titlescreen" or "titlescreens" => "titlescreens",
             "wheel" or "wheel-hd" or "wheel-tarcisios" or "logo" or "wheels" => "wheels",
+            "decal" or "icon" => "extras",
             "marquee" or "banner" or "marquees" => "marquees",
             "fanart" or "flyer" => "fanart",
             "overlay" or "bezel" or "bezel-16-9" => "bezels",
