@@ -24,7 +24,7 @@ internal static class SourceProviderCatalog
             C("wheel-tarcisios", "SourceCategory_WheelTarcisios"), C("marquee", "SourceCategory_Marquee"),
             C("steamgrid", "SourceCategory_SteamGrid"), C("overlay", "SourceCategory_Overlay"),
             C("bezel-16-9", "SourceCategory_Bezel"), C("video", "SourceCategory_Video"),
-            C("manual", "SourceCategory_Manual"), C("physicalmedia", "SourceCategory_PhysicalMedia"),
+            C("manual", "SourceCategory_Manual"), C("physicalmedia", "SourceCategory_Support2D"),
             C("support-texture", "SourceCategory_PhysicalMediaTexture")
         ]),
         new("TheGamesDB", true, "", "SourceProvider_TheGamesDB", [
