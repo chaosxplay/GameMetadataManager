@@ -1072,7 +1072,7 @@ public sealed record ScreenScraperMediaDefinition(
         new("bezel-16-9", "bezel-16-9", "png", ScreenScraperMediaKind.Image, 1920, 1080, "-bezel-16-9"),
         new("video", "video", "mp4", ScreenScraperMediaKind.Video),
         new("manual", "manuel", "pdf", ScreenScraperMediaKind.Manual),
-        new("support-2d", "support-2D", "png", ScreenScraperMediaKind.Image, 1000, 1000),
+        new("physicalmedia", "support-2D", "png", ScreenScraperMediaKind.Image, 1000, 1000),
         new("support-texture", "support-texture", "png", ScreenScraperMediaKind.Image, 1000, 1000, "-support-texture")
     ];
 }
