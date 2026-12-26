@@ -420,7 +420,7 @@ public sealed class ScreenScraperClientTests
             ["bezel-16-9"] = "bezel-16-9",
             ["video"] = "video",
             ["manual"] = "manuel",
-            ["support-2d"] = "support-2D",
+            ["physicalmedia"] = "support-2D",
             ["support-texture"] = "support-texture"
         };
 
