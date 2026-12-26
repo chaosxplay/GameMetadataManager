@@ -237,7 +237,7 @@ public sealed partial class MainForm
         var romFooter = new TableLayoutPanel
         {
             Dock = DockStyle.Bottom, Height = 48, ColumnCount = 2, RowCount = 1,
-            Padding = new Padding(0, 5, 0, 3), BackColor = Color.FromArgb(241, 245, 249)
+            Padding = Padding.Empty, BackColor = Color.FromArgb(241, 245, 249)
         };
         romFooter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         romFooter.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
