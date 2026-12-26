@@ -269,7 +269,6 @@ public sealed partial class MainForm
         _cancelScrapeButton.Enabled = false;
         romFooter.Controls.Add(_cancelScrapeButton);
 
-        var miximageSpacer = new Panel { Height = 1, Margin = Padding.Empty };
         var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"),
             async () => await OpenMiximageGeneratorAsync());
         _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
@@ -278,30 +277,29 @@ public sealed partial class MainForm
             return Task.CompletedTask;
         });
         _cancelMiximageButton.Enabled = false;
-        romFooter.Controls.Add(miximageSpacer);
-        romFooter.Controls.Add(miximageButton);
-        romFooter.Controls.Add(_cancelMiximageButton);
-
-        void AlignMiximageButtonsRight()
+        var miximageActions = new FlowLayoutPanel
         {
-            var occupiedWidth = romFooter.Controls.Cast<Control>()
-                .Where(control => !ReferenceEquals(control, miximageSpacer))
-                .Sum(control => control.Width + control.Margin.Horizontal);
-            var availableWidth = romFooter.ClientSize.Width - romFooter.Padding.Horizontal;
-            var spacerWidth = Math.Max(0, availableWidth - occupiedWidth);
-            if (miximageSpacer.Width != spacerWidth)
-                miximageSpacer.Width = spacerWidth;
-        }
-        romFooter.SizeChanged += (_, _) => AlignMiximageButtonsRight();
-        romFooter.HandleCreated += (_, _) => AlignMiximageButtonsRight();
-        AlignMiximageButtonsRight();
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false, FlowDirection = FlowDirection.LeftToRight,
+            Margin = Padding.Empty, Padding = Padding.Empty,
+            BackColor = romFooter.BackColor,
+            Anchor = AnchorStyles.Bottom | AnchorStyles.Right
+        };
+        miximageActions.Controls.Add(miximageButton);
+        miximageActions.Controls.Add(_cancelMiximageButton);
+        miximageActions.Location = new Point(
+            Math.Max(0, gamePage.ClientSize.Width - miximageActions.Width),
+            Math.Max(0, gamePage.ClientSize.Height - romFooter.Height));
+        gamePage.Controls.Add(miximageActions);
+        miximageActions.BringToFront();
+
         void ResizeRomFileColumn()
-{
-    if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
-        _romFilesList.Columns[0].Width = Math.Max(120, _romFilesList.ClientSize.Width - 4);
-}
-_romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
-_romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
+        {
+            if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
+                _romFilesList.Columns[0].Width = Math.Max(120, _romFilesList.ClientSize.Width - 8);
+        }
+        _romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
+        _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 0, Panel2MinSize = 0, FixedPanel = FixedPanel.Panel1 };
         scrapeSplit.Panel1.Controls.Add(_romFilesList);
         scrapeSplit.Panel2.Controls.Add(_scrapeResultsPanel);
