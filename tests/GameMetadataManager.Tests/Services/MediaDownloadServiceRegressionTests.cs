@@ -164,6 +164,50 @@ public sealed class MediaDownloadServiceRegressionTests
     }
 
     [Fact]
+    public async Task DownloadExternalProviderMediaAsync_StoresDecalAndIconInExtras()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        using var http = new HttpClient(new StubHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent([1, 2, 3])
+                {
+                    Headers = { ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png") }
+                }
+            })));
+        try
+        {
+            var game = CreateGame(platform);
+            var service = CreateService();
+
+            await service.DownloadExternalProviderMediaAsync(
+                game, "ArcadeDB", new Dictionary<string, string>
+                {
+                    ["decal"] = "https://cdn.example/decal"
+                }, SettingsFor("ArcadeDB", "decal"), http, CancellationToken.None);
+            await service.DownloadExternalProviderMediaAsync(
+                game, "SteamGridDB", new Dictionary<string, string>
+                {
+                    ["icon"] = "https://cdn.example/icon"
+                }, SettingsFor("SteamGridDB", "icon"), http, CancellationToken.None);
+
+            Assert.EndsWith("Game-decal.png", game.Media["decal"]);
+            Assert.EndsWith("Game-icon.png", game.Media["icon"]);
+            Assert.True(File.Exists(game.Media["decal"]));
+            Assert.True(File.Exists(game.Media["icon"]));
+            Assert.EndsWith(Path.Combine("ArcadeDB", "extras"),
+                Path.GetDirectoryName(game.Media["decal"])!);
+            Assert.EndsWith(Path.Combine("SteamGridDB", "extras"),
+                Path.GetDirectoryName(game.Media["icon"])!);
+        }
+        finally
+        {
+            DeletePlatform(platformRoot);
+        }
+    }
+
+    [Fact]
     public async Task DownloadExternalProviderMediaAsync_KeepsLogoAndWheelVariantsInSeparateFiles()
     {
         var platform = UniquePlatform();
