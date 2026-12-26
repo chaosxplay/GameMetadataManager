@@ -80,6 +80,8 @@ public sealed class SourceProviderCatalogTests
     [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
     [InlineData("ArcadeDB", "wheel", "decal")]
     [InlineData("SteamGridDB", "marquee", "icon")]
+    [InlineData("SteamGridDB", "image", "steamgrid")]
+    [InlineData("SteamGridDB", "cover", "steamgrid")]
     public void NormalizeMediaCategoryKey_PreservesLegacySettings(
         string provider, string savedKey, string expected)
     {
