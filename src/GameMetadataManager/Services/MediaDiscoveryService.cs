@@ -186,7 +186,7 @@ public sealed class MediaDiscoveryService
             "covers" => HasSuffix("-steamgrid") ? "steamgrid" : "cover",
             "3dboxes" => "box3d",
             "physicalmedia" => HasSuffix("-support-texture") ? "support-texture" :
-                isScreenScraper ? "support-2d" : "physicalmedia",
+                "physicalmedia",
             "screenshots" => "screenshot",
             "titlescreens" => "titlescreen",
             "wheels" => HasSuffix("-wheel-hd") ? "wheel-hd" :
@@ -195,7 +195,7 @@ public sealed class MediaDiscoveryService
             "marquees" => HasSuffix("-banner") ? "banner" : "marquee",
             "fanart" => HasSuffix("-flyer") ? "flyer" : "fanart",
             "bezels" => HasSuffix("-overlay") ? "overlay" :
-                HasSuffix("-bezel-16-9") ? "bezel-16-9" : "overlay",
+                HasSuffix("-bezel-16-9") ? "bezel-16-9" : "bezel-16-9",
             "videos" => "video",
             "manuals" => "manual",
             "miximages" => "miximage",
