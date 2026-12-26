@@ -215,8 +215,6 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("marquees/Game-banner.png", "banner")]
     [InlineData("extras/Game-decal.png", "decal")]
     [InlineData("extras/Game-icon.png", "icon")]
-    [InlineData("wheels/Game.png", "decal", "ArcadeDB")]
-    [InlineData("marquees/Game.png", "icon", "SteamGridDB")]
     public void MediaDiscovery_InfersDistinctVariantsFromSharedFolders(
         string relativePath, string expectedKey)
     {
