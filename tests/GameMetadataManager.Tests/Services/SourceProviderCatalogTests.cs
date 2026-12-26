@@ -63,12 +63,23 @@ public sealed class SourceProviderCatalogTests
         Assert.Contains("fanart", categories);
     }
 
+    [Fact]
+    public void ArcadeDbAndSteamGridDb_ExposeSpecialMediaTypesSeparately()
+    {
+        Assert.Contains(SourceProviderCatalog.Find("ArcadeDB")!.Categories,
+            category => category.Key == "decal" && category.Label == "SourceCategory_Decal");
+        Assert.Contains(SourceProviderCatalog.Find("SteamGridDB")!.Categories,
+            category => category.Key == "icon" && category.Label == "SourceCategory_Icon");
+    }
+
     [Theory]
     [InlineData("ScreenScraper", "physicalmedia", "physicalmedia")]
     [InlineData("ScreenScraper", "support-2d", "physicalmedia")]
     [InlineData("ScreenScraper", "bezel", "bezel-16-9")]
     [InlineData("ScreenScraper", "cover", "image")]
     [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
+    [InlineData("ArcadeDB", "wheel", "decal")]
+    [InlineData("SteamGridDB", "marquee", "icon")]
     public void NormalizeMediaCategoryKey_PreservesLegacySettings(
         string provider, string savedKey, string expected)
     {
