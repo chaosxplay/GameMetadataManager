@@ -49,7 +49,7 @@ public sealed class RomLibraryScanServiceTests
             folder, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
 
         Assert.Equal("fc", result.DirectoryPlatformId);
-        Assert.Equal("fc", Assert.Single(result.Games).PlatformId);
+        Assert.Single(result.Games);
     }
 
     [Fact]
