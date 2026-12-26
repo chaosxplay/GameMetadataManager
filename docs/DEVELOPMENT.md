@@ -330,7 +330,7 @@ PR #59 完成了来源数据和简介翻译隔离的关键修正。
 ### 7.1 文件命名
 
 - 下载媒体使用 ROM basename 命名，不添加 `-image`、`-marquee`、`-video`、`-titlescreen` 等类别后缀。
-- Bezel 是例外：保留 `-bezel-4-3` 和 `-bezel-16-9`，以区分两种比例。
+- Bezel 变体如需并存，使用稳定的比例/类型后缀区分，避免同名覆盖。
 - 检查已有文件时优先识别新命名，同时兼容旧的带类别后缀文件，避免重复下载。
 - 不同来源的媒体必须隔离在各自目录中。
 
@@ -879,7 +879,7 @@ PR #59 completed the key provider data and description-translation isolation wor
 ### 7.1 Filenames
 
 - Downloaded media uses the ROM basename, without category suffixes such as `-image`, `-marquee`, `-video`, or `-titlescreen`.
-- Bezel is an exception: retain `-bezel-4-3` and `-bezel-16-9` to distinguish aspect ratios.
+- When multiple Bezel variants are retained, use stable aspect-ratio/type suffixes to distinguish them and prevent filename collisions.
 - Prefer the new naming when checking existing files, while recognizing legacy category-suffixed names to avoid unnecessary downloads.
 - Media from different providers must remain in separate directories.
 
