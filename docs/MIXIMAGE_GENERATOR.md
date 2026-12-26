@@ -27,7 +27,7 @@ Miximage 是由游戏现有本地媒体合成的一张展示图。GMM 参考 ES-
 - 保留 ROM 相对目录。例如 ROM 位于 `cps1/GameB.zip`，输出位于 `miximages/cps1/GameB.png`。
 - 输出文件使用 ROM basename，不添加媒体类别后缀。
 - GMM 为保持资料来源隔离，将输出保存在对应来源的 `GameData/<platform>/<provider>/miximages/`。
-- GMM 不提供 `downloaded_media` 自动导出。生成结果保留在当前资料来源自己的 `GameData/<platform>/<provider>/miximages/` 目录，用户可按需自行整理到前端媒体目录。
+- 可选导出到 ES-DE 的 `downloaded_media` 媒体根目录。用户可在 Miximage 设置中选择媒体根目录并启用导出；GMM 会按平台及 ROM 相对目录写入 `<mediaRoot>/<system>/miximages/`。来源隔离的原始生成结果仍保留在 `GameData/<platform>/<provider>/miximages/`，导出只是额外复制，不会把不同来源的素材或生成结果合并到 GMM 的来源工作区。
 - 写入采用同目录临时文件再原子替换；默认不覆盖已有 Miximage。
 
 ### 合成选项
@@ -84,7 +84,7 @@ The first phase is fully offline. It does not scrape, make network requests, mod
 - ROM-relative subdirectories are preserved.
 - The output filename uses the ROM basename without a media-category suffix.
 - To preserve provider isolation, GMM stores output under `GameData/<platform>/<provider>/miximages/`.
-- GMM does not provide automatic export to the ES-DE `downloaded_media` directory. Generated files remain in the current provider's isolated `GameData/<platform>/<provider>/miximages/` directory.
+- Optional export to ES-DE's `downloaded_media` media root is supported. Select the media root and enable export in Miximage settings; GMM writes to `<mediaRoot>/<system>/miximages/`, preserving ROM-relative subdirectories. The provider-isolated source output remains under `GameData/<platform>/<provider>/miximages/`; export is an additional copy and does not merge provider workspaces.
 - Files are written to a temporary sibling file and atomically replaced. Existing Miximages are skipped by default.
 
 ### Follow-up phases
