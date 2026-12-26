@@ -25,8 +25,53 @@ public sealed class SourceProviderCatalogTests
             var categories = SourceProviderCatalog.Find(provider)!.Categories
                 .Select(category => category.Key).ToArray();
             Assert.Contains("box3d", categories);
-            Assert.Contains("physicalmedia", categories);
+            Assert.Contains(provider == "ScreenScraper" ? "support-2d" : "physicalmedia", categories);
         }
+    }
+
+    [Fact]
+    public void ScreenScraper_ExposesAllSeventeenRetainedMediaTypes()
+    {
+        var categories = SourceProviderCatalog.Find("ScreenScraper")!.Categories
+            .Select(category => category.Key).Where(key => key != "metadata")
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.Equal(17, categories.Count);
+        Assert.Equal(
+            new[]
+            {
+                "image", "box3d", "screenshot", "titlescreen", "fanart", "flyer",
+                "wheel", "wheel-hd", "wheel-tarcisios", "marquee", "steamgrid",
+                "overlay", "bezel-16-9", "video", "manual", "support-2d", "support-texture"
+            }.ToHashSet(StringComparer.OrdinalIgnoreCase),
+            categories);
+    }
+
+    [Fact]
+    public void TheGamesDb_ExposesEveryMappedImageType()
+    {
+        var categories = SourceProviderCatalog.Find("TheGamesDB")!.Categories
+            .Select(category => category.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.Contains("image", categories);
+        Assert.Contains("screenshot", categories);
+        Assert.Contains("titlescreen", categories);
+        Assert.Contains("logo", categories);
+        Assert.Contains("wheel", categories);
+        Assert.Contains("marquee", categories);
+        Assert.Contains("banner", categories);
+        Assert.Contains("fanart", categories);
+    }
+
+    [Theory]
+    [InlineData("ScreenScraper", "physicalmedia", "support-2d")]
+    [InlineData("ScreenScraper", "bezel", "bezel-16-9")]
+    [InlineData("ScreenScraper", "cover", "image")]
+    [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
+    public void NormalizeMediaCategoryKey_PreservesLegacySettings(
+        string provider, string savedKey, string expected)
+    {
+        Assert.Equal(expected, SourceProviderCatalog.NormalizeMediaCategoryKey(provider, savedKey));
     }
 
     [Fact]
