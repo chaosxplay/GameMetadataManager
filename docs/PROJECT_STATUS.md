@@ -43,7 +43,7 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 **完成情况：**
 
 - 用户已在真实 ES-DE 环境完成实机验证，反馈显示效果及兼容性没有问题。
-- 自动化测试已纳入 Windows CI；v1.4.0 发布工作流及后续 main 分支 Windows Build（包括 Build #1808）均已成功。
+- 自动化测试已纳入 Windows CI；v1.4.0 发布工作流及后续 main 分支 Windows Build（最新 Build #1811）均已成功。
 - Miximage 输出仅保存在各来源独立的 `GameData/<platform>/<provider>/miximages/`，不提供向 ES-DE `downloaded_media` 自动导出的功能。
 
 **发布完成：**
