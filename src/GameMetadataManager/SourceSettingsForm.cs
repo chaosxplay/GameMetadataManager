@@ -502,7 +502,7 @@ internal sealed class SourceSettingsForm : UserControl
                     SourceProviderCatalog.NormalizeMediaCategoryKey(provider, key)));
             else selected.UnionWith(provider switch
             {
-                "ScreenScraper" => new[] { "image", "box3d", "support-2d", "screenshot", "titlescreen" },
+                "ScreenScraper" => new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen" },
                 "TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames" =>
                     new[] { "image", "screenshot" },
                 "GitHub Raw" => new[] { "image", "screenshot", "titlescreen" },
