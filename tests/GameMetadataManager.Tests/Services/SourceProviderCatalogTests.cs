@@ -25,7 +25,7 @@ public sealed class SourceProviderCatalogTests
             var categories = SourceProviderCatalog.Find(provider)!.Categories
                 .Select(category => category.Key).ToArray();
             Assert.Contains("box3d", categories);
-            Assert.Contains(provider == "ScreenScraper" ? "support-2d" : "physicalmedia", categories);
+            Assert.Contains("physicalmedia", categories);
         }
     }
 
@@ -42,7 +42,7 @@ public sealed class SourceProviderCatalogTests
             {
                 "image", "box3d", "screenshot", "titlescreen", "fanart", "flyer",
                 "wheel", "wheel-hd", "wheel-tarcisios", "marquee", "steamgrid",
-                "overlay", "bezel-16-9", "video", "manual", "support-2d", "support-texture"
+                "overlay", "bezel-16-9", "video", "manual", "physicalmedia", "support-texture"
             }.ToHashSet(StringComparer.OrdinalIgnoreCase),
             categories);
     }
@@ -64,7 +64,7 @@ public sealed class SourceProviderCatalogTests
     }
 
     [Theory]
-    [InlineData("ScreenScraper", "physicalmedia", "support-2d")]
+    [InlineData("ScreenScraper", "physicalmedia", "physicalmedia")]
     [InlineData("ScreenScraper", "bezel", "bezel-16-9")]
     [InlineData("ScreenScraper", "cover", "image")]
     [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
