@@ -229,51 +229,41 @@ public sealed partial class MainForm
         gameActions.Controls.Add(new Label { Text = UiText.Get("Legacy_0539"), AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         _scrapeProviderBox.Width = 170;
         gameActions.Controls.Add(_scrapeProviderBox);
-        var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"), async () => await OpenMiximageGeneratorAsync());
-        miximageButton.AutoSize = false;
-        miximageButton.MinimumSize = new Size(138, 24);
-        miximageButton.Height = 24;
-        miximageButton.Margin = new Padding(5, 3, 3, 3);
-        gameActions.Controls.Add(miximageButton);
-        _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
-        {
-            _miximageGenerationCts?.Cancel();
-            return Task.CompletedTask;
-        });
-        _cancelMiximageButton.AutoSize = false;
-        _cancelMiximageButton.MinimumSize = new Size(138, 24);
-        _cancelMiximageButton.Height = miximageButton.Height;
-        _cancelMiximageButton.Margin = new Padding(3, 3, 3, 3);
-        _cancelMiximageButton.Enabled = false;
-        gameActions.Controls.Add(_cancelMiximageButton);
-
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 27, Padding = new Padding(3, 4, 3, 2) };
         _folderLabel.AutoEllipsis = true;
         _folderLabel.Dock = DockStyle.Fill;
         folderBar.Controls.Add(_folderLabel);
 
-        var romFooter = new FlowLayoutPanel
+        var romFooter = new TableLayoutPanel
         {
-            Dock = DockStyle.Bottom, Height = 48, WrapContents = false, AutoScroll = true,
-            FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 5, 0, 3),
-            BackColor = Color.FromArgb(241, 245, 249)
+            Dock = DockStyle.Bottom, Height = 48, ColumnCount = 2, RowCount = 1,
+            Padding = new Padding(0, 5, 0, 3), BackColor = Color.FromArgb(241, 245, 249)
         };
-        romFooter.Controls.Add(CreateActionButton(UiText.Get("Legacy_0540"), async () =>
+        romFooter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        romFooter.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        romFooter.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var romActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true,
+            FlowDirection = FlowDirection.LeftToRight, Margin = Padding.Empty,
+            Padding = Padding.Empty, BackColor = Color.Transparent
+        };
+        romActions.Controls.Add(CreateActionButton(UiText.Get("Legacy_0540"), async () =>
         {
             foreach (ListViewItem item in _romFilesList.Items) item.Checked = true;
             await Task.CompletedTask;
         }));
-        romFooter.Controls.Add(CreateActionButton(UiText.Get("Legacy_0541"), async () =>
+        romActions.Controls.Add(CreateActionButton(UiText.Get("Legacy_0541"), async () =>
         {
             foreach (ListViewItem item in _romFilesList.Items) item.Checked = false;
             _gamesList.SelectedItems.Clear();
             await Task.CompletedTask;
         }));
-        romFooter.Controls.Add(CreateActionButton(UiText.Get("Legacy_0542"), async () => await LookupSelectedGamesAsync()));
+        romActions.Controls.Add(CreateActionButton(UiText.Get("Legacy_0542"), async () => await LookupSelectedGamesAsync()));
         _fuzzySearchButton = CreateActionButton(UiText.Get("Button_FuzzySearch"),
             async () => await StartSupplementalScrapeForSelectedGameAsync());
         _fuzzySearchButton.Enabled = false;
-        romFooter.Controls.Add(_fuzzySearchButton);
+        romActions.Controls.Add(_fuzzySearchButton);
         _cancelScrapeButton = CreateActionButton(UiText.Get("Legacy_0543"), () =>
         {
             if (_selectedScrapeCancellation is { IsCancellationRequested: false } cancellation)
@@ -285,7 +275,25 @@ public sealed partial class MainForm
             return Task.CompletedTask;
         });
         _cancelScrapeButton.Enabled = false;
-        romFooter.Controls.Add(_cancelScrapeButton);
+        romActions.Controls.Add(_cancelScrapeButton);
+
+        var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"), async () => await OpenMiximageGeneratorAsync());
+        _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
+        {
+            _miximageGenerationCts?.Cancel();
+            return Task.CompletedTask;
+        });
+        _cancelMiximageButton.Enabled = false;
+        var miximageActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Right, AutoSize = true, WrapContents = false,
+            FlowDirection = FlowDirection.LeftToRight, Margin = Padding.Empty,
+            Padding = Padding.Empty, BackColor = Color.Transparent
+        };
+        miximageActions.Controls.Add(miximageButton);
+        miximageActions.Controls.Add(_cancelMiximageButton);
+        romFooter.Controls.Add(romActions, 0, 0);
+        romFooter.Controls.Add(miximageActions, 1, 0);
         void ResizeRomFileColumn()
 {
     if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
