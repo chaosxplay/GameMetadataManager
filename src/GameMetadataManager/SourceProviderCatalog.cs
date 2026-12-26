@@ -42,7 +42,7 @@ internal static class SourceProviderCatalog
         ]),
         new("ArcadeDB", true, "", "SourceProvider_ArcadeDB", [
             C("metadata", "SourceCategory_MetadataArcade"),
-            C("image", "SourceCategory_Image"), C("screenshot", "SourceCategory_Screenshot"), C("wheel", "SourceCategory_Decal"),
+            C("image", "SourceCategory_Image"), C("screenshot", "SourceCategory_Screenshot"), C("decal", "SourceCategory_Decal"),
             C("marquee", "SourceCategory_Marquee"), C("fanart", "SourceCategory_MachineFanart"),
             C("video", "SourceCategory_Video"), C("manual", "SourceCategory_Manual")
         ]),
@@ -52,7 +52,7 @@ internal static class SourceProviderCatalog
         ]),
         new("SteamGridDB", true, "", "SourceProvider_SteamGridDB", [
             C("image", "SourceCategory_Grid"), C("fanart", "SourceCategory_Hero"),
-            C("wheel", "SourceCategory_Logo"), C("marquee", "SourceCategory_Icon")
+            C("wheel", "SourceCategory_Logo"), C("icon", "SourceCategory_Icon")
         ]),
         new("Steam", true, "", "SourceProvider_Steam", [
             C("metadata", "SourceCategory_Metadata"), C("image", "SourceCategory_Image"),
@@ -89,6 +89,10 @@ internal static class SourceProviderCatalog
     {
         if (string.IsNullOrWhiteSpace(key)) return "";
         if (key.Equals("cover", StringComparison.OrdinalIgnoreCase)) return "image";
+        if (provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
+            key.Equals("wheel", StringComparison.OrdinalIgnoreCase)) return "decal";
+        if (provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
+            key.Equals("marquee", StringComparison.OrdinalIgnoreCase)) return "icon";
         if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
         {
             if (key.Equals("support-2d", StringComparison.OrdinalIgnoreCase)) return "physicalmedia";
