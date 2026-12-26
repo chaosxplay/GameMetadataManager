@@ -281,17 +281,18 @@ public sealed partial class MainForm
         {
             AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = false, FlowDirection = FlowDirection.LeftToRight,
-            Margin = Padding.Empty, Padding = Padding.Empty,
+            Margin = Padding.Empty, Padding = new Padding(0, 5, 0, 0),
             BackColor = romFooter.BackColor,
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right
         };
+        miximageButton.Margin = new Padding(5, 4, 5, 3);
+        _cancelMiximageButton.Margin = new Padding(5, 4, 5, 3);
         miximageActions.Controls.Add(miximageButton);
         miximageActions.Controls.Add(_cancelMiximageButton);
         miximageActions.Location = new Point(
             Math.Max(0, gamePage.ClientSize.Width - miximageActions.Width),
             Math.Max(0, gamePage.ClientSize.Height - romFooter.Height));
         gamePage.Controls.Add(miximageActions);
-        miximageActions.BringToFront();
 
         void ResizeRomFileColumn()
         {
@@ -308,6 +309,7 @@ public sealed partial class MainForm
         gamePage.Controls.Add(romFooter);
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
+        miximageActions.BringToFront();
 
         var listPage = CreatePage("list", UiText.Get("Nav_GameList"), UiText.Get("Legacy_0032"));
         var listTools = new FlowLayoutPanel
