@@ -113,16 +113,9 @@ public sealed partial class MainForm
         _scrapeResultsPanel.HorizontalScroll.Enabled = false;
         _scrapeResultsPanel.SizeChanged += (_, _) => RelayoutScrapeResultPreview();
         _romFilesList.Columns.Add(UiText.Get("Legacy_0674"), 900);
-        void ResizeRomFileColumn()
-        {
-            if (_romFilesList.Columns.Count != 1 || _romFilesList.ClientSize.Width <= 0) return;
-            var targetWidth = Math.Max(120, _romFilesList.ClientSize.Width - 4);
-            if (_romFilesList.Columns[0].Width != targetWidth)
-                _romFilesList.Columns[0].Width = targetWidth;
-        }
-        _romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
-        _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
-        _romFilesList.Layout += (_, _) => ResizeRomFileColumn();
+        // Column sizing is queued after the parent split container finishes resizing.
+        // Immediate ListView.Layout callbacks can run against stale client dimensions
+        // while a maximized window is being restored.
         _romFilesList.ItemChecked += (_, e) =>
         {
             if (e.Item.Tag is not GameMetadata game) return;
@@ -311,6 +304,47 @@ public sealed partial class MainForm
         romFooter.SizeChanged += (_, _) => AlignMiximageActions();
 
         var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 0, Panel2MinSize = 0, FixedPanel = FixedPanel.Panel1 };
+        var romListLayoutRefreshPending = false;
+        void QueueRomListLayoutRefresh()
+        {
+            if (romListLayoutRefreshPending || IsDisposed || !IsHandleCreated) return;
+            romListLayoutRefreshPending = true;
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    romListLayoutRefreshPending = false;
+                    if (IsDisposed || _romFilesList.IsDisposed || !_romFilesList.IsHandleCreated ||
+                        _romFilesList.Columns.Count != 1) return;
+
+                    var clientWidth = _romFilesList.ClientSize.Width;
+                    if (clientWidth <= 0) return;
+                    var targetWidth = Math.Max(120, clientWidth - 4);
+                    _romFilesList.BeginUpdate();
+                    try
+                    {
+                        if (_romFilesList.Columns[0].Width != targetWidth)
+                            _romFilesList.Columns[0].Width = targetWidth;
+                    }
+                    finally
+                    {
+                        _romFilesList.EndUpdate();
+                    }
+                    _romFilesList.Invalidate(true);
+                    _romFilesList.Update();
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+                romListLayoutRefreshPending = false;
+            }
+        }
+        _romFilesList.SizeChanged += (_, _) => QueueRomListLayoutRefresh();
+        _romFilesList.HandleCreated += (_, _) => QueueRomListLayoutRefresh();
+        scrapeSplit.SizeChanged += (_, _) => QueueRomListLayoutRefresh();
+        scrapeSplit.Panel1.SizeChanged += (_, _) => QueueRomListLayoutRefresh();
+        Resize += (_, _) => QueueRomListLayoutRefresh();
+        ResizeEnd += (_, _) => QueueRomListLayoutRefresh();
         scrapeSplit.Panel1.Controls.Add(_romFilesList);
         scrapeSplit.Panel2.Controls.Add(_scrapeResultsPanel);
         ConfigureSplitterInitialRatio(scrapeSplit, 0.40);
