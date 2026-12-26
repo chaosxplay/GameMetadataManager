@@ -81,7 +81,7 @@ public sealed class MediaDiscoveryService
             var fileName = Path.GetFileName(path);
             if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                found[path] = (InferMediaKey(path), path, "ScreenScraper");
+                found[path] = (InferMediaKey(path, "ScreenScraper"), path, "ScreenScraper");
         }
 
         foreach (var source in scanRoots)
@@ -101,7 +101,7 @@ public sealed class MediaDiscoveryService
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
                     continue;
-                found[path] = (InferMediaKey(path), path, source.Provider);
+                found[path] = (InferMediaKey(path, source.Provider), path, source.Provider);
             }
         }
 
@@ -164,7 +164,7 @@ public sealed class MediaDiscoveryService
         return _unknownProviderName();
     }
 
-    public static string InferMediaKey(string path)
+    public static string InferMediaKey(string path, string? provider = null)
     {
         var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
         var folder = "";
@@ -177,14 +177,28 @@ public sealed class MediaDiscoveryService
             }
             directory = directory.Parent;
         }
+
+        var name = Path.GetFileNameWithoutExtension(path);
+        bool HasSuffix(string suffix) => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase);
+        var isScreenScraper = provider?.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) == true;
         return folder switch
         {
-            "covers" => "cover", "3dboxes" => "box3d", "physicalmedia" => "physicalmedia",
-            "screenshots" => "screenshot", "titlescreens" => "titlescreen",
-            "wheels" => "wheel", "marquees" => "marquee", "fanart" => "fanart",
-            "bezels" => Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-4-3", StringComparison.OrdinalIgnoreCase) ? "bezel-4-3" :
-                Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-16-9", StringComparison.OrdinalIgnoreCase) ? "bezel-16-9" : "bezel",
-            "videos" => "video", "manuals" => "manual", "miximages" => "miximage",
+            "covers" => HasSuffix("-steamgrid") ? "steamgrid" : "cover",
+            "3dboxes" => "box3d",
+            "physicalmedia" => HasSuffix("-support-texture") ? "support-texture" :
+                isScreenScraper ? "support-2d" : "physicalmedia",
+            "screenshots" => "screenshot",
+            "titlescreens" => "titlescreen",
+            "wheels" => HasSuffix("-wheel-hd") ? "wheel-hd" :
+                HasSuffix("-wheel-tarcisios") ? "wheel-tarcisios" :
+                HasSuffix("-logo") ? "logo" : "wheel",
+            "marquees" => HasSuffix("-banner") ? "banner" : "marquee",
+            "fanart" => HasSuffix("-flyer") ? "flyer" : "fanart",
+            "bezels" => HasSuffix("-overlay") ? "overlay" :
+                HasSuffix("-bezel-16-9") ? "bezel-16-9" : "overlay",
+            "videos" => "video",
+            "manuals" => "manual",
+            "miximages" => "miximage",
             _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
                  Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
         };
