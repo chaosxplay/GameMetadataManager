@@ -69,6 +69,8 @@ public sealed class SourceProviderCatalogTests
         Assert.Contains(SourceProviderCatalog.Find("ArcadeDB")!.Categories,
             category => category.Key == "decal" && category.Label == "SourceCategory_Decal");
         Assert.Contains(SourceProviderCatalog.Find("SteamGridDB")!.Categories,
+            category => category.Key == "steamgrid" && category.Label == "SourceCategory_Grid");
+        Assert.Contains(SourceProviderCatalog.Find("SteamGridDB")!.Categories,
             category => category.Key == "icon" && category.Label == "SourceCategory_Icon");
     }
 
