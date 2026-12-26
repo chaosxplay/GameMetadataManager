@@ -39,8 +39,9 @@ public static class TheGamesDbResultMapper
                 "titlescreen" or "title screen" => "titlescreen",
                 "clearlogo" or "logo" => "logo",
                 "wheel" => "wheel",
-                "marquee" or "screenmarquee" => "marquee",
+                "marquee" => "marquee",
                 "banner" => "banner",
+                "fanart" => "fanart",
                 _ => ""
             };
             if (key.Length > 0 && !result.ContainsKey(key))
