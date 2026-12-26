@@ -41,7 +41,6 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 - 稳定版本：v1.4.0（已正式发布）。
 - 当前开发版本：v1.5.0，规划中，开发目标尚未锁定。
 - v1.4.0 的 Miximage 功能已完成并发布；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。
-- GMM 2.0 多前端 / 系统支持是长期规划，当前 v1.x 仍以 ES-DE 为目标，暂不提前启动多前端适配开发。
 - Miximages 素材目录采用 ES-DE 一致的名称：`3dboxes` 与 `physicalmedia`。
 - 来源地区优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。
 - GMM 2.0 多前端支持是长期规划；v1.x 继续以 ES-DE 为目标，暂不提前启动多前端适配开发。
