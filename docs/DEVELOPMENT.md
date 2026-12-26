@@ -30,7 +30,7 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 5. 维护 ES-DE 可使用的 `gamelist.xml`。
 6. 使用本地 RomNameCN 数据，或通过 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 
-**v1.4.0 已正式发布。** 该版本完成 Miximage 核心合成、设置、勾选游戏批量生成及可选的刮削后自动生成；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。发行包为 Windows x64 self-contained ZIP，并附带 SHA-256 校验文件和 Sigstore keyless 签名证明。当前 v1.5.0 规划中，开发目标尚未锁定。
+**v1.4.0 已正式发布。** 该版本完成 Miximage 核心合成、设置、勾选游戏批量生成及可选的刮削后自动生成；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。发行包为 Windows x64 self-contained ZIP，并附带 SHA-256 校验文件和 Sigstore keyless 签名证明。v1.5.0 开发目标已确定：以 ScreenScraper 为主资料源，选择性融合其他来源的媒体和简介；当前处于第一阶段媒体类型与主目录设计。详细范围见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md) 和 [开发路线图](ROADMAP.md)。
 
 ### 早期专题聊天索引
 
@@ -39,7 +39,7 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 ### 当前项目状态（2026-12-26）
 
 - 稳定版本：v1.4.0（已正式发布）。
-- 当前开发版本：v1.5.0，规划中，开发目标尚未锁定。
+- 当前开发版本：v1.5.0，开发目标已确定，第一阶段媒体类型与目录设计中。
 - v1.4.0 的 Miximage 功能已完成并发布；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。
 - Miximages 素材目录采用 ES-DE 一致的名称：`3dboxes` 与 `physicalmedia`。
 - 来源地区优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。
@@ -601,7 +601,7 @@ Core workflow:
 5. Maintain an ES-DE-compatible `gamelist.xml`.
 6. Apply local RomNameCN data or translate game descriptions using Gemini or Baidu translation services.
 
-**v1.4.0 has been officially released.** It completes the Miximage compositor, settings, selected-game batch generation, and opt-in post-scrape generation. The user completed real ES-DE verification and reported no issues. Miximages are stored only under provider-isolated `GameData/<platform>/<provider>/miximages/`; automatic export or copying to ES-DE `downloaded_media` is not supported. The Windows x64 self-contained ZIP, SHA-256 checksum, and Sigstore keyless signing bundle are published. v1.5.0 is currently planned, with its development scope not yet finalized. Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
+**v1.4.0 has been officially released.** It completes the Miximage compositor, settings, selected-game batch generation, and opt-in post-scrape generation. The user completed real ES-DE verification and reported no issues. Miximages are stored only under provider-isolated `GameData/<platform>/<provider>/miximages/`; automatic export or copying to ES-DE `downloaded_media` is not supported. The Windows x64 self-contained ZIP, SHA-256 checksum, and Sigstore keyless signing bundle are published. The v1.5.0 scope is defined: ScreenScraper becomes the main metadata source, with explicit selective integration of media and descriptions from other providers. The first phase is auditing media types and defining the main workspace layout. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md) and [roadmap](ROADMAP.md). Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
 
 - [Repository](https://github.com/chaosxplay/GameMetadataManager)
 - [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
