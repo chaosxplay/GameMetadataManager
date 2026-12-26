@@ -3,7 +3,7 @@
 **Project:** Game Metadata Manager (GMM)  
 **Test framework:** xUnit 2.9.3 / Microsoft.NET.Test.Sdk 17.12.0  
 **Target framework:** .NET 8 Windows  
-**Last reviewed:** 2026-12-25
+**Last reviewed:** 2026-12-26
 
 ## 简体中文
 
@@ -58,7 +58,7 @@ CI 当前会检查覆盖率报告是否生成且包含有效源码行；本文�
 - **设置与地区优先级：** 设置读写、旧配置恢复、并发保护、来源独立的地区/版本优先级。
 - **刮削来源：** ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、SteamGridDB、Steam、GOG、GitHub Raw 等客户端及工作流回归。
 - **媒体：** 媒体下载、候选截图缓存、素材发现、缺失资源和下载异常处理。
-- **Miximages：** 本地合成、素材选择、批量生成、导出到 ES-DE 媒体根目录及路径安全。
+- **Miximages：** 本地合成、素材选择、批量生成、来源隔离输出路径及路径安全；不包含 ES-DE `downloaded_media` 导出功能。
 - **翻译与本地化：** Gemini、百度翻译、RomNameCN、资源文件及本地化验证。
 - **视频与界面辅助逻辑：** WebView2 播放脚本、预览布局及相关生命周期回归。
 
@@ -114,13 +114,13 @@ CI verifies that a non-empty coverage report is produced. This document does not
 
 ### 4. Main coverage areas
 
-Current test files cover matching and candidate decisions; ROM scanning, ZIP support, and platform mapping; secure gamelist XML import/export and persistence; path boundaries and provider workspace isolation; settings and region/version priorities; provider clients and scraping workflows; media discovery and download behavior; Miximage generation and ES-DE export; translation and localization; and WebView2-related playback logic.
+Current test files cover matching and candidate decisions; ROM scanning, ZIP support, and platform mapping; secure gamelist XML import/export and persistence; path boundaries and provider workspace isolation; settings and region/version priorities; provider clients and scraping workflows; media discovery and download behavior; Miximage generation, provider-isolated output paths, and path safety; translation and localization; and WebView2-related playback logic.
 
 The exact test inventory is defined by the current contents of `tests/GameMetadataManager.Tests`.
 
 ### 5. Manual verification boundaries
 
-Automated tests do not replace real Windows and ES-DE checks, live third-party API and quota behavior, actual WebView2 codec/runtime behavior, or verification of the final Miximage presentation and directory mapping in ES-DE.
+Automated tests do not replace real Windows checks, live third-party API and quota behavior, or actual WebView2 codec/runtime behavior. The user has completed real ES-DE Miximage verification and reported no issues.
 
 ### 6. Change requirements
 
