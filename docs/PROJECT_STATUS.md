@@ -66,7 +66,7 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 资料编辑页增加“更新到主列表”，将当前简介写入主 XML 对应游戏的 `<desc>`。
 - ROM 列表仅在 ScreenScraper 未匹配且主列表无对应游戏资料时显示黄色缺失提示。
 
-第一阶段初步调查已记录在 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)，路线图和开发指南也已同步。媒体目录表目前为设计建议；ScreenScraper 的 `mediasJeuListe.php` 实际目录及代表性游戏媒体响应仍需核验。v1.4.0 旧版 `<platform>/ScreenScraper/` 数据必须非破坏性兼容，不得静默覆盖或删除。
+第一阶段初步调查已记录在 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)，路线图和开发指南也已同步。设计文档已补充 TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw、SteamGridDB、Steam、GOG、GameTDB 与 17 种 ScreenScraper 主媒体类型的对应关系，并标注有条件映射及无直接对应项。媒体目录和映射目前仍为设计建议；ScreenScraper 的 `mediasJeuListe.php` 实际目录及代表性游戏媒体响应仍需核验。v1.4.0 旧版 `<platform>/ScreenScraper/` 数据必须非破坏性兼容，不得静默覆盖或删除。
 
 ### 5. 已确认的地区版本优先级规则
 
