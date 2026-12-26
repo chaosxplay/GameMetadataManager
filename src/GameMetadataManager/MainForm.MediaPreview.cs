@@ -298,16 +298,31 @@ public sealed partial class MainForm
 
     private static string GetMediaDisplayName(string key) => UiText.Normalize(key.ToLowerInvariant() switch
     {
-        "image" or "cover" => UiText.Get("Legacy_0172"),
+        "image" or "cover" => UiText.Get("SourceCategory_Image"),
         "box3d" => UiText.Get("SourceCategory_Box3D"),
-        "physicalmedia" => UiText.Get("SourceCategory_PhysicalMedia"),
+        "physicalmedia" or "support-2d" => UiText.Get("SourceCategory_PhysicalMedia"),
+        "support-texture" => UiText.Get("SourceCategory_PhysicalMediaTexture"),
         "miximage" => UiText.Get("Miximage_DisplayName"),
-        "screenshot" => UiText.Get("Legacy_0622"),
-        "titlescreen" or "title" => UiText.Get("Legacy_0623"), "wheel" or "logo" => UiText.Get("Legacy_0730"),
-        "fanart" or "background" => UiText.Get("Legacy_0447"), "video" or "mixvideo" => UiText.Get("Legacy_0448"),
-        "manual" or "game_manual" => UiText.Get("Legacy_0174"),
-        "bezel-4-3" => "Bezel（4:3）", "bezel-16-9" => "Bezel（16:9）", "bezel" => UiText.Get("Legacy_0732"),
-        "marquee" or "banner" => UiText.Get("Legacy_0449"), _ => key
+        "screenshot" => UiText.Get("SourceCategory_Screenshot"),
+        "titlescreen" or "title" => UiText.Get("SourceCategory_Titlescreen"),
+        "wheel" => UiText.Get("SourceCategory_Wheel"),
+        "wheel-hd" => UiText.Get("SourceCategory_WheelHd"),
+        "wheel-tarcisios" => UiText.Get("SourceCategory_WheelTarcisios"),
+        "logo" => UiText.Get("SourceCategory_Logo"),
+        "fanart" or "background" => UiText.Get("SourceCategory_Fanart"),
+        "flyer" => UiText.Get("SourceCategory_Flyer"),
+        "steamgrid" => UiText.Get("SourceCategory_SteamGrid"),
+        "overlay" => UiText.Get("SourceCategory_Overlay"),
+        "decal" => UiText.Get("SourceCategory_Decal"),
+        "icon" => UiText.Get("SourceCategory_Icon"),
+        "video" or "mixvideo" => UiText.Get("SourceCategory_Video"),
+        "manual" or "game_manual" => UiText.Get("SourceCategory_Manual"),
+        "bezel-4-3" => "Bezel（4:3）",
+        "bezel-16-9" => UiText.Get("SourceCategory_Bezel"),
+        "bezel" => UiText.Get("Legacy_0732"),
+        "marquee" => UiText.Get("SourceCategory_Marquee"),
+        "banner" => UiText.Get("SourceCategory_Banner"),
+        _ => key
     });
 
     private void ShowScrapeText(string title, string content)
