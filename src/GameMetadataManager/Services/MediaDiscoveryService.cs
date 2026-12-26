@@ -81,7 +81,7 @@ public sealed class MediaDiscoveryService
             var fileName = Path.GetFileName(path);
             if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                found[path] = (InferMediaKey(path), path, "ScreenScraper");
+                found[path] = (InferMediaKey(path, "ScreenScraper"), path, "ScreenScraper");
         }
 
         foreach (var source in scanRoots)
@@ -101,7 +101,7 @@ public sealed class MediaDiscoveryService
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
                     continue;
-                found[path] = (InferMediaKey(path), path, source.Provider);
+                found[path] = (InferMediaKey(path, source.Provider), path, source.Provider);
             }
         }
 
@@ -164,7 +164,7 @@ public sealed class MediaDiscoveryService
         return _unknownProviderName();
     }
 
-    public static string InferMediaKey(string path)
+    public static string InferMediaKey(string path, string? provider = null)
     {
         var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
         var folder = "";
@@ -190,8 +190,10 @@ public sealed class MediaDiscoveryService
             "titlescreens" => "titlescreen",
             "wheels" => HasSuffix("-wheel-hd") ? "wheel-hd" :
                 HasSuffix("-wheel-tarcisios") ? "wheel-tarcisios" :
-                HasSuffix("-logo") ? "logo" : "wheel",
-            "marquees" => HasSuffix("-banner") ? "banner" : "marquee",
+                HasSuffix("-logo") ? "logo" :
+                provider?.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) == true ? "decal" : "wheel",
+            "marquees" => HasSuffix("-banner") ? "banner" :
+                provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "icon" : "marquee",
             "fanart" => HasSuffix("-flyer") ? "flyer" : "fanart",
             "bezels" => HasSuffix("-overlay") ? "overlay" :
                 "bezel-16-9",
