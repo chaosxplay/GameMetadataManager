@@ -509,7 +509,7 @@ internal sealed class SourceSettingsForm : UserControl
                 "GameTDB" => new[] { "image" },
                 "LaunchBox" => new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart" },
                 "GOG" or "Steam" => new[] { "image", "screenshot", "fanart" },
-                "SteamGridDB" => new[] { "image", "fanart", "wheel", "icon" },
+                "SteamGridDB" => new[] { "steamgrid", "fanart", "wheel", "icon" },
                 _ => Array.Empty<string>()
             });
 
