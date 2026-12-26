@@ -473,6 +473,31 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task DownloadMediaAsync_DoesNotUseFlyerAsBoxArtFallback()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
+        var requestCount = 0;
+        using var client = CreateClient((_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent([1, 2, 3])
+            });
+        });
+
+        var result = await client.DownloadMediaAsync(
+            ScreenScraperMediaDefinition.All.Single(item => item.Key == "image"),
+            directory,
+            "Metal Slug",
+            [new ScreenScraperMediaAsset("flyer", "https://cdn.example/flyer.jpg", "US", "en", "jpg")]);
+
+        Assert.False(result.Downloaded);
+        Assert.Equal(0, requestCount);
+        Assert.False(Directory.Exists(directory));
+    }
+
+    [Fact]
     public async Task DownloadMediaAsync_OverwritesExistingMediaFileWhenRequested()
     {
         var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
