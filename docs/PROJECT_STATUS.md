@@ -66,7 +66,7 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 资料编辑页增加“更新到主列表”，将当前简介写入主 XML 对应游戏的 `<desc>`。
 - ROM 列表仅在 ScreenScraper 未匹配且主列表无对应游戏资料时显示黄色缺失提示。
 
-第一阶段调研和跨来源媒体对应关系已记录在 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。资料来源设置页已补齐各已启用来源的媒体类型选项：ScreenScraper 现有 17 个独立 API 类型选项；TheGamesDB 的 Logo、Wheel、Marquee、Banner 独立选择；其他来源只展示其当前实现支持的类别。ScreenScraper 下载选择改为按 API type 精确匹配，避免把 Flyer 当封面、HD Wheel 当普通 Wheel 或使用已排除类型作为回退；共享目录中的变体使用独立文件名后缀。旧设置中的 `physicalmedia`、`bezel` 等键保留兼容映射。媒体目录和映射仍需通过 ScreenScraper 的 `mediasJeuListe.php` 实际目录及代表性游戏媒体响应核验；v1.4.0 旧版 `<platform>/ScreenScraper/` 数据必须非破坏性兼容，不得静默覆盖或删除。
+第一阶段调研和跨来源媒体对应关系已记录在 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。资料来源设置页已补齐各已启用来源的媒体类型选项：ScreenScraper 现有 17 个独立 API 类型选项；TheGamesDB 的 Logo、Wheel、Marquee、Banner 独立选择；ArcadeDB Decal 与 SteamGridDB Icon 独立选择并使用 extras 目录；其他来源只展示其当前实现支持的类别。ScreenScraper 下载选择改为按 API type 精确匹配，避免把 Flyer 当封面、HD Wheel 当普通 Wheel 或使用已排除类型作为回退；共享目录中的变体使用独立文件名后缀。旧设置中的 `physicalmedia`、`bezel`、ArcadeDB `wheel`、SteamGridDB `marquee` 等键保留兼容映射。媒体目录和映射仍需通过 ScreenScraper 的 `mediasJeuListe.php` 实际目录及代表性游戏媒体响应核验；v1.4.0 旧版 `<platform>/ScreenScraper/` 数据必须非破坏性兼容，不得静默覆盖或删除。
 
 ### 5. 已确认的地区版本优先级规则
 
