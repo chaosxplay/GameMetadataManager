@@ -141,7 +141,7 @@ public sealed class TheGamesDbClientTests
         ]);
 
         Assert.Equal(
-            new[] { "logo", "wheel", "marquee", "banner", "fanart" },
+            new[] { "banner", "fanart", "logo", "marquee", "wheel" },
             mapped.Keys.OrderBy(key => key, StringComparer.Ordinal));
         Assert.Equal("https://cdn.example/logo.png", mapped["logo"]);
         Assert.Equal("https://cdn.example/wheel.png", mapped["wheel"]);
