@@ -35,6 +35,8 @@ public sealed class AppPathsTests
     [InlineData("overlay", "bezels")]
     [InlineData("logo", "wheels")]
     [InlineData("banner", "marquees")]
+    [InlineData("decal", "extras")]
+    [InlineData("icon", "extras")]
     [InlineData("miximage", "miximages")]
     [InlineData("screenshot", "screenshots")]
     [InlineData("titlescreen", "titlescreens")]
