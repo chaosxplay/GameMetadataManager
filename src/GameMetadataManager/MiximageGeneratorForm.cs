@@ -189,10 +189,10 @@ public sealed class MiximageGeneratorForm : Form
         var cancel = new Button
         {
             Text = UiText.Get("Miximage_DialogCancel"), DialogResult = DialogResult.Cancel,
-            Width = 130, Height = 34, Margin = new Padding(6, 0, 0, 0)
+            Width = 110, Height = 34, Margin = new Padding(6, 0, 0, 0)
         };
-        buttons.Controls.Add(cancel);
         buttons.Controls.Add(save);
+        buttons.Controls.Add(cancel);
 
         root.Controls.Add(settingsGroup, 0, 0);
         root.Controls.Add(assetGroup, 0, 1);

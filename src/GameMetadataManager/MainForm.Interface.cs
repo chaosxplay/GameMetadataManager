@@ -113,6 +113,9 @@ public sealed partial class MainForm
         _scrapeResultsPanel.HorizontalScroll.Enabled = false;
         _scrapeResultsPanel.SizeChanged += (_, _) => RelayoutScrapeResultPreview();
         _romFilesList.Columns.Add(UiText.Get("Legacy_0674"), 900);
+        // Column sizing is queued after the parent split container finishes resizing.
+        // Immediate ListView.Layout callbacks can run against stale client dimensions
+        // while a maximized window is being restored.
         _romFilesList.ItemChecked += (_, e) =>
         {
             if (e.Item.Tag is not GameMetadata game) return;
@@ -229,13 +232,6 @@ public sealed partial class MainForm
         gameActions.Controls.Add(new Label { Text = UiText.Get("Legacy_0539"), AutoSize = true, Padding = new Padding(8, 8, 0, 0) });
         _scrapeProviderBox.Width = 170;
         gameActions.Controls.Add(_scrapeProviderBox);
-        var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"), async () => await OpenMiximageGeneratorAsync());
-        miximageButton.AutoSize = false;
-        miximageButton.MinimumSize = new Size(138, 24);
-        miximageButton.Height = 24;
-        miximageButton.Margin = new Padding(5, 3, 3, 3);
-        gameActions.Controls.Add(miximageButton);
-
         var folderBar = new Panel { Dock = DockStyle.Top, Height = 27, Padding = new Padding(3, 4, 3, 2) };
         _folderLabel.AutoEllipsis = true;
         _folderLabel.Dock = DockStyle.Fill;
@@ -275,21 +271,80 @@ public sealed partial class MainForm
         });
         _cancelScrapeButton.Enabled = false;
         romFooter.Controls.Add(_cancelScrapeButton);
+
+        var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"),
+            async () => await OpenMiximageGeneratorAsync());
         _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
         {
             _miximageGenerationCts?.Cancel();
             return Task.CompletedTask;
         });
         _cancelMiximageButton.Enabled = false;
-        romFooter.Controls.Add(_cancelMiximageButton);
-        void ResizeRomFileColumn()
-{
-    if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
-        _romFilesList.Columns[0].Width = Math.Max(120, _romFilesList.ClientSize.Width - 4);
-}
-_romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
-_romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
+        var miximageActions = new FlowLayoutPanel
+        {
+            Height = romFooter.Height, WrapContents = false,
+            FlowDirection = FlowDirection.LeftToRight, AutoScroll = false,
+            Padding = new Padding(0, 5, 0, 3), Margin = Padding.Empty,
+            BackColor = romFooter.BackColor,
+            Anchor = AnchorStyles.Bottom | AnchorStyles.Right
+        };
+        miximageActions.Controls.Add(miximageButton);
+        miximageActions.Controls.Add(_cancelMiximageButton);
+        miximageActions.Width = miximageButton.Width + _cancelMiximageButton.Width +
+            miximageButton.Margin.Horizontal + _cancelMiximageButton.Margin.Horizontal;
+        void AlignMiximageActions()
+        {
+            var location = new Point(
+                Math.Max(0, romFooter.Right - miximageActions.Width),
+                romFooter.Top);
+            if (miximageActions.Location != location)
+                miximageActions.Location = location;
+        }
+        gamePage.Layout += (_, _) => AlignMiximageActions();
+        romFooter.SizeChanged += (_, _) => AlignMiximageActions();
+
         var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 0, Panel2MinSize = 0, FixedPanel = FixedPanel.Panel1 };
+        var romListLayoutRefreshPending = false;
+        void QueueRomListLayoutRefresh()
+        {
+            if (romListLayoutRefreshPending || IsDisposed || !IsHandleCreated) return;
+            romListLayoutRefreshPending = true;
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    romListLayoutRefreshPending = false;
+                    if (IsDisposed || _romFilesList.IsDisposed || !_romFilesList.IsHandleCreated ||
+                        _romFilesList.Columns.Count != 1) return;
+
+                    var clientWidth = _romFilesList.ClientSize.Width;
+                    if (clientWidth <= 0) return;
+                    var targetWidth = Math.Max(120, clientWidth - 4);
+                    _romFilesList.BeginUpdate();
+                    try
+                    {
+                        if (_romFilesList.Columns[0].Width != targetWidth)
+                            _romFilesList.Columns[0].Width = targetWidth;
+                    }
+                    finally
+                    {
+                        _romFilesList.EndUpdate();
+                    }
+                    _romFilesList.Invalidate(true);
+                    _romFilesList.Update();
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+                romListLayoutRefreshPending = false;
+            }
+        }
+        _romFilesList.SizeChanged += (_, _) => QueueRomListLayoutRefresh();
+        _romFilesList.HandleCreated += (_, _) => QueueRomListLayoutRefresh();
+        scrapeSplit.SizeChanged += (_, _) => QueueRomListLayoutRefresh();
+        scrapeSplit.Panel1.SizeChanged += (_, _) => QueueRomListLayoutRefresh();
+        Resize += (_, _) => QueueRomListLayoutRefresh();
+        ResizeEnd += (_, _) => QueueRomListLayoutRefresh();
         scrapeSplit.Panel1.Controls.Add(_romFilesList);
         scrapeSplit.Panel2.Controls.Add(_scrapeResultsPanel);
         ConfigureSplitterInitialRatio(scrapeSplit, 0.40);
@@ -297,6 +352,9 @@ _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
         gamePage.Controls.Add(romFooter);
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
+        gamePage.Controls.Add(miximageActions);
+        AlignMiximageActions();
+        miximageActions.BringToFront();
 
         var listPage = CreatePage("list", UiText.Get("Nav_GameList"), UiText.Get("Legacy_0032"));
         var listTools = new FlowLayoutPanel
