@@ -15,15 +15,15 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 
 | 版本 | 核心目标 | 状态 |
 |---|---|---|
-| v1.3.1 | 当前稳定版本 | 已发布 |
-| **v1.4.0** | **混合图像（Miximages）** | 功能完成，发布准备中 |
+| v1.4.0 | 当前稳定版本 | 已正式发布 |
+| **v1.5.0** | **待确定** | 规划中，开发目标尚未锁定 |
 | **2.0** | **多游戏前端 / 系统支持** | 长期规划 |
 
 ## v1.4.0 — 混合图像（Miximages）
 
-GMM v1.4.0 的核心开发目标是实现**混合图像（Miximages）功能**。
+GMM v1.4.0 的核心目标是实现**混合图像（Miximages）功能**，现已完成并正式发布。
 
-核心合成服务、设置界面、勾选游戏的离线批量生成及可选的刮削后自动生成均已实现并合并。自动生成功能默认关闭，生成失败不会影响已完成的资料刮削。3D Box 与 Physical Media 已纳入素材体系；对应来源素材目录使用 ES-DE 一致的 `wheels`、`3dboxes` 和 `physicalmedia`。来源地区版本优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。用户已完成真实 ES-DE 实机验证并反馈没有问题。当前进入发布准备：统一文档与版本信息，执行最终自动化测试、Windows x64 构建和发行包校验。详细设计见 [GMM Miximage Generator](MIXIMAGE_GENERATOR.md)。
+核心合成服务、设置界面、勾选游戏的离线批量生成及可选的刮削后自动生成均已实现并合并。自动生成功能默认关闭，生成失败不会影响已完成的资料刮削。3D Box 与 Physical Media 已纳入素材体系；对应来源素材目录使用 ES-DE 一致的 `wheels`、`3dboxes` 和 `physicalmedia`。来源地区版本优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。用户已完成真实 ES-DE 实机验证并反馈没有问题。v1.4.0 已正式发布，Windows x64 发行包、SHA-256 校验文件及 Sigstore keyless 签名证明均已上传。详细设计见 [GMM Miximage Generator](MIXIMAGE_GENERATOR.md)。
 
 ## GMM 2.0 — 多游戏前端与系统支持
 
@@ -157,15 +157,15 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 
 | Version | Primary goal | Status |
 |---|---|---|
-| v1.3.1 | Current stable release | Released |
-| **v1.4.0** | **Miximages** | Feature-complete; release preparation |
+| v1.4.0 | Current stable release | Released |
+| **v1.5.0** | **To be determined** | Planned; scope not yet finalized |
 | **2.0** | **Multi-frontend and system support** | Long-term plan |
 
 ## v1.4.0 — Miximages
 
-The primary development goal for **GMM v1.4.0** is to implement **Miximages**.
+The primary goal of **GMM v1.4.0** was to implement **Miximages**, and the feature has been completed and officially released.
 
-The local compositor, settings UI, generation for checked games, and opt-in post-scrape generation have been implemented and merged. Automatic generation is disabled by default and its failures are isolated from completed scraping. 3D Box and Physical Media assets are supported; their provider folders use the ES-DE-compatible names `wheels`, `3dboxes`, and `physicalmedia`. The region/version priority list adds Europe after USA and before Other, while preserving compatibility with older settings. The user has completed real ES-DE verification and reported no issues. The project is now in release preparation: align documentation and version metadata, run final automated tests and Windows x64 build, and validate the release package. See [GMM Miximage Generator](MIXIMAGE_GENERATOR.md) for details.
+The local compositor, settings UI, generation for checked games, and opt-in post-scrape generation are implemented and merged. Automatic generation is disabled by default and its failures are isolated from completed scraping. 3D Box and Physical Media assets are supported; their provider folders use the ES-DE-compatible names `wheels`, `3dboxes`, and `physicalmedia`. The region/version priority list adds Europe after USA and before Other, while preserving compatibility with older settings. The user completed real ES-DE verification and reported no issues. v1.4.0 has been published with the Windows x64 package, SHA-256 checksum, and Sigstore keyless signing bundle. See [GMM Miximage Generator](MIXIMAGE_GENERATOR.md) for details.
 
 ## GMM 2.0 — Multi-Frontend and System Support
 
