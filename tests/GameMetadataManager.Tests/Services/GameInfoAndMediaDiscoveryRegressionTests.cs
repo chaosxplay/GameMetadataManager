@@ -205,21 +205,21 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     }
 
     [Theory]
-    [InlineData("wheels/Game-wheel-hd.png", "wheel-hd", "ScreenScraper")]
-    [InlineData("wheels/Game-wheel-tarcisios.png", "wheel-tarcisios", "ScreenScraper")]
-    [InlineData("covers/Game-steamgrid.png", "steamgrid", "ScreenScraper")]
-    [InlineData("physicalmedia/Game-support-texture.png", "support-texture", "ScreenScraper")]
-    [InlineData("fanart/Game-flyer.jpg", "flyer", "ScreenScraper")]
-    [InlineData("bezels/Game-bezel-16-9.png", "bezel-16-9", "ScreenScraper")]
-    [InlineData("wheels/Game-logo.png", "logo", "TheGamesDB")]
-    [InlineData("marquees/Game-banner.png", "banner", "TheGamesDB")]
+    [InlineData("wheels/Game-wheel-hd.png", "wheel-hd")]
+    [InlineData("wheels/Game-wheel-tarcisios.png", "wheel-tarcisios")]
+    [InlineData("covers/Game-steamgrid.png", "steamgrid")]
+    [InlineData("physicalmedia/Game-support-texture.png", "support-texture")]
+    [InlineData("fanart/Game-flyer.jpg", "flyer")]
+    [InlineData("bezels/Game-bezel-16-9.png", "bezel-16-9")]
+    [InlineData("wheels/Game-logo.png", "logo")]
+    [InlineData("marquees/Game-banner.png", "banner")]
     public void MediaDiscovery_InfersDistinctVariantsFromSharedFolders(
-        string relativePath, string expectedKey, string provider)
+        string relativePath, string expectedKey)
     {
         using var temp = new TemporaryDirectory();
         var path = Path.Combine(temp.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
 
-        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path, provider));
+        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path));
     }
 
     [Theory]
