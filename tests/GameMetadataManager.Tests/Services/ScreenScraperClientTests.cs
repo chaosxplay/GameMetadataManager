@@ -401,12 +401,45 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
-    public void MediaDefinitions_IncludeMiximageAssets()
+    public void MediaDefinitions_IncludeAllRetainedApiTypesAndExcludeUnsupportedTypes()
     {
-        Assert.Contains(ScreenScraperMediaDefinition.All,
-            item => item.Key == "box3d" && item.ApiName == "box-3D");
-        Assert.Contains(ScreenScraperMediaDefinition.All,
-            item => item.Key == "physicalmedia" && item.ApiName == "support-2D");
+        var expected = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["image"] = "box-2D",
+            ["box3d"] = "box-3D",
+            ["screenshot"] = "ss",
+            ["titlescreen"] = "sstitle",
+            ["fanart"] = "fanart",
+            ["flyer"] = "flyer",
+            ["wheel"] = "wheel",
+            ["wheel-hd"] = "wheel-hd",
+            ["wheel-tarcisios"] = "wheel-tarcisios",
+            ["marquee"] = "marquee",
+            ["steamgrid"] = "steamgrid",
+            ["overlay"] = "overlay",
+            ["bezel-16-9"] = "bezel-16-9",
+            ["video"] = "video",
+            ["manual"] = "manuel",
+            ["support-2d"] = "support-2D",
+            ["support-texture"] = "support-texture"
+        };
+
+        Assert.Equal(expected.Count, ScreenScraperMediaDefinition.All.Count);
+        foreach (var (key, apiName) in expected)
+            Assert.Contains(ScreenScraperMediaDefinition.All,
+                item => item.Key == key && item.ApiName == apiName);
+
+        var excluded = new[]
+        {
+            "box-2D-side", "box-2D-back", "box-texture", "sstable", "ssfronton1-1",
+            "ssfronton4-3", "ssfronton16-9", "ssdmd", "sstopper", "maps", "figurine",
+            "screenmarquee", "bezel-4-3", "bezel-4-3-v", "bezel-4-3-cocktail",
+            "bezel-16-9-v", "bezel-16-9-cocktail", "video-normalized", "videotable",
+            "videotable4k", "videofronton16-9", "videofronton4-3", "videodmd",
+            "videotopper", "support-scan", "box-scan", "themehs", "themehb"
+        };
+        Assert.DoesNotContain(ScreenScraperMediaDefinition.All,
+            item => excluded.Contains(item.ApiName, StringComparer.OrdinalIgnoreCase));
     }
 
     [Fact]
