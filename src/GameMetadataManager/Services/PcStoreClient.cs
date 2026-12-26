@@ -187,14 +187,15 @@ public sealed class PcStoreClient : IDisposable
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var categories = selectedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (categories.Contains("cover")) categories.Add("image");
+        if (categories.Contains("marquee")) categories.Add("icon");
         if (categories.Contains("image"))
             await ReadSteamGridCategoryAsync("grids", "image", gameId, apiKey, result, cancellationToken);
         if (categories.Contains("fanart"))
             await ReadSteamGridCategoryAsync("heroes", "fanart", gameId, apiKey, result, cancellationToken);
         if (categories.Contains("wheel"))
             await ReadSteamGridCategoryAsync("logos", "wheel", gameId, apiKey, result, cancellationToken);
-        if (categories.Contains("marquee"))
-            await ReadSteamGridCategoryAsync("icons", "marquee", gameId, apiKey, result, cancellationToken);
+        if (categories.Contains("icon"))
+            await ReadSteamGridCategoryAsync("icons", "icon", gameId, apiKey, result, cancellationToken);
         return result;
     }
 
