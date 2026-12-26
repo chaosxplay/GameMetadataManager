@@ -24,7 +24,7 @@ internal static class SourceProviderCatalog
             C("wheel-tarcisios", "SourceCategory_WheelTarcisios"), C("marquee", "SourceCategory_Marquee"),
             C("steamgrid", "SourceCategory_SteamGrid"), C("overlay", "SourceCategory_Overlay"),
             C("bezel-16-9", "SourceCategory_Bezel"), C("video", "SourceCategory_Video"),
-            C("manual", "SourceCategory_Manual"), C("support-2d", "SourceCategory_PhysicalMedia"),
+            C("manual", "SourceCategory_Manual"), C("physicalmedia", "SourceCategory_PhysicalMedia"),
             C("support-texture", "SourceCategory_PhysicalMediaTexture")
         ]),
         new("TheGamesDB", true, "", "SourceProvider_TheGamesDB", [
@@ -91,7 +91,7 @@ internal static class SourceProviderCatalog
         if (key.Equals("cover", StringComparison.OrdinalIgnoreCase)) return "image";
         if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
         {
-            if (key.Equals("physicalmedia", StringComparison.OrdinalIgnoreCase)) return "support-2d";
+            if (key.Equals("support-2d", StringComparison.OrdinalIgnoreCase)) return "physicalmedia";
             // The former combined bezel option downloaded both variants. v1.5.0
             // retains only the supported 16:9 type.
             if (key.Equals("bezel", StringComparison.OrdinalIgnoreCase)) return "bezel-16-9";
