@@ -228,6 +228,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [Theory]
     [InlineData("wheels/Game.png", "decal", "ArcadeDB")]
     [InlineData("marquees/Game.png", "icon", "SteamGridDB")]
+    [InlineData("covers/Game.png", "steamgrid", "SteamGridDB")]
     public void MediaDiscovery_RecognizesLegacyProviderSpecificMediaFolders(
         string relativePath, string expectedKey, string provider)
     {
@@ -246,12 +247,16 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         {
             var decalFolder = AppPaths.GetMediaDirectory(platform, "ArcadeDB", "wheel");
             var iconFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "marquee");
+            var gridFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "image");
             Directory.CreateDirectory(decalFolder);
             Directory.CreateDirectory(iconFolder);
+            Directory.CreateDirectory(gridFolder);
             var decalPath = Path.Combine(decalFolder, "Game.png");
             var iconPath = Path.Combine(iconFolder, "Game.png");
+            var gridPath = Path.Combine(gridFolder, "Game.png");
             await File.WriteAllBytesAsync(decalPath, [1]);
             await File.WriteAllBytesAsync(iconPath, [2]);
+            await File.WriteAllBytesAsync(gridPath, [3]);
 
             var game = new GameMetadata
             {
@@ -261,6 +266,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
             };
             game.Media["wheel"] = decalPath;
             game.Media["marquee"] = iconPath;
+            game.Media["image"] = gridPath;
 
             var service = new MediaDiscoveryService(
                 item => item.PlatformId,
@@ -272,10 +278,13 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
 
             Assert.Contains(found, item => item.Key == "decal" && item.Provider == "ArcadeDB");
             Assert.Contains(found, item => item.Key == "icon" && item.Provider == "SteamGridDB");
+            Assert.Contains(found, item => item.Key == "steamgrid" && item.Provider == "SteamGridDB");
             Assert.False(game.Media.ContainsKey("wheel"));
             Assert.False(game.Media.ContainsKey("marquee"));
+            Assert.False(game.Media.ContainsKey("image"));
             Assert.Equal(decalPath, game.Media["decal"]);
             Assert.Equal(iconPath, game.Media["icon"]);
+            Assert.Equal(gridPath, game.Media["steamgrid"]);
         }
         finally
         {
