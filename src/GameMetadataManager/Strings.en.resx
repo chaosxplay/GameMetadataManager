@@ -1092,7 +1092,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero background</value></data>
   <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon</value></data>
   <data name="SourceCategory_Box3D" xml:space="preserve"><value>3D box</value></data>
-  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>Physical media (2D cartridge / disc)</value></data>
+  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>Physical media artwork</value></data>
+  <data name="SourceCategory_Support2D" xml:space="preserve"><value>2D physical media image</value></data>
   <data name="SourceCategory_PhysicalMediaTexture" xml:space="preserve"><value>Physical media texture</value></data>
   <data name="SourceCategory_Overlay" xml:space="preserve"><value>Overlay</value></data>
   <data name="SourceCategory_SteamGrid" xml:space="preserve"><value>Steam Grid artwork</value></data>
