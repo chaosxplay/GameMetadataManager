@@ -113,6 +113,16 @@ public sealed partial class MainForm
         _scrapeResultsPanel.HorizontalScroll.Enabled = false;
         _scrapeResultsPanel.SizeChanged += (_, _) => RelayoutScrapeResultPreview();
         _romFilesList.Columns.Add(UiText.Get("Legacy_0674"), 900);
+        void ResizeRomFileColumn()
+        {
+            if (_romFilesList.Columns.Count != 1 || _romFilesList.ClientSize.Width <= 0) return;
+            var targetWidth = Math.Max(120, _romFilesList.ClientSize.Width - 4);
+            if (_romFilesList.Columns[0].Width != targetWidth)
+                _romFilesList.Columns[0].Width = targetWidth;
+        }
+        _romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
+        _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
+        _romFilesList.Layout += (_, _) => ResizeRomFileColumn();
         _romFilesList.ItemChecked += (_, e) =>
         {
             if (e.Item.Tag is not GameMetadata game) return;
