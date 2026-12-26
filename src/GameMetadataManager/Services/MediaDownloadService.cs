@@ -261,6 +261,8 @@ public sealed class MediaDownloadService
         {
             "logo" => "-logo",
             "banner" => "-banner",
+            "decal" => "-decal",
+            "icon" => "-icon",
             _ => ""
         };
     }
