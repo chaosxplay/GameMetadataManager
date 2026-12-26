@@ -45,7 +45,7 @@ public sealed class ArcadeDbClientTests
         Assert.Equal("https://cdn.example/marquee.png", game.MediaUrls["marquee"]);
         Assert.Equal("https://cdn.example/cabinet.png", game.MediaUrls["fanart"]);
         Assert.Equal("https://cdn.example/video.mp4", game.MediaUrls["video"]);
-        Assert.Equal("https://cdn.example/wheel.png", game.MediaUrls["wheel"]);
+        Assert.Equal("https://cdn.example/wheel.png", game.MediaUrls["decal"]);
         Assert.Equal("https://cdn.example/manual.pdf", game.MediaUrls["manual"]);
         Assert.Equal(new[] { "query_mame", "query_mame_media" }, requests);
     }
