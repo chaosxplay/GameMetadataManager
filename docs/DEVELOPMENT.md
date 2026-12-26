@@ -40,7 +40,7 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 
 - 稳定版本：v1.3.1（已发布）。
 - 当前开发版本：v1.4.0，核心目标为 Miximages。
-- Miximages 的 3D Box / Physical Media 素材支持及合成、批量生成、可选刮削后生成、ES-DE downloaded_media 导出均已合并；真实 ES-DE 环境验证仍需完成。
+- Miximages 的 3D Box / Physical Media 素材支持及合成、批量生成、可选刮削后生成均已合并；用户已完成 ES-DE 实机验证并反馈正常。Miximage 只输出到来源隔离的 GameData 目录，不支持导出到 ES-DE downloaded_media。当前进入 v1.4.0 发布准备。
 - Miximages 素材目录采用 ES-DE 一致的名称：`3dboxes` 与 `physicalmedia`。
 - 来源地区优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。
 - GMM 2.0 多前端支持是长期规划；v1.x 继续以 ES-DE 为目标，暂不提前启动多前端适配开发。
@@ -601,7 +601,7 @@ Core workflow:
 5. Maintain an ES-DE-compatible `gamelist.xml`.
 6. Apply local RomNameCN data or translate game descriptions using Gemini or Baidu translation services.
 
-**v1.3.1 has been officially released.** This maintenance release fixes consecutive scraping-page video preview playback and playback continuing after page navigation, and reduces routine playback logs. The main branch is now in the v1.4.0 Miximages development phase. The core compositor, settings, batch generation, opt-in post-scrape generation, and ES-DE media-root export have been implemented and merged; real ES-DE environment verification remains. Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
+**v1.3.1 has been officially released.** This maintenance release fixes consecutive scraping-page video preview playback and playback continuing after page navigation, and reduces routine playback logs. The main branch is now in the v1.4.0 Miximages development phase. The core compositor, settings, batch generation, and opt-in post-scrape generation have been implemented and merged. The user has completed real ES-DE verification and reported no issues. Miximages are stored only in provider-isolated GameData directories; automatic export to ES-DE downloaded_media is not supported. The project is now preparing the v1.4.0 release. Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
 
 - [Repository](https://github.com/chaosxplay/GameMetadataManager)
 - [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
