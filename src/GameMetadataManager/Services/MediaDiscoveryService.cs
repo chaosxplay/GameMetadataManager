@@ -81,7 +81,7 @@ public sealed class MediaDiscoveryService
             var fileName = Path.GetFileName(path);
             if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                found[path] = (InferMediaKey(path, "ScreenScraper"), path, "ScreenScraper");
+                found[path] = (InferMediaKey(path), path, "ScreenScraper");
         }
 
         foreach (var source in scanRoots)
@@ -101,7 +101,7 @@ public sealed class MediaDiscoveryService
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
                     continue;
-                found[path] = (InferMediaKey(path, source.Provider), path, source.Provider);
+                found[path] = (InferMediaKey(path), path, source.Provider);
             }
         }
 
@@ -164,7 +164,7 @@ public sealed class MediaDiscoveryService
         return _unknownProviderName();
     }
 
-    public static string InferMediaKey(string path, string? provider = null)
+    public static string InferMediaKey(string path)
     {
         var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
         var folder = "";
