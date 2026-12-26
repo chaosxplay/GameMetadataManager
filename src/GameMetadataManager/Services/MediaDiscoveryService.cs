@@ -44,14 +44,21 @@ public sealed class MediaDiscoveryService
         }
         var expectedRomDirectory = _romRelativeDirectoryResolver(game);
 
-        foreach (var item in game.Media)
+        foreach (var item in game.Media.ToArray())
         {
             if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value) &&
                 (string.IsNullOrWhiteSpace(platformRoot) ||
                  IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
             {
                 var provider = GetMediaProviderFromPath(item.Value, platformRoot, game);
-                found[item.Value] = (item.Key, item.Value, provider);
+                var mediaKey = provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
+                    item.Key.Equals("wheel", StringComparison.OrdinalIgnoreCase) ? "decal" :
+                    provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
+                    item.Key.Equals("marquee", StringComparison.OrdinalIgnoreCase) ? "icon" : item.Key;
+                if (!mediaKey.Equals(item.Key, StringComparison.OrdinalIgnoreCase))
+                    game.Media.Remove(item.Key);
+                game.Media[mediaKey] = item.Value;
+                found[item.Value] = (mediaKey, item.Value, provider);
             }
         }
 
