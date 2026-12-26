@@ -113,9 +113,15 @@ public sealed class MediaDownloadService
         var selected = settings.SourceMediaCategories.TryGetValue(provider, out var saved)
             ? saved.Select(key => SourceProviderCatalog.NormalizeMediaCategoryKey(provider, key))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase)
-            : new HashSet<string>(provider.Equals("LaunchBox", StringComparison.OrdinalIgnoreCase)
-                ? new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart" }
-                : new[] { "image", "screenshot"}, StringComparer.OrdinalIgnoreCase);
+            : new HashSet<string>(provider switch
+            {
+                "LaunchBox" => ["image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart"],
+                "GitHub Raw" => ["image", "screenshot", "titlescreen"],
+                "SteamGridDB" => ["image", "fanart", "wheel", "icon"],
+                "Steam" or "GOG" => ["image", "screenshot", "fanart"],
+                "GameTDB" => ["image"],
+                _ => ["image", "screenshot"]
+            }, StringComparer.OrdinalIgnoreCase);
         if (selected.Contains("cover")) selected.Add("image");
         var fileBaseName = Path.GetFileNameWithoutExtension(
             string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
