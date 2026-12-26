@@ -37,14 +37,14 @@ public sealed class SourceProviderCatalogTests
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         Assert.Equal(17, categories.Count);
-        Assert.Equal(
-            new[]
-            {
-                "image", "box3d", "screenshot", "titlescreen", "fanart", "flyer",
-                "wheel", "wheel-hd", "wheel-tarcisios", "marquee", "steamgrid",
-                "overlay", "bezel-16-9", "video", "manual", "physicalmedia", "support-texture"
-            }.ToHashSet(StringComparer.OrdinalIgnoreCase),
-            categories);
+        var expected = new[]
+        {
+            "image", "box3d", "screenshot", "titlescreen", "fanart", "flyer",
+            "wheel", "wheel-hd", "wheel-tarcisios", "marquee", "steamgrid",
+            "overlay", "bezel-16-9", "video", "manual", "physicalmedia", "support-texture"
+        }.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.True(expected.SetEquals(categories));
     }
 
     [Fact]
