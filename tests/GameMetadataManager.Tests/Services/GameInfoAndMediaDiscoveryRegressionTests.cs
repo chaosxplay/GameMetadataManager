@@ -211,6 +211,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("physicalmedia/Game-support-texture.png", "support-texture")]
     [InlineData("fanart/Game-flyer.jpg", "flyer")]
     [InlineData("bezels/Game-bezel-16-9.png", "bezel-16-9")]
+    [InlineData("bezels/Game-bezel-4-3.png", "media")]
     [InlineData("wheels/Game-logo.png", "logo")]
     [InlineData("marquees/Game-banner.png", "banner")]
     [InlineData("extras/Game-decal.png", "decal")]
