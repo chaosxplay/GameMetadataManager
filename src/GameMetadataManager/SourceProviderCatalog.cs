@@ -88,7 +88,6 @@ internal static class SourceProviderCatalog
     public static string NormalizeMediaCategoryKey(string provider, string key)
     {
         if (string.IsNullOrWhiteSpace(key)) return "";
-        if (key.Equals("cover", StringComparison.OrdinalIgnoreCase)) return "image";
         if (provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
             key.Equals("wheel", StringComparison.OrdinalIgnoreCase)) return "decal";
         if (provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase))
@@ -97,6 +96,7 @@ internal static class SourceProviderCatalog
                 key.Equals("cover", StringComparison.OrdinalIgnoreCase)) return "steamgrid";
             if (key.Equals("marquee", StringComparison.OrdinalIgnoreCase)) return "icon";
         }
+        if (key.Equals("cover", StringComparison.OrdinalIgnoreCase)) return "image";
         if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
         {
             if (key.Equals("support-2d", StringComparison.OrdinalIgnoreCase)) return "physicalmedia";
