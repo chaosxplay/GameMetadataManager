@@ -213,6 +213,8 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("bezels/Game-bezel-16-9.png", "bezel-16-9")]
     [InlineData("wheels/Game-logo.png", "logo")]
     [InlineData("marquees/Game-banner.png", "banner")]
+    [InlineData("extras/Game-decal.png", "decal")]
+    [InlineData("extras/Game-icon.png", "icon")]
     public void MediaDiscovery_InfersDistinctVariantsFromSharedFolders(
         string relativePath, string expectedKey)
     {
