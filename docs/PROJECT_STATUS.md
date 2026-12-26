@@ -3,7 +3,7 @@
 **Project:** Game Metadata Manager (GMM)  
 **Repository:** https://github.com/chaosxplay/GameMetadataManager  
 **Snapshot date:** 2026-12-26  
-**Stable release:** [v1.3.1](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.3.1)
+**Stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)
 
 ## 简体中文
 
@@ -11,8 +11,8 @@
 
 | 项目 | 当前状态 |
 |---|---|
-| 最新稳定版本 | v1.3.1，已发布 |
-| 当前开发版本 | v1.4.0，功能完成，发布准备中 |
+| 最新稳定版本 | v1.4.0，已正式发布 |
+| 当前开发版本 | v1.5.0，规划中 |
 | v1.4.0 核心目标 | Miximages |
 | GMM 2.0 | 多游戏前端 / 系统支持，长期规划，暂不提前开发 |
 | 当前默认前端 | ES-DE |
@@ -20,9 +20,9 @@
 
 本状态快照以 2026-12-26 的 GitHub 主分支、发行记录、已合并 PR、自动化测试结果及用户实机验证反馈为依据。后续状态变化应同步更新本文件和相关专题文档。
 
-### 2. v1.3.1 稳定版本
+### 2. v1.4.0 稳定版本
 
-v1.3.1 已正式发布。该维护版本修复资料刮削页面连续视频预览播放失效、离开页面后仍播放的问题，并精简正常播放日志。发行包为 Windows x64 self-contained ZIP，附带 SHA-256 校验文件和 Sigstore keyless 签名证明。
+v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当前资料来源已有的本地媒体合成 ES-DE 展示图，同时保持不同资料来源的数据隔离。发行包为 Windows x64 self-contained ZIP，附带 SHA-256 校验文件和 Sigstore keyless 签名证明。
 
 ### 3. v1.4.0 — Miximages
 
@@ -46,11 +46,12 @@ v1.3.1 已正式发布。该维护版本修复资料刮削页面连续视频预�
 - 自动化测试已纳入 Windows CI；最新 `main` 提交 `92def72` 对应的 Windows Build 工作流成功。
 - Miximage 输出仅保存在各来源独立的 `GameData/<platform>/<provider>/miximages/`，不提供向 ES-DE `downloaded_media` 自动导出的功能。
 
-**发布准备：**
+**发布完成：**
 
-- 统一版本文档、版本号和发行说明。
-- 执行 v1.4.0 最终完整测试、Windows x64 发布构建、ZIP 内容与 SHA-256 校验。
-- 通过后创建 v1.4.0 Tag 和正式 Release。
+- v1.4.0 版本号、双语发行说明及 GitHub Tag / Release 已发布。
+- Windows CI 发布工作流成功，自动化测试、Windows x64 发布构建、ZIP 内容与 SHA-256 校验均通过。
+- Sigstore 签名与验证步骤成功，GitHub Release 已上传 ZIP、SHA-256 校验文件和 Sigstore 签名证明。
+- 当前稳定版本及下载链接以 README 中的 v1.4.0 为准。
 
 详细规则见 [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md)。
 
@@ -95,8 +96,8 @@ GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”
 
 ### Current snapshot
 
-- Stable release: v1.3.1.
-- Current target: v1.4.0 Miximages, feature-complete and in release preparation.
+- Stable release: v1.4.0, published.
+- v1.4.0 Miximages is complete and released.
 - GMM 2.0 multi-frontend support is a long-term goal; v1.x remains ES-DE-oriented.
 - Automated tests are part of the solution and Windows CI.
 
