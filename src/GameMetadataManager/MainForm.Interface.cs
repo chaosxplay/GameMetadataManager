@@ -279,28 +279,27 @@ public sealed partial class MainForm
         _cancelMiximageButton.Enabled = false;
         var miximageActions = new FlowLayoutPanel
         {
-            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            WrapContents = false, FlowDirection = FlowDirection.LeftToRight,
-            Margin = Padding.Empty, Padding = new Padding(0, 5, 0, 0),
+            Height = romFooter.Height, WrapContents = false,
+            FlowDirection = FlowDirection.LeftToRight, AutoScroll = false,
+            Padding = new Padding(0, 5, 0, 3), Margin = Padding.Empty,
             BackColor = romFooter.BackColor,
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right
         };
-        miximageButton.Margin = new Padding(5, 4, 5, 3);
-        _cancelMiximageButton.Margin = new Padding(5, 4, 5, 3);
         miximageActions.Controls.Add(miximageButton);
         miximageActions.Controls.Add(_cancelMiximageButton);
-        miximageActions.Location = new Point(
-            Math.Max(0, gamePage.ClientSize.Width - miximageActions.Width),
-            Math.Max(0, gamePage.ClientSize.Height - romFooter.Height));
-        gamePage.Controls.Add(miximageActions);
-
-        void ResizeRomFileColumn()
+        miximageActions.Width = miximageButton.Width + _cancelMiximageButton.Width +
+            miximageButton.Margin.Horizontal + _cancelMiximageButton.Margin.Horizontal;
+        void AlignMiximageActions()
         {
-            if (_romFilesList.Columns.Count == 1 && _romFilesList.ClientSize.Width > 0)
-                _romFilesList.Columns[0].Width = Math.Max(120, _romFilesList.ClientSize.Width - 8);
+            var location = new Point(
+                Math.Max(0, romFooter.Right - miximageActions.Width),
+                romFooter.Top);
+            if (miximageActions.Location != location)
+                miximageActions.Location = location;
         }
-        _romFilesList.SizeChanged += (_, _) => ResizeRomFileColumn();
-        _romFilesList.HandleCreated += (_, _) => ResizeRomFileColumn();
+        gamePage.Layout += (_, _) => AlignMiximageActions();
+        romFooter.SizeChanged += (_, _) => AlignMiximageActions();
+
         var scrapeSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical, SplitterWidth = 6, Panel1MinSize = 0, Panel2MinSize = 0, FixedPanel = FixedPanel.Panel1 };
         scrapeSplit.Panel1.Controls.Add(_romFilesList);
         scrapeSplit.Panel2.Controls.Add(_scrapeResultsPanel);
@@ -309,6 +308,8 @@ public sealed partial class MainForm
         gamePage.Controls.Add(romFooter);
         gamePage.Controls.Add(folderBar);
         gamePage.Controls.Add(gameActions);
+        gamePage.Controls.Add(miximageActions);
+        AlignMiximageActions();
         miximageActions.BringToFront();
 
         var listPage = CreatePage("list", UiText.Get("Nav_GameList"), UiText.Get("Legacy_0032"));
