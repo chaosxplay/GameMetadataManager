@@ -54,6 +54,9 @@ public sealed class MediaDiscoveryService
                 var mediaKey = provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
                     item.Key.Equals("wheel", StringComparison.OrdinalIgnoreCase) ? "decal" :
                     provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
+                    (item.Key.Equals("image", StringComparison.OrdinalIgnoreCase) ||
+                     item.Key.Equals("cover", StringComparison.OrdinalIgnoreCase)) ? "steamgrid" :
+                    provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
                     item.Key.Equals("marquee", StringComparison.OrdinalIgnoreCase) ? "icon" : item.Key;
                 if (!mediaKey.Equals(item.Key, StringComparison.OrdinalIgnoreCase))
                     game.Media.Remove(item.Key);
@@ -189,7 +192,8 @@ public sealed class MediaDiscoveryService
         bool HasSuffix(string suffix) => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase);
         return folder switch
         {
-            "covers" => HasSuffix("-steamgrid") ? "steamgrid" : "cover",
+            "covers" => HasSuffix("-steamgrid") ||
+                provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "cover",
             "3dboxes" => "box3d",
             "physicalmedia" => HasSuffix("-support-texture") ? "support-texture" :
                 "physicalmedia",
