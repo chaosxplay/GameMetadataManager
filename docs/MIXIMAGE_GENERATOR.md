@@ -1,6 +1,6 @@
 # GMM Miximage Generator
 
-**Status:** Core compositor, settings UI, selected-game workflow, opt-in post-scrape generation, and 3D Box / Physical Media assets implemented; real ES-DE verification remains.
+**Status:** Miximage generation, settings UI, selected-game workflow, opt-in post-scrape generation, 3D Box / Physical Media assets, and real ES-DE verification completed. GMM v1.4.0 is in release preparation.
 
 ## 中文说明
 
@@ -27,7 +27,7 @@ Miximage 是由游戏现有本地媒体合成的一张展示图。GMM 参考 ES-
 - 保留 ROM 相对目录。例如 ROM 位于 `cps1/GameB.zip`，输出位于 `miximages/cps1/GameB.png`。
 - 输出文件使用 ROM basename，不添加媒体类别后缀。
 - GMM 为保持资料来源隔离，将输出保存在对应来源的 `GameData/<platform>/<provider>/miximages/`。
-- GMM 不提供 `downloaded_media` 自动导出。生成结果保留在当前资料来源自己的 `GameData/<platform>/<provider>/miximages/` 目录，用户可按需自行整理到前端媒体目录。
+- GMM 不提供向 ES-DE `downloaded_media` 自动导出或复制的功能。生成结果只保留在当前资料来源自己的 `GameData/<platform>/<provider>/miximages/` 目录。
 - 写入采用同目录临时文件再原子替换；默认不覆盖已有 Miximage。
 
 ### 合成选项
@@ -51,13 +51,14 @@ Miximage 是由游戏现有本地媒体合成的一张展示图。GMM 参考 ES-
 | 覆盖已有 Miximage | 否 | 默认跳过已有文件 |
 | 刮削后自动生成 | 否 | 默认关闭；失败不会影响已完成的资料刮削 |
 
-当前已实现本地素材查找、截图必需规则、3D Box 与 Physical Media 素材支持、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出和来源隔离；画布采用透明背景，截图框、盒图、实体介质和 Wheels 的尺寸比例及 Wheels 动态缩放已按 ES-DE 的 Miximage 布局校准。设置界面、勾选游戏的离线批量生成、进度显示、取消和结果统计也已接入。手动生成只处理游戏列表中勾选的游戏；刮削后自动生成仍只处理本次刮削的游戏。相关布局与 Wheels 尺寸算法参考 ES-DE 的 MIT 授权实现，见 `licenses/ES-DE-MiximageGenerator-MIT.txt`。刮削完成后可选择自动生成（默认关闭）；自动生成失败不会影响刮削结果。ES-DE 实机验证仍待完成。
+当前已实现本地素材查找、截图必需规则、3D Box 与 Physical Media 素材支持、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出和来源隔离；画布采用透明背景，截图框、盒图、实体介质和 Wheels 的尺寸比例及 Wheels 动态缩放已按 ES-DE 的 Miximage 布局校准。设置界面、勾选游戏的离线批量生成、进度显示、取消和结果统计也已接入。手动生成只处理游戏列表中勾选的游戏；刮削后自动生成仍只处理本次刮削的游戏。相关布局与 Wheels 尺寸算法参考 ES-DE 的 MIT 授权实现，见 `licenses/ES-DE-MiximageGenerator-MIT.txt`。刮削完成后可选择自动生成（默认关闭）；自动生成失败不会影响刮削结果。用户已完成 ES-DE 实机验证，反馈显示正常、没有发现问题。
 
-### 后续阶段
+### 发布前最终检查
 
-1. 在真实 ES-DE 环境中验证生成图像及 ROM 子目录映射。
-2. 持续回归自动化测试，特别关注来源隔离、缺失素材、同名 ROM 子目录、覆盖策略和刮削失败隔离。
-3. 不得因 Miximage 生成失败而中断或回滚已成功的资料刮削。
+1. 执行完整自动化测试，重点覆盖来源隔离、缺失素材、同名 ROM 子目录、覆盖策略和刮削失败隔离。
+2. 执行 Windows x64 Release 构建，检查 ZIP 内容、SHA-256 和 Sigstore 签名流程。
+3. 用户已完成 ES-DE 实机验证；自动化测试不能替代用户设备上的实际显示体验，但本次实机验收已反馈通过。
+4. GMM 不提供 `downloaded_media` 自动导出；不得在代码、设置或文档中重新引入该功能。
 
 ## English
 
@@ -84,11 +85,12 @@ The first phase is fully offline. It does not scrape, make network requests, mod
 - ROM-relative subdirectories are preserved.
 - The output filename uses the ROM basename without a media-category suffix.
 - To preserve provider isolation, GMM stores output under `GameData/<platform>/<provider>/miximages/`.
-- GMM does not provide automatic export to the ES-DE `downloaded_media` directory. Generated files remain in the current provider's isolated `GameData/<platform>/<provider>/miximages/` directory.
+- GMM does not export or copy Miximages automatically to ES-DE's `downloaded_media` directory. Generated files remain only in the current provider's isolated `GameData/<platform>/<provider>/miximages/` directory.
 - Files are written to a temporary sibling file and atomically replaced. Existing Miximages are skipped by default.
 
-### Follow-up phases
+### Final release checks
 
-1. Verify generated images and ROM-subdirectory mapping in a real ES-DE environment.
-2. Continue regression testing, especially provider isolation, missing assets, same-named ROMs in subdirectories, overwrite policy, and failure isolation from scraping.
-3. Miximage generation failures must never interrupt or roll back successful metadata scraping.
+1. Run the full automated test suite, focusing on provider isolation, missing assets, same-named ROMs in subdirectories, overwrite policy, and failure isolation from scraping.
+2. Run the Windows x64 Release build and validate ZIP contents, SHA-256, and the Sigstore signing workflow.
+3. The user has completed real ES-DE verification and reported no display or compatibility issues. Automated tests do not replace hands-on frontend validation, but this release's ES-DE acceptance has been reported as successful.
+4. GMM does not automatically export Miximages to `downloaded_media`; do not reintroduce this feature in code, settings, or documentation.
