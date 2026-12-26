@@ -110,6 +110,7 @@ GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”
 ### Current snapshot
 
 - Stable release: v1.4.0, published.
+- v1.5.0 scope is defined: ScreenScraper is the main metadata source, with explicit selective integration of media and descriptions from other providers. The first phase audits media types and defines the main workspace layout; see [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md).
 - v1.4.0 Miximages is complete and released.
 - GMM 2.0 multi-frontend support is a long-term goal; v1.x remains ES-DE-oriented.
 - Automated tests are part of the solution and Windows CI.
