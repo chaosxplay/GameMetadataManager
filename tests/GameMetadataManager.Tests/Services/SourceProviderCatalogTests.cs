@@ -65,6 +65,7 @@ public sealed class SourceProviderCatalogTests
 
     [Theory]
     [InlineData("ScreenScraper", "physicalmedia", "physicalmedia")]
+    [InlineData("ScreenScraper", "support-2d", "physicalmedia")]
     [InlineData("ScreenScraper", "bezel", "bezel-16-9")]
     [InlineData("ScreenScraper", "cover", "image")]
     [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
