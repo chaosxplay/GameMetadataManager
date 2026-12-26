@@ -1078,9 +1078,9 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceCategory_Screenshot" xml:space="preserve"><value>Screenshots</value></data>
   <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>Title screen</value></data>
   <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel logo</value></data>
-  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee logo</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee banner</value></data>
   <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan art background</value></data>
-  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Emulator bezel</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>16:9 emulator bezel</value></data>
   <data name="SourceCategory_Video" xml:space="preserve"><value>Game preview video</value></data>
   <data name="SourceCategory_Manual" xml:space="preserve"><value>Game manual</value></data>
   <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo</value></data>
@@ -1092,7 +1092,13 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero background</value></data>
   <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon</value></data>
   <data name="SourceCategory_Box3D" xml:space="preserve"><value>3D box</value></data>
-  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>Physical media (cartridge / disc)</value></data>
+  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>Physical media (2D cartridge / disc)</value></data>
+  <data name="SourceCategory_PhysicalMediaTexture" xml:space="preserve"><value>Physical media texture</value></data>
+  <data name="SourceCategory_Overlay" xml:space="preserve"><value>Overlay</value></data>
+  <data name="SourceCategory_SteamGrid" xml:space="preserve"><value>Steam Grid artwork</value></data>
+  <data name="SourceCategory_WheelTarcisios" xml:space="preserve"><value>Tarcisio's Wheel logo</value></data>
+  <data name="SourceCategory_WheelHd" xml:space="preserve"><value>HD Wheel logo</value></data>
+  <data name="SourceCategory_Flyer" xml:space="preserve"><value>Promotional flyer</value></data>
   <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>Covers a wide range of retro gaming platforms. Identifies games primarily by ROM hash and provides metadata and various media assets.</value></data>
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>A community-maintained multi-platform game database. Searches by game title and platform and provides basic metadata, covers, screenshots, and other common media.</value></data>
   <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>A large community game database covering consoles, handhelds, and PC games. Downloads the official XML data package and builds a local index for matching.</value></data>
