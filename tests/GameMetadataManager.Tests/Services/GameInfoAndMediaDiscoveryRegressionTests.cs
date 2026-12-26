@@ -236,6 +236,53 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path, provider));
     }
 
+    [Fact]
+    public async Task MediaDiscovery_NormalizesLegacyArcadeDecalAndSteamGridIconReferences()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var decalFolder = AppPaths.GetMediaDirectory(platform, "ArcadeDB", "wheel");
+            var iconFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "marquee");
+            Directory.CreateDirectory(decalFolder);
+            Directory.CreateDirectory(iconFolder);
+            var decalPath = Path.Combine(decalFolder, "Game.png");
+            var iconPath = Path.Combine(iconFolder, "Game.png");
+            await File.WriteAllBytesAsync(decalPath, [1]);
+            await File.WriteAllBytesAsync(iconPath, [2]);
+
+            var game = new GameMetadata
+            {
+                PlatformId = platform,
+                FileName = "Game.zip",
+                RomPath = Path.Combine(Path.GetTempPath(), "Game.zip")
+            };
+            game.Media["wheel"] = decalPath;
+            game.Media["marquee"] = iconPath;
+
+            var service = new MediaDiscoveryService(
+                item => item.PlatformId,
+                item => item.PlatformId,
+                _ => "",
+                () => "Unknown",
+                _ => { });
+            var found = service.DiscoverGameMediaFiles(game);
+
+            Assert.Contains(found, item => item.Key == "decal" && item.Provider == "ArcadeDB");
+            Assert.Contains(found, item => item.Key == "icon" && item.Provider == "SteamGridDB");
+            Assert.False(game.Media.ContainsKey("wheel"));
+            Assert.False(game.Media.ContainsKey("marquee"));
+            Assert.Equal(decalPath, game.Media["decal"]);
+            Assert.Equal(iconPath, game.Media["icon"]);
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("covers/Game.png", "cps1", false)]
     [InlineData("covers/cps1/Game.png", "cps1", true)]
