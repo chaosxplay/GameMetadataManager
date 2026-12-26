@@ -180,7 +180,6 @@ public sealed class MediaDiscoveryService
 
         var name = Path.GetFileNameWithoutExtension(path);
         bool HasSuffix(string suffix) => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase);
-        var isScreenScraper = provider?.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) == true;
         return folder switch
         {
             "covers" => HasSuffix("-steamgrid") ? "steamgrid" : "cover",
@@ -195,7 +194,7 @@ public sealed class MediaDiscoveryService
             "marquees" => HasSuffix("-banner") ? "banner" : "marquee",
             "fanart" => HasSuffix("-flyer") ? "flyer" : "fanart",
             "bezels" => HasSuffix("-overlay") ? "overlay" :
-                HasSuffix("-bezel-16-9") ? "bezel-16-9" : "bezel-16-9",
+                "bezel-16-9",
             "videos" => "video",
             "manuals" => "manual",
             "miximages" => "miximage",
