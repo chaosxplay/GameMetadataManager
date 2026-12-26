@@ -222,10 +222,10 @@ Content-Type：{1}
   <data name="SourceCategory_Image" xml:space="preserve"><value>游戏封面</value></data>
   <data name="SourceCategory_Screenshot" xml:space="preserve"><value>游戏截图</value></data>
   <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>标题画面</value></data>
-  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel 标志</value></data>
-  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel 標誌</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee 橫幅</value></data>
   <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan Art 背景图</value></data>
-  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Bezel 模拟器边框</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>16:9 Bezel 模擬器邊框</value></data>
   <data name="SourceCategory_Video" xml:space="preserve"><value>游戏预览视频</value></data>
   <data name="SourceCategory_Manual" xml:space="preserve"><value>游戏手册</value></data>
   <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo 标志</value></data>
@@ -237,7 +237,13 @@ Content-Type：{1}
   <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero 背景图</value></data>
   <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon 图标</value></data>
   <data name="SourceCategory_Box3D" xml:space="preserve"><value>3D 遊戲盒</value></data>
-  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>實體卡帶／光碟圖</value></data>
+  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>遊戲載體平面圖</value></data>
+  <data name="SourceCategory_PhysicalMediaTexture" xml:space="preserve"><value>遊戲載體紋理圖</value></data>
+  <data name="SourceCategory_Overlay" xml:space="preserve"><value>Overlay 覆蓋層</value></data>
+  <data name="SourceCategory_SteamGrid" xml:space="preserve"><value>Steam Grid 圖片</value></data>
+  <data name="SourceCategory_WheelTarcisios" xml:space="preserve"><value>Tarcisio's Wheel 標誌</value></data>
+  <data name="SourceCategory_WheelHd" xml:space="preserve"><value>高清 Wheel 標誌</value></data>
+  <data name="SourceCategory_Flyer" xml:space="preserve"><value>宣傳傳單</value></data>
   <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>覆盖众多复古游戏平台，优先通过 ROM 哈希识别游戏；提供文字资料及多种游戏媒体。</value></data>
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。</value></data>
   <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>大型社区游戏资料库，覆盖家用机、掌机和 PC 游戏；下载官方 XML 资料包并在本机建立索引后进行匹配。</value></data>
