@@ -82,7 +82,27 @@ public sealed partial class MainForm
             if (_platformBox.SelectedItem is PlatformListItem { IsUnrecognized: true })
             {
                 _directoryScrapePlatformId = "";
-                SetCurrentGamelistPath("");
+                if (_games.Count > 0 && !string.IsNullOrWhiteSpace(_romRootFolder))
+                {
+                    var targetPath = AppPaths.GetGamelistPath(
+                        GetGameDataFolderName(), GetActiveMetadataProvider());
+                    if (File.Exists(targetPath))
+                    {
+                        await _xmlStore.ImportAsync(
+                            targetPath, _games, romRootPath: _romRootFolder);
+                        SetCurrentGamelistPath(targetPath);
+                        RefreshGameRows();
+                    }
+                    else
+                    {
+                        SetCurrentGamelistPath("");
+                        RefreshGameRows();
+                    }
+                }
+                else
+                {
+                    SetCurrentGamelistPath("");
+                }
                 RefreshScrapeProviderChoices();
                 UpdateMiximageButtonAvailability();
                 return;
