@@ -64,7 +64,8 @@ public sealed class GameMatchSelectionForm : Form
         foreach (var game in games)
         {
             var item = new ListViewItem(game.Name) { Tag = game };
-            item.SubItems.Add(platformName);
+            item.SubItems.Add(string.IsNullOrWhiteSpace(game.SourcePlatformName)
+                ? platformName : game.SourcePlatformName);
             item.SubItems.Add(game.ReleaseDate);
             item.SubItems.Add(game.Developer);
             item.SubItems.Add(game.Publisher);
