@@ -75,6 +75,7 @@ public sealed partial class MainForm
             _lastPlatformSelectionIndex = _platformBox.SelectedIndex;
             await ApplySelectedPlatformToGamesAsync();
             RefreshScrapeProviderChoices();
+            UpdateMiximageButtonAvailability();
         };
         _localizationPlatformBox.Items.AddRange(PlatformListCatalog.Create(
             UiText.Get, UiText.Get("Platform_AutoDetectOrChoose")).Cast<object>().ToArray());
