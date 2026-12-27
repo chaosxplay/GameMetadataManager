@@ -350,7 +350,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("Extras/SteamGridDB/grids/cps1/Game.png", "cps1", true)]
     [InlineData("Extras/SteamGridDB/grids/cps2/Game.png", "cps1", false)]
     [InlineData("Extras/ScreenScraper/wheel-carbon/cps1/Game.png", "cps1", true)]
-    [InlineData("Extras/LaunchBox/miximages/cps1/Game.png", "cps1", true)]
+    [InlineData("Extras/LaunchBox/miximages/cps1/Game.png", "cps1", false)]
     [InlineData("covers/Game.png", "cps1", false)]
     [InlineData("covers/cps1/Game.png", "cps1", true)]
     [InlineData("covers/cps2/Game.png", "cps1", false)]
