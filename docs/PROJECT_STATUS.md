@@ -12,7 +12,7 @@
 | 项目 | 当前状态 |
 |---|---|
 | 最新稳定版本 | v1.4.0，已正式发布 |
-| 当前开发版本 | v1.5.0，开发目标已确定；第一阶段媒体类型与目录设计中 |
+| 当前开发版本 | v1.5.0，来源媒体目录映射与“更新到主媒体”已实现，继续开发其余主资料功能 |
 | v1.4.0 核心目标 | Miximages |
 | GMM 2.0 | 多游戏前端 / 系统支持，长期规划，暂不提前开发 |
 | 当前默认前端 | ES-DE |
@@ -57,7 +57,7 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 
 ### 4. v1.5.0 — ScreenScraper 主资料体系与跨来源选择性融合
 
-**开发目标已确定，当前处于第一阶段调研/设计：**
+**当前状态：来源媒体映射和“更新到主媒体”基础功能已实现；其余 v1.5.0 功能继续开发。**
 
 - ScreenScraper 成为每个平台的主资料源；其他来源仍独立保存，只允许用户显式选择媒体和简介融合。
 - 核查 ScreenScraper 全部媒体类型及其他来源特色媒体，制定统一类型映射和主媒体目录。
@@ -66,7 +66,17 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 资料编辑页增加“更新到主列表”，将当前简介写入主 XML 对应游戏的 `<desc>`。
 - ROM 列表仅在 ScreenScraper 未匹配且主列表无对应游戏资料时显示黄色缺失提示。
 
-第一阶段调研和跨来源媒体对应关系已记录在 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。资料来源设置页已补齐各已启用来源的媒体类型选项：ScreenScraper 现有 16 个独立 API 类型选项，不再提供 Marquee；Wheel 系列提供普通 Wheel、Carbon Wheel（wheel-carbon）和 Steel Wheel（wheel-steel），不再提供 Wheel HD 与 Wheel Tarcisio's；TheGamesDB 的 Logo、Wheel、Marquee、Banner 独立选择；ArcadeDB Decal 与 SteamGridDB Icon 独立选择并使用 extras 目录；SteamGridDB Grid 使用独立 steamgrid 类型键，不与通用封面混淆；其他来源只展示其当前实现支持的类别。ScreenScraper 下载选择按 API type 精确匹配；共享目录中的变体使用独立文件名后缀。旧设置中的 `physicalmedia`、`bezel`、ArcadeDB `wheel`、SteamGridDB `marquee` 等键保留兼容映射。媒体目录和映射仍需通过 ScreenScraper 的 `mediasJeuListe.php` 实际目录及代表性游戏媒体响应核验；v1.4.0 旧版 `<platform>/ScreenScraper/` 数据必须非破坏性兼容，不得静默覆盖或删除。ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统条目中，`.png` 仅由 PICO-8 和 TIC-80 作为卡带格式使用；JPG/JPEG、GIF、BMP、WebP 等常见图片扩展名不属于 ROM。跨平台扫描已从全局扩展名集合排除 `.png`，仅在明确选择或识别到 PICO-8/TIC-80 平台目录时接纳，并保留 `images/` 等媒体目录排除规则；新增 ARRM 常见默认媒体目录 `downloaded_images`（不区分大小写）排除，避免其中的资源被识别为 ROM。ARRM 允许自定义媒体目录名称，因此当前按已知常见目录名和 GMM 已有媒体目录规则排除，不会把任意子目录一律当作媒体目录。回归测试覆盖普通 PNG 图片过滤、PICO-8/TIC-80 卡带识别、混合系统子目录、平台选择优先级，以及 `downloaded_images` 大小写变体排除。PR #265 的 Windows Build #1893（run `52037712004`，代码 head `5858a9e`）已通过 730 项自动化测试、覆盖率、主程序构建、Windows x64 发布构建、启动器构建、ZIP 打包、SHA-256 和包内容校验；PR 仍为 Draft，尚未合并。
+来源媒体目录与主媒体映射已实现，详见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)：
+- ScreenScraper 保留 14 个媒体类别，Overlay 和 Flyer 已从 GMM 内部类别及 ScreenScraper 媒体定义中移除；ScreenScraper 媒体严格写入平台根目录的主目录，不建立来源子目录。
+- 其他来源在各自工作区使用独立目录名称；`SourceProviderCatalog` 为每个来源类别显式维护 `DirectoryName`、`MainMediaKey` 和必要的分类条件，目录名称不再用于猜测主类别。
+- `AppPaths`、媒体下载、媒体发现、预览和 Miximage 已统一使用来源目录映射。旧目录和旧类别别名不再兼容。
+- 不考虑 GMM v1.4.0 及以前版本的目录兼容或数据迁移。
+- 其他来源媒体卡片已加入“更新到主媒体”右键操作；`MainMediaUpdateService` 根据主类别映射异步复制文件，校验复制结果，同名替换、不同名补充，并保留来源原文件。无对应类别或需进一步分类的媒体不提供融合操作。
+- Windows Build #1974（run `52056302692`，代码 head `3179719`）通过 773 项自动化测试，0 失败；Line coverage 48.46%，Branch coverage 45.75%；主程序、Windows x64 发布、Launcher、ZIP、SHA-256 和安装包校验全部通过。PR #265 仍为 Draft / Open，未合并。
+
+**v1.5.0 后续工作：** ScreenScraper 媒体类型与代表性游戏资源的在线核验；媒体展示区主媒体标题；“更新到主列表”简介写入；ROM 列表主资料缺失提示。
+
+ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统条目中，`.png` 仅由 PICO-8 和 TIC-80 作为卡带格式使用；JPG/JPEG、GIF、BMP、WebP 等常见图片扩展名不属于 ROM。跨平台扫描已从全局扩展名集合排除 `.png`，仅在明确选择或识别到 PICO-8/TIC-80 平台目录时接纳，并保留 `images/` 等媒体目录排除规则；新增 ARRM 常见默认媒体目录 `downloaded_images`（不区分大小写）排除。ARRM 允许自定义媒体目录名称，因此不把任意子目录一律当作媒体目录。
 
 ### 5. 已确认的地区版本优先级规则
 
@@ -110,7 +120,7 @@ GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”
 ### Current snapshot
 
 - Stable release: v1.4.0, published.
-- v1.5.0 scope is defined: ScreenScraper is the main metadata source, with explicit selective integration of media and descriptions from other providers. The first phase audits media types and defines the main workspace layout; see [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md).
+- v1.5.0 implementation: ScreenScraper is the main media workspace. `SourceProviderCatalog` now defines each provider category's own directory and explicit `MainMediaKey`; legacy v1.4.0-and-earlier media layout compatibility and migration are out of scope. The media-card `Update to Main Media` action copies mapped media asynchronously, verifies the copy, replaces same-named targets or adds new files, and preserves source files. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md).
 - v1.4.0 Miximages is complete and released.
 - GMM 2.0 multi-frontend support is a long-term goal; v1.x remains ES-DE-oriented.
 - Automated tests are part of the solution and Windows CI.

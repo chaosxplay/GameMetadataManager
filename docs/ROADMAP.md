@@ -16,7 +16,7 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 | 版本 | 核心目标 | 状态 |
 |---|---|---|
 | v1.4.0 | 当前稳定版本 | 已正式发布 |
-| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 开发目标已确定；第一阶段媒体类型与目录设计中 |
+| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 来源媒体目录映射与“更新到主媒体”已实现；继续开发其余功能 |
 | **2.0** | **多游戏前端 / 系统支持** | 长期规划 |
 
 ## v1.4.0 — 混合图像（Miximages）
@@ -44,10 +44,10 @@ GMM v1.4.0 的核心目标是实现**混合图像（Miximages）功能**，现�
 
 - 来源数据仍然独立保存；只有用户主动执行融合操作才改变主资料。
 - 媒体类型映射必须以 ScreenScraper API 的媒体目录和游戏实际返回资产为依据，不能把 API 全部类型误认为每个平台/游戏均有资源。
-- 恢复主目录布局必须兼容 v1.4.0 已存在的 `<platform>/ScreenScraper/` 数据；迁移不得静默覆盖或删除用户文件。
+- v1.5.0 不考虑 GMM v1.4.0 及之前版本的目录兼容和数据迁移；只验证新的 ScreenScraper 主目录与其他来源独立工作区。
 - 媒体融合、简介更新和目录恢复都必须有可重复的路径/XML/文件安全回归测试。
 
-详细调研和初步目录映射见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。本设计中的媒体目录建议仍需完成 API 目录和代表性游戏响应复核后才能冻结。
+来源类别目录和主媒体类别映射已集中定义在 `SourceProviderCatalog`；`AppPaths`、媒体下载、媒体发现、预览和 Miximage 共用该映射。“更新到主媒体”右键操作及安全复制服务已实现。ScreenScraper API 目录和代表性游戏资源的在线核验仍待完成。详细规则见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。
 
 ## GMM 2.0 — 多游戏前端与系统支持
 
@@ -213,7 +213,7 @@ Use ScreenScraper as the primary metadata source for each platform. Other enable
 - Restore the main workspace without silently overwriting or deleting existing v1.4.0 `<platform>/ScreenScraper/` data.
 - Add repeatable path, XML, and file-safety regression tests for workspace restoration and integration actions.
 
-See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md). The proposed directory map remains provisional until API catalogue and representative game responses are verified.
+The provider directory and main-category mapping is implemented in `SourceProviderCatalog`, and the media-card Update to Main Media operation is implemented. Live ScreenScraper API catalogue and representative-game verification remain pending. See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md).
 
 ## GMM 2.0 — Multi-Frontend and System Support
 
