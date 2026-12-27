@@ -333,6 +333,7 @@ public sealed partial class MainForm
                 path,
                 GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder));
 
+            game.Media[result.MainMediaKey] = result.DestinationPath;
             var message = UiText.Format("MediaPreview_UpdateToMainMedia_Success", result.DestinationPath);
             Log(message);
             RefreshScrapeResultPreview(game);
