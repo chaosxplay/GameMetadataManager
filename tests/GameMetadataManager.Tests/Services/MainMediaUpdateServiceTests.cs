@@ -135,7 +135,7 @@ public sealed class MainMediaUpdateServiceTests
     }
 
     [Fact]
-    public async Task UpdateToMainMedia_RejectsFilesOutsideProviderWorkspace()
+    public async Task UpdateToMainMedia_RejectsFilesOutsideProviderMediaWorkspace()
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
