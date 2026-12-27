@@ -1097,8 +1097,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceCategory_PhysicalMediaTexture" xml:space="preserve"><value>Physical media texture</value></data>
   <data name="SourceCategory_Overlay" xml:space="preserve"><value>Overlay</value></data>
   <data name="SourceCategory_SteamGrid" xml:space="preserve"><value>Steam Grid artwork</value></data>
-  <data name="SourceCategory_WheelTarcisios" xml:space="preserve"><value>Tarcisio's Wheel logo</value></data>
-  <data name="SourceCategory_WheelHd" xml:space="preserve"><value>HD Wheel logo</value></data>
+  <data name="SourceCategory_WheelCarbon" xml:space="preserve"><value>Carbon Wheel logo</value></data>
+  <data name="SourceCategory_WheelSteel" xml:space="preserve"><value>Steel Wheel logo</value></data>
   <data name="SourceCategory_Flyer" xml:space="preserve"><value>Promotional flyer</value></data>
   <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>Covers a wide range of retro gaming platforms. Identifies games primarily by ROM hash and provides metadata and various media assets.</value></data>
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>A community-maintained multi-platform game database. Searches by game title and platform and provides basic metadata, covers, screenshots, and other common media.</value></data>
