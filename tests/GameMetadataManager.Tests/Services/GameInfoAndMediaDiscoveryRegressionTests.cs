@@ -205,7 +205,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     }
 
     [Theory]
-    [InlineData("covers/Game.png", "cover")]
+    [InlineData("covers/Game.png", "image")]
     [InlineData("3dboxes/Game.png", "box3d")]
     [InlineData("screenshots/Game.png", "screenshot")]
     [InlineData("titlescreens/Game.png", "titlescreen")]
@@ -224,53 +224,38 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         using var temp = new TemporaryDirectory();
         var path = Path.Combine(temp.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
 
-        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path, "ScreenScraper"));
+        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path, "ScreenScraper", temp.Path));
     }
 
     [Theory]
-    [InlineData("wheels/Game-wheel-carbon.png", "wheel-carbon")]
-    [InlineData("wheels/Game-wheel-steel.png", "wheel-steel")]
-    [InlineData("covers/Game-steamgrid.png", "steamgrid")]
-    [InlineData("physicalmedia/Game-support-texture.png", "support-texture")]
-    [InlineData("bezels/Game-bezel-16-9.png", "bezel-16-9")]
-    [InlineData("bezels/Game-unknown-variant.png", "media")]
-    [InlineData("bezels/Game-bezel-4-3.png", "media")]
-    [InlineData("wheels/Game-logo.png", "logo")]
-    [InlineData("marquees/Game-banner.png", "banner")]
-    [InlineData("extras/Game-decal.png", "decal")]
-    [InlineData("extras/Game-icon.png", "icon")]
-    public void MediaDiscovery_InfersDistinctVariantsFromSharedFolders(
-        string relativePath, string expectedKey)
+    [InlineData("TheGamesDB", "logos/Game.png", "logo")]
+    [InlineData("TheGamesDB", "marquees/Game.png", "marquee")]
+    [InlineData("LaunchBox", "logos/Game.png", "wheel")]
+    [InlineData("ArcadeDB", "decals/Game.png", "decal")]
+    [InlineData("SteamGridDB", "grids/Game.png", "steamgrid")]
+    [InlineData("SteamGridDB", "heroes/Game.png", "fanart")]
+    [InlineData("SteamGridDB", "icons/Game.png", "icon")]
+    public void MediaDiscovery_InfersProviderCategoriesFromConfiguredDirectories(
+        string provider, string relativePath, string expectedKey)
     {
         using var temp = new TemporaryDirectory();
-        var path = Path.Combine(temp.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
+        var sourceRoot = Path.Combine(temp.Path, provider);
+        var path = Path.Combine(sourceRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
 
-        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path));
-    }
-
-    [Theory]
-    [InlineData("wheels/Game.png", "decal", "ArcadeDB")]
-    [InlineData("marquees/Game.png", "icon", "SteamGridDB")]
-    [InlineData("covers/Game.png", "steamgrid", "SteamGridDB")]
-    public void MediaDiscovery_RecognizesLegacyProviderSpecificMediaFolders(
-        string relativePath, string expectedKey, string provider)
-    {
-        using var temp = new TemporaryDirectory();
-        var path = Path.Combine(temp.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
-
-        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path, provider));
+        Assert.Equal(expectedKey,
+            MediaDiscoveryService.InferMediaKey(path, provider, sourceRoot));
     }
 
     [Fact]
-    public async Task MediaDiscovery_NormalizesLegacyArcadeDecalAndSteamGridIconReferences()
+    public async Task MediaDiscovery_UsesCurrentProviderKeysWithoutLegacyNormalization()
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            var decalFolder = AppPaths.GetMediaDirectory(platform, "ArcadeDB", "wheel");
-            var iconFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "marquee");
-            var gridFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "image");
+            var decalFolder = AppPaths.GetMediaDirectory(platform, "ArcadeDB", "decal");
+            var iconFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "icon");
+            var gridFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "steamgrid");
             Directory.CreateDirectory(decalFolder);
             Directory.CreateDirectory(iconFolder);
             Directory.CreateDirectory(gridFolder);
@@ -287,10 +272,6 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
                 FileName = "Game.zip",
                 RomPath = Path.Combine(Path.GetTempPath(), "Game.zip")
             };
-            game.Media["wheel"] = decalPath;
-            game.Media["marquee"] = iconPath;
-            game.Media["image"] = gridPath;
-
             var service = new MediaDiscoveryService(
                 item => item.PlatformId,
                 item => item.PlatformId,
@@ -302,12 +283,12 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
             Assert.Contains(found, item => item.Key == "decal" && item.Provider == "ArcadeDB");
             Assert.Contains(found, item => item.Key == "icon" && item.Provider == "SteamGridDB");
             Assert.Contains(found, item => item.Key == "steamgrid" && item.Provider == "SteamGridDB");
-            Assert.False(game.Media.ContainsKey("wheel"));
-            Assert.False(game.Media.ContainsKey("marquee"));
-            Assert.False(game.Media.ContainsKey("image"));
             Assert.Equal(decalPath, game.Media["decal"]);
             Assert.Equal(iconPath, game.Media["icon"]);
             Assert.Equal(gridPath, game.Media["steamgrid"]);
+            Assert.False(game.Media.ContainsKey("wheel"));
+            Assert.False(game.Media.ContainsKey("marquee"));
+            Assert.False(game.Media.ContainsKey("image"));
         }
         finally
         {
