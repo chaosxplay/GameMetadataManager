@@ -319,9 +319,7 @@ public sealed partial class MainForm
             "logo" => UiText.Get("SourceCategory_Logo"),
             "fanart" or "background" => provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase)
                 ? UiText.Get("SourceCategory_MachineFanart") : UiText.Get("SourceCategory_Fanart"),
-            "flyer" => UiText.Get("SourceCategory_Flyer"),
             "steamgrid" => UiText.Get("SourceCategory_SteamGrid"),
-            "overlay" => UiText.Get("SourceCategory_Overlay"),
             "decal" => UiText.Get("SourceCategory_Decal"),
             "icon" => UiText.Get("SourceCategory_Icon"),
             "video" or "mixvideo" => UiText.Get("SourceCategory_Video"),
