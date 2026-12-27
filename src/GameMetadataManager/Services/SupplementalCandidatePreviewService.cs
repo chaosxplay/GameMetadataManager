@@ -25,7 +25,8 @@ public sealed class SupplementalCandidatePreviewService
                 .GroupBy(asset => NormalizeReviewMediaKey(asset.Type), StringComparer.OrdinalIgnoreCase)
                 .Where(group => !string.IsNullOrWhiteSpace(group.Key))
                 .ToDictionary(group => group.Key, group => group.First().Url, StringComparer.OrdinalIgnoreCase),
-            candidate.MatchScore, candidate.MatchedTitle);
+            candidate.MatchScore, candidate.MatchedTitle,
+            candidate.SourcePlatformId, candidate.SourcePlatformName);
 
     public async Task<SupplementalScrapeRequest> EnrichAsync(
         SupplementalScrapeRequest pending, AppSettings settings, CancellationToken cancellationToken)
