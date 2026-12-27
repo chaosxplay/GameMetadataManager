@@ -10,12 +10,21 @@ public sealed class RomLibraryScanService
 {
     private readonly RomScanner _scanner;
     private readonly GamelistXmlStore _xmlStore;
+    private readonly MainMetadataCoverageService _mainMetadataCoverageService;
 
-    public RomLibraryScanService(RomScanner scanner, GamelistXmlStore xmlStore)
+    public RomLibraryScanService(
+        RomScanner scanner, GamelistXmlStore xmlStore, Action<string>? log = null)
     {
         _scanner = scanner ?? throw new ArgumentNullException(nameof(scanner));
         _xmlStore = xmlStore ?? throw new ArgumentNullException(nameof(xmlStore));
+        _mainMetadataCoverageService = new MainMetadataCoverageService(_xmlStore, log);
     }
+
+    public Task<IReadOnlySet<string>> GetMainMetadataMissingRomPathsAsync(
+        IEnumerable<GameMetadata> games, string platformId, string romRootFolder,
+        CancellationToken cancellationToken = default) =>
+        _mainMetadataCoverageService.GetMissingRomPathsAsync(
+            games, platformId, romRootFolder, cancellationToken);
 
     public async Task<RomLibraryScanResult> ScanAsync(
         string folder,
@@ -101,11 +110,14 @@ public sealed class RomLibraryScanService
                 token: cancellationToken);
         }
 
+        var mainMetadataMissingRomPaths = await _mainMetadataCoverageService.GetMissingRomPathsAsync(
+            found, directoryPlatformId, romRootFolder, cancellationToken);
+
         return new RomLibraryScanResult(
             found, directoryPlatformId,
             hasExistingGamelist ? candidateGamelistPath : "",
             imported, unmatchedRomPaths, isArcadeRomFolder,
-            hasExistingGamelist, missingProviderGamelist);
+            hasExistingGamelist, missingProviderGamelist, mainMetadataMissingRomPaths);
     }
 }
 
@@ -117,4 +129,5 @@ public sealed record RomLibraryScanResult(
     IReadOnlyList<string> UnmatchedRomPaths,
     bool IsArcadeRomFolder,
     bool ImportedExistingGamelist,
-    bool MissingProviderGamelist);
+    bool MissingProviderGamelist,
+    IReadOnlySet<string> MainMetadataMissingRomPaths);
