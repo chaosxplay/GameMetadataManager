@@ -40,7 +40,7 @@ public sealed class SourceProviderCatalogTests
         var expected = new[]
         {
             "image", "box3d", "screenshot", "titlescreen", "fanart", "flyer",
-            "wheel", "wheel-hd", "wheel-tarcisios", "marquee", "steamgrid",
+            "wheel", "wheel-carbon", "wheel-steel", "marquee", "steamgrid",
             "overlay", "bezel-16-9", "video", "manual", "physicalmedia", "support-texture"
         }.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
