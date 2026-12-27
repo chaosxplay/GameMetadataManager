@@ -58,7 +58,7 @@ public sealed partial class MainForm : Form
     public MainForm()
     {
         AppPaths.EnsureDirectories();
-        _romLibraryScanService = new RomLibraryScanService(new RomScanner(), _xmlStore);
+        _romLibraryScanService = new RomLibraryScanService(new RomScanner(), _xmlStore, Log);
         _gamelistImportService = new GamelistImportService(_xmlStore);
         _platformWorkspaceService = new PlatformWorkspaceService(_xmlStore);
         _mediaDownloadService = new MediaDownloadService(
