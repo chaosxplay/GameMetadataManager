@@ -94,6 +94,34 @@ public sealed class MainMetadataCoverageServiceTests
         }
     }
 
+    [Fact]
+    public async Task GetMissingRomPathsAsync_DoesNotMarkGamesMissingWhenMainGamelistCannotBeRead()
+    {
+        using var temp = new TemporaryDirectory();
+        var platformRoot = AppPaths.GetPlatformDirectory(PlatformId);
+        try
+        {
+            var romRoot = Path.Combine(temp.Path, "roms");
+            var game = CreateGame(romRoot, "Game.zip");
+            var mainPath = AppPaths.GetGamelistPath(PlatformId, "ScreenScraper");
+            Directory.CreateDirectory(Path.GetDirectoryName(mainPath)!);
+            await File.WriteAllTextAsync(mainPath, "<gameList><game><path>./Game.zip</gameList>");
+
+            var logs = new List<string>();
+            var missing = await new MainMetadataCoverageService(
+                    new GamelistXmlStore(), logs.Add)
+                .GetMissingRomPathsAsync([game], PlatformId, romRoot);
+
+            Assert.Empty(missing);
+            Assert.Contains(logs, message => message.Contains(
+                "Unable to read ScreenScraper main gamelist", StringComparison.Ordinal));
+        }
+        finally
+        {
+            DeletePlatform(platformRoot);
+        }
+    }
+
     private static GameMetadata CreateGame(string romRoot, params string[] parts)
     {
         var path = Path.Combine([romRoot, .. parts]);
