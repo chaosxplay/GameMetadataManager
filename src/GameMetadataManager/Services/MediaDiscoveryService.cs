@@ -135,7 +135,7 @@ public sealed class MediaDiscoveryService
         var relative = Path.GetRelativePath(Path.GetFullPath(sourceRoot), directory);
         var relativeSegments = relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
             StringSplitOptions.RemoveEmptyEntries);
-        if (relativeSegments.Any(segment => segment.Equals("miximages", StringComparison.OrdinalIgnoreCase)))
+        if (relativeSegments.Length > 0 && relativeSegments[0].Equals("miximages", StringComparison.OrdinalIgnoreCase))
             return "miximage";
         var match = SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relative);
         if (match is not null) return match.Key;
