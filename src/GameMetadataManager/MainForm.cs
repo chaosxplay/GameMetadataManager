@@ -10,6 +10,7 @@ namespace GameMetadataManager;
 public sealed partial class MainForm : Form
 {
     private readonly MediaDownloadService _mediaDownloadService;
+    private readonly MainMediaUpdateService _mainMediaUpdateService = new();
     private readonly MiximageGeneratorService _miximageGeneratorService = new();
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly GameInfoDiscoveryService _gameInfoDiscoveryService;
