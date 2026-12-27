@@ -155,6 +155,7 @@ public sealed partial class MainForm
 
     private void ApplyMainMetadataWarning(ListViewItem item, GameMetadata game)
     {
+        _romFilesList.ShowItemToolTips = true;
         var path = NormalizeRomListPath(game.RomPath);
         var missing = path.Length > 0 && _mainMetadataMissingRomPaths.Contains(path);
         item.BackColor = missing ? Color.LightYellow : Color.Empty;
