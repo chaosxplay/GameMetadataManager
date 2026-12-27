@@ -107,6 +107,26 @@ public sealed class PlatformResolutionServiceTests
     }
 
     [Fact]
+    public void GetScrapePlatformId_PreservesPerGamePlatformAfterFuzzySelection()
+    {
+        var game = new GameMetadata { PlatformId = "sfc" };
+        var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "roms");
+
+        Assert.Equal("sfc", PlatformResolutionService.GetScrapePlatformId(
+            game, folder, "FC", "fc", "Unknown"));
+    }
+
+    [Fact]
+    public void GetScrapePlatformId_UsesPerGamePlatformInUnknownDirectory()
+    {
+        var game = new GameMetadata { PlatformId = "gba" };
+        var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "roms");
+
+        Assert.Equal("gba", PlatformResolutionService.GetScrapePlatformId(
+            game, folder, "Unknown", "", "Unknown"));
+    }
+
+    [Fact]
     public void GetScrapePlatformId_FallsBackToDirectoryThenGamePlatform()
     {
         var game = new GameMetadata { PlatformId = "ps" };
