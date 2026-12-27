@@ -24,9 +24,16 @@ public sealed class MediaDiscoveryService
     public List<(string Key, string Path, string Provider)> DiscoverGameMediaFiles(GameMetadata game)
     {
         var found = new Dictionary<string, (string Key, string Path, string Provider)>(StringComparer.OrdinalIgnoreCase);
-        if (string.IsNullOrWhiteSpace(_platformIdResolver(game))) return DiscoverStoredMediaOnly(game, found);
+        var platformId = _platformIdResolver(game);
+        var platformFolder = _platformFolderResolver(game);
+        // Unknown/mixed ROM roots have a valid shared storage folder even when
+        // this individual game has no resolved platform ID. In that case we
+        // must still scan the provider media directories under that shared root.
+        if (string.IsNullOrWhiteSpace(platformId) && string.IsNullOrWhiteSpace(platformFolder))
+            return DiscoverStoredMediaOnly(game, found);
+
         string platformRoot;
-        try { platformRoot = AppPaths.GetPlatformDirectory(_platformFolderResolver(game)); }
+        try { platformRoot = AppPaths.GetPlatformDirectory(platformFolder); }
         catch { return DiscoverStoredMediaOnly(game, found); }
         var expectedRomDirectory = _romRelativeDirectoryResolver(game) ?? "";
         foreach (var item in game.Media.ToArray())
