@@ -125,8 +125,8 @@ public sealed class MainMediaUpdateServiceTests
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            Assert.Throws<InvalidOperationException>(() =>
-                await _service.UpdateToMainMediaAsync(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                _service.UpdateToMainMediaAsync(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
         }
         finally
         {
