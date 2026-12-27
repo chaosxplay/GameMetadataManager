@@ -132,6 +132,8 @@ public sealed partial class MainForm
         {
             await _xmlStore.ExportAsync(path, _games, romRootPath: _romRootFolder);
             SetCurrentGamelistPath(path);
+            if (sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
+                await RefreshMainMetadataWarningsAsync(platformId);
             // The scrape may have created this provider gamelist for the first time.
             // Refresh the list editor now that the file exists and is marked as loaded.
             RefreshGameRows();
@@ -172,6 +174,8 @@ public sealed partial class MainForm
         {
             await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
             SetCurrentGamelistPath(_currentGamelistPath);
+            if (GetActiveMetadataProvider().Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
+                await RefreshMainMetadataWarningsAsync();
             // Reflect edits made in the metadata editor immediately in the game list.
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
