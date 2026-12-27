@@ -98,11 +98,11 @@ public sealed class MiximageGeneratorService
     {
         options ??= new MiximageOptions();
         var sourceDirectory = AppPaths.GetSourceDirectory(platformId, provider);
-        var screenshot = FindAsset(sourceDirectory, "screenshot", romFileName, romRelativeDirectory);
-        var wheel = FindAsset(sourceDirectory, "wheel", romFileName, romRelativeDirectory);
-        var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory);
-        var cover = FindAsset(sourceDirectory, "image", romFileName, romRelativeDirectory);
-        var physicalMedia = FindAsset(sourceDirectory, "physicalmedia", romFileName, romRelativeDirectory);
+        var screenshot = FindAsset(sourceDirectory, "screenshot", romFileName, romRelativeDirectory, provider);
+        var wheel = FindAsset(sourceDirectory, "wheel", romFileName, romRelativeDirectory, provider);
+        var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory, provider);
+        var cover = FindAsset(sourceDirectory, "image", romFileName, romRelativeDirectory, provider);
+        var physicalMedia = FindAsset(sourceDirectory, "physicalmedia", romFileName, romRelativeDirectory, provider);
         var outputDirectory = AppPaths.GetMediaDirectory(
             platformId, provider, "miximage", romRelativeDirectory);
         var outputPath = Path.Combine(outputDirectory,
@@ -131,7 +131,8 @@ public sealed class MiximageGeneratorService
         string sourceDirectory,
         string mediaKey,
         string romFileName,
-        string? romRelativeDirectory)
+        string? romRelativeDirectory,
+        string? provider = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(romFileName);
@@ -143,7 +144,7 @@ public sealed class MiximageGeneratorService
         foreach (var category in categories)
         {
             var directory = AppPaths.AppendRomRelativeDirectory(
-                Path.Combine(sourceDirectory, AppPaths.GetMediaSubdirectory(category)), romRelativeDirectory);
+                Path.Combine(sourceDirectory, AppPaths.GetMediaSubdirectory(category, provider ?? "ScreenScraper")), romRelativeDirectory);
             if (!Directory.Exists(directory)) continue;
 
             foreach (var extension in ImageExtensions)
