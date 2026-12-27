@@ -631,7 +631,7 @@ public sealed partial class MainForm
 
     private async Task LookupSelectedWithExternalProviderAsync(
         IReadOnlyList<GameMetadata> selectedGames, string provider, CancellationToken cancellationToken,
-        bool deferSave = false)
+        bool deferSave = false, ICollection<string>? deferredFailures = null)
     {
         var succeeded = 0;
         var notFound = 0;
@@ -773,6 +773,7 @@ public sealed partial class MainForm
             SetBusy(false);
         }
 
+        deferredFailures?.AddRange(failures);
         var summary = UiText.Format("ExternalScrape_Report", provider, succeeded, notFound, failures.Count);
         if (failures.Count > 0)
             summary += UiText.Format("ExternalScrape_Report_Details", string.Join(Environment.NewLine, failures.Take(20)));
@@ -921,6 +922,7 @@ public sealed partial class MainForm
                     }
                     catch (Exception ex)
                     {
+                        if (deferSave) throw;
                         ShowMessage(this, UiText.Normalize(ex.Message),
                             UiText.Format("PendingReview_Search_Title", pending.Provider),
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1134,10 +1136,13 @@ public sealed partial class MainForm
                 "SteamGridDB", StringComparison.OrdinalIgnoreCase)
                 ? selectedCandidate.Name
                 : pending.SearchTerm;
+            var deferredFailures = deferSave ? new List<string>() : null;
             await LookupSelectedWithExternalProviderAsync(
-                [pending.Game], pending.Provider, cancellationToken, deferSave);
+                [pending.Game], pending.Provider, cancellationToken, deferSave, deferredFailures);
             var applied = _manualReviewApplied.Contains(reviewKey);
             _manualReviewApplied.Remove(reviewKey);
+            if (!applied && deferredFailures is { Count: > 0 })
+                throw new InvalidOperationException(string.Join(Environment.NewLine, deferredFailures));
             return applied;
         }
         finally
