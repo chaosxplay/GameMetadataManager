@@ -170,7 +170,9 @@ public sealed class SupplementalCandidatePreviewService
                             {
                                 Developer = FirstNonEmpty(detail.Developer, candidates[index].Developer),
                                 Publisher = FirstNonEmpty(detail.Publisher, candidates[index].Publisher),
-                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate)
+                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate),
+                                SourcePlatformId = platform.Id,
+                                SourcePlatformName = platform.Name
                             };
                             candidates[index] = AddArtwork(candidates[index], detail.MediaUrls);
                         }
