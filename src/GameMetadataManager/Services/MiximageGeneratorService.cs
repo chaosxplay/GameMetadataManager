@@ -102,7 +102,7 @@ public sealed class MiximageGeneratorService
         var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory, mainProvider);
         var cover = FindAsset(sourceDirectory, "image", romFileName, romRelativeDirectory, mainProvider);
         var physicalMedia = FindAsset(sourceDirectory, "physicalmedia", romFileName, romRelativeDirectory, mainProvider);
-        // The provider argument is retained for caller compatibility; Miximage generation is main-workspace-only.
+        // Only the main ScreenScraper media workspace may supply Miximage assets.
         var outputDirectory = AppPaths.GetMediaDirectory(
             platformId, mainProvider, "miximage", romRelativeDirectory);
         var outputPath = Path.Combine(outputDirectory,
