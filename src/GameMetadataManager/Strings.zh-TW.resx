@@ -1506,6 +1506,7 @@ Content-Type：{1}
   <data name="UnknownPlatformBatch_Report" xml:space="preserve"><value>逐一遊戲模糊搜尋完成。成功 {0}，略過 {1}，失敗 {2}，總計 {3}。{4}</value></data>
   <data name="UnknownPlatformBatch_CancelledSuffix" xml:space="preserve"><value>已停止處理後續遊戲。</value></data>
   <data name="UnknownPlatformBatch_SavedCount" xml:space="preserve"><value>已儲存 {0} 個遊戲項目。</value></data>
+  <data name="UnknownPlatformBatch_NotSavedSuffix" xml:space="preserve"><value>上述資料尚未寫入 gamelist.xml。</value></data>
   <data name="UnknownPlatformBatch_Status" xml:space="preserve"><value>模糊搜尋完成：成功 {0}，略過 {1}，失敗 {2}</value></data>
   <data name="UnknownPlatformBatch_Title" xml:space="preserve"><value>混合平台刮削結果</value></data>
   <data name="UnknownPlatformBatch_NoPlatformData" xml:space="preserve"><value>目前沒有已確定遊戲平台的有效資料，無法儲存至平台資料列表。</value></data>
