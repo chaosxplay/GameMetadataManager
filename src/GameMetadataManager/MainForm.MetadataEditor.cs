@@ -222,7 +222,7 @@ public sealed partial class MainForm
 
         try
         {
-            var platformFolder = GetGameDataFolderName(GetScrapePlatformId(game));
+            var platformFolder = GetGameDataFolderNameForGame(game);
             var mainGamelistPath = Path.Combine(
                 AppPaths.GetPlatformDirectory(platformFolder), "gamelist.xml");
             var updated = await _xmlStore.UpdateDescriptionAsync(
