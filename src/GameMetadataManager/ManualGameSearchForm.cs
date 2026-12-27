@@ -194,7 +194,10 @@ public sealed class ManualGameSearchForm : Form
             ? UiText.Get("PendingReview_Search_PlatformUnsupported")
             : requiresPlatform && string.IsNullOrWhiteSpace(platformId)
                 ? UiText.Get("PendingReview_Search_PlatformRequired")
-                : "";
+                : !string.IsNullOrWhiteSpace(platformId) &&
+                  !SupplementalSearchPlatformPolicy.SupportsPlatformFilter(provider)
+                    ? UiText.Get("PendingReview_Search_PlatformClassificationOnly")
+                    : "";
     }
 
     private void AcceptSearch()
