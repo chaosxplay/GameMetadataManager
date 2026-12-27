@@ -61,7 +61,10 @@ public sealed class MainMetadataCoverageService
             }
             catch (Exception ex)
             {
+                // An unreadable main list means coverage is unknown, not that every
+                // scanned ROM is missing. Avoid displaying misleading warnings.
                 _log($"Unable to read ScreenScraper main gamelist '{mainGamelistPath}': {ex.Message}");
+                return missing;
             }
         }
 
