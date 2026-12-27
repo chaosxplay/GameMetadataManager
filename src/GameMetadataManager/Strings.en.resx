@@ -1569,6 +1569,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage generation failed for {0}: {1}</value></data>
   <data name="Miximage_DisplayName" xml:space="preserve"><value>Miximage</value></data>
   <data name="MediaPreview_UpdateToMainMedia" xml:space="preserve"><value>Update to Main Media</value></data>
+  <data name="MediaPreview_MainMediaScreenScraper" xml:space="preserve"><value>Main Media (ScreenScraper)</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>Update Main Media</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>Media copied to main media: {0}</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>Failed to update main media</value></data>
