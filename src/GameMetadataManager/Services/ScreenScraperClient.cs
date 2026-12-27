@@ -1066,7 +1066,6 @@ public sealed record ScreenScraperMediaDefinition(
         new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
         new("wheel-carbon", "wheel-carbon", "png", ScreenScraperMediaKind.Image, 1200, 1200, "-wheel-carbon"),
         new("wheel-steel", "wheel-steel", "png", ScreenScraperMediaKind.Image, 1200, 1200, "-wheel-steel"),
-        new("marquee", "marquee", "png", ScreenScraperMediaKind.Image, 1200, 600),
         new("steamgrid", "steamgrid", "png", ScreenScraperMediaKind.Image, 1000, 1400, "-steamgrid"),
         new("overlay", "overlay", "png", ScreenScraperMediaKind.Image, 1920, 1080, "-overlay"),
         new("bezel-16-9", "bezel-16-9", "png", ScreenScraperMediaKind.Image, 1920, 1080, "-bezel-16-9"),
