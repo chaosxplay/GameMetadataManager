@@ -433,15 +433,21 @@ public sealed partial class MainForm
             }
 
             IgdbCandidatePrefetchResult? igdbPrefetch = null;
-            var hasManualIgdbSelection = provider == "IGDB" && selectedGames.Any(game =>
-                _manualReviewSelections.ContainsKey(BuildManualReviewKey(game.Id, provider)));
-            if (provider == "IGDB" && !hasManualIgdbSelection)
+            var igdbPrefetchIndices = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var igdbGamesToPrefetch = provider == "IGDB"
+                ? selectedGames.Where(game => !_manualReviewSelections.ContainsKey(
+                    BuildManualReviewKey(game.Id, provider))).ToArray()
+                : [];
+            for (var index = 0; index < igdbGamesToPrefetch.Length; index++)
+                igdbPrefetchIndices[igdbGamesToPrefetch[index].Id] = index;
+
+            if (igdbGamesToPrefetch.Length > 0)
             {
                 // Candidate searches run with the same four-worker limit. The
                 // service retains results by original game index so selection
                 // and metadata application remain sequential on the UI thread.
                 igdbPrefetch = await _igdbCandidatePrefetchService.SearchAsync(
-                    selectedGames,
+                    igdbGamesToPrefetch,
                     async (game, token) =>
                     {
                         var platformId = GetScrapePlatformId(game);
@@ -466,14 +472,13 @@ public sealed partial class MainForm
                         : GetExternalSearchTerm(game);
 
                     ExternalScrapeResult? result;
-                    var hasManualSelection = _manualReviewSelections.ContainsKey(
-                        BuildManualReviewKey(game.Id, provider));
-                    if (provider == "IGDB" && !hasManualSelection)
+                    if (provider == "IGDB" &&
+                        igdbPrefetchIndices.TryGetValue(game.Id, out var prefetchIndex))
                     {
-                        if (igdbPrefetch?.SearchErrors[index] is Exception searchError)
+                        if (igdbPrefetch?.SearchErrors[prefetchIndex] is Exception searchError)
                             throw searchError;
                         result = _catalogProviderLookupService.CreateIgdbResult(
-                            igdbPrefetch?.CandidatesByGame[index] ?? Array.Empty<IgdbGame>(),
+                            igdbPrefetch?.CandidatesByGame[prefetchIndex] ?? Array.Empty<IgdbGame>(),
                             searchTerm, game, platformId, SelectExternalCandidate);
                     }
                     else
