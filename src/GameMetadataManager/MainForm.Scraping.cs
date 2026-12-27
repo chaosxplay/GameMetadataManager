@@ -1073,7 +1073,8 @@ public sealed partial class MainForm
                     string.IsNullOrWhiteSpace(pending.PlatformId)
                     ? selectedGameForScrape.SourcePlatformId
                     : await client.ResolveSystemIdAsync(
-                        resolvedPlatformId, reviewSettings.ApiCredentials, cancellationToken);
+                        GetScrapePlatformId(pending.Game),
+                        reviewSettings.ApiCredentials, cancellationToken);
                 if (string.IsNullOrWhiteSpace(systemId))
                     throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
                 var detailedCandidate = await client.GetGameByIdAsync(
