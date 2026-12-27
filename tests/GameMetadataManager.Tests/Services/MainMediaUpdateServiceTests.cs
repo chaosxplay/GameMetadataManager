@@ -58,8 +58,8 @@ public sealed class MainMediaUpdateServiceTests
                 platform, "SteamGridDB", "steamgrid", sourcePath);
 
             Assert.True(result.ReplacedExisting);
-            Assert.Equal([7, 8, 9], File.ReadAllBytes(destinationPath));
-            Assert.Equal([7, 8, 9], File.ReadAllBytes(sourcePath));
+            Assert.Equal(new byte[] { 7, 8, 9 }, File.ReadAllBytes(destinationPath));
+            Assert.Equal(new byte[] { 7, 8, 9 }, File.ReadAllBytes(sourcePath));
         }
         finally
         {
@@ -88,8 +88,8 @@ public sealed class MainMediaUpdateServiceTests
 
             Assert.False(result.ReplacedExisting);
             Assert.True(File.Exists(existingPath));
-            Assert.Equal([1, 2], File.ReadAllBytes(existingPath));
-            Assert.Equal([4, 5], File.ReadAllBytes(result.DestinationPath));
+            Assert.Equal(new byte[] { 1, 2 }, File.ReadAllBytes(existingPath));
+            Assert.Equal(new byte[] { 4, 5 }, File.ReadAllBytes(result.DestinationPath));
         }
         finally
         {
