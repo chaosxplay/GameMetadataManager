@@ -61,7 +61,7 @@ internal static class SourceProviderCatalog
             M("SourceCategory_MetadataPlayers"),
             C("image", "SourceCategory_Image", "Extras/LaunchBox/images", "image"),
             C("box3d", "SourceCategory_Box3D", "Extras/LaunchBox/3dboxes", "box3d"),
-            C("physicalmedia", "SourceCategory_PhysicalMedia", "Extras/LaunchBox/physicalmedia", null, true),
+            C("physicalmedia", "SourceCategory_PhysicalMedia", "Extras/LaunchBox/physicalmedia", "physicalmedia"),
             C("screenshot", "SourceCategory_Screenshot", "Extras/LaunchBox/screenshots", "screenshot"),
             C("titlescreen", "SourceCategory_Titlescreen", "Extras/LaunchBox/titlescreens", "titlescreen"),
             C("wheel", "SourceCategory_Logo", "Extras/LaunchBox/logos", "wheel"),
