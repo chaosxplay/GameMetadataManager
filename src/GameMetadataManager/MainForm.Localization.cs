@@ -320,10 +320,12 @@ public sealed partial class MainForm
             if (PlatformDefinition.All.Any(platform =>
                     platform.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase)))
             {
-                var storageFolder = IsDirectoryPlatformUnknown()
-                    ? PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder)
-                    : PlatformResolutionService.GetGameDataFolderName(
-                        platformId, _romRootFolder, _directoryScrapePlatformId);
+                var storageFolder = string.IsNullOrWhiteSpace(_romRootFolder)
+                    ? platformId
+                    : IsDirectoryPlatformUnknown()
+                        ? PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder)
+                        : PlatformResolutionService.GetGameDataFolderName(
+                            platformId, _romRootFolder, _directoryScrapePlatformId);
                 SetCurrentGamelistPath(AppPaths.GetGamelistPath(
                     storageFolder, GetActiveMetadataProvider()));
             }
