@@ -38,7 +38,30 @@ public sealed class MainMetadataCoverageService
         var platformFolder = string.IsNullOrWhiteSpace(gameDataFolderNameOverride)
             ? PlatformResolutionService.GetGameDataFolderName(platformId, romRootFolder, platformId)
             : gameDataFolderNameOverride;
-        var mainGamelistPath = AppPaths.GetGamelistPath(platformFolder, "ScreenScraper");
+        return await GetMissingRomPathsForStorageFolderAsync(
+            scannedGames, romRootFolder, platformFolder, cancellationToken);
+    }
+
+    /// <summary>
+    /// Checks every ROM in one storage namespace together. Mixed-platform ROM roots
+    /// share one ScreenScraper gamelist, so coverage is compared by ROM path rather
+    /// than treating a platform match as coverage for the whole platform group.
+    /// </summary>
+    public async Task<IReadOnlySet<string>> GetMissingRomPathsForStorageFolderAsync(
+        IEnumerable<GameMetadata> games,
+        string romRootFolder,
+        string gameDataFolderName,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(games);
+        ArgumentException.ThrowIfNullOrWhiteSpace(romRootFolder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(gameDataFolderName);
+
+        var scannedGames = games.ToArray();
+        var missing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (scannedGames.Length == 0) return missing;
+
+        var mainGamelistPath = AppPaths.GetGamelistPath(gameDataFolderName, "ScreenScraper");
         var pathsWithBasicMetadata = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         if (File.Exists(mainGamelistPath))
