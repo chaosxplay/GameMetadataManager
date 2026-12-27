@@ -28,6 +28,28 @@ public sealed partial class MainForm
     private readonly ExternalProviderBatchService _externalProviderBatchService = new();
     private readonly IgdbCandidatePrefetchService _igdbCandidatePrefetchService = new();
 
+    private static ScreenScraperGame MergeScreenScraperCandidateDetails(
+        ScreenScraperGame details, ScreenScraperGame candidate) =>
+        details with
+        {
+            Name = string.IsNullOrWhiteSpace(details.Name) ? candidate.Name : details.Name,
+            Developer = string.IsNullOrWhiteSpace(details.Developer) ? candidate.Developer : details.Developer,
+            Publisher = string.IsNullOrWhiteSpace(details.Publisher) ? candidate.Publisher : details.Publisher,
+            Players = string.IsNullOrWhiteSpace(details.Players) ? candidate.Players : details.Players,
+            Rating = string.IsNullOrWhiteSpace(details.Rating) ? candidate.Rating : details.Rating,
+            Synopsis = string.IsNullOrWhiteSpace(details.Synopsis) ? candidate.Synopsis : details.Synopsis,
+            ReleaseDate = string.IsNullOrWhiteSpace(details.ReleaseDate) ? candidate.ReleaseDate : details.ReleaseDate,
+            Genre = string.IsNullOrWhiteSpace(details.Genre) ? candidate.Genre : details.Genre,
+            AlternateNames = details.AlternateNames.Count > 0 ? details.AlternateNames : candidate.AlternateNames,
+            MediaAssets = details.MediaAssets.Count > 0 ? details.MediaAssets : candidate.MediaAssets,
+            CountryVersion = string.IsNullOrWhiteSpace(details.CountryVersion) ? candidate.CountryVersion : details.CountryVersion,
+            LanguageVersion = string.IsNullOrWhiteSpace(details.LanguageVersion) ? candidate.LanguageVersion : details.LanguageVersion,
+            MatchMethod = candidate.MatchMethod,
+            MatchedTitle = candidate.MatchedTitle,
+            MatchScore = candidate.MatchScore,
+            RunnerUpScore = candidate.RunnerUpScore
+        };
+
     private void ApplyScreenScraperResult(
         GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings,
         bool overwriteExisting = false)
@@ -767,8 +789,15 @@ public sealed partial class MainForm
             try
             {
                 using var client = new ScreenScraperClient(reviewSettings);
-                ApplyScreenScraperResult(pending.Game, selectedGameForScrape,
-                    pending.PlatformId, reviewSettings, overwriteExisting: true);
+                var systemId = await client.ResolveSystemIdAsync(
+                    pending.PlatformId, reviewSettings.ApiCredentials, cancellationToken);
+                var detailedCandidate = await client.GetGameByIdAsync(
+                    reviewSettings.ApiCredentials, selectedGameForScrape.Id, systemId, cancellationToken);
+                var candidateForApplication = detailedCandidate is null
+                    ? selectedGameForScrape
+                    : MergeScreenScraperCandidateDetails(detailedCandidate, selectedGameForScrape);
+                ApplyScreenScraperResult(pending.Game, candidateForApplication,
+                    systemId, reviewSettings, overwriteExisting: true);
                 metadataApplied = true;
                 await _mediaDownloadService.DownloadConfiguredMediaAsync(
                     pending.Game, reviewSettings, client, cancellationToken, overwriteExisting: true);
