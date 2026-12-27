@@ -24,9 +24,9 @@ internal static class SourceProviderCatalog
     private static SourceCategoryInfo M(string resourceKey) =>
         new("metadata", resourceKey, null, null);
 
-    // DirectoryName is relative to the provider workspace. MainMediaKey is the
-    // canonical ScreenScraper category that an explicit "update to main media"
-    // operation may target. These are intentionally independent values.
+    // DirectoryName is relative to the platform media root. Provider identity is encoded
+    // in Extras/{Provider}/ for source-specific categories. MainMediaKey is the canonical
+    // ScreenScraper category targeted by an explicit "update to main media" operation.
     public static IReadOnlyList<SourceProviderInfo> All { get; } =
     [
         new("ScreenScraper", true, "", "SourceProvider_ScreenScraper", [
@@ -37,84 +37,84 @@ internal static class SourceProviderCatalog
             C("titlescreen", "SourceCategory_Titlescreen", "titlescreens", "titlescreen"),
             C("fanart", "SourceCategory_Fanart", "fanart", "fanart"),
             C("wheel", "SourceCategory_Wheel", "marquees", "wheel"),
-            C("wheel-carbon", "SourceCategory_WheelCarbon", "Extras/wheel-carbon", "wheel-carbon"),
-            C("wheel-steel", "SourceCategory_WheelSteel", "Extras/wheel-steel", "wheel-steel"),
-            C("steamgrid", "SourceCategory_SteamGrid", "Extras/steamgrid", "steamgrid"),
-            C("bezel-16-9", "SourceCategory_Bezel", "Extras/bezel", "bezel-16-9"),
+            C("wheel-carbon", "SourceCategory_WheelCarbon", "Extras/ScreenScraper/wheel-carbon", "wheel-carbon"),
+            C("wheel-steel", "SourceCategory_WheelSteel", "Extras/ScreenScraper/wheel-steel", "wheel-steel"),
+            C("steamgrid", "SourceCategory_SteamGrid", "Extras/ScreenScraper/steamgrid", "steamgrid"),
+            C("bezel-16-9", "SourceCategory_Bezel", "Extras/ScreenScraper/bezel", "bezel-16-9"),
             C("video", "SourceCategory_Video", "videos", "video"),
             C("manual", "SourceCategory_Manual", "manuals", "manual"),
             C("physicalmedia", "SourceCategory_Support2D", "physicalmedia", "physicalmedia"),
-            C("support-texture", "SourceCategory_PhysicalMediaTexture", "Extras/support-texture", "support-texture")
+            C("support-texture", "SourceCategory_PhysicalMediaTexture", "Extras/ScreenScraper/support-texture", "support-texture")
         ]),
         new("TheGamesDB", true, "", "SourceProvider_TheGamesDB", [
             M("SourceCategory_Metadata"),
-            C("image", "SourceCategory_Image", "images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot"),
-            C("titlescreen", "SourceCategory_Titlescreen", "titlescreens", "titlescreen"),
-            C("fanart", "SourceCategory_Fanart", "fanart", "fanart"),
-            C("logo", "SourceCategory_Logo", "logos", "wheel"),
-            C("wheel", "SourceCategory_Wheel", "wheels", "wheel"),
-            C("marquee", "SourceCategory_Marquee", "marquees", null),
-            C("banner", "SourceCategory_Banner", "banners", null)
+            C("image", "SourceCategory_Image", "Extras/TheGamesDB/images", "image"),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/TheGamesDB/screenshots", "screenshot"),
+            C("titlescreen", "SourceCategory_Titlescreen", "Extras/TheGamesDB/titlescreens", "titlescreen"),
+            C("fanart", "SourceCategory_Fanart", "Extras/TheGamesDB/fanart", "fanart"),
+            C("logo", "SourceCategory_Logo", "Extras/TheGamesDB/logos", "wheel"),
+            C("wheel", "SourceCategory_Wheel", "Extras/TheGamesDB/wheels", "wheel"),
+            C("marquee", "SourceCategory_Marquee", "Extras/TheGamesDB/marquees", null),
+            C("banner", "SourceCategory_Banner", "Extras/TheGamesDB/banners", null)
         ]),
         new("LaunchBox", true, "", "SourceProvider_LaunchBox", [
             M("SourceCategory_MetadataPlayers"),
-            C("image", "SourceCategory_Image", "images", "image"),
-            C("box3d", "SourceCategory_Box3D", "3dboxes", "box3d"),
-            C("physicalmedia", "SourceCategory_PhysicalMedia", "physicalmedia", null, true),
-            C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot"),
-            C("titlescreen", "SourceCategory_Titlescreen", "titlescreens", "titlescreen"),
-            C("wheel", "SourceCategory_Logo", "logos", "wheel"),
-            C("fanart", "SourceCategory_Fanart", "fanart", "fanart"),
-            C("marquee", "SourceCategory_Banner", "banners", null)
+            C("image", "SourceCategory_Image", "Extras/LaunchBox/images", "image"),
+            C("box3d", "SourceCategory_Box3D", "Extras/LaunchBox/3dboxes", "box3d"),
+            C("physicalmedia", "SourceCategory_PhysicalMedia", "Extras/LaunchBox/physicalmedia", null, true),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/LaunchBox/screenshots", "screenshot"),
+            C("titlescreen", "SourceCategory_Titlescreen", "Extras/LaunchBox/titlescreens", "titlescreen"),
+            C("wheel", "SourceCategory_Logo", "Extras/LaunchBox/logos", "wheel"),
+            C("fanart", "SourceCategory_Fanart", "Extras/LaunchBox/fanart", "fanart"),
+            C("marquee", "SourceCategory_Banner", "Extras/LaunchBox/banners", null)
         ]),
         new("ArcadeDB", true, "", "SourceProvider_ArcadeDB", [
             M("SourceCategory_MetadataArcade"),
-            C("image", "SourceCategory_Image", "images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot"),
-            C("decal", "SourceCategory_Decal", "decals", null),
-            C("marquee", "SourceCategory_Marquee", "marquees", null),
-            C("fanart", "SourceCategory_MachineFanart", "fanart", null, true),
-            C("video", "SourceCategory_Video", "videos", "video"),
-            C("manual", "SourceCategory_Manual", "manuals", "manual")
+            C("image", "SourceCategory_Image", "Extras/ArcadeDB/images", "image"),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/ArcadeDB/screenshots", "screenshot"),
+            C("decal", "SourceCategory_Decal", "Extras/ArcadeDB/decals", null),
+            C("marquee", "SourceCategory_Marquee", "Extras/ArcadeDB/marquees", null),
+            C("fanart", "SourceCategory_MachineFanart", "Extras/ArcadeDB/fanart", null, true),
+            C("video", "SourceCategory_Video", "Extras/ArcadeDB/videos", "video"),
+            C("manual", "SourceCategory_Manual", "Extras/ArcadeDB/manuals", "manual")
         ]),
         new("GitHub Raw", true, "", "SourceProvider_GitHub_Raw", [
-            C("image", "SourceCategory_Image", "images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot"),
-            C("titlescreen", "SourceCategory_Titlescreen", "titlescreens", "titlescreen"),
-            C("wheel", "SourceCategory_Logo", "logos", "wheel")
+            C("image", "SourceCategory_Image", "Extras/GitHub Raw/images", "image"),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/GitHub Raw/screenshots", "screenshot"),
+            C("titlescreen", "SourceCategory_Titlescreen", "Extras/GitHub Raw/titlescreens", "titlescreen"),
+            C("wheel", "SourceCategory_Logo", "Extras/GitHub Raw/logos", "wheel")
         ]),
         new("SteamGridDB", true, "", "SourceProvider_SteamGridDB", [
-            C("steamgrid", "SourceCategory_Grid", "grids", "steamgrid"),
-            C("fanart", "SourceCategory_Hero", "heroes", "fanart"),
-            C("wheel", "SourceCategory_Logo", "logos", "wheel"),
-            C("icon", "SourceCategory_Icon", "icons", null)
+            C("steamgrid", "SourceCategory_Grid", "Extras/SteamGridDB/grids", "steamgrid"),
+            C("fanart", "SourceCategory_Hero", "Extras/SteamGridDB/heroes", "fanart"),
+            C("wheel", "SourceCategory_Logo", "Extras/SteamGridDB/logos", "wheel"),
+            C("icon", "SourceCategory_Icon", "Extras/SteamGridDB/icons", null)
         ]),
         new("Steam", true, "", "SourceProvider_Steam", [
             M("SourceCategory_Metadata"),
-            C("image", "SourceCategory_Image", "images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot"),
-            C("fanart", "SourceCategory_Fanart", "fanart", "fanart")
+            C("image", "SourceCategory_Image", "Extras/Steam/images", "image"),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/Steam/screenshots", "screenshot"),
+            C("fanart", "SourceCategory_Fanart", "Extras/Steam/fanart", "fanart")
         ]),
         new("GOG", true, "", "SourceProvider_GOG", [
             M("SourceCategory_Metadata"),
-            C("image", "SourceCategory_Image", "images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot"),
-            C("fanart", "SourceCategory_Fanart", "fanart", "fanart")
+            C("image", "SourceCategory_Image", "Extras/GOG/images", "image"),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/GOG/screenshots", "screenshot"),
+            C("fanart", "SourceCategory_Fanart", "Extras/GOG/fanart", "fanart")
         ]),
         new("GameTDB", true, "", "SourceProvider_GameTDB", [
-            C("image", "SourceCategory_Image", "images", "image")
+            C("image", "SourceCategory_Image", "Extras/GameTDB/images", "image")
         ]),
         new("IGDB", false, "SourceProvider_Unavailable_Unverified", "SourceProvider_IGDB", [
             M("SourceCategory_Metadata"),
-            C("image", "SourceCategory_Image", "images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot"),
-            C("fanart", "SourceCategory_Artwork", "artworks", "fanart")
+            C("image", "SourceCategory_Image", "Extras/IGDB/images", "image"),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/IGDB/screenshots", "screenshot"),
+            C("fanart", "SourceCategory_Artwork", "Extras/IGDB/artworks", "fanart")
         ]),
         new("MobyGames", false, "SourceProvider_Unavailable_Unverified", "SourceProvider_MobyGames", [
             M("SourceCategory_MetadataPlayers"),
-            C("image", "SourceCategory_Image", "images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot")
+            C("image", "SourceCategory_Image", "Extras/MobyGames/images", "image"),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/MobyGames/screenshots", "screenshot")
         ]),
         new("HFSDB", false, "SourceProvider_Unavailable_NotIntegrated", "SourceProvider_HFSDB", [])
     ];
