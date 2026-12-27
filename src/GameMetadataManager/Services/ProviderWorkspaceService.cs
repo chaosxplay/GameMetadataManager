@@ -35,9 +35,9 @@ public sealed class ProviderWorkspaceService
     {
         ArgumentNullException.ThrowIfNull(games);
 
-        // A provider workspace represents the complete platform list, not just
-        // the subset selected for the current scrape. Clear and reload every ROM
-        // so unselected games cannot retain metadata from the previously active source.
+        // The supplied game set is the workspace boundary. Normal scraping passes
+        // the complete platform list; mixed-platform fuzzy scraping passes one game
+        // so processing another platform cannot clear metadata already loaded for it.
         var platformId = games.Select(_getPlatformId)
             .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
                 !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
