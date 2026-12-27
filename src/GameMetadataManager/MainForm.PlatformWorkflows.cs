@@ -85,6 +85,15 @@ public sealed partial class MainForm
             : "ScreenScraper";
     }
 
+    private string GetGameDataFolderNameForGame(GameMetadata game)
+    {
+        var gameFolder = Path.GetDirectoryName(game.RomPath);
+        if (string.IsNullOrWhiteSpace(gameFolder))
+            gameFolder = _romRootFolder;
+        return PlatformResolutionService.GetGameDataFolderName(
+            game.PlatformId, gameFolder, "");
+    }
+
     private bool IsDirectoryPlatformUnknown()
     {
         var selectedPlatform = PlatformResolutionService.ResolvePlatformId(
