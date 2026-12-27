@@ -121,6 +121,25 @@ public static class PlatformResolutionService
         return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "" : fallbackPlatformId;
     }
 
+    public static string GetGameMediaRelativeDirectory(
+        GameMetadata game, string romRootFolder, string gameDataFolderName)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        var relativeDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(
+            game, romRootFolder);
+        if (string.IsNullOrWhiteSpace(relativeDirectory)) return "";
+
+        var segments = relativeDirectory.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar, '/', '\\'],
+            StringSplitOptions.RemoveEmptyEntries);
+        var storageIndex = Array.FindIndex(segments, segment =>
+            segment.Equals(gameDataFolderName, StringComparison.OrdinalIgnoreCase));
+        if (storageIndex >= 0)
+            segments = segments.Skip(storageIndex + 1).ToArray();
+
+        return segments.Length == 0 ? "" : Path.Combine(segments);
+    }
+
     public static bool TryGetArcadeRomFolderName(string folder, out string folderName)
     {
         folderName = "";
