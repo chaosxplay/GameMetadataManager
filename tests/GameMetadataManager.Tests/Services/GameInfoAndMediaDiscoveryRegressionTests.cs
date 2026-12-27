@@ -109,9 +109,9 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            var screenScraperNested = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "cover", "cps1");
-            var launchBoxNested = AppPaths.GetMediaDirectory(platform, "LaunchBox", "cover", "cps1");
-            var screenScraperRoot = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "cover");
+            var screenScraperNested = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "image, "cps1");
+            var launchBoxNested = AppPaths.GetMediaDirectory(platform, "LaunchBox", "image, "cps1");
+            var screenScraperRoot = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "image);
             Directory.CreateDirectory(screenScraperNested);
             Directory.CreateDirectory(launchBoxNested);
             Directory.CreateDirectory(screenScraperRoot);
@@ -145,7 +145,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
                 Path.GetFullPath(item.Path) == Path.GetFullPath(launchBoxPath));
             Assert.DoesNotContain(found, item =>
                 Path.GetFullPath(item.Path) == Path.GetFullPath(rootDuplicatePath));
-            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["cover"]);
+            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["image"]);
         }
         finally
         {
