@@ -500,21 +500,18 @@ public sealed partial class MainForm
             }
         }
 
-        var screenScraperPlatforms = targets
-            .Where(target => target.Group.Key.Provider.Equals(
-                "ScreenScraper", StringComparison.OrdinalIgnoreCase))
-            .Select(target => target.Group.Key.PlatformId)
-            .Distinct(StringComparer.OrdinalIgnoreCase);
         var missingPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var platformId in screenScraperPlatforms)
+        foreach (var target in targets.Where(target => target.Group.Key.Provider.Equals(
+                     "ScreenScraper", StringComparison.OrdinalIgnoreCase)))
         {
-            var platformGames = _games.Where(game =>
-                game.PlatformId.Equals(platformId, StringComparison.OrdinalIgnoreCase)).ToArray();
+            var groupGames = target.Group.ToArray();
             var missing = await _romLibraryScanService.GetMainMetadataMissingRomPathsAsync(
-                platformGames, platformId, _romRootFolder);
+                groupGames, target.Group.Key.PlatformId, _romRootFolder,
+                gameDataFolderNameOverride: target.Group.Key.GameDataFolderName);
             foreach (var path in missing) missingPaths.Add(NormalizeRomListPath(path));
         }
-        if (screenScraperPlatforms.Any())
+        if (targets.Any(target => target.Group.Key.Provider.Equals(
+                "ScreenScraper", StringComparison.OrdinalIgnoreCase)))
         {
             _mainMetadataMissingRomPaths = missingPaths;
             foreach (ListViewItem item in _romFilesList.Items)
