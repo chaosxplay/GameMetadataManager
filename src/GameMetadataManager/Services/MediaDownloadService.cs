@@ -231,14 +231,6 @@ public sealed class MediaDownloadService
         var safeMediaKey = new string(mediaKey.Select(ch =>
             invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray()).Trim();
         var safeName = string.IsNullOrWhiteSpace(safeBaseName) ? "game" : safeBaseName;
-        if (mediaKey.Equals("bezel", StringComparison.OrdinalIgnoreCase))
-        {
-            var fourByThree = Directory.EnumerateFiles(mediaFolder, safeName + "-bezel-4-3.*")
-                .FirstOrDefault(path => new FileInfo(path).Length > 0);
-            var sixteenByNine = Directory.EnumerateFiles(mediaFolder, safeName + "-bezel-16-9.*")
-                .FirstOrDefault(path => new FileInfo(path).Length > 0);
-            return fourByThree is not null && sixteenByNine is not null ? fourByThree : null;
-        }
         var mediaSuffix = GetMediaFileSuffix(mediaKey);
         var currentPattern = safeName + mediaSuffix + ".*";
         var currentMatch = Directory.EnumerateFiles(mediaFolder, currentPattern)
