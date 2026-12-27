@@ -50,6 +50,7 @@ public sealed class AppPathsTests
     [InlineData("TheGamesDB", "marquee", "Extras/TheGamesDB/marquees")]
     [InlineData("TheGamesDB", "banner", "Extras/TheGamesDB/banners")]
     [InlineData("LaunchBox", "box3d", "Extras/LaunchBox/3dboxes")]
+    [InlineData("LaunchBox", "miximage", "Extras/LaunchBox/miximages")]
     [InlineData("LaunchBox", "physicalmedia", "Extras/LaunchBox/physicalmedia")]
     [InlineData("LaunchBox", "screenshot", "Extras/LaunchBox/screenshots")]
     [InlineData("LaunchBox", "titlescreen", "Extras/LaunchBox/titlescreens")]
