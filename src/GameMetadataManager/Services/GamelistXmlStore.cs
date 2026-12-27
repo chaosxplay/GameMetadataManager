@@ -192,6 +192,74 @@ public sealed class GamelistXmlStore
         }
     }
 
+    /// <summary>
+    /// Updates only the supplied ROM records in an existing provider gamelist,
+    /// preserving every other platform entry already stored in that file.
+    /// </summary>
+    public async Task<int> UpsertGamesAsync(
+        string xmlPath,
+        IEnumerable<GameMetadata> games,
+        string? romRootPath = null,
+        CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(xmlPath);
+        ArgumentNullException.ThrowIfNull(games);
+
+        var updates = games.ToArray();
+        if (updates.Length == 0) return 0;
+
+        var updateKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var game in updates)
+        {
+            ArgumentNullException.ThrowIfNull(game);
+            var key = NormalizeFullPath(game.RomPath);
+            if (key.Length == 0)
+                throw new InvalidDataException("A game being saved does not have a valid ROM path.");
+            if (!updateKeys.Add(key))
+                throw new InvalidDataException("The save batch contains the same ROM path more than once.");
+        }
+
+        token.ThrowIfCancellationRequested();
+        var existing = File.Exists(xmlPath)
+            ? (await LoadAsync(xmlPath, token, romRootPath)).ToList()
+            : [];
+
+        var existingByPath = new Dictionary<string, GameMetadata>(StringComparer.OrdinalIgnoreCase);
+        foreach (var current in existing)
+        {
+            var key = NormalizeFullPath(current.RomPath);
+            if (key.Length == 0) continue;
+            if (!existingByPath.TryAdd(key, current))
+                throw new InvalidDataException(
+                    "The provider gamelist contains duplicate entries for the same ROM path.");
+        }
+
+        foreach (var update in updates)
+        {
+            token.ThrowIfCancellationRequested();
+            var key = NormalizeFullPath(update.RomPath);
+            if (existingByPath.TryGetValue(key, out var current))
+            {
+                current.Name = update.Name;
+                current.Description = update.Description;
+                current.Developer = update.Developer;
+                current.Publisher = update.Publisher;
+                current.ReleaseDate = update.ReleaseDate;
+                current.Genre = update.Genre;
+                current.Players = update.Players;
+                current.Rating = update.Rating;
+            }
+            else
+            {
+                existing.Add(update);
+                existingByPath[key] = update;
+            }
+        }
+
+        await ExportAsync(xmlPath, existing, token, romRootPath);
+        return updates.Length;
+    }
+
     public async Task<bool> UpdateGameInfoFromProviderAsync(
         string mainXmlPath,
         string providerXmlPath,
