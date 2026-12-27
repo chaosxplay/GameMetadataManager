@@ -20,6 +20,7 @@ public sealed class RomLibraryScanServiceTests
         Assert.False(result.ImportedExistingGamelist);
         Assert.True(result.MissingProviderGamelist);
         Assert.Empty(result.GamelistPath);
+        Assert.Equal(4, result.MainMetadataMissingRomPaths.Count);
     }
 
     [Fact]
