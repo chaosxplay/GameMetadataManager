@@ -15,7 +15,7 @@ public sealed class MediaWorkspaceIsolationTests
 
         Assert.NotEqual(screenScraper, launchBox);
         Assert.EndsWith(
-            Path.Combine("GameData", "arcade", "ScreenScraper", "covers", "cps1"),
+            Path.Combine("GameData", "arcade", "covers", "cps1"),
             screenScraper);
         Assert.EndsWith(
             Path.Combine("GameData", "arcade", "LaunchBox", "covers", "cps1"),
@@ -32,10 +32,10 @@ public sealed class MediaWorkspaceIsolationTests
 
         Assert.NotEqual(cps1, cps2);
         Assert.EndsWith(
-            Path.Combine("GameData", "arcade", "ScreenScraper", "screenshots", "cps1"),
+            Path.Combine("GameData", "arcade", "screenshots", "cps1"),
             cps1);
         Assert.EndsWith(
-            Path.Combine("GameData", "arcade", "ScreenScraper", "screenshots", "cps2"),
+            Path.Combine("GameData", "arcade", "screenshots", "cps2"),
             cps2);
     }
 
