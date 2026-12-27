@@ -45,6 +45,36 @@ public sealed class AppPathsTests
         Assert.EndsWith(Path.Combine("GameData", "arcade", expectedFolder.Replace("/", Path.DirectorySeparatorChar.ToString()), "cps1"), actual);
     }
 
+    [Theory]
+    [InlineData("TheGamesDB", "image", "image")]
+    [InlineData("TheGamesDB", "logo", "logo")]
+    [InlineData("TheGamesDB", "wheel", "wheel")]
+    [InlineData("TheGamesDB", "marquee", "marquee")]
+    [InlineData("TheGamesDB", "banner", "banner")]
+    [InlineData("LaunchBox", "box3d", "box3d")]
+    [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
+    [InlineData("LaunchBox", "screenshot", "screenshot")]
+    [InlineData("LaunchBox", "titlescreen", "titlescreen")]
+    [InlineData("LaunchBox", "wheel", "wheel")]
+    [InlineData("ArcadeDB", "decal", "decal")]
+    [InlineData("ArcadeDB", "video", "video")]
+    [InlineData("ArcadeDB", "manual", "manual")]
+    [InlineData("SteamGridDB", "steamgrid", "steamgrid")]
+    [InlineData("SteamGridDB", "icon", "icon")]
+    [InlineData("SteamGridDB", "fanart", "fanart")]
+    [InlineData("Steam", "image", "image")]
+    [InlineData("GOG", "screenshot", "screenshot")]
+    [InlineData("GameTDB", "image", "image")]
+    public void GetMediaDirectory_UsesProviderSpecificCategoryDirectory(
+        string provider, string key, string expectedFolder)
+    {
+        var actual = AppPaths.GetMediaDirectory("arcade", provider, key, "cps1");
+
+        Assert.EndsWith(
+            Path.Combine("GameData", "arcade", provider, expectedFolder, "cps1"),
+            actual);
+    }
+
     [Fact]
     public void AppendRomRelativeDirectory_NormalizesWindowsAndUnixSeparators()
     {
