@@ -3,15 +3,15 @@
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
 **当前稳定版本 / Current stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-26
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-27
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
 **项目资料 / Project docs:** [当前状态](PROJECT_STATUS.md) · [开发路线图](ROADMAP.md) · [自动化测试](TESTING.md) · [架构](ARCHITECTURE.md) · [Miximages](MIXIMAGE_GENERATOR.md)
 
-> 本文整理了 GMM 早期“GMM开发”、GMM1～GMM21 及相关专题聊天中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR、v1.4.0 正式发行包和自动化测试为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码和测试结果不一致，以当前代码和可复现测试结果为准。
+> 本文整理了 GMM 早期“GMM开发”、GMM1～GMM23 及相关专题聊天中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR、v1.4.0 正式发行包和自动化测试为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码和测试结果不一致，以当前代码和可复现测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the early “GMM Development” conversation, GMM1–GMM21, and related topic-specific conversations. Implementation status is checked against the current main branch, merged pull requests, the v1.4.0 release, and automated tests. Historical discussion is not proof that a feature shipped; current code and reproducible test results take precedence.
+> This document consolidates important requirements and design decisions from the early “GMM Development” conversation, GMM1–GMM23, and related topic-specific conversations. Implementation status is checked against the current main branch, merged pull requests, the v1.4.0 release, and automated tests. Historical discussion is not proof that a feature shipped; current code and reproducible test results take precedence.
 
 ---
 
@@ -30,16 +30,16 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 5. 维护 ES-DE 可使用的 `gamelist.xml`。
 6. 使用本地 RomNameCN 数据，或通过 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 
-**v1.4.0 已正式发布。** 该版本完成 Miximage 核心合成、设置、勾选游戏批量生成及可选的刮削后自动生成；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。发行包为 Windows x64 self-contained ZIP，并附带 SHA-256 校验文件和 Sigstore keyless 签名证明。v1.5.0 开发目标已确定：以 ScreenScraper 为主资料源，选择性融合其他来源的媒体和简介；当前处于第一阶段媒体类型与主目录设计。详细范围见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md) 和 [开发路线图](ROADMAP.md)。
+**v1.4.0 已正式发布。** 该版本完成 Miximage 核心合成、设置、勾选游戏批量生成及可选的刮削后自动生成；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。发行包为 Windows x64 self-contained ZIP，并附带 SHA-256 校验文件和 Sigstore keyless 签名证明。v1.5.0 开发目标已确定：以 ScreenScraper 为主资料源，选择性融合其他来源的媒体和简介；已完成主媒体目录、来源融合、缺失主资料提示和 ScreenScraper 真实媒体验证；当前进入 v1.5.0 最终回归与发行准备。详细范围见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md) 和 [开发路线图](ROADMAP.md)。
 
 ### 早期专题聊天索引
 
-除 GMM1～GMM21 连续开发记录外，项目历史还包括以下专题讨论：启动画面与应用图标、两阶段刮削提案及其后续废弃、MAME 辅助资料文件、HFSDB 资料来源调研、SteamGridDB API 申请。它们用于追溯需求和技术背景；当前有效规则以本文件“当前项目状态”、路线图和代码实现为准。
+除 GMM1～GMM23 连续开发记录外，项目历史还包括以下专题讨论：启动画面与应用图标、两阶段刮削提案及其后续废弃、MAME 辅助资料文件、HFSDB 资料来源调研、SteamGridDB API 申请。它们用于追溯需求和技术背景；当前有效规则以本文件“当前项目状态”、路线图和代码实现为准。
 
-### 当前项目状态（2026-12-26）
+### 当前项目状态（2026-12-27）
 
 - 稳定版本：v1.4.0（已正式发布）。
-- 当前开发版本：v1.5.0，开发目标已确定，第一阶段媒体类型与目录设计中。
+- 当前开发版本：v1.5.0，已确认范围均已实现并通过 Windows CI；尚未正式发布，进入最终回归与发行准备。
 - v1.4.0 的 Miximage 功能已完成并发布；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。
 - Miximages 素材目录采用 ES-DE 一致的名称：`3dboxes` 与 `physicalmedia`。
 - 来源地区优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。
