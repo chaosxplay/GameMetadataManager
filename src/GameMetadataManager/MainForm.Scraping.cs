@@ -433,21 +433,19 @@ public sealed partial class MainForm
             }
 
             IgdbCandidatePrefetchResult? igdbPrefetch = null;
-            if (provider == "IGDB")
+            var hasManualIgdbSelection = provider == "IGDB" && selectedGames.Any(game =>
+                _manualReviewSelections.ContainsKey(BuildManualReviewKey(game.Id, provider)));
+            if (provider == "IGDB" && !hasManualIgdbSelection)
             {
                 // Candidate searches run with the same four-worker limit. The
                 // service retains results by original game index so selection
                 // and metadata application remain sequential on the UI thread.
-                _statusLabel.Text = UiText.Format("MainForm_Message_087", selectedGames.Count);
                 igdbPrefetch = await _igdbCandidatePrefetchService.SearchAsync(
                     selectedGames,
                     async (game, token) =>
                     {
                         var platformId = GetScrapePlatformId(game);
-                        var searchTerm = _manualReviewSearchTerms.TryGetValue(
-                            BuildManualReviewKey(game.Id, provider), out var manualTerm)
-                            ? manualTerm
-                            : GetExternalSearchTerm(game);
+                        var searchTerm = GetExternalSearchTerm(game);
                         return await SearchProviderCandidatesAsync(
                             game, searchTerm, platformId,
                             (term, ct) => providerClients.Igdb!.SearchGamesAsync(term, platformId, ct),
@@ -468,7 +466,9 @@ public sealed partial class MainForm
                         : GetExternalSearchTerm(game);
 
                     ExternalScrapeResult? result;
-                    if (provider == "IGDB")
+                    var hasManualSelection = _manualReviewSelections.ContainsKey(
+                        BuildManualReviewKey(game.Id, provider));
+                    if (provider == "IGDB" && !hasManualSelection)
                     {
                         if (igdbPrefetch?.SearchErrors[index] is Exception searchError)
                             throw searchError;
@@ -833,7 +833,10 @@ public sealed partial class MainForm
 
             _manualReviewApplied.Remove(reviewKey);
             _manualReviewSelections[reviewKey] = selectedCandidate.Id;
-            _manualReviewSearchTerms[reviewKey] = pending.SearchTerm;
+            _manualReviewSearchTerms[reviewKey] = pending.Provider.Equals(
+                "SteamGridDB", StringComparison.OrdinalIgnoreCase)
+                ? selectedCandidate.Name
+                : pending.SearchTerm;
             await LookupSelectedWithExternalProviderAsync(
                 [pending.Game], pending.Provider, cancellationToken);
             _manualReviewApplied.Remove(reviewKey);
