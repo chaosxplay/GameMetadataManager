@@ -181,6 +181,42 @@ public sealed partial class MainForm
                 ApplyMainMetadataWarning(item, game);
     }
 
+    private async Task RefreshMainMetadataWarningsForGameFoldersAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_romRootFolder))
+        {
+            _mainMetadataMissingRomPaths.Clear();
+        }
+        else
+        {
+            var missingPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var groups = _games
+                .Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) &&
+                    PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                        game.PlatformId, StringComparison.OrdinalIgnoreCase)))
+                .GroupBy(game => (
+                    PlatformId: game.PlatformId.ToLowerInvariant(),
+                    StorageFolder: GetGameDataFolderNameForGame(game).ToLowerInvariant()));
+
+            foreach (var group in groups)
+            {
+                var first = group.First();
+                var storageFolder = GetGameDataFolderNameForGame(first);
+                var missing = await _romLibraryScanService.GetMainMetadataMissingRomPathsAsync(
+                    group.ToArray(), first.PlatformId, _romRootFolder,
+                    gameDataFolderNameOverride: storageFolder);
+                foreach (var path in missing)
+                    missingPaths.Add(NormalizeRomListPath(path));
+            }
+
+            _mainMetadataMissingRomPaths = missingPaths;
+        }
+
+        foreach (ListViewItem item in _romFilesList.Items)
+            if (item.Tag is GameMetadata game)
+                ApplyMainMetadataWarning(item, game);
+    }
+
     private static string NormalizeRomListPath(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return "";
