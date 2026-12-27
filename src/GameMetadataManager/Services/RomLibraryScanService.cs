@@ -36,9 +36,14 @@ public sealed class RomLibraryScanService
             : PlatformResolutionService.ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
         var folderPlatformId = PlatformResolutionService.InferPlatformIdFromFolderName(folder);
 
-        // Scan all supported extensions first. Per-ROM platform detection remains intact;
-        // the directory platform is used only for ScreenScraper system resolution.
-        var found = (await _scanner.ScanAsync(folder, null, progress, cancellationToken)).ToList();
+        // Scan all supported extensions first. Per-ROM platform detection remains intact.
+        // PNG is a valid PICO-8 cartridge format, but must not be treated as a global
+        // ROM extension because ordinary platforms also store artwork in PNG files.
+        var includePico8Png = requestedPlatformId?.Equals("pico8", StringComparison.OrdinalIgnoreCase) == true ||
+            folderPlatformId?.Equals("pico8", StringComparison.OrdinalIgnoreCase) == true ||
+            previousDirectoryPlatformId.Equals("pico8", StringComparison.OrdinalIgnoreCase);
+        var found = (await _scanner.ScanAsync(
+            folder, null, progress, cancellationToken, includePico8Png)).ToList();
 
         // A manually selected directory platform must also be assigned to ambiguous
         // extensions (for example .bin/.iso/.zip) so platform-specific name tables work.
