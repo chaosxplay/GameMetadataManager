@@ -44,7 +44,9 @@ public sealed partial class MainForm
 
             foreach (var provider in providerNames)
             {
-                AddScrapePreviewHeader(provider);
+                AddScrapePreviewHeader(provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                    ? UiText.Get("MediaPreview_MainMediaScreenScraper")
+                    : provider);
                 if (metadataEntries.TryGetValue(provider, out var gameInfo))
                     AddScrapeTextCard(UiText.Get("ScrapePreview_BasicInfo"), gameInfo);
 
