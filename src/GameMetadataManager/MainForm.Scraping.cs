@@ -464,7 +464,9 @@ public sealed partial class MainForm
             };
         }).ToArray();
         var targetList = string.Join(Environment.NewLine,
-            targets.Select(target => $"{target.Group.Key.Provider} / {target.Group.Key.PlatformId}: {target.Path}"));
+            targets.Select(target =>
+                $"{target.Group.Key.Provider} / {target.Group.Key.PlatformId} " +
+                $"[{target.Group.Key.GameDataFolderName}]: {target.Path}"));
         var prompt = UiText.Format(
             "UnknownPlatformBatch_SavePrompt", games.Count, targets.Length, targetList);
         if (ShowMessage(this, prompt, UiText.Get("UnknownPlatformBatch_SaveTitle"),
@@ -496,7 +498,7 @@ public sealed partial class MainForm
                 failures.Add(UiText.Format(
                     "UnknownPlatformBatch_SaveFailed", target.Group.Key.Provider,
                     target.Group.Key.PlatformId, UiText.Normalize(ex.Message)));
-                Log(UiText.Format("Scrape_SaveGamelistFailedPrefix", "") + ex);
+                Log(UiText.Get("Scrape_SaveGamelistFailedPrefix") + ex);
             }
         }
 
