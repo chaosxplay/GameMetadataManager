@@ -256,22 +256,7 @@ public sealed class MediaDownloadService
             .FirstOrDefault();
     }
 
-    private static string GetMediaFileSuffix(string mediaKey)
-    {
-        var screenScraperDefinition = ScreenScraperMediaDefinition.All.FirstOrDefault(item =>
-            item.Key.Equals(mediaKey, StringComparison.OrdinalIgnoreCase));
-        if (screenScraperDefinition is not null)
-            return screenScraperDefinition.FileNameSuffix;
-
-        return mediaKey.ToLowerInvariant() switch
-        {
-            "logo" => "-logo",
-            "banner" => "-banner",
-            "decal" => "-decal",
-            "icon" => "-icon",
-            _ => ""
-        };
-    }
+    private static string GetMediaFileSuffix(string mediaKey) => "";
 
     public static void RemoveReplacedMediaFile(string? previousPath, string replacementPath)
     {
