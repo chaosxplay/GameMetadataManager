@@ -78,13 +78,16 @@ public sealed class RomLibraryScanService
                 game.PlatformId = directoryPlatformId;
         }
 
-        var candidateGamelistPath = PlatformDefinition.All.Any(platform =>
+        // Unknown/mixed ROM roots still have one provider workspace. Resolve it
+        // from the ROM root name rather than a per-game platform guess so existing
+        // media and gamelist records can be loaded for the whole mixed collection.
+        var gameDataFolderName = PlatformDefinition.All.Any(platform =>
                 platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
-            ? AppPaths.GetGamelistPath(
-                PlatformResolutionService.GetGameDataFolderName(
-                    directoryPlatformId, romRootFolder, directoryPlatformId),
-                provider)
-            : "";
+            ? PlatformResolutionService.GetGameDataFolderName(
+                directoryPlatformId, romRootFolder, directoryPlatformId)
+            : PlatformResolutionService.GetUnknownDirectoryDataFolderName(
+                string.IsNullOrWhiteSpace(romRootFolder) ? folder : romRootFolder);
+        var candidateGamelistPath = AppPaths.GetGamelistPath(gameDataFolderName, provider);
 
         var imported = 0;
         var unmatchedRomPaths = new List<string>();
