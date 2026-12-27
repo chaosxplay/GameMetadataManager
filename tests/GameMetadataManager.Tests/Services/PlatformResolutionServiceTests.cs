@@ -200,4 +200,19 @@ public sealed class PlatformResolutionServiceTests
     {
         Assert.Equal(expected, PlatformResolutionService.GetPlatformCategoryKey(platformId));
     }
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "gmm-platform-resolution-tests",
+            Guid.NewGuid().ToString("N"));
+
+        public TemporaryDirectory() => Directory.CreateDirectory(Path);
+
+        public void Dispose()
+        {
+            if (Directory.Exists(Path))
+                Directory.Delete(Path, recursive: true);
+        }
+    }
+
 }
