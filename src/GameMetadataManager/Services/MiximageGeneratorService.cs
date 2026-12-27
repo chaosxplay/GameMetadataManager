@@ -66,7 +66,7 @@ public sealed record MiximageOptions
 
 /// <summary>
 /// Paths for assets belonging to one game and one metadata provider.
-/// All paths must come from the same provider workspace.
+/// All paths must come from that provider's configured media directories.
 /// </summary>
 public sealed record MiximageAssets(
     string? ScreenshotPath,
@@ -97,7 +97,7 @@ public sealed class MiximageGeneratorService
         CancellationToken cancellationToken = default)
     {
         options ??= new MiximageOptions();
-        var sourceDirectory = AppPaths.GetSourceDirectory(platformId, provider);
+        var sourceDirectory = AppPaths.GetPlatformDirectory(platformId);
         var screenshot = FindAsset(sourceDirectory, "screenshot", romFileName, romRelativeDirectory, provider);
         var wheel = FindAsset(sourceDirectory, "wheel", romFileName, romRelativeDirectory, provider);
         var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory, provider);
