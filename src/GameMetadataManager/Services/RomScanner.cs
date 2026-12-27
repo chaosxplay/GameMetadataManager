@@ -26,6 +26,13 @@ public sealed class RomScanner
             string.Equals(p.Id, platformId, StringComparison.OrdinalIgnoreCase));
         var extensions = platform?.Extensions.ToHashSet(StringComparer.OrdinalIgnoreCase)
             ?? PlatformDefinition.All.SelectMany(p => p.Extensions).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // PNG is a cartridge format only for PICO-8 and TIC-80. When scanning a
+        // mixed/unknown platform folder, remove it from the global extension union
+        // and admit it only when the selected platform or folder path identifies
+        // one of those systems.
+        if (platform is null)
+            extensions.Remove(".png");
+
         // ZIP is a container format, not a platform-specific ROM extension.
         // Accept it in every selected platform folder; inspect its contents
         // below when automatic platform detection is possible.
