@@ -145,7 +145,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
                 Path.GetFullPath(item.Path) == Path.GetFullPath(launchBoxPath));
             Assert.DoesNotContain(found, item =>
                 Path.GetFullPath(item.Path) == Path.GetFullPath(rootDuplicatePath));
-            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["cover"]);
+            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["image"]);
         }
         finally
         {
@@ -205,7 +205,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     }
 
     [Theory]
-    [InlineData("covers/Game.png", "image")]
+    [InlineData("covers/Game.png", "cover")]
     [InlineData("3dboxes/Game.png", "box3d")]
     [InlineData("screenshots/Game.png", "screenshot")]
     [InlineData("titlescreens/Game.png", "titlescreen")]
