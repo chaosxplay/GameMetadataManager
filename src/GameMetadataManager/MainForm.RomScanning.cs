@@ -158,7 +158,7 @@ public sealed partial class MainForm
         _romFilesList.ShowItemToolTips = true;
         var path = NormalizeRomListPath(game.RomPath);
         var missing = path.Length > 0 && _mainMetadataMissingRomPaths.Contains(path);
-        item.BackColor = missing ? Color.LightYellow : Color.Empty;
+        item.BackColor = missing ? Color.FromArgb(255, 255, 0) : Color.Empty;
         item.ToolTipText = missing ? UiText.Get("RomList_MainMetadataMissing") : "";
     }
 
