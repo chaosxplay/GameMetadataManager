@@ -46,6 +46,7 @@ public sealed partial class MainForm : Form
     private bool _updatingMetadataEditor;
     private Button? _cancelTranslationButton;
     private Button? _cancelMiximageButton;
+    private Button? _generateMiximageButton;
     private CancellationTokenSource? _miximageGenerationCts;
     private string _currentFolder = "";
     private string _romRootFolder = "";
