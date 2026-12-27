@@ -48,7 +48,7 @@ public sealed class ManualGameSearchForm : Form
         MinimizeBox = false;
         MaximizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(660, allowBatchCancellation ? 300 : 300);
+        ClientSize = new Size(660, 300);
         MinimumSize = new Size(660, 300);
         Font = new Font("Microsoft YaHei UI", 9F);
 
