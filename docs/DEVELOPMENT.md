@@ -3,7 +3,7 @@
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
 **当前稳定版本 / Current stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-26
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-27
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
@@ -34,7 +34,7 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 
 ### 早期专题聊天索引
 
-除 GMM1～GMM21 连续开发记录外，项目历史还包括以下专题讨论：启动画面与应用图标、两阶段刮削提案及其后续废弃、MAME 辅助资料文件、HFSDB 资料来源调研、SteamGridDB API 申请。它们用于追溯需求和技术背景；当前有效规则以本文件“当前项目状态”、路线图和代码实现为准。
+除 GMM1～GMM23 连续开发记录外，项目历史还包括以下专题讨论：启动画面与应用图标、两阶段刮削提案及其后续废弃、MAME 辅助资料文件、HFSDB 资料来源调研、SteamGridDB API 申请。它们用于追溯需求和技术背景；当前有效规则以本文件“当前项目状态”、路线图和代码实现为准。
 
 ### 当前项目状态（2026-12-27）
 
