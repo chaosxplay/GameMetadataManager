@@ -148,9 +148,9 @@ public sealed class ScreenScraperLiveMediaValidationTests(ITestOutputHelper outp
                     StringComparison.OrdinalIgnoreCase), $"Unexpected media directory for {definition.Key}.");
                 Assert.Equal(fileBaseName, Path.GetFileNameWithoutExtension(fullPath));
                 if (definition.Kind == ScreenScraperMediaKind.Video)
-                    Assert.Equal(".mp4", file.Extension, ignoreCase: true);
+                    Assert.True(file.Extension.Equals(".mp4", StringComparison.OrdinalIgnoreCase));
                 if (definition.Kind == ScreenScraperMediaKind.Manual)
-                    Assert.Equal(".pdf", file.Extension, ignoreCase: true);
+                    Assert.True(file.Extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase));
 
                 downloaded.Add((definition.Key, fullPath, file.Length));
                 report.AppendLine(
@@ -169,7 +169,7 @@ public sealed class ScreenScraperLiveMediaValidationTests(ITestOutputHelper outp
             await File.WriteAllTextAsync(reportPath, report.ToString(), Encoding.UTF8);
             output.WriteLine(report.ToString());
             if (!preserveOutput && Directory.Exists(outputRoot))
-                Directory.Delete(outputRoot, recursive: true);
+                Directory.Delete(outputRoot!, recursive: true);
         }
     }
 
