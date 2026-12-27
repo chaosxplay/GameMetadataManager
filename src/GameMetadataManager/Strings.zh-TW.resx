@@ -1580,6 +1580,7 @@ Content-Type：{1}
   <data name="MetadataEditor_UpdateToMainList_AlreadyCurrent" xml:space="preserve"><value>主列表中的簡介已經是最新內容。</value></data>
   <data name="MetadataEditor_UpdateToMainList_Failed" xml:space="preserve"><value>更新至主列表失敗</value></data>
   <data name="MetadataEditor_UpdateToMainList_Title" xml:space="preserve"><value>更新主列表</value></data>
+  <data name="RomList_MainMetadataMissing" xml:space="preserve"><value>主資料來源（ScreenScraper）尚無此遊戲的基本資料</value></data>
   <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>目前正在執行遊戲資料刮削，請等待刮削完成後再產生 Miximage。</value></data>
   <data name="Miximage_Start" xml:space="preserve"><value>開始產生</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>無法判斷該遊戲所屬的平台或 ROM 檔名。</value></data>
