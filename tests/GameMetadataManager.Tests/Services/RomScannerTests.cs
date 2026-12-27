@@ -59,6 +59,8 @@ public sealed class RomScannerTests
     [InlineData("bios")]
     [InlineData("cheats")]
     [InlineData("covers")]
+    [InlineData("downloaded_images")]
+    [InlineData("DOWNLOADED_IMAGES")]
     [InlineData("images")]
     [InlineData("manuals")]
     [InlineData("marquees")]
