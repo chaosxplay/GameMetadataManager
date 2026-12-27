@@ -328,21 +328,22 @@ public sealed partial class MainForm
         }
 
         IReadOnlyList<GameMetadata> gamesToSave = _games;
-        if (IsDirectoryPlatformUnknown())
+        if (IsProviderGamelistPath(_currentGamelistPath))
         {
             var provider = GetActiveMetadataProvider();
             gamesToSave = _games.Where(game =>
-                game.Source.Equals(provider, StringComparison.OrdinalIgnoreCase) &&
+                (string.IsNullOrWhiteSpace(game.Source) ||
+                 game.Source.Equals(provider, StringComparison.OrdinalIgnoreCase)) &&
                 PathEquals(
                     AppPaths.GetGamelistPath(GetGameDataFolderNameForGame(game), provider),
                     _currentGamelistPath)).ToArray();
-            if (gamesToSave.Count == 0)
-            {
-                ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
-                    UiText.Get("UnknownPlatformBatch_Title"),
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+        }
+        else if (IsDirectoryPlatformUnknown())
+        {
+            ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
+                UiText.Get("UnknownPlatformBatch_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
         }
 
         if (IsProviderGamelistPath(_currentGamelistPath) && !gamesToSave.Any(game => game.HasProviderMetadata))
