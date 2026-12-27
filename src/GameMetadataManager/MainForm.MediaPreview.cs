@@ -298,39 +298,12 @@ public sealed partial class MainForm
 
     private static string GetMediaDisplayName(string key, string provider)
     {
-        var normalizedKey = key.ToLowerInvariant();
-        return UiText.Normalize(normalizedKey switch
-        {
-            "image" or "cover" => UiText.Get("SourceCategory_Image"),
-            "box3d" => UiText.Get("SourceCategory_Box3D"),
-            "physicalmedia" => provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
-                ? UiText.Get("SourceCategory_Support2D")
-                : UiText.Get("SourceCategory_PhysicalMedia"),
-            "support-texture" => UiText.Get("SourceCategory_PhysicalMediaTexture"),
-            "miximage" => UiText.Get("Miximage_DisplayName"),
-            "screenshot" => UiText.Get("SourceCategory_Screenshot"),
-            "titlescreen" or "title" => UiText.Get("SourceCategory_Titlescreen"),
-            "wheel" => provider.Equals("TheGamesDB", StringComparison.OrdinalIgnoreCase) ||
-                provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
-                    ? UiText.Get("SourceCategory_Wheel") : UiText.Get("SourceCategory_Logo"),
-            "wheel-carbon" => UiText.Get("SourceCategory_WheelCarbon"),
-            "wheel-steel" => UiText.Get("SourceCategory_WheelSteel"),
-            "logo" => UiText.Get("SourceCategory_Logo"),
-            "fanart" or "background" => provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase)
-                ? UiText.Get("SourceCategory_MachineFanart") : UiText.Get("SourceCategory_Fanart"),
-            "steamgrid" => UiText.Get("SourceCategory_SteamGrid"),
-            "decal" => UiText.Get("SourceCategory_Decal"),
-            "icon" => UiText.Get("SourceCategory_Icon"),
-            "video" or "mixvideo" => UiText.Get("SourceCategory_Video"),
-            "manual" or "game_manual" => UiText.Get("SourceCategory_Manual"),
-            "bezel-4-3" => "Bezel（4:3）",
-            "bezel-16-9" => UiText.Get("SourceCategory_Bezel"),
-            "bezel" => UiText.Get("Legacy_0732"),
-            "marquee" => provider.Equals("LaunchBox", StringComparison.OrdinalIgnoreCase)
-                ? UiText.Get("SourceCategory_Banner") : UiText.Get("SourceCategory_Marquee"),
-            "banner" => UiText.Get("SourceCategory_Banner"),
-            _ => key
-        });
+        if (key.Equals("miximage", StringComparison.OrdinalIgnoreCase))
+            return UiText.Get("Miximage_DisplayName");
+
+        return SourceProviderCatalog.FindCategory(provider, key) is { } category
+            ? UiText.Get(category.Label)
+            : key;
     }
 
     private void ShowScrapeText(string title, string content)
