@@ -549,12 +549,13 @@ public sealed partial class MainForm
         var reviewKey = BuildManualReviewKey(original.Id, provider);
         var hasManualSearchTerm = _manualReviewSearchTerms.TryGetValue(
             reviewKey, out var manualSearchTerm);
-        var hasManualSelection = _manualReviewSelections.ContainsKey(reviewKey);
+        var hasManualSelection = _manualReviewSelections.TryGetValue(
+            reviewKey, out var selectedCandidateId);
 
         return _externalProviderLookupService.LookupAsync(
             provider, platformId, searchTerm, original, settings,
             tgdb, arcade, igdb, moby, pcStore, launchBox, mediaHttp,
-            hasManualSearchTerm, manualSearchTerm, hasManualSelection,
+            hasManualSearchTerm, manualSearchTerm, hasManualSelection, selectedCandidateId,
             SelectExternalCandidate, Log, cancellationToken);
     }
 
