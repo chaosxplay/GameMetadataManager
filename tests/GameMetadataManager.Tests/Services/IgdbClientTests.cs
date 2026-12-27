@@ -95,6 +95,50 @@ public sealed class IgdbClientTests
     }
 
     [Fact]
+    public async Task GetGameByIdAsync_RequestsOnlyTheSelectedGameId()
+    {
+        using var handler = new StubHttpMessageHandler(async (request, _) =>
+        {
+            if (request.RequestUri!.AbsoluteUri.StartsWith("https://id.twitch.tv/oauth2/token", StringComparison.Ordinal))
+                return JsonResponse("""{"access_token":"selected-id-token","expires_in":3600}""");
+
+            var query = await request.Content!.ReadAsStringAsync();
+            Assert.Contains("where id = 100;", query);
+            Assert.Contains("limit 1;", query);
+            Assert.DoesNotContain("search ", query);
+            return JsonResponse(
+                """
+                [{
+                  "id":100,
+                  "name":"Selected IGDB Game",
+                  "summary":"Authoritative summary",
+                  "platforms":[{"id":18,"name":"Nintendo Entertainment System"}]
+                }]
+                """);
+        });
+        using var client = new IgdbClient(CreateSettings(), new HttpClient(handler));
+
+        var game = await client.GetGameByIdAsync("100");
+
+        Assert.NotNull(game);
+        Assert.Equal("100", game.Id);
+        Assert.Equal("Selected IGDB Game", game.Name);
+        Assert.Equal("Authoritative summary" + Environment.NewLine + Environment.NewLine + "Data by IGDB.com", game.Summary);
+        Assert.Equal(2, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task GetGameByIdAsync_RejectsInvalidIdBeforeNetworkRequest()
+    {
+        using var handler = new StubHttpMessageHandler();
+        using var client = new IgdbClient(CreateSettings(), new HttpClient(handler));
+
+        await Assert.ThrowsAsync<ArgumentException>(() => client.GetGameByIdAsync("not-an-id"));
+
+        Assert.Equal(0, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_RejectsUnknownPlatformBeforeNetworkRequest()
     {
         using var handler = new StubHttpMessageHandler();
