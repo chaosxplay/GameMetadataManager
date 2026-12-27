@@ -37,7 +37,7 @@ public sealed class RomLibraryScanService
         var folderPlatformId = PlatformResolutionService.InferPlatformIdFromFolderName(folder);
 
         // Scan all supported extensions first. Per-ROM platform detection remains intact.
-        // PNG is a valid PICO-8 cartridge format, but must not be treated as a global
+        // PNG is a valid PICO-8/TIC-80 cartridge format, but must not be treated as a global
         // ROM extension because ordinary platforms also store artwork in PNG files.
         var pngCartridgePlatformId = RomScanner.IsPngCartridgePlatform(requestedPlatformId)
             ? requestedPlatformId
