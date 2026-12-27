@@ -65,8 +65,7 @@ public sealed record MiximageOptions
 }
 
 /// <summary>
-/// Paths for assets belonging to one game and one metadata provider.
-/// All paths must come from that provider's configured media directories.
+/// Paths for assets belonging to one game. Inputs are resolved only from the main media workspace.
 /// </summary>
 public sealed record MiximageAssets(
     string? ScreenshotPath,
@@ -81,8 +80,8 @@ public sealed record MiximageGenerationResult(
     string Message);
 
 /// <summary>
-/// Creates ES-DE-style composite artwork from already downloaded local media.
-/// It deliberately performs no network requests and never mixes providers.
+/// Creates ES-DE-style composite artwork using only main-directory media.
+/// It performs no network requests and never reads provider-specific Extras media.
 /// </summary>
 public sealed class MiximageGeneratorService
 {
