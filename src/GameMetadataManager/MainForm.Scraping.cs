@@ -1033,8 +1033,14 @@ public sealed partial class MainForm
                 platform.Id.Equals(pending.PlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName
                 ?? pending.PlatformId;
             using var picker = new GameMatchSelectionForm(
-                candidates, pending.SearchTerm, pending.Provider, platformName);
+                candidates, pending.SearchTerm, pending.Provider, platformName,
+                allowBatchCancellation: cancelBatch is not null);
             var pickerResult = picker.ShowDialog(this);
+            if (picker.BatchCancellationRequested)
+            {
+                cancelBatch?.Invoke();
+                return false;
+            }
             if (picker.RefineSearchRequested)
             {
                 // Keep the current query as the starting point and let the user
