@@ -62,6 +62,50 @@ public sealed class ProviderWorkspaceServiceTests
     }
 
     [Fact]
+    public async Task PrepareAsync_UsesPerGameStorageFolderOverride()
+    {
+        using var workspace = new TemporaryProviderWorkspace();
+        var romRoot = Path.Combine(workspace.Path, "roms");
+        var romPath = Path.Combine(romRoot, "Game.zip");
+        Directory.CreateDirectory(romRoot);
+        await File.WriteAllBytesAsync(romPath, [1, 2, 3]);
+
+        var storageFolder = "arcade-subfolder-" + Guid.NewGuid().ToString("N");
+        var targetPath = AppPaths.GetGamelistPath(storageFolder, "ScreenScraper");
+        Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
+        await File.WriteAllTextAsync(targetPath, """
+            <gameList>
+              <game><path>./Game.zip</path><name>Subfolder metadata</name><desc>Loaded</desc></game>
+            </gameList>
+            """);
+
+        try
+        {
+            var game = new GameMetadata
+            {
+                RomPath = romPath, FileName = "Game.zip", PlatformId = "arcade",
+                Name = "Original"
+            };
+            var service = CreateService("unused", []);
+
+            var result = await service.PrepareAsync(
+                [game], "ScreenScraper", "", romRoot,
+                gameDataFolderNameOverride: storageFolder);
+
+            Assert.NotNull(result);
+            Assert.Equal(targetPath, result.CurrentGamelistPath);
+            Assert.Equal("Subfolder metadata", game.Name);
+            Assert.Equal("Loaded", game.Description);
+        }
+        finally
+        {
+            var platformPath = AppPaths.GetPlatformDirectory(storageFolder);
+            if (Directory.Exists(platformPath))
+                Directory.Delete(platformPath, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task PrepareAsync_WhenRequestedWorkspaceIsAlreadyActive_DoesNotResetMetadata()
     {
         using var workspace = new TemporaryProviderWorkspace();
