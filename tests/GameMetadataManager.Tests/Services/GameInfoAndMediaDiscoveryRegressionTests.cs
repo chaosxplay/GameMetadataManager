@@ -210,7 +210,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("covers/Game-steamgrid.png", "steamgrid")]
     [InlineData("physicalmedia/Game-support-texture.png", "support-texture")]
     [InlineData("bezels/Game-bezel-16-9.png", "bezel-16-9")]
-    [InlineData("bezels/Game-overlay.png", "media")]
+    [InlineData("bezels/Game-unknown-variant.png", "media")]
     [InlineData("bezels/Game-bezel-4-3.png", "media")]
     [InlineData("wheels/Game-logo.png", "logo")]
     [InlineData("marquees/Game-banner.png", "banner")]
