@@ -325,7 +325,7 @@ public sealed partial class MainForm
                     : IsDirectoryPlatformUnknown()
                         ? PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder)
                         : PlatformResolutionService.GetGameDataFolderName(
-                            platformId, _romRootFolder, _directoryScrapePlatformId);
+                            platformId, _romRootFolder, platformId);
                 SetCurrentGamelistPath(AppPaths.GetGamelistPath(
                     storageFolder, GetActiveMetadataProvider()));
             }
