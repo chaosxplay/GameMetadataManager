@@ -42,7 +42,7 @@ public sealed class RomLibraryScanServiceTests
     public async Task ScanAsync_PersistedManualPlatformOverridesRecognizedFolderName()
     {
         using var temp = new TemporaryDirectory();
-        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "fc")).FullName;
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "cps1")).FullName;
         WriteFile(folder, "Game.nes");
 
         var result = await CreateService().ScanAsync(
@@ -50,6 +50,20 @@ public sealed class RomLibraryScanServiceTests
 
         Assert.Equal("sfc", result.DirectoryPlatformId);
         Assert.Equal("sfc", Assert.Single(result.Games).PlatformId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ManualPlatformSelectionOverridesArcadeFolderName()
+    {
+        using var temp = new TemporaryDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "cps1")).FullName;
+        WriteFile(folder, "Game.nes");
+
+        var result = await CreateService().ScanAsync(
+            folder, "FC", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("fc", result.DirectoryPlatformId);
+        Assert.Equal("fc", Assert.Single(result.Games).PlatformId);
     }
 
     [Fact]
