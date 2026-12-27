@@ -77,7 +77,12 @@ public sealed partial class MainForm
         int scrapedCount, string? details = null, string sourceName = "ScreenScraper")
     {
         if (scrapedCount <= 0) return;
-        if (IsDirectoryPlatformUnknown())
+        var hasPerGamePlatformOverrides = PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)) &&
+            _games.Any(game => PlatformDefinition.All.Any(candidate =>
+                candidate.Id.Equals(game.PlatformId, StringComparison.OrdinalIgnoreCase)) &&
+                !game.PlatformId.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+        if (IsDirectoryPlatformUnknown() || hasPerGamePlatformOverrides)
         {
             var mixedGames = _games.Where(game => game.HasProviderMetadata &&
                 !string.IsNullOrWhiteSpace(game.PlatformId) &&
