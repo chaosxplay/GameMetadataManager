@@ -30,7 +30,9 @@ public static class AppPaths
     {
         var subdirectory = GetMediaSubdirectory(mediaKey, sourceName);
         var mediaRoot = string.Equals(mediaKey, "miximage", StringComparison.OrdinalIgnoreCase)
-            ? GetSourceDirectory(platformId, sourceName)
+            ? sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                ? GetPlatformDirectory(platformId)
+                : GetProviderMediaRoot(platformId, sourceName)
             : GetPlatformDirectory(platformId);
         return AppendRomRelativeDirectory(Path.Combine(mediaRoot, subdirectory), relativeRomDirectory);
     }
