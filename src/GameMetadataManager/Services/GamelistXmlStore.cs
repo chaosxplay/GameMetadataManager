@@ -248,8 +248,6 @@ public sealed class GamelistXmlStore
                 current.Genre = update.Genre;
                 current.Players = update.Players;
                 current.Rating = update.Rating;
-                current.Media = new Dictionary<string, string>(
-                    update.Media, StringComparer.OrdinalIgnoreCase);
             }
             else
             {
