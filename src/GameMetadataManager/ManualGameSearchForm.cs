@@ -1,34 +1,111 @@
+using GameMetadataManager.Domain;
+
 namespace GameMetadataManager;
 
 public sealed class ManualGameSearchForm : Form
 {
+    private sealed record PlatformOption(string Id, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
     private readonly TextBox _searchTextBox = new()
     {
         Dock = DockStyle.Fill,
         Font = new Font("Microsoft YaHei UI", 10F)
     };
+    private readonly ComboBox _providerBox = new()
+    {
+        DropDownStyle = ComboBoxStyle.DropDownList,
+        Dock = DockStyle.Fill
+    };
+    private readonly ComboBox _platformBox = new()
+    {
+        DropDownStyle = ComboBoxStyle.DropDownList,
+        Dock = DockStyle.Fill
+    };
+    private readonly Label _heading;
+    private readonly Label _validationHint;
+    private readonly Button _searchButton;
 
     public string SearchTerm => _searchTextBox.Text.Trim();
+    public string SelectedProvider => _providerBox.SelectedItem?.ToString() ?? "";
+    public string SelectedPlatformId =>
+        (_platformBox.SelectedItem as PlatformOption)?.Id ?? "";
 
-    public ManualGameSearchForm(string provider, string initialSearchTerm)
+    public ManualGameSearchForm(
+        IReadOnlyList<string> providers,
+        string initialProvider,
+        string initialSearchTerm,
+        string? initialPlatformId = null)
     {
-        Text = UiText.Format("PendingReview_Search_Title", provider);
+        ArgumentNullException.ThrowIfNull(providers);
+        if (providers.Count == 0)
+            throw new ArgumentException("At least one enabled provider is required.", nameof(providers));
+
+        Text = UiText.Format("PendingReview_Search_Title", initialProvider);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MinimizeBox = false;
         MaximizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(620, 190);
+        ClientSize = new Size(660, 300);
+        MinimumSize = new Size(660, 300);
         Font = new Font("Microsoft YaHei UI", 9F);
 
-        var heading = new Label
+        _heading = new Label
         {
             Dock = DockStyle.Top,
-            Height = 54,
-            Padding = new Padding(12, 12, 12, 4),
-            Text = UiText.Format("PendingReview_Search_Heading", provider),
+            Height = 48,
+            Padding = new Padding(12, 10, 8, 4),
+            Text = UiText.Format("PendingReview_Search_Heading", initialProvider),
             AutoEllipsis = true
         };
+
+        foreach (var provider in providers.Distinct(StringComparer.OrdinalIgnoreCase))
+            _providerBox.Items.Add(provider);
+        var providerIndex = Enumerable.Range(0, _providerBox.Items.Count)
+            .FirstOrDefault(index => string.Equals(
+                _providerBox.Items[index]?.ToString(), initialProvider, StringComparison.OrdinalIgnoreCase), -1);
+        _providerBox.SelectedIndex = providerIndex >= 0 ? providerIndex : 0;
+
+        _platformBox.Items.Add(new PlatformOption("", UiText.Get("PendingReview_Search_AnyPlatform")));
+        foreach (var platform in PlatformDefinition.All.OrderBy(
+            item => item.DisplayName, StringComparer.CurrentCultureIgnoreCase))
+            _platformBox.Items.Add(new PlatformOption(platform.Id, platform.DisplayName));
+        var platformIndex = Enumerable.Range(0, _platformBox.Items.Count)
+            .FirstOrDefault(index => string.Equals(
+                (_platformBox.Items[index] as PlatformOption)?.Id,
+                initialPlatformId ?? "", StringComparison.OrdinalIgnoreCase), 0);
+        _platformBox.SelectedIndex = platformIndex;
+
+        var fields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            Height = 104,
+            Padding = new Padding(12, 2, 12, 4),
+            ColumnCount = 2,
+            RowCount = 2
+        };
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        fields.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        fields.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        fields.Controls.Add(new Label
+        {
+            Text = UiText.Get("PendingReview_Search_Provider"),
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft
+        }, 0, 0);
+        fields.Controls.Add(_providerBox, 1, 0);
+        fields.Controls.Add(new Label
+        {
+            Text = UiText.Get("PendingReview_Search_Platform"),
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft
+        }, 0, 1);
+        fields.Controls.Add(_platformBox, 1, 1);
+
         var searchLabel = new Label
         {
             Dock = DockStyle.Top,
@@ -36,15 +113,22 @@ public sealed class ManualGameSearchForm : Form
             Padding = new Padding(12, 2, 8, 0),
             Text = UiText.Get("PendingReview_Search_Label")
         };
-        _searchTextBox.Text = initialSearchTerm;
-        _searchTextBox.SelectAll();
-
         var inputPanel = new Panel
         {
             Dock = DockStyle.Fill,
             Padding = new Padding(12, 4, 12, 8)
         };
+        _searchTextBox.Text = initialSearchTerm;
+        _searchTextBox.SelectAll();
         inputPanel.Controls.Add(_searchTextBox);
+
+        _validationHint = new Label
+        {
+            Dock = DockStyle.Bottom,
+            Height = 24,
+            Padding = new Padding(12, 2, 8, 0),
+            ForeColor = Color.Firebrick
+        };
 
         var buttons = new FlowLayoutPanel
         {
@@ -60,21 +144,56 @@ public sealed class ManualGameSearchForm : Form
             DialogResult = DialogResult.Cancel,
             AutoSize = true
         };
-        var searchButton = new Button
+        _searchButton = new Button
         {
             Text = UiText.Get("PendingReview_Search_Button"),
             AutoSize = true
         };
-        searchButton.Click += (_, _) => AcceptSearch();
+        _searchButton.Click += (_, _) => AcceptSearch();
         buttons.Controls.Add(cancelButton);
-        buttons.Controls.Add(searchButton);
+        buttons.Controls.Add(_searchButton);
+
+        _providerBox.SelectedIndexChanged += (_, _) =>
+        {
+            // Provider identifiers are never carried across provider changes.
+            _platformBox.SelectedIndex = 0;
+            UpdateProviderPresentation();
+        };
+        _platformBox.SelectedIndexChanged += (_, _) => UpdateSearchAvailability();
 
         Controls.Add(inputPanel);
+        Controls.Add(_validationHint);
         Controls.Add(searchLabel);
-        Controls.Add(heading);
+        Controls.Add(fields);
+        Controls.Add(_heading);
         Controls.Add(buttons);
-        AcceptButton = searchButton;
+        AcceptButton = _searchButton;
         CancelButton = cancelButton;
+        UpdateProviderPresentation();
+    }
+
+    private void UpdateProviderPresentation()
+    {
+        var provider = SelectedProvider;
+        Text = UiText.Format("PendingReview_Search_Title", provider);
+        _heading.Text = UiText.Format("PendingReview_Search_Heading", provider);
+        UpdateSearchAvailability();
+    }
+
+    private void UpdateSearchAvailability()
+    {
+        var provider = SelectedProvider;
+        var platformId = SelectedPlatformId;
+        var requiresPlatform = SupplementalSearchPlatformPolicy.RequiresPlatform(provider);
+        var supported = string.IsNullOrWhiteSpace(platformId) ||
+            SourceProviderPlatformSupport.IsSupported(provider, platformId);
+        _searchButton.Enabled = !string.IsNullOrWhiteSpace(provider) &&
+            (!requiresPlatform || !string.IsNullOrWhiteSpace(platformId)) && supported;
+        _validationHint.Text = !supported
+            ? UiText.Get("PendingReview_Search_PlatformUnsupported")
+            : requiresPlatform && string.IsNullOrWhiteSpace(platformId)
+                ? UiText.Get("PendingReview_Search_PlatformRequired")
+                : "";
     }
 
     private void AcceptSearch()
@@ -87,6 +206,8 @@ public sealed class ManualGameSearchForm : Form
             return;
         }
 
+        UpdateSearchAvailability();
+        if (!_searchButton.Enabled) return;
         DialogResult = DialogResult.OK;
         Close();
     }
