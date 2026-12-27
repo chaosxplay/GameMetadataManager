@@ -75,7 +75,8 @@ public sealed class SupplementalCandidateSearchService
                 return games.Select(game => new ScreenScraperGame(
                     game.Id, game.Title, "", "", game.Players, game.Rating, game.Overview,
                     game.ReleaseDate, "", game.AlternateTitles?.ToArray() ?? [],
-                    [], game.CountryVersion, game.LanguageVersion)).ToArray();
+                    [], game.CountryVersion, game.LanguageVersion,
+                    SourcePlatformId: game.PlatformId)).ToArray();
             }
             case "IGDB":
             {
@@ -84,7 +85,8 @@ public sealed class SupplementalCandidateSearchService
                 return games.Select(game => new ScreenScraperGame(
                     game.Id, game.Name, game.Developers, game.Publishers, "", game.Rating,
                     FirstNonEmpty(game.Summary, game.Storyline), game.ReleaseDate, game.Genres,
-                    game.AlternateNames?.ToArray() ?? [], ToReviewMediaAssets(game.MediaUrls)))
+                    game.AlternateNames?.ToArray() ?? [], ToReviewMediaAssets(game.MediaUrls),
+                    SourcePlatformName: game.Platforms.FirstOrDefault() ?? ""))
                     .ToArray();
             }
             case "MobyGames":
