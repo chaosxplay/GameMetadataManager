@@ -9,7 +9,7 @@ namespace GameMetadataManager.Services;
 public sealed class MediaDiscoveryService
 {
     private static readonly HashSet<string> MediaFolders = new(
-        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals", "miximages", "extras"],
+        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "marquees", "fanart", "videos", "manuals", "miximages", "Extras"],
         StringComparer.OrdinalIgnoreCase);
 
     private readonly Func<GameMetadata, string?> _platformIdResolver;
@@ -141,7 +141,8 @@ public sealed class MediaDiscoveryService
             if (mediaCategoryIndex < 0)
                 return string.IsNullOrWhiteSpace(expectedRomDirectory);
 
-            var actualDirectorySegments = segments.Skip(mediaCategoryIndex + 1).SkipLast(1);
+            var categoryDepth = segments[mediaCategoryIndex].Equals("Extras", StringComparison.OrdinalIgnoreCase) ? 2 : 1;
+            var actualDirectorySegments = segments.Skip(mediaCategoryIndex + categoryDepth).SkipLast(1);
             var actualDirectory = string.Join(Path.DirectorySeparatorChar.ToString(), actualDirectorySegments);
             var expected = (expectedRomDirectory ?? "")
                 .Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
@@ -190,6 +191,19 @@ public sealed class MediaDiscoveryService
 
         var name = Path.GetFileNameWithoutExtension(path);
         bool HasSuffix(string suffix) => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase);
+        if (folder.Equals("extras", StringComparison.OrdinalIgnoreCase))
+        {
+            var parent = directory?.Name.ToLowerInvariant() ?? "";
+            return parent switch
+            {
+                "steamgrid" => "steamgrid",
+                "wheel-carbon" => "wheel-carbon",
+                "wheel-steel" => "wheel-steel",
+                "bezel" => "bezel-16-9",
+                "support-texture" => "support-texture",
+                _ => "media"
+            };
+        }
         return folder switch
         {
             "covers" => HasSuffix("-steamgrid") ||
