@@ -116,16 +116,16 @@ public sealed class MediaDiscoveryService
         (value ?? "").Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar)
             .Trim(Path.DirectorySeparatorChar);
 
-    private static string GetMediaProviderFromPath(string path, string platformRoot)
+    private string GetMediaProviderFromPath(string path, string platformRoot)
     {
-        if (!PathBoundaryPolicy.IsSameOrDescendant(path, platformRoot)) return "Unknown";
+        if (!PathBoundaryPolicy.IsSameOrDescendant(path, platformRoot)) return _unknownProviderName();
         var segments = Path.GetRelativePath(platformRoot, path).Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
             StringSplitOptions.RemoveEmptyEntries);
         if (segments.Length >= 2 && segments[0].Equals("Extras", StringComparison.OrdinalIgnoreCase)) return segments[1];
         if (segments.Length > 0 && SourceProviderCatalog.Find("ScreenScraper")!.Categories.Any(c =>
             c.DirectoryName?.Split('/')[0].Equals(segments[0], StringComparison.OrdinalIgnoreCase) == true)) return "ScreenScraper";
         if (segments.Length > 0 && SourceProviderCatalog.Find(segments[0]) is not null) return segments[0];
-        return "Unknown";
+        return _unknownProviderName();
     }
 
     public static string InferMediaKey(string path, string provider, string sourceRoot)
