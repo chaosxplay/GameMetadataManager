@@ -186,8 +186,7 @@ public sealed class ManualGameSearchForm : Form
         var provider = SelectedProvider;
         var platformId = SelectedPlatformId;
         var requiresPlatform = SupplementalSearchPlatformPolicy.RequiresPlatform(provider);
-        var supported = string.IsNullOrWhiteSpace(platformId) ||
-            SourceProviderPlatformSupport.IsSupported(provider, platformId);
+        var supported = SupplementalSearchPlatformPolicy.AllowsPlatformSelection(provider, platformId);
         _searchButton.Enabled = !string.IsNullOrWhiteSpace(provider) &&
             (!requiresPlatform || !string.IsNullOrWhiteSpace(platformId)) && supported;
         _validationHint.Text = !supported
