@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 using Xunit;
 
@@ -80,6 +81,18 @@ public sealed class RomScannerTests
 
         var game = Assert.Single(games);
         Assert.Equal("Game.nes", game.FileName);
+    }
+
+    [Fact]
+    public void PlatformCatalog_OnlyPico8AndTic80DeclarePngAsARomExtension()
+    {
+        var platforms = PlatformDefinition.All
+            .Where(platform => platform.Extensions.Contains(".png", StringComparer.OrdinalIgnoreCase))
+            .Select(platform => platform.Id)
+            .OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        Assert.Equal(new[] { "pico8", "tic80" }, platforms);
     }
 
     [Fact]
