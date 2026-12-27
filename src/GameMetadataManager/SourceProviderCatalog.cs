@@ -19,10 +19,10 @@ internal static class SourceProviderCatalog
             C("metadata", "SourceCategory_Metadata"),
             C("image", "SourceCategory_Image"), C("box3d", "SourceCategory_Box3D"),
             C("screenshot", "SourceCategory_Screenshot"), C("titlescreen", "SourceCategory_Titlescreen"),
-            C("fanart", "SourceCategory_Fanart"), C("flyer", "SourceCategory_Flyer"),
+            C("fanart", "SourceCategory_Fanart"),
             C("wheel", "SourceCategory_Wheel"), C("wheel-carbon", "SourceCategory_WheelCarbon"),
             C("wheel-steel", "SourceCategory_WheelSteel"),
-            C("steamgrid", "SourceCategory_SteamGrid"), C("overlay", "SourceCategory_Overlay"),
+            C("steamgrid", "SourceCategory_SteamGrid"),
             C("bezel-16-9", "SourceCategory_Bezel"), C("video", "SourceCategory_Video"),
             C("manual", "SourceCategory_Manual"), C("physicalmedia", "SourceCategory_Support2D"),
             C("support-texture", "SourceCategory_PhysicalMediaTexture")
