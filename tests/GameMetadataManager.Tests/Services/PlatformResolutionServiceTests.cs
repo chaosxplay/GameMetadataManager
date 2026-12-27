@@ -177,6 +177,35 @@ public sealed class PlatformResolutionServiceTests
             PlatformResolutionService.GetGameDataFolderName("arcade", folder, "fc"));
     }
 
+    [Theory]
+    [InlineData("NextGen", "nextgen")]
+    [InlineData("Mixed Systems", "mixed systems")]
+    public void GetUnknownDirectoryDataFolderName_UsesLowercaseRomRootName(
+        string folderName, string expected)
+    {
+        var romRoot = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", folderName);
+
+        Assert.Equal(expected,
+            PlatformResolutionService.GetUnknownDirectoryDataFolderName(romRoot));
+    }
+
+    [Fact]
+    public void GetUnknownDirectoryDataFolderName_IsIndependentOfEachGamesPlatform()
+    {
+        var romRoot = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "NextGen");
+        var storageFolder = PlatformResolutionService.GetUnknownDirectoryDataFolderName(romRoot);
+        var gameDataPaths = new[]
+        {
+            AppPaths.GetGamelistPath(storageFolder, "ScreenScraper"),
+            AppPaths.GetGamelistPath(storageFolder, "ScreenScraper"),
+            AppPaths.GetGamelistPath(storageFolder, "ScreenScraper")
+        };
+
+        Assert.All(gameDataPaths, path => Assert.EndsWith(
+            Path.Combine("GameData", "nextgen", "gamelist.xml"), path));
+        Assert.Single(gameDataPaths.Distinct(StringComparer.OrdinalIgnoreCase));
+    }
+
     [Fact]
     public void GetGameMediaRelativeDirectory_StripsStorageFolderFromMixedRootPaths()
     {
