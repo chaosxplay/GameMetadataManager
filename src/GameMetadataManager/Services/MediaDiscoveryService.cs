@@ -45,10 +45,10 @@ public sealed class MediaDiscoveryService
                 DiscoverFromRoot(Path.Combine(platformRoot, relativeRoot), platformRoot, expectedRomDirectory, baseName, safePrefix,
                     provider.Name, category.Key, found);
             }
-            // Miximages are generated assets and remain in each provider's private workspace.
-            var miximageRoot = AppPaths.GetMediaDirectory(_platformFolderResolver(game), provider.Name, "miximage");
-            DiscoverFromRoot(miximageRoot, platformRoot, expectedRomDirectory, baseName, safePrefix, provider.Name, "miximage", found);
         }
+        // Miximages are generated only from main media and are stored once at the platform root.
+        DiscoverFromRoot(Path.Combine(platformRoot, "miximages"), platformRoot, expectedRomDirectory,
+            baseName, safePrefix, "ScreenScraper", "miximage", found);
         foreach (var item in found.Values)
             if (item.Provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) || !game.Media.ContainsKey(item.Key))
                 game.Media[item.Key] = item.Path;
@@ -92,8 +92,6 @@ public sealed class MediaDiscoveryService
             var roots = SourceProviderCatalog.All.SelectMany(p => p.Categories).Where(c => !string.IsNullOrWhiteSpace(c.DirectoryName))
                 .Select(c => c.DirectoryName!.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar))
                 .Append("miximages")
-                .Concat(SourceProviderCatalog.All.Select(provider =>
-                    Path.Combine("Extras", provider.Name, "miximages")))
                 .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(x => x.Length);
             foreach (var categoryRoot in roots)
             {
@@ -121,6 +119,7 @@ public sealed class MediaDiscoveryService
         if (!PathBoundaryPolicy.IsSameOrDescendant(path, platformRoot)) return _unknownProviderName();
         var segments = Path.GetRelativePath(platformRoot, path).Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
             StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length > 0 && segments[0].Equals("miximages", StringComparison.OrdinalIgnoreCase)) return "ScreenScraper";
         if (segments.Length >= 2 && segments[0].Equals("Extras", StringComparison.OrdinalIgnoreCase)) return segments[1];
         if (segments.Length > 0 && SourceProviderCatalog.Find("ScreenScraper")!.Categories.Any(c =>
             c.DirectoryName?.Split('/')[0].Equals(segments[0], StringComparison.OrdinalIgnoreCase) == true)) return "ScreenScraper";
@@ -153,6 +152,8 @@ public sealed class MediaDiscoveryService
                 ? "miximage" : InferUnknownMediaKey(path);
         }
         var segments = (Path.GetDirectoryName(path) ?? "").Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Any(segment => segment.Equals("miximages", StringComparison.OrdinalIgnoreCase)))
+            return "miximage";
         var extras = Array.FindIndex(segments, s => s.Equals("Extras", StringComparison.OrdinalIgnoreCase));
         if (extras >= 0 && extras + 1 < segments.Length && segments[extras + 1].Equals(provider, StringComparison.OrdinalIgnoreCase))
         {
