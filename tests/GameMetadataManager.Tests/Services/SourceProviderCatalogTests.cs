@@ -83,7 +83,7 @@ public sealed class SourceProviderCatalogTests
     [InlineData("TheGamesDB", "banner", null)]
     [InlineData("LaunchBox", "box3d", "box3d")]
     [InlineData("LaunchBox", "wheel", "wheel")]
-    [InlineData("LaunchBox", "physicalmedia", null)]
+    [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
     [InlineData("ArcadeDB", "decal", null)]
     [InlineData("ArcadeDB", "fanart", null)]
     [InlineData("SteamGridDB", "steamgrid", "steamgrid")]
