@@ -1575,6 +1575,11 @@ Content-Type：{1}
   <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>更新主媒体</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>已将媒体更新到主媒体：{0}</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>更新到主媒体失败</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo" xml:space="preserve"><value>更新到主资料</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Title" xml:space="preserve"><value>更新主资料</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Success" xml:space="preserve"><value>已将游戏基本资料更新到主列表</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_AlreadyCurrent" xml:space="preserve"><value>主列表中的游戏基本资料已经是最新内容</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Failed" xml:space="preserve"><value>更新游戏基本资料失败</value></data>
   <data name="MetadataEditor_UpdateToMainList" xml:space="preserve"><value>更新到主列表</value></data>
   <data name="MetadataEditor_UpdateToMainList_Success" xml:space="preserve"><value>已将当前简介更新到主列表。</value></data>
   <data name="MetadataEditor_UpdateToMainList_AlreadyCurrent" xml:space="preserve"><value>主列表中的简介已经是最新内容。</value></data>
