@@ -11,7 +11,7 @@ public sealed partial class MainForm
 {
     private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
 
-    private static void ConfigurePlatformListItemRendering(ComboBox comboBox)
+    internal static void ConfigurePlatformListItemRendering(ComboBox comboBox)
     {
         comboBox.DrawMode = DrawMode.OwnerDrawFixed;
         comboBox.ItemHeight = Math.Max(comboBox.Font.Height + 4, 20);
@@ -46,7 +46,8 @@ public sealed partial class MainForm
     private void BuildInterface()
     {
         _platformBox.Items.AddRange(PlatformListCatalog.Create(
-            UiText.Get, UiText.Get("Legacy_0533")).Cast<object>().ToArray());
+            UiText.Get, UiText.Get("Legacy_0533"),
+            includeUnrecognizedPlatform: true).Cast<object>().ToArray());
         ConfigurePlatformListItemRendering(_platformBox);
         _platformBox.SelectedIndex = 0;
         _platformBox.SelectedIndexChanged += async (_, _) =>
@@ -78,6 +79,15 @@ public sealed partial class MainForm
             }
 
             _lastPlatformSelectionIndex = _platformBox.SelectedIndex;
+            if (_platformBox.SelectedItem is PlatformListItem { IsUnrecognized: true })
+            {
+                _directoryScrapePlatformId = "";
+                SetCurrentGamelistPath("");
+                RefreshScrapeProviderChoices();
+                UpdateMiximageButtonAvailability();
+                return;
+            }
+
             await ApplySelectedPlatformToGamesAsync();
             RefreshScrapeProviderChoices();
             UpdateMiximageButtonAvailability();
