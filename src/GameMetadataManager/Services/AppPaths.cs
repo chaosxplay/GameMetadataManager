@@ -13,7 +13,8 @@ public static class AppPaths
     public static string GetPlatformDirectory(string platformId) =>
         Path.Combine(GameDataDirectory, SanitizeDirectoryName(platformId));
 
-    // ScreenScraper owns the platform-level main workspace; other providers remain isolated.
+    // Provider gamelist workspaces: ScreenScraper uses the platform root; other providers keep separate folders.
+    // Media storage is resolved independently from SourceProviderCatalog under the platform media root.
     public static string GetSourceDirectory(string platformId, string sourceName)
     {
         var platformDirectory = GetPlatformDirectory(platformId);
