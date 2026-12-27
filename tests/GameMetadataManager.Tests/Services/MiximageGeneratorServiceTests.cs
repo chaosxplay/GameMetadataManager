@@ -177,14 +177,14 @@ public sealed class MiximageGeneratorServiceTests
     }
 
     [Fact]
-    public async Task GenerateForGameAsync_UsesProviderAndRomSubdirectoryForAssetsAndOutput()
+    public async Task GenerateForGameAsync_UsesMainMediaAssetsAndMainOutput()
     {
         var platform = $"miximage-test-{Guid.NewGuid():N}";
         var source = "LaunchBox";
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            var screenshotDirectory = AppPaths.GetMediaDirectory(platform, source, "screenshot", "cps1");
+            var screenshotDirectory = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "screenshot", "cps1");
             Directory.CreateDirectory(screenshotDirectory);
             var screenshotPath = Path.Combine(screenshotDirectory, "Game.png");
             SaveImage(screenshotPath, 640, 480, Color.DarkSlateGray);
@@ -193,7 +193,7 @@ public sealed class MiximageGeneratorServiceTests
                 platform, source, "Game.zip", "cps1");
 
             var expectedOutput = Path.Combine(
-                AppPaths.GetMediaDirectory(platform, source, "miximage", "cps1"), "Game.png");
+                AppPaths.GetMediaDirectory(platform, "ScreenScraper", "miximage", "cps1"), "Game.png");
             Assert.Equal(MiximageGenerationStatus.Generated, result.Status);
             Assert.Equal(Path.GetFullPath(expectedOutput), Path.GetFullPath(result.OutputPath));
             Assert.True(File.Exists(expectedOutput));
@@ -244,14 +244,16 @@ public sealed class MiximageGeneratorServiceTests
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            var otherProviderScreenshot = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "screenshot");
-            Directory.CreateDirectory(otherProviderScreenshot);
-            SaveImage(Path.Combine(otherProviderScreenshot, "Game.png"), 320, 240, Color.DarkSlateBlue);
+            var providerScreenshot = AppPaths.GetMediaDirectory(platform, "LaunchBox", "screenshot");
+            Directory.CreateDirectory(providerScreenshot);
+            SaveImage(Path.Combine(providerScreenshot, "Game.png"), 320, 240, Color.DarkSlateBlue);
 
             var result = await _service.GenerateForGameAsync(
                 platform, "LaunchBox", "Game.zip", null);
 
             Assert.Equal(MiximageGenerationStatus.MissingScreenshot, result.Status);
+            Assert.False(File.Exists(Path.Combine(
+                AppPaths.GetMediaDirectory(platform, "ScreenScraper", "miximage"), "Game.png")));
         }
         finally
         {
