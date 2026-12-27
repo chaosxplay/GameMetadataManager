@@ -40,37 +40,28 @@ public sealed class RomLibraryScanService
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
 
         var isArcadeRomFolder = PlatformResolutionService.TryGetArcadeRomFolderName(folder, out _);
-        var requestedPlatformId = isArcadeRomFolder
-            ? "arcade"
-            : PlatformResolutionService.ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
-        var folderPlatformId = PlatformResolutionService.InferPlatformIdFromFolderName(folder);
-
-        // Scan all supported extensions first. Per-ROM guesses are discarded
-        // when assigning the directory platform below; only directory-level
-        // identification or an explicit user choice may enable normal scraping.
-        // PNG is a valid PICO-8/TIC-80 cartridge format, but must not be treated as a global
-        // ROM extension because ordinary platforms also store artwork in PNG files.
-        var pngCartridgePlatformId = RomScanner.IsPngCartridgePlatform(requestedPlatformId)
-            ? requestedPlatformId
-            : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(previousDirectoryPlatformId)
-                ? previousDirectoryPlatformId
-                : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(folderPlatformId)
-                    ? folderPlatformId
-                    : null;
-        var found = (await _scanner.ScanAsync(
-            folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
-
+        var selectedPlatformId = PlatformResolutionService.ResolvePlatformId(
+            selectedPlatformValue, unrecognizedPlatformLabel);
         var previouslySelectedPlatform = PlatformDefinition.All.Any(platform =>
             platform.Id.Equals(previousDirectoryPlatformId, StringComparison.OrdinalIgnoreCase))
             ? previousDirectoryPlatformId
             : null;
-        // A directory's platform comes only from an explicit selection, its
-        // recognized folder name, or a previously persisted selection for the
-        // same restored directory. Per-ROM extension/ZIP guesses must never
-        // promote an unknown or mixed directory to a single platform.
-        var directoryPlatformId = isArcadeRomFolder
-            ? "arcade"
-            : requestedPlatformId ?? previouslySelectedPlatform ?? folderPlatformId ?? "";
+        var folderPlatformId = PlatformResolutionService.InferPlatformIdFromFolderName(folder);
+        var directoryPlatformId = selectedPlatformId ?? previouslySelectedPlatform ??
+            (isArcadeRomFolder ? "arcade" : folderPlatformId) ?? "";
+
+        // Per-ROM extension/ZIP guesses never determine the directory platform.
+        // PNG is a valid PICO-8/TIC-80 cartridge format, but must not be treated as a
+        // global ROM extension because ordinary platforms also store artwork in PNG files.
+        var pngCartridgePlatformId = RomScanner.IsPngCartridgePlatform(selectedPlatformId)
+            ? selectedPlatformId
+            : selectedPlatformId is null && RomScanner.IsPngCartridgePlatform(previouslySelectedPlatform)
+                ? previouslySelectedPlatform
+                : selectedPlatformId is null && RomScanner.IsPngCartridgePlatform(folderPlatformId)
+                    ? folderPlatformId
+                    : null;
+        var found = (await _scanner.ScanAsync(
+            folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
 
         foreach (var game in found)
             game.PlatformId = directoryPlatformId;
