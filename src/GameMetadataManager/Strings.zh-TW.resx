@@ -1571,6 +1571,7 @@ Content-Type：{1}
   <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage 產生失敗：{0}（{1}）</value></data>
   <data name="Miximage_DisplayName" xml:space="preserve"><value>Miximage</value></data>
   <data name="MediaPreview_UpdateToMainMedia" xml:space="preserve"><value>更新至主媒體</value></data>
+  <data name="MediaPreview_MainMediaScreenScraper" xml:space="preserve"><value>主媒體（ScreenScraper）</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>更新主媒體</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>已將媒體更新至主媒體：{0}</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>更新至主媒體失敗</value></data>
