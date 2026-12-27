@@ -134,6 +134,21 @@ internal static class SourceProviderCatalog
             category.DirectoryName?.Replace('\\', '/').Equals(
                 directoryName.Replace('\\', '/').Trim('/'), StringComparison.OrdinalIgnoreCase) == true);
 
+    public static SourceCategoryInfo? FindCategoryByRelativeDirectory(string provider, string relativeDirectory)
+    {
+        var relative = relativeDirectory.Replace('\\', '/').Trim('/');
+        return Find(provider)?.Categories
+            .Where(category => !string.IsNullOrWhiteSpace(category.DirectoryName))
+            .Where(category =>
+            {
+                var directory = category.DirectoryName!.Replace('\\', '/').Trim('/');
+                return relative.Equals(directory, StringComparison.OrdinalIgnoreCase) ||
+                    relative.StartsWith(directory + "/", StringComparison.OrdinalIgnoreCase);
+            })
+            .OrderByDescending(category => category.DirectoryName!.Length)
+            .FirstOrDefault();
+    }
+
     public static string? GetMainMediaCategory(string provider, string key) =>
         FindCategory(provider, key)?.MainMediaKey;
 
