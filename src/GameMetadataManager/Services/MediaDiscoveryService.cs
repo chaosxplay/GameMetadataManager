@@ -2,28 +2,17 @@ using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
 
-/// <summary>
-/// Discovers media files belonging to a game in its provider-specific workspace.
-/// This service does not create or manipulate UI controls.
-/// </summary>
+/// <summary>Discovers media in canonical platform folders and provider-isolated Extras workspaces.</summary>
 public sealed class MediaDiscoveryService
 {
-    private static readonly HashSet<string> MediaFolders = new(
-        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "wheels", "marquees", "fanart", "bezels", "videos", "manuals", "miximages"],
-        StringComparer.OrdinalIgnoreCase);
-
     private readonly Func<GameMetadata, string?> _platformIdResolver;
     private readonly Func<GameMetadata, string> _platformFolderResolver;
     private readonly Func<GameMetadata, string> _romRelativeDirectoryResolver;
     private readonly Func<string> _unknownProviderName;
     private readonly Action<string> _log;
 
-    public MediaDiscoveryService(
-        Func<GameMetadata, string?> platformIdResolver,
-        Func<GameMetadata, string> platformFolderResolver,
-        Func<GameMetadata, string> romRelativeDirectoryResolver,
-        Func<string> unknownProviderName,
-        Action<string> log)
+    public MediaDiscoveryService(Func<GameMetadata, string?> platformIdResolver, Func<GameMetadata, string> platformFolderResolver,
+        Func<GameMetadata, string> romRelativeDirectoryResolver, Func<string> unknownProviderName, Action<string> log)
     {
         _platformIdResolver = platformIdResolver ?? throw new ArgumentNullException(nameof(platformIdResolver));
         _platformFolderResolver = platformFolderResolver ?? throw new ArgumentNullException(nameof(platformFolderResolver));
@@ -35,158 +24,153 @@ public sealed class MediaDiscoveryService
     public List<(string Key, string Path, string Provider)> DiscoverGameMediaFiles(GameMetadata game)
     {
         var found = new Dictionary<string, (string Key, string Path, string Provider)>(StringComparer.OrdinalIgnoreCase);
-        var platformId = _platformIdResolver(game);
-        var platformRoot = "";
-        if (!string.IsNullOrWhiteSpace(platformId))
-        {
-            try { platformRoot = AppPaths.GetPlatformDirectory(_platformFolderResolver(game)); }
-            catch { }
-        }
-        var expectedRomDirectory = _romRelativeDirectoryResolver(game);
-
-        foreach (var item in game.Media)
-        {
+        if (string.IsNullOrWhiteSpace(_platformIdResolver(game))) return DiscoverStoredMediaOnly(game, found);
+        string platformRoot;
+        try { platformRoot = AppPaths.GetPlatformDirectory(_platformFolderResolver(game)); }
+        catch { return DiscoverStoredMediaOnly(game, found); }
+        var expectedRomDirectory = _romRelativeDirectoryResolver(game) ?? "";
+        foreach (var item in game.Media.ToArray())
             if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value) &&
-                (string.IsNullOrWhiteSpace(platformRoot) ||
-                 IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
-            {
-                var provider = GetMediaProviderFromPath(item.Value, platformRoot, game);
-                found[item.Value] = (item.Key, item.Value, provider);
-            }
-        }
-
-        if (string.IsNullOrWhiteSpace(platformId) || string.IsNullOrWhiteSpace(platformRoot) ||
-            !Directory.Exists(platformRoot))
-            return found.Values.ToList();
-
-        var baseName = Path.GetFileNameWithoutExtension(
-            string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+                IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory))
+                found[item.Value] = (item.Key, item.Value, GetMediaProviderFromPath(item.Value, platformRoot));
+        if (!Directory.Exists(platformRoot)) return found.Values.ToList();
+        var baseName = Path.GetFileNameWithoutExtension(string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
         if (string.IsNullOrWhiteSpace(baseName)) return found.Values.ToList();
         var safePrefix = baseName + "-";
-        var scanRoots = new List<(string Provider, string Root)>();
-        foreach (var folder in Directory.EnumerateDirectories(platformRoot))
+        foreach (var provider in SourceProviderCatalog.All)
         {
-            var name = Path.GetFileName(folder);
-            if (!MediaFolders.Contains(name)) scanRoots.Add((name, folder));
-        }
-
-        var screenScraperFiles = MediaFolders
-            .SelectMany(folder => Directory.Exists(Path.Combine(platformRoot, folder))
-                ? Directory.EnumerateFiles(Path.Combine(platformRoot, folder), "*", SearchOption.AllDirectories)
-                : Enumerable.Empty<string>());
-        foreach (var path in screenScraperFiles)
-        {
-            if (!IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory))
-                continue;
-            var fileName = Path.GetFileName(path);
-            if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
-                Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                found[path] = (InferMediaKey(path), path, "ScreenScraper");
-        }
-
-        foreach (var source in scanRoots)
-        {
-            IEnumerable<string> files;
-            try { files = Directory.EnumerateFiles(source.Root, "*", SearchOption.AllDirectories).ToArray(); }
-            catch (Exception ex)
+            foreach (var category in provider.Categories.Where(c => !string.IsNullOrWhiteSpace(c.DirectoryName)))
             {
-                _log(UiText.Get("Legacy_0436") + source.Root + " - " + ex.Message);
-                continue;
-            }
-            foreach (var path in files)
-            {
-                if (!IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory))
-                    continue;
-                var fileName = Path.GetFileName(path);
-                if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
-                    !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                found[path] = (InferMediaKey(path), path, source.Provider);
+                var relativeRoot = category.DirectoryName!.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                DiscoverFromRoot(Path.Combine(platformRoot, relativeRoot), platformRoot, expectedRomDirectory, baseName, safePrefix,
+                    provider.Name, category.Key, found);
             }
         }
-
+        // Miximages are generated only from main media and are stored once at the platform root.
+        DiscoverFromRoot(Path.Combine(platformRoot, "miximages"), platformRoot, expectedRomDirectory,
+            baseName, safePrefix, "ScreenScraper", "miximage", found);
         foreach (var item in found.Values)
-            game.Media[item.Key] = item.Path;
+            if (item.Provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) || !game.Media.ContainsKey(item.Key))
+                game.Media[item.Key] = item.Path;
         return found.Values.ToList();
     }
 
-    public static bool IsMediaPathForRomDirectory(
-        string mediaPath, string platformRoot, string expectedRomDirectory)
+    private List<(string Key, string Path, string Provider)> DiscoverStoredMediaOnly(
+        GameMetadata game, Dictionary<string, (string Key, string Path, string Provider)> found)
+    {
+        foreach (var item in game.Media.ToArray())
+            if (!string.IsNullOrWhiteSpace(item.Value) && File.Exists(item.Value))
+                found[item.Value] = (item.Key, item.Value, _unknownProviderName());
+        return found.Values.ToList();
+    }
+
+    private void DiscoverFromRoot(string root, string platformRoot, string expectedRomDirectory, string baseName, string safePrefix,
+        string provider, string key, Dictionary<string, (string Key, string Path, string Provider)> found)
+    {
+        if (!Directory.Exists(root)) return;
+        try
+        {
+            foreach (var path in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+                if (IsMediaPathForRomDirectory(path, platformRoot, expectedRomDirectory) &&
+                    (Path.GetFileName(path).StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
+                     Path.GetFileNameWithoutExtension(path).Equals(baseName, StringComparison.OrdinalIgnoreCase)))
+                    found[path] = (key, path, provider);
+        }
+        catch (Exception ex) { _log(UiText.Get("Legacy_0436") + root + " - " + ex.Message); }
+    }
+
+    public static bool IsMediaPathForRomDirectory(string mediaPath, string platformRoot, string expectedRomDirectory)
     {
         try
         {
-            var root = Path.GetFullPath(platformRoot);
-            var fullPath = Path.GetFullPath(mediaPath);
+            var root = Path.GetFullPath(platformRoot); var fullPath = Path.GetFullPath(mediaPath);
             var relative = Path.GetRelativePath(root, fullPath);
-            if (Path.IsPathRooted(relative) ||
-                relative.Equals("..", StringComparison.Ordinal) ||
+            if (Path.IsPathRooted(relative) || relative.Equals("..", StringComparison.Ordinal) ||
                 relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
-                relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
-                return true;
-
-            var segments = relative.Split(
-                [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
-                StringSplitOptions.RemoveEmptyEntries);
-            var mediaCategoryIndex = Array.FindIndex(segments, segment => MediaFolders.Contains(segment));
-            if (mediaCategoryIndex < 0)
-                return string.IsNullOrWhiteSpace(expectedRomDirectory);
-
-            var actualDirectorySegments = segments.Skip(mediaCategoryIndex + 1).SkipLast(1);
-            var actualDirectory = string.Join(Path.DirectorySeparatorChar.ToString(), actualDirectorySegments);
-            var expected = (expectedRomDirectory ?? "")
-                .Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
-                .Trim(Path.DirectorySeparatorChar);
-            return actualDirectory.Equals(expected, StringComparison.OrdinalIgnoreCase);
+                relative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal)) return true;
+            var expected = NormalizeRelativeDirectory(expectedRomDirectory);
+            var roots = SourceProviderCatalog.All.SelectMany(p => p.Categories).Where(c => !string.IsNullOrWhiteSpace(c.DirectoryName))
+                .Select(c => c.DirectoryName!.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar))
+                .Append("miximages")
+                .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(x => x.Length);
+            foreach (var categoryRoot in roots)
+            {
+                var fullCategoryRoot = Path.GetFullPath(Path.Combine(root, categoryRoot));
+                if (!PathBoundaryPolicy.IsSameOrDescendant(fullPath, fullCategoryRoot)) continue;
+                var relativeToCategory = Path.GetRelativePath(fullCategoryRoot, fullPath);
+                return NormalizeRelativeDirectory(Path.GetDirectoryName(relativeToCategory)).Equals(expected, StringComparison.OrdinalIgnoreCase);
+            }
+            var segments = relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+            var mixIndex = Array.FindIndex(segments, s => s.Equals("miximages", StringComparison.OrdinalIgnoreCase));
+            if (mixIndex >= 0)
+                return mixIndex == 0 &&
+                    NormalizeRelativeDirectory(string.Join(Path.DirectorySeparatorChar, segments.Skip(1).SkipLast(1)))
+                        .Equals(expected, StringComparison.OrdinalIgnoreCase);
+            return string.IsNullOrWhiteSpace(expected);
         }
-        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
-        {
-            return false;
-        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException) { return false; }
     }
 
-    private string GetMediaProviderFromPath(string path, string platformRoot, GameMetadata game)
+    private static string NormalizeRelativeDirectory(string? value) =>
+        (value ?? "").Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar)
+            .Trim(Path.DirectorySeparatorChar);
+
+    private string GetMediaProviderFromPath(string path, string platformRoot)
     {
-        if (string.IsNullOrEmpty(platformRoot))
-        {
-            try { platformRoot = AppPaths.GetPlatformDirectory(_platformFolderResolver(game)); }
-            catch { }
-        }
-        var directory = Path.GetDirectoryName(path) ?? "";
-        if (!string.IsNullOrEmpty(platformRoot) &&
-            PathBoundaryPolicy.IsSameOrDescendant(directory, platformRoot))
-        {
-            var relative = Path.GetRelativePath(platformRoot, directory);
-            var first = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
-            return first is "." or "" || MediaFolders.Contains(first)
-                ? "ScreenScraper"
-                : first;
-        }
+        if (!PathBoundaryPolicy.IsSameOrDescendant(path, platformRoot)) return _unknownProviderName();
+        var segments = Path.GetRelativePath(platformRoot, path).Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length > 0 && segments[0].Equals("miximages", StringComparison.OrdinalIgnoreCase)) return "ScreenScraper";
+        if (segments.Length >= 2 && segments[0].Equals("Extras", StringComparison.OrdinalIgnoreCase)) return segments[1];
+        if (segments.Length > 0 && SourceProviderCatalog.Find("ScreenScraper")!.Categories.Any(c =>
+            c.DirectoryName?.Split('/')[0].Equals(segments[0], StringComparison.OrdinalIgnoreCase) == true)) return "ScreenScraper";
+        if (segments.Length > 0 && SourceProviderCatalog.Find(segments[0]) is not null) return segments[0];
         return _unknownProviderName();
     }
 
-    public static string InferMediaKey(string path)
+    public static string InferMediaKey(string path, string provider, string sourceRoot)
     {
-        var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
-        var folder = "";
-        while (directory is not null)
-        {
-            if (MediaFolders.Contains(directory.Name))
-            {
-                folder = directory.Name.ToLowerInvariant();
-                break;
-            }
-            directory = directory.Parent;
-        }
-        return folder switch
-        {
-            "covers" => "cover", "3dboxes" => "box3d", "physicalmedia" => "physicalmedia",
-            "screenshots" => "screenshot", "titlescreens" => "titlescreen",
-            "wheels" => "wheel", "marquees" => "marquee", "fanart" => "fanart",
-            "bezels" => Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-4-3", StringComparison.OrdinalIgnoreCase) ? "bezel-4-3" :
-                Path.GetFileNameWithoutExtension(path).EndsWith("-bezel-16-9", StringComparison.OrdinalIgnoreCase) ? "bezel-16-9" : "bezel",
-            "videos" => "video", "manuals" => "manual", "miximages" => "miximage",
-            _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
-                 Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
-        };
+        if (string.IsNullOrWhiteSpace(sourceRoot)) throw new ArgumentException("A provider media root is required.", nameof(sourceRoot));
+        var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? sourceRoot;
+        var relative = Path.GetRelativePath(Path.GetFullPath(sourceRoot), directory);
+        var relativeSegments = relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries);
+        if (relativeSegments.Length > 0 && relativeSegments[0].Equals("miximages", StringComparison.OrdinalIgnoreCase))
+            return "miximage";
+        var match = SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relative);
+        if (match is not null) return match.Key;
+        var suffix = SourceProviderCatalog.Find(provider)?.Categories.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.DirectoryName) &&
+            c.DirectoryName!.EndsWith("/" + relative.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase));
+        return suffix?.Key ?? InferUnknownMediaKey(path);
     }
+
+    public static string InferMediaKey(string path, string? provider = null)
+    {
+        if (string.IsNullOrWhiteSpace(provider))
+        {
+            var dirs = (Path.GetDirectoryName(path) ?? "").Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+            return dirs.Any(s => s.Equals("miximage", StringComparison.OrdinalIgnoreCase) || s.Equals("miximages", StringComparison.OrdinalIgnoreCase))
+                ? "miximage" : InferUnknownMediaKey(path);
+        }
+        var segments = (Path.GetDirectoryName(path) ?? "").Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Any(segment => segment.Equals("miximages", StringComparison.OrdinalIgnoreCase)) &&
+            !segments.Any(segment => segment.Equals("Extras", StringComparison.OrdinalIgnoreCase)))
+            return "miximage";
+        var extras = Array.FindIndex(segments, s => s.Equals("Extras", StringComparison.OrdinalIgnoreCase));
+        if (extras >= 0 && extras + 1 < segments.Length && segments[extras + 1].Equals(provider, StringComparison.OrdinalIgnoreCase))
+        {
+            var relative = string.Join(Path.DirectorySeparatorChar.ToString(), segments.Skip(extras + 2));
+            var category = SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relative)
+                ?? SourceProviderCatalog.Find(provider)?.Categories.FirstOrDefault(item =>
+                    !string.IsNullOrWhiteSpace(item.DirectoryName) &&
+                    item.DirectoryName!.EndsWith("/" + relative.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase));
+            return category?.Key ?? InferUnknownMediaKey(path);
+        }
+        var direct = string.Join(Path.DirectorySeparatorChar.ToString(), segments);
+        return SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, direct)?.Key ?? InferUnknownMediaKey(path);
+    }
+
+    private static string InferUnknownMediaKey(string path) =>
+        Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
+        Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media";
 }

@@ -6,16 +6,16 @@ namespace GameMetadataManager.Tests.Services;
 public sealed class AppPathsTests
 {
     [Fact]
-    public void SourceDirectories_AreIsolatedByPlatformAndProvider()
+    public void ProviderGamelistsUsePlatformRootOrExtrasWorkspace()
     {
+        var platform = AppPaths.GetPlatformDirectory("arcade");
         var screenScraper = AppPaths.GetSourceDirectory("arcade", "ScreenScraper");
         var launchBox = AppPaths.GetSourceDirectory("arcade", "LaunchBox");
-        var otherPlatform = AppPaths.GetSourceDirectory("cps1", "ScreenScraper");
 
-        Assert.NotEqual(screenScraper, launchBox);
-        Assert.NotEqual(screenScraper, otherPlatform);
-        Assert.EndsWith(Path.Combine("GameData", "arcade", "ScreenScraper"), screenScraper);
-        Assert.Equal(Path.Combine(screenScraper, "gamelist.xml"),
+        Assert.Equal(platform, screenScraper);
+        Assert.EndsWith(Path.Combine("GameData", "arcade"), screenScraper);
+        Assert.EndsWith(Path.Combine("GameData", "arcade", "Extras", "LaunchBox"), launchBox);
+        Assert.Equal(Path.Combine(platform, "gamelist.xml"),
             AppPaths.GetGamelistPath("arcade", "ScreenScraper"));
         Assert.Equal(Path.Combine(launchBox, "gamelist.xml"),
             AppPaths.GetGamelistPath("arcade", "LaunchBox"));
@@ -23,27 +23,69 @@ public sealed class AppPathsTests
 
     [Theory]
     [InlineData("image", "covers")]
-    [InlineData("cover", "covers")]
     [InlineData("box3d", "3dboxes")]
     [InlineData("physicalmedia", "physicalmedia")]
+    [InlineData("steamgrid", "Extras/ScreenScraper/steamgrid")]
+    [InlineData("wheel-carbon", "Extras/ScreenScraper/wheel-carbon")]
+    [InlineData("wheel-steel", "Extras/ScreenScraper/wheel-steel")]
+    [InlineData("support-texture", "Extras/ScreenScraper/support-texture")]
+    [InlineData("bezel-16-9", "Extras/ScreenScraper/bezel")]
     [InlineData("miximage", "miximages")]
     [InlineData("screenshot", "screenshots")]
     [InlineData("titlescreen", "titlescreens")]
-    [InlineData("marquee", "marquees")]
-    [InlineData("bezel-16-9", "bezels")]
+    [InlineData("wheel", "marquees")]
     [InlineData("video", "videos")]
     [InlineData("manual", "manuals")]
     public void GetMediaDirectory_UsesCanonicalCategoryAndRomSubdirectory(string key, string expectedFolder)
     {
-        var actual = AppPaths.GetMediaDirectory("arcade", "ScreenScraper", key, "cps1");
+        var actual = AppPaths.GetMediaDirectory("arcade", key == "miximage" ? "ScreenScraper" : "ScreenScraper", key, "cps1");
 
-        Assert.EndsWith(Path.Combine("GameData", "arcade", "ScreenScraper", expectedFolder, "cps1"), actual);
+        Assert.EndsWith(Path.Combine("GameData", "arcade", expectedFolder.Replace("/", Path.DirectorySeparatorChar.ToString()), "cps1"), actual);
+    }
+
+    [Theory]
+    [InlineData("TheGamesDB", "image", "Extras/TheGamesDB/images")]
+    [InlineData("TheGamesDB", "logo", "Extras/TheGamesDB/logos")]
+    [InlineData("TheGamesDB", "wheel", "Extras/TheGamesDB/wheels")]
+    [InlineData("TheGamesDB", "marquee", "Extras/TheGamesDB/marquees")]
+    [InlineData("TheGamesDB", "banner", "Extras/TheGamesDB/banners")]
+    [InlineData("LaunchBox", "box3d", "Extras/LaunchBox/3dboxes")]
+    [InlineData("LaunchBox", "miximage", "miximages")]
+    [InlineData("LaunchBox", "physicalmedia", "Extras/LaunchBox/physicalmedia")]
+    [InlineData("LaunchBox", "screenshot", "Extras/LaunchBox/screenshots")]
+    [InlineData("LaunchBox", "titlescreen", "Extras/LaunchBox/titlescreens")]
+    [InlineData("LaunchBox", "wheel", "Extras/LaunchBox/logos")]
+    [InlineData("ArcadeDB", "decal", "Extras/ArcadeDB/decals")]
+    [InlineData("ArcadeDB", "video", "Extras/ArcadeDB/videos")]
+    [InlineData("ArcadeDB", "manual", "Extras/ArcadeDB/manuals")]
+    [InlineData("SteamGridDB", "steamgrid", "Extras/SteamGridDB/grids")]
+    [InlineData("SteamGridDB", "icon", "Extras/SteamGridDB/icons")]
+    [InlineData("SteamGridDB", "fanart", "Extras/SteamGridDB/heroes")]
+    [InlineData("Steam", "image", "Extras/Steam/images")]
+    [InlineData("GOG", "screenshot", "Extras/GOG/screenshots")]
+    [InlineData("GameTDB", "image", "Extras/GameTDB/images")]
+    public void GetMediaDirectory_UsesProviderSpecificCategoryDirectory(
+        string provider, string key, string expectedFolder)
+    {
+        var actual = AppPaths.GetMediaDirectory("arcade", provider, key, "cps1");
+
+        Assert.EndsWith(
+            Path.Combine("GameData", "arcade", expectedFolder.Replace("/", Path.DirectorySeparatorChar.ToString()), "cps1"),
+            actual);
+    }
+
+    [Fact]
+    public void GetMediaSubdirectory_RejectsCategoriesNotDefinedForProvider()
+    {
+        Assert.Throws<ArgumentException>(() => AppPaths.GetMediaSubdirectory("overlay", "ScreenScraper"));
+        Assert.Throws<ArgumentException>(() => AppPaths.GetMediaSubdirectory("flyer", "ScreenScraper"));
+        Assert.Throws<ArgumentException>(() => AppPaths.GetMediaSubdirectory("icon", "ArcadeDB"));
     }
 
     [Fact]
     public void AppendRomRelativeDirectory_NormalizesWindowsAndUnixSeparators()
     {
-        var baseDirectory = Path.Combine(Path.GetTempPath(), "GMM", "GameData", "arcade", "ScreenScraper", "covers");
+        var baseDirectory = Path.Combine(Path.GetTempPath(), "GMM", "GameData", "arcade", "covers");
 
         var windowsStyle = AppPaths.AppendRomRelativeDirectory(baseDirectory, @"cps1\GameB");
         var unixStyle = AppPaths.AppendRomRelativeDirectory(baseDirectory, "cps1/GameB");

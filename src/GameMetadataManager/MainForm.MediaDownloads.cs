@@ -122,9 +122,9 @@ public sealed partial class MainForm
                         try
                         {
                             token.ThrowIfCancellationRequested();
-                            var platformFolder = Path.Combine(settings.OutputFolder, GetGameDataFolderName(GetScrapePlatformId(game)), "ScreenScraper");
+                            var platformFolder = Path.Combine(settings.OutputFolder, GetGameDataFolderName(GetScrapePlatformId(game)));
                             var mediaFolder = AppPaths.AppendRomRelativeDirectory(
-                                Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key)),
+                                Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key, "ScreenScraper")),
                                 GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder));
                             Directory.CreateDirectory(mediaFolder);
                             var existingPath = game.Media.TryGetValue(media.Key, out var savedPath)
@@ -279,7 +279,7 @@ public sealed partial class MainForm
                 await _settingsStore.SaveAsync(settings);
             }
 
-            var platformFolder = Path.Combine(settings.OutputFolder, GetGameDataFolderName(GetScrapePlatformId(game)), "ScreenScraper");
+            var platformFolder = Path.Combine(settings.OutputFolder, GetGameDataFolderName(GetScrapePlatformId(game)));
             Directory.CreateDirectory(platformFolder);
             var fileBaseName = Path.GetFileNameWithoutExtension(
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
@@ -292,7 +292,7 @@ public sealed partial class MainForm
                 completed++;
                 _statusLabel.Text = UiText.Format("MainForm_Message_123", completed, selectedMedia.Count, media.Key);
                 var mediaFolder = AppPaths.AppendRomRelativeDirectory(
-                    Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key)),
+                    Path.Combine(platformFolder, AppPaths.GetMediaSubdirectory(media.Key, "ScreenScraper")),
                     GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder));
                 Directory.CreateDirectory(mediaFolder);
                 var existingMediaPath = game.Media.TryGetValue(media.Key, out var savedMediaPath)

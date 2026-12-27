@@ -23,6 +23,76 @@ public sealed class RomLibraryScanServiceTests
     }
 
     [Fact]
+    public async Task ScanAsync_DoesNotTreatPngArtworkAsRomForOtherPlatforms()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.nes");
+        WriteFile(temp.Path, "cover.png");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "FC", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal(new[] { "Game.nes" }, result.Games.Select(game => game.FileName));
+    }
+
+    [Fact]
+    public async Task ScanAsync_KeepsPico8PngCartridgesWhenPico8IsSelected()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Cartridge.png");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "pico8", "", temp.Path, "TestProvider", "Unrecognized");
+
+        var game = Assert.Single(result.Games);
+        Assert.Equal("Cartridge.png", game.FileName);
+        Assert.Equal("pico8", game.PlatformId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_KeepsTic80PngCartridgesWhenTic80IsSelected()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Cartridge.png");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "tic80", "", temp.Path, "TestProvider", "Unrecognized");
+
+        var game = Assert.Single(result.Games);
+        Assert.Equal("Cartridge.png", game.FileName);
+        Assert.Equal("tic80", game.PlatformId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ExplicitPlatformSelectionOverridesPreviousPico8Selection()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.nes");
+        WriteFile(temp.Path, "cover.png");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "FC", "pico8", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal(new[] { "Game.nes" }, result.Games.Select(game => game.FileName));
+    }
+
+    [Fact]
+    public async Task ScanAsync_KeepsPico8PngCartridgesWhenFolderIdentifiesPico8()
+    {
+        using var temp = new TemporaryDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "pico8")).FullName;
+        WriteFile(folder, "Cartridge.png");
+        WriteFile(folder, Path.Combine("images", "cover.png"));
+
+        var result = await CreateService().ScanAsync(
+            folder, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
+
+        var game = Assert.Single(result.Games);
+        Assert.Equal("Cartridge.png", game.FileName);
+        Assert.All(result.Games, game => Assert.Equal("pico8", game.PlatformId));
+    }
+
+    [Fact]
     public async Task ScanAsync_UsesArcadeCollectionForEveryRomInArcadeSubfolder()
     {
         using var temp = new TemporaryDirectory();

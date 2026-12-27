@@ -48,7 +48,7 @@ public sealed partial class MainForm
                 {
                     _romFilesList.Items.Clear();
                     foreach (var game in GamelistWorkspaceService.GetGamesInDisplayOrder(_games, _romRootFolder))
-                        _romFilesList.Items.Add(new ListViewItem(GamelistWorkspaceService.GetGameRomDisplayPath(game, _romRootFolder)) { Tag = game, Checked = true });
+                        _romFilesList.Items.Add(CreateRomFileListItem(game));
                 }
                 finally { _romFilesList.EndUpdate(); }
 
@@ -69,6 +69,8 @@ public sealed partial class MainForm
             Log(UiText.Format("MainForm_Message_006", platformId, targetPath));
             _statusLabel.Text = UiText.Format("MainForm_Message_007", platformId);
         }
+
+        await RefreshMainMetadataWarningsAsync(platformId);
 
         var settings = await _settingsStore.LoadAsync();
         settings.LastPlatformId = platformId;
@@ -147,6 +149,8 @@ public sealed partial class MainForm
                 game.ScreenScraperSystemId = "";
             }
         }
+
+        await RefreshMainMetadataWarningsAsync(selected.Id);
 
         var settings = await _settingsStore.LoadAsync();
         settings.LastPlatformId = selected.Id;

@@ -12,13 +12,13 @@
 | 项目 | 当前状态 |
 |---|---|
 | 最新稳定版本 | v1.4.0，已正式发布 |
-| 当前开发版本 | v1.5.0，规划中 |
+| 当前开发版本 | v1.5.0，来源媒体目录映射与“更新到主媒体”已实现，继续开发其余主资料功能 |
 | v1.4.0 核心目标 | Miximages |
 | GMM 2.0 | 多游戏前端 / 系统支持，长期规划，暂不提前开发 |
 | 当前默认前端 | ES-DE |
 | 自动化测试 | 已集成到解决方案和 Windows CI |
 
-本状态快照以 2026-12-26 的 GitHub 主分支、发行记录、已合并 PR、自动化测试结果及用户实机验证反馈为依据。后续状态变化应同步更新本文件和相关专题文档。
+本状态快照以 2026-12-27 的 GitHub 主分支、发行记录、已合并 PR、自动化测试结果及用户实机验证反馈为依据。后续状态变化应同步更新本文件和相关专题文档。
 
 ### 2. v1.4.0 稳定版本
 
@@ -55,11 +55,35 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 
 详细规则见 [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md)。
 
-### 4. 已确认的地区版本优先级规则
+### 4. v1.5.0 — ScreenScraper 主资料体系与跨来源选择性融合
+
+**当前状态：来源媒体映射和“更新到主媒体”基础功能已实现；其余 v1.5.0 功能继续开发。**
+
+- ScreenScraper 成为每个平台的主资料源；其他来源仍独立保存，只允许用户显式选择媒体和简介融合。
+- 核查 ScreenScraper 全部媒体类型及其他来源特色媒体，制定统一类型映射和主媒体目录。
+- ScreenScraper 的 `gamelist.xml` 和媒体目录恢复到 `GameData/<platform>/` 根目录；其他来源目录布局不变。
+- 媒体展示区将 ScreenScraper 标记为“主媒体（ScreenScraper）”；其他来源媒体卡片增加“更新到主媒体”。
+- 资料编辑页增加“更新到主列表”，将当前简介写入主 XML 对应游戏的 `<desc>`。
+- ROM 列表仅在 ScreenScraper 未匹配且主列表无对应游戏资料时显示黄色缺失提示。
+
+来源媒体目录与主媒体映射已实现，详见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)：
+- ScreenScraper 保留 14 个媒体类别，Overlay 和 Flyer 已从 GMM 内部类别及 ScreenScraper 媒体定义中移除；ScreenScraper 媒体严格写入平台根目录的主目录，不建立来源子目录。
+- 其他来源在各自工作区使用独立目录名称；`SourceProviderCatalog` 为每个来源类别显式维护 `DirectoryName`、`MainMediaKey` 和必要的分类条件，目录名称不再用于猜测主类别。
+- `AppPaths`、媒体下载、媒体发现、预览和 Miximage 已统一使用来源目录映射。旧目录和旧类别别名不再兼容。
+- 不考虑 GMM v1.4.0 及以前版本的目录兼容或数据迁移。
+- 其他来源媒体卡片已加入“更新到主媒体”右键操作；`MainMediaUpdateService` 根据主类别映射异步复制文件，校验复制结果，同名替换、不同名补充，并保留来源原文件。无对应类别或需进一步分类的媒体不提供融合操作。
+- 资料编辑页已增加“更新到主列表”按钮：只更新主 `gamelist.xml` 中完整 ROM 路径精确匹配项的 `<desc>`，保留其他字段，更新前备份 XML；不使用同名文件模糊回退。
+- Windows Build #1984（run `52057042593`）通过 777 项自动化测试，0 失败；Line coverage 48.48%，Branch coverage 45.80%；主程序、Windows x64 发布、Launcher、ZIP、SHA-256 和安装包校验全部通过。PR #265 仍为 Draft / Open，未合并。
+
+**v1.5.0 后续工作：** ROM 列表主资料缺失提示；ScreenScraper 媒体类型与代表性游戏资源的在线核验。
+
+ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统条目中，`.png` 仅由 PICO-8 和 TIC-80 作为卡带格式使用；JPG/JPEG、GIF、BMP、WebP 等常见图片扩展名不属于 ROM。跨平台扫描已从全局扩展名集合排除 `.png`，仅在明确选择或识别到 PICO-8/TIC-80 平台目录时接纳，并保留 `images/` 等媒体目录排除规则；新增 ARRM 常见默认媒体目录 `downloaded_images`（不区分大小写）排除。ARRM 允许自定义媒体目录名称，因此不把任意子目录一律当作媒体目录。
+
+### 5. 已确认的地区版本优先级规则
 
 来源设置中的地区/版本优先级保持来源独立。新增“欧洲”选项，默认插入“美国”之后、“其他”之前。读取旧版设置时必须兼容，不得因新增地区选项而重置用户已有配置。
 
-### 5. 当前刮削工作流原则
+### 6. 当前刮削工作流原则
 
 - 正常批量或单个刮削全程不中断，不暂停等待用户人工选择。
 - 没有唯一可信自动匹配结果时跳过该游戏，不创建待处理任务，也不弹出人工候选窗口。
@@ -67,19 +91,19 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 旧的“两阶段刮削”方案已废弃，不得重新作为当前路线图或实现目标。
 - 不同资料来源的 metadata、media、translation 和 gamelist 保持独立。
 
-### 6. GMM 2.0 — 多前端支持
+### 7. GMM 2.0 — 多前端支持
 
 GMM 2.0 已确认为长期目标，但当前 v1.x 仍以 ES-DE 为目标，暂不提前启动多前端适配开发。
 
 规划中的首批目标为 ES-DE（持续兼容）、RetroBat、Batocera、RetroPie、Recalbox。后续再评估 LaunchBox、Pegasus、Daijisho 等。每个前端必须依据正式规范和实机验证，不得仅因支持 `gamelist.xml` 就宣称兼容。
 
-### 7. 自动化测试
+### 8. 自动化测试
 
 自动化测试项目位于 `tests/GameMetadataManager.Tests`，使用 xUnit，目标框架为 .NET 8 Windows，并纳入 `GameMetadataManager.sln`。Windows CI 在构建前执行本地化验证、自动化测试和覆盖率收集。
 
 测试运行方法、覆盖范围和手工验证边界见 [TESTING.md](TESTING.md)。
 
-### 8. 历史聊天的使用原则
+### 9. 历史聊天的使用原则
 
 GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”“推进两阶段刮削”“两段刮削机制”“MAME文件作用解释”“了解hfsdb”“SteamGridDB API申请”等专题聊天用于追溯需求来源和设计过程。
 
@@ -97,6 +121,7 @@ GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”
 ### Current snapshot
 
 - Stable release: v1.4.0, published.
+- v1.5.0 implementation: ScreenScraper is the main media workspace. `SourceProviderCatalog` now defines each provider category's own directory and explicit `MainMediaKey`; legacy v1.4.0-and-earlier media layout compatibility and migration are out of scope. The media-card `Update to Main Media` action copies mapped media asynchronously, verifies the copy, replaces same-named targets or adds new files, and preserves source files. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md).
 - v1.4.0 Miximages is complete and released.
 - GMM 2.0 multi-frontend support is a long-term goal; v1.x remains ES-DE-oriented.
 - Automated tests are part of the solution and Windows CI.

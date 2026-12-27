@@ -13,21 +13,30 @@ public static class AppPaths
     public static string GetPlatformDirectory(string platformId) =>
         Path.Combine(GameDataDirectory, SanitizeDirectoryName(platformId));
 
-    // Every metadata provider stores its gamelist and media in an isolated folder.
+    // ScreenScraper owns the platform-root gamelist. Other provider lists live beside their
+    // provider-specific media under Extras/{Provider}.
     public static string GetSourceDirectory(string platformId, string sourceName)
     {
         var platformDirectory = GetPlatformDirectory(platformId);
-        return Path.Combine(platformDirectory, SanitizeDirectoryName(sourceName));
+        return sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+            ? platformDirectory
+            : Path.Combine(platformDirectory, "Extras", SanitizeDirectoryName(sourceName));
     }
 
     public static string GetGamelistPath(string platformId, string sourceName = "ScreenScraper") =>
         Path.Combine(GetSourceDirectory(platformId, sourceName), "gamelist.xml");
 
     public static string GetMediaDirectory(string platformId, string sourceName, string mediaKey,
-        string? relativeRomDirectory = null) =>
-        AppendRomRelativeDirectory(
-            Path.Combine(GetSourceDirectory(platformId, sourceName), GetMediaSubdirectory(mediaKey)),
-            relativeRomDirectory);
+        string? relativeRomDirectory = null)
+    {
+        var subdirectory = GetMediaSubdirectory(mediaKey, sourceName);
+        // Miximages are generated only from main media and always belong to the platform root.
+        var mediaRoot = GetPlatformDirectory(platformId);
+        return AppendRomRelativeDirectory(Path.Combine(mediaRoot, subdirectory), relativeRomDirectory);
+    }
+
+    public static string GetProviderMediaRoot(string platformId, string providerName) =>
+        Path.Combine(GetPlatformDirectory(platformId), "Extras", SanitizeDirectoryName(providerName));
 
     public static string AppendRomRelativeDirectory(string mediaDirectory, string? relativeRomDirectory)
     {
@@ -71,22 +80,22 @@ public static class AppPaths
     }
 
     public static string GetMediaSubdirectory(string mediaKey) =>
-        mediaKey.ToLowerInvariant() switch
-        {
-            "image" or "cover" or "covers" => "covers",
-            "box3d" or "3dboxes" => "3dboxes",
-            "physicalmedia" => "physicalmedia",
-            "miximage" or "miximages" => "miximages",
-            "screenshot" or "screenshots" => "screenshots",
-            "titlescreen" or "titlescreens" => "titlescreens",
-            "wheel" or "wheels" => "wheels",
-            "marquee" or "marquees" => "marquees",
-            "fanart" => "fanart",
-            "bezel" or "bezel-4-3" or "bezel-16-9" => "bezels",
-            "video" or "videos" => "videos",
-            "manual" or "manuals" => "manuals",
-            _ => "media"
-        };
+        GetMediaSubdirectory(mediaKey, "ScreenScraper");
+
+    public static string GetMediaSubdirectory(string mediaKey, string sourceName)
+    {
+        if (string.Equals(mediaKey, "miximage", StringComparison.OrdinalIgnoreCase))
+            return "miximages";
+
+        var category = SourceProviderCatalog.FindCategory(sourceName, mediaKey);
+        if (category?.DirectoryName is not { Length: > 0 } directoryName)
+            throw new ArgumentException(
+                $"Media category '{mediaKey}' is not defined for provider '{sourceName}'.",
+                nameof(mediaKey));
+
+        return directoryName.Replace('/', Path.DirectorySeparatorChar)
+            .Replace('\\', Path.DirectorySeparatorChar);
+    }
 
     private static string ResolveRootDirectory()
     {

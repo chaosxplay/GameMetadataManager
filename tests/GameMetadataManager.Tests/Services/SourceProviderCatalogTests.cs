@@ -30,6 +30,121 @@ public sealed class SourceProviderCatalogTests
     }
 
     [Fact]
+    public void ScreenScraper_ExposesFourteenRetainedMediaTypes()
+    {
+        var categories = SourceProviderCatalog.Find("ScreenScraper")!.Categories
+            .Select(category => category.Key).Where(key => key != "metadata")
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.Equal(14, categories.Count);
+        var expected = new[]
+        {
+            "image", "box3d", "screenshot", "titlescreen", "fanart",
+            "wheel", "wheel-carbon", "wheel-steel", "steamgrid",
+            "bezel-16-9", "video", "manual", "physicalmedia", "support-texture"
+        }.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.True(expected.SetEquals(categories));
+        Assert.DoesNotContain("marquee", categories);
+    }
+
+    [Fact]
+    public void TheGamesDb_ExposesEveryMappedImageType()
+    {
+        var categories = SourceProviderCatalog.Find("TheGamesDB")!.Categories
+            .Select(category => category.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.Contains("image", categories);
+        Assert.Contains("screenshot", categories);
+        Assert.Contains("titlescreen", categories);
+        Assert.Contains("logo", categories);
+        Assert.Contains("wheel", categories);
+        Assert.Contains("marquee", categories);
+        Assert.Contains("banner", categories);
+        Assert.Contains("fanart", categories);
+    }
+
+    [Fact]
+    public void ArcadeDbAndSteamGridDb_ExposeSpecialMediaTypesSeparately()
+    {
+        Assert.Contains(SourceProviderCatalog.Find("ArcadeDB")!.Categories,
+            category => category.Key == "decal" && category.Label == "SourceCategory_Decal");
+        Assert.Contains(SourceProviderCatalog.Find("SteamGridDB")!.Categories,
+            category => category.Key == "steamgrid" && category.Label == "SourceCategory_Grid");
+        Assert.Contains(SourceProviderCatalog.Find("SteamGridDB")!.Categories,
+            category => category.Key == "icon" && category.Label == "SourceCategory_Icon");
+    }
+
+    [Theory]
+    [InlineData("TheGamesDB", "image", "image")]
+    [InlineData("TheGamesDB", "logo", "wheel")]
+    [InlineData("TheGamesDB", "wheel", "wheel")]
+    [InlineData("TheGamesDB", "marquee", null)]
+    [InlineData("TheGamesDB", "banner", null)]
+    [InlineData("LaunchBox", "box3d", "box3d")]
+    [InlineData("LaunchBox", "wheel", "wheel")]
+    [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
+    [InlineData("ArcadeDB", "decal", null)]
+    [InlineData("ArcadeDB", "fanart", null)]
+    [InlineData("SteamGridDB", "steamgrid", "steamgrid")]
+    [InlineData("SteamGridDB", "fanart", "fanart")]
+    [InlineData("SteamGridDB", "wheel", "wheel")]
+    [InlineData("SteamGridDB", "icon", null)]
+    [InlineData("Steam", "screenshot", "screenshot")]
+    [InlineData("GameTDB", "image", "image")]
+    public void GetMainMediaCategory_UsesExplicitSemanticMappings(
+        string provider, string sourceKey, string? expectedMainKey)
+    {
+        Assert.Equal(expectedMainKey,
+            SourceProviderCatalog.GetMainMediaCategory(provider, sourceKey));
+        Assert.Equal(expectedMainKey is not null,
+            SourceProviderCatalog.CanUpdateToMainMedia(provider, sourceKey));
+    }
+
+    [Fact]
+    public void EveryAvailableMediaCategoryHasAnExplicitDirectoryAndValidMainMapping()
+    {
+        var mainKeys = SourceProviderCatalog.Find("ScreenScraper")!.Categories
+            .Where(category => category.MainMediaKey is not null)
+            .Select(category => category.Key)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var provider in SourceProviderCatalog.Available)
+        foreach (var category in provider.Categories.Where(category => category.Key != "metadata"))
+        {
+            Assert.False(string.IsNullOrWhiteSpace(category.DirectoryName));
+            if (category.MainMediaKey is not null)
+                Assert.Contains(category.MainMediaKey, mainKeys);
+            if (category.RequiresMediaClassification)
+                Assert.Null(category.MainMediaKey);
+        }
+    }
+
+    [Fact]
+    public void SourceDirectoriesAndMainMediaCategoriesAreIndependent()
+    {
+        var logo = SourceProviderCatalog.FindCategory("LaunchBox", "wheel")!;
+        Assert.Equal("Extras/LaunchBox/logos", logo.DirectoryName);
+        Assert.Equal("wheel", logo.MainMediaKey);
+
+        var grid = SourceProviderCatalog.FindCategory("SteamGridDB", "steamgrid")!;
+        Assert.Equal("Extras/SteamGridDB/grids", grid.DirectoryName);
+        Assert.Equal("steamgrid", grid.MainMediaKey);
+    }
+
+    [Theory]
+    [InlineData("ScreenScraper", "Extras/ScreenScraper/wheel-carbon/Game.png", "wheel-carbon")]
+    [InlineData("LaunchBox", "Extras/LaunchBox/logos/cps1/Game.png", "wheel")]
+    [InlineData("SteamGridDB", "Extras/SteamGridDB/heroes/Game.png", "fanart")]
+    [InlineData("ArcadeDB", "Extras/ArcadeDB/decals/Game.png", "decal")]
+    public void FindCategoryByRelativeDirectory_ResolvesCurrentProviderFolders(
+        string provider, string relativeDirectory, string expectedKey)
+    {
+        Assert.Equal(expectedKey,
+            SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relativeDirectory)?.Key);
+    }
+
+    [Fact]
     public void All_ContainsUniqueProviderNamesAndCategoryKeys()
     {
         Assert.Equal(

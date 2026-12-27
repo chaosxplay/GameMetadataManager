@@ -367,7 +367,7 @@ gamelist-YYYYMMDDHHMMSSbackup.xml
 
 媒体保存在当前资料来源目录下，并按规范化类别分目录。媒体文件使用 ROM 基本文件名；一般媒体类别不会附加 `-image`、`-marquee`、`-video` 或 `-titlescreen` 等类别后缀。
 
-Bezel 资源会以 `-bezel-4-3` 和 `-bezel-16-9` 区分宽高比。每个来源只能使用其目录与实现实际支持的媒体类别；ArcadeDB 不提供 Bezel 类别。
+Bezel 变体如需并存，应使用稳定的类型后缀区分，避免同名覆盖。每个来源只能使用其目录与实现实际支持的媒体类别；ArcadeDB 不提供 Bezel 类别。
 
 媒体下载逻辑只检查当前资料来源目录中的既有文件。ScreenScraper 根据选定媒体定义及响应标记下载；其他来源使用其返回的 URL 下载。临时下载文件仅用于写入安全，不是持久化资源缓存。
 
@@ -893,7 +893,7 @@ Gamelist replacement uses a same-directory temporary file, creates a backup of t
 
 Media is stored under the active provider directory and a normalized category folder. The ROM basename is used as the media filename; ordinary media categories do not append category suffixes such as -image, -marquee, -video or -titlescreen.
 
-Bezel assets preserve aspect-ratio distinction using -bezel-4-3 and -bezel-16-9 naming. A provider only exposes media categories that its catalogue and implementation support. ArcadeDB does not expose a Bezel category.
+When multiple Bezel variants are retained, stable type suffixes distinguish them and prevent filename collisions. A provider only exposes media categories that its catalogue and implementation support. ArcadeDB does not expose a Bezel category.
 
 Media download logic checks for an existing file only inside the active provider's media directory. ScreenScraper downloads use selected media definitions and response markers; external provider downloads use URLs returned by that provider. Temporary download files are transaction-safety artifacts, not a persistent resource cache.
 

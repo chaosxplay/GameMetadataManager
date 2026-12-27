@@ -222,10 +222,10 @@ Content-Type：{1}
   <data name="SourceCategory_Image" xml:space="preserve"><value>游戏封面</value></data>
   <data name="SourceCategory_Screenshot" xml:space="preserve"><value>游戏截图</value></data>
   <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>标题画面</value></data>
-  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel 标志</value></data>
-  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee 标志</value></data>
+  <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel 標誌</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee 橫幅</value></data>
   <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan Art 背景图</value></data>
-  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Bezel 模拟器边框</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>16:9 Bezel 模擬器邊框</value></data>
   <data name="SourceCategory_Video" xml:space="preserve"><value>游戏预览视频</value></data>
   <data name="SourceCategory_Manual" xml:space="preserve"><value>游戏手册</value></data>
   <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo 标志</value></data>
@@ -237,7 +237,12 @@ Content-Type：{1}
   <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero 背景图</value></data>
   <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon 图标</value></data>
   <data name="SourceCategory_Box3D" xml:space="preserve"><value>3D 遊戲盒</value></data>
-  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>實體卡帶／光碟圖</value></data>
+  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>實體卡帶／光碟圖片</value></data>
+  <data name="SourceCategory_Support2D" xml:space="preserve"><value>遊戲載體平面圖</value></data>
+  <data name="SourceCategory_PhysicalMediaTexture" xml:space="preserve"><value>遊戲載體紋理圖</value></data>
+  <data name="SourceCategory_SteamGrid" xml:space="preserve"><value>Steam Grid 圖片</value></data>
+  <data name="SourceCategory_WheelCarbon" xml:space="preserve"><value>Carbon Wheel 標誌</value></data>
+  <data name="SourceCategory_WheelSteel" xml:space="preserve"><value>Steel Wheel 標誌</value></data>
   <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>覆盖众多复古游戏平台，优先通过 ROM 哈希识别游戏；提供文字资料及多种游戏媒体。</value></data>
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。</value></data>
   <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>大型社区游戏资料库，覆盖家用机、掌机和 PC 游戏；下载官方 XML 资料包并在本机建立索引后进行匹配。</value></data>
@@ -1565,6 +1570,22 @@ Content-Type：{1}
   <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>缺少遊戲截圖，未產生 Miximage：{0}</value></data>
   <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage 產生失敗：{0}（{1}）</value></data>
   <data name="Miximage_DisplayName" xml:space="preserve"><value>Miximage</value></data>
+  <data name="MediaPreview_UpdateToMainMedia" xml:space="preserve"><value>更新至主媒體</value></data>
+  <data name="MediaPreview_MainMediaScreenScraper" xml:space="preserve"><value>主媒體（ScreenScraper）</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>更新主媒體</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>已將媒體更新至主媒體：{0}</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>更新至主媒體失敗</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo" xml:space="preserve"><value>更新至主資料</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Title" xml:space="preserve"><value>更新主資料</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Success" xml:space="preserve"><value>已將遊戲基本資料更新至主列表</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_AlreadyCurrent" xml:space="preserve"><value>主列表中的遊戲基本資料已是最新內容</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Failed" xml:space="preserve"><value>更新遊戲基本資料失敗</value></data>
+  <data name="MetadataEditor_UpdateToMainList" xml:space="preserve"><value>更新至主列表</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Success" xml:space="preserve"><value>已將目前簡介更新至主列表。</value></data>
+  <data name="MetadataEditor_UpdateToMainList_AlreadyCurrent" xml:space="preserve"><value>主列表中的簡介已經是最新內容。</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Failed" xml:space="preserve"><value>更新至主列表失敗</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Title" xml:space="preserve"><value>更新主列表</value></data>
+  <data name="RomList_MainMetadataMissing" xml:space="preserve"><value>主資料來源（ScreenScraper）尚無此遊戲的基本資料</value></data>
   <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>目前正在執行遊戲資料刮削，請等待刮削完成後再產生 Miximage。</value></data>
   <data name="Miximage_Start" xml:space="preserve"><value>開始產生</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>無法判斷該遊戲所屬的平台或 ROM 檔名。</value></data>

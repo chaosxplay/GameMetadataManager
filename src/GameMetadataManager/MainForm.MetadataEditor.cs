@@ -1,4 +1,5 @@
 using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
 
 namespace GameMetadataManager;
 
@@ -149,12 +150,42 @@ public sealed partial class MainForm
                     await Task.CompletedTask;
                 });
                 searchButton.AutoSize = false;
-                searchButton.Size = new Size(130, 54);
-                searchButton.Dock = DockStyle.None;
-                searchButton.Anchor = AnchorStyles.Right;
-                searchButton.Margin = new Padding(6, 0, 0, 0);
+                searchButton.Size = new Size(130, 48);
+                searchButton.Margin = new Padding(0, 2, 0, 2);
+                var updateMainListButton = CreateActionButton(
+                    UiText.Get("MetadataEditor_UpdateToMainList"),
+                    UpdateDescriptionToMainListAsync);
+                updateMainListButton.AutoSize = false;
+                updateMainListButton.Size = new Size(130, 48);
+                updateMainListButton.Margin = new Padding(0, 2, 0, 2);
+
+                var descriptionActions = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    ColumnCount = 1,
+                    RowCount = 3,
+                    Margin = new Padding(6, 0, 0, 0),
+                    Padding = Padding.Empty
+                };
+                descriptionActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                descriptionActions.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+                descriptionActions.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
+                descriptionActions.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+
+                var centeredButtons = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    FlowDirection = FlowDirection.TopDown,
+                    WrapContents = false,
+                    AutoSize = false,
+                    Margin = Padding.Empty,
+                    Padding = Padding.Empty
+                };
+                centeredButtons.Controls.Add(searchButton);
+                centeredButtons.Controls.Add(updateMainListButton);
+                descriptionActions.Controls.Add(centeredButtons, 0, 1);
                 descriptionRow.Controls.Add(input, 0, 0);
-                descriptionRow.Controls.Add(searchButton, 1, 0);
+                descriptionRow.Controls.Add(descriptionActions, 1, 0);
                 editor.Controls.Add(descriptionRow, 1, i);
             }
             else if (field.Property is nameof(GameMetadata.Developer)
@@ -184,6 +215,35 @@ public sealed partial class MainForm
         _metadataEditor.Controls.Add(editor);
     }
     
+    private async Task UpdateDescriptionToMainListAsync()
+    {
+        var game = _displayedMetadataGame;
+        if (game is null) return;
+
+        try
+        {
+            var platformFolder = GetGameDataFolderName(GetScrapePlatformId(game));
+            var mainGamelistPath = Path.Combine(
+                AppPaths.GetPlatformDirectory(platformFolder), "gamelist.xml");
+            var updated = await _xmlStore.UpdateDescriptionAsync(
+                mainGamelistPath, game, _romRootFolder);
+            await RefreshMainMetadataWarningsAsync(GetScrapePlatformId(game));
+            var message = UiText.Get(updated
+                ? "MetadataEditor_UpdateToMainList_Success"
+                : "MetadataEditor_UpdateToMainList_AlreadyCurrent");
+            Log(message + " " + mainGamelistPath);
+            _statusLabel.Text = message;
+            ShowMessage(this, message, UiText.Get("MetadataEditor_UpdateToMainList_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            var title = UiText.Get("MetadataEditor_UpdateToMainList_Failed");
+            Log(title + ": " + ex.Message);
+            ShowMessage(this, ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
     private void ShowSelectedGame()
     {
         if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game)

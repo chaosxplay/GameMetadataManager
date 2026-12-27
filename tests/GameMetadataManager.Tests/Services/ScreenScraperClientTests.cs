@@ -401,12 +401,75 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
-    public void MediaDefinitions_IncludeMiximageAssets()
+    public void MediaDefinitions_IncludeAllRetainedApiTypesAndExcludeUnsupportedTypes()
     {
-        Assert.Contains(ScreenScraperMediaDefinition.All,
-            item => item.Key == "box3d" && item.ApiName == "box-3D");
-        Assert.Contains(ScreenScraperMediaDefinition.All,
-            item => item.Key == "physicalmedia" && item.ApiName == "support-2D");
+        var expected = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["image"] = "box-2D",
+            ["box3d"] = "box-3D",
+            ["screenshot"] = "ss",
+            ["titlescreen"] = "sstitle",
+            ["fanart"] = "fanart",
+            ["wheel"] = "wheel",
+            ["wheel-carbon"] = "wheel-carbon",
+            ["wheel-steel"] = "wheel-steel",
+            ["steamgrid"] = "steamgrid",
+            ["bezel-16-9"] = "bezel-16-9",
+            ["video"] = "video",
+            ["manual"] = "manuel",
+            ["physicalmedia"] = "support-2D",
+            ["support-texture"] = "support-texture"
+        };
+
+        Assert.Equal(expected.Count, ScreenScraperMediaDefinition.All.Count);
+        Assert.DoesNotContain(ScreenScraperMediaDefinition.All, item => item.Key == "marquee");
+        foreach (var (key, apiName) in expected)
+            Assert.Contains(ScreenScraperMediaDefinition.All,
+                item => item.Key == key && item.ApiName == apiName);
+
+        var excluded = new[]
+        {
+            "box-2D-side", "box-2D-back", "box-texture", "sstable", "ssfronton1-1",
+            "ssfronton4-3", "ssfronton16-9", "ssdmd", "sstopper", "maps", "figurine",
+            "screenmarquee", "bezel-4-3", "bezel-4-3-v", "bezel-4-3-cocktail",
+            "bezel-16-9-v", "bezel-16-9-cocktail", "video-normalized", "videotable",
+            "videotable4k", "videofronton16-9", "videofronton4-3", "videodmd",
+            "videotopper", "support-scan", "box-scan", "themehs", "themehb"
+        };
+        Assert.DoesNotContain(ScreenScraperMediaDefinition.All,
+            item => excluded.Contains(item.ApiName, StringComparer.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("wheel-carbon", "wheel-carbon")]
+    [InlineData("wheel-steel", "wheel-steel")]
+    [InlineData("bezel-16-9", "bezel-16-9")]
+    public async Task DownloadMediaAsync_UsesRomBasenameWithoutMediaTypeSuffix(string mediaKey, string apiType)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
+        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3 };
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(png)
+            }));
+
+        try
+        {
+            var result = await client.DownloadMediaAsync(
+                ScreenScraperMediaDefinition.All.Single(item => item.Key == mediaKey),
+                directory,
+                "Metal Slug",
+                [new ScreenScraperMediaAsset(apiType, "https://cdn.example/media", "US", "en", "png")]);
+
+            Assert.True(result.Downloaded);
+            Assert.Equal("Metal Slug.png", Path.GetFileName(result.FilePath));
+            Assert.Equal(png, await File.ReadAllBytesAsync(result.FilePath));
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]
@@ -437,6 +500,31 @@ public sealed class ScreenScraperClientTests
         {
             if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task DownloadMediaAsync_DoesNotUseUnconfiguredMediaTypeAsBoxArtFallback()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
+        var requestCount = 0;
+        using var client = CreateClient((_, _) =>
+        {
+            requestCount++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent([1, 2, 3])
+            });
+        });
+
+        var result = await client.DownloadMediaAsync(
+            ScreenScraperMediaDefinition.All.Single(item => item.Key == "image"),
+            directory,
+            "Metal Slug",
+            [new ScreenScraperMediaAsset("unsupported-promo", "https://cdn.example/promo.jpg", "US", "en", "jpg")]);
+
+        Assert.False(result.Downloaded);
+        Assert.Equal(0, requestCount);
+        Assert.False(Directory.Exists(directory));
     }
 
     [Fact]

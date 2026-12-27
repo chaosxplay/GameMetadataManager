@@ -65,8 +65,7 @@ public sealed record MiximageOptions
 }
 
 /// <summary>
-/// Paths for assets belonging to one game and one metadata provider.
-/// All paths must come from the same provider workspace.
+/// Paths for assets belonging to one game. Inputs are resolved only from the main media workspace.
 /// </summary>
 public sealed record MiximageAssets(
     string? ScreenshotPath,
@@ -81,8 +80,8 @@ public sealed record MiximageGenerationResult(
     string Message);
 
 /// <summary>
-/// Creates ES-DE-style composite artwork from already downloaded local media.
-/// It deliberately performs no network requests and never mixes providers.
+/// Creates ES-DE-style composite artwork using only main-directory media.
+/// It performs no network requests and never reads provider-specific Extras media.
 /// </summary>
 public sealed class MiximageGeneratorService
 {
@@ -90,21 +89,22 @@ public sealed class MiximageGeneratorService
 
     public async Task<MiximageGenerationResult> GenerateForGameAsync(
         string platformId,
-        string provider,
         string romFileName,
         string? romRelativeDirectory,
         MiximageOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         options ??= new MiximageOptions();
-        var sourceDirectory = AppPaths.GetSourceDirectory(platformId, provider);
-        var screenshot = FindAsset(sourceDirectory, "screenshot", romFileName, romRelativeDirectory);
-        var wheel = FindAsset(sourceDirectory, "wheel", romFileName, romRelativeDirectory);
-        var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory);
-        var cover = FindAsset(sourceDirectory, "image", romFileName, romRelativeDirectory);
-        var physicalMedia = FindAsset(sourceDirectory, "physicalmedia", romFileName, romRelativeDirectory);
+        var sourceDirectory = AppPaths.GetPlatformDirectory(platformId);
+        const string mainProvider = "ScreenScraper";
+        var screenshot = FindAsset(sourceDirectory, "screenshot", romFileName, romRelativeDirectory, mainProvider);
+        var wheel = FindAsset(sourceDirectory, "wheel", romFileName, romRelativeDirectory, mainProvider);
+        var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory, mainProvider);
+        var cover = FindAsset(sourceDirectory, "image", romFileName, romRelativeDirectory, mainProvider);
+        var physicalMedia = FindAsset(sourceDirectory, "physicalmedia", romFileName, romRelativeDirectory, mainProvider);
+        // Only the main ScreenScraper media workspace may supply Miximage assets.
         var outputDirectory = AppPaths.GetMediaDirectory(
-            platformId, provider, "miximage", romRelativeDirectory);
+            platformId, mainProvider, "miximage", romRelativeDirectory);
         var outputPath = Path.Combine(outputDirectory,
             Path.GetFileNameWithoutExtension(romFileName) + ".png");
 
@@ -131,19 +131,18 @@ public sealed class MiximageGeneratorService
         string sourceDirectory,
         string mediaKey,
         string romFileName,
-        string? romRelativeDirectory)
+        string? romRelativeDirectory,
+        string? provider = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(romFileName);
 
-        var categories = mediaKey.Equals("image", StringComparison.OrdinalIgnoreCase)
-            ? new[] { "image", "cover" }
-            : new[] { mediaKey };
+        var categories = new[] { mediaKey };
         var baseName = Path.GetFileNameWithoutExtension(romFileName);
         foreach (var category in categories)
         {
             var directory = AppPaths.AppendRomRelativeDirectory(
-                Path.Combine(sourceDirectory, AppPaths.GetMediaSubdirectory(category)), romRelativeDirectory);
+                Path.Combine(sourceDirectory, AppPaths.GetMediaSubdirectory(category, provider ?? "ScreenScraper")), romRelativeDirectory);
             if (!Directory.Exists(directory)) continue;
 
             foreach (var extension in ImageExtensions)

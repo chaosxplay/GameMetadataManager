@@ -75,6 +75,7 @@ public sealed partial class MainForm
             _lastPlatformSelectionIndex = _platformBox.SelectedIndex;
             await ApplySelectedPlatformToGamesAsync();
             RefreshScrapeProviderChoices();
+            UpdateMiximageButtonAvailability();
         };
         _localizationPlatformBox.Items.AddRange(PlatformListCatalog.Create(
             UiText.Get, UiText.Get("Platform_AutoDetectOrChoose")).Cast<object>().ToArray());
@@ -274,6 +275,8 @@ public sealed partial class MainForm
 
         var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"),
             async () => await OpenMiximageGeneratorAsync());
+        _generateMiximageButton = miximageButton;
+        UpdateMiximageButtonAvailability();
         _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
         {
             _miximageGenerationCts?.Cancel();
@@ -825,6 +828,7 @@ public sealed partial class MainForm
         };
         _scrapeProviderBox.SelectedIndexChanged += async (_, _) =>
         {
+            UpdateMiximageButtonAvailability();
             if (_isSwitchingScrapeProvider) return;
             if (string.IsNullOrWhiteSpace(_currentFolder) || _games.Count == 0 ||
                 !PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))

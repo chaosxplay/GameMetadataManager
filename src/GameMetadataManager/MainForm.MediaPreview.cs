@@ -44,16 +44,18 @@ public sealed partial class MainForm
 
             foreach (var provider in providerNames)
             {
-                AddScrapePreviewHeader(provider);
+                AddScrapePreviewHeader(provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+                    ? UiText.Get("MediaPreview_MainMediaScreenScraper")
+                    : provider);
                 if (metadataEntries.TryGetValue(provider, out var gameInfo))
-                    AddScrapeTextCard(UiText.Get("ScrapePreview_BasicInfo"), gameInfo);
+                    AddScrapeTextCard(UiText.Get("ScrapePreview_BasicInfo"), gameInfo, provider, game);
 
                 foreach (var item in entries.Where(item =>
                     item.Provider.Equals(provider, StringComparison.OrdinalIgnoreCase))
                     .OrderBy(item => item.Key.Equals("manual", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("game_manual", StringComparison.OrdinalIgnoreCase) ? 0 :
                         item.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
                     .ThenBy(item => item.Key, StringComparer.OrdinalIgnoreCase))
-                    AddScrapeMediaCard(item.Key, item.Path);
+                    AddScrapeMediaCard(item.Key, item.Path, provider, game);
             }
 
             if (entries.Count == 0 && metadataEntries.Count == 0)
@@ -179,7 +181,7 @@ public sealed partial class MainForm
         return new Bitmap(source);
     }
 
-    private void AddScrapeTextCard(string title, string content)
+    private void AddScrapeTextCard(string title, string content, string provider, GameMetadata game)
     {
         var tileBackColor = Color.FromArgb(211, 218, 228);
         var card = new Panel
@@ -205,10 +207,54 @@ public sealed partial class MainForm
         void Open(object? sender, EventArgs e) => ShowScrapeText(title, content);
         card.Click += Open; iconArea.Click += Open; gameIcon.Click += Open;
         caption.Click += Open;
-        card.Controls.Add(iconArea); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
+        card.Controls.Add(iconArea); card.Controls.Add(caption);
+        AttachMainGameInfoContextMenu(card, game, provider);
+        _scrapeResultsPanel.Controls.Add(card);
     }
 
-    private void AddScrapeMediaCard(string key, string path)
+    private void AttachMainGameInfoContextMenu(Control card, GameMetadata game, string provider)
+    {
+        if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var menu = new ContextMenuStrip();
+        var update = new ToolStripMenuItem(UiText.Get("MediaPreview_UpdateToMainGameInfo"));
+        update.Click += async (_, _) => await UpdateGameInfoToMainAsync(game, provider);
+        menu.Items.Add(update);
+
+        foreach (var control in EnumerateMediaCardControls(card))
+            control.ContextMenuStrip = menu;
+        card.Disposed += (_, _) => menu.Dispose();
+    }
+
+    private async Task UpdateGameInfoToMainAsync(GameMetadata game, string provider)
+    {
+        try
+        {
+            var platformFolder = GetGameDataFolderName(GetScrapePlatformId(game));
+            var mainGamelistPath = AppPaths.GetGamelistPath(platformFolder, "ScreenScraper");
+            var providerGamelistPath = AppPaths.GetGamelistPath(platformFolder, provider);
+            var updated = await _xmlStore.UpdateGameInfoFromProviderAsync(
+                mainGamelistPath, providerGamelistPath, game, _romRootFolder);
+            await RefreshMainMetadataWarningsAsync(GetScrapePlatformId(game));
+
+            var message = UiText.Get(updated
+                ? "MediaPreview_UpdateToMainGameInfo_Success"
+                : "MediaPreview_UpdateToMainGameInfo_AlreadyCurrent");
+            Log(message + " " + mainGamelistPath);
+            RefreshScrapeResultPreview(game);
+            ShowMessage(this, message, UiText.Get("MediaPreview_UpdateToMainGameInfo_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Get("MediaPreview_UpdateToMainGameInfo_Failed") + ": " + ex.Message);
+            ShowMessage(this, ex.Message, UiText.Get("MediaPreview_UpdateToMainGameInfo_Failed"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void AddScrapeMediaCard(string key, string path, string provider, GameMetadata game)
     {
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var video = ext is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm";
@@ -222,7 +268,7 @@ public sealed partial class MainForm
         var preview = new Panel { Dock = DockStyle.Fill, Padding = Padding.Empty, BackColor = tileBackColor };
         var caption = new Label
         {
-            Dock = DockStyle.Bottom, Height = 28, Text = GetMediaDisplayName(key),
+            Dock = DockStyle.Bottom, Height = 28, Text = GetMediaDisplayName(key, provider),
             TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true,
             BackColor = tileBackColor
         };
@@ -293,22 +339,70 @@ public sealed partial class MainForm
             open.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch (Exception ex) { ShowMessage(this, ex.Message, UiText.Get("Legacy_0446"), MessageBoxButtons.OK, MessageBoxIcon.Warning); } };
             preview.Controls.Add(open);
         }
-        card.Controls.Add(preview); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
+        card.Controls.Add(preview); card.Controls.Add(caption);
+        AttachMainMediaContextMenu(card, game, key, path, provider);
+        _scrapeResultsPanel.Controls.Add(card);
     }
 
-    private static string GetMediaDisplayName(string key) => UiText.Normalize(key.ToLowerInvariant() switch
+    private void AttachMainMediaContextMenu(Control card, GameMetadata game, string key, string path, string provider)
     {
-        "image" or "cover" => UiText.Get("Legacy_0172"),
-        "box3d" => UiText.Get("SourceCategory_Box3D"),
-        "physicalmedia" => UiText.Get("SourceCategory_PhysicalMedia"),
-        "miximage" => UiText.Get("Miximage_DisplayName"),
-        "screenshot" => UiText.Get("Legacy_0622"),
-        "titlescreen" or "title" => UiText.Get("Legacy_0623"), "wheel" or "logo" => UiText.Get("Legacy_0730"),
-        "fanart" or "background" => UiText.Get("Legacy_0447"), "video" or "mixvideo" => UiText.Get("Legacy_0448"),
-        "manual" or "game_manual" => UiText.Get("Legacy_0174"),
-        "bezel-4-3" => "Bezel（4:3）", "bezel-16-9" => "Bezel（16:9）", "bezel" => UiText.Get("Legacy_0732"),
-        "marquee" or "banner" => UiText.Get("Legacy_0449"), _ => key
-    });
+        if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) ||
+            !SourceProviderCatalog.CanUpdateToMainMedia(provider, key))
+            return;
+
+        var menu = new ContextMenuStrip();
+        var update = new ToolStripMenuItem(UiText.Get("MediaPreview_UpdateToMainMedia"));
+        update.Click += async (_, _) => await UpdateMediaToMainAsync(game, key, path, provider);
+        menu.Items.Add(update);
+
+        foreach (var control in EnumerateMediaCardControls(card))
+            control.ContextMenuStrip = menu;
+        card.Disposed += (_, _) => menu.Dispose();
+    }
+
+    private static IEnumerable<Control> EnumerateMediaCardControls(Control root)
+    {
+        yield return root;
+        foreach (Control child in root.Controls)
+        foreach (var descendant in EnumerateMediaCardControls(child))
+            yield return descendant;
+    }
+
+    private async Task UpdateMediaToMainAsync(GameMetadata game, string key, string path, string provider)
+    {
+        try
+        {
+            var result = await _mainMediaUpdateService.UpdateToMainMediaAsync(
+                GetGameDataFolderName(GetScrapePlatformId(game)),
+                provider,
+                key,
+                path,
+                GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder));
+
+            game.Media[result.MainMediaKey] = result.DestinationPath;
+            var message = UiText.Format("MediaPreview_UpdateToMainMedia_Success", result.DestinationPath);
+            Log(message);
+            RefreshScrapeResultPreview(game);
+            ShowMessage(this, message, UiText.Get("MediaPreview_UpdateToMainMedia_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Get("MediaPreview_UpdateToMainMedia_Failed") + ": " + ex.Message);
+            ShowMessage(this, ex.Message, UiText.Get("MediaPreview_UpdateToMainMedia_Failed"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private static string GetMediaDisplayName(string key, string provider)
+    {
+        if (key.Equals("miximage", StringComparison.OrdinalIgnoreCase))
+            return UiText.Get("Miximage_DisplayName");
+
+        return SourceProviderCatalog.FindCategory(provider, key) is { } category
+            ? UiText.Get(category.Label)
+            : key;
+    }
 
     private void ShowScrapeText(string title, string content)
     {

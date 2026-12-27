@@ -1078,9 +1078,9 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceCategory_Screenshot" xml:space="preserve"><value>Screenshots</value></data>
   <data name="SourceCategory_Titlescreen" xml:space="preserve"><value>Title screen</value></data>
   <data name="SourceCategory_Wheel" xml:space="preserve"><value>Wheel logo</value></data>
-  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee logo</value></data>
+  <data name="SourceCategory_Marquee" xml:space="preserve"><value>Marquee banner</value></data>
   <data name="SourceCategory_Fanart" xml:space="preserve"><value>Fan art background</value></data>
-  <data name="SourceCategory_Bezel" xml:space="preserve"><value>Emulator bezel</value></data>
+  <data name="SourceCategory_Bezel" xml:space="preserve"><value>16:9 emulator bezel</value></data>
   <data name="SourceCategory_Video" xml:space="preserve"><value>Game preview video</value></data>
   <data name="SourceCategory_Manual" xml:space="preserve"><value>Game manual</value></data>
   <data name="SourceCategory_Logo" xml:space="preserve"><value>Logo</value></data>
@@ -1092,7 +1092,12 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceCategory_Hero" xml:space="preserve"><value>Hero background</value></data>
   <data name="SourceCategory_Icon" xml:space="preserve"><value>Icon</value></data>
   <data name="SourceCategory_Box3D" xml:space="preserve"><value>3D box</value></data>
-  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>Physical media (cartridge / disc)</value></data>
+  <data name="SourceCategory_PhysicalMedia" xml:space="preserve"><value>Physical media artwork</value></data>
+  <data name="SourceCategory_Support2D" xml:space="preserve"><value>2D physical media image</value></data>
+  <data name="SourceCategory_PhysicalMediaTexture" xml:space="preserve"><value>Physical media texture</value></data>
+  <data name="SourceCategory_SteamGrid" xml:space="preserve"><value>Steam Grid artwork</value></data>
+  <data name="SourceCategory_WheelCarbon" xml:space="preserve"><value>Carbon Wheel logo</value></data>
+  <data name="SourceCategory_WheelSteel" xml:space="preserve"><value>Steel Wheel logo</value></data>
   <data name="SourceProvider_ScreenScraper" xml:space="preserve"><value>Covers a wide range of retro gaming platforms. Identifies games primarily by ROM hash and provides metadata and various media assets.</value></data>
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>A community-maintained multi-platform game database. Searches by game title and platform and provides basic metadata, covers, screenshots, and other common media.</value></data>
   <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>A large community game database covering consoles, handhelds, and PC games. Downloads the official XML data package and builds a local index for matching.</value></data>
@@ -1563,6 +1568,22 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>No gameplay screenshot; skipped Miximage for {0}</value></data>
   <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage generation failed for {0}: {1}</value></data>
   <data name="Miximage_DisplayName" xml:space="preserve"><value>Miximage</value></data>
+  <data name="MediaPreview_UpdateToMainMedia" xml:space="preserve"><value>Update to Main Media</value></data>
+  <data name="MediaPreview_MainMediaScreenScraper" xml:space="preserve"><value>Main Media (ScreenScraper)</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>Update Main Media</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>Media copied to main media: {0}</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>Failed to update main media</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo" xml:space="preserve"><value>Update to Main Metadata</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Title" xml:space="preserve"><value>Update Main Metadata</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Success" xml:space="preserve"><value>Game information was updated to the main gamelist.</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_AlreadyCurrent" xml:space="preserve"><value>The main gamelist already contains the latest game information.</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Failed" xml:space="preserve"><value>Failed to update game information.</value></data>
+  <data name="MetadataEditor_UpdateToMainList" xml:space="preserve"><value>Update to Main List</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Success" xml:space="preserve"><value>The current description was updated in the main list.</value></data>
+  <data name="MetadataEditor_UpdateToMainList_AlreadyCurrent" xml:space="preserve"><value>The main list already has this description.</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Failed" xml:space="preserve"><value>Failed to update main list</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Title" xml:space="preserve"><value>Update Main List</value></data>
+  <data name="RomList_MainMetadataMissing" xml:space="preserve"><value>No basic game metadata in the ScreenScraper main gamelist</value></data>
   <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>Game scraping is currently running. Wait for it to finish before generating Miximages.</value></data>
   <data name="Miximage_Start" xml:space="preserve"><value>Generate</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>Could not determine the game's platform or ROM filename.</value></data>

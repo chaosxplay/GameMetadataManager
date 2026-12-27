@@ -10,6 +10,7 @@ namespace GameMetadataManager;
 public sealed partial class MainForm : Form
 {
     private readonly MediaDownloadService _mediaDownloadService;
+    private readonly MainMediaUpdateService _mainMediaUpdateService = new();
     private readonly MiximageGeneratorService _miximageGeneratorService = new();
     private readonly MediaDiscoveryService _mediaDiscoveryService;
     private readonly GameInfoDiscoveryService _gameInfoDiscoveryService;
@@ -45,6 +46,7 @@ public sealed partial class MainForm : Form
     private bool _updatingMetadataEditor;
     private Button? _cancelTranslationButton;
     private Button? _cancelMiximageButton;
+    private Button? _generateMiximageButton;
     private CancellationTokenSource? _miximageGenerationCts;
     private string _currentFolder = "";
     private string _romRootFolder = "";
@@ -57,7 +59,7 @@ public sealed partial class MainForm : Form
     public MainForm()
     {
         AppPaths.EnsureDirectories();
-        _romLibraryScanService = new RomLibraryScanService(new RomScanner(), _xmlStore);
+        _romLibraryScanService = new RomLibraryScanService(new RomScanner(), _xmlStore, Log);
         _gamelistImportService = new GamelistImportService(_xmlStore);
         _platformWorkspaceService = new PlatformWorkspaceService(_xmlStore);
         _mediaDownloadService = new MediaDownloadService(

@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 using Xunit;
 
@@ -58,6 +59,8 @@ public sealed class RomScannerTests
     [InlineData("bios")]
     [InlineData("cheats")]
     [InlineData("covers")]
+    [InlineData("downloaded_images")]
+    [InlineData("DOWNLOADED_IMAGES")]
     [InlineData("images")]
     [InlineData("manuals")]
     [InlineData("marquees")]
@@ -80,6 +83,38 @@ public sealed class RomScannerTests
 
         var game = Assert.Single(games);
         Assert.Equal("Game.nes", game.FileName);
+    }
+
+    [Fact]
+    public void PlatformCatalog_OnlyPico8AndTic80DeclarePngAsARomExtension()
+    {
+        var platforms = PlatformDefinition.All
+            .Where(platform => platform.Extensions.Contains(".png", StringComparer.OrdinalIgnoreCase))
+            .Select(platform => platform.Id)
+            .OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        Assert.Equal(new[] { "pico8", "tic80" }, platforms);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ExcludesArtworkPngButKeepsPico8AndTic80CartridgesInTheirPlatformFolders()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.nes");
+        WriteFile(temp.Path, "cover.png");
+        WriteFile(temp.Path, Path.Combine("pico8", "Cartridge.png"));
+        WriteFile(temp.Path, Path.Combine("tic80", "Game.png"));
+        WriteFile(temp.Path, Path.Combine("images", "screenshot.png"));
+
+        var games = await new RomScanner().ScanAsync(temp.Path);
+
+        Assert.Equal(new[] { "Cartridge.png", "Game.nes", "Game.png" },
+            games.Select(game => game.FileName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
+        Assert.Contains(games, game => game.PlatformId == "pico8");
+        Assert.Contains(games, game => game.PlatformId == "tic80");
+        Assert.DoesNotContain(games, game => game.FileName.Equals("cover.png", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(games, game => game.FileName.Equals("screenshot.png", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

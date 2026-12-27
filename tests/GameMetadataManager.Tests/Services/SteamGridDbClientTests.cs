@@ -101,13 +101,13 @@ public sealed class SteamGridDbClientTests
         using var client = new PcStoreClient(new HttpClient(handler));
 
         var media = await client.GetSteamGridMediaByGameIdAsync(
-            "101", ApiKey, ["cover", "fanart", "wheel", "marquee", "screenshot"]);
+            "101", ApiKey, ["cover", "fanart", "wheel", "icon", "screenshot"]);
 
         Assert.Equal(4, media.Count);
-        Assert.Equal("https://cdn.example/grid.png", media["image"]);
+        Assert.Equal("https://cdn.example/grid.png", media["steamgrid"]);
         Assert.Equal("https://cdn.example/hero.png", media["fanart"]);
         Assert.Equal("https://cdn.example/logo-thumb.png", media["wheel"]);
-        Assert.Equal("https://cdn.example/icon.png", media["marquee"]);
+        Assert.Equal("https://cdn.example/icon.png", media["icon"]);
         Assert.DoesNotContain("screenshot", media.Keys);
         Assert.Equal(4, handler.Requests.Count);
         Assert.All(handler.Requests, request => Assert.EndsWith("?limit=1", request.Url));

@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Windows.Forms;
 using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
@@ -7,6 +8,7 @@ namespace GameMetadataManager;
 public sealed partial class MainForm
 {
     private readonly RomLibraryScanService _romLibraryScanService;
+    private HashSet<string> _mainMetadataMissingRomPaths = new(StringComparer.OrdinalIgnoreCase);
 
     private async Task ChooseFolderAndScanAsync()
     {
@@ -63,6 +65,7 @@ public sealed partial class MainForm
                 progress);
 
             _directoryScrapePlatformId = result.DirectoryPlatformId;
+            _mainMetadataMissingRomPaths = result.MainMetadataMissingRomPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (result.IsArcadeRomFolder ||
                 _platformBox.SelectedItem is not PlatformListItem currentPlatform ||
                 string.IsNullOrWhiteSpace(currentPlatform.Id))
@@ -105,10 +108,7 @@ public sealed partial class MainForm
 
             foreach (var game in GamelistWorkspaceService.GetGamesInDisplayOrder(_games, _romRootFolder))
             {
-                var item = new ListViewItem(
-                    GamelistWorkspaceService.GetGameRomDisplayPath(game, _romRootFolder))
-                    { Tag = game, Checked = true };
-                _romFilesList.Items.Add(item);
+                _romFilesList.Items.Add(CreateRomFileListItem(game));
             }
 
             Log(UiText.Get("Legacy_0694") + _games.Count + UiText.Get("Legacy_0695") +
@@ -142,6 +142,55 @@ public sealed partial class MainForm
         finally
         {
             SetBusy(false);
+        }
+    }
+
+    private ListViewItem CreateRomFileListItem(GameMetadata game)
+    {
+        var item = new ListViewItem(GamelistWorkspaceService.GetGameRomDisplayPath(game, _romRootFolder))
+            { Tag = game, Checked = true };
+        ApplyMainMetadataWarning(item, game);
+        return item;
+    }
+
+    private void ApplyMainMetadataWarning(ListViewItem item, GameMetadata game)
+    {
+        _romFilesList.ShowItemToolTips = true;
+        var path = NormalizeRomListPath(game.RomPath);
+        var missing = path.Length > 0 && _mainMetadataMissingRomPaths.Contains(path);
+        item.BackColor = missing ? Color.FromArgb(255, 255, 0) : Color.Empty;
+        item.ToolTipText = missing ? UiText.Get("RomList_MainMetadataMissing") : "";
+    }
+
+    private async Task RefreshMainMetadataWarningsAsync(string? platformId = null)
+    {
+        var targetPlatformId = string.IsNullOrWhiteSpace(platformId)
+            ? _directoryScrapePlatformId
+            : platformId;
+        if (string.IsNullOrWhiteSpace(targetPlatformId) || string.IsNullOrWhiteSpace(_romRootFolder))
+            _mainMetadataMissingRomPaths.Clear();
+        else
+        {
+            var missing = await _romLibraryScanService.GetMainMetadataMissingRomPathsAsync(
+                _games, targetPlatformId, _romRootFolder);
+            _mainMetadataMissingRomPaths = missing.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        foreach (ListViewItem item in _romFilesList.Items)
+            if (item.Tag is GameMetadata game)
+                ApplyMainMetadataWarning(item, game);
+    }
+
+    private static string NormalizeRomListPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return "";
+        try
+        {
+            return Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return "";
         }
     }
 

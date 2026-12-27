@@ -192,6 +192,191 @@ public sealed class GamelistXmlStore
         }
     }
 
+    public async Task<bool> UpdateGameInfoFromProviderAsync(
+        string mainXmlPath,
+        string providerXmlPath,
+        GameMetadata game,
+        string? romRootPath = null,
+        CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(mainXmlPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerXmlPath);
+        ArgumentNullException.ThrowIfNull(game);
+        token.ThrowIfCancellationRequested();
+
+        if (!File.Exists(mainXmlPath))
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0847"), mainXmlPath);
+        if (!File.Exists(providerXmlPath))
+            throw new FileNotFoundException("The provider gamelist does not exist.", providerXmlPath);
+
+        var expectedRomPath = NormalizeFullPath(game.RomPath);
+        if (expectedRomPath.Length == 0)
+            throw new InvalidDataException("The selected game does not have a valid ROM path.");
+
+        async Task<XDocument> LoadDocumentAsync(string path)
+        {
+            var settings = new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = null,
+                Async = true
+            };
+            await using var stream = File.OpenRead(path);
+            using var reader = XmlReader.Create(stream, settings);
+            return await XDocument.LoadAsync(reader, LoadOptions.None, token);
+        }
+
+        XElement FindGame(XDocument document, string path)
+        {
+            var root = document.Root;
+            if (root is null || root.Name != "gameList")
+                throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
+
+            var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(path))!;
+            var pathBaseDirectory = string.IsNullOrWhiteSpace(romRootPath)
+                ? xmlDirectory
+                : Path.GetFullPath(romRootPath);
+            var matches = root.Elements("game").Where(element =>
+            {
+                var rom = element.Element("path")?.Value ?? "";
+                if (string.IsNullOrWhiteSpace(rom)) return false;
+                var normalizedRom = rom.Replace('/', Path.DirectorySeparatorChar);
+                var resolvedPath = NormalizeFullPath(Path.IsPathRooted(normalizedRom)
+                    ? normalizedRom
+                    : Path.Combine(pathBaseDirectory, normalizedRom));
+                return resolvedPath.Equals(expectedRomPath, StringComparison.OrdinalIgnoreCase);
+            }).ToList();
+
+            if (matches.Count == 0)
+                throw new InvalidDataException("The selected game was not found in a gamelist.");
+            if (matches.Count > 1)
+                throw new InvalidDataException("The selected ROM path appears more than once in a gamelist.");
+            return matches[0];
+        }
+
+        var providerDocument = await LoadDocumentAsync(providerXmlPath);
+        var mainDocument = await LoadDocumentAsync(mainXmlPath);
+        var providerGame = FindGame(providerDocument, providerXmlPath);
+        var mainGame = FindGame(mainDocument, mainXmlPath);
+        var changed = false;
+
+        // Explicitly copy only basic game metadata. Provider media and source-specific
+        // fields remain in their own workspace and are never copied into the main list.
+        foreach (var field in new[]
+                 {
+                     "name", "desc", "developer", "publisher",
+                     "releasedate", "genre", "players", "rating"
+                 })
+        {
+            token.ThrowIfCancellationRequested();
+            var value = providerGame.Element(field)?.Value;
+            if (string.IsNullOrWhiteSpace(value) ||
+                string.Equals(mainGame.Element(field)?.Value ?? "", value, StringComparison.Ordinal))
+                continue;
+
+            SetElementValue(mainGame, field, value);
+            changed = true;
+        }
+
+        if (!changed) return false;
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(mainXmlPath))!;
+        var temporaryPath = Path.Combine(directory, $".{Path.GetFileName(mainXmlPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var writerSettings = new XmlWriterSettings
+            {
+                Async = true,
+                Indent = true,
+                Encoding = new System.Text.UTF8Encoding(false)
+            };
+            await using (var writer = XmlWriter.Create(temporaryPath, writerSettings))
+                mainDocument.Save(writer);
+
+            await BackupExistingGamelistAsync(mainXmlPath, token);
+            File.Move(temporaryPath, mainXmlPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+
+        return true;
+    }
+
+    public async Task<bool> UpdateDescriptionAsync(
+        string xmlPath, GameMetadata game, string? romRootPath = null, CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(xmlPath);
+        ArgumentNullException.ThrowIfNull(game);
+        token.ThrowIfCancellationRequested();
+        var description = game.Description ?? "";
+        var expectedRomPath = NormalizeFullPath(game.RomPath);
+
+        if (!File.Exists(xmlPath))
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0847"), xmlPath);
+
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
+        XDocument document;
+        await using (var stream = File.OpenRead(xmlPath))
+        using (var reader = XmlReader.Create(stream, settings))
+            document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
+
+        var root = document.Root;
+        if (root is null || root.Name != "gameList")
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
+
+        if (expectedRomPath.Length == 0)
+            throw new InvalidDataException("The selected game does not have a valid ROM path.");
+
+        var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var pathBaseDirectory = string.IsNullOrWhiteSpace(romRootPath)
+            ? xmlDirectory
+            : Path.GetFullPath(romRootPath);
+        var matches = new List<XElement>();
+        foreach (var element in root.Elements("game"))
+        {
+            token.ThrowIfCancellationRequested();
+            var rom = Value(element, "path");
+            if (string.IsNullOrWhiteSpace(rom)) continue;
+
+            var normalizedRom = rom.Replace('/', Path.DirectorySeparatorChar);
+            var resolvedPath = NormalizeFullPath(Path.IsPathRooted(normalizedRom)
+                ? normalizedRom
+                : Path.Combine(pathBaseDirectory, normalizedRom));
+            if (resolvedPath.Equals(expectedRomPath, StringComparison.OrdinalIgnoreCase))
+                matches.Add(element);
+        }
+
+        if (matches.Count == 0)
+            throw new InvalidDataException("The selected game was not found in the main gamelist.");
+        if (matches.Count > 1)
+            throw new InvalidDataException("The selected ROM path appears more than once in the main gamelist.");
+
+        var descriptionElement = matches[0].Element("desc");
+        if (string.Equals(descriptionElement?.Value ?? "", description, StringComparison.Ordinal))
+            return false;
+
+        SetElementValue(matches[0], "desc", description);
+        var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var writerSettings = new XmlWriterSettings { Async = true, Indent = true, Encoding = new System.Text.UTF8Encoding(false) };
+            await using (var writer = XmlWriter.Create(temp, writerSettings))
+                document.Save(writer);
+            await BackupExistingGamelistAsync(xmlPath, token);
+            File.Move(temp, xmlPath, true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+
+        return true;
+    }
+
     public async Task<int> UpdateLocalizationAsync(string xmlPath, IEnumerable<GameMetadata> games,
         CancellationToken token = default, string? romRootPath = null,
         ICollection<string>? unmatchedRomPaths = null)

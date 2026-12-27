@@ -109,9 +109,9 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            var screenScraperNested = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "cover", "cps1");
-            var launchBoxNested = AppPaths.GetMediaDirectory(platform, "LaunchBox", "cover", "cps1");
-            var screenScraperRoot = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "cover");
+            var screenScraperNested = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "image", "cps1");
+            var launchBoxNested = AppPaths.GetMediaDirectory(platform, "LaunchBox", "image", "cps1");
+            var screenScraperRoot = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "image");
             Directory.CreateDirectory(screenScraperNested);
             Directory.CreateDirectory(launchBoxNested);
             Directory.CreateDirectory(screenScraperRoot);
@@ -145,7 +145,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
                 Path.GetFullPath(item.Path) == Path.GetFullPath(launchBoxPath));
             Assert.DoesNotContain(found, item =>
                 Path.GetFullPath(item.Path) == Path.GetFullPath(rootDuplicatePath));
-            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["cover"]);
+            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["image"]);
         }
         finally
         {
@@ -163,16 +163,20 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         {
             var boxFolder = AppPaths.GetMediaDirectory(platform, "LaunchBox", "box3d", "cps1");
             var mediaFolder = AppPaths.GetMediaDirectory(platform, "LaunchBox", "physicalmedia", "cps1");
-            var miximageFolder = AppPaths.GetMediaDirectory(platform, "LaunchBox", "miximage", "cps1");
+            var miximageFolder = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "miximage", "cps1");
+            var providerMiximageFolder = Path.Combine(AppPaths.GetProviderMediaRoot(platform, "LaunchBox"), "miximages", "cps1");
             Directory.CreateDirectory(boxFolder);
             Directory.CreateDirectory(mediaFolder);
             Directory.CreateDirectory(miximageFolder);
+            Directory.CreateDirectory(providerMiximageFolder);
             var boxPath = Path.Combine(boxFolder, "Game.png");
             var mediaPath = Path.Combine(mediaFolder, "Game.png");
             var miximagePath = Path.Combine(miximageFolder, "Game.png");
+            var providerMiximagePath = Path.Combine(providerMiximageFolder, "Game.png");
             await File.WriteAllBytesAsync(boxPath, [1]);
             await File.WriteAllBytesAsync(mediaPath, [2]);
             await File.WriteAllBytesAsync(miximagePath, [3]);
+            await File.WriteAllBytesAsync(providerMiximagePath, [4]);
 
             var game = new GameMetadata
             {
@@ -193,9 +197,14 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
                 Path.GetFullPath(item.Path) == Path.GetFullPath(boxPath));
             Assert.Contains(found, item => item.Key == "physicalmedia" && item.Provider == "LaunchBox" &&
                 Path.GetFullPath(item.Path) == Path.GetFullPath(mediaPath));
-            Assert.Contains(found, item => item.Key == "miximage" && item.Provider == "LaunchBox" &&
+            Assert.Contains(found, item => item.Key == "miximage" && item.Provider == "ScreenScraper" &&
                 Path.GetFullPath(item.Path) == Path.GetFullPath(miximagePath));
             Assert.Equal("miximage", MediaDiscoveryService.InferMediaKey(miximagePath));
+            Assert.Equal("miximage", MediaDiscoveryService.InferMediaKey(miximagePath, "LaunchBox"));
+            Assert.DoesNotContain(found, item => Path.GetFullPath(item.Path) == Path.GetFullPath(providerMiximagePath));
+            Assert.Equal("media", MediaDiscoveryService.InferMediaKey(providerMiximagePath, "LaunchBox"));
+            Assert.Equal("media", MediaDiscoveryService.InferMediaKey(providerMiximagePath, "LaunchBox", platformRoot));
+            Assert.Equal("miximage", MediaDiscoveryService.InferMediaKey(miximagePath, "LaunchBox", platformRoot));
         }
         finally
         {
@@ -205,6 +214,143 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     }
 
     [Theory]
+    [InlineData("covers/Game.png", "image")]
+    [InlineData("3dboxes/Game.png", "box3d")]
+    [InlineData("screenshots/Game.png", "screenshot")]
+    [InlineData("titlescreens/Game.png", "titlescreen")]
+    [InlineData("marquees/Game.png", "wheel")]
+    [InlineData("fanart/Game.png", "fanart")]
+    [InlineData("videos/Game.mp4", "video")]
+    [InlineData("manuals/Game.pdf", "manual")]
+    [InlineData("Extras/ScreenScraper/steamgrid/Game.png", "steamgrid")]
+    [InlineData("Extras/ScreenScraper/wheel-carbon/Game.png", "wheel-carbon")]
+    [InlineData("Extras/ScreenScraper/wheel-steel/Game.png", "wheel-steel")]
+    [InlineData("Extras/ScreenScraper/bezel/Game.png", "bezel-16-9")]
+    [InlineData("Extras/ScreenScraper/support-texture/Game.png", "support-texture")]
+    public void MediaDiscovery_InfersScreenScraperCategoriesFromCanonicalDirectories(
+        string relativePath, string expectedKey)
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path, "ScreenScraper", temp.Path));
+    }
+
+    [Theory]
+    [InlineData("TheGamesDB", "Extras/TheGamesDB/logos/Game.png", "logo")]
+    [InlineData("TheGamesDB", "Extras/TheGamesDB/marquees/Game.png", "marquee")]
+    [InlineData("LaunchBox", "Extras/LaunchBox/logos/Game.png", "wheel")]
+    [InlineData("ArcadeDB", "Extras/ArcadeDB/decals/Game.png", "decal")]
+    [InlineData("SteamGridDB", "Extras/SteamGridDB/grids/Game.png", "steamgrid")]
+    [InlineData("SteamGridDB", "Extras/SteamGridDB/heroes/Game.png", "fanart")]
+    [InlineData("SteamGridDB", "Extras/SteamGridDB/icons/Game.png", "icon")]
+    public void MediaDiscovery_InfersProviderCategoriesFromConfiguredDirectories(
+        string provider, string relativePath, string expectedKey)
+    {
+        using var temp = new TemporaryDirectory();
+        var sourceRoot = Path.Combine(temp.Path, provider);
+        var path = Path.Combine(sourceRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        Assert.Equal(expectedKey,
+            MediaDiscoveryService.InferMediaKey(path, provider, sourceRoot));
+    }
+
+    [Fact]
+    public async Task MediaDiscovery_RecognizesExtrasAsScreenScraperOwnedMedia()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var extrasFolder = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "wheel-carbon", "cps1");
+            Directory.CreateDirectory(extrasFolder);
+            var mediaPath = Path.Combine(extrasFolder, "Game.png");
+            await File.WriteAllBytesAsync(mediaPath, [1, 2, 3]);
+
+            var game = new GameMetadata
+            {
+                PlatformId = platform,
+                FileName = "Game.zip",
+                RomPath = Path.Combine(Path.GetTempPath(), "roms", "cps1", "Game.zip")
+            };
+            var service = new MediaDiscoveryService(
+                item => item.PlatformId,
+                item => item.PlatformId,
+                _ => "cps1",
+                () => "Unknown",
+                _ => { });
+
+            var found = service.DiscoverGameMediaFiles(game);
+
+            var item = Assert.Single(found);
+            Assert.Equal("wheel-carbon", item.Key);
+            Assert.Equal("ScreenScraper", item.Provider);
+            Assert.Equal(mediaPath, item.Path);
+            Assert.Equal(mediaPath, game.Media["wheel-carbon"]);
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task MediaDiscovery_UsesCurrentProviderKeysWithoutLegacyNormalization()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var decalFolder = AppPaths.GetMediaDirectory(platform, "ArcadeDB", "decal");
+            var iconFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "icon");
+            var gridFolder = AppPaths.GetMediaDirectory(platform, "SteamGridDB", "steamgrid");
+            Directory.CreateDirectory(decalFolder);
+            Directory.CreateDirectory(iconFolder);
+            Directory.CreateDirectory(gridFolder);
+            var decalPath = Path.Combine(decalFolder, "Game.png");
+            var iconPath = Path.Combine(iconFolder, "Game.png");
+            var gridPath = Path.Combine(gridFolder, "Game.png");
+            await File.WriteAllBytesAsync(decalPath, [1]);
+            await File.WriteAllBytesAsync(iconPath, [2]);
+            await File.WriteAllBytesAsync(gridPath, [3]);
+
+            var game = new GameMetadata
+            {
+                PlatformId = platform,
+                FileName = "Game.zip",
+                RomPath = Path.Combine(Path.GetTempPath(), "Game.zip")
+            };
+            var service = new MediaDiscoveryService(
+                item => item.PlatformId,
+                item => item.PlatformId,
+                _ => "",
+                () => "Unknown",
+                _ => { });
+            var found = service.DiscoverGameMediaFiles(game);
+
+            Assert.Contains(found, item => item.Key == "decal" && item.Provider == "ArcadeDB");
+            Assert.Contains(found, item => item.Key == "icon" && item.Provider == "SteamGridDB");
+            Assert.Contains(found, item => item.Key == "steamgrid" && item.Provider == "SteamGridDB");
+            Assert.Equal(decalPath, game.Media["decal"]);
+            Assert.Equal(iconPath, game.Media["icon"]);
+            Assert.Equal(gridPath, game.Media["steamgrid"]);
+            Assert.False(game.Media.ContainsKey("wheel"));
+            Assert.False(game.Media.ContainsKey("marquee"));
+            Assert.False(game.Media.ContainsKey("image"));
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("Extras/SteamGridDB/grids/cps1/Game.png", "cps1", true)]
+    [InlineData("Extras/SteamGridDB/grids/cps2/Game.png", "cps1", false)]
+    [InlineData("Extras/ScreenScraper/wheel-carbon/cps1/Game.png", "cps1", true)]
+    [InlineData("Extras/LaunchBox/miximages/cps1/Game.png", "cps1", false)]
     [InlineData("covers/Game.png", "cps1", false)]
     [InlineData("covers/cps1/Game.png", "cps1", true)]
     [InlineData("covers/cps2/Game.png", "cps1", false)]

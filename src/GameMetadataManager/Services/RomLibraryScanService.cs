@@ -10,12 +10,21 @@ public sealed class RomLibraryScanService
 {
     private readonly RomScanner _scanner;
     private readonly GamelistXmlStore _xmlStore;
+    private readonly MainMetadataCoverageService _mainMetadataCoverageService;
 
-    public RomLibraryScanService(RomScanner scanner, GamelistXmlStore xmlStore)
+    public RomLibraryScanService(
+        RomScanner scanner, GamelistXmlStore xmlStore, Action<string>? log = null)
     {
         _scanner = scanner ?? throw new ArgumentNullException(nameof(scanner));
         _xmlStore = xmlStore ?? throw new ArgumentNullException(nameof(xmlStore));
+        _mainMetadataCoverageService = new MainMetadataCoverageService(_xmlStore, log);
     }
+
+    public Task<IReadOnlySet<string>> GetMainMetadataMissingRomPathsAsync(
+        IEnumerable<GameMetadata> games, string platformId, string romRootFolder,
+        CancellationToken cancellationToken = default) =>
+        _mainMetadataCoverageService.GetMissingRomPathsAsync(
+            games, platformId, romRootFolder, cancellationToken);
 
     public async Task<RomLibraryScanResult> ScanAsync(
         string folder,
@@ -36,9 +45,18 @@ public sealed class RomLibraryScanService
             : PlatformResolutionService.ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
         var folderPlatformId = PlatformResolutionService.InferPlatformIdFromFolderName(folder);
 
-        // Scan all supported extensions first. Per-ROM platform detection remains intact;
-        // the directory platform is used only for ScreenScraper system resolution.
-        var found = (await _scanner.ScanAsync(folder, null, progress, cancellationToken)).ToList();
+        // Scan all supported extensions first. Per-ROM platform detection remains intact.
+        // PNG is a valid PICO-8/TIC-80 cartridge format, but must not be treated as a global
+        // ROM extension because ordinary platforms also store artwork in PNG files.
+        var pngCartridgePlatformId = RomScanner.IsPngCartridgePlatform(requestedPlatformId)
+            ? requestedPlatformId
+            : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(folderPlatformId)
+                ? folderPlatformId
+                : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(previousDirectoryPlatformId)
+                    ? previousDirectoryPlatformId
+                    : null;
+        var found = (await _scanner.ScanAsync(
+            folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
 
         // A manually selected directory platform must also be assigned to ambiguous
         // extensions (for example .bin/.iso/.zip) so platform-specific name tables work.
@@ -92,11 +110,14 @@ public sealed class RomLibraryScanService
                 token: cancellationToken);
         }
 
+        var mainMetadataMissingRomPaths = await _mainMetadataCoverageService.GetMissingRomPathsAsync(
+            found, directoryPlatformId, romRootFolder, cancellationToken);
+
         return new RomLibraryScanResult(
             found, directoryPlatformId,
             hasExistingGamelist ? candidateGamelistPath : "",
             imported, unmatchedRomPaths, isArcadeRomFolder,
-            hasExistingGamelist, missingProviderGamelist);
+            hasExistingGamelist, missingProviderGamelist, mainMetadataMissingRomPaths);
     }
 }
 
@@ -108,4 +129,5 @@ public sealed record RomLibraryScanResult(
     IReadOnlyList<string> UnmatchedRomPaths,
     bool IsArcadeRomFolder,
     bool ImportedExistingGamelist,
-    bool MissingProviderGamelist);
+    bool MissingProviderGamelist,
+    IReadOnlySet<string> MainMetadataMissingRomPaths);

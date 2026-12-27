@@ -72,6 +72,93 @@ public sealed class GamelistXmlStoreMutationBackupTests
     }
 
     [Fact]
+    public async Task UpdateDescriptionAsync_ChangesOnlyTheMatchingDescriptionAndBacksUpOriginalXml()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "arcade", "cps1", "vertical", "Game.zip");
+        var xmlPath = Path.Combine(temp.Path, "GameData", "arcade", "gamelist.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(xmlPath)!);
+        const string originalXml = """
+            <gameList>
+              <game><path>./arcade/cps1/vertical/Game.zip</path><name>Main name</name><desc>Old main description</desc><developer>Main developer</developer></game>
+            </gameList>
+            """;
+        await File.WriteAllTextAsync(xmlPath, originalXml);
+        var game = new GameMetadata
+        {
+            RomPath = romPath, FileName = "Game.zip", Name = "Provider name",
+            Description = "New main description", Developer = "Provider developer"
+        };
+
+        var updated = await new GamelistXmlStore().UpdateDescriptionAsync(xmlPath, game, romRoot);
+
+        Assert.True(updated);
+        var element = XDocument.Load(xmlPath).Root!.Element("game")!;
+        Assert.Equal("Main name", element.Element("name")!.Value);
+        Assert.Equal("New main description", element.Element("desc")!.Value);
+        Assert.Equal("Main developer", element.Element("developer")!.Value);
+        var backupPath = Assert.Single(Directory.GetFiles(Path.GetDirectoryName(xmlPath)!, "gamelist-*backup.xml"));
+        Assert.Equal(originalXml, await File.ReadAllTextAsync(backupPath));
+        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(xmlPath)!, "*.tmp"));
+    }
+
+    [Fact]
+    public async Task UpdateDescriptionAsync_DoesNotUseFilenameFallbackForDifferentRomSubdirectories()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "cps2", "Game.zip");
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        const string originalXml = "<gameList><game><path>./cps1/Game.zip</path><desc>Keep this description</desc></game></gameList>";
+        await File.WriteAllTextAsync(xmlPath, originalXml);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", Description = "Must not be written" };
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            new GamelistXmlStore().UpdateDescriptionAsync(xmlPath, game, romRoot));
+
+        Assert.Equal(originalXml, await File.ReadAllTextAsync(xmlPath));
+        Assert.Empty(Directory.GetFiles(temp.Path, "gamelist-*backup.xml"));
+        Assert.Empty(Directory.GetFiles(temp.Path, "*.tmp"));
+    }
+
+    [Fact]
+    public async Task UpdateDescriptionAsync_RejectsDuplicateRomPathEntries()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "cps1", "Game.zip");
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        const string originalXml = "<gameList><game><path>./cps1/Game.zip</path><desc>First</desc></game><game><path>./cps1/Game.zip</path><desc>Second</desc></game></gameList>";
+        await File.WriteAllTextAsync(xmlPath, originalXml);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", Description = "New description" };
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            new GamelistXmlStore().UpdateDescriptionAsync(xmlPath, game, romRoot));
+
+        Assert.Equal(originalXml, await File.ReadAllTextAsync(xmlPath));
+        Assert.Empty(Directory.GetFiles(temp.Path, "gamelist-*backup.xml"));
+    }
+
+    [Fact]
+    public async Task UpdateDescriptionAsync_ReturnsFalseWithoutBackupWhenDescriptionIsAlreadyCurrent()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "Game.zip");
+        var xmlPath = Path.Combine(temp.Path, "gamelist.xml");
+        const string originalXml = "<gameList><game><path>./Game.zip</path><desc>Current description</desc></game></gameList>";
+        await File.WriteAllTextAsync(xmlPath, originalXml);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", Description = "Current description" };
+
+        var updated = await new GamelistXmlStore().UpdateDescriptionAsync(xmlPath, game, romRoot);
+
+        Assert.False(updated);
+        Assert.Equal(originalXml, await File.ReadAllTextAsync(xmlPath));
+        Assert.Empty(Directory.GetFiles(temp.Path, "gamelist-*backup.xml"));
+    }
+
+    [Fact]
     public async Task AdaptDescriptionsForEsDeAsync_BacksUpOriginalXmlBeforeChangingDescriptions()
     {
         using var temp = new TemporaryDirectory();
