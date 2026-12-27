@@ -74,7 +74,7 @@ internal static class SourceProviderCatalog
             C("screenshot", "SourceCategory_Screenshot", "screenshots", "screenshot"),
             C("decal", "SourceCategory_Decal", "decals", null),
             C("marquee", "SourceCategory_Marquee", "marquees", null),
-            C("fanart", "SourceCategory_MachineFanart", "fanart", "fanart"),
+            C("fanart", "SourceCategory_MachineFanart", "fanart", null, true),
             C("video", "SourceCategory_Video", "videos", "video"),
             C("manual", "SourceCategory_Manual", "manuals", "manual")
         ]),
