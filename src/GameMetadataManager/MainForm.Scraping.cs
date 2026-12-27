@@ -437,7 +437,7 @@ public sealed partial class MainForm
             var igdbGamesToPrefetch = provider == "IGDB"
                 ? selectedGames.Where(game => !_manualReviewSelections.ContainsKey(
                     BuildManualReviewKey(game.Id, provider))).ToArray()
-                : [];
+                : Array.Empty<GameMetadata>();
             for (var index = 0; index < igdbGamesToPrefetch.Length; index++)
                 igdbPrefetchIndices[igdbGamesToPrefetch[index].Id] = index;
 
