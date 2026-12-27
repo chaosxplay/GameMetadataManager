@@ -1501,6 +1501,18 @@ Content-Type：{1}
   <data name="PendingReview_Search_AnyPlatform" xml:space="preserve"><value>不限制平台</value></data>
   <data name="PendingReview_Search_PlatformRequired" xml:space="preserve"><value>当前资料源需要选择游戏平台后才能搜索。</value></data>
   <data name="PendingReview_Search_PlatformUnsupported" xml:space="preserve"><value>当前资料源不支持所选游戏平台。</value></data>
+  <data name="PendingReview_Search_PlatformCannotResolve" xml:space="preserve"><value>无法从候选资料确定游戏平台。请在模糊搜索窗口选择游戏平台后重试。</value></data>
+  <data name="UnknownPlatformBatch_Progress" xml:space="preserve"><value>逐游戏模糊搜索（{0}/{1}）：{2}</value></data>
+  <data name="UnknownPlatformBatch_Report" xml:space="preserve"><value>逐游戏模糊搜索完成。成功 {0}，跳过 {1}，失败 {2}，总计 {3}。{4}</value></data>
+  <data name="UnknownPlatformBatch_CancelledSuffix" xml:space="preserve"><value>后续游戏已停止处理。</value></data>
+  <data name="UnknownPlatformBatch_SavedCount" xml:space="preserve"><value>已保存 {0} 个游戏条目。</value></data>
+  <data name="UnknownPlatformBatch_Status" xml:space="preserve"><value>模糊搜索完成：成功 {0}，跳过 {1}，失败 {2}</value></data>
+  <data name="UnknownPlatformBatch_Title" xml:space="preserve"><value>混合平台刮削结果</value></data>
+  <data name="UnknownPlatformBatch_SavePrompt" xml:space="preserve"><value>已处理 {0} 个游戏，涉及 {1} 个资料源/平台组合。是否分别保存到以下资料列表？
+{2}</value></data>
+  <data name="UnknownPlatformBatch_SaveTitle" xml:space="preserve"><value>保存混合平台资料列表</value></data>
+  <data name="UnknownPlatformBatch_Log_Saved" xml:space="preserve"><value>已保存 {0} 个游戏到：{1}</value></data>
+  <data name="UnknownPlatformBatch_SaveFailed" xml:space="preserve"><value>保存 {0} / {1} 的资料列表失败：{2}</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>搜索</value></data>
   <data name="PendingReview_Search_Empty" xml:space="preserve"><value>请输入搜索关键词。</value></data>
   <data name="PendingReview_Status_Searching" xml:space="preserve"><value>正在搜索 {0}…</value></data>
