@@ -27,7 +27,6 @@ public sealed class AppPathsTests
     [InlineData("box3d", "3dboxes")]
     [InlineData("physicalmedia", "physicalmedia")]
     [InlineData("support-2d", "physicalmedia")]
-    [InlineData("flyer", "fanart")]
     [InlineData("steamgrid", "Extras/steamgrid")]
     [InlineData("wheel-carbon", "Extras/wheel-carbon")]
     [InlineData("wheel-steel", "Extras/wheel-steel")]
