@@ -662,8 +662,9 @@ public sealed partial class MainForm
         }
     }
 
-    private async Task SupplementalScrapeGameAsync(
-        SupplementalScrapeRequest pending, CancellationToken cancellationToken)
+    private async Task<bool> SupplementalScrapeGameAsync(
+        SupplementalScrapeRequest pending, CancellationToken cancellationToken,
+        bool isolatedWorkspace = false, bool deferSave = false)
     {
         var reviewSettings = await _settingsStore.LoadAsync();
         var manualSearchTerm = pending.SearchTerm;
@@ -683,7 +684,7 @@ public sealed partial class MainForm
                         .ToArray();
                     using var searchForm = new ManualGameSearchForm(
                         enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId);
-                    if (searchForm.ShowDialog(this) != DialogResult.OK) return;
+                    if (searchForm.ShowDialog(this) != DialogResult.OK) return false;
                     manualSearchTerm = searchForm.SearchTerm;
                     pending = pending with
                     {
@@ -708,7 +709,7 @@ public sealed partial class MainForm
                         ShowMessage(this, UiText.Normalize(ex.Message),
                             UiText.Format("PendingReview_Search_Title", pending.Provider),
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
+                        return false;
                     }
                     finally
                     {
@@ -794,7 +795,7 @@ public sealed partial class MainForm
                 continue;
             }
 
-            if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return;
+            if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return false;
             selectedCandidate = picker.SelectedGame;
             sourceCandidate = pending.Candidates.FirstOrDefault(candidate =>
                 candidate.Id.Equals(selectedCandidate.Id, StringComparison.OrdinalIgnoreCase)) ??
@@ -813,18 +814,25 @@ public sealed partial class MainForm
                     pair.Value, "", "", "")).ToArray()
                 : selectedCandidate.MediaAssets.Where(asset => !File.Exists(asset.Url)).ToArray()
         };
-        if (!_games.Contains(pending.Game)) return;
+        if (!_games.Contains(pending.Game)) return false;
         if (!_scrapeProviderBox.Items.Cast<object>().Any(value =>
                 value.ToString()?.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) == true))
         {
             ShowMessage(this, UiText.Format("PendingReview_ProviderUnavailable", pending.Provider),
                 UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
+            return false;
         }
 
         var resolvedPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
             ? pending.PlatformId
             : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
+        if (isolatedWorkspace && string.IsNullOrWhiteSpace(resolvedPlatformId))
+        {
+            ShowMessage(this, UiText.Get("PendingReview_Search_PlatformCannotResolve"),
+                UiText.Format("PendingReview_Search_Title", pending.Provider),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return false;
+        }
         if (!string.IsNullOrWhiteSpace(resolvedPlatformId))
             pending.Game.PlatformId = resolvedPlatformId;
 
@@ -834,7 +842,10 @@ public sealed partial class MainForm
             try
             {
                 _scrapeProviderBox.SelectedItem = "ScreenScraper";
-                if (!await PrepareProviderWorkspaceAsync("ScreenScraper")) return;
+                var prepared = isolatedWorkspace
+                    ? await PrepareProviderWorkspaceForGameAsync(pending.Game, "ScreenScraper")
+                    : await PrepareProviderWorkspaceAsync("ScreenScraper");
+                if (!prepared) return false;
             }
             finally { _isSwitchingScrapeProvider = false; }
 
@@ -860,20 +871,29 @@ public sealed partial class MainForm
                 await _mediaDownloadService.DownloadConfiguredMediaAsync(
                     pending.Game, reviewSettings, client, cancellationToken, overwriteExisting: true);
                 RefreshGameRows();
-                await PromptSavePlatformGamelistAsync(1);
+                if (!deferSave)
+                    await PromptSavePlatformGamelistAsync(1);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 RefreshGameRows();
-                if (metadataApplied)
+                if (metadataApplied && !deferSave)
                     await PromptSavePlatformGamelistAsync(1);
+                if (metadataApplied && deferSave)
+                    return true;
                 throw;
+            }
+            catch (Exception ex) when (metadataApplied && deferSave)
+            {
+                Log(UiText.Format("MainForm_Message_092", pending.Provider, ex));
+                RefreshGameRows();
+                return true;
             }
             finally
             {
                 SetBusy(false);
             }
-            return;
+            return metadataApplied;
         }
 
         var reviewKey = BuildManualReviewKey(pending.Game.Id, pending.Provider);
@@ -884,7 +904,10 @@ public sealed partial class MainForm
             {
                 _scrapeProviderBox.SelectedItem = _scrapeProviderBox.Items.Cast<object>()
                     .First(value => value.ToString()?.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) == true);
-                if (!await PrepareProviderWorkspaceAsync(pending.Provider)) return;
+                var prepared = isolatedWorkspace
+                    ? await PrepareProviderWorkspaceForGameAsync(pending.Game, pending.Provider)
+                    : await PrepareProviderWorkspaceAsync(pending.Provider);
+                if (!prepared) return false;
             }
             finally { _isSwitchingScrapeProvider = false; }
 
@@ -895,8 +918,10 @@ public sealed partial class MainForm
                 ? selectedCandidate.Name
                 : pending.SearchTerm;
             await LookupSelectedWithExternalProviderAsync(
-                [pending.Game], pending.Provider, cancellationToken);
+                [pending.Game], pending.Provider, cancellationToken, deferSave);
+            var applied = _manualReviewApplied.Contains(reviewKey);
             _manualReviewApplied.Remove(reviewKey);
+            return applied;
         }
         finally
         {
