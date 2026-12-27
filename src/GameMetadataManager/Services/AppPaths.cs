@@ -13,11 +13,13 @@ public static class AppPaths
     public static string GetPlatformDirectory(string platformId) =>
         Path.Combine(GameDataDirectory, SanitizeDirectoryName(platformId));
 
-    // Every metadata provider stores its gamelist and media in an isolated folder.
+    // ScreenScraper owns the platform-level main workspace; other providers remain isolated.
     public static string GetSourceDirectory(string platformId, string sourceName)
     {
         var platformDirectory = GetPlatformDirectory(platformId);
-        return Path.Combine(platformDirectory, SanitizeDirectoryName(sourceName));
+        return sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
+            ? platformDirectory
+            : Path.Combine(platformDirectory, SanitizeDirectoryName(sourceName));
     }
 
     public static string GetGamelistPath(string platformId, string sourceName = "ScreenScraper") =>
@@ -26,7 +28,8 @@ public static class AppPaths
     public static string GetMediaDirectory(string platformId, string sourceName, string mediaKey,
         string? relativeRomDirectory = null) =>
         AppendRomRelativeDirectory(
-            Path.Combine(GetSourceDirectory(platformId, sourceName), GetMediaSubdirectory(mediaKey)),
+            Path.Combine(GetSourceDirectory(platformId, sourceName),
+                GetMediaSubdirectory(mediaKey, sourceName)),
             relativeRomDirectory);
 
     public static string AppendRomRelativeDirectory(string mediaDirectory, string? relativeRomDirectory)
@@ -50,19 +53,6 @@ public static class AppPaths
         return result;
     }
 
-    private static string SanitizeDirectoryName(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Equals("unknown", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException(GameMetadataManager.UiText.Get("AppPaths_InvalidProviderOrPlatformFolder"), nameof(value));
-        var safe = new string(value.Trim().Select(ch =>
-            Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray());
-        if (string.IsNullOrWhiteSpace(safe))
-            throw new ArgumentException(GameMetadataManager.UiText.Get("AppPaths_InvalidFolderName"), nameof(value));
-        if (safe is "." or "..")
-            throw new ArgumentException("Folder name cannot be a relative path segment.", nameof(value));
-        return safe;
-    }
-
     public static void EnsureDirectories()
     {
         Directory.CreateDirectory(ConfDirectory);
@@ -71,7 +61,35 @@ public static class AppPaths
     }
 
     public static string GetMediaSubdirectory(string mediaKey) =>
-        mediaKey.ToLowerInvariant() switch
+        GetMediaSubdirectory(mediaKey, "ScreenScraper");
+
+    public static string GetMediaSubdirectory(string mediaKey, string sourceName)
+    {
+        var key = mediaKey.ToLowerInvariant();
+        if (sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
+        {
+            return key switch
+            {
+                "image" or "cover" or "covers" => "covers",
+                "box3d" or "3dboxes" => "3dboxes",
+                "fanart" => "fanart",
+                "manual" or "manuals" => "manuals",
+                "wheel" or "marquee" or "marquees" => "marquees",
+                "physicalmedia" or "support-2d" => "physicalmedia",
+                "screenshot" or "screenshots" => "screenshots",
+                "titlescreen" or "titlescreens" => "titlescreens",
+                "video" or "videos" => "videos",
+                "steamgrid" => Path.Combine("Extras", "steamgrid"),
+                "wheel-carbon" => Path.Combine("Extras", "wheel-carbon"),
+                "wheel-steel" => Path.Combine("Extras", "wheel-steel"),
+                "bezel" or "bezel-16-9" => Path.Combine("Extras", "bezel"),
+                "support-texture" => Path.Combine("Extras", "support-texture"),
+                "miximage" or "miximages" => "miximages",
+                _ => "media"
+            };
+        }
+
+        return key switch
         {
             "image" or "cover" or "covers" or "steamgrid" => "covers",
             "box3d" or "3dboxes" => "3dboxes",
@@ -80,14 +98,15 @@ public static class AppPaths
             "screenshot" or "screenshots" => "screenshots",
             "titlescreen" or "titlescreens" => "titlescreens",
             "wheel" or "wheel-hd" or "wheel-tarcisios" or "logo" or "wheels" => "wheels",
-            "decal" or "icon" => "extras",
+            "decal" or "icon" => key,
             "marquee" or "banner" or "marquees" => "marquees",
             "fanart" or "flyer" => "fanart",
             "overlay" or "bezel" or "bezel-16-9" => "bezels",
             "video" or "videos" => "videos",
             "manual" or "manuals" => "manuals",
-            _ => "media"
+            _ => key
         };
+    }
 
     private static string ResolveRootDirectory()
     {
