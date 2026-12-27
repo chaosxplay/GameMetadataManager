@@ -18,6 +18,13 @@ public sealed class SupplementalCandidateSearchService
         // Match ES-DE's REFINE SEARCH behavior: submit the user's current
         // search string as-is. Do not fan it out into unrelated single-word searches.
         cancellationToken.ThrowIfCancellationRequested();
+        if (SupplementalSearchPlatformPolicy.RequiresPlatform(pending.Provider) &&
+            string.IsNullOrWhiteSpace(pending.PlatformId))
+            throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
+        if (!string.IsNullOrWhiteSpace(pending.PlatformId) &&
+            !SourceProviderPlatformSupport.IsSupported(pending.Provider, pending.PlatformId))
+            throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformUnsupported"));
+
         var candidates = await SearchForTermAsync(
             pending, searchTerm.Trim(), settings, cancellationToken);
 
@@ -55,8 +62,11 @@ public sealed class SupplementalCandidateSearchService
             case "ScreenScraper":
             {
                 using var client = new ScreenScraperClient(settings);
-                return await client.SearchGamesForPlatformAsync(
-                    settings.ApiCredentials, searchTerm, pending.PlatformId, cancellationToken);
+                return string.IsNullOrWhiteSpace(pending.PlatformId)
+                    ? await client.SearchGamesAsync(
+                        settings.ApiCredentials, searchTerm, null, cancellationToken)
+                    : await client.SearchGamesForPlatformAsync(
+                        settings.ApiCredentials, searchTerm, pending.PlatformId, cancellationToken);
             }
             case "TheGamesDB":
             {
@@ -84,7 +94,9 @@ public sealed class SupplementalCandidateSearchService
                 return games.Select(game => new ScreenScraperGame(
                     game.Id, game.Title, game.Developer, game.Publisher, game.Players,
                     game.Rating, game.Description, game.ReleaseDate, game.Genre, [],
-                    ToReviewMediaAssets(game.MediaUrls))).ToArray();
+                    ToReviewMediaAssets(game.MediaUrls),
+                    SourcePlatformId: game.Platforms.FirstOrDefault()?.Id ?? "",
+                    SourcePlatformName: game.Platforms.FirstOrDefault()?.Name ?? "")).ToArray();
             }
             case "Steam":
             case "GOG":
@@ -124,7 +136,20 @@ public sealed class SupplementalCandidateSearchService
                 using var mediaHttp = NetworkHttpClientFactory.Create(settings, TimeSpan.FromMinutes(3));
                 using var client = new LaunchBoxClient(settings);
                 await client.EnsureDatabaseAsync(mediaHttp, cancellationToken);
-                var game = await client.LookupAsync(pending.Game, mediaHttp, cancellationToken, searchTerm);
+                var searchGame = pending.Game;
+                if (!string.IsNullOrWhiteSpace(pending.PlatformId) &&
+                    !pending.PlatformId.Equals(searchGame.PlatformId, StringComparison.OrdinalIgnoreCase))
+                {
+                    searchGame = new GameMetadata
+                    {
+                        Id = pending.Game.Id,
+                        RomPath = pending.Game.RomPath,
+                        FileName = pending.Game.FileName,
+                        PlatformId = pending.PlatformId,
+                        Name = pending.Game.Name
+                    };
+                }
+                var game = await client.LookupAsync(searchGame, mediaHttp, cancellationToken, searchTerm);
                 if (game is null) return [];
                 return
                 [
