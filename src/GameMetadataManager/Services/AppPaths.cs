@@ -13,14 +13,14 @@ public static class AppPaths
     public static string GetPlatformDirectory(string platformId) =>
         Path.Combine(GameDataDirectory, SanitizeDirectoryName(platformId));
 
-    // Provider gamelist workspaces: ScreenScraper uses the platform root; other providers keep separate folders.
-    // Media storage is resolved independently from SourceProviderCatalog under the platform media root.
+    // ScreenScraper owns the platform-root gamelist. Other provider lists live beside their
+    // provider-specific media under Extras/{Provider}.
     public static string GetSourceDirectory(string platformId, string sourceName)
     {
         var platformDirectory = GetPlatformDirectory(platformId);
         return sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
             ? platformDirectory
-            : Path.Combine(platformDirectory, SanitizeDirectoryName(sourceName));
+            : Path.Combine(platformDirectory, "Extras", SanitizeDirectoryName(sourceName));
     }
 
     public static string GetGamelistPath(string platformId, string sourceName = "ScreenScraper") =>
@@ -30,11 +30,8 @@ public static class AppPaths
         string? relativeRomDirectory = null)
     {
         var subdirectory = GetMediaSubdirectory(mediaKey, sourceName);
-        var mediaRoot = string.Equals(mediaKey, "miximage", StringComparison.OrdinalIgnoreCase)
-            ? sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
-                ? GetPlatformDirectory(platformId)
-                : GetProviderMediaRoot(platformId, sourceName)
-            : GetPlatformDirectory(platformId);
+        // Miximages are generated only from main media and always belong to the platform root.
+        var mediaRoot = GetPlatformDirectory(platformId);
         return AppendRomRelativeDirectory(Path.Combine(mediaRoot, subdirectory), relativeRomDirectory);
     }
 
