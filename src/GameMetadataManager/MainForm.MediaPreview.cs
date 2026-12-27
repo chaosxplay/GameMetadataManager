@@ -7,6 +7,7 @@ namespace GameMetadataManager;
 public sealed partial class MainForm
 {
     private readonly ScrapePreviewImageLoader _scrapePreviewImageLoader = new();
+    private readonly MainMediaDeleteService _mainMediaDeleteService = new();
     private CancellationTokenSource? _scrapePreviewLoadCts;
     private int _scrapePreviewLoadVersion;
 
@@ -346,8 +347,20 @@ public sealed partial class MainForm
 
     private void AttachMainMediaContextMenu(Control card, GameMetadata game, string key, string path, string provider)
     {
-        if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) ||
-            !SourceProviderCatalog.CanUpdateToMainMedia(provider, key))
+        if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
+        {
+            var deleteMenu = new ContextMenuStrip();
+            var delete = new ToolStripMenuItem(UiText.Get("MediaPreview_DeleteMainMedia"));
+            delete.Click += (_, _) => DeleteMainMedia(game, key, path);
+            deleteMenu.Items.Add(delete);
+
+            foreach (var control in EnumerateMediaCardControls(card))
+                control.ContextMenuStrip = deleteMenu;
+            card.Disposed += (_, _) => deleteMenu.Dispose();
+            return;
+        }
+
+        if (!SourceProviderCatalog.CanUpdateToMainMedia(provider, key))
             return;
 
         var menu = new ContextMenuStrip();
@@ -358,6 +371,56 @@ public sealed partial class MainForm
         foreach (var control in EnumerateMediaCardControls(card))
             control.ContextMenuStrip = menu;
         card.Disposed += (_, _) => menu.Dispose();
+    }
+
+    private void DeleteMainMedia(GameMetadata game, string key, string path)
+    {
+        var fileName = Path.GetFileName(path);
+        var confirmation = ShowMessage(this,
+            UiText.Format("MediaPreview_DeleteMainMedia_Confirm", fileName),
+            UiText.Get("MediaPreview_DeleteMainMedia_Title"),
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        if (confirmation != DialogResult.Yes)
+            return;
+
+        try
+        {
+            var platformFolder = GetGameDataFolderName(GetScrapePlatformId(game));
+            var relativeRomDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder);
+            _mainMediaDeleteService.DeleteMediaFile(platformFolder, key, path, relativeRomDirectory);
+
+            var deletedPath = Path.GetFullPath(path);
+            foreach (var mediaKey in game.Media
+                         .Where(item => PathEquals(item.Value, deletedPath))
+                         .Select(item => item.Key)
+                         .ToArray())
+                game.Media.Remove(mediaKey);
+
+            var message = UiText.Format("MediaPreview_DeleteMainMedia_Success", fileName);
+            Log(message + " " + path);
+            RefreshScrapeResultPreview(game);
+            ShowMessage(this, message, UiText.Get("MediaPreview_DeleteMainMedia_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Get("MediaPreview_DeleteMainMedia_Failed") + ": " + ex.Message);
+            ShowMessage(this, ex.Message, UiText.Get("MediaPreview_DeleteMainMedia_Failed"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private static bool PathEquals(string left, string right)
+    {
+        try
+        {
+            return Path.GetFullPath(left).Equals(
+                Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return false;
+        }
     }
 
     private static IEnumerable<Control> EnumerateMediaCardControls(Control root)
