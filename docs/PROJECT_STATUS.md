@@ -18,7 +18,7 @@
 | 当前默认前端 | ES-DE |
 | 自动化测试 | 已集成到解决方案和 Windows CI |
 
-本状态快照以 2026-12-26 的 GitHub 主分支、发行记录、已合并 PR、自动化测试结果及用户实机验证反馈为依据。后续状态变化应同步更新本文件和相关专题文档。
+本状态快照以 2026-12-27 的 GitHub 主分支、发行记录、已合并 PR、自动化测试结果及用户实机验证反馈为依据。后续状态变化应同步更新本文件和相关专题文档。
 
 ### 2. v1.4.0 稳定版本
 
@@ -66,7 +66,7 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 资料编辑页增加“更新到主列表”，将当前简介写入主 XML 对应游戏的 `<desc>`。
 - ROM 列表仅在 ScreenScraper 未匹配且主列表无对应游戏资料时显示黄色缺失提示。
 
-第一阶段调研和跨来源媒体对应关系已记录在 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。资料来源设置页已补齐各已启用来源的媒体类型选项：ScreenScraper 现有 17 个独立 API 类型选项，其中 Wheel 系列提供普通 Wheel、Carbon Wheel（wheel-carbon）和 Steel Wheel（wheel-steel），不再提供 Wheel HD 与 Wheel Tarcisio's；TheGamesDB 的 Logo、Wheel、Marquee、Banner 独立选择；ArcadeDB Decal 与 SteamGridDB Icon 独立选择并使用 extras 目录；SteamGridDB Grid 使用独立 steamgrid 类型键，不与通用封面混淆；其他来源只展示其当前实现支持的类别。ScreenScraper 下载选择按 API type 精确匹配；共享目录中的变体使用独立文件名后缀。旧设置中的 `physicalmedia`、`bezel`、ArcadeDB `wheel`、SteamGridDB `marquee` 等键保留兼容映射。媒体目录和映射仍需通过 ScreenScraper 的 `mediasJeuListe.php` 实际目录及代表性游戏媒体响应核验；v1.4.0 旧版 `<platform>/ScreenScraper/` 数据必须非破坏性兼容，不得静默覆盖或删除。PR #265 最新 head `760aedda` 的 Windows Build run `51971209202` 已通过本轮自动化测试、覆盖率、构建、Windows x64 发布构建、启动器构建、ZIP 打包、SHA-256 和包内容校验；PR 仍为 Draft，尚未合并。
+第一阶段调研和跨来源媒体对应关系已记录在 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。资料来源设置页已补齐各已启用来源的媒体类型选项：ScreenScraper 现有 17 个独立 API 类型选项，其中 Wheel 系列提供普通 Wheel、Carbon Wheel（wheel-carbon）和 Steel Wheel（wheel-steel），不再提供 Wheel HD 与 Wheel Tarcisio's；TheGamesDB 的 Logo、Wheel、Marquee、Banner 独立选择；ArcadeDB Decal 与 SteamGridDB Icon 独立选择并使用 extras 目录；SteamGridDB Grid 使用独立 steamgrid 类型键，不与通用封面混淆；其他来源只展示其当前实现支持的类别。ScreenScraper 下载选择按 API type 精确匹配；共享目录中的变体使用独立文件名后缀。旧设置中的 `physicalmedia`、`bezel`、ArcadeDB `wheel`、SteamGridDB `marquee` 等键保留兼容映射。媒体目录和映射仍需通过 ScreenScraper 的 `mediasJeuListe.php` 实际目录及代表性游戏媒体响应核验；v1.4.0 旧版 `<platform>/ScreenScraper/` 数据必须非破坏性兼容，不得静默覆盖或删除。ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统条目中，`.png` 仅由 PICO-8 和 TIC-80 作为卡带格式使用；JPG/JPEG、GIF、BMP、WebP 等常见图片扩展名不属于 ROM。跨平台扫描已从全局扩展名集合排除 `.png`，仅在明确选择或识别到 PICO-8/TIC-80 平台目录时接纳，并保留 `images/` 等媒体目录排除规则。回归测试覆盖普通 PNG 图片过滤、PICO-8/TIC-80 卡带识别、混合系统子目录和平台选择优先级。PR #265 的 Windows Build #1893（run `52037712004`，代码 head `5858a9e`）已通过 730 项自动化测试、覆盖率、主程序构建、Windows x64 发布构建、启动器构建、ZIP 打包、SHA-256 和包内容校验；PR 仍为 Draft，尚未合并。
 
 ### 5. 已确认的地区版本优先级规则
 
