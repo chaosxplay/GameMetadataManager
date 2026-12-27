@@ -37,7 +37,7 @@ public sealed class ExternalProviderLookupServiceTests
             new GameMetadata { Name = "Example Game", FileName = "Example Game.nes", RomPath = "Example Game.nes" },
             new AppSettings(),
             null, null, null, null, null, null,
-            mediaHttp, false, null, false,
+            mediaHttp, false, null, false, null,
             (_, _, _, _, _) => null, _ => { }, CancellationToken.None);
 
         Assert.Null(result);
@@ -65,6 +65,6 @@ public sealed class ExternalProviderLookupServiceTests
         await Assert.ThrowsAsync<ArgumentNullException>(() => service.LookupAsync(
             "Steam", "fc", "Game", null!, new AppSettings(),
             null, null, null, null, null, null, mediaHttp,
-            false, null, false, (_, _, _, _, _) => null, _ => { }, CancellationToken.None));
+            false, null, false, null, (_, _, _, _, _) => null, _ => { }, CancellationToken.None));
     }
 }
