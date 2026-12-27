@@ -91,7 +91,7 @@ public sealed partial class MainForm
         if (string.IsNullOrWhiteSpace(gameFolder))
             gameFolder = _romRootFolder;
         return PlatformResolutionService.GetGameDataFolderName(
-            game.PlatformId, gameFolder, "");
+            game.PlatformId, gameFolder, game.PlatformId);
     }
 
     private string GetMediaRelativeDirectoryForGame(GameMetadata game) =>
