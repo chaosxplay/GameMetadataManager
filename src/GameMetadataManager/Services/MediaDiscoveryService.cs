@@ -202,7 +202,8 @@ public sealed class MediaDiscoveryService
                 "wheel-steel" => "wheel-steel",
                 "bezel" => "bezel-16-9",
                 "support-texture" => "support-texture",
-                _ => "media"
+                _ => HasSuffix("-decal") ? "decal" :
+                    HasSuffix("-icon") ? "icon" : "media"
             };
         }
         return folder switch
@@ -239,7 +240,6 @@ public sealed class MediaDiscoveryService
             "videos" => "video",
             "manuals" => "manual",
             "miximages" => "miximage",
-            "extras" => HasSuffix("-decal") ? "decal" : HasSuffix("-icon") ? "icon" : "media",
             _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
                  Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
         };
