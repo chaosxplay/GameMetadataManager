@@ -150,16 +150,29 @@ public sealed partial class MainForm
                     await Task.CompletedTask;
                 });
                 searchButton.AutoSize = false;
-                searchButton.Size = new Size(130, 54);
-                searchButton.Dock = DockStyle.Top;
-                searchButton.Margin = new Padding(0, 0, 0, 6);
+                searchButton.Size = new Size(130, 48);
+                searchButton.Margin = new Padding(0, 2, 0, 2);
                 var updateMainListButton = CreateActionButton(
                     UiText.Get("MetadataEditor_UpdateToMainList"),
                     UpdateDescriptionToMainListAsync);
-                updateMainListButton.Size = new Size(130, 54);
-                updateMainListButton.Dock = DockStyle.Top;
-                updateMainListButton.Margin = new Padding(0, 6, 0, 0);
-                var descriptionActions = new FlowLayoutPanel
+                updateMainListButton.AutoSize = false;
+                updateMainListButton.Size = new Size(130, 48);
+                updateMainListButton.Margin = new Padding(0, 2, 0, 2);
+
+                var descriptionActions = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    ColumnCount = 1,
+                    RowCount = 3,
+                    Margin = new Padding(6, 0, 0, 0),
+                    Padding = Padding.Empty
+                };
+                descriptionActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                descriptionActions.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+                descriptionActions.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
+                descriptionActions.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+
+                var centeredButtons = new FlowLayoutPanel
                 {
                     Dock = DockStyle.Fill,
                     FlowDirection = FlowDirection.TopDown,
@@ -168,8 +181,9 @@ public sealed partial class MainForm
                     Margin = Padding.Empty,
                     Padding = Padding.Empty
                 };
-                descriptionActions.Controls.Add(searchButton);
-                descriptionActions.Controls.Add(updateMainListButton);
+                centeredButtons.Controls.Add(searchButton);
+                centeredButtons.Controls.Add(updateMainListButton);
+                descriptionActions.Controls.Add(centeredButtons, 0, 1);
                 descriptionRow.Controls.Add(input, 0, 0);
                 descriptionRow.Controls.Add(descriptionActions, 1, 0);
                 editor.Controls.Add(descriptionRow, 1, i);
