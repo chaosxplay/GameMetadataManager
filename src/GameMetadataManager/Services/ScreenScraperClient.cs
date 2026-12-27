@@ -374,10 +374,8 @@ public class ScreenScraperClient : IDisposable
         string systemId,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(gameId))
-            throw new ArgumentException("A ScreenScraper game ID is required.", nameof(gameId));
-        if (string.IsNullOrWhiteSpace(systemId))
-            throw new ArgumentException("A ScreenScraper system ID is required.", nameof(systemId));
+        ArgumentException.ThrowIfNullOrWhiteSpace(gameId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(systemId);
 
         var query = BuildQuery(credentials, includeUser: true);
         query["gameid"] = gameId.Trim();
