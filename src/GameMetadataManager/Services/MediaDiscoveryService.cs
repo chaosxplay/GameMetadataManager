@@ -51,7 +51,7 @@ public sealed class MediaDiscoveryService
                  IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
             {
                 var provider = GetMediaProviderFromPath(item.Value, platformRoot, game);
-                var mediaKey = SourceProviderCatalog.NormalizeMediaCategoryKey(provider, item.Key);
+                var mediaKey = NormalizeDiscoveredMediaKey(provider, item.Key);
                 if (!mediaKey.Equals(item.Key, StringComparison.OrdinalIgnoreCase))
                     game.Media.Remove(item.Key);
                 game.Media[mediaKey] = item.Value;
@@ -85,7 +85,7 @@ public sealed class MediaDiscoveryService
             var fileName = Path.GetFileName(path);
             if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                found[path] = (SourceProviderCatalog.NormalizeMediaCategoryKey("ScreenScraper", InferMediaKey(path, "ScreenScraper")), path, "ScreenScraper");
+                found[path] = (NormalizeDiscoveredMediaKey("ScreenScraper", InferMediaKey(path, "ScreenScraper")), path, "ScreenScraper");
         }
 
         foreach (var source in scanRoots)
@@ -105,7 +105,7 @@ public sealed class MediaDiscoveryService
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
                     continue;
-                found[path] = (SourceProviderCatalog.NormalizeMediaCategoryKey(source.Provider, InferMediaKey(path, source.Provider)), path, source.Provider);
+                found[path] = (NormalizeDiscoveredMediaKey(source.Provider, InferMediaKey(path, source.Provider)), path, source.Provider);
             }
         }
 
@@ -169,6 +169,12 @@ public sealed class MediaDiscoveryService
         return _unknownProviderName();
     }
 
+    private static string NormalizeDiscoveredMediaKey(string provider, string key) =>
+        provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) &&
+        key.Equals("cover", StringComparison.OrdinalIgnoreCase)
+            ? "cover"
+            : SourceProviderCatalog.NormalizeMediaCategoryKey(provider, key);
+
     public static string InferMediaKey(string path, string? provider = null)
     {
         var directory = new DirectoryInfo(Path.GetDirectoryName(path) ?? "");
@@ -216,7 +222,8 @@ public sealed class MediaDiscoveryService
             "video" => "video",
             "manual" => "manual",
             "covers" => HasSuffix("-steamgrid") ||
-                provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "image",
+                provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" :
+                provider?.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) == true ? "cover" : "image",
             "3dboxes" => "box3d",
             "physicalmedia" => HasSuffix("-support-texture") ? "support-texture" :
                 "physicalmedia",
