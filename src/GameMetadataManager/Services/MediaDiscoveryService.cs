@@ -193,7 +193,8 @@ public sealed class MediaDiscoveryService
         bool HasSuffix(string suffix) => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase);
         if (folder.Equals("extras", StringComparison.OrdinalIgnoreCase))
         {
-            var parent = new DirectoryInfo(Path.GetDirectoryName(path) ?? "").Name.ToLowerInvariant();
+            var extrasRelative = Path.GetRelativePath(directory!.FullName, path);
+            var parent = extrasRelative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0].ToLowerInvariant();
             return parent switch
             {
                 "steamgrid" => "steamgrid",
