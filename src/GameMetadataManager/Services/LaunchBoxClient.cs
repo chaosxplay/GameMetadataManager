@@ -805,8 +805,9 @@ public sealed class LaunchBoxClient : IDisposable
         "screenshot - gameplay" or "screenshot - game select" => "screenshot",
         "title screenshot" or "screenshot - title" => "titlescreen",
         "clear logo" => "wheel",
+        "arcade - marquee" => "marquee",
+        "banner" => "banner",
         "fanart - background" or "background" => "fanart",
-        "banner" => "marquee",
         _ => null
     };
 }
