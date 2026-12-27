@@ -135,6 +135,36 @@ public sealed class MainMediaUpdateServiceTests
     }
 
     [Fact]
+    public async Task UpdateToMainMedia_CopiesLaunchBoxPhysicalMediaToMainPhysicalMediaDirectory()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var sourceDirectory = AppPaths.GetMediaDirectory(platform, "LaunchBox", "physicalmedia", "cps1");
+            Directory.CreateDirectory(sourceDirectory);
+            var sourcePath = Path.Combine(sourceDirectory, "Game.png");
+            var payload = new byte[] { 5, 6, 7, 8 };
+            File.WriteAllBytes(sourcePath, payload);
+
+            var result = await _service.UpdateToMainMediaAsync(
+                platform, "LaunchBox", "physicalmedia", sourcePath, "cps1");
+
+            var expectedPath = Path.Combine(
+                AppPaths.GetMediaDirectory(platform, "ScreenScraper", "physicalmedia", "cps1"),
+                "Game.png");
+            Assert.Equal("physicalmedia", result.MainMediaKey);
+            Assert.Equal(Path.GetFullPath(expectedPath), Path.GetFullPath(result.DestinationPath));
+            Assert.Equal(payload, File.ReadAllBytes(result.DestinationPath));
+            Assert.Equal(payload, File.ReadAllBytes(sourcePath));
+        }
+        finally
+        {
+            DeletePlatform(platformRoot);
+        }
+    }
+
+    [Fact]
     public async Task UpdateToMainMedia_RejectsFilesOutsideProviderMediaWorkspace()
     {
         var platform = UniquePlatform();
