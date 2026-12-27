@@ -9,9 +9,9 @@ public sealed class MediaWorkspaceIsolationTests
     public void GetMediaDirectory_IsolatesProvidersForTheSameRomAndMediaCategory()
     {
         var screenScraper = AppPaths.GetMediaDirectory(
-            "arcade", "ScreenScraper", "image, "cps1");
+            "arcade", "ScreenScraper", "image", "cps1");
         var launchBox = AppPaths.GetMediaDirectory(
-            "arcade", "LaunchBox", "image, "cps1");
+            "arcade", "LaunchBox", "image", "cps1");
 
         Assert.NotEqual(screenScraper, launchBox);
         Assert.EndsWith(
@@ -44,10 +44,10 @@ public sealed class MediaWorkspaceIsolationTests
     {
         var paths = new[]
         {
-            AppPaths.GetMediaDirectory("arcade", "ScreenScraper", "image, "cps1"),
-            AppPaths.GetMediaDirectory("arcade", "ScreenScraper", "image, "cps2"),
-            AppPaths.GetMediaDirectory("arcade", "LaunchBox", "image, "cps1"),
-            AppPaths.GetMediaDirectory("arcade", "LaunchBox", "image, "cps2")
+            AppPaths.GetMediaDirectory("arcade", "ScreenScraper", "image", "cps1"),
+            AppPaths.GetMediaDirectory("arcade", "ScreenScraper", "image", "cps2"),
+            AppPaths.GetMediaDirectory("arcade", "LaunchBox", "image", "cps1"),
+            AppPaths.GetMediaDirectory("arcade", "LaunchBox", "image", "cps2")
         };
 
         Assert.Equal(paths.Length, paths.Distinct(StringComparer.OrdinalIgnoreCase).Count());
@@ -57,7 +57,7 @@ public sealed class MediaWorkspaceIsolationTests
     public void GetMediaDirectory_KeepsNestedRomDirectoryStructure()
     {
         var actual = AppPaths.GetMediaDirectory(
-            "arcade", "ScreenScraper", "image, "cps1/vertical");
+            "arcade", "ScreenScraper", "image", "cps1/vertical");
 
         Assert.EndsWith(
             Path.Combine("GameData", "arcade", "covers", "cps1", "vertical"),
