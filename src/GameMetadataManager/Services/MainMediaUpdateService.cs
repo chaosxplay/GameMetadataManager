@@ -11,17 +11,19 @@ public sealed record MainMediaUpdateResult(
 /// </summary>
 public sealed class MainMediaUpdateService
 {
-    public MainMediaUpdateResult UpdateToMainMedia(
+    public async Task<MainMediaUpdateResult> UpdateToMainMediaAsync(
         string platformId,
         string provider,
         string sourceMediaKey,
         string sourcePath,
-        string? relativeRomDirectory = null)
+        string? relativeRomDirectory = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(platformId);
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceMediaKey);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
+        cancellationToken.ThrowIfCancellationRequested();
 
         if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("ScreenScraper is already the main media source.");
@@ -48,10 +50,6 @@ public sealed class MainMediaUpdateService
             throw new UnauthorizedAccessException(
                 "The selected media file is outside its provider workspace.");
 
-        var sourceInfo = new FileInfo(fullSourcePath);
-        if (sourceInfo.Length <= 0)
-            throw new InvalidDataException("The selected source media file is empty.");
-
         var fileName = Path.GetFileName(fullSourcePath);
         if (string.IsNullOrWhiteSpace(fileName) || fileName is "." or "..")
             throw new InvalidDataException("The selected source media file has an invalid name.");
@@ -67,10 +65,23 @@ public sealed class MainMediaUpdateService
         var temporaryPath = Path.Combine(destinationDirectory, $".{Guid.NewGuid():N}.tmp");
         try
         {
-            File.Copy(fullSourcePath, temporaryPath, overwrite: false);
-            if (new FileInfo(temporaryPath).Length != sourceInfo.Length)
-                throw new IOException("The copied media file failed its size verification.");
+            await using (var source = new FileStream(
+                fullSourcePath, FileMode.Open, FileAccess.Read, FileShare.Read,
+                128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            await using (var target = new FileStream(
+                temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                if (source.Length <= 0)
+                    throw new InvalidDataException("The selected source media file is empty.");
 
+                await source.CopyToAsync(target, cancellationToken).ConfigureAwait(false);
+                await target.FlushAsync(cancellationToken).ConfigureAwait(false);
+                if (target.Length != source.Length)
+                    throw new IOException("The copied media file failed its size verification.");
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
             File.Move(temporaryPath, destinationPath, overwrite: true);
         }
         finally
