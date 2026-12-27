@@ -237,7 +237,7 @@ public sealed partial class MainForm
             var providerGamelistPath = AppPaths.GetGamelistPath(platformFolder, provider);
             var updated = await _xmlStore.UpdateGameInfoFromProviderAsync(
                 mainGamelistPath, providerGamelistPath, game, _romRootFolder);
-            await RefreshMainMetadataWarningsAsync(GetScrapePlatformId(game));
+            await RefreshMainMetadataWarningsForGameFoldersAsync();
 
             var message = UiText.Get(updated
                 ? "MediaPreview_UpdateToMainGameInfo_Success"
