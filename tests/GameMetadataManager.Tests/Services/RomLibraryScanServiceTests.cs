@@ -172,7 +172,7 @@ public sealed class RomLibraryScanServiceTests
         WriteFile(folder, "Game.zip");
 
         var result = await CreateService().ScanAsync(
-            folder, "fc", "", temp.Path, "TestProvider", "Unrecognized");
+            folder, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
 
         var game = Assert.Single(result.Games);
         Assert.Equal("arcade", game.PlatformId);
