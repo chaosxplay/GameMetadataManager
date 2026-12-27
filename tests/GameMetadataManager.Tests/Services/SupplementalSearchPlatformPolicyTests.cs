@@ -6,14 +6,6 @@ namespace GameMetadataManager.Tests.Services;
 public sealed class SupplementalSearchPlatformPolicyTests
 {
     [Theory]
-    [InlineData("ArcadeDB")]
-    [InlineData("LaunchBox")]
-    public void PlatformIsRequiredForPlatformBoundProviders(string provider)
-    {
-        Assert.True(SupplementalSearchPlatformPolicy.RequiresPlatform(provider));
-    }
-
-    [Theory]
     [InlineData("ScreenScraper")]
     [InlineData("TheGamesDB")]
     [InlineData("IGDB")]
@@ -21,9 +13,17 @@ public sealed class SupplementalSearchPlatformPolicyTests
     [InlineData("Steam")]
     [InlineData("GOG")]
     [InlineData("SteamGridDB")]
-    public void PlatformIsOptionalForTitleSearchProviders(string provider)
+    [InlineData("LaunchBox")]
+    [InlineData("ArcadeDB")]
+    public void PlatformIsRequiredForEveryFuzzySearchProvider(string provider)
     {
-        Assert.False(SupplementalSearchPlatformPolicy.RequiresPlatform(provider));
+        Assert.True(SupplementalSearchPlatformPolicy.RequiresPlatform(provider));
+    }
+
+    [Fact]
+    public void PlatformIsNotRequiredWhenProviderIsMissing()
+    {
+        Assert.False(SupplementalSearchPlatformPolicy.RequiresPlatform(""));
     }
 
     [Theory]
@@ -68,6 +68,6 @@ public sealed class SupplementalSearchPlatformPolicyTests
     public void ProviderMatchingIsCaseInsensitive()
     {
         Assert.True(SupplementalSearchPlatformPolicy.RequiresPlatform("arcadedb"));
-        Assert.False(SupplementalSearchPlatformPolicy.RequiresPlatform("screenscraper"));
+        Assert.True(SupplementalSearchPlatformPolicy.RequiresPlatform("screenscraper"));
     }
 }
