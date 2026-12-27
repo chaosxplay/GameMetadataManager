@@ -185,6 +185,22 @@ public sealed partial class MainForm
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        if (IsDirectoryPlatformUnknown())
+        {
+            await SaveSourceSettingsAsync();
+            var initialProvider = GetActiveMetadataProvider();
+            if (!SourceProviderCatalog.IsAvailable(initialProvider) ||
+                !SupportsSupplementalSearch(initialProvider))
+            {
+                ShowMessage(this, UiText.Format("SupplementalScrape_ProviderUnsupported", initialProvider),
+                    UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            await LookupUnknownPlatformGamesAsync(selectedGames, initialProvider);
+            return;
+        }
+
         if (!EnsureScrapePlatformSelected(selectedGames)) return;
 
         await SaveSourceSettingsAsync();
@@ -376,6 +392,20 @@ public sealed partial class MainForm
             path,
             PlatformDefinition.All.Select(platform => platform.Id),
             GetGameDataFolderName());
+
+    private async Task<bool> PrepareProviderWorkspaceForGameAsync(
+        GameMetadata game, string provider)
+    {
+        var result = await _providerWorkspaceService.PrepareAsync(
+            [game], provider, "", _romRootFolder);
+        if (result is null) return false;
+
+        var targetPath = AppPaths.GetGamelistPath(
+            GetGameDataFolderName(game.PlatformId), provider);
+        SetCurrentGamelistPath(targetPath);
+        RefreshGameRows();
+        return true;
+    }
 
     private async Task<bool> PrepareProviderWorkspaceAsync(string provider)
     {
