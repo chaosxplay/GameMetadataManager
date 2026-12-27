@@ -812,11 +812,11 @@ public sealed partial class MainForm
                     : selectedGameForScrape.SourcePlatformId;
                 if (string.IsNullOrWhiteSpace(systemId))
                     throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
-                var resolvedPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
+                var screenScraperPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
                     ? pending.PlatformId
                     : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
-                if (!string.IsNullOrWhiteSpace(resolvedPlatformId))
-                    pending.Game.PlatformId = resolvedPlatformId;
+                if (!string.IsNullOrWhiteSpace(screenScraperPlatformId))
+                    pending.Game.PlatformId = screenScraperPlatformId;
                 var detailedCandidate = await client.GetGameByIdAsync(
                     reviewSettings.ApiCredentials, selectedGameForScrape.Id, systemId, cancellationToken);
                 var candidateForApplication = detailedCandidate is null
