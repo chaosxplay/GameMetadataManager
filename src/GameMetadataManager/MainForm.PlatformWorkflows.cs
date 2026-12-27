@@ -12,13 +12,17 @@ public sealed partial class MainForm
 
     private string GetGameDataFolderName(string? fallbackPlatformId = null)
     {
-        var folderName = PlatformResolutionService.GetGameDataFolderName(
+        // An individually detected game platform must never replace the shared
+        // storage namespace of an unrecognized mixed ROM root.
+        var hasDirectoryPlatform = PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+        if (!hasDirectoryPlatform &&
+            !string.IsNullOrWhiteSpace(_romRootFolder) &&
+            !PlatformResolutionService.TryGetArcadeRomFolderName(_romRootFolder, out _))
+            return PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder);
+
+        return PlatformResolutionService.GetGameDataFolderName(
             fallbackPlatformId, _romRootFolder, _directoryScrapePlatformId);
-        return !string.IsNullOrWhiteSpace(folderName)
-            ? folderName
-            : !string.IsNullOrWhiteSpace(_romRootFolder)
-                ? PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder)
-                : "";
     }
 
     private async Task ApplySelectedPlatformToGamesAsync()
