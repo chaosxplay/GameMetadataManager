@@ -44,6 +44,7 @@ public sealed class ExternalProviderLookupService
         bool hasManualSearchTerm,
         string? manualSearchTerm,
         bool hasManualSelection,
+        string? manualSelectionId,
         Func<IReadOnlyList<ScreenScraperGame>, string, string,
             IReadOnlyList<string>?, GameMetadata?, ScreenScraperGame?> selectCandidate,
         Action<string> log,
@@ -62,12 +63,12 @@ public sealed class ExternalProviderLookupService
         if (provider == "LaunchBox")
             return _launchBox.LookupAsync(
                 original, searchTerm, platformId, launchBoxClient, mediaHttp,
-                hasManualSearchTerm, log, cancellationToken);
+                hasManualSearchTerm, manualSelectionId, log, cancellationToken);
 
         if (provider == "TheGamesDB")
             return _theGamesDb.LookupAsync(
                 original, searchTerm, platformId, settings, theGamesDbClient,
-                hasManualSelection, selectCandidate, cancellationToken);
+                hasManualSelection, manualSelectionId, selectCandidate, cancellationToken);
 
         if (provider is "GitHub Raw" or "GameTDB")
             return _artwork.LookupAsync(
@@ -80,7 +81,7 @@ public sealed class ExternalProviderLookupService
 
         if (provider == "ArcadeDB")
             return _catalog.LookupArcadeDbAsync(
-                original, platformId, searchTerm, hasManualSearchTerm,
+                original, platformId, searchTerm, hasManualSearchTerm, manualSelectionId,
                 settings, arcadeDbClient, log, cancellationToken);
 
         if (provider == "IGDB")
