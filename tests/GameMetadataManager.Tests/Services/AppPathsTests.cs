@@ -32,7 +32,7 @@ public sealed class AppPathsTests
     [InlineData("wheel-steel", "Extras/wheel-steel")]
     [InlineData("support-texture", "Extras/support-texture")]
     [InlineData("bezel-16-9", "Extras/bezel")]
-    [InlineData("miximage", "ScreenScraper/miximages")]
+    [InlineData("miximage", "miximages")]
     [InlineData("screenshot", "screenshots")]
     [InlineData("titlescreen", "titlescreens")]
     [InlineData("wheel", "marquees")]
@@ -46,25 +46,25 @@ public sealed class AppPathsTests
     }
 
     [Theory]
-    [InlineData("TheGamesDB", "image", "image")]
-    [InlineData("TheGamesDB", "logo", "logo")]
-    [InlineData("TheGamesDB", "wheel", "wheel")]
-    [InlineData("TheGamesDB", "marquee", "marquee")]
-    [InlineData("TheGamesDB", "banner", "banner")]
-    [InlineData("LaunchBox", "box3d", "box3d")]
+    [InlineData("TheGamesDB", "image", "images")]
+    [InlineData("TheGamesDB", "logo", "logos")]
+    [InlineData("TheGamesDB", "wheel", "wheels")]
+    [InlineData("TheGamesDB", "marquee", "marquees")]
+    [InlineData("TheGamesDB", "banner", "banners")]
+    [InlineData("LaunchBox", "box3d", "3dboxes")]
     [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
-    [InlineData("LaunchBox", "screenshot", "screenshot")]
-    [InlineData("LaunchBox", "titlescreen", "titlescreen")]
-    [InlineData("LaunchBox", "wheel", "wheel")]
-    [InlineData("ArcadeDB", "decal", "decal")]
-    [InlineData("ArcadeDB", "video", "video")]
-    [InlineData("ArcadeDB", "manual", "manual")]
-    [InlineData("SteamGridDB", "steamgrid", "steamgrid")]
-    [InlineData("SteamGridDB", "icon", "icon")]
-    [InlineData("SteamGridDB", "fanart", "fanart")]
-    [InlineData("Steam", "image", "image")]
-    [InlineData("GOG", "screenshot", "screenshot")]
-    [InlineData("GameTDB", "image", "image")]
+    [InlineData("LaunchBox", "screenshot", "screenshots")]
+    [InlineData("LaunchBox", "titlescreen", "titlescreens")]
+    [InlineData("LaunchBox", "wheel", "logos")]
+    [InlineData("ArcadeDB", "decal", "decals")]
+    [InlineData("ArcadeDB", "video", "videos")]
+    [InlineData("ArcadeDB", "manual", "manuals")]
+    [InlineData("SteamGridDB", "steamgrid", "grids")]
+    [InlineData("SteamGridDB", "icon", "icons")]
+    [InlineData("SteamGridDB", "fanart", "heroes")]
+    [InlineData("Steam", "image", "images")]
+    [InlineData("GOG", "screenshot", "screenshots")]
+    [InlineData("GameTDB", "image", "images")]
     public void GetMediaDirectory_UsesProviderSpecificCategoryDirectory(
         string provider, string key, string expectedFolder)
     {
@@ -76,9 +76,17 @@ public sealed class AppPathsTests
     }
 
     [Fact]
+    public void GetMediaSubdirectory_RejectsCategoriesNotDefinedForProvider()
+    {
+        Assert.Throws<ArgumentException>(() => AppPaths.GetMediaSubdirectory("overlay", "ScreenScraper"));
+        Assert.Throws<ArgumentException>(() => AppPaths.GetMediaSubdirectory("flyer", "ScreenScraper"));
+        Assert.Throws<ArgumentException>(() => AppPaths.GetMediaSubdirectory("icon", "ArcadeDB"));
+    }
+
+    [Fact]
     public void AppendRomRelativeDirectory_NormalizesWindowsAndUnixSeparators()
     {
-        var baseDirectory = Path.Combine(Path.GetTempPath(), "GMM", "GameData", "arcade", "ScreenScraper", "covers");
+        var baseDirectory = Path.Combine(Path.GetTempPath(), "GMM", "GameData", "arcade", "covers");
 
         var windowsStyle = AppPaths.AppendRomRelativeDirectory(baseDirectory, @"cps1\GameB");
         var unixStyle = AppPaths.AppendRomRelativeDirectory(baseDirectory, "cps1/GameB");
