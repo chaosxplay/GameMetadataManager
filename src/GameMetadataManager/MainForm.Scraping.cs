@@ -421,7 +421,8 @@ public sealed partial class MainForm
     }
 
     private async Task LookupSelectedWithExternalProviderAsync(
-        IReadOnlyList<GameMetadata> selectedGames, string provider, CancellationToken cancellationToken)
+        IReadOnlyList<GameMetadata> selectedGames, string provider, CancellationToken cancellationToken,
+        bool deferSave = false)
     {
         var succeeded = 0;
         var notFound = 0;
@@ -565,12 +566,16 @@ public sealed partial class MainForm
         var summary = UiText.Format("ExternalScrape_Report", provider, succeeded, notFound, failures.Count);
         if (failures.Count > 0)
             summary += UiText.Format("ExternalScrape_Report_Details", string.Join(Environment.NewLine, failures.Take(20)));
-        if (succeeded > 0)
+        if (deferSave)
+        {
+            Log(summary);
+        }
+        else if (succeeded > 0)
             await PromptSavePlatformGamelistAsync(succeeded, summary, provider);
         else
             ShowMessage(this, summary, UiText.Format("ExternalScrape_Title", provider),
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
-        if (successfulGames.Count > 0)
+        if (!deferSave && successfulGames.Count > 0)
             await TryGenerateMiximagesAfterScrapeAsync(successfulGames, provider);
     }
 
