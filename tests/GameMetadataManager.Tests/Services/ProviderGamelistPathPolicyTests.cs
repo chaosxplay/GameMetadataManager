@@ -38,6 +38,15 @@ public sealed class ProviderGamelistPathPolicyTests
     }
 
     [Fact]
+    public void IsProviderGamelistPath_RecognizesPerGameStorageFolderFromMixedDirectory()
+    {
+        var path = AppPaths.GetGamelistPath("cps1", "ScreenScraper");
+
+        Assert.True(ProviderGamelistPathPolicy.IsProviderGamelistPath(
+            path, ["arcade"], additionalDataFolders: ["cps1", "mame"]));
+    }
+
+    [Fact]
     public void IsProviderGamelistPath_RejectsBlankAndUnrelatedPaths()
     {
         Assert.False(ProviderGamelistPathPolicy.IsProviderGamelistPath(null, ["arcade"]));
