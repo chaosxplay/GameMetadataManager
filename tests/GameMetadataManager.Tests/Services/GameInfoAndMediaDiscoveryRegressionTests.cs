@@ -205,8 +205,8 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     }
 
     [Theory]
-    [InlineData("wheels/Game-wheel-hd.png", "wheel-hd")]
-    [InlineData("wheels/Game-wheel-tarcisios.png", "wheel-tarcisios")]
+    [InlineData("wheels/Game-wheel-carbon.png", "wheel-carbon")]
+    [InlineData("wheels/Game-wheel-steel.png", "wheel-steel")]
     [InlineData("covers/Game-steamgrid.png", "steamgrid")]
     [InlineData("physicalmedia/Game-support-texture.png", "support-texture")]
     [InlineData("fanart/Game-flyer.jpg", "flyer")]
