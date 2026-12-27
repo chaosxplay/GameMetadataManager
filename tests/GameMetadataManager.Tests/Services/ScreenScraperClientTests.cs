@@ -141,6 +141,65 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task GetGameByIdAsync_RequestsFullDetailsBySelectedGameId()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse("""
+                {
+                  "header":{"success":"true"},
+                  "response":{"jeu":{
+                    "id":1234,
+                    "noms":[{"langue":"en","text":"Metal Slug"}],
+                    "developpeur":"SNK",
+                    "editeur":"SNK Playmore",
+                    "joueurs":2,
+                    "note":"18",
+                    "synopsis":{"synopsis_en":"A run-and-gun action game."},
+                    "dates":{"date_us":"1990-01-02"},
+                    "genres":{"genre_en":"Action"},
+                    "medias":[
+                      {"type":"box-2D","url":"https://cdn.example/cover.png","region":"US","langue":"en","format":"png"}
+                    ]
+                  }}
+                }
+                """));
+        });
+
+        var game = await client.GetGameByIdAsync(Credentials, "1234", "1");
+
+        Assert.NotNull(game);
+        Assert.Equal("1234", game.Id);
+        Assert.Equal("Metal Slug", game.Name);
+        Assert.Equal("SNK", game.Developer);
+        Assert.Equal("SNK Playmore", game.Publisher);
+        Assert.Equal("A run-and-gun action game.", game.Synopsis);
+        Assert.Equal("Action", game.Genre);
+        Assert.Single(game.MediaAssets);
+
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/api2/jeuInfos.php", capturedRequest!.RequestUri!.AbsolutePath);
+        Assert.Contains("gameid=1234", capturedRequest.RequestUri.Query);
+        Assert.Contains("systemeid=1", capturedRequest.RequestUri.Query);
+        Assert.DoesNotContain("crc=", capturedRequest.RequestUri.Query);
+        Assert.DoesNotContain("md5=", capturedRequest.RequestUri.Query);
+        Assert.DoesNotContain("sha1=", capturedRequest.RequestUri.Query);
+    }
+
+    [Fact]
+    public async Task GetGameByIdAsync_ReturnsNullWhenSelectedGameIsNotFound()
+    {
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
+
+        var game = await client.GetGameByIdAsync(Credentials, "1234", "1");
+
+        Assert.Null(game);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_ReturnsEmptyForNotFound()
     {
         using var client = CreateClient((_, _) =>

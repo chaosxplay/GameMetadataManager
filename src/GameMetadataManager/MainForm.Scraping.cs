@@ -28,6 +28,28 @@ public sealed partial class MainForm
     private readonly ExternalProviderBatchService _externalProviderBatchService = new();
     private readonly IgdbCandidatePrefetchService _igdbCandidatePrefetchService = new();
 
+    private static ScreenScraperGame MergeScreenScraperCandidateDetails(
+        ScreenScraperGame details, ScreenScraperGame candidate) =>
+        details with
+        {
+            Name = string.IsNullOrWhiteSpace(details.Name) ? candidate.Name : details.Name,
+            Developer = string.IsNullOrWhiteSpace(details.Developer) ? candidate.Developer : details.Developer,
+            Publisher = string.IsNullOrWhiteSpace(details.Publisher) ? candidate.Publisher : details.Publisher,
+            Players = string.IsNullOrWhiteSpace(details.Players) ? candidate.Players : details.Players,
+            Rating = string.IsNullOrWhiteSpace(details.Rating) ? candidate.Rating : details.Rating,
+            Synopsis = string.IsNullOrWhiteSpace(details.Synopsis) ? candidate.Synopsis : details.Synopsis,
+            ReleaseDate = string.IsNullOrWhiteSpace(details.ReleaseDate) ? candidate.ReleaseDate : details.ReleaseDate,
+            Genre = string.IsNullOrWhiteSpace(details.Genre) ? candidate.Genre : details.Genre,
+            AlternateNames = details.AlternateNames.Any() ? details.AlternateNames : candidate.AlternateNames,
+            MediaAssets = details.MediaAssets.Any() ? details.MediaAssets : candidate.MediaAssets,
+            CountryVersion = string.IsNullOrWhiteSpace(details.CountryVersion) ? candidate.CountryVersion : details.CountryVersion,
+            LanguageVersion = string.IsNullOrWhiteSpace(details.LanguageVersion) ? candidate.LanguageVersion : details.LanguageVersion,
+            MatchMethod = candidate.MatchMethod,
+            MatchedTitle = candidate.MatchedTitle,
+            MatchScore = candidate.MatchScore,
+            RunnerUpScore = candidate.RunnerUpScore
+        };
+
     private void ApplyScreenScraperResult(
         GameMetadata game, ScreenScraperGame result, string systemId, AppSettings settings,
         bool overwriteExisting = false)
@@ -411,21 +433,25 @@ public sealed partial class MainForm
             }
 
             IgdbCandidatePrefetchResult? igdbPrefetch = null;
-            if (provider == "IGDB")
+            var igdbPrefetchIndices = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var igdbGamesToPrefetch = provider == "IGDB"
+                ? selectedGames.Where(game => !_manualReviewSelections.ContainsKey(
+                    BuildManualReviewKey(game.Id, provider))).ToArray()
+                : Array.Empty<GameMetadata>();
+            for (var index = 0; index < igdbGamesToPrefetch.Length; index++)
+                igdbPrefetchIndices[igdbGamesToPrefetch[index].Id] = index;
+
+            if (igdbGamesToPrefetch.Length > 0)
             {
                 // Candidate searches run with the same four-worker limit. The
                 // service retains results by original game index so selection
                 // and metadata application remain sequential on the UI thread.
-                _statusLabel.Text = UiText.Format("MainForm_Message_087", selectedGames.Count);
                 igdbPrefetch = await _igdbCandidatePrefetchService.SearchAsync(
-                    selectedGames,
+                    igdbGamesToPrefetch,
                     async (game, token) =>
                     {
                         var platformId = GetScrapePlatformId(game);
-                        var searchTerm = _manualReviewSearchTerms.TryGetValue(
-                            BuildManualReviewKey(game.Id, provider), out var manualTerm)
-                            ? manualTerm
-                            : GetExternalSearchTerm(game);
+                        var searchTerm = GetExternalSearchTerm(game);
                         return await SearchProviderCandidatesAsync(
                             game, searchTerm, platformId,
                             (term, ct) => providerClients.Igdb!.SearchGamesAsync(term, platformId, ct),
@@ -446,12 +472,13 @@ public sealed partial class MainForm
                         : GetExternalSearchTerm(game);
 
                     ExternalScrapeResult? result;
-                    if (provider == "IGDB")
+                    if (provider == "IGDB" &&
+                        igdbPrefetchIndices.TryGetValue(game.Id, out var prefetchIndex))
                     {
-                        if (igdbPrefetch?.SearchErrors[index] is Exception searchError)
+                        if (igdbPrefetch?.SearchErrors[prefetchIndex] is Exception searchError)
                             throw searchError;
                         result = _catalogProviderLookupService.CreateIgdbResult(
-                            igdbPrefetch?.CandidatesByGame[index] ?? Array.Empty<IgdbGame>(),
+                            igdbPrefetch?.CandidatesByGame[prefetchIndex] ?? Array.Empty<IgdbGame>(),
                             searchTerm, game, platformId, SelectExternalCandidate);
                     }
                     else
@@ -527,12 +554,13 @@ public sealed partial class MainForm
         var reviewKey = BuildManualReviewKey(original.Id, provider);
         var hasManualSearchTerm = _manualReviewSearchTerms.TryGetValue(
             reviewKey, out var manualSearchTerm);
-        var hasManualSelection = _manualReviewSelections.ContainsKey(reviewKey);
+        var hasManualSelection = _manualReviewSelections.TryGetValue(
+            reviewKey, out var selectedCandidateId);
 
         return _externalProviderLookupService.LookupAsync(
             provider, platformId, searchTerm, original, settings,
             tgdb, arcade, igdb, moby, pcStore, launchBox, mediaHttp,
-            hasManualSearchTerm, manualSearchTerm, hasManualSelection,
+            hasManualSearchTerm, manualSearchTerm, hasManualSelection, selectedCandidateId,
             SelectExternalCandidate, Log, cancellationToken);
     }
 
@@ -767,8 +795,15 @@ public sealed partial class MainForm
             try
             {
                 using var client = new ScreenScraperClient(reviewSettings);
-                ApplyScreenScraperResult(pending.Game, selectedGameForScrape,
-                    pending.PlatformId, reviewSettings, overwriteExisting: true);
+                var systemId = await client.ResolveSystemIdAsync(
+                    pending.PlatformId, reviewSettings.ApiCredentials, cancellationToken);
+                var detailedCandidate = await client.GetGameByIdAsync(
+                    reviewSettings.ApiCredentials, selectedGameForScrape.Id, systemId, cancellationToken);
+                var candidateForApplication = detailedCandidate is null
+                    ? selectedGameForScrape
+                    : MergeScreenScraperCandidateDetails(detailedCandidate, selectedGameForScrape);
+                ApplyScreenScraperResult(pending.Game, candidateForApplication,
+                    systemId, reviewSettings, overwriteExisting: true);
                 metadataApplied = true;
                 await _mediaDownloadService.DownloadConfiguredMediaAsync(
                     pending.Game, reviewSettings, client, cancellationToken, overwriteExisting: true);
@@ -803,7 +838,10 @@ public sealed partial class MainForm
 
             _manualReviewApplied.Remove(reviewKey);
             _manualReviewSelections[reviewKey] = selectedCandidate.Id;
-            _manualReviewSearchTerms[reviewKey] = pending.SearchTerm;
+            _manualReviewSearchTerms[reviewKey] = pending.Provider.Equals(
+                "SteamGridDB", StringComparison.OrdinalIgnoreCase)
+                ? selectedCandidate.Name
+                : pending.SearchTerm;
             await LookupSelectedWithExternalProviderAsync(
                 [pending.Game], pending.Provider, cancellationToken);
             _manualReviewApplied.Remove(reviewKey);

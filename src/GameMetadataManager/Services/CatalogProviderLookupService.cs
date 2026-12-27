@@ -19,6 +19,7 @@ public sealed class CatalogProviderLookupService
         string platformId,
         string searchTerm,
         bool hasManualSearchTerm,
+        string? selectedRomSetId,
         AppSettings settings,
         ArcadeDbClient? client,
         Action<string> log,
@@ -37,9 +38,13 @@ public sealed class CatalogProviderLookupService
                 category.Equals("bezel", StringComparison.OrdinalIgnoreCase));
         var romSearchName = hasManualSearchTerm ? searchTerm :
             (string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName);
-        var result = await client.LookupRomSetAsync(
-            platformId, romSearchName, needsExtendedMedia, cancellationToken);
-        if (!hasManualSearchTerm && result is null && MameMachineIndex.TryGetMachine(
+        var result = !string.IsNullOrWhiteSpace(selectedRomSetId)
+            ? await client.LookupRomSetAsync(
+                platformId, selectedRomSetId, needsExtendedMedia, cancellationToken)
+            : await client.LookupRomSetAsync(
+                platformId, romSearchName, needsExtendedMedia, cancellationToken);
+        if (string.IsNullOrWhiteSpace(selectedRomSetId) && !hasManualSearchTerm &&
+            result is null && MameMachineIndex.TryGetMachine(
                 string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
                 out var mameMachine) &&
             !string.IsNullOrWhiteSpace(mameMachine?.CloneOf))
@@ -57,10 +62,20 @@ public sealed class CatalogProviderLookupService
         string searchTerm,
         string platformId,
         IgdbClient? client,
+        string? selectedGameId,
         Func<IReadOnlyList<ScreenScraperGame>, string, string, IReadOnlyList<string>?, GameMetadata?, ScreenScraperGame?> selectCandidate,
         CancellationToken cancellationToken)
     {
         if (client is null) return null;
+        if (!string.IsNullOrWhiteSpace(selectedGameId))
+        {
+            // Manual candidate confirmation is keyed by the IGDB game ID.
+            // Fetch that exact record rather than depending on another search.
+            var selectedDetail = await client.GetGameByIdAsync(selectedGameId, cancellationToken);
+            return selectedDetail is null
+                ? null : ExternalProviderResultMapper.FromIgdb(selectedDetail);
+        }
+
         var candidates = await _candidateMatching.SearchCandidatesAsync(
             original, searchTerm, platformId,
             (term, token) => client.SearchGamesAsync(term, platformId, token),
@@ -111,10 +126,22 @@ public sealed class CatalogProviderLookupService
         string searchTerm,
         string platformId,
         MobyGamesClient? client,
+        string? selectedGameId,
         Func<IReadOnlyList<ScreenScraperGame>, string, string, IReadOnlyList<string>?, GameMetadata?, ScreenScraperGame?> selectCandidate,
         CancellationToken cancellationToken)
     {
         if (client is null) return null;
+        if (!string.IsNullOrWhiteSpace(selectedGameId))
+        {
+            // The confirmed MobyGames ID is authoritative. Resolve the
+            // source-specific platform from GMM's platform ID for artwork.
+            var selectedDetail = await client.GetGameByIdAsync(
+                selectedGameId, platformId, cancellationToken);
+            return selectedDetail is null
+                ? null : ExternalProviderResultMapper.FromMobyGames(
+                    selectedDetail, selectedDetail.ReleaseDate);
+        }
+
         var candidates = await _candidateMatching.SearchCandidatesAsync(
             original, searchTerm, platformId,
             (term, token) => client.SearchGamesAsync(term, platformId, token),

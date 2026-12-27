@@ -158,6 +158,28 @@ public sealed class MobyGamesClient : IDisposable
         }
     }
 
+    /// <summary>
+    /// Retrieves a confirmed candidate by its MobyGames ID while resolving the
+    /// source-specific platform needed to select platform-specific artwork.
+    /// </summary>
+    public async Task<MobyGamesGame?> GetGameByIdAsync(
+        string gameId, string gmmPlatformId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(gameId);
+        var platform = PlatformDefinition.All.FirstOrDefault(item =>
+            item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
+        if (platform is null)
+            throw new InvalidOperationException(
+                GameMetadataManager.UiText.Format("MobyGamesClient_Message_003", gmmPlatformId));
+
+        var platformId = await ResolveMobyGamesPlatformIdAsync(platform, cancellationToken);
+        var catalog = await GetPlatformsAsync(cancellationToken);
+        var platformName = catalog.FirstOrDefault(item =>
+            item.Id.Equals(platformId, StringComparison.Ordinal))?.Name ?? platform.DisplayName;
+        return await GetGameAsync(gameId.Trim(), platformId, platformName, cancellationToken);
+    }
+
     public async Task<MobyGamesGame?> GetGameAsync(
         string gameId, string platformId, string platformName,
         CancellationToken cancellationToken = default)

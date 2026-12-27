@@ -12,6 +12,7 @@ public sealed class LaunchBoxLookupService
         LaunchBoxClient? client,
         HttpClient mediaHttp,
         bool hasManualSearchTerm,
+        string? selectedDatabaseId,
         Action<string> log,
         CancellationToken cancellationToken)
     {
@@ -42,7 +43,12 @@ public sealed class LaunchBoxLookupService
         }
 
         LaunchBoxGame? detail = null;
-        if (hasManualSearchTerm)
+        if (!string.IsNullOrWhiteSpace(selectedDatabaseId))
+        {
+            detail = await client.LookupByIdAsync(
+                original, selectedDatabaseId, mediaHttp, cancellationToken);
+        }
+        else if (hasManualSearchTerm)
         {
             detail = await client.LookupAsync(
                 original, mediaHttp, cancellationToken, searchTerm);

@@ -21,6 +21,7 @@ public sealed class TheGamesDbLookupService
         AppSettings settings,
         TheGamesDbClient? client,
         bool includeAllCandidates,
+        string? selectedGameId,
         Func<IReadOnlyList<ScreenScraperGame>, string, string,
             IReadOnlyList<string>?, GameMetadata?, ScreenScraperGame?> selectCandidate,
         CancellationToken cancellationToken)
@@ -30,25 +31,40 @@ public sealed class TheGamesDbLookupService
         ArgumentNullException.ThrowIfNull(selectCandidate);
         if (client is null) return null;
 
-        var candidates = await _candidateSearchService.SearchAsync(
-            searchTerm, platformId, client, cancellationToken, includeAllCandidates);
-        if (candidates.Count == 0) return null;
-
-        var selected = selectCandidate(candidates.Select(game =>
-            new ScreenScraperGame(game.Id, game.Title, "", "",
-                game.Players, game.Rating, game.Overview, game.ReleaseDate, "",
-                game.AlternateTitles?.ToArray() ?? [], [],
-                game.CountryVersion, game.LanguageVersion)).ToArray(),
-            searchTerm, "TheGamesDB",
-            GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
-        if (selected is null) return null;
-
-        var selectedCandidate = candidates.First(game => game.Id == selected.Id);
         var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
             "TheGamesDB", settings.SourceDataCategories);
-        var detail = includeMetadata
-            ? await client.ResolveGameNamesAsync(selectedCandidate, cancellationToken)
-            : selectedCandidate;
+        TheGamesDbGame detail;
+        if (!string.IsNullOrWhiteSpace(selectedGameId))
+        {
+            // A confirmed candidate is authoritative. Do not repeat the title
+            // search: retrieve that exact record by TheGamesDB's stable game ID.
+            var selectedDetail = await client.GetGameAsync(
+                selectedGameId, cancellationToken, resolveNames: includeMetadata);
+            if (selectedDetail is null) return null;
+            detail = selectedDetail;
+        }
+        else
+        {
+            var candidates = await _candidateSearchService.SearchAsync(
+                searchTerm, platformId, client, cancellationToken, includeAllCandidates);
+            if (candidates.Count == 0) return null;
+
+            var selected = selectCandidate(candidates.Select(game =>
+                new ScreenScraperGame(game.Id, game.Title, "", "",
+                    game.Players, game.Rating, game.Overview, game.ReleaseDate, "",
+                    game.AlternateTitles?.ToArray() ?? [], [],
+                    game.CountryVersion, game.LanguageVersion)).ToArray(),
+                searchTerm, "TheGamesDB",
+                GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId), original);
+            if (selected is null) return null;
+
+            // Use the selected ID for authoritative details rather than relying
+            // on the title-search result object.
+            var selectedDetail = await client.GetGameAsync(
+                selected.Id, cancellationToken, resolveNames: includeMetadata);
+            if (selectedDetail is null) return null;
+            detail = selectedDetail;
+        }
         var wantsImages = !settings.SourceMediaCategories.TryGetValue(
                 "TheGamesDB", out var mediaCategories) ||
             mediaCategories.Any(category =>

@@ -130,6 +130,42 @@ public sealed class MobyGamesClientTests
     }
 
     [Fact]
+    public async Task GetGameByIdAsync_UsesSelectedIdWithoutRepeatingTitleSearch()
+    {
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var uri = request.RequestUri!;
+            var query = Uri.UnescapeDataString(uri.Query);
+            if (uri.AbsolutePath.EndsWith("/platforms", StringComparison.Ordinal))
+                return Task.FromResult(JsonResponse(
+                    """{"platforms":[{"platform_id":22,"platform_name":"NES"}]}"""));
+
+            Assert.Contains("id=123", query);
+            Assert.DoesNotContain("title=", query);
+            return Task.FromResult(JsonResponse(
+                """
+                {
+                  "games":[{
+                    "game_id":123,
+                    "title":"Selected MobyGames Record",
+                    "description":"Selected detail",
+                    "platforms":[{"platform_id":22,"name":"NES","release_date":"1991-02-03"}]
+                  }]
+                }
+                """));
+        });
+        using var client = new MobyGamesClient(CreateSettings(), new HttpClient(handler));
+
+        var detail = await client.GetGameByIdAsync("123", "fc");
+
+        Assert.NotNull(detail);
+        Assert.Equal("123", detail.Id);
+        Assert.Equal("Selected MobyGames Record", detail.Title);
+        Assert.Equal("1991-02-03", detail.ReleaseDate);
+        Assert.Equal(2, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_ResolvesUnmappedGmmPlatformFromLiveMobyGamesCatalogue()
     {
         using var handler = new StubHttpMessageHandler((request, _) =>
