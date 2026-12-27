@@ -70,9 +70,12 @@ public sealed partial class MainForm
                 _platformBox.SelectedItem is not PlatformListItem currentPlatform ||
                 string.IsNullOrWhiteSpace(currentPlatform.Id))
             {
-                var detectedChoice = _platformBox.Items.Cast<PlatformListItem>()
-                    .FirstOrDefault(choice => choice.Id.Equals(
-                        _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+                var detectedChoice = PlatformDefinition.All.Any(platform =>
+                        platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+                    ? _platformBox.Items.Cast<PlatformListItem>().FirstOrDefault(choice =>
+                        choice.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+                    : _platformBox.Items.Cast<PlatformListItem>().FirstOrDefault(choice =>
+                        choice.IsUnrecognized);
                 _platformBox.SelectedItem = detectedChoice ?? _platformBox.Items[0];
             }
 
@@ -190,21 +193,15 @@ public sealed partial class MainForm
         else
         {
             var missingPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var groups = _games
-                .Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) &&
-                    PlatformDefinition.All.Any(platform => platform.Id.Equals(
-                        game.PlatformId, StringComparison.OrdinalIgnoreCase)))
-                .GroupBy(game => (
-                    PlatformId: game.PlatformId.ToLowerInvariant(),
-                    StorageFolder: GetGameDataFolderNameForGame(game).ToLowerInvariant()));
+            var groups = _games.GroupBy(
+                game => GetGameDataFolderNameForGame(game),
+                StringComparer.OrdinalIgnoreCase);
 
             foreach (var group in groups)
             {
-                var first = group.First();
-                var storageFolder = GetGameDataFolderNameForGame(first);
-                var missing = await _romLibraryScanService.GetMainMetadataMissingRomPathsAsync(
-                    group.ToArray(), first.PlatformId, _romRootFolder,
-                    gameDataFolderNameOverride: storageFolder);
+                var missing = await _romLibraryScanService
+                    .GetMainMetadataMissingRomPathsForStorageFolderAsync(
+                        group.ToArray(), _romRootFolder, group.Key);
                 foreach (var path in missing)
                     missingPaths.Add(NormalizeRomListPath(path));
             }
