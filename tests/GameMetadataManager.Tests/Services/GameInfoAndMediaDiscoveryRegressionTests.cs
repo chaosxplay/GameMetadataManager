@@ -202,6 +202,8 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
             Assert.Equal("miximage", MediaDiscoveryService.InferMediaKey(miximagePath));
             Assert.Equal("miximage", MediaDiscoveryService.InferMediaKey(miximagePath, "LaunchBox"));
             Assert.DoesNotContain(found, item => Path.GetFullPath(item.Path) == Path.GetFullPath(providerMiximagePath));
+            Assert.Equal("media", MediaDiscoveryService.InferMediaKey(providerMiximagePath, "LaunchBox"));
+            Assert.Equal("media", MediaDiscoveryService.InferMediaKey(providerMiximagePath, "LaunchBox", platformRoot));
             Assert.Equal("miximage", MediaDiscoveryService.InferMediaKey(miximagePath, "LaunchBox", platformRoot));
         }
         finally
