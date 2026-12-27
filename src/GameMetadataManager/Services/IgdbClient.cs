@@ -50,19 +50,23 @@ public sealed class IgdbClient : IDisposable
     }
 
     public async Task<IReadOnlyList<IgdbGame>> SearchGamesAsync(
-        string searchName, string gmmPlatformId, CancellationToken cancellationToken = default)
+        string searchName, string? gmmPlatformId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(searchName))
             throw new ArgumentException(GameMetadataManager.UiText.Get("IgdbClient_Message_002"), nameof(searchName));
 
-        var platform = PlatformDefinition.All.FirstOrDefault(item =>
-            item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
-        if (platform is null)
+        var platform = string.IsNullOrWhiteSpace(gmmPlatformId)
+            ? null
+            : PlatformDefinition.All.FirstOrDefault(item =>
+                item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(gmmPlatformId) && platform is null)
             throw new InvalidOperationException(GameMetadataManager.UiText.Format("IgdbClient_Message_003", gmmPlatformId));
 
         var escaped = EscapeApicalypse(searchName);
-        var platformId = await ResolvePlatformIdAsync(platform, cancellationToken);
-        var where = "version_parent = null & platforms = " + platformId;
+        var platformId = platform is null ? "" : await ResolvePlatformIdAsync(platform, cancellationToken);
+        var where = string.IsNullOrWhiteSpace(platformId)
+            ? "version_parent = null"
+            : "version_parent = null & platforms = " + platformId;
         var body = "fields id,name,summary,storyline,first_release_date,rating," +
                    "genres.name,platforms.id,platforms.name,release_dates.date,release_dates.platform," +
                    "cover.image_id,screenshots.image_id,artworks.image_id,alternative_names.name," +
@@ -70,6 +74,8 @@ public sealed class IgdbClient : IDisposable
                    $"search \"{escaped}\"; where {where}; limit 25;";
         using var response = await SendIgdbQueryAsync("games", body, cancellationToken);
         var games = ParseGames(response.RootElement);
+        if (platform is null) return games;
+
         var aliases = ProviderPlatformMappings.GetAliases("IGDB", platform.Id, platform.DisplayName)
             .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
         return games.Where(game => game.Platforms.Any(name =>
