@@ -101,25 +101,17 @@ public sealed partial class MainForm
         await _settingsStore.SaveAsync(settingsPanel.Settings);
     }
 
-    private static bool IsProviderSupportedOnPlatform(string provider, string platformId)
-    {
-        if (string.IsNullOrWhiteSpace(platformId)) return true;
-        return provider switch
-        {
-            "GameTDB" => platformId is "nds" or "3ds" or "wii" or "gc",
-            "ArcadeDB" => platformId is "arcade",
-            "GitHub Raw" => ArtworkSourceClient.SupportsLibretroPlatform(platformId),
-            "Steam" or "GOG" => platformId is "dos" or "scummvm" or "windows",
-            _ => true
-        };
-    }
-
     private void RefreshScrapeProviderChoices()
     {
         if (_scrapeProviderBox.IsDisposed) return;
-        var platformId = ResolvePlatformId(_platformBox.Text) ?? _directoryScrapePlatformId;
-        var available = SourceProviderCatalog.Available
-            .Where(source => IsProviderSupportedOnPlatform(source.Name, platformId))
+        // Use the selected item's canonical ID, not its display text. Arcade
+        // folders can trigger an automatic platform selection before the text-based
+        // resolver sees the updated value.
+        var selectedPlatformId = (_platformBox.SelectedItem as PlatformListItem)?.Id;
+        var platformId = string.IsNullOrWhiteSpace(selectedPlatformId)
+            ? _directoryScrapePlatformId
+            : selectedPlatformId;
+        var available = SourceProviderPlatformSupport.GetAvailableProviders(platformId)
             .Select(source => source.Name).ToArray();
         var previous = _scrapeProviderBox.SelectedItem?.ToString();
         _scrapeProviderBox.BeginUpdate();
