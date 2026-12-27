@@ -298,6 +298,13 @@ public sealed partial class MainForm
     private async Task SaveLocalizationGamelistAsync()
     {
         if (_games.Count == 0) return;
+        if (IsDirectoryPlatformUnknown() && string.IsNullOrWhiteSpace(_currentGamelistPath))
+        {
+            ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
+                UiText.Get("UnknownPlatformBatch_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
 
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
