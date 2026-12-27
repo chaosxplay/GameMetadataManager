@@ -47,14 +47,10 @@ public sealed partial class MainForm
     private async Task GenerateMiximagesForCurrentGamesAsync(
         MiximageOptions options,
         IReadOnlyList<GameMetadata> gamesToProcess,
-        string? providerOverride = null,
         bool showSummary = true)
     {
         var games = gamesToProcess.ToArray();
         if (games.Length == 0) return;
-
-        var provider = providerOverride ?? _scrapeProviderBox.SelectedItem?.ToString();
-        if (string.IsNullOrWhiteSpace(provider)) provider = "ScreenScraper";
 
         using var cancellation = new CancellationTokenSource();
         _miximageGenerationCts = cancellation;
@@ -92,7 +88,7 @@ public sealed partial class MainForm
                     var relativeDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder);
 
                     var result = await _miximageGeneratorService.GenerateForGameAsync(
-                        platformFolder, provider, romFileName, relativeDirectory,
+                        platformFolder, romFileName, relativeDirectory,
                         options, cancellation.Token);
                     switch (result.Status)
                     {
@@ -157,7 +153,8 @@ public sealed partial class MainForm
     private async Task TryGenerateMiximagesAfterScrapeAsync(
         IReadOnlyList<GameMetadata> games, string provider)
     {
-        if (games.Count == 0 || IsDisposed || _miximageGenerationCts is not null) return;
+        if (games.Count == 0 || IsDisposed || _miximageGenerationCts is not null ||
+            !provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)) return;
 
         try
         {
@@ -166,7 +163,7 @@ public sealed partial class MainForm
 
             Log(UiText.Format("Miximage_AutoStarted", games.Count));
             await GenerateMiximagesForCurrentGamesAsync(
-                settings.Miximage, games, providerOverride: provider, showSummary: false);
+                settings.Miximage, games, showSummary: false);
         }
         catch (Exception ex)
         {
