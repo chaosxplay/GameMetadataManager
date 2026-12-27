@@ -136,6 +136,58 @@ public sealed class PlatformResolutionServiceTests
             PlatformResolutionService.GetGameDataFolderName("fc", "roms", ""));
     }
 
+    [Fact]
+    public void GetGameMediaRelativeDirectory_StripsStorageFolderFromMixedRootPaths()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "cps1", "Game.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", PlatformId = "arcade" };
+
+        Assert.Equal("", PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, romRoot, "cps1"));
+    }
+
+    [Fact]
+    public void GetGameMediaRelativeDirectory_PreservesSubfoldersBelowStorageNamespace()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "fc", "genre", "Game.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", PlatformId = "fc" };
+
+        Assert.Equal("genre", PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, romRoot, "fc"));
+    }
+
+    [Fact]
+    public void GetGameMediaRelativeDirectory_KeepsArcadeSubfolderWhenDataNamespaceIsArcade()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms", "arcade");
+        var romPath = Path.Combine(romRoot, "cps1", "Game.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", PlatformId = "arcade" };
+
+        Assert.Equal("cps1", PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, romRoot, "arcade"));
+    }
+
+    [Fact]
+    public void GetGameMediaRelativeDirectory_StripsNestedArcadeNamespaceFromParentRoot()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "arcade", "cps1", "Game.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", PlatformId = "arcade" };
+
+        Assert.Equal("", PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, romRoot, "cps1"));
+    }
+
     [Theory]
     [InlineData("arcade", "PlatformCategory_Arcade")]
     [InlineData("fc", "PlatformCategory_Nintendo")]
