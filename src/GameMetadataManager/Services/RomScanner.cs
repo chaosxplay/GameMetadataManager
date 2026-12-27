@@ -11,7 +11,7 @@ public sealed class RomScanner
         new(StringComparer.OrdinalIgnoreCase)
         {
             ".git", ".svn", ".hg", "backup", "backups", "screenshots", "media", "videos",
-            "bios", "cheats", "covers", "images", "manuals", "marquees", "saves", "states",
+            "bios", "cheats", "covers", "downloaded_images", "images", "manuals", "marquees", "saves", "states",
             "thumbnails", "videos", ".cache", ".skyscraper", ".emulationstation"
         };
 
