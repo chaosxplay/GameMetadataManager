@@ -1570,6 +1570,10 @@ Content-Type：{1}
   <data name="Miximage_LogMissingScreenshot" xml:space="preserve"><value>缺少遊戲截圖，未產生 Miximage：{0}</value></data>
   <data name="Miximage_LogFailed" xml:space="preserve"><value>Miximage 產生失敗：{0}（{1}）</value></data>
   <data name="Miximage_DisplayName" xml:space="preserve"><value>Miximage</value></data>
+  <data name="MediaPreview_UpdateToMainMedia" xml:space="preserve"><value>更新至主媒體</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>更新主媒體</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>已將媒體更新至主媒體：{0}</value></data>
+  <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>更新至主媒體失敗</value></data>
   <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>目前正在執行遊戲資料刮削，請等待刮削完成後再產生 Miximage。</value></data>
   <data name="Miximage_Start" xml:space="preserve"><value>開始產生</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>無法判斷該遊戲所屬的平台或 ROM 檔名。</value></data>
