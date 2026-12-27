@@ -1573,6 +1573,11 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>Update Main Media</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>Media copied to main media: {0}</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>Failed to update main media</value></data>
+    <data name="MediaPreview_DeleteMainMedia" xml:space="preserve"><value>Delete this media</value></data>
+  <data name="MediaPreview_DeleteMainMedia_Title" xml:space="preserve"><value>Delete Main Media</value></data>
+  <data name="MediaPreview_DeleteMainMedia_Confirm" xml:space="preserve"><value>Are you sure you want to delete this media file? {0}</value></data>
+  <data name="MediaPreview_DeleteMainMedia_Success" xml:space="preserve"><value>Deleted media file: {0}</value></data>
+  <data name="MediaPreview_DeleteMainMedia_Failed" xml:space="preserve"><value>Failed to delete main media</value></data>
   <data name="MediaPreview_UpdateToMainGameInfo" xml:space="preserve"><value>Update to Main Metadata</value></data>
   <data name="MediaPreview_UpdateToMainGameInfo_Title" xml:space="preserve"><value>Update Main Metadata</value></data>
   <data name="MediaPreview_UpdateToMainGameInfo_Success" xml:space="preserve"><value>Game information was updated to the main gamelist.</value></data>
