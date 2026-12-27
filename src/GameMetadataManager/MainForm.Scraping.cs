@@ -773,7 +773,9 @@ public sealed partial class MainForm
             SetBusy(false);
         }
 
-        deferredFailures?.AddRange(failures);
+        if (deferredFailures is not null)
+            foreach (var failure in failures)
+                deferredFailures.Add(failure);
         var summary = UiText.Format("ExternalScrape_Report", provider, succeeded, notFound, failures.Count);
         if (failures.Count > 0)
             summary += UiText.Format("ExternalScrape_Report_Details", string.Join(Environment.NewLine, failures.Take(20)));
