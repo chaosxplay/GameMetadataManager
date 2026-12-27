@@ -89,14 +89,17 @@ public static class PlatformResolutionService
         GameMetadata game, string currentFolder, string selectedPlatformValue, string directoryPlatformId,
         string unrecognizedPlatformLabel)
     {
+        var selected = ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
+        if (!string.IsNullOrWhiteSpace(selected))
+            return selected;
+
         // Arcade ROM collections can be stored in separate folders (cps1, mame,
         // fbneo, etc.), but all metadata providers must query them as arcade.
         if (TryGetArcadeRomFolderName(currentFolder, out _))
             return "arcade";
 
-        var selected = ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
-        var id = selected ?? (string.IsNullOrWhiteSpace(directoryPlatformId)
-            ? game.PlatformId : directoryPlatformId);
+        var id = string.IsNullOrWhiteSpace(directoryPlatformId)
+            ? game.PlatformId : directoryPlatformId;
         return PlatformDefinition.All.Any(platform =>
             platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) ? id : "";
     }
@@ -104,8 +107,15 @@ public static class PlatformResolutionService
     public static string GetGameDataFolderName(
         string? fallbackPlatformId, string romRootFolder, string directoryPlatformId)
     {
-        // Keep the user's arcade collection folder name as the local data namespace,
-        // while provider lookups continue to use the unified "arcade" platform ID.
+        // A manually selected non-arcade platform overrides a conflicting
+        // arcade-looking folder name. The canonical arcade platform still keeps
+        // the physical collection folder (cps1, mame, fbneo, etc.) as its namespace.
+        if (!string.IsNullOrWhiteSpace(directoryPlatformId) &&
+            !directoryPlatformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
+            PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
+            return directoryPlatformId;
+
         if (TryGetArcadeRomFolderName(romRootFolder, out var arcadeFolderName))
             return arcadeFolderName;
 
