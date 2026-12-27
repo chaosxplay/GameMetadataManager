@@ -302,7 +302,7 @@ public sealed partial class MainForm
             .ToLowerInvariant();
         return UiText.Normalize(normalizedKey switch
         {
-            "image" => UiText.Get("SourceCategory_Image"),
+            "image" or "cover" => UiText.Get("SourceCategory_Image"),
             "box3d" => UiText.Get("SourceCategory_Box3D"),
             "physicalmedia" => provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
                 ? UiText.Get("SourceCategory_Support2D")
