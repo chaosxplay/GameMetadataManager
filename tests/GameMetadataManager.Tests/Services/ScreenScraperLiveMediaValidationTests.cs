@@ -136,8 +136,8 @@ public sealed class ScreenScraperLiveMediaValidationTests(ITestOutputHelper outp
             {
                 var category = SourceProviderCatalog.FindCategory("ScreenScraper", definition.Key);
                 Assert.NotNull(category?.DirectoryName);
-                var mediaFolder = Path.Combine(platformRoot,
-                    category!.DirectoryName!.Split('/', StringSplitOptions.RemoveEmptyEntries));
+                var mediaFolder = Path.Combine(new[] { platformRoot }.Concat(
+                    category!.DirectoryName!.Split('/', StringSplitOptions.RemoveEmptyEntries)).ToArray());
                 var result = await client.DownloadMediaAsync(
                     definition, mediaFolder, fileBaseName, detail.MediaAssets,
                     overwriteExisting: true);
@@ -155,9 +155,9 @@ public sealed class ScreenScraperLiveMediaValidationTests(ITestOutputHelper outp
                     StringComparison.OrdinalIgnoreCase), $"Unexpected media directory for {definition.Key}.");
                 Assert.Equal(fileBaseName, Path.GetFileNameWithoutExtension(fullPath));
                 if (definition.Kind == ScreenScraperMediaKind.Video)
-                    Assert.True(file.Extension.Equals(".mp4", StringComparison.OrdinalIgnoreCase));
+                    Assert.Equal(".mp4", file.Extension, ignoreCase: true);
                 if (definition.Kind == ScreenScraperMediaKind.Manual)
-                    Assert.True(file.Extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase));
+                    Assert.Equal(".pdf", file.Extension, ignoreCase: true);
 
                 downloaded.Add((definition.Key, fullPath, file.Length));
                 report.AppendLine(
