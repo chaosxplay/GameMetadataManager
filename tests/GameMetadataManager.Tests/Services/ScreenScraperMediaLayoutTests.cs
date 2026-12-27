@@ -34,9 +34,9 @@ public sealed class ScreenScraperMediaLayoutTests
         Assert.Equal(key, category.MainMediaKey);
 
         var root = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-Layout");
-        var mediaPath = Path.Combine(root,
+        var mediaPath = Path.Combine(new[] { root }.Concat(
             directoryName.Split('/', StringSplitOptions.RemoveEmptyEntries)
-                .Append("sample" + Path.GetExtension("sample." + definition.Format)).ToArray());
+                .Append("sample" + Path.GetExtension("sample." + definition.Format))).ToArray());
 
         Assert.Equal(key, MediaDiscoveryService.InferMediaKey(
             mediaPath, "ScreenScraper", root));
