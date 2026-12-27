@@ -1511,7 +1511,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="UnknownPlatformBatch_NoPlatformData" xml:space="preserve"><value>There is no valid metadata with a resolved platform to save into a platform gamelist.</value></data>
   <data name="UnknownPlatformBatch_SavePrompt" xml:space="preserve"><value>{0} games were processed across {1} provider/platform groups. Save each group to its own gamelist?
 {2}</value></data>
-  <data name="UnknownPlatformBatch_SaveTitle" xml:space="preserve"><value>Save mixed-platform gamelists</value></data>
+  <data name="UnknownPlatformBatch_SaveTitle" xml:space="preserve"><value>Save fuzzy-search gamelists</value></data>
   <data name="UnknownPlatformBatch_Log_Saved" xml:space="preserve"><value>Saved {0} games to: {1}</value></data>
   <data name="UnknownPlatformBatch_SaveFailed" xml:space="preserve"><value>Failed to save the {0} / {1} gamelist: {2}</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>Search</value></data>
