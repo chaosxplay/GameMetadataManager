@@ -196,9 +196,9 @@ public sealed class MediaDownloadServiceRegressionTests
             Assert.EndsWith("Game.png", game.Media["icon"]);
             Assert.True(File.Exists(game.Media["decal"]));
             Assert.True(File.Exists(game.Media["icon"]));
-            Assert.EndsWith(Path.Combine("ArcadeDB", "decal"),
+            Assert.EndsWith(Path.Combine("ArcadeDB", "decals"),
                 Path.GetDirectoryName(game.Media["decal"])!);
-            Assert.EndsWith(Path.Combine("SteamGridDB", "icon"),
+            Assert.EndsWith(Path.Combine("SteamGridDB", "icons"),
                 Path.GetDirectoryName(game.Media["icon"])!);
         }
         finally
@@ -251,8 +251,8 @@ public sealed class MediaDownloadServiceRegressionTests
     public void FindStoredMediaFile_RejectsPathsOutsideProviderMediaDirectory()
     {
         using var temp = new TemporaryDirectory();
-        var providerFolder = Path.Combine(temp.Path, "LaunchBox", "covers");
-        var otherProviderFolder = Path.Combine(temp.Path, "ScreenScraper", "covers");
+        var providerFolder = Path.Combine(temp.Path, "LaunchBox", "images");
+        var otherProviderFolder = Path.Combine(temp.Path, "covers");
         Directory.CreateDirectory(providerFolder);
         Directory.CreateDirectory(otherProviderFolder);
         var outsidePath = Path.Combine(otherProviderFolder, "Game.png");
