@@ -145,7 +145,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
                 Path.GetFullPath(item.Path) == Path.GetFullPath(launchBoxPath));
             Assert.DoesNotContain(found, item =>
                 Path.GetFullPath(item.Path) == Path.GetFullPath(rootDuplicatePath));
-            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["image"]);
+            Assert.Equal(Path.GetFullPath(screenScraperPath), game.Media["cover"]);
         }
         finally
         {
