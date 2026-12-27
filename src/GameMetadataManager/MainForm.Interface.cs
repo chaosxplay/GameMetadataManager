@@ -272,8 +272,9 @@ public sealed partial class MainForm
         _cancelScrapeButton.Enabled = false;
         romFooter.Controls.Add(_cancelScrapeButton);
 
-        _generateMiximageButton = CreateActionButton(UiText.Get("Miximage_Button"),
+        var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"),
             async () => await OpenMiximageGeneratorAsync());
+        _generateMiximageButton = miximageButton;
         UpdateMiximageButtonAvailability();
         _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
         {
@@ -289,9 +290,9 @@ public sealed partial class MainForm
             BackColor = romFooter.BackColor,
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right
         };
-        miximageActions.Controls.Add(_generateMiximageButton);
+        miximageActions.Controls.Add(miximageButton);
         miximageActions.Controls.Add(_cancelMiximageButton);
-        miximageActions.Width = _generateMiximageButton.Width + _cancelMiximageButton.Width +
+        miximageActions.Width = miximageButton.Width + _cancelMiximageButton.Width +
             miximageButton.Margin.Horizontal + _cancelMiximageButton.Margin.Horizontal;
         void AlignMiximageActions()
         {
