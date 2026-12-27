@@ -38,7 +38,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
             };
             var service = new GameInfoDiscoveryService(
                 item => item.PlatformId,
-                id => id,
+                item => item.PlatformId,
                 _ => { });
 
             var discovered = service.Discover(game, romRoot);
@@ -89,7 +89,7 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
             };
             var service = new GameInfoDiscoveryService(
                 item => item.PlatformId,
-                id => id,
+                item => item.PlatformId,
                 _ => { });
 
             Assert.Empty(service.Discover(game, romRoot));
