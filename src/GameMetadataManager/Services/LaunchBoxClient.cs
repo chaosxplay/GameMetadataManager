@@ -349,6 +349,76 @@ public sealed class LaunchBoxClient : IDisposable
         return await LookupByTitleAsync(game, http, cancellationToken, innerTitle);
     }
 
+    /// <summary>Loads a previously selected LaunchBox record by its stable DatabaseID.</summary>
+    public async Task<LaunchBoxGame?> LookupByIdAsync(
+        GameMetadata game, string databaseId, HttpClient http,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentException.ThrowIfNullOrWhiteSpace(databaseId);
+        ArgumentNullException.ThrowIfNull(http);
+
+        var databasePath = await EnsureDatabaseAsync(http, cancellationToken);
+        await using var connection = new SqliteConnection(
+            new SqliteConnectionStringBuilder
+            {
+                DataSource = databasePath,
+                Mode = SqliteOpenMode.ReadOnly,
+                Cache = SqliteCacheMode.Shared
+            }.ToString());
+        await connection.OpenAsync(cancellationToken);
+
+        LaunchBoxGame? selected;
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                SELECT DatabaseID, Name, Platform, Developer, Publisher, Genres,
+                       Overview, ReleaseDate, ReleaseYear, CommunityRating, MaxPlayers
+                FROM Games
+                WHERE DatabaseID = $id
+                """;
+            command.Parameters.AddWithValue("$id", databaseId.Trim());
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            selected = await reader.ReadAsync(cancellationToken) ? ReadGame(reader) : null;
+        }
+        if (selected is null) return null;
+
+        var rankedMedia = new Dictionary<string, (int Rank, string Url)>(StringComparer.OrdinalIgnoreCase);
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                SELECT FileName, Type, Region FROM GameImages
+                WHERE DatabaseId = $id
+                """;
+            command.Parameters.AddWithValue("$id", selected.Id);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var fileName = reader.IsDBNull(0) ? "" : reader.GetString(0);
+                var type = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                var region = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                if (string.IsNullOrWhiteSpace(fileName)) continue;
+                var category = MapImageType(type);
+                if (category is null) continue;
+                var rank = RegionVersionPriority.GetRank(_settings, "LaunchBox", region);
+                if (rankedMedia.TryGetValue(category, out var current) && current.Rank <= rank) continue;
+                rankedMedia[category] = (rank,
+                    "https://images.launchbox-app.com/" + Uri.EscapeDataString(fileName));
+            }
+        }
+
+        var media = rankedMedia.ToDictionary(item => item.Key, item => item.Value.Url,
+            StringComparer.OrdinalIgnoreCase);
+        return selected with
+        {
+            MediaUrls = media,
+            MatchMethod = GameMetadataManager.UiText.Get("Legacy_0829"),
+            MatchedTitle = selected.Name,
+            MatchScore = 1d,
+            RunnerUpScore = 0d
+        };
+    }
+
     private async Task<LaunchBoxGame?> LookupByTitleAsync(
         GameMetadata game, HttpClient http, CancellationToken cancellationToken,
         string? searchTitleOverride)
