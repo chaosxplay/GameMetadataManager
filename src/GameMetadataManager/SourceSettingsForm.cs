@@ -498,8 +498,7 @@ internal sealed class SourceSettingsForm : UserControl
                 selected.Add("metadata");
 
             if (_settings.SourceMediaCategories.TryGetValue(provider, out var mediaCategories))
-                selected.UnionWith(mediaCategories.Select(key =>
-                    SourceProviderCatalog.NormalizeMediaCategoryKey(provider, key)));
+                selected.UnionWith(mediaCategories);
             else selected.UnionWith(provider switch
             {
                 "ScreenScraper" => new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen" },
