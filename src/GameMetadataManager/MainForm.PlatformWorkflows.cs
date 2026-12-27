@@ -94,23 +94,9 @@ public sealed partial class MainForm
             game.PlatformId, gameFolder, "");
     }
 
-    private string GetMediaRelativeDirectoryForGame(GameMetadata game)
-    {
-        var relativeDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(
-            game, _romRootFolder);
-        if (string.IsNullOrWhiteSpace(relativeDirectory)) return "";
-
-        var segments = relativeDirectory.Split(
-            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar, '/', '\\'],
-            StringSplitOptions.RemoveEmptyEntries);
-        var storageFolder = GetGameDataFolderNameForGame(game);
-        var storageIndex = Array.FindIndex(segments, segment =>
-            segment.Equals(storageFolder, StringComparison.OrdinalIgnoreCase));
-        if (storageIndex >= 0)
-            segments = segments.Skip(storageIndex + 1).ToArray();
-
-        return segments.Length == 0 ? "" : Path.Combine(segments);
-    }
+    private string GetMediaRelativeDirectoryForGame(GameMetadata game) =>
+        PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, _romRootFolder, GetGameDataFolderNameForGame(game));
 
     private bool IsDirectoryPlatformUnknown()
     {
