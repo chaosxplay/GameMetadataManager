@@ -29,7 +29,8 @@ public sealed class ProviderWorkspaceService
 
     public async Task<ProviderWorkspacePreparationResult?> PrepareAsync(
         IList<GameMetadata> games, string provider, string currentGamelistPath,
-        string romRootFolder, CancellationToken cancellationToken = default)
+        string romRootFolder, CancellationToken cancellationToken = default,
+        string? gameDataFolderNameOverride = null)
     {
         ArgumentNullException.ThrowIfNull(games);
 
@@ -42,7 +43,10 @@ public sealed class ProviderWorkspaceService
         if (string.IsNullOrWhiteSpace(platformId))
             return null;
 
-        var targetPath = AppPaths.GetGamelistPath(_getGameDataFolderName(platformId), provider);
+        var gameDataFolderName = string.IsNullOrWhiteSpace(gameDataFolderNameOverride)
+            ? _getGameDataFolderName(platformId)
+            : gameDataFolderNameOverride;
+        var targetPath = AppPaths.GetGamelistPath(gameDataFolderName, provider);
         if (!string.IsNullOrWhiteSpace(currentGamelistPath) &&
             Path.GetFullPath(currentGamelistPath).Equals(
                 Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
