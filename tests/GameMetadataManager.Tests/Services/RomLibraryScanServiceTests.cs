@@ -20,7 +20,6 @@ public sealed class RomLibraryScanServiceTests
         Assert.False(result.ImportedExistingGamelist);
         Assert.True(result.MissingProviderGamelist);
         Assert.Empty(result.GamelistPath);
-        Assert.Equal(4, result.MainMetadataMissingRomPaths.Count);
     }
 
     [Fact]
@@ -44,6 +43,7 @@ public sealed class RomLibraryScanServiceTests
         Assert.Equal("unknown", result.Games.Single(game => game.FileName == "03-NintendoGame.nes").PlatformId);
         Assert.Equal("n64", result.Games.Single(game => game.FileName == "99-Nintendo64Game.z64").PlatformId);
         Assert.Empty(result.GamelistPath);
+        Assert.Equal(4, result.MainMetadataMissingRomPaths.Count);
     }
 
     [Fact]
