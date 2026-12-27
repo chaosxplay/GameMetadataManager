@@ -414,7 +414,6 @@ public sealed class ScreenScraperClientTests
             ["wheel"] = "wheel",
             ["wheel-carbon"] = "wheel-carbon",
             ["wheel-steel"] = "wheel-steel",
-            ["marquee"] = "marquee",
             ["steamgrid"] = "steamgrid",
             ["overlay"] = "overlay",
             ["bezel-16-9"] = "bezel-16-9",
@@ -425,6 +424,7 @@ public sealed class ScreenScraperClientTests
         };
 
         Assert.Equal(expected.Count, ScreenScraperMediaDefinition.All.Count);
+        Assert.DoesNotContain(ScreenScraperMediaDefinition.All, item => item.Key == "marquee");
         foreach (var (key, apiName) in expected)
             Assert.Contains(ScreenScraperMediaDefinition.All,
                 item => item.Key == key && item.ApiName == apiName);
