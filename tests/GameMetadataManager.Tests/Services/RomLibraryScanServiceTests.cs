@@ -23,19 +23,40 @@ public sealed class RomLibraryScanServiceTests
     }
 
     [Fact]
-    public async Task ScanAsync_UnknownDirectoryDoesNotGuessPlatformFromIndividualRoms()
+    public async Task ScanAsync_UnknownDirectoryPreservesIndependentRomPlatformDetection()
     {
         using var temp = new TemporaryDirectory();
-        WriteFile(temp.Path, "NintendoGame.nes");
-        WriteFile(temp.Path, "GameBoyGame.gba");
+        WriteFile(temp.Path, "01-NintendoGame.nes");
+        WriteFile(temp.Path, "02-GameBoyGame.gba");
+        WriteFile(temp.Path, "99-Nintendo64Game.z64");
 
         var result = await CreateService().ScanAsync(
             temp.Path, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
 
         Assert.Equal("", result.DirectoryPlatformId);
-        Assert.Equal(2, result.Games.Count);
-        Assert.All(result.Games, game => Assert.Equal("", game.PlatformId));
+        Assert.Equal(3, result.Games.Count);
+        Assert.Equal("fc", result.Games.Single(game => game.FileName == "01-NintendoGame.nes").PlatformId);
+        Assert.Equal("gba", result.Games.Single(game => game.FileName == "02-GameBoyGame.gba").PlatformId);
+        Assert.Equal("n64", result.Games.Single(game => game.FileName == "99-Nintendo64Game.z64").PlatformId);
         Assert.Empty(result.GamelistPath);
+    }
+
+    [Fact]
+    public async Task ScanAsync_UnknownDirectoryDoesNotPromoteLastN64RomToDirectoryPlatform()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "01-Game.nes");
+        WriteFile(temp.Path, "02-Game.gba");
+        WriteFile(temp.Path, "99-Game.z64");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("", result.DirectoryPlatformId);
+        Assert.Equal("n64", result.Games.Single(game => game.FileName == "99-Game.z64").PlatformId);
+        Assert.Equal(new[] { "fc", "gba", "n64" }, result.Games
+            .OrderBy(game => game.FileName, StringComparer.OrdinalIgnoreCase)
+            .Select(game => game.PlatformId));
     }
 
     [Fact]
