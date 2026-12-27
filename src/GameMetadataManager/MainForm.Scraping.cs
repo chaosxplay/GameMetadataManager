@@ -478,7 +478,13 @@ public sealed partial class MainForm
                 await _xmlStore.UpsertGamesAsync(
                     target.Path, groupGames, romRootPath: _romRootFolder);
                 saved += groupGames.Length;
-                SetCurrentGamelistPath(target.Path);
+                _isSwitchingScrapeProvider = true;
+                try
+                {
+                    _scrapeProviderBox.SelectedItem = target.Group.Key.Provider;
+                    SetCurrentGamelistPath(target.Path);
+                }
+                finally { _isSwitchingScrapeProvider = false; }
                 Log(UiText.Format(
                     "UnknownPlatformBatch_Log_Saved", groupGames.Length, target.Path));
             }
@@ -1136,6 +1142,7 @@ public sealed partial class MainForm
         {
             _manualReviewSelections.Remove(reviewKey);
             _manualReviewSearchTerms.Remove(reviewKey);
+            _manualReviewApplied.Remove(reviewKey);
         }
     }
 
