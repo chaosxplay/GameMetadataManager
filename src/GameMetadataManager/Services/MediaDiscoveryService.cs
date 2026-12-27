@@ -153,7 +153,7 @@ public sealed class MediaDiscoveryService
                 ? "miximage" : InferUnknownMediaKey(path);
         }
         var segments = (Path.GetDirectoryName(path) ?? "").Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
-        if (segments.Length > 0 && segments[^1].Equals("miximages", StringComparison.OrdinalIgnoreCase) &&
+        if (segments.Any(segment => segment.Equals("miximages", StringComparison.OrdinalIgnoreCase)) &&
             !segments.Any(segment => segment.Equals("Extras", StringComparison.OrdinalIgnoreCase)))
             return "miximage";
         var extras = Array.FindIndex(segments, s => s.Equals("Extras", StringComparison.OrdinalIgnoreCase));
