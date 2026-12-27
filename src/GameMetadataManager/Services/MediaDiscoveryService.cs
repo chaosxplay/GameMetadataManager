@@ -133,8 +133,10 @@ public sealed class MediaDiscoveryService
         if (string.IsNullOrWhiteSpace(sourceRoot)) throw new ArgumentException("A provider media root is required.", nameof(sourceRoot));
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? sourceRoot;
         var relative = Path.GetRelativePath(Path.GetFullPath(sourceRoot), directory);
-        if (relative.Equals("miximages", StringComparison.OrdinalIgnoreCase) ||
-            relative.StartsWith("miximages" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return "miximage";
+        var relativeSegments = relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries);
+        if (relativeSegments.Any(segment => segment.Equals("miximages", StringComparison.OrdinalIgnoreCase)))
+            return "miximage";
         var match = SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relative);
         if (match is not null) return match.Key;
         var suffix = SourceProviderCatalog.Find(provider)?.Categories.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.DirectoryName) &&
@@ -155,6 +157,9 @@ public sealed class MediaDiscoveryService
         if (extras >= 0 && extras + 1 < segments.Length && segments[extras + 1].Equals(provider, StringComparison.OrdinalIgnoreCase))
         {
             var relative = string.Join(Path.DirectorySeparatorChar.ToString(), segments.Skip(extras + 2));
+            if (relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+                StringSplitOptions.RemoveEmptyEntries).Any(segment => segment.Equals("miximages", StringComparison.OrdinalIgnoreCase)))
+                return "miximage";
             var category = SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relative)
                 ?? SourceProviderCatalog.Find(provider)?.Categories.FirstOrDefault(item =>
                     !string.IsNullOrWhiteSpace(item.DirectoryName) &&
