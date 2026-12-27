@@ -47,7 +47,7 @@ GMM v1.4.0 的核心目标是实现**混合图像（Miximages）功能**，现�
 - v1.5.0 不考虑 GMM v1.4.0 及之前版本的目录兼容和数据迁移；只验证新的 ScreenScraper 主目录与其他来源独立工作区。
 - 媒体融合、简介更新和目录恢复都必须有可重复的路径/XML/文件安全回归测试。
 
-来源类别目录和主媒体类别映射已集中定义在 `SourceProviderCatalog`；`AppPaths`、媒体下载、媒体发现、预览和 Miximage 共用该映射。“更新到主媒体”右键操作及安全复制服务已实现。ScreenScraper API 目录和代表性游戏资源的在线核验仍待完成。详细规则见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。
+来源类别目录和主媒体类别映射已集中定义在 `SourceProviderCatalog`；`AppPaths`、媒体下载、媒体发现、预览和 Miximage 共用该映射。“更新到主媒体”右键操作及安全复制服务已实现；“更新到主列表”只更新主 gamelist 对应 ROM 的 `<desc>`，使用完整 ROM 路径匹配并备份 XML。ROM 列表主资料缺失提示和 ScreenScraper API 代表性游戏资源核验仍待完成。详细规则见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。
 
 ## GMM 2.0 — 多游戏前端与系统支持
 
@@ -213,7 +213,7 @@ Use ScreenScraper as the primary metadata source for each platform. Other enable
 - Restore the main workspace without silently overwriting or deleting existing v1.4.0 `<platform>/ScreenScraper/` data.
 - Add repeatable path, XML, and file-safety regression tests for workspace restoration and integration actions.
 
-The provider directory and main-category mapping is implemented in `SourceProviderCatalog`, and the media-card Update to Main Media operation is implemented. Live ScreenScraper API catalogue and representative-game verification remain pending. See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md).
+The provider directory and main-category mapping is implemented in `SourceProviderCatalog`. The media-card Update to Main Media action and the exact-ROM-path Update to Main List description action are implemented with automated coverage. The ROM-list missing-main-metadata warning and live ScreenScraper API representative-game verification remain pending. See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md).
 
 ## GMM 2.0 — Multi-Frontend and System Support
 
