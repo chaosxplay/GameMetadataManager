@@ -21,7 +21,8 @@ public sealed class MainMetadataCoverageService
         IEnumerable<GameMetadata> games,
         string platformId,
         string romRootFolder,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? gameDataFolderNameOverride = null)
     {
         ArgumentNullException.ThrowIfNull(games);
         ArgumentException.ThrowIfNullOrWhiteSpace(platformId);
@@ -34,8 +35,9 @@ public sealed class MainMetadataCoverageService
                 platform.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase)))
             return missing;
 
-        var platformFolder = PlatformResolutionService.GetGameDataFolderName(
-            platformId, romRootFolder, platformId);
+        var platformFolder = string.IsNullOrWhiteSpace(gameDataFolderNameOverride)
+            ? PlatformResolutionService.GetGameDataFolderName(platformId, romRootFolder, platformId)
+            : gameDataFolderNameOverride;
         var mainGamelistPath = AppPaths.GetGamelistPath(platformFolder, "ScreenScraper");
         var pathsWithBasicMetadata = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
