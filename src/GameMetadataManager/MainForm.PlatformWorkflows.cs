@@ -96,7 +96,8 @@ public sealed partial class MainForm
         // Unknown/mixed ROM roots own one shared GameData namespace. Per-game
         // platform detection is only for metadata lookup and must not split media
         // or provider gamelists into ps/, saturn/, n64/, etc.
-        if (directoryPlatformId is null)
+        if (!PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
             return PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder);
 
         if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
