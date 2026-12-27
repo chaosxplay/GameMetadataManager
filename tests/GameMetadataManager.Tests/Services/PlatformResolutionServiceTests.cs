@@ -129,11 +129,13 @@ public sealed class PlatformResolutionServiceTests
     [Fact]
     public void GetScrapePlatformId_FallsBackToDirectoryThenGamePlatform()
     {
-        var game = new GameMetadata { PlatformId = "ps" };
+        var game = new GameMetadata { PlatformId = "" };
         var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "roms");
 
         Assert.Equal("sfc", PlatformResolutionService.GetScrapePlatformId(
             game, folder, "Unknown", "sfc", "Unknown"));
+
+        game.PlatformId = "ps";
         Assert.Equal("ps", PlatformResolutionService.GetScrapePlatformId(
             game, folder, "Unknown", "", "Unknown"));
     }
