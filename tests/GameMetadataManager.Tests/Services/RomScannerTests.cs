@@ -83,6 +83,24 @@ public sealed class RomScannerTests
     }
 
     [Fact]
+    public async Task ScanAsync_ExcludesArtworkPngButKeepsPico8CartridgesInTheirPlatformFolder()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Game.nes");
+        WriteFile(temp.Path, "cover.png");
+        WriteFile(temp.Path, Path.Combine("pico8", "Cartridge.png"));
+        WriteFile(temp.Path, Path.Combine("images", "screenshot.png"));
+
+        var games = await new RomScanner().ScanAsync(temp.Path);
+
+        Assert.Equal(new[] { "Game.nes", "Cartridge.png" },
+            games.Select(game => game.FileName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
+        Assert.Contains(games, game => game.PlatformId == "pico8");
+        Assert.DoesNotContain(games, game => game.FileName.Equals("cover.png", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(games, game => game.FileName.Equals("screenshot.png", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public async Task ScanAsync_ReportsProgressForEachDiscoveredRom()
     {
         using var temp = new TemporaryDirectory();
