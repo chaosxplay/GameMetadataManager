@@ -2,7 +2,7 @@
 
 **Project:** Game Metadata Manager (GMM)  
 **Repository:** https://github.com/chaosxplay/GameMetadataManager  
-**Snapshot date:** 2026-12-26  
+**Snapshot date:** 2026-12-27  
 **Stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)
 
 ## 简体中文
@@ -12,7 +12,7 @@
 | 项目 | 当前状态 |
 |---|---|
 | 最新稳定版本 | v1.4.0，已正式发布 |
-| 当前开发版本 | v1.5.0，来源媒体目录映射与“更新到主媒体”已实现，继续开发其余主资料功能 |
+| 当前开发版本 | v1.5.0 核心范围已实现并通过 Windows CI，进入最终回归与发行准备 |
 | v1.4.0 核心目标 | Miximages |
 | GMM 2.0 | 多游戏前端 / 系统支持，长期规划，暂不提前开发 |
 | 当前默认前端 | ES-DE |
@@ -57,13 +57,13 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 
 ### 4. v1.5.0 — ScreenScraper 主资料体系与跨来源选择性融合
 
-**当前状态：来源媒体映射和“更新到主媒体”基础功能已实现；其余 v1.5.0 功能继续开发。**
+**当前状态：v1.5.0 已确认范围的功能均已实现，自动化测试、Windows 构建和打包验证通过；尚未发布 v1.5.0。**
 
-- ScreenScraper 成为每个平台的主资料源；其他来源仍独立保存，只允许用户显式选择媒体和简介融合。
+- ScreenScraper 成为每个平台的主资料源；其他来源仍独立保存，只允许用户显式选择媒体和资料融合。
 - 核查 ScreenScraper 全部媒体类型及其他来源特色媒体，制定统一类型映射和主媒体目录。
 - ScreenScraper 的 `gamelist.xml` 和媒体目录恢复到 `GameData/<platform>/` 根目录；其他来源目录布局不变。
 - 媒体展示区将 ScreenScraper 标记为“主媒体（ScreenScraper）”；其他来源媒体卡片增加“更新到主媒体”。
-- 资料编辑页增加“更新到主列表”，将当前简介写入主 XML 对应游戏的 `<desc>`。
+- 资料编辑页提供“更新到主列表”，将当前简介写入主 XML 对应游戏的 `<desc>`；基本资料卡片提供“更新到主资料”，按完整 ROM 路径更新允许融合的非空字段。
 - ROM 列表仅在 ScreenScraper 未匹配且主列表无对应游戏资料时显示黄色缺失提示。
 
 来源媒体目录与主媒体映射已实现，详见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)：
@@ -73,9 +73,14 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 不考虑 GMM v1.4.0 及以前版本的目录兼容或数据迁移。
 - 其他来源媒体卡片已加入“更新到主媒体”右键操作；`MainMediaUpdateService` 根据主类别映射异步复制文件，校验复制结果，同名替换、不同名补充，并保留来源原文件。无对应类别或需进一步分类的媒体不提供融合操作。
 - 资料编辑页已增加“更新到主列表”按钮：只更新主 `gamelist.xml` 中完整 ROM 路径精确匹配项的 `<desc>`，保留其他字段，更新前备份 XML；不使用同名文件模糊回退。
-- Windows Build #1984（run `52057042593`）通过 777 项自动化测试，0 失败；Line coverage 48.48%，Branch coverage 45.80%；主程序、Windows x64 发布、Launcher、ZIP、SHA-256 和安装包校验全部通过。PR #265 仍为 Draft / Open，未合并。
+- PR #265～#269 均已合并到 `main`。PR #269 修复街机目录自动选择 `arcade` 后未刷新来源列表的问题，并将来源/平台兼容性判断集中到 `SourceProviderPlatformSupport`；回归测试覆盖 ArcadeDB 街机可用性及 GameTDB 平台限制。
+- Windows Build #2076（run `52076121758`，提交 `c1e3e797`）的自动化测试、覆盖率汇总、主程序编译、Windows x64 发布、Launcher、ZIP 打包、文件清单和 SHA-256 校验全部成功。
 
-**v1.5.0 后续工作：** ROM 列表主资料缺失提示；ScreenScraper 媒体类型与代表性游戏资源的在线核验。
+**v1.5.0 已确认范围的完成情况：**
+- ROM 列表主资料缺失提示已实现：仅在主 `gamelist.xml` 不存在对应游戏时标黄；主列表损坏或无法读取时状态未知，不误标黄。按完整 ROM 路径区分不同子目录中的同名 ROM。
+- ScreenScraper 14 类媒体映射已通过自动化测试；真实 API 验证确认 14 类均能在 API 媒体目录中定位，代表性 GBA 游戏实际提供的 13/13 类媒体均成功下载。`bezel-16-9` 在 API 中受支持，但该样本没有对应素材，属于游戏资源缺失而非下载失败。
+- 手动模糊搜索候选确认后，9 个资料来源统一使用已选候选 ID 获取详情和媒体，避免重新按关键词搜索导致候选错位。
+- ArcadeDB 已恢复在 `arcade` 平台的来源选择；非街机平台仍按既定平台规则过滤。
 
 ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统条目中，`.png` 仅由 PICO-8 和 TIC-80 作为卡带格式使用；JPG/JPEG、GIF、BMP、WebP 等常见图片扩展名不属于 ROM。跨平台扫描已从全局扩展名集合排除 `.png`，仅在明确选择或识别到 PICO-8/TIC-80 平台目录时接纳，并保留 `images/` 等媒体目录排除规则；新增 ARRM 常见默认媒体目录 `downloaded_images`（不区分大小写）排除。ARRM 允许自定义媒体目录名称，因此不把任意子目录一律当作媒体目录。
 
@@ -120,8 +125,8 @@ GMM 项目内的 GMM1～GMM21，以及“GMM开发”“制作GMM启动画面”
 
 ### Current snapshot
 
-- Stable release: v1.4.0, published.
-- v1.5.0 implementation: ScreenScraper is the main media workspace. `SourceProviderCatalog` now defines each provider category's own directory and explicit `MainMediaKey`; legacy v1.4.0-and-earlier media layout compatibility and migration are out of scope. The media-card `Update to Main Media` action copies mapped media asynchronously, verifies the copy, replaces same-named targets or adds new files, and preserves source files. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md).
+- Stable release: v1.4.0, published; v1.5.0 has not yet been released.
+- v1.5.0 confirmed scope is implemented and has passed automated tests and Windows CI. This includes the ScreenScraper main workspace, explicit provider-to-main media mappings, safe media and metadata integration, missing-main-metadata warnings, and live ScreenScraper media validation. PR #265–#269 are merged. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md).
 - v1.4.0 Miximages is complete and released.
 - GMM 2.0 multi-frontend support is a long-term goal; v1.x remains ES-DE-oriented.
 - Automated tests are part of the solution and Windows CI.
