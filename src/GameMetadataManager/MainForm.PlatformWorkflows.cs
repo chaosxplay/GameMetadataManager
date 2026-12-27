@@ -92,6 +92,13 @@ public sealed partial class MainForm
             _platformBox.Text, unrecognizedPlatformLabel) ?? _directoryScrapePlatformId;
         var gamePlatformId = PlatformResolutionService.ResolvePlatformId(
             game.PlatformId, unrecognizedPlatformLabel);
+
+        // Unknown/mixed ROM roots own one shared GameData namespace. Per-game
+        // platform detection is only for metadata lookup and must not split media
+        // or provider gamelists into ps/, saturn/, n64/, etc.
+        if (directoryPlatformId is null)
+            return PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder);
+
         if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
                 directoryPlatformId, StringComparison.OrdinalIgnoreCase)) &&
             (string.IsNullOrWhiteSpace(gamePlatformId) ||
