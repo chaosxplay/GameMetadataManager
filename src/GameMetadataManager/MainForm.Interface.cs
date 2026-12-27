@@ -62,6 +62,11 @@ public sealed partial class MainForm
                     _platformBox.SelectedItem = arcadeChoice;
                     _isRestoringPlatformSelection = false;
                 }
+
+                // This path returns before the normal platform-change refresh.
+                // Refresh explicitly so ArcadeDB is offered for arcade ROM folders.
+                RefreshScrapeProviderChoices();
+                UpdateMiximageButtonAvailability();
                 return;
             }
             if (_platformBox.SelectedItem is PlatformListItem { IsHeader: true })
