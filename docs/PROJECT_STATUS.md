@@ -96,6 +96,19 @@ ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统�
 - 旧的“两阶段刮削”方案已废弃，不得重新作为当前路线图或实现目标。
 - 不同资料来源的 metadata、media、translation 和 gamelist 保持独立。
 
+### 6.1 未知 / 混合平台目录的逐游戏模糊搜索
+
+**已实现并合并：PR #274**（2026-12-27，squash merge：`5e498980455b25de4d2476477a69c8ee0afdaf16`）。
+
+- 目录平台仅由显式手动选择、已识别目录名称或同一目录已保存的手动选择决定；不会使用单个 ROM 的扩展名或 ZIP 内容猜测整个目录的平台。
+- 未识别且未手动选择平台时，扫描不弹出阻塞式确认窗口；该目录禁用正常自动刮削，多选游戏后逐个进入模糊搜索。
+- 每个游戏独立选择资料源和 GMM 平台；切换来源会清空平台选择并重新应用来源规则。ArcadeDB、LaunchBox 搜索必须指定平台；ScreenScraper、TheGamesDB 可不指定；Steam、GOG、SteamGridDB 不支持平台筛选，所选平台只用于归类和保存。
+- 各来源的平台 ID 在来源客户端内部映射，不跨来源复用。候选确认后按来源游戏 ID 获取详情。
+- 单游戏模糊搜索使用独立来源工作区；结果按来源、GMM 平台和实际 GameData 存储目录分组，使用完整 ROM 路径 Upsert，保留其他游戏条目。
+- Arcade ROM 仍以 `arcade` 查询；位于 `cps1`、`mame`、`fbneo` 等子目录时，按实际存储目录组织资料和媒体。媒体下载、发现、预览、删除、融合、游戏信息发现和 Miximage 共用每游戏路径解析。
+- 已识别平台目录及用户手动选择平台的目录继续使用现有不中断正常刮削流程。该功能不采用已废弃的两阶段刮削方案。
+- PR #274 最终验证：897 项自动化测试通过，0 失败、0 跳过；Windows 主程序、Launcher、ZIP 安装包、校验和及本地化验证成功。
+
 ### 7. GMM 2.0 — 多前端支持
 
 GMM 2.0 已确认为长期目标，但当前 v1.x 仍以 ES-DE 为目标，暂不提前启动多前端适配开发。
@@ -141,6 +154,10 @@ The compositor, settings UI, selected-game generation, opt-in post-scrape genera
 - Normal scraping is uninterrupted. Ambiguous or unmatched games are skipped and can be handled separately through fuzzy search.
 - The former two-stage scraping proposal is deprecated.
 - Metadata, media, translations, and game lists remain isolated by provider.
+- Unknown/mixed-platform directories without a manual platform selection use sequential per-game fuzzy search; normal automatic scraping is disabled for those directories.
+- Per-game provider and GMM platform selections remain isolated. Provider-specific platform IDs are resolved inside each provider client, and results are upserted into provider/platform/storage-folder-specific gamelists.
+- Recognized directories and directories with an explicit manual platform selection retain the uninterrupted normal-scraping workflow.
+- PR #274 was squash-merged as `5e498980455b25de4d2476477a69c8ee0afdaf16`. Its final CI completed with 897 passing tests and successful Windows build/package and localization validation.
 - Miximage failures must not interrupt or roll back successful scraping.
 
 See [ROADMAP.md](ROADMAP.md), [DEVELOPMENT.md](DEVELOPMENT.md), [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md), and [TESTING.md](TESTING.md) for detailed requirements and implementation notes.
