@@ -58,36 +58,20 @@ public sealed class RomLibraryScanService
         var found = (await _scanner.ScanAsync(
             folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
 
-        // A manually selected directory platform must also be assigned to ambiguous
-        // extensions (for example .bin/.iso/.zip) so platform-specific name tables work.
-        if (!string.IsNullOrWhiteSpace(requestedPlatformId))
-        {
-            foreach (var game in found)
-                if (string.IsNullOrWhiteSpace(game.PlatformId) ||
-                    game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase))
-                    game.PlatformId = requestedPlatformId;
-        }
-
-        if (isArcadeRomFolder)
-        {
-            // The folder determines the collection type. Do not let .zip-based
-            // per-ROM detection split Neo Geo or CPS titles into separate systems.
-            foreach (var game in found)
-                game.PlatformId = "arcade";
-        }
-
-        var detectedPlatform = found
-            .Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) && game.PlatformId != "unknown")
-            .GroupBy(game => game.PlatformId, StringComparer.OrdinalIgnoreCase)
-            .OrderByDescending(group => group.Count())
-            .FirstOrDefault()?.Key;
         var previouslySelectedPlatform = PlatformDefinition.All.Any(platform =>
             platform.Id.Equals(previousDirectoryPlatformId, StringComparison.OrdinalIgnoreCase))
             ? previousDirectoryPlatformId
             : null;
+        // A directory's platform comes only from an explicit selection, its
+        // recognized folder name, or a previously persisted selection for the
+        // same restored directory. Per-ROM extension/ZIP guesses must never
+        // promote an unknown or mixed directory to a single platform.
         var directoryPlatformId = isArcadeRomFolder
             ? "arcade"
-            : requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? previouslySelectedPlatform ?? "";
+            : requestedPlatformId ?? folderPlatformId ?? previouslySelectedPlatform ?? "";
+
+        foreach (var game in found)
+            game.PlatformId = directoryPlatformId;
 
         var candidateGamelistPath = PlatformDefinition.All.Any(platform =>
                 platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
