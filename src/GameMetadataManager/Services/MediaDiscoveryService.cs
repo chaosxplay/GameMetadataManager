@@ -9,7 +9,7 @@ namespace GameMetadataManager.Services;
 public sealed class MediaDiscoveryService
 {
     private static readonly HashSet<string> MediaFolders = new(
-        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "marquees", "fanart", "videos", "manuals", "miximages", "Extras"],
+        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "marquees", "fanart", "videos", "manuals", "miximages", "Extras", "image", "box3d", "screenshot", "titlescreen", "wheel", "logo", "marquee", "banner", "decal", "icon", "steamgrid", "video", "manual"],
         StringComparer.OrdinalIgnoreCase);
 
     private readonly Func<GameMetadata, string?> _platformIdResolver;
@@ -207,6 +207,19 @@ public sealed class MediaDiscoveryService
         }
         return folder switch
         {
+            "image" => provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "image",
+            "box3d" => "box3d",
+            "screenshot" => "screenshot",
+            "titlescreen" => "titlescreen",
+            "wheel" => provider?.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) == true ? "decal" : "wheel",
+            "logo" => "logo",
+            "marquee" => "marquee",
+            "banner" => "banner",
+            "decal" => "decal",
+            "icon" => "icon",
+            "steamgrid" => "steamgrid",
+            "video" => "video",
+            "manual" => "manual",
             "covers" => HasSuffix("-steamgrid") ||
                 provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "cover",
             "3dboxes" => "box3d",
