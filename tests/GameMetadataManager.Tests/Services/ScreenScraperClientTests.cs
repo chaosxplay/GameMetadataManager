@@ -410,12 +410,10 @@ public sealed class ScreenScraperClientTests
             ["screenshot"] = "ss",
             ["titlescreen"] = "sstitle",
             ["fanart"] = "fanart",
-            ["flyer"] = "flyer",
             ["wheel"] = "wheel",
             ["wheel-carbon"] = "wheel-carbon",
             ["wheel-steel"] = "wheel-steel",
             ["steamgrid"] = "steamgrid",
-            ["overlay"] = "overlay",
             ["bezel-16-9"] = "bezel-16-9",
             ["video"] = "video",
             ["manual"] = "manuel",
@@ -478,7 +476,7 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
-    public async Task DownloadMediaAsync_DoesNotUseFlyerAsBoxArtFallback()
+    public async Task DownloadMediaAsync_DoesNotUseUnconfiguredMediaTypeAsBoxArtFallback()
     {
         var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
         var requestCount = 0;
@@ -495,7 +493,7 @@ public sealed class ScreenScraperClientTests
             ScreenScraperMediaDefinition.All.Single(item => item.Key == "image"),
             directory,
             "Metal Slug",
-            [new ScreenScraperMediaAsset("flyer", "https://cdn.example/flyer.jpg", "US", "en", "jpg")]);
+            [new ScreenScraperMediaAsset("unsupported-promo", "https://cdn.example/promo.jpg", "US", "en", "jpg")]);
 
         Assert.False(result.Downloaded);
         Assert.Equal(0, requestCount);
