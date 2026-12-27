@@ -26,6 +26,12 @@ public sealed class RomLibraryScanService
         _mainMetadataCoverageService.GetMissingRomPathsAsync(
             games, platformId, romRootFolder, cancellationToken, gameDataFolderNameOverride);
 
+    public Task<IReadOnlySet<string>> GetMainMetadataMissingRomPathsForStorageFolderAsync(
+        IEnumerable<GameMetadata> games, string romRootFolder, string gameDataFolderName,
+        CancellationToken cancellationToken = default) =>
+        _mainMetadataCoverageService.GetMissingRomPathsForStorageFolderAsync(
+            games, romRootFolder, gameDataFolderName, cancellationToken);
+
     public async Task<RomLibraryScanResult> ScanAsync(
         string folder,
         string selectedPlatformValue,
@@ -93,10 +99,14 @@ public sealed class RomLibraryScanService
                 token: cancellationToken);
         }
 
-        var mainMetadataMissingRomPaths = string.IsNullOrWhiteSpace(directoryPlatformId)
-            ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            : await _mainMetadataCoverageService.GetMissingRomPathsAsync(
-                found, directoryPlatformId, romRootFolder, cancellationToken);
+        var mainMetadataMissingRomPaths = PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
+            ? await _mainMetadataCoverageService.GetMissingRomPathsAsync(
+                found, directoryPlatformId, romRootFolder, cancellationToken)
+            : await _mainMetadataCoverageService.GetMissingRomPathsForStorageFolderAsync(
+                found, romRootFolder,
+                PlatformResolutionService.GetUnknownDirectoryDataFolderName(romRootFolder),
+                cancellationToken);
 
         return new RomLibraryScanResult(
             found, directoryPlatformId,
