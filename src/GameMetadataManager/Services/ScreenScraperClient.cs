@@ -367,6 +367,54 @@ public class ScreenScraperClient : IDisposable
             credentials, searchTerm, systemId, cancellationToken);
     }
 
+    /// <summary>Loads the complete ScreenScraper record for a manually selected candidate.</summary>
+    public async Task<ScreenScraperGame?> GetGameByIdAsync(
+        IReadOnlyDictionary<string, string> credentials,
+        string gameId,
+        string systemId,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(gameId))
+            throw new ArgumentException("A ScreenScraper game ID is required.", nameof(gameId));
+        if (string.IsNullOrWhiteSpace(systemId))
+            throw new ArgumentException("A ScreenScraper system ID is required.", nameof(systemId));
+
+        var query = BuildQuery(credentials, includeUser: true);
+        query["gameid"] = gameId.Trim();
+        query["systemeid"] = systemId.Trim();
+
+        string body;
+        try
+        {
+            body = await GetJsonAsync("jeuInfos.php", query, cancellationToken);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        using var document = JsonDocument.Parse(body);
+        var gameElement = FindObjectProperty(document.RootElement, "jeu");
+        if (gameElement.ValueKind == JsonValueKind.Undefined)
+        {
+            var response = FindProperty(document.RootElement, "response");
+            if (response.ValueKind == JsonValueKind.Object &&
+                (ContainsProperty(response, "nom") || ContainsProperty(response, "noms")))
+                gameElement = response;
+        }
+
+        if (gameElement.ValueKind != JsonValueKind.Object)
+            return null;
+
+        var game = ParseGame(gameElement);
+        if (string.IsNullOrWhiteSpace(game.Name))
+            return null;
+
+        return string.IsNullOrWhiteSpace(game.Id)
+            ? game with { Id = gameId.Trim() }
+            : game;
+    }
+
     /// <summary>Searches ScreenScraper by title using filename-only matching.</summary>
     public async Task<IReadOnlyList<ScreenScraperGame>> SearchGamesAsync(
         IReadOnlyDictionary<string, string> credentials,
