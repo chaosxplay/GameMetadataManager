@@ -29,10 +29,7 @@ public static class AppPaths
         string? relativeRomDirectory = null) =>
         AppendRomRelativeDirectory(
             Path.Combine(
-                sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) &&
-                mediaKey.Equals("miximage", StringComparison.OrdinalIgnoreCase)
-                    ? Path.Combine(GetPlatformDirectory(platformId), "ScreenScraper")
-                    : GetSourceDirectory(platformId, sourceName),
+                GetSourceDirectory(platformId, sourceName),
                 GetMediaSubdirectory(mediaKey, sourceName)),
             relativeRomDirectory);
 
@@ -82,39 +79,17 @@ public static class AppPaths
 
     public static string GetMediaSubdirectory(string mediaKey, string sourceName)
     {
-        var key = mediaKey.ToLowerInvariant();
-        if (sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
-        {
-            return key switch
-            {
-                "image" or "cover" or "covers" => "covers",
-                "box3d" or "3dboxes" => "3dboxes",
-                "fanart" => "fanart",
-                "manual" or "manuals" => "manuals",
-                "wheel" or "marquee" or "marquees" => "marquees",
-                "physicalmedia" or "support-2d" => "physicalmedia",
-                "screenshot" or "screenshots" => "screenshots",
-                "titlescreen" or "titlescreens" => "titlescreens",
-                "video" or "videos" => "videos",
-                "steamgrid" => Path.Combine("Extras", "steamgrid"),
-                "wheel-carbon" => Path.Combine("Extras", "wheel-carbon"),
-                "wheel-steel" => Path.Combine("Extras", "wheel-steel"),
-                "bezel" or "bezel-16-9" => Path.Combine("Extras", "bezel"),
-                "support-texture" => Path.Combine("Extras", "support-texture"),
-                "miximage" or "miximages" => "miximages",
-                _ => "media"
-            };
-        }
+        if (string.Equals(mediaKey, "miximage", StringComparison.OrdinalIgnoreCase))
+            return "miximages";
 
-        return key switch
-        {
-            "cover" or "covers" => "image",
-            "screenshots" => "screenshot",
-            "titlescreens" => "titlescreen",
-            "videos" => "video",
-            "manuals" => "manual",
-            _ => key
-        };
+        var category = SourceProviderCatalog.FindCategory(sourceName, mediaKey);
+        if (category?.DirectoryName is not { Length: > 0 } directoryName)
+            throw new ArgumentException(
+                $"Media category '{mediaKey}' is not defined for provider '{sourceName}'.",
+                nameof(mediaKey));
+
+        return directoryName.Replace('/', Path.DirectorySeparatorChar)
+            .Replace('\\', Path.DirectorySeparatorChar);
     }
 
     private static string ResolveRootDirectory()
