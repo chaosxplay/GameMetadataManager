@@ -427,11 +427,6 @@ public sealed class ScreenScraperClientTests
             Assert.Contains(ScreenScraperMediaDefinition.All,
                 item => item.Key == key && item.ApiName == apiName);
 
-        Assert.Equal("-wheel-carbon", ScreenScraperMediaDefinition.All
-            .Single(item => item.Key == "wheel-carbon").FileNameSuffix);
-        Assert.Equal("-wheel-steel", ScreenScraperMediaDefinition.All
-            .Single(item => item.Key == "wheel-steel").FileNameSuffix);
-
         var excluded = new[]
         {
             "box-2D-side", "box-2D-back", "box-texture", "sstable", "ssfronton1-1",
@@ -443,6 +438,38 @@ public sealed class ScreenScraperClientTests
         };
         Assert.DoesNotContain(ScreenScraperMediaDefinition.All,
             item => excluded.Contains(item.ApiName, StringComparer.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("wheel-carbon", "wheel-carbon")]
+    [InlineData("wheel-steel", "wheel-steel")]
+    [InlineData("bezel-16-9", "bezel-16-9")]
+    public async Task DownloadMediaAsync_UsesRomBasenameWithoutMediaTypeSuffix(string mediaKey, string apiType)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "GMM-ScreenScraper-" + Guid.NewGuid().ToString("N"));
+        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3 };
+        using var client = CreateClient((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(png)
+            }));
+
+        try
+        {
+            var result = await client.DownloadMediaAsync(
+                ScreenScraperMediaDefinition.All.Single(item => item.Key == mediaKey),
+                directory,
+                "Metal Slug",
+                [new ScreenScraperMediaAsset(apiType, "https://cdn.example/media", "US", "en", "png")]);
+
+            Assert.True(result.Downloaded);
+            Assert.Equal("Metal Slug.png", Path.GetFileName(result.FilePath));
+            Assert.Equal(png, await File.ReadAllBytesAsync(result.FilePath));
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]
