@@ -1504,6 +1504,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="UnknownPlatformBatch_Report" xml:space="preserve"><value>Per-game fuzzy search completed. Succeeded: {0}; skipped: {1}; failed: {2}; total: {3}. {4}</value></data>
   <data name="UnknownPlatformBatch_CancelledSuffix" xml:space="preserve"><value>Remaining games were not processed.</value></data>
   <data name="UnknownPlatformBatch_SavedCount" xml:space="preserve"><value>Saved {0} game entries.</value></data>
+  <data name="UnknownPlatformBatch_NotSavedSuffix" xml:space="preserve"><value>The results above have not been written to gamelist.xml.</value></data>
   <data name="UnknownPlatformBatch_Status" xml:space="preserve"><value>Fuzzy search complete: {0} succeeded, {1} skipped, {2} failed</value></data>
   <data name="UnknownPlatformBatch_Title" xml:space="preserve"><value>Mixed-platform scraping results</value></data>
   <data name="UnknownPlatformBatch_NoPlatformData" xml:space="preserve"><value>There is no valid metadata with a resolved platform to save into a platform gamelist.</value></data>
