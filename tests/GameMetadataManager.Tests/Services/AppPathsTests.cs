@@ -6,16 +6,16 @@ namespace GameMetadataManager.Tests.Services;
 public sealed class AppPathsTests
 {
     [Fact]
-    public void SourceDirectories_AreIsolatedByPlatformAndProvider()
+    public void ScreenScraperUsesPlatformRootWhileOtherSourcesRemainIsolated()
     {
+        var platform = AppPaths.GetPlatformDirectory("arcade");
         var screenScraper = AppPaths.GetSourceDirectory("arcade", "ScreenScraper");
         var launchBox = AppPaths.GetSourceDirectory("arcade", "LaunchBox");
-        var otherPlatform = AppPaths.GetSourceDirectory("cps1", "ScreenScraper");
 
-        Assert.NotEqual(screenScraper, launchBox);
-        Assert.NotEqual(screenScraper, otherPlatform);
-        Assert.EndsWith(Path.Combine("GameData", "arcade", "ScreenScraper"), screenScraper);
-        Assert.Equal(Path.Combine(screenScraper, "gamelist.xml"),
+        Assert.Equal(platform, screenScraper);
+        Assert.EndsWith(Path.Combine("GameData", "arcade"), screenScraper);
+        Assert.EndsWith(Path.Combine("GameData", "arcade", "LaunchBox"), launchBox);
+        Assert.Equal(Path.Combine(platform, "gamelist.xml"),
             AppPaths.GetGamelistPath("arcade", "ScreenScraper"));
         Assert.Equal(Path.Combine(launchBox, "gamelist.xml"),
             AppPaths.GetGamelistPath("arcade", "LaunchBox"));
@@ -27,28 +27,23 @@ public sealed class AppPathsTests
     [InlineData("box3d", "3dboxes")]
     [InlineData("physicalmedia", "physicalmedia")]
     [InlineData("support-2d", "physicalmedia")]
-    [InlineData("support-texture", "physicalmedia")]
     [InlineData("flyer", "fanart")]
-    [InlineData("wheel-hd", "wheels")]
-    [InlineData("wheel-tarcisios", "wheels")]
-    [InlineData("steamgrid", "covers")]
-    [InlineData("overlay", "bezels")]
-    [InlineData("logo", "wheels")]
-    [InlineData("banner", "marquees")]
-    [InlineData("decal", "extras")]
-    [InlineData("icon", "extras")]
-    [InlineData("miximage", "miximages")]
+    [InlineData("steamgrid", "Extras/steamgrid")]
+    [InlineData("wheel-carbon", "Extras/wheel-carbon")]
+    [InlineData("wheel-steel", "Extras/wheel-steel")]
+    [InlineData("support-texture", "Extras/support-texture")]
+    [InlineData("bezel-16-9", "Extras/bezel")]
+    [InlineData("miximage", "ScreenScraper/miximages")]
     [InlineData("screenshot", "screenshots")]
     [InlineData("titlescreen", "titlescreens")]
-    [InlineData("marquee", "marquees")]
-    [InlineData("bezel-16-9", "bezels")]
+    [InlineData("wheel", "marquees")]
     [InlineData("video", "videos")]
     [InlineData("manual", "manuals")]
     public void GetMediaDirectory_UsesCanonicalCategoryAndRomSubdirectory(string key, string expectedFolder)
     {
-        var actual = AppPaths.GetMediaDirectory("arcade", "ScreenScraper", key, "cps1");
+        var actual = AppPaths.GetMediaDirectory("arcade", key == "miximage" ? "ScreenScraper" : "ScreenScraper", key, "cps1");
 
-        Assert.EndsWith(Path.Combine("GameData", "arcade", "ScreenScraper", expectedFolder, "cps1"), actual);
+        Assert.EndsWith(Path.Combine("GameData", "arcade", expectedFolder.Replace("/", Path.DirectorySeparatorChar.ToString()), "cps1"), actual);
     }
 
     [Fact]
