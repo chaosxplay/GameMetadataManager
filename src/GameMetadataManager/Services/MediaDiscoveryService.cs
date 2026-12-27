@@ -103,8 +103,9 @@ public sealed class MediaDiscoveryService
             var segments = relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
             var mixIndex = Array.FindIndex(segments, s => s.Equals("miximages", StringComparison.OrdinalIgnoreCase));
             if (mixIndex >= 0)
-                return NormalizeRelativeDirectory(string.Join(Path.DirectorySeparatorChar, segments.Skip(mixIndex + 1).SkipLast(1)))
-                    .Equals(expected, StringComparison.OrdinalIgnoreCase);
+                return mixIndex == 0 &&
+                    NormalizeRelativeDirectory(string.Join(Path.DirectorySeparatorChar, segments.Skip(1).SkipLast(1)))
+                        .Equals(expected, StringComparison.OrdinalIgnoreCase);
             return string.IsNullOrWhiteSpace(expected);
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException) { return false; }
@@ -152,15 +153,13 @@ public sealed class MediaDiscoveryService
                 ? "miximage" : InferUnknownMediaKey(path);
         }
         var segments = (Path.GetDirectoryName(path) ?? "").Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
-        if (segments.Any(segment => segment.Equals("miximages", StringComparison.OrdinalIgnoreCase)))
+        if (segments.Length > 0 && segments[^1].Equals("miximages", StringComparison.OrdinalIgnoreCase) &&
+            !segments.Any(segment => segment.Equals("Extras", StringComparison.OrdinalIgnoreCase)))
             return "miximage";
         var extras = Array.FindIndex(segments, s => s.Equals("Extras", StringComparison.OrdinalIgnoreCase));
         if (extras >= 0 && extras + 1 < segments.Length && segments[extras + 1].Equals(provider, StringComparison.OrdinalIgnoreCase))
         {
             var relative = string.Join(Path.DirectorySeparatorChar.ToString(), segments.Skip(extras + 2));
-            if (relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
-                StringSplitOptions.RemoveEmptyEntries).Any(segment => segment.Equals("miximages", StringComparison.OrdinalIgnoreCase)))
-                return "miximage";
             var category = SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relative)
                 ?? SourceProviderCatalog.Find(provider)?.Categories.FirstOrDefault(item =>
                     !string.IsNullOrWhiteSpace(item.DirectoryName) &&
