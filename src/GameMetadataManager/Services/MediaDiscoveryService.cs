@@ -152,7 +152,11 @@ public sealed class MediaDiscoveryService
         if (extras >= 0 && extras + 1 < segments.Length && segments[extras + 1].Equals(provider, StringComparison.OrdinalIgnoreCase))
         {
             var relative = string.Join(Path.DirectorySeparatorChar.ToString(), segments.Skip(extras + 2));
-            return SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relative)?.Key ?? InferUnknownMediaKey(path);
+            var category = SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, relative)
+                ?? SourceProviderCatalog.Find(provider)?.Categories.FirstOrDefault(item =>
+                    !string.IsNullOrWhiteSpace(item.DirectoryName) &&
+                    item.DirectoryName!.EndsWith("/" + relative.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase));
+            return category?.Key ?? InferUnknownMediaKey(path);
         }
         var direct = string.Join(Path.DirectorySeparatorChar.ToString(), segments);
         return SourceProviderCatalog.FindCategoryByRelativeDirectory(provider, direct)?.Key ?? InferUnknownMediaKey(path);
