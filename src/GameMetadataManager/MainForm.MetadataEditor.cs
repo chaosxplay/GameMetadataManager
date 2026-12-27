@@ -1,4 +1,5 @@
 using GameMetadataManager.Domain;
+using GameMetadataManager.Services;
 
 namespace GameMetadataManager;
 
