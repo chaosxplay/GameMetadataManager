@@ -46,7 +46,7 @@ public sealed class MediaDiscoveryService
                     provider.Name, category.Key, found);
             }
             // Miximages are generated assets and remain in each provider's private workspace.
-            var miximageRoot = Path.Combine(AppPaths.GetSourceDirectory(_platformFolderResolver(game), provider.Name), "miximages");
+            var miximageRoot = AppPaths.GetMediaDirectory(_platformFolderResolver(game), provider.Name, "miximage");
             DiscoverFromRoot(miximageRoot, platformRoot, expectedRomDirectory, baseName, safePrefix, provider.Name, "miximage", found);
         }
         foreach (var item in found.Values)
@@ -91,7 +91,10 @@ public sealed class MediaDiscoveryService
             var expected = NormalizeRelativeDirectory(expectedRomDirectory);
             var roots = SourceProviderCatalog.All.SelectMany(p => p.Categories).Where(c => !string.IsNullOrWhiteSpace(c.DirectoryName))
                 .Select(c => c.DirectoryName!.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar))
-                .Append("miximages").Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(x => x.Length);
+                .Append("miximages")
+                .Concat(SourceProviderCatalog.All.Select(provider =>
+                    Path.Combine("Extras", provider.Name, "miximages")))
+                .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(x => x.Length);
             foreach (var categoryRoot in roots)
             {
                 var fullCategoryRoot = Path.GetFullPath(Path.Combine(root, categoryRoot));
