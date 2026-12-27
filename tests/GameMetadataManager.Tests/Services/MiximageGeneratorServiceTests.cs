@@ -213,8 +213,8 @@ public sealed class MiximageGeneratorServiceTests
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            var screenshotDirectory = AppPaths.GetMediaDirectory(platform, source, "screenshot");
-            var wheelsDirectory = AppPaths.GetMediaDirectory(platform, source, "wheel");
+            var screenshotDirectory = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "screenshot");
+            var wheelsDirectory = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "wheel");
             var marqueesDirectory = Path.Combine(AppPaths.GetSourceDirectory(platform, source), "marquees");
             Directory.CreateDirectory(screenshotDirectory);
             Directory.CreateDirectory(wheelsDirectory);
