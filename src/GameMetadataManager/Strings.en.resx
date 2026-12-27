@@ -1324,7 +1324,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini Game Description Translation</value></data>
   <data name="Button_SaveApiSettings" xml:space="preserve"><value>Save Translation Service Settings</value></data>
   <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>Select ROM folder:</value></data>
-  <data name="Platform_Unrecognized" xml:space="preserve"><value>Unrecognized platform</value></data>
   <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>Failed to save gamelist.xml</value></data>
   <data name="ESDE_DescriptionCompatibilityFailedPrefix" xml:space="preserve"><value>ES-DE description compatibility failed:</value></data>
   <data name="ESDE_DescriptionRestoreFailedPrefix" xml:space="preserve"><value>ES-DE description compatibility restoration failed:</value></data>
