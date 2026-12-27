@@ -137,9 +137,7 @@ public sealed class MiximageGeneratorService
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(romFileName);
 
-        var categories = mediaKey.Equals("image", StringComparison.OrdinalIgnoreCase)
-            ? new[] { "image", "cover" }
-            : new[] { mediaKey };
+        var categories = new[] { mediaKey };
         var baseName = Path.GetFileNameWithoutExtension(romFileName);
         foreach (var category in categories)
         {
