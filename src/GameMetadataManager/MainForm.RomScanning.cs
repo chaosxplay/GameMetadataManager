@@ -117,10 +117,8 @@ public sealed partial class MainForm
                     : _currentGamelistPath));
             if (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && _games.Count > 0)
             {
-                _statusLabel.Text = UiText.Get("Legacy_0103");
-                ShowMessage(this, UiText.Get("Legacy_0104"), UiText.Get("Legacy_0574"),
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-                _platformBox.Focus();
+                _statusLabel.Text = UiText.Get("Runtime_UnknownPlatformFuzzyOnly");
+                Log(_statusLabel.Text);
             }
 
             _statusLabel.Text = UiText.Format("MainForm_Message_009", _games.Count);
