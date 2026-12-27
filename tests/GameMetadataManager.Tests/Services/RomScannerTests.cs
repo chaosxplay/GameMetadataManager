@@ -83,19 +83,21 @@ public sealed class RomScannerTests
     }
 
     [Fact]
-    public async Task ScanAsync_ExcludesArtworkPngButKeepsPico8CartridgesInTheirPlatformFolder()
+    public async Task ScanAsync_ExcludesArtworkPngButKeepsPico8AndTic80CartridgesInTheirPlatformFolders()
     {
         using var temp = new TemporaryDirectory();
         WriteFile(temp.Path, "Game.nes");
         WriteFile(temp.Path, "cover.png");
         WriteFile(temp.Path, Path.Combine("pico8", "Cartridge.png"));
+        WriteFile(temp.Path, Path.Combine("tic80", "Game.png"));
         WriteFile(temp.Path, Path.Combine("images", "screenshot.png"));
 
         var games = await new RomScanner().ScanAsync(temp.Path);
 
-        Assert.Equal(new[] { "Game.nes", "Cartridge.png" },
+        Assert.Equal(new[] { "Game.nes", "Cartridge.png", "Game.png" },
             games.Select(game => game.FileName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
         Assert.Contains(games, game => game.PlatformId == "pico8");
+        Assert.Contains(games, game => game.PlatformId == "tic80");
         Assert.DoesNotContain(games, game => game.FileName.Equals("cover.png", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(games, game => game.FileName.Equals("screenshot.png", StringComparison.OrdinalIgnoreCase));
     }
