@@ -36,12 +36,12 @@ public sealed class SourceProviderCatalogTests
             .Select(category => category.Key).Where(key => key != "metadata")
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        Assert.Equal(16, categories.Count);
+        Assert.Equal(14, categories.Count);
         var expected = new[]
         {
-            "image", "box3d", "screenshot", "titlescreen", "fanart", "flyer",
+            "image", "box3d", "screenshot", "titlescreen", "fanart",
             "wheel", "wheel-carbon", "wheel-steel", "steamgrid",
-            "overlay", "bezel-16-9", "video", "manual", "physicalmedia", "support-texture"
+            "bezel-16-9", "video", "manual", "physicalmedia", "support-texture"
         }.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         Assert.True(expected.SetEquals(categories));
