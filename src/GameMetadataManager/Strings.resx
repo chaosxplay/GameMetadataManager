@@ -1513,7 +1513,7 @@ Content-Type：{1}
   <data name="UnknownPlatformBatch_NoPlatformData" xml:space="preserve"><value>当前没有已确定游戏平台的有效资料，无法保存到平台资料列表。</value></data>
   <data name="UnknownPlatformBatch_SavePrompt" xml:space="preserve"><value>已处理 {0} 个游戏，涉及 {1} 个资料源/平台组合。是否分别保存到以下资料列表？
 {2}</value></data>
-  <data name="UnknownPlatformBatch_SaveTitle" xml:space="preserve"><value>保存混合平台资料列表</value></data>
+  <data name="UnknownPlatformBatch_SaveTitle" xml:space="preserve"><value>保存模糊搜索资料列表</value></data>
   <data name="UnknownPlatformBatch_Log_Saved" xml:space="preserve"><value>已保存 {0} 个游戏到：{1}</value></data>
   <data name="UnknownPlatformBatch_SaveFailed" xml:space="preserve"><value>保存 {0} / {1} 的资料列表失败：{2}</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>搜索</value></data>
