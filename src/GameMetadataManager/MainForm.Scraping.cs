@@ -594,22 +594,20 @@ public sealed partial class MainForm
             return;
         }
 
-        if (!SourceProviderCatalog.IsAvailable(provider) ||
-            !SourceProviderPlatformSupport.IsSupported(provider, GetScrapePlatformId(game)))
+        if (!SourceProviderCatalog.IsAvailable(provider))
         {
             ShowMessage(this, UiText.Format("PendingReview_ProviderUnavailable", provider),
                 UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        if (!EnsureScrapePlatformSelected([game])) return;
         var searchTerm = GetExternalSearchTerm(game);
         if (string.IsNullOrWhiteSpace(searchTerm))
             searchTerm = Path.GetFileNameWithoutExtension(
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
 
         var request = new SupplementalScrapeRequest(
-            game, provider, searchTerm, GetScrapePlatformId(game), []);
+            game, provider, searchTerm, "", []);
         using var supplementalCancellation = new CancellationTokenSource();
         _selectedScrapeCancellation = supplementalCancellation;
         try
@@ -649,9 +647,22 @@ public sealed partial class MainForm
                 IReadOnlyList<ScreenScraperGame> manualCandidates;
                 while (true)
                 {
-                    using var searchForm = new ManualGameSearchForm(pending.Provider, manualSearchTerm);
+                    var enabledProviders = _scrapeProviderBox.Items.Cast<object>()
+                        .Select(item => item.ToString() ?? "")
+                        .Where(name => SourceProviderCatalog.IsAvailable(name))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
+                    using var searchForm = new ManualGameSearchForm(
+                        enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId);
                     if (searchForm.ShowDialog(this) != DialogResult.OK) return;
                     manualSearchTerm = searchForm.SearchTerm;
+                    pending = pending with
+                    {
+                        Provider = searchForm.SelectedProvider,
+                        PlatformId = searchForm.SelectedPlatformId,
+                        SearchTerm = manualSearchTerm,
+                        Candidates = []
+                    };
                     var previousSearchStatus = _statusLabel.Text;
                     try
                     {
@@ -720,7 +731,9 @@ public sealed partial class MainForm
                 candidate.MediaUrls.Select(pair => new ScreenScraperMediaAsset(
                     pair.Key.Equals("screenshot", StringComparison.OrdinalIgnoreCase) ? "ss" : pair.Key,
                     pair.Value, "", "", "")).ToArray(),
-                candidate.Region, candidate.Language, "", candidate.MatchedTitle, candidate.MatchScore)).ToArray();
+                candidate.Region, candidate.Language, "", candidate.MatchedTitle, candidate.MatchScore,
+                SourcePlatformId: candidate.SourcePlatformId,
+                SourcePlatformName: candidate.SourcePlatformName)).ToArray();
 
             using var screenshotCache = new CandidateScreenshotCache();
             using var screenshotHttp = NetworkHttpClientFactory.Create(reviewSettings, TimeSpan.FromSeconds(20));
@@ -795,8 +808,17 @@ public sealed partial class MainForm
             try
             {
                 using var client = new ScreenScraperClient(reviewSettings);
-                var systemId = await client.ResolveSystemIdAsync(
-                    pending.PlatformId, reviewSettings.ApiCredentials, cancellationToken);
+                var systemId = !string.IsNullOrWhiteSpace(pending.PlatformId)
+                    ? await client.ResolveSystemIdAsync(
+                        pending.PlatformId, reviewSettings.ApiCredentials, cancellationToken)
+                    : selectedGameForScrape.SourcePlatformId;
+                if (string.IsNullOrWhiteSpace(systemId))
+                    throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
+                var canonicalPlatform = PlatformDefinition.All.FirstOrDefault(platform =>
+                    ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var mappedId) &&
+                    mappedId.Equals(systemId, StringComparison.Ordinal));
+                if (canonicalPlatform is not null)
+                    pending.Game.PlatformId = canonicalPlatform.Id;
                 var detailedCandidate = await client.GetGameByIdAsync(
                     reviewSettings.ApiCredentials, selectedGameForScrape.Id, systemId, cancellationToken);
                 var candidateForApplication = detailedCandidate is null
@@ -822,6 +844,20 @@ public sealed partial class MainForm
                 SetBusy(false);
             }
             return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(pending.PlatformId))
+            pending.Game.PlatformId = pending.PlatformId;
+        else if (pending.Provider.Equals("MobyGames", StringComparison.OrdinalIgnoreCase) &&
+                 !string.IsNullOrWhiteSpace(selectedGameForScrape.SourcePlatformName))
+        {
+            var normalizedSourcePlatform = ProviderPlatformMappings.NormalizeName(
+                selectedGameForScrape.SourcePlatformName);
+            var mappedPlatform = PlatformDefinition.All.FirstOrDefault(platform =>
+                ProviderPlatformMappings.GetAliases("MobyGames", platform.Id, platform.DisplayName)
+                    .Any(alias => ProviderPlatformMappings.NormalizeName(alias) == normalizedSourcePlatform));
+            if (mappedPlatform is not null)
+                pending.Game.PlatformId = mappedPlatform.Id;
         }
 
         var reviewKey = BuildManualReviewKey(pending.Game.Id, pending.Provider);
