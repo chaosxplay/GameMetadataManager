@@ -107,8 +107,8 @@ public sealed class MainMediaUpdateServiceTests
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            Assert.Throws<InvalidOperationException>(() =>
-                await _service.UpdateToMainMediaAsync(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                _service.UpdateToMainMediaAsync(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
         }
         finally
         {
@@ -145,8 +145,8 @@ public sealed class MainMediaUpdateServiceTests
             var outsidePath = Path.Combine(platformRoot, "covers", "Game.png");
             File.WriteAllBytes(outsidePath, [1]);
 
-            Assert.Throws<UnauthorizedAccessException>(() =>
-                await _service.UpdateToMainMediaAsync(platform, "LaunchBox", "image", outsidePath));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+                _service.UpdateToMainMediaAsync(platform, "LaunchBox", "image", outsidePath));
         }
         finally
         {
@@ -166,8 +166,8 @@ public sealed class MainMediaUpdateServiceTests
             var sourcePath = Path.Combine(sourceDirectory, "Game.png");
             File.WriteAllBytes(sourcePath, []);
 
-            Assert.Throws<InvalidDataException>(() =>
-                await _service.UpdateToMainMediaAsync(platform, "LaunchBox", "image", sourcePath));
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                _service.UpdateToMainMediaAsync(platform, "LaunchBox", "image", sourcePath));
         }
         finally
         {
