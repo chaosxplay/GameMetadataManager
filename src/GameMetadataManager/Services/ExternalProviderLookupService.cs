@@ -86,11 +86,13 @@ public sealed class ExternalProviderLookupService
 
         if (provider == "IGDB")
             return _catalog.LookupIgdbAsync(
-                original, searchTerm, platformId, igdbClient, selectCandidate, cancellationToken);
+                original, searchTerm, platformId, igdbClient, manualSelectionId,
+                selectCandidate, cancellationToken);
 
         if (provider == "MobyGames")
             return _catalog.LookupMobyGamesAsync(
-                original, searchTerm, platformId, mobyGamesClient, selectCandidate, cancellationToken);
+                original, searchTerm, platformId, mobyGamesClient, manualSelectionId,
+                selectCandidate, cancellationToken);
 
         throw new NotSupportedException(UiText.Format("MainForm_Message_102", provider));
     }
