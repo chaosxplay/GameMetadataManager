@@ -456,6 +456,9 @@ public class ScreenScraperClient : IDisposable
             .ToArray();
     }
 
+    private static string FirstNonEmpty(params string[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+
     private static ScreenScraperGame ParseGame(JsonElement element)
     {
         var name = ReadPreferredName(element);
