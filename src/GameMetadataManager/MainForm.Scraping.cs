@@ -468,7 +468,6 @@ public sealed partial class MainForm
             return 0;
 
         var saved = 0;
-        var savedPaths = new List<string>();
         foreach (var target in targets)
         {
             try
@@ -477,7 +476,6 @@ public sealed partial class MainForm
                 await _xmlStore.UpsertGamesAsync(
                     target.Path, groupGames, romRootPath: _romRootFolder);
                 saved += groupGames.Length;
-                savedPaths.Add(target.Path);
                 SetCurrentGamelistPath(target.Path);
                 Log(UiText.Format(
                     "UnknownPlatformBatch_Log_Saved", groupGames.Length, target.Path));
@@ -761,7 +759,8 @@ public sealed partial class MainForm
         }
         finally
         {
-            _selectedScrapeCancellation = null;
+            if (!deferSave)
+                _selectedScrapeCancellation = null;
             RefreshGameRows();
             SetBusy(false);
         }
