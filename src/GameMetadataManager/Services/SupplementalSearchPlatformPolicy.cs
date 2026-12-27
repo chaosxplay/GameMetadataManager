@@ -8,8 +8,7 @@ namespace GameMetadataManager.Services;
 internal static class SupplementalSearchPlatformPolicy
 {
     public static bool RequiresPlatform(string provider) =>
-        provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) ||
-        provider.Equals("LaunchBox", StringComparison.OrdinalIgnoreCase);
+        !string.IsNullOrWhiteSpace(provider);
 
     public static bool SupportsPlatformFilter(string provider) =>
         !provider.Equals("Steam", StringComparison.OrdinalIgnoreCase) &&
