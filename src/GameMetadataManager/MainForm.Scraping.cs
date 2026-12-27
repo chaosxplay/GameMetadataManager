@@ -861,14 +861,12 @@ public sealed partial class MainForm
             game, provider, searchTerm, "", []);
         using var supplementalCancellation = new CancellationTokenSource();
         _selectedScrapeCancellation = supplementalCancellation;
-        var unknownDirectoryPlatform = IsDirectoryPlatformUnknown();
         try
         {
             var applied = await SupplementalScrapeGameAsync(
                 request, supplementalCancellation.Token,
-                isolatedWorkspace: unknownDirectoryPlatform,
-                deferSave: unknownDirectoryPlatform);
-            if (unknownDirectoryPlatform && applied && game.HasProviderMetadata &&
+                isolatedWorkspace: true, deferSave: true);
+            if (applied && game.HasProviderMetadata &&
                 !string.IsNullOrWhiteSpace(game.PlatformId))
             {
                 var saveFailures = new List<string>();
