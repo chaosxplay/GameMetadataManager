@@ -66,6 +66,8 @@ public sealed class ScreenScraperLiveMediaValidationTests(ITestOutputHelper outp
             var catalogueTypes = await FetchGameMediaCatalogueAsync(http, credentials);
             Assert.NotEmpty(catalogueTypes);
             report.AppendLine($"Live mediasJeuListe catalogue: {catalogueTypes.Count} media types");
+            report.AppendLine("Catalogue types: " + string.Join(", ",
+                catalogueTypes.OrderBy(value => value, StringComparer.OrdinalIgnoreCase)));
 
             var systemId = await client.ResolveSystemIdAsync(platformId, credentials);
             report.AppendLine($"Resolved ScreenScraper system ID: {systemId}");
@@ -121,6 +123,11 @@ public sealed class ScreenScraperLiveMediaValidationTests(ITestOutputHelper outp
                     $"{definition.Key} ({definition.ApiName}) -> {category?.DirectoryName}; " +
                     $"catalogue={(inCatalogue ? "yes" : "not listed")}; sample={(inGame ? "yes" : "no")}");
             }
+            var additionalTypes = catalogueTypes.Except(
+                definitions.Select(definition => definition.ApiName),
+                StringComparer.OrdinalIgnoreCase).OrderBy(value => value, StringComparer.OrdinalIgnoreCase);
+            report.AppendLine("Additional API types not adopted by GMM: " +
+                string.Join(", ", additionalTypes));
 
             var platformRoot = Path.Combine(outputRoot!, "GameData", platformId, "ScreenScraper");
             var downloaded = new List<(string Key, string Path, long Size)>();
