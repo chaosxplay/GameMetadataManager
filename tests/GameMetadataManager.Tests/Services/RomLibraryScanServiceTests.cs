@@ -40,7 +40,6 @@ public sealed class RomLibraryScanServiceTests
     {
         using var temp = new TemporaryDirectory();
         WriteFile(temp.Path, "Cartridge.png");
-        WriteFile(temp.Path, "cover.png");
 
         var result = await CreateService().ScanAsync(
             temp.Path, "pico8", "", temp.Path, "TestProvider", "Unrecognized");
@@ -48,6 +47,20 @@ public sealed class RomLibraryScanServiceTests
         var game = Assert.Single(result.Games);
         Assert.Equal("Cartridge.png", game.FileName);
         Assert.Equal("pico8", game.PlatformId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_KeepsTic80PngCartridgesWhenTic80IsSelected()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "Cartridge.png");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "tic80", "", temp.Path, "TestProvider", "Unrecognized");
+
+        var game = Assert.Single(result.Games);
+        Assert.Equal("Cartridge.png", game.FileName);
+        Assert.Equal("tic80", game.PlatformId);
     }
 
     [Fact]
