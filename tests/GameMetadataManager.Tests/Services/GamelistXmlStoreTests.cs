@@ -174,7 +174,14 @@ public sealed class GamelistXmlStoreTests
         await store.ExportAsync(xmlPath,
         [
             new GameMetadata { RomPath = firstRom, FileName = "GameA.zip", Name = "Old A" },
-            new GameMetadata { RomPath = secondRom, FileName = "GameB.zip", Name = "Keep B" }
+            new GameMetadata
+            {
+                RomPath = secondRom, FileName = "GameB.zip", Name = "Keep B",
+                Media = new Dictionary<string, string>
+                {
+                    ["image"] = Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "covers", "KeepB.png")
+                }
+            }
         ], romRootPath: romRoot);
 
         var count = await store.UpsertGamesAsync(xmlPath,
@@ -182,7 +189,11 @@ public sealed class GamelistXmlStoreTests
             new GameMetadata
             {
                 RomPath = firstRom, FileName = "GameA.zip", Name = "Updated A",
-                Description = "New description", Developer = "New developer"
+                Description = "New description", Developer = "New developer",
+                Media = new Dictionary<string, string>
+                {
+                    ["image"] = Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "covers", "UpdatedA.png")
+                }
             },
             new GameMetadata
             {
@@ -194,9 +205,15 @@ public sealed class GamelistXmlStoreTests
         Assert.Equal(2, count);
         var loaded = await store.LoadAsync(xmlPath, romRootPath: romRoot);
         Assert.Equal(3, loaded.Count);
-        Assert.Equal("Updated A", loaded.Single(game => game.FileName == "GameA.zip").Name);
-        Assert.Equal("New description", loaded.Single(game => game.FileName == "GameA.zip").Description);
-        Assert.Equal("Keep B", loaded.Single(game => game.FileName == "GameB.zip").Name);
+        var updatedA = loaded.Single(game => game.FileName == "GameA.zip");
+        var keptB = loaded.Single(game => game.FileName == "GameB.zip");
+        Assert.Equal("Updated A", updatedA.Name);
+        Assert.Equal("New description", updatedA.Description);
+        Assert.Equal(Path.GetFullPath(Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "covers", "UpdatedA.png")),
+            Path.GetFullPath(updatedA.Media["image"]));
+        Assert.Equal("Keep B", keptB.Name);
+        Assert.Equal(Path.GetFullPath(Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "covers", "KeepB.png")),
+            Path.GetFullPath(keptB.Media["image"]));
         Assert.Equal("Added C", loaded.Single(game => game.FileName == "GameC.zip").Name);
         Assert.Equal("Added description", loaded.Single(game => game.FileName == "GameC.zip").Description);
     }
