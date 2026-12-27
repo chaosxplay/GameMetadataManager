@@ -1502,6 +1502,7 @@ Content-Type：{1}
   <data name="PendingReview_Search_AnyPlatform" xml:space="preserve"><value>不限制平台</value></data>
   <data name="PendingReview_Search_PlatformRequired" xml:space="preserve"><value>目前資料來源需要選擇遊戲平台後才能搜尋。</value></data>
   <data name="PendingReview_Search_PlatformUnsupported" xml:space="preserve"><value>目前資料來源不支援所選遊戲平台。</value></data>
+  <data name="PendingReview_Search_PlatformClassificationOnly" xml:space="preserve"><value>此資料來源不支援依遊戲平台篩選；所選平台僅用於確認並儲存遊戲所屬平台。</value></data>
   <data name="PendingReview_Search_PlatformCannotResolve" xml:space="preserve"><value>無法從候選資料判斷遊戲平台。請在模糊搜尋視窗選擇遊戲平台後重試。</value></data>
   <data name="UnknownPlatformBatch_Progress" xml:space="preserve"><value>逐一遊戲模糊搜尋（{0}/{1}）：{2}</value></data>
   <data name="UnknownPlatformBatch_Report" xml:space="preserve"><value>逐一遊戲模糊搜尋完成。成功 {0}，略過 {1}，失敗 {2}，總計 {3}。{4}</value></data>
