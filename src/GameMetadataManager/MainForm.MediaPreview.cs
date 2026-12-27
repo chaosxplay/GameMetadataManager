@@ -306,7 +306,7 @@ public sealed partial class MainForm
 
         var menu = new ContextMenuStrip();
         var update = new ToolStripMenuItem(UiText.Get("MediaPreview_UpdateToMainMedia"));
-        update.Click += (_, _) => UpdateMediaToMain(game, key, path, provider);
+        update.Click += async (_, _) => await UpdateMediaToMainAsync(game, key, path, provider);
         menu.Items.Add(update);
 
         foreach (var control in EnumerateMediaCardControls(card))
@@ -322,11 +322,11 @@ public sealed partial class MainForm
             yield return descendant;
     }
 
-    private void UpdateMediaToMain(GameMetadata game, string key, string path, string provider)
+    private async Task UpdateMediaToMainAsync(GameMetadata game, string key, string path, string provider)
     {
         try
         {
-            var result = _mainMediaUpdateService.UpdateToMainMedia(
+            var result = await _mainMediaUpdateService.UpdateToMainMediaAsync(
                 GetGameDataFolderName(GetScrapePlatformId(game)),
                 provider,
                 key,
