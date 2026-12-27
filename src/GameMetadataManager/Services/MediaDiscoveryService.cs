@@ -9,7 +9,7 @@ namespace GameMetadataManager.Services;
 public sealed class MediaDiscoveryService
 {
     private static readonly HashSet<string> MediaFolders = new(
-        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "marquees", "fanart", "videos", "manuals", "miximages", "Extras", "wheels", "bezels", "image", "box3d", "screenshot", "titlescreen", "wheel", "logo", "marquee", "banner", "decal", "icon", "steamgrid", "video", "manual"],
+        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "marquees", "fanart", "videos", "manuals", "miximage", "miximages", "Extras", "wheels", "bezels", "image", "box3d", "screenshot", "titlescreen", "wheel", "logo", "marquee", "banner", "decal", "icon", "steamgrid", "video", "manual"],
         StringComparer.OrdinalIgnoreCase);
 
     private readonly Func<GameMetadata, string?> _platformIdResolver;
@@ -233,7 +233,7 @@ public sealed class MediaDiscoveryService
             "bezels" => HasSuffix("-bezel-16-9") ? "bezel-16-9" : "media",
             "videos" => "video",
             "manuals" => "manual",
-            "miximages" => "miximage",
+            "miximage" or "miximages" => "miximage",
             _ => Path.GetExtension(path).ToLowerInvariant() is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" ? "video" :
                  Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".txt" or ".doc" or ".docx" ? "manual" : "media"
         };
