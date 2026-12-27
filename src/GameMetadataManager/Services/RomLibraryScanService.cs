@@ -40,8 +40,9 @@ public sealed class RomLibraryScanService
         // PNG is a valid PICO-8 cartridge format, but must not be treated as a global
         // ROM extension because ordinary platforms also store artwork in PNG files.
         var includePico8Png = requestedPlatformId?.Equals("pico8", StringComparison.OrdinalIgnoreCase) == true ||
-            folderPlatformId?.Equals("pico8", StringComparison.OrdinalIgnoreCase) == true ||
-            previousDirectoryPlatformId.Equals("pico8", StringComparison.OrdinalIgnoreCase);
+            (requestedPlatformId is null &&
+             (folderPlatformId?.Equals("pico8", StringComparison.OrdinalIgnoreCase) == true ||
+              string.Equals(previousDirectoryPlatformId, "pico8", StringComparison.OrdinalIgnoreCase)));
         var found = (await _scanner.ScanAsync(
             folder, null, progress, cancellationToken, includePico8Png)).ToList();
 
