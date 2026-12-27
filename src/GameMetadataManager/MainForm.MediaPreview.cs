@@ -53,7 +53,7 @@ public sealed partial class MainForm
                     .OrderBy(item => item.Key.Equals("manual", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("game_manual", StringComparison.OrdinalIgnoreCase) ? 0 :
                         item.Key.Equals("video", StringComparison.OrdinalIgnoreCase) || item.Key.Equals("mixvideo", StringComparison.OrdinalIgnoreCase) ? 2 : 1)
                     .ThenBy(item => item.Key, StringComparer.OrdinalIgnoreCase))
-                    AddScrapeMediaCard(item.Key, item.Path, provider);
+                    AddScrapeMediaCard(item.Key, item.Path, provider, game);
             }
 
             if (entries.Count == 0 && metadataEntries.Count == 0)
@@ -208,7 +208,7 @@ public sealed partial class MainForm
         card.Controls.Add(iconArea); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
     }
 
-    private void AddScrapeMediaCard(string key, string path, string provider)
+    private void AddScrapeMediaCard(string key, string path, string provider, GameMetadata game)
     {
         var ext = Path.GetExtension(path).ToLowerInvariant();
         var video = ext is ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm";
@@ -293,7 +293,58 @@ public sealed partial class MainForm
             open.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch (Exception ex) { ShowMessage(this, ex.Message, UiText.Get("Legacy_0446"), MessageBoxButtons.OK, MessageBoxIcon.Warning); } };
             preview.Controls.Add(open);
         }
-        card.Controls.Add(preview); card.Controls.Add(caption); _scrapeResultsPanel.Controls.Add(card);
+        card.Controls.Add(preview); card.Controls.Add(caption);
+        AttachMainMediaContextMenu(card, game, key, path, provider);
+        _scrapeResultsPanel.Controls.Add(card);
+    }
+
+    private void AttachMainMediaContextMenu(Control card, GameMetadata game, string key, string path, string provider)
+    {
+        if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) ||
+            !SourceProviderCatalog.CanUpdateToMainMedia(provider, key))
+            return;
+
+        var menu = new ContextMenuStrip();
+        var update = new ToolStripMenuItem(UiText.Get("MediaPreview_UpdateToMainMedia"));
+        update.Click += (_, _) => UpdateMediaToMain(game, key, path, provider);
+        menu.Items.Add(update);
+
+        foreach (var control in EnumerateMediaCardControls(card))
+            control.ContextMenuStrip = menu;
+        card.Disposed += (_, _) => menu.Dispose();
+    }
+
+    private static IEnumerable<Control> EnumerateMediaCardControls(Control root)
+    {
+        yield return root;
+        foreach (Control child in root.Controls)
+        foreach (var descendant in EnumerateMediaCardControls(child))
+            yield return descendant;
+    }
+
+    private void UpdateMediaToMain(GameMetadata game, string key, string path, string provider)
+    {
+        try
+        {
+            var result = _mainMediaUpdateService.UpdateToMainMedia(
+                GetGameDataFolderName(GetScrapePlatformId(game)),
+                provider,
+                key,
+                path,
+                GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder));
+
+            var message = UiText.Format("MediaPreview_UpdateToMainMedia_Success", result.DestinationPath);
+            Log(message);
+            RefreshScrapeResultPreview(game);
+            ShowMessage(this, message, UiText.Get("MediaPreview_UpdateToMainMedia_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log(UiText.Get("MediaPreview_UpdateToMainMedia_Failed") + ": " + ex.Message);
+            ShowMessage(this, ex.Message, UiText.Get("MediaPreview_UpdateToMainMedia_Failed"),
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private static string GetMediaDisplayName(string key, string provider)
