@@ -107,7 +107,7 @@ public sealed class RomScannerTests
 
         var games = await new RomScanner().ScanAsync(temp.Path);
 
-        Assert.Equal(new[] { "Game.nes", "Cartridge.png", "Game.png" },
+        Assert.Equal(new[] { "Cartridge.png", "Game.nes", "Game.png" },
             games.Select(game => game.FileName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
         Assert.Contains(games, game => game.PlatformId == "pico8");
         Assert.Contains(games, game => game.PlatformId == "tic80");
