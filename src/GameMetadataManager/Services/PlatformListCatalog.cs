@@ -2,7 +2,7 @@ using GameMetadataManager.Domain;
 
 namespace GameMetadataManager.Services;
 
-internal sealed record PlatformListItem(string Id, string Name, bool IsHeader = false)
+internal sealed record PlatformListItem(string Id, string Name, bool IsHeader = false, bool IsUnrecognized = false)
 {
     public override string ToString() => Name;
 }
@@ -26,7 +26,8 @@ internal static class PlatformListCatalog
 
     public static IReadOnlyList<PlatformListItem> Create(
         Func<string, string> localize,
-        string placeholder)
+        string placeholder,
+        bool includeUnrecognizedPlatform = false)
     {
         ArgumentNullException.ThrowIfNull(localize);
         ArgumentNullException.ThrowIfNull(placeholder);
@@ -45,6 +46,9 @@ internal static class PlatformListCatalog
             new("", placeholder)
         };
 
+        if (includeUnrecognizedPlatform)
+            choices.Add(new PlatformListItem("unknown", localize("Platform_Unrecognized"), IsUnrecognized: true));
+
         foreach (var categoryKey in CategoryKeys)
         {
             if (!platformsByCategory.TryGetValue(categoryKey, out var platforms) ||
@@ -58,4 +62,8 @@ internal static class PlatformListCatalog
 
         return choices;
     }
+
+    public static IReadOnlyList<PlatformListItem> CreatePlatformChoices(
+        Func<string, string> localize) =>
+        Create(localize, "", includeUnrecognizedPlatform: false).Skip(1).ToArray();
 }
