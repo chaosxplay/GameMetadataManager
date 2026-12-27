@@ -16,7 +16,7 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 | 版本 | 核心目标 | 状态 |
 |---|---|---|
 | v1.4.0 | 当前稳定版本 | 已正式发布 |
-| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 来源媒体目录映射与“更新到主媒体”已实现；继续开发其余功能 |
+| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 已确认范围已实现并通过 CI；待最终回归与发行准备 |
 | **2.0** | **多游戏前端 / 系统支持** | 长期规划 |
 
 ## v1.4.0 — 混合图像（Miximages）
@@ -34,7 +34,7 @@ GMM v1.4.0 的核心目标是实现**混合图像（Miximages）功能**，现�
 ### 已确定范围
 
 1. 核查 ScreenScraper 支持的游戏媒体类型，以及 TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw、SteamGridDB、Steam、GOG、GameTDB 等来源的特色媒体；制定媒体类型映射和主媒体目录。
-2. ScreenScraper 的 `gamelist.xml` 和媒体目录恢复到 `GameData/<platform>/` 根目录；其他来源继续保留 `GameData/<platform>/<provider>/` 独立工作区。
+2. ScreenScraper 的 `gamelist.xml` 和主媒体目录位于 `GameData/<platform>/`；其他来源保留在 `GameData/<platform>/Extras/<Provider>/` 独立工作区。
 3. 资料刮削媒体展示区将 ScreenScraper 标识为“主媒体（ScreenScraper）”。
 4. 其他来源媒体卡片提供“更新到主媒体”，按媒体类型复制到主媒体目录；同名文件安全替换，不同名文件补充，原来源文件保留。
 5. 资料编辑页提供“更新到主列表”，将当前简介写入主 `gamelist.xml` 对应游戏的 `<desc>`。
@@ -182,7 +182,7 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 | Version | Primary goal | Status |
 |---|---|---|
 | v1.4.0 | Current stable release | Released |
-| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | Scope defined; media and directory design in progress |
+| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | Confirmed scope implemented and CI-validated; final regression and release preparation remain |
 | **2.0** | **Multi-frontend and system support** | Long-term plan |
 
 ## v1.4.0 — Miximages
@@ -213,7 +213,7 @@ Use ScreenScraper as the primary metadata source for each platform. Other enable
 - Restore the main workspace without silently overwriting or deleting existing v1.4.0 `<platform>/ScreenScraper/` data.
 - Add repeatable path, XML, and file-safety regression tests for workspace restoration and integration actions.
 
-The provider directory and main-category mapping is implemented in `SourceProviderCatalog`. The media-card Update to Main Media action and the exact-ROM-path Update to Main List description action are implemented with automated coverage. The ROM-list missing-main-metadata warning and live ScreenScraper API representative-game verification remain pending. See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md).
+The provider directory and main-category mapping is implemented in `SourceProviderCatalog`. Update to Main Media, Update to Main List, and Update to Main Metadata are implemented with automated coverage. The ROM-list missing-main-metadata warning and live ScreenScraper API validation are complete. Manual candidate confirmation fetches details and media by the selected candidate ID across nine providers. ArcadeDB is available for the canonical `arcade` platform and remains filtered from non-arcade platforms. PRs #265–#269 are merged. See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md).
 
 ## GMM 2.0 — Multi-Frontend and System Support
 
