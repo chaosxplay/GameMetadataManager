@@ -168,7 +168,7 @@ public sealed class ScreenScraperClientTests
                 """));
         });
 
-        var game = await client.GetGameByIdAsync(Credentials, "1234", "system-1");
+        var game = await client.GetGameByIdAsync(Credentials, "1234", "1");
 
         Assert.NotNull(game);
         Assert.Equal("1234", game.Id);
@@ -182,7 +182,7 @@ public sealed class ScreenScraperClientTests
         Assert.NotNull(capturedRequest);
         Assert.Equal("/api2/jeuInfos.php", capturedRequest!.RequestUri!.AbsolutePath);
         Assert.Contains("gameid=1234", capturedRequest.RequestUri.Query);
-        Assert.Contains("systemeid=system-1", capturedRequest.RequestUri.Query);
+        Assert.Contains("systemeid=1", capturedRequest.RequestUri.Query);
         Assert.DoesNotContain("crc=", capturedRequest.RequestUri.Query);
         Assert.DoesNotContain("md5=", capturedRequest.RequestUri.Query);
         Assert.DoesNotContain("sha1=", capturedRequest.RequestUri.Query);
@@ -194,7 +194,7 @@ public sealed class ScreenScraperClientTests
         using var client = CreateClient((_, _) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
 
-        var game = await client.GetGameByIdAsync(Credentials, "1234", "system-1");
+        var game = await client.GetGameByIdAsync(Credentials, "1234", "1");
 
         Assert.Null(game);
     }
