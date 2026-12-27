@@ -1069,10 +1069,11 @@ public sealed partial class MainForm
             try
             {
                 using var client = new ScreenScraperClient(reviewSettings);
-                var systemId = !string.IsNullOrWhiteSpace(pending.PlatformId)
-                    ? await client.ResolveSystemIdAsync(
-                        pending.PlatformId, reviewSettings.ApiCredentials, cancellationToken)
-                    : selectedGameForScrape.SourcePlatformId;
+                var systemId = !string.IsNullOrWhiteSpace(selectedGameForScrape.SourcePlatformId) &&
+                    string.IsNullOrWhiteSpace(pending.PlatformId)
+                    ? selectedGameForScrape.SourcePlatformId
+                    : await client.ResolveSystemIdAsync(
+                        resolvedPlatformId, reviewSettings.ApiCredentials, cancellationToken);
                 if (string.IsNullOrWhiteSpace(systemId))
                     throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
                 var detailedCandidate = await client.GetGameByIdAsync(
