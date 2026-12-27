@@ -221,7 +221,7 @@ public sealed class MediaDiscoveryService
             "video" => "video",
             "manual" => "manual",
             "covers" => HasSuffix("-steamgrid") ||
-                provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "cover",
+                provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "image",
             "3dboxes" => "box3d",
             "physicalmedia" => HasSuffix("-support-texture") ? "support-texture" :
                 "physicalmedia",
@@ -232,6 +232,7 @@ public sealed class MediaDiscoveryService
                 HasSuffix("-logo") ? "logo" :
                 provider?.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) == true ? "decal" : "wheel",
             "marquees" => HasSuffix("-banner") ? "banner" :
+                provider?.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) == true ? "wheel" :
                 provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "icon" : "marquee",
             "fanart" => "fanart",
             "bezels" => HasSuffix("-bezel-16-9") ? "bezel-16-9" : "media",
