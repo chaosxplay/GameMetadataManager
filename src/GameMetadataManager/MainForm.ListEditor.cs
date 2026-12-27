@@ -77,6 +77,27 @@ public sealed partial class MainForm
         int scrapedCount, string? details = null, string sourceName = "ScreenScraper")
     {
         if (scrapedCount <= 0) return;
+        if (IsDirectoryPlatformUnknown())
+        {
+            var mixedGames = _games.Where(game => game.HasProviderMetadata &&
+                !string.IsNullOrWhiteSpace(game.PlatformId) &&
+                !string.IsNullOrWhiteSpace(game.Source)).ToArray();
+            if (mixedGames.Length == 0)
+            {
+                ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
+                    UiText.Get("UnknownPlatformBatch_Title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var saveFailures = new List<string>();
+            await PromptSaveUnknownPlatformGamelistsAsync(mixedGames, saveFailures);
+            if (saveFailures.Count > 0)
+                ShowMessage(this, string.Join(Environment.NewLine, saveFailures),
+                    UiText.Get("UnknownPlatformBatch_Title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
         if (!_games.Any(game => game.HasProviderMetadata))
         {
             // A provider may return a match/result without usable basic metadata.
