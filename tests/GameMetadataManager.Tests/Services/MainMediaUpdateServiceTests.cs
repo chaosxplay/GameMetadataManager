@@ -8,7 +8,7 @@ public sealed class MainMediaUpdateServiceTests
     private readonly MainMediaUpdateService _service = new();
 
     [Fact]
-    public void UpdateToMainMedia_CopiesProviderMediaToMappedScreenScraperDirectory()
+    public async Task UpdateToMainMedia_CopiesProviderMediaToMappedScreenScraperDirectory()
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
@@ -20,7 +20,7 @@ public sealed class MainMediaUpdateServiceTests
             var payload = new byte[] { 1, 2, 3, 4 };
             File.WriteAllBytes(sourcePath, payload);
 
-            var result = _service.UpdateToMainMedia(
+            var result = await _service.UpdateToMainMediaAsync(
                 platform, "LaunchBox", "wheel", sourcePath, "cps1");
 
             var expectedPath = Path.Combine(
@@ -39,7 +39,7 @@ public sealed class MainMediaUpdateServiceTests
     }
 
     [Fact]
-    public void UpdateToMainMedia_ReplacesSameNamedMainFileAndPreservesSource()
+    public async Task UpdateToMainMedia_ReplacesSameNamedMainFileAndPreservesSource()
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
@@ -54,7 +54,7 @@ public sealed class MainMediaUpdateServiceTests
             File.WriteAllBytes(sourcePath, [7, 8, 9]);
             File.WriteAllBytes(destinationPath, [1]);
 
-            var result = _service.UpdateToMainMedia(
+            var result = await _service.UpdateToMainMediaAsync(
                 platform, "SteamGridDB", "steamgrid", sourcePath);
 
             Assert.True(result.ReplacedExisting);
@@ -68,7 +68,7 @@ public sealed class MainMediaUpdateServiceTests
     }
 
     [Fact]
-    public void UpdateToMainMedia_AddsDifferentFileWithoutRemovingExistingMainMedia()
+    public async Task UpdateToMainMedia_AddsDifferentFileWithoutRemovingExistingMainMedia()
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
@@ -83,7 +83,7 @@ public sealed class MainMediaUpdateServiceTests
             File.WriteAllBytes(sourcePath, [4, 5]);
             File.WriteAllBytes(existingPath, [1, 2]);
 
-            var result = _service.UpdateToMainMedia(
+            var result = await _service.UpdateToMainMediaAsync(
                 platform, "TheGamesDB", "image", sourcePath);
 
             Assert.False(result.ReplacedExisting);
@@ -101,14 +101,14 @@ public sealed class MainMediaUpdateServiceTests
     [InlineData("ArcadeDB", "decal")]
     [InlineData("TheGamesDB", "marquee")]
     [InlineData("SteamGridDB", "icon")]
-    public void UpdateToMainMedia_RejectsCategoriesWithoutMainMapping(string provider, string key)
+    public async Task UpdateToMainMedia_RejectsCategoriesWithoutMainMapping(string provider, string key)
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
             Assert.Throws<InvalidOperationException>(() =>
-                _service.UpdateToMainMedia(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
+                await _service.UpdateToMainMediaAsync(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
         }
         finally
         {
@@ -119,14 +119,14 @@ public sealed class MainMediaUpdateServiceTests
     [Theory]
     [InlineData("LaunchBox", "physicalmedia")]
     [InlineData("ArcadeDB", "fanart")]
-    public void UpdateToMainMedia_RejectsCategoriesRequiringClassification(string provider, string key)
+    public async Task UpdateToMainMedia_RejectsCategoriesRequiringClassification(string provider, string key)
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
             Assert.Throws<InvalidOperationException>(() =>
-                _service.UpdateToMainMedia(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
+                await _service.UpdateToMainMediaAsync(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
         }
         finally
         {
@@ -135,7 +135,7 @@ public sealed class MainMediaUpdateServiceTests
     }
 
     [Fact]
-    public void UpdateToMainMedia_RejectsFilesOutsideProviderWorkspace()
+    public async Task UpdateToMainMedia_RejectsFilesOutsideProviderWorkspace()
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
@@ -146,7 +146,7 @@ public sealed class MainMediaUpdateServiceTests
             File.WriteAllBytes(outsidePath, [1]);
 
             Assert.Throws<UnauthorizedAccessException>(() =>
-                _service.UpdateToMainMedia(platform, "LaunchBox", "image", outsidePath));
+                await _service.UpdateToMainMediaAsync(platform, "LaunchBox", "image", outsidePath));
         }
         finally
         {
@@ -155,7 +155,7 @@ public sealed class MainMediaUpdateServiceTests
     }
 
     [Fact]
-    public void UpdateToMainMedia_RejectsEmptySourceFiles()
+    public async Task UpdateToMainMedia_RejectsEmptySourceFiles()
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
@@ -167,7 +167,7 @@ public sealed class MainMediaUpdateServiceTests
             File.WriteAllBytes(sourcePath, []);
 
             Assert.Throws<InvalidDataException>(() =>
-                _service.UpdateToMainMedia(platform, "LaunchBox", "image", sourcePath));
+                await _service.UpdateToMainMediaAsync(platform, "LaunchBox", "image", sourcePath));
         }
         finally
         {
