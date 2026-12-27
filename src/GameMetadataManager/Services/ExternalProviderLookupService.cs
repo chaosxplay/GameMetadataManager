@@ -77,7 +77,7 @@ public sealed class ExternalProviderLookupService
         if (provider is "GOG" or "Steam" or "SteamGridDB")
             return _pcStore.LookupAsync(
                 provider, original, searchTerm, platformId, settings, pcStoreClient,
-                hasManualSelection, selectCandidate, log, cancellationToken);
+                hasManualSelection, manualSelectionId, selectCandidate, log, cancellationToken);
 
         if (provider == "ArcadeDB")
             return _catalog.LookupArcadeDbAsync(
