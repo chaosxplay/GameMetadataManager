@@ -298,8 +298,7 @@ public sealed partial class MainForm
 
     private static string GetMediaDisplayName(string key, string provider)
     {
-        var normalizedKey = SourceProviderCatalog.NormalizeMediaCategoryKey(provider, key)
-            .ToLowerInvariant();
+        var normalizedKey = key.ToLowerInvariant();
         return UiText.Normalize(normalizedKey switch
         {
             "image" or "cover" => UiText.Get("SourceCategory_Image"),
