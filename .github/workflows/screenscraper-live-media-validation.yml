@@ -1,0 +1,79 @@
+name: "ScreenScraper Live Media Validation"
+
+"on":
+  workflow_dispatch:
+    inputs:
+      platform_id:
+        description: "GMM platform ID"
+        required: true
+        default: "gba"
+        type: string
+      game_title:
+        description: "Game title to locate on ScreenScraper"
+        required: true
+        default: "Advance Wars 2 - Black Hole Rising"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  live-media-validation:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Checkout bundled MAME index
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: bundled-datasets
+          sparse-checkout: |
+            src/GameMetadataManager/Resources/MameMachineIndex.json.gz
+
+      - name: Prepare embedded MAME index
+        shell: pwsh
+        run: |
+          $sourceIndex = "bundled-datasets/src/GameMetadataManager/Resources/MameMachineIndex.json.gz"
+          if (-not (Test-Path -LiteralPath $sourceIndex -PathType Leaf)) {
+            throw "The repository's embedded MAME index is missing: $sourceIndex"
+          }
+          New-Item -ItemType Directory -Force -Path "src/GameMetadataManager/Resources" | Out-Null
+          Copy-Item -LiteralPath $sourceIndex -Destination "src/GameMetadataManager/Resources/MameMachineIndex.json.gz" -Force
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore GameMetadataManager.sln
+
+      - name: Run live ScreenScraper media validation
+        shell: pwsh
+        env:
+          GMM_SCREENSCRAPER_DEVELOPER_ID: ${{ secrets.GMM_SCREENSCRAPER_DEVELOPER_ID }}
+          GMM_SCREENSCRAPER_DEVELOPER_PASSWORD: ${{ secrets.GMM_SCREENSCRAPER_DEVELOPER_PASSWORD }}
+          GMM_SCREENSCRAPER_LIVE_PLATFORM_ID: ${{ inputs.platform_id }}
+          GMM_SCREENSCRAPER_LIVE_GAME_TITLE: ${{ inputs.game_title }}
+          GMM_SCREENSCRAPER_LIVE_OUTPUT: ${{ runner.temp }}/GMM-ScreenScraper-LiveValidation
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:GMM_SCREENSCRAPER_DEVELOPER_ID) -or
+              [string]::IsNullOrWhiteSpace($env:GMM_SCREENSCRAPER_DEVELOPER_PASSWORD)) {
+            throw "Configure GMM_SCREENSCRAPER_DEVELOPER_ID and GMM_SCREENSCRAPER_DEVELOPER_PASSWORD in repository Actions Secrets."
+          }
+          if (Test-Path -LiteralPath $env:GMM_SCREENSCRAPER_LIVE_OUTPUT) {
+            Remove-Item -LiteralPath $env:GMM_SCREENSCRAPER_LIVE_OUTPUT -Recurse -Force
+          }
+          dotnet test tests/GameMetadataManager.Tests/GameMetadataManager.Tests.csproj --configuration Release --no-restore --filter "FullyQualifiedName~ScreenScraperLiveMediaValidationTests"
+          if ($LASTEXITCODE -ne 0) { throw "Live ScreenScraper media validation failed." }
+
+      - name: Upload live media sample and report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gmm-screenscraper-live-media-validation
+          path: ${{ runner.temp }}/GMM-ScreenScraper-LiveValidation
+          if-no-files-found: warn
+          retention-days: 7

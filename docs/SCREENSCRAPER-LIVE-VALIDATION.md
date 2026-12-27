@@ -1,0 +1,69 @@
+# ScreenScraper Live Media Validation
+
+This is an optional integration check for the ScreenScraper media catalogue and real game assets. It is deliberately separate from the normal offline automated test suite.
+
+## Run from GitHub Actions
+
+1. Open **Actions → ScreenScraper Live Media Validation**.
+2. Select **Run workflow**.
+3. Keep the default sample or enter another GMM platform ID and game title.
+4. After the run completes, download the `gmm-screenscraper-live-media-validation` artifact.
+
+The workflow uses the repository Actions secrets already required by the Windows publish workflow:
+
+- `GMM_SCREENSCRAPER_DEVELOPER_ID`
+- `GMM_SCREENSCRAPER_DEVELOPER_PASSWORD`
+
+A ScreenScraper member account is not required. Credentials are passed only as environment variables and are not written to the report or artifact.
+
+Default sample:
+
+- Platform: `gba`
+- Game: `Advance Wars 2 - Black Hole Rising`
+
+## What the validation checks
+
+- Reads the live `mediasJeuListe.php` catalogue.
+- Resolves the GMM platform to its numeric ScreenScraper system ID.
+- Searches the representative game and fetches its full details by the selected ScreenScraper game ID.
+- Compares the live catalogue and the sample game's available assets with the 14 media types currently approved by GMM.
+- Downloads every approved media type available for the sample game.
+- Verifies that files are non-empty, use the ROM/game basename without category suffixes, and are stored in the expected provider directory.
+- Requires a real cover (`box-2D`) and video (`video`) download for the default sample.
+
+The report lists approved types that are absent from the global catalogue or the representative game. Other ScreenScraper API types are reported for reference only; this workflow does not add them to GMM automatically.
+
+## Approved ScreenScraper media mapping
+
+| GMM key | ScreenScraper API type | Directory relative to `GameData/<platform>/ScreenScraper` |
+| --- | --- | --- |
+| `image` | `box-2D` | `covers/` |
+| `box3d` | `box-3D` | `3dboxes/` |
+| `screenshot` | `ss` | `screenshots/` |
+| `titlescreen` | `sstitle` | `titlescreens/` |
+| `fanart` | `fanart` | `fanart/` |
+| `wheel` | `wheel` | `marquees/` |
+| `wheel-carbon` | `wheel-carbon` | `Extras/ScreenScraper/wheel-carbon/` |
+| `wheel-steel` | `wheel-steel` | `Extras/ScreenScraper/wheel-steel/` |
+| `steamgrid` | `steamgrid` | `Extras/ScreenScraper/steamgrid/` |
+| `bezel-16-9` | `bezel-16-9` | `Extras/ScreenScraper/bezel/` |
+| `video` | `video` | `videos/` |
+| `manual` | `manuel` | `manuals/` |
+| `physicalmedia` | `support-2D` | `physicalmedia/` |
+| `support-texture` | `support-texture` | `Extras/ScreenScraper/support-texture/` |
+
+## Local execution
+
+Set the two developer credential environment variables, then run:
+
+```powershell
+$env:GMM_SCREENSCRAPER_LIVE_PLATFORM_ID = "gba"
+$env:GMM_SCREENSCRAPER_LIVE_GAME_TITLE = "Advance Wars 2 - Black Hole Rising"
+$env:GMM_SCREENSCRAPER_LIVE_OUTPUT = "$PWD/TestResults/ScreenScraperLiveMedia"
+
+dotnet test tests/GameMetadataManager.Tests/GameMetadataManager.Tests.csproj `
+  --configuration Release `
+  --filter "FullyQualifiedName~ScreenScraperLiveMediaValidationTests"
+```
+
+The live test is skipped (without network access) when developer credentials are not provided. The normal Windows Build workflow remains an offline test/build workflow.
