@@ -38,8 +38,6 @@ public static class TheGamesDbResultMapper
                 "screenshot" => "screenshot",
                 "titlescreen" or "title screen" => "titlescreen",
                 "clearlogo" or "logo" => "logo",
-                "wheel" => "wheel",
-                "marquee" => "marquee",
                 "banner" => "banner",
                 "fanart" => "fanart",
                 _ => ""

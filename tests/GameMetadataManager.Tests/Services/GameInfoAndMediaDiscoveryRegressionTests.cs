@@ -238,8 +238,11 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
 
     [Theory]
     [InlineData("TheGamesDB", "Extras/TheGamesDB/logos/Game.png", "logo")]
-    [InlineData("TheGamesDB", "Extras/TheGamesDB/marquees/Game.png", "marquee")]
     [InlineData("LaunchBox", "Extras/LaunchBox/logos/Game.png", "wheel")]
+    [InlineData("LaunchBox", "Extras/LaunchBox/marquees/Game.png", "marquee")]
+    [InlineData("LaunchBox", "Extras/LaunchBox/banners/Game.png", "banner")]
+    [InlineData("ArcadeDB", "Extras/ArcadeDB/marquees/Game.png", "marquee")]
+    [InlineData("ArcadeDB", "Extras/ArcadeDB/fanart/Game.png", "fanart")]
     [InlineData("ArcadeDB", "Extras/ArcadeDB/decals/Game.png", "decal")]
     [InlineData("SteamGridDB", "Extras/SteamGridDB/grids/Game.png", "steamgrid")]
     [InlineData("SteamGridDB", "Extras/SteamGridDB/heroes/Game.png", "fanart")]

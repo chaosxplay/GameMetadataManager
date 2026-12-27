@@ -58,17 +58,39 @@ public sealed class SourceProviderCatalogTests
         Assert.Contains("screenshot", categories);
         Assert.Contains("titlescreen", categories);
         Assert.Contains("logo", categories);
-        Assert.Contains("wheel", categories);
-        Assert.Contains("marquee", categories);
         Assert.Contains("banner", categories);
         Assert.Contains("fanart", categories);
+        Assert.DoesNotContain("wheel", categories);
+        Assert.DoesNotContain("marquee", categories);
+    }
+
+    [Fact]
+    public void LaunchBox_SeparatesArcadeMarqueeBannerAndClearLogo()
+    {
+        var categories = SourceProviderCatalog.Find("LaunchBox")!.Categories;
+        Assert.Contains(categories, category =>
+            category.Key == "marquee" && category.DirectoryName == "Extras/LaunchBox/marquees" &&
+            category.MainMediaKey is null);
+        Assert.Contains(categories, category =>
+            category.Key == "banner" && category.DirectoryName == "Extras/LaunchBox/banners" &&
+            category.MainMediaKey is null);
+        Assert.Contains(categories, category =>
+            category.Key == "wheel" && category.MainMediaKey == "wheel");
     }
 
     [Fact]
     public void ArcadeDbAndSteamGridDb_ExposeSpecialMediaTypesSeparately()
     {
-        Assert.Contains(SourceProviderCatalog.Find("ArcadeDB")!.Categories,
-            category => category.Key == "decal" && category.Label == "SourceCategory_Decal");
+        var arcadeCategories = SourceProviderCatalog.Find("ArcadeDB")!.Categories;
+        Assert.Contains(arcadeCategories, category =>
+            category.Key == "decal" && category.Label == "SourceCategory_Decal" &&
+            category.MainMediaKey == "wheel" && !category.RequiresMediaClassification);
+        Assert.Contains(arcadeCategories, category =>
+            category.Key == "marquee" && category.MainMediaKey is null &&
+            !category.RequiresMediaClassification);
+        Assert.Contains(arcadeCategories, category =>
+            category.Key == "fanart" && category.MainMediaKey is null &&
+            !category.RequiresMediaClassification);
         Assert.Contains(SourceProviderCatalog.Find("SteamGridDB")!.Categories,
             category => category.Key == "steamgrid" && category.Label == "SourceCategory_Grid");
         Assert.Contains(SourceProviderCatalog.Find("SteamGridDB")!.Categories,
@@ -78,13 +100,15 @@ public sealed class SourceProviderCatalogTests
     [Theory]
     [InlineData("TheGamesDB", "image", "image")]
     [InlineData("TheGamesDB", "logo", "wheel")]
-    [InlineData("TheGamesDB", "wheel", "wheel")]
+    [InlineData("TheGamesDB", "wheel", null)]
     [InlineData("TheGamesDB", "marquee", null)]
     [InlineData("TheGamesDB", "banner", null)]
     [InlineData("LaunchBox", "box3d", "box3d")]
     [InlineData("LaunchBox", "wheel", "wheel")]
+    [InlineData("LaunchBox", "marquee", null)]
+    [InlineData("LaunchBox", "banner", null)]
     [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
-    [InlineData("ArcadeDB", "decal", null)]
+    [InlineData("ArcadeDB", "decal", "wheel")]
     [InlineData("ArcadeDB", "fanart", null)]
     [InlineData("SteamGridDB", "steamgrid", "steamgrid")]
     [InlineData("SteamGridDB", "fanart", "fanart")]

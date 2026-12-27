@@ -98,27 +98,12 @@ public sealed class MainMediaUpdateServiceTests
     }
 
     [Theory]
-    [InlineData("ArcadeDB", "decal")]
-    [InlineData("TheGamesDB", "marquee")]
-    [InlineData("SteamGridDB", "icon")]
-    public async Task UpdateToMainMedia_RejectsCategoriesWithoutMainMapping(string provider, string key)
-    {
-        var platform = UniquePlatform();
-        var platformRoot = AppPaths.GetPlatformDirectory(platform);
-        try
-        {
-            await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                _service.UpdateToMainMediaAsync(platform, provider, key, Path.Combine(platformRoot, "unused.png")));
-        }
-        finally
-        {
-            DeletePlatform(platformRoot);
-        }
-    }
-
-    [Theory]
+    [InlineData("ArcadeDB", "marquee")]
     [InlineData("ArcadeDB", "fanart")]
-    public async Task UpdateToMainMedia_RejectsCategoriesRequiringClassification(string provider, string key)
+    [InlineData("TheGamesDB", "banner")]
+    [InlineData("SteamGridDB", "icon")]
+    public async Task UpdateToMainMedia_RejectsSourceSpecificCategoriesWithoutMainMapping(
+        string provider, string key)
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
