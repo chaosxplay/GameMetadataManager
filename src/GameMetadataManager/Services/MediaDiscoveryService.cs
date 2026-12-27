@@ -51,13 +51,7 @@ public sealed class MediaDiscoveryService
                  IsMediaPathForRomDirectory(item.Value, platformRoot, expectedRomDirectory)))
             {
                 var provider = GetMediaProviderFromPath(item.Value, platformRoot, game);
-                var mediaKey = provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) &&
-                    item.Key.Equals("wheel", StringComparison.OrdinalIgnoreCase) ? "decal" :
-                    provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
-                    (item.Key.Equals("image", StringComparison.OrdinalIgnoreCase) ||
-                     item.Key.Equals("cover", StringComparison.OrdinalIgnoreCase)) ? "steamgrid" :
-                    provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
-                    item.Key.Equals("marquee", StringComparison.OrdinalIgnoreCase) ? "icon" : item.Key;
+                var mediaKey = SourceProviderCatalog.NormalizeMediaCategoryKey(provider, item.Key);
                 if (!mediaKey.Equals(item.Key, StringComparison.OrdinalIgnoreCase))
                     game.Media.Remove(item.Key);
                 game.Media[mediaKey] = item.Value;
@@ -91,7 +85,7 @@ public sealed class MediaDiscoveryService
             var fileName = Path.GetFileName(path);
             if (fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
-                found[path] = (InferMediaKey(path, "ScreenScraper"), path, "ScreenScraper");
+                found[path] = (SourceProviderCatalog.NormalizeMediaCategoryKey("ScreenScraper", InferMediaKey(path, "ScreenScraper")), path, "ScreenScraper");
         }
 
         foreach (var source in scanRoots)
@@ -111,7 +105,7 @@ public sealed class MediaDiscoveryService
                 if (!fileName.StartsWith(safePrefix, StringComparison.OrdinalIgnoreCase) &&
                     !Path.GetFileNameWithoutExtension(fileName).Equals(baseName, StringComparison.OrdinalIgnoreCase))
                     continue;
-                found[path] = (InferMediaKey(path, source.Provider), path, source.Provider);
+                found[path] = (SourceProviderCatalog.NormalizeMediaCategoryKey(source.Provider, InferMediaKey(path, source.Provider)), path, source.Provider);
             }
         }
 
@@ -208,7 +202,7 @@ public sealed class MediaDiscoveryService
         }
         return folder switch
         {
-            "image" => provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "image",
+            "image" => provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "steamgrid" : "cover",
             "box3d" => "box3d",
             "screenshot" => "screenshot",
             "titlescreen" => "titlescreen",
