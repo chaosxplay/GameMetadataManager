@@ -112,16 +112,19 @@ public sealed class TheGamesDbClient : IDisposable
         if (string.IsNullOrWhiteSpace(searchName))
             throw new ArgumentException(GameMetadataManager.UiText.Get("TheGamesDbClient_Message_008"), nameof(searchName));
 
-        var platformId = await ResolvePlatformIdAsync(gmmPlatformId, cancellationToken);
+        var platformId = string.IsNullOrWhiteSpace(gmmPlatformId)
+            ? ""
+            : await ResolvePlatformIdAsync(gmmPlatformId, cancellationToken);
         var query = new Dictionary<string, string>
         {
             ["apikey"] = _apiKey,
             ["name"] = searchName.Trim(),
             ["fields"] = GameFields,
             ["include"] = "platform",
-            ["filter[platform]"] = platformId,
             ["page"] = "0"
         };
+        if (!string.IsNullOrWhiteSpace(platformId))
+            query["filter[platform]"] = platformId;
 
         using var document = await GetDocumentAsync("v1.1/Games/ByGameName", query, cancellationToken);
         var data = FindProperty(document.RootElement, "data");
@@ -131,7 +134,7 @@ public sealed class TheGamesDbClient : IDisposable
         var results = EnumerateCollection(games)
             .Select(ParseGame)
             .Where(game => !string.IsNullOrWhiteSpace(game.Id) &&
-                           requestedPlatformIds.Contains(game.PlatformId))
+                (requestedPlatformIds.Count == 0 || requestedPlatformIds.Contains(game.PlatformId)))
             .ToList();
 
         var versionedResults = new List<TheGamesDbGame>(results.Count);
