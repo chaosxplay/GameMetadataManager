@@ -121,7 +121,9 @@ public sealed partial class MainForm
                 Log(_statusLabel.Text);
             }
 
-            _statusLabel.Text = UiText.Format("MainForm_Message_009", _games.Count);
+            _statusLabel.Text = string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && _games.Count > 0
+                ? UiText.Get("Runtime_UnknownPlatformFuzzyOnly")
+                : UiText.Format("MainForm_Message_009", _games.Count);
             try
             {
                 await _settingsStore.SaveLastRomFolderAsync(_currentFolder, _directoryScrapePlatformId);
