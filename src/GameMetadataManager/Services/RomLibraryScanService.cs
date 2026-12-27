@@ -52,10 +52,10 @@ public sealed class RomLibraryScanService
         // ROM extension because ordinary platforms also store artwork in PNG files.
         var pngCartridgePlatformId = RomScanner.IsPngCartridgePlatform(requestedPlatformId)
             ? requestedPlatformId
-            : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(folderPlatformId)
-                ? folderPlatformId
-                : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(previousDirectoryPlatformId)
-                    ? previousDirectoryPlatformId
+            : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(previousDirectoryPlatformId)
+                ? previousDirectoryPlatformId
+                : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(folderPlatformId)
+                    ? folderPlatformId
                     : null;
         var found = (await _scanner.ScanAsync(
             folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
@@ -70,7 +70,7 @@ public sealed class RomLibraryScanService
         // promote an unknown or mixed directory to a single platform.
         var directoryPlatformId = isArcadeRomFolder
             ? "arcade"
-            : requestedPlatformId ?? folderPlatformId ?? previouslySelectedPlatform ?? "";
+            : requestedPlatformId ?? previouslySelectedPlatform ?? folderPlatformId ?? "";
 
         foreach (var game in found)
             game.PlatformId = directoryPlatformId;
