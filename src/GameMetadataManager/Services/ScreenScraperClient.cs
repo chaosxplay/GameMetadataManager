@@ -1062,17 +1062,17 @@ public sealed record ScreenScraperMediaDefinition(
         new("screenshot", "ss", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
         new("titlescreen", "sstitle", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
         new("fanart", "fanart", "jpg", ScreenScraperMediaKind.Image, 1920, 1080),
-        new("flyer", "flyer", "jpg", ScreenScraperMediaKind.Image, 1000, 1400, "-flyer"),
+        new("flyer", "flyer", "jpg", ScreenScraperMediaKind.Image, 1000, 1400),
         new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
-        new("wheel-carbon", "wheel-carbon", "png", ScreenScraperMediaKind.Image, 1200, 1200, "-wheel-carbon"),
-        new("wheel-steel", "wheel-steel", "png", ScreenScraperMediaKind.Image, 1200, 1200, "-wheel-steel"),
-        new("steamgrid", "steamgrid", "png", ScreenScraperMediaKind.Image, 1000, 1400, "-steamgrid"),
-        new("overlay", "overlay", "png", ScreenScraperMediaKind.Image, 1920, 1080, "-overlay"),
-        new("bezel-16-9", "bezel-16-9", "png", ScreenScraperMediaKind.Image, 1920, 1080, "-bezel-16-9"),
+        new("wheel-carbon", "wheel-carbon", "png", ScreenScraperMediaKind.Image, 1200, 1200),
+        new("wheel-steel", "wheel-steel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
+        new("steamgrid", "steamgrid", "png", ScreenScraperMediaKind.Image, 1000, 1400),
+        new("overlay", "overlay", "png", ScreenScraperMediaKind.Image, 1920, 1080),
+        new("bezel-16-9", "bezel-16-9", "png", ScreenScraperMediaKind.Image, 1920, 1080),
         new("video", "video", "mp4", ScreenScraperMediaKind.Video),
         new("manual", "manuel", "pdf", ScreenScraperMediaKind.Manual),
         new("physicalmedia", "support-2D", "png", ScreenScraperMediaKind.Image, 1000, 1000),
-        new("support-texture", "support-texture", "png", ScreenScraperMediaKind.Image, 1000, 1000, "-support-texture")
+        new("support-texture", "support-texture", "png", ScreenScraperMediaKind.Image, 1000, 1000)
     ];
 }
 
