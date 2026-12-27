@@ -192,13 +192,13 @@ public sealed class MediaDownloadServiceRegressionTests
                     ["icon"] = "https://cdn.example/icon"
                 }, SettingsFor("SteamGridDB", "icon"), http, CancellationToken.None);
 
-            Assert.EndsWith("Game-decal.png", game.Media["decal"]);
-            Assert.EndsWith("Game-icon.png", game.Media["icon"]);
+            Assert.EndsWith("Game.png", game.Media["decal"]);
+            Assert.EndsWith("Game.png", game.Media["icon"]);
             Assert.True(File.Exists(game.Media["decal"]));
             Assert.True(File.Exists(game.Media["icon"]));
-            Assert.EndsWith(Path.Combine("ArcadeDB", "extras"),
+            Assert.EndsWith(Path.Combine("ArcadeDB", "decal"),
                 Path.GetDirectoryName(game.Media["decal"])!);
-            Assert.EndsWith(Path.Combine("SteamGridDB", "extras"),
+            Assert.EndsWith(Path.Combine("SteamGridDB", "icon"),
                 Path.GetDirectoryName(game.Media["icon"])!);
         }
         finally
@@ -234,12 +234,12 @@ public sealed class MediaDownloadServiceRegressionTests
                 http, CancellationToken.None);
 
             Assert.Equal(4, game.Media.Count);
-            Assert.EndsWith("Game-logo.png", game.Media["logo"]);
+            Assert.EndsWith("Game.png", game.Media["logo"]);
             Assert.EndsWith("Game.png", game.Media["wheel"]);
             Assert.EndsWith("Game.png", game.Media["marquee"]);
-            Assert.EndsWith("Game-banner.png", game.Media["banner"]);
-            Assert.Equal(2, Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "wheel")).Length);
-            Assert.Equal(2, Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "marquee")).Length);
+            Assert.EndsWith("Game.png", game.Media["banner"]);
+            Assert.Single(Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "wheel")));
+            Assert.Single(Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "marquee")));
         }
         finally
         {
