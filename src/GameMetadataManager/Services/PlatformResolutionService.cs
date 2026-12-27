@@ -147,6 +147,16 @@ public static class PlatformResolutionService
         return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "" : fallbackPlatformId;
     }
 
+    public static string GetUnknownDirectoryDataFolderName(string romRootFolder)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(romRootFolder);
+        var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(romRootFolder));
+        var folderName = Path.GetFileName(fullPath);
+        if (string.IsNullOrWhiteSpace(folderName))
+            throw new ArgumentException("ROM root must have a directory name.", nameof(romRootFolder));
+        return folderName.ToLowerInvariant();
+    }
+
     public static string GetGameMediaRelativeDirectory(
         GameMetadata game, string romRootFolder, string gameDataFolderName)
     {
