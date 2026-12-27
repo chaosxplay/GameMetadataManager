@@ -90,8 +90,12 @@ public sealed partial class MainForm
         var directoryPlatformId = PlatformResolutionService.ResolvePlatformId(
             _platformBox.Text, UiText.Normalize(UiText.Get("Legacy_0533"))) ??
             _directoryScrapePlatformId;
+        var gamePlatformId = PlatformResolutionService.ResolvePlatformId(
+            game.PlatformId, UiText.Normalize(UiText.Get("Legacy_0533")));
         if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
-                directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
+                directoryPlatformId, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(gamePlatformId) ||
+             gamePlatformId.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
             return GetGameDataFolderName(directoryPlatformId);
 
         var gameFolder = Path.GetDirectoryName(game.RomPath);
