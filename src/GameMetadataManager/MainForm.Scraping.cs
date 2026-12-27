@@ -859,9 +859,25 @@ public sealed partial class MainForm
             game, provider, searchTerm, "", []);
         using var supplementalCancellation = new CancellationTokenSource();
         _selectedScrapeCancellation = supplementalCancellation;
+        var unknownDirectoryPlatform = IsDirectoryPlatformUnknown();
         try
         {
-            await SupplementalScrapeGameAsync(request, supplementalCancellation.Token);
+            var applied = await SupplementalScrapeGameAsync(
+                request, supplementalCancellation.Token,
+                isolatedWorkspace: unknownDirectoryPlatform,
+                deferSave: unknownDirectoryPlatform);
+            if (unknownDirectoryPlatform && applied && game.HasProviderMetadata &&
+                !string.IsNullOrWhiteSpace(game.PlatformId))
+            {
+                var saveFailures = new List<string>();
+                await PromptSaveUnknownPlatformGamelistsAsync([game], saveFailures);
+                if (!string.IsNullOrWhiteSpace(game.Source))
+                    await TryGenerateMiximagesAfterScrapeAsync([game], game.Source);
+                if (saveFailures.Count > 0)
+                    ShowMessage(this, string.Join(Environment.NewLine, saveFailures),
+                        UiText.Get("UnknownPlatformBatch_Title"),
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
         catch (OperationCanceledException) when (supplementalCancellation.IsCancellationRequested)
         {
