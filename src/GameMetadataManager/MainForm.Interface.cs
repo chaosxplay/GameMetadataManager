@@ -847,7 +847,31 @@ public sealed partial class MainForm
             if (_isSwitchingScrapeProvider) return;
             if (IsDirectoryPlatformUnknown())
             {
-                SetCurrentGamelistPath("");
+                if (!string.IsNullOrWhiteSpace(_currentFolder) && _games.Count > 0)
+                {
+                    _isSwitchingScrapeProvider = true;
+                    try
+                    {
+                        var provider = GetActiveMetadataProvider();
+                        if (!await PrepareProviderWorkspaceAsync(provider))
+                            SetCurrentGamelistPath(AppPaths.GetGamelistPath(
+                                GetGameDataFolderName(), provider));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log(UiText.Get("Legacy_0389") + ex.Message);
+                        ShowMessage(this, ex.Message, UiText.Get("Legacy_0702"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    finally
+                    {
+                        _isSwitchingScrapeProvider = false;
+                    }
+                }
+                else
+                {
+                    SetCurrentGamelistPath("");
+                }
                 return;
             }
             if (string.IsNullOrWhiteSpace(_currentFolder) || _games.Count == 0 ||
