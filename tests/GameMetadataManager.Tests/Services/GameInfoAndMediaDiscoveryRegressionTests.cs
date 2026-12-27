@@ -205,6 +205,29 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     }
 
     [Theory]
+    [InlineData("covers/Game.png", "image")]
+    [InlineData("3dboxes/Game.png", "box3d")]
+    [InlineData("screenshots/Game.png", "screenshot")]
+    [InlineData("titlescreens/Game.png", "titlescreen")]
+    [InlineData("marquees/Game.png", "wheel")]
+    [InlineData("fanart/Game.png", "fanart")]
+    [InlineData("videos/Game.mp4", "video")]
+    [InlineData("manuals/Game.pdf", "manual")]
+    [InlineData("Extras/steamgrid/Game.png", "steamgrid")]
+    [InlineData("Extras/wheel-carbon/Game-wheel-carbon.png", "wheel-carbon")]
+    [InlineData("Extras/wheel-steel/Game-wheel-steel.png", "wheel-steel")]
+    [InlineData("Extras/bezel/Game.png", "bezel-16-9")]
+    [InlineData("Extras/support-texture/Game.png", "support-texture")]
+    public void MediaDiscovery_InfersScreenScraperCategoriesFromCanonicalDirectories(
+        string relativePath, string expectedKey)
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        Assert.Equal(expectedKey, MediaDiscoveryService.InferMediaKey(path, "ScreenScraper"));
+    }
+
+    [Theory]
     [InlineData("wheels/Game-wheel-carbon.png", "wheel-carbon")]
     [InlineData("wheels/Game-wheel-steel.png", "wheel-steel")]
     [InlineData("covers/Game-steamgrid.png", "steamgrid")]
