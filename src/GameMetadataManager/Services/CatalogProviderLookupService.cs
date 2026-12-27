@@ -19,6 +19,7 @@ public sealed class CatalogProviderLookupService
         string platformId,
         string searchTerm,
         bool hasManualSearchTerm,
+        string? selectedRomSetId,
         AppSettings settings,
         ArcadeDbClient? client,
         Action<string> log,
@@ -37,9 +38,13 @@ public sealed class CatalogProviderLookupService
                 category.Equals("bezel", StringComparison.OrdinalIgnoreCase));
         var romSearchName = hasManualSearchTerm ? searchTerm :
             (string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName);
-        var result = await client.LookupRomSetAsync(
-            platformId, romSearchName, needsExtendedMedia, cancellationToken);
-        if (!hasManualSearchTerm && result is null && MameMachineIndex.TryGetMachine(
+        var result = !string.IsNullOrWhiteSpace(selectedRomSetId)
+            ? await client.LookupRomSetAsync(
+                platformId, selectedRomSetId, needsExtendedMedia, cancellationToken)
+            : await client.LookupRomSetAsync(
+                platformId, romSearchName, needsExtendedMedia, cancellationToken);
+        if (string.IsNullOrWhiteSpace(selectedRomSetId) && !hasManualSearchTerm &&
+            result is null && MameMachineIndex.TryGetMachine(
                 string.IsNullOrWhiteSpace(original.FileName) ? original.RomPath : original.FileName,
                 out var mameMachine) &&
             !string.IsNullOrWhiteSpace(mameMachine?.CloneOf))
