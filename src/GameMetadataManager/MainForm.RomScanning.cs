@@ -66,12 +66,15 @@ public sealed partial class MainForm
 
             _directoryScrapePlatformId = result.DirectoryPlatformId;
             _mainMetadataMissingRomPaths = result.MainMetadataMissingRomPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (result.IsArcadeRomFolder ||
-                _platformBox.SelectedItem is not PlatformListItem currentPlatform ||
-                string.IsNullOrWhiteSpace(currentPlatform.Id))
+            var hasDetectedPlatform = PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+            var selectionMatchesScan = _platformBox.SelectedItem is PlatformListItem currentPlatform &&
+                (hasDetectedPlatform
+                    ? currentPlatform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)
+                    : currentPlatform.IsUnrecognized);
+            if (result.IsArcadeRomFolder || !selectionMatchesScan)
             {
-                var detectedChoice = PlatformDefinition.All.Any(platform =>
-                        platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+                var detectedChoice = hasDetectedPlatform
                     ? _platformBox.Items.Cast<PlatformListItem>().FirstOrDefault(choice =>
                         choice.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
                     : _platformBox.Items.Cast<PlatformListItem>().FirstOrDefault(choice =>
