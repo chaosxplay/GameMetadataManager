@@ -220,9 +220,8 @@ public sealed class MediaDiscoveryService
                 provider?.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) == true ? "decal" : "wheel",
             "marquees" => HasSuffix("-banner") ? "banner" :
                 provider?.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) == true ? "icon" : "marquee",
-            "fanart" => HasSuffix("-flyer") ? "flyer" : "fanart",
-            "bezels" => HasSuffix("-overlay") ? "overlay" :
-                HasSuffix("-bezel-16-9") ? "bezel-16-9" : "media",
+            "fanart" => "fanart",
+            "bezels" => HasSuffix("-bezel-16-9") ? "bezel-16-9" : "media",
             "videos" => "video",
             "manuals" => "manual",
             "miximages" => "miximage",
