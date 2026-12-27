@@ -649,6 +649,7 @@ public sealed partial class MainForm
                 {
                     var enabledProviders = SourceProviderCatalog.Available
                         .Select(source => source.Name)
+                        .Where(name => SupportsSupplementalSearch(name))
                         .ToArray();
                     using var searchForm = new ManualGameSearchForm(
                         enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId);
