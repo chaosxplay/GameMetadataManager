@@ -198,6 +198,8 @@ public sealed class GamelistXmlStore
         ArgumentException.ThrowIfNullOrWhiteSpace(xmlPath);
         ArgumentNullException.ThrowIfNull(game);
         token.ThrowIfCancellationRequested();
+        var description = game.Description ?? "";
+        var expectedRomPath = NormalizeFullPath(game.RomPath);
 
         if (!File.Exists(xmlPath))
             throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0847"), xmlPath);
@@ -212,7 +214,6 @@ public sealed class GamelistXmlStore
         if (root is null || root.Name != "gameList")
             throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
 
-        var expectedRomPath = NormalizeFullPath(game.RomPath);
         if (expectedRomPath.Length == 0)
             throw new InvalidDataException("The selected game does not have a valid ROM path.");
 
@@ -241,10 +242,10 @@ public sealed class GamelistXmlStore
             throw new InvalidDataException("The selected ROM path appears more than once in the main gamelist.");
 
         var descriptionElement = matches[0].Element("desc");
-        if (string.Equals(descriptionElement?.Value ?? "", game.Description ?? "", StringComparison.Ordinal))
+        if (string.Equals(descriptionElement?.Value ?? "", description, StringComparison.Ordinal))
             return false;
 
-        SetElementValue(matches[0], "desc", game.Description ?? "");
+        SetElementValue(matches[0], "desc", description);
         var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
         var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
         try
