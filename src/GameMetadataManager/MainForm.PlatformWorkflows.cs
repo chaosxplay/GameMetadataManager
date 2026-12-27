@@ -87,11 +87,11 @@ public sealed partial class MainForm
 
     private string GetGameDataFolderNameForGame(GameMetadata game)
     {
+        var unrecognizedPlatformLabel = UiText.Get("Legacy_0533");
         var directoryPlatformId = PlatformResolutionService.ResolvePlatformId(
-            _platformBox.Text, UiText.Normalize(UiText.Get("Legacy_0533"))) ??
-            _directoryScrapePlatformId;
+            _platformBox.Text, unrecognizedPlatformLabel) ?? _directoryScrapePlatformId;
         var gamePlatformId = PlatformResolutionService.ResolvePlatformId(
-            game.PlatformId, UiText.Normalize(UiText.Get("Legacy_0533")));
+            game.PlatformId, unrecognizedPlatformLabel);
         if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
                 directoryPlatformId, StringComparison.OrdinalIgnoreCase)) &&
             (string.IsNullOrWhiteSpace(gamePlatformId) ||
