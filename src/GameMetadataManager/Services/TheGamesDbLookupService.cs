@@ -31,12 +31,15 @@ public sealed class TheGamesDbLookupService
         ArgumentNullException.ThrowIfNull(selectCandidate);
         if (client is null) return null;
 
+        var includeMetadata = ProviderMetadataPolicy.ShouldIncludeMetadata(
+            "TheGamesDB", settings.SourceDataCategories);
         TheGamesDbGame detail;
         if (!string.IsNullOrWhiteSpace(selectedGameId))
         {
             // A confirmed candidate is authoritative. Do not repeat the title
             // search: retrieve that exact record by TheGamesDB's stable game ID.
-            var selectedDetail = await client.GetGameAsync(selectedGameId, cancellationToken);
+            var selectedDetail = await client.GetGameAsync(
+                selectedGameId, cancellationToken, resolveNames: includeMetadata);
             if (selectedDetail is null) return null;
             detail = selectedDetail;
         }
@@ -57,7 +60,8 @@ public sealed class TheGamesDbLookupService
 
             // Use the selected ID for authoritative details rather than relying
             // on the title-search result object.
-            var selectedDetail = await client.GetGameAsync(selected.Id, cancellationToken);
+            var selectedDetail = await client.GetGameAsync(
+                selected.Id, cancellationToken, resolveNames: includeMetadata);
             if (selectedDetail is null) return null;
             detail = selectedDetail;
         }
