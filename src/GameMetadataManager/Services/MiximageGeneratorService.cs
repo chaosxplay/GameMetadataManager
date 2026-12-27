@@ -98,13 +98,15 @@ public sealed class MiximageGeneratorService
     {
         options ??= new MiximageOptions();
         var sourceDirectory = AppPaths.GetPlatformDirectory(platformId);
-        var screenshot = FindAsset(sourceDirectory, "screenshot", romFileName, romRelativeDirectory, provider);
-        var wheel = FindAsset(sourceDirectory, "wheel", romFileName, romRelativeDirectory, provider);
-        var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory, provider);
-        var cover = FindAsset(sourceDirectory, "image", romFileName, romRelativeDirectory, provider);
-        var physicalMedia = FindAsset(sourceDirectory, "physicalmedia", romFileName, romRelativeDirectory, provider);
+        const string mainProvider = "ScreenScraper";
+        var screenshot = FindAsset(sourceDirectory, "screenshot", romFileName, romRelativeDirectory, mainProvider);
+        var wheel = FindAsset(sourceDirectory, "wheel", romFileName, romRelativeDirectory, mainProvider);
+        var box3d = FindAsset(sourceDirectory, "box3d", romFileName, romRelativeDirectory, mainProvider);
+        var cover = FindAsset(sourceDirectory, "image", romFileName, romRelativeDirectory, mainProvider);
+        var physicalMedia = FindAsset(sourceDirectory, "physicalmedia", romFileName, romRelativeDirectory, mainProvider);
+        // The provider argument is retained for caller compatibility; Miximage generation is main-workspace-only.
         var outputDirectory = AppPaths.GetMediaDirectory(
-            platformId, provider, "miximage", romRelativeDirectory);
+            platformId, mainProvider, "miximage", romRelativeDirectory);
         var outputPath = Path.Combine(outputDirectory,
             Path.GetFileNameWithoutExtension(romFileName) + ".png");
 
