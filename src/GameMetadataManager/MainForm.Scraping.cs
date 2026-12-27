@@ -622,7 +622,8 @@ public sealed partial class MainForm
     private async Task<bool> PrepareProviderWorkspaceAsync(string provider)
     {
         var result = await _providerWorkspaceService.PrepareAsync(
-            _games, provider, _currentGamelistPath, _romRootFolder);
+            _games, provider, _currentGamelistPath, _romRootFolder,
+            gameDataFolderNameOverride: GetGameDataFolderName());
         if (result is null) return false;
         if (!result.WasAlreadyActive)
         {
