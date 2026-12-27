@@ -47,6 +47,48 @@ public sealed class RomLibraryScanServiceTests
     }
 
     [Fact]
+    public async Task ScanAsync_UnknownDirectoryImportsExistingSharedProviderGamelist()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Directory.CreateDirectory(Path.Combine(temp.Path, "NextGen")).FullName;
+        WriteFile(romRoot, "ps/PlayStationGame.bin");
+        WriteFile(romRoot, "saturn/SaturnGame.cue");
+
+        var storageFolder = "nextgen";
+        var gamelistPath = AppPaths.GetGamelistPath(storageFolder, "TestProvider");
+        Directory.CreateDirectory(Path.GetDirectoryName(gamelistPath)!);
+        try
+        {
+            await File.WriteAllTextAsync(gamelistPath,
+                "<gameList>" +
+                "<game><path>./ps/PlayStationGame.bin</path><name>PlayStation metadata</name><desc>PS description</desc></game>" +
+                "<game><path>./saturn/SaturnGame.cue</path><name>Saturn metadata</name><desc>Saturn description</desc></game>" +
+                "</gameList>");
+
+            var result = await CreateService().ScanAsync(
+                romRoot, "Unrecognized", "", romRoot, "TestProvider", "Unrecognized");
+
+            Assert.Equal("", result.DirectoryPlatformId);
+            Assert.True(result.ImportedExistingGamelist);
+            Assert.False(result.MissingProviderGamelist);
+            Assert.Equal(gamelistPath, result.GamelistPath);
+            Assert.Equal(2, result.ImportedCount);
+            Assert.Equal("PlayStation metadata",
+                result.Games.Single(game => game.FileName == "PlayStationGame.bin").Name);
+            Assert.Equal("Saturn metadata",
+                result.Games.Single(game => game.FileName == "SaturnGame.cue").Name);
+        }
+        finally
+        {
+            if (File.Exists(gamelistPath)) File.Delete(gamelistPath);
+            var providerDirectory = Path.GetDirectoryName(gamelistPath)!;
+            if (Directory.Exists(providerDirectory) &&
+                !Directory.EnumerateFileSystemEntries(providerDirectory).Any())
+                Directory.Delete(providerDirectory);
+        }
+    }
+
+    [Fact]
     public async Task ScanAsync_UnknownDirectoryDoesNotPromoteLastN64RomToDirectoryPlatform()
     {
         using var temp = new TemporaryDirectory();
