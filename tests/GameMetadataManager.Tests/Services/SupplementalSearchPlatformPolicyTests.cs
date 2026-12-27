@@ -26,6 +26,21 @@ public sealed class SupplementalSearchPlatformPolicyTests
         Assert.False(SupplementalSearchPlatformPolicy.RequiresPlatform(provider));
     }
 
+    [Theory]
+    [InlineData("Steam", false)]
+    [InlineData("GOG", false)]
+    [InlineData("SteamGridDB", false)]
+    [InlineData("ScreenScraper", true)]
+    [InlineData("TheGamesDB", true)]
+    [InlineData("IGDB", true)]
+    [InlineData("MobyGames", true)]
+    [InlineData("LaunchBox", true)]
+    [InlineData("ArcadeDB", true)]
+    public void PlatformFilterCapabilityIsProviderSpecific(string provider, bool expected)
+    {
+        Assert.Equal(expected, SupplementalSearchPlatformPolicy.SupportsPlatformFilter(provider));
+    }
+
     [Fact]
     public void ProviderMatchingIsCaseInsensitive()
     {
