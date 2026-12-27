@@ -44,7 +44,11 @@ internal sealed class MediaSelectionForm : Form
             ["screenshot"] = "MediaSelection_Category_Screenshot",
             ["titlescreen"] = "MediaSelection_Category_Titlescreen",
             ["wheel"] = "MediaSelection_Category_Wheel",
-            ["marquee"] = "MediaSelection_Category_Marquee",
+            ["wheel-carbon"] = "SourceCategory_WheelCarbon",
+            ["wheel-steel"] = "SourceCategory_WheelSteel",
+            ["steamgrid"] = "SourceCategory_SteamGrid",
+            ["bezel-16-9"] = "SourceCategory_Bezel",
+            ["support-texture"] = "SourceCategory_PhysicalMediaTexture",
             ["fanart"] = "MediaSelection_Category_Fanart",
             ["video"] = "MediaSelection_Category_Video",
             ["manual"] = "MediaSelection_Category_Manual"
