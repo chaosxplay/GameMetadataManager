@@ -9,7 +9,7 @@ namespace GameMetadataManager.Services;
 public sealed class MediaDiscoveryService
 {
     private static readonly HashSet<string> MediaFolders = new(
-        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "marquees", "fanart", "videos", "manuals", "miximages", "Extras", "image", "box3d", "screenshot", "titlescreen", "wheel", "logo", "marquee", "banner", "decal", "icon", "steamgrid", "video", "manual"],
+        ["covers", "3dboxes", "physicalmedia", "screenshots", "titlescreens", "marquees", "fanart", "videos", "manuals", "miximages", "Extras", "wheels", "marquees", "bezels", "image", "box3d", "screenshot", "titlescreen", "wheel", "logo", "marquee", "banner", "decal", "icon", "steamgrid", "video", "manual"],
         StringComparer.OrdinalIgnoreCase);
 
     private readonly Func<GameMetadata, string?> _platformIdResolver;
