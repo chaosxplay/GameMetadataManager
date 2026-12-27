@@ -23,6 +23,7 @@ public sealed class PcStoreLookupService
         AppSettings settings,
         PcStoreClient? client,
         bool hasManualSelection,
+        string? selectedCandidateId,
         Func<IReadOnlyList<ScreenScraperGame>, string, string,
             IReadOnlyList<string>?, GameMetadata?, ScreenScraperGame?> selectCandidate,
         Action<string> log,
@@ -37,6 +38,15 @@ public sealed class PcStoreLookupService
         if (provider.Equals("GOG", StringComparison.OrdinalIgnoreCase) ||
             provider.Equals("Steam", StringComparison.OrdinalIgnoreCase))
         {
+            if (!string.IsNullOrWhiteSpace(selectedCandidateId))
+            {
+                var selectedDetail = provider.Equals("GOG", StringComparison.OrdinalIgnoreCase)
+                    ? await client.GetGogGameAsync(selectedCandidateId, cancellationToken)
+                    : await client.GetSteamGameAsync(selectedCandidateId, cancellationToken);
+                return selectedDetail is null
+                    ? null : ExternalProviderResultMapper.FromPcStore(selectedDetail);
+            }
+
             var candidates = provider.Equals("GOG", StringComparison.OrdinalIgnoreCase)
                 ? await _candidateMatchingService.SearchCandidatesAsync(
                     original, searchTerm, platformId,
@@ -67,6 +77,14 @@ public sealed class PcStoreLookupService
                 ? savedKey : "";
             var categories = settings.SourceMediaCategories.TryGetValue(provider, out var selectedCategories)
                 ? selectedCategories : new List<string> { "steamgrid", "fanart", "wheel", "icon" };
+            if (!string.IsNullOrWhiteSpace(selectedCandidateId))
+            {
+                var selectedMedia = await client.GetSteamGridMediaByGameIdAsync(
+                    selectedCandidateId, apiKey, categories, cancellationToken);
+                return selectedMedia.Count == 0 ? null :
+                    ArtworkSourceResultMapper.FromSteamGridDb(original, searchTerm, selectedMedia);
+            }
+
             var steamGridSearchTitle = searchTerm;
             if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
             {
