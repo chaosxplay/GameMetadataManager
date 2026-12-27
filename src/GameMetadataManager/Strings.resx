@@ -1575,6 +1575,11 @@ Content-Type：{1}
   <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>更新主媒体</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>已将媒体更新到主媒体：{0}</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>更新到主媒体失败</value></data>
+  <data name="MetadataEditor_UpdateToMainList" xml:space="preserve"><value>更新到主列表</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Success" xml:space="preserve"><value>已将当前简介更新到主列表。</value></data>
+  <data name="MetadataEditor_UpdateToMainList_AlreadyCurrent" xml:space="preserve"><value>主列表中的简介已经是最新内容。</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Failed" xml:space="preserve"><value>更新到主列表失败</value></data>
+  <data name="MetadataEditor_UpdateToMainList_Title" xml:space="preserve"><value>更新主列表</value></data>
   <data name="Miximage_ScrapeInProgress" xml:space="preserve"><value>当前正在执行游戏资料刮削，请等待刮削完成后再生成 Miximage。</value></data>
   <data name="Miximage_Start" xml:space="preserve"><value>开始生成</value></data>
   <data name="Miximage_InvalidGamePath" xml:space="preserve"><value>无法确定该游戏的所属平台或 ROM 文件名。</value></data>
