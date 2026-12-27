@@ -39,14 +39,14 @@ public sealed class GameInfoDiscoveryService
 
         var candidates = new List<(string Provider, string GamelistPath)>
         {
-            ("ScreenScraper", Path.Combine(platformRoot, "gamelist.xml"))
+            ("ScreenScraper", AppPaths.GetGamelistPath(_getGameDataFolderName(platformId), "ScreenScraper"))
         };
-        foreach (var sourceDirectory in Directory.EnumerateDirectories(platformRoot))
+        foreach (var provider in SourceProviderCatalog.All.Where(item =>
+                     !item.Name.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)))
         {
-            var sourceName = Path.GetFileName(sourceDirectory);
-            var gamelistPath = Path.Combine(sourceDirectory, "gamelist.xml");
+            var gamelistPath = AppPaths.GetGamelistPath(_getGameDataFolderName(platformId), provider.Name);
             if (File.Exists(gamelistPath))
-                candidates.Add((sourceName, gamelistPath));
+                candidates.Add((provider.Name, gamelistPath));
         }
 
         var gameRomPath = string.IsNullOrWhiteSpace(game.RomPath) ? game.FileName : game.RomPath;
