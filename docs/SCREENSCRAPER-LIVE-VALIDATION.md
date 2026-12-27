@@ -67,3 +67,17 @@ dotnet test tests/GameMetadataManager.Tests/GameMetadataManager.Tests.csproj `
 ```
 
 The live test is skipped (without network access) when developer credentials are not provided. The normal Windows Build workflow remains an offline test/build workflow.
+
+## Recorded live validation
+
+The first live run completed successfully on 2026-12-27:
+
+- [GitHub Actions run #1](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52074325841)
+- Platform: `gba` (ScreenScraper system ID `12`)
+- Selected game: `Advance Wars 2 : Black Hole Rising` (game ID `3773`)
+- The live catalogue contained 50 media types. All 14 GMM-approved types were present in the catalogue.
+- The sample game provided 13 of the 14 approved types; all 13 available assets downloaded successfully and were verified as non-empty files in their expected directories.
+- The sample did not provide a `bezel-16-9` asset. This is an unavailable per-game asset, not a catalogue or download failure.
+- The report listed the other API media types for reference only; the approved GMM mapping was not expanded.
+
+The run artifact is temporary and expires according to GitHub Actions artifact retention. The workflow can be run again to reproduce the live check.
