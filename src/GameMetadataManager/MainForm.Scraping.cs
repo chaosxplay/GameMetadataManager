@@ -414,6 +414,8 @@ public sealed partial class MainForm
         var savedCount = successfulGames.Count > 0
             ? await PromptSaveUnknownPlatformGamelistsAsync(successfulGames, failures)
             : 0;
+        if (successfulGames.Count == 0)
+            await RefreshMainMetadataWarningsForGameFoldersAsync();
 
         foreach (var providerGroup in successfulGames
                      .GroupBy(game => game.Source, StringComparer.OrdinalIgnoreCase)
@@ -866,17 +868,23 @@ public sealed partial class MainForm
             var applied = await SupplementalScrapeGameAsync(
                 request, supplementalCancellation.Token,
                 isolatedWorkspace: true, deferSave: true);
-            if (applied && game.HasProviderMetadata &&
-                !string.IsNullOrWhiteSpace(game.PlatformId))
+            if (applied && !string.IsNullOrWhiteSpace(game.PlatformId))
             {
-                var saveFailures = new List<string>();
-                await PromptSaveUnknownPlatformGamelistsAsync([game], saveFailures);
-                if (!string.IsNullOrWhiteSpace(game.Source))
-                    await TryGenerateMiximagesAfterScrapeAsync([game], game.Source);
-                if (saveFailures.Count > 0)
-                    ShowMessage(this, string.Join(Environment.NewLine, saveFailures),
-                        UiText.Get("UnknownPlatformBatch_Title"),
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (game.HasProviderMetadata)
+                {
+                    var saveFailures = new List<string>();
+                    await PromptSaveUnknownPlatformGamelistsAsync([game], saveFailures);
+                    if (!string.IsNullOrWhiteSpace(game.Source))
+                        await TryGenerateMiximagesAfterScrapeAsync([game], game.Source);
+                    if (saveFailures.Count > 0)
+                        ShowMessage(this, string.Join(Environment.NewLine, saveFailures),
+                            UiText.Get("UnknownPlatformBatch_Title"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    await RefreshMainMetadataWarningsForGameFoldersAsync();
+                }
             }
         }
         catch (OperationCanceledException) when (supplementalCancellation.IsCancellationRequested)
