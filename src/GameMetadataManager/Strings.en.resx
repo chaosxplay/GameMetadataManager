@@ -1494,6 +1494,11 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PendingReview_Search_Title" xml:space="preserve"><value>Fuzzy search - {0}</value></data>
   <data name="PendingReview_Search_Heading" xml:space="preserve"><value>Search {0} for candidates for the selected game. You can edit the search term and try again.</value></data>
   <data name="PendingReview_Search_Label" xml:space="preserve"><value>Game title or search term</value></data>
+  <data name="PendingReview_Search_Provider" xml:space="preserve"><value>Metadata source</value></data>
+  <data name="PendingReview_Search_Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="PendingReview_Search_AnyPlatform" xml:space="preserve"><value>Any platform</value></data>
+  <data name="PendingReview_Search_PlatformRequired" xml:space="preserve"><value>Select a platform before searching with this metadata source.</value></data>
+  <data name="PendingReview_Search_PlatformUnsupported" xml:space="preserve"><value>The selected platform is not supported by this metadata source.</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>Search</value></data>
   <data name="PendingReview_Search_Empty" xml:space="preserve"><value>Enter a search term.</value></data>
   <data name="PendingReview_Status_Searching" xml:space="preserve"><value>Searching {0}…</value></data>

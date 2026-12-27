@@ -95,6 +95,29 @@ public sealed class IgdbClientTests
     }
 
     [Fact]
+    public async Task SearchGamesAsync_WithoutPlatformSkipsPlatformLookupAndFilter()
+    {
+        using var handler = new StubHttpMessageHandler(async (request, _) =>
+        {
+            if (request.RequestUri!.AbsoluteUri.StartsWith("https://id.twitch.tv/oauth2/token", StringComparison.Ordinal))
+                return JsonResponse("""{"access_token":"unfiltered-token","expires_in":3600}""");
+
+            var query = await request.Content!.ReadAsStringAsync();
+            Assert.Contains("search \"Any Platform Game\";", query);
+            Assert.Contains("where version_parent = null;", query);
+            Assert.DoesNotContain("platforms =", query);
+            return JsonResponse(
+                """[{"id":200,"name":"Any Platform Game","platforms":[{"id":18,"name":"Nintendo Entertainment System"}]}]""");
+        });
+        using var client = new IgdbClient(CreateSettings(), new HttpClient(handler));
+
+        var games = await client.SearchGamesAsync("Any Platform Game", "");
+
+        Assert.Equal("200", Assert.Single(games).Id);
+        Assert.Equal(2, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task GetGameByIdAsync_RequestsOnlyTheSelectedGameId()
     {
         using var handler = new StubHttpMessageHandler(async (request, _) =>

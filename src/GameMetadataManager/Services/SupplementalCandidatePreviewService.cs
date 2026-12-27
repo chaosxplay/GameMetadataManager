@@ -25,7 +25,8 @@ public sealed class SupplementalCandidatePreviewService
                 .GroupBy(asset => NormalizeReviewMediaKey(asset.Type), StringComparer.OrdinalIgnoreCase)
                 .Where(group => !string.IsNullOrWhiteSpace(group.Key))
                 .ToDictionary(group => group.Key, group => group.First().Url, StringComparer.OrdinalIgnoreCase),
-            candidate.MatchScore, candidate.MatchedTitle);
+            candidate.MatchScore, candidate.MatchedTitle,
+            candidate.SourcePlatformId, candidate.SourcePlatformName);
 
     public async Task<SupplementalScrapeRequest> EnrichAsync(
         SupplementalScrapeRequest pending, AppSettings settings, CancellationToken cancellationToken)
@@ -169,7 +170,9 @@ public sealed class SupplementalCandidatePreviewService
                             {
                                 Developer = FirstNonEmpty(detail.Developer, candidates[index].Developer),
                                 Publisher = FirstNonEmpty(detail.Publisher, candidates[index].Publisher),
-                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate)
+                                ReleaseDate = FirstNonEmpty(detail.ReleaseDate, candidates[index].ReleaseDate),
+                                SourcePlatformId = platform.Id,
+                                SourcePlatformName = platform.Name
                             };
                             candidates[index] = AddArtwork(candidates[index], detail.MediaUrls);
                         }

@@ -18,7 +18,9 @@ public sealed record SupplementalScrapeCandidate(
     IReadOnlyList<string> AlternateNames,
     IReadOnlyDictionary<string, string> MediaUrls,
     double MatchScore,
-    string MatchedTitle);
+    string MatchedTitle,
+    string SourcePlatformId = "",
+    string SourcePlatformName = "");
 
 /// <summary>
 /// A short-lived request created only while the user is performing a fuzzy search for one ROM.

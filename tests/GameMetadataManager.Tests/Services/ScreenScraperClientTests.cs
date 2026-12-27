@@ -104,6 +104,35 @@ public sealed class ScreenScraperClientTests
     }
 
     [Fact]
+    public async Task SearchGamesAsync_WithoutPlatformOmitsSystemFilterAndKeepsCandidatePlatform()
+    {
+        HttpRequestMessage? searchRequest = null;
+        using var client = CreateClient((request, _) =>
+        {
+            searchRequest = request;
+            return Task.FromResult(JsonResponse(
+                """
+                {
+                  "header":{"success":"true"},
+                  "response":{"jeux":[{
+                    "id":456,
+                    "noms":[{"langue":"en","text":"Unfiltered Game"}],
+                    "systeme":{"id":12,"nom":"Game Boy Advance"}
+                  }]}
+                }
+                """));
+        });
+
+        var games = await client.SearchGamesAsync(Credentials, "Unfiltered Game");
+
+        var game = Assert.Single(games);
+        Assert.Equal("12", game.SourcePlatformId);
+        Assert.Equal("Game Boy Advance", game.SourcePlatformName);
+        Assert.NotNull(searchRequest);
+        Assert.DoesNotContain("systemeid=", searchRequest!.RequestUri!.Query);
+    }
+
+    [Fact]
     public async Task SearchGamesForPlatformAsync_SendsResolvedNumericSystemId()
     {
         HttpRequestMessage? searchRequest = null;
