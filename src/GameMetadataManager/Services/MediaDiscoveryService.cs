@@ -107,7 +107,11 @@ public sealed class MediaDiscoveryService
         }
 
         foreach (var item in found.Values)
-            game.Media[item.Key] = item.Path;
+        {
+            if (item.Provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) ||
+                !game.Media.ContainsKey(item.Key))
+                game.Media[item.Key] = item.Path;
+        }
         return found.Values.ToList();
     }
 
