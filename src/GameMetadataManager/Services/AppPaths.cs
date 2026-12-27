@@ -28,7 +28,11 @@ public static class AppPaths
     public static string GetMediaDirectory(string platformId, string sourceName, string mediaKey,
         string? relativeRomDirectory = null) =>
         AppendRomRelativeDirectory(
-            Path.Combine(GetSourceDirectory(platformId, sourceName),
+            Path.Combine(
+                sourceName.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) &&
+                mediaKey.Equals("miximage", StringComparison.OrdinalIgnoreCase)
+                    ? Path.Combine(GetPlatformDirectory(platformId), "ScreenScraper")
+                    : GetSourceDirectory(platformId, sourceName),
                 GetMediaSubdirectory(mediaKey, sourceName)),
             relativeRomDirectory);
 
@@ -91,19 +95,11 @@ public static class AppPaths
 
         return key switch
         {
-            "image" or "cover" or "covers" or "steamgrid" => "covers",
-            "box3d" or "3dboxes" => "3dboxes",
-            "physicalmedia" or "support-2d" or "support-texture" => "physicalmedia",
-            "miximage" or "miximages" => "miximages",
-            "screenshot" or "screenshots" => "screenshots",
-            "titlescreen" or "titlescreens" => "titlescreens",
-            "wheel" or "wheel-hd" or "wheel-tarcisios" or "logo" or "wheels" => "wheels",
-            "decal" or "icon" => key,
-            "marquee" or "banner" or "marquees" => "marquees",
-            "fanart" or "flyer" => "fanart",
-            "overlay" or "bezel" or "bezel-16-9" => "bezels",
-            "video" or "videos" => "videos",
-            "manual" or "manuals" => "manuals",
+            "cover" or "covers" => "image",
+            "screenshots" => "screenshot",
+            "titlescreens" => "titlescreen",
+            "videos" => "video",
+            "manuals" => "manual",
             _ => key
         };
     }
