@@ -150,11 +150,27 @@ public sealed partial class MainForm
                 });
                 searchButton.AutoSize = false;
                 searchButton.Size = new Size(130, 54);
-                searchButton.Dock = DockStyle.None;
-                searchButton.Anchor = AnchorStyles.Right;
-                searchButton.Margin = new Padding(6, 0, 0, 0);
+                searchButton.Dock = DockStyle.Top;
+                searchButton.Margin = new Padding(0, 0, 0, 6);
+                var updateMainListButton = CreateActionButton(
+                    UiText.Get("MetadataEditor_UpdateToMainList"),
+                    UpdateDescriptionToMainListAsync);
+                updateMainListButton.Size = new Size(130, 54);
+                updateMainListButton.Dock = DockStyle.Top;
+                updateMainListButton.Margin = new Padding(0, 6, 0, 0);
+                var descriptionActions = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    FlowDirection = FlowDirection.TopDown,
+                    WrapContents = false,
+                    AutoSize = false,
+                    Margin = Padding.Empty,
+                    Padding = Padding.Empty
+                };
+                descriptionActions.Controls.Add(searchButton);
+                descriptionActions.Controls.Add(updateMainListButton);
                 descriptionRow.Controls.Add(input, 0, 0);
-                descriptionRow.Controls.Add(searchButton, 1, 0);
+                descriptionRow.Controls.Add(descriptionActions, 1, 0);
                 editor.Controls.Add(descriptionRow, 1, i);
             }
             else if (field.Property is nameof(GameMetadata.Developer)
@@ -184,6 +200,34 @@ public sealed partial class MainForm
         _metadataEditor.Controls.Add(editor);
     }
     
+    private async Task UpdateDescriptionToMainListAsync()
+    {
+        var game = _displayedMetadataGame;
+        if (game is null) return;
+
+        try
+        {
+            var platformFolder = GetGameDataFolderName(GetScrapePlatformId(game));
+            var mainGamelistPath = Path.Combine(
+                AppPaths.GetPlatformDirectory(platformFolder), "gamelist.xml");
+            var updated = await _xmlStore.UpdateDescriptionAsync(
+                mainGamelistPath, game, _romRootFolder);
+            var message = UiText.Get(updated
+                ? "MetadataEditor_UpdateToMainList_Success"
+                : "MetadataEditor_UpdateToMainList_AlreadyCurrent");
+            Log(message + " " + mainGamelistPath);
+            _statusLabel.Text = message;
+            ShowMessage(this, message, UiText.Get("MetadataEditor_UpdateToMainList_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            var title = UiText.Get("MetadataEditor_UpdateToMainList_Failed");
+            Log(title + ": " + ex.Message);
+            ShowMessage(this, ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
     private void ShowSelectedGame()
     {
         if (_gamesList.SelectedItems.Count == 0 || _gamesList.SelectedItems[0].Tag is not GameMetadata game)
