@@ -419,7 +419,16 @@ public sealed partial class MainForm
                      .GroupBy(game => game.Source, StringComparer.OrdinalIgnoreCase)
                      .Where(group => !string.IsNullOrWhiteSpace(group.Key)))
         {
-            await TryGenerateMiximagesAfterScrapeAsync(providerGroup.ToArray(), providerGroup.Key);
+            try
+            {
+                await TryGenerateMiximagesAfterScrapeAsync(providerGroup.ToArray(), providerGroup.Key);
+            }
+            catch (Exception ex)
+            {
+                failures.Add(UiText.Format(
+                    "BatchScrape_Detail_GameFailed", providerGroup.Key, UiText.Normalize(ex.Message)));
+                Log(UiText.Format("BatchScrape_Log_Failed", ex));
+            }
         }
 
         var report = UiText.Format(
