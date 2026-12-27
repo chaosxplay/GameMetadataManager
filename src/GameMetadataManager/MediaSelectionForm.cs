@@ -40,7 +40,7 @@ internal sealed class MediaSelectionForm : Form
         {
             ["image"] = "MediaSelection_Category_Image",
             ["box3d"] = "SourceCategory_Box3D",
-            ["physicalmedia"] = "SourceCategory_PhysicalMedia",
+            ["physicalmedia"] = "SourceCategory_Support2D",
             ["screenshot"] = "MediaSelection_Category_Screenshot",
             ["titlescreen"] = "MediaSelection_Category_Titlescreen",
             ["wheel"] = "MediaSelection_Category_Wheel",
