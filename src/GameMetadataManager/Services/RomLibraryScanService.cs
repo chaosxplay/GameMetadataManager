@@ -22,9 +22,9 @@ public sealed class RomLibraryScanService
 
     public Task<IReadOnlySet<string>> GetMainMetadataMissingRomPathsAsync(
         IEnumerable<GameMetadata> games, string platformId, string romRootFolder,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default, string? gameDataFolderNameOverride = null) =>
         _mainMetadataCoverageService.GetMissingRomPathsAsync(
-            games, platformId, romRootFolder, cancellationToken);
+            games, platformId, romRootFolder, cancellationToken, gameDataFolderNameOverride);
 
     public async Task<RomLibraryScanResult> ScanAsync(
         string folder,
