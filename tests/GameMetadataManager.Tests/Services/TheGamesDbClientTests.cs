@@ -200,6 +200,34 @@ public sealed class TheGamesDbClientTests
     }
 
     [Fact]
+    public async Task SearchGamesAsync_WithoutPlatformOmitsPlatformFilter()
+    {
+        HttpRequestMessage? capturedRequest = null;
+        using var client = CreateClient("test-key", (request, _) =>
+        {
+            capturedRequest = request;
+            return Task.FromResult(JsonResponse(
+                """
+                {
+                  "status":"Success",
+                  "data":{"games":[
+                    {"id":"10","game_title":"Unfiltered Game","platform":{"id":"7"}}
+                  ]}
+                }
+                """));
+        });
+
+        var games = await client.SearchGamesAsync("Unfiltered Game", "");
+
+        var game = Assert.Single(games);
+        Assert.Equal("10", game.Id);
+        Assert.NotNull(capturedRequest);
+        Assert.Equal("/v1.1/Games/ByGameName", capturedRequest!.RequestUri!.AbsolutePath);
+        Assert.DoesNotContain("filter%5Bplatform%5D", capturedRequest.RequestUri.Query);
+        Assert.DoesNotContain("/v1/Platforms", capturedRequest.RequestUri.AbsolutePath);
+    }
+
+    [Fact]
     public async Task GetGameAsync_MapsDetailsAndResolvesLookupNames()
     {
         var requestedPaths = new List<string>();
