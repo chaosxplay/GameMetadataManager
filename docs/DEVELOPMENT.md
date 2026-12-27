@@ -1237,3 +1237,8 @@ Current automated coverage includes:
 - `ArtworkSourceClient` (GameTDB): temporary ROM/ZIP coverage for NDS game-code extraction, 3DS NCCH product codes and high-quality-cover preference, rejection of the reserved CTAP code and GBA/3DS platform mismatch, NCSD/CCI partition offsets and the zero-offset default, CIA TMD boot-index selection of the executable NCCH content and invalid-index rejection, Wii WBFS/GameCube disc IDs, WIA/RVZ compressed-disc header offsets and console-type validation, missing artwork, unsupported platforms, and stopping subsequent region lookups when cancellation occurs after the first request.
 
 The `Windows Build` GitHub Actions workflow runs on pushes to `main`, pull requests targeting `main`, version tags, and manual dispatch. Its Windows build job validates localization, runs automated tests with coverage, and only then proceeds to the Release build and packaging. `dotnet-coverage` generates a Cobertura report scoped to `GameMetadataManager.dll`; the workflow summarizes line and branch coverage and uploads the report and diagnostic log as a one-day artifact. The workflow requires a non-empty report containing instrumented application code, but does not enforce a minimum coverage percentage. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
+
+
+## ScreenScraper live media validation
+
+The live catalogue and representative-asset check is intentionally separate from the offline Windows Build workflow. See [ScreenScraper Live Media Validation](SCREENSCRAPER-LIVE-VALIDATION.md) for the manual workflow, required developer secrets, sample game, approved 14-type mapping, and downloadable validation artifact.
