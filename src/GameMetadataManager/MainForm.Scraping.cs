@@ -647,10 +647,8 @@ public sealed partial class MainForm
                 IReadOnlyList<ScreenScraperGame> manualCandidates;
                 while (true)
                 {
-                    var enabledProviders = _scrapeProviderBox.Items.Cast<object>()
-                        .Select(item => item.ToString() ?? "")
-                        .Where(name => SourceProviderCatalog.IsAvailable(name))
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                    var enabledProviders = SourceProviderCatalog.Available
+                        .Select(source => source.Name)
                         .ToArray();
                     using var searchForm = new ManualGameSearchForm(
                         enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId);
