@@ -44,32 +44,32 @@ public sealed class AppPathsTests
     }
 
     [Theory]
-    [InlineData("TheGamesDB", "image", "images")]
-    [InlineData("TheGamesDB", "logo", "logos")]
-    [InlineData("TheGamesDB", "wheel", "wheels")]
-    [InlineData("TheGamesDB", "marquee", "marquees")]
-    [InlineData("TheGamesDB", "banner", "banners")]
-    [InlineData("LaunchBox", "box3d", "3dboxes")]
-    [InlineData("LaunchBox", "Extras/LaunchBox/physicalmedia", "physicalmedia")]
-    [InlineData("LaunchBox", "screenshot", "screenshots")]
-    [InlineData("LaunchBox", "titlescreen", "titlescreens")]
-    [InlineData("LaunchBox", "wheel", "logos")]
-    [InlineData("ArcadeDB", "decal", "decals")]
-    [InlineData("ArcadeDB", "video", "videos")]
-    [InlineData("ArcadeDB", "manual", "manuals")]
-    [InlineData("SteamGridDB", "steamgrid", "grids")]
-    [InlineData("SteamGridDB", "icon", "icons")]
-    [InlineData("SteamGridDB", "fanart", "heroes")]
-    [InlineData("Steam", "image", "images")]
-    [InlineData("GOG", "screenshot", "screenshots")]
-    [InlineData("GameTDB", "image", "images")]
+    [InlineData("TheGamesDB", "image", "Extras/TheGamesDB/images")]
+    [InlineData("TheGamesDB", "logo", "Extras/TheGamesDB/logos")]
+    [InlineData("TheGamesDB", "wheel", "Extras/TheGamesDB/wheels")]
+    [InlineData("TheGamesDB", "marquee", "Extras/TheGamesDB/marquees")]
+    [InlineData("TheGamesDB", "banner", "Extras/TheGamesDB/banners")]
+    [InlineData("LaunchBox", "box3d", "Extras/LaunchBox/3dboxes")]
+    [InlineData("LaunchBox", "physicalmedia", "Extras/LaunchBox/physicalmedia")]
+    [InlineData("LaunchBox", "screenshot", "Extras/LaunchBox/screenshots")]
+    [InlineData("LaunchBox", "titlescreen", "Extras/LaunchBox/titlescreens")]
+    [InlineData("LaunchBox", "wheel", "Extras/LaunchBox/logos")]
+    [InlineData("ArcadeDB", "decal", "Extras/ArcadeDB/decals")]
+    [InlineData("ArcadeDB", "video", "Extras/ArcadeDB/videos")]
+    [InlineData("ArcadeDB", "manual", "Extras/ArcadeDB/manuals")]
+    [InlineData("SteamGridDB", "steamgrid", "Extras/SteamGridDB/grids")]
+    [InlineData("SteamGridDB", "icon", "Extras/SteamGridDB/icons")]
+    [InlineData("SteamGridDB", "fanart", "Extras/SteamGridDB/heroes")]
+    [InlineData("Steam", "image", "Extras/Steam/images")]
+    [InlineData("GOG", "screenshot", "Extras/GOG/screenshots")]
+    [InlineData("GameTDB", "image", "Extras/GameTDB/images")]
     public void GetMediaDirectory_UsesProviderSpecificCategoryDirectory(
         string provider, string key, string expectedFolder)
     {
         var actual = AppPaths.GetMediaDirectory("arcade", provider, key, "cps1");
 
         Assert.EndsWith(
-            Path.Combine("GameData", "arcade", expectedFolder, "cps1"),
+            Path.Combine("GameData", "arcade", expectedFolder.Replace("/", Path.DirectorySeparatorChar.ToString()), "cps1"),
             actual);
     }
 
