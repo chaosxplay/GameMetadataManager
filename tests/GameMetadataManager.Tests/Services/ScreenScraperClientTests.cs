@@ -429,6 +429,11 @@ public sealed class ScreenScraperClientTests
             Assert.Contains(ScreenScraperMediaDefinition.All,
                 item => item.Key == key && item.ApiName == apiName);
 
+        Assert.Equal("-wheel-carbon", ScreenScraperMediaDefinition.All
+            .Single(item => item.Key == "wheel-carbon").FileNameSuffix);
+        Assert.Equal("-wheel-steel", ScreenScraperMediaDefinition.All
+            .Single(item => item.Key == "wheel-steel").FileNameSuffix);
+
         var excluded = new[]
         {
             "box-2D-side", "box-2D-back", "box-texture", "sstable", "ssfronton1-1",
