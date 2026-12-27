@@ -41,6 +41,29 @@ public sealed class SupplementalSearchPlatformPolicyTests
         Assert.Equal(expected, SupplementalSearchPlatformPolicy.SupportsPlatformFilter(provider));
     }
 
+    [Theory]
+    [InlineData("Steam", "gba", true)]
+    [InlineData("GOG", "arcade", true)]
+    [InlineData("SteamGridDB", "psvita", true)]
+    [InlineData("ScreenScraper", "gba", true)]
+    [InlineData("GameTDB", "nds", true)]
+    [InlineData("GameTDB", "gba", false)]
+    public void PlatformSelectionRespectsFilterCapabilityAndProviderSupport(
+        string provider, string platformId, bool expected)
+    {
+        Assert.Equal(expected,
+            SupplementalSearchPlatformPolicy.AllowsPlatformSelection(provider, platformId));
+    }
+
+    [Theory]
+    [InlineData("Steam")]
+    [InlineData("GOG")]
+    [InlineData("SteamGridDB")]
+    public void PlatformSelectionIsAllowedWithoutFilterEvenForUnlistedPlatforms(string provider)
+    {
+        Assert.True(SupplementalSearchPlatformPolicy.AllowsPlatformSelection(provider, "gba"));
+    }
+
     [Fact]
     public void ProviderMatchingIsCaseInsensitive()
     {
