@@ -365,7 +365,8 @@ public sealed partial class MainForm
                 {
                     var request = new SupplementalScrapeRequest(game, provider, searchTerm, "", []);
                     var applied = await SupplementalScrapeGameAsync(
-                        request, cancellation.Token, isolatedWorkspace: true, deferSave: true);
+                        request, cancellation.Token, isolatedWorkspace: true, deferSave: true,
+                        cancelBatch: cancellation.Cancel);
                     if (applied && game.HasProviderMetadata &&
                         !string.IsNullOrWhiteSpace(game.PlatformId))
                     {
@@ -904,7 +905,7 @@ public sealed partial class MainForm
 
     private async Task<bool> SupplementalScrapeGameAsync(
         SupplementalScrapeRequest pending, CancellationToken cancellationToken,
-        bool isolatedWorkspace = false, bool deferSave = false)
+        bool isolatedWorkspace = false, bool deferSave = false, Action? cancelBatch = null)
     {
         var reviewSettings = await _settingsStore.LoadAsync();
         var manualSearchTerm = pending.SearchTerm;
@@ -923,8 +924,15 @@ public sealed partial class MainForm
                         .Where(name => SupportsSupplementalSearch(name))
                         .ToArray();
                     using var searchForm = new ManualGameSearchForm(
-                        enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId);
-                    if (searchForm.ShowDialog(this) != DialogResult.OK) return false;
+                        enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId,
+                        allowBatchCancellation: cancelBatch is not null);
+                    var searchDialogResult = searchForm.ShowDialog(this);
+                    if (searchForm.BatchCancellationRequested)
+                    {
+                        cancelBatch?.Invoke();
+                        return false;
+                    }
+                    if (searchDialogResult != DialogResult.OK) return false;
                     manualSearchTerm = searchForm.SearchTerm;
                     pending = pending with
                     {
