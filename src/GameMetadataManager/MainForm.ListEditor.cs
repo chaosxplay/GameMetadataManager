@@ -213,12 +213,7 @@ public sealed partial class MainForm
             await _xmlStore.ExportAsync(_currentGamelistPath, gamesToExport, romRootPath: _romRootFolder);
             SetCurrentGamelistPath(_currentGamelistPath);
             if (GetActiveMetadataProvider().Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
-            {
-                if (IsDirectoryPlatformUnknown())
-                    await RefreshMainMetadataWarningsForGameFoldersAsync();
-                else
-                    await RefreshMainMetadataWarningsAsync();
-            }
+                await RefreshMainMetadataWarningsForGameFoldersAsync();
             RefreshGameRows();
             _statusLabel.Text = UiText.Format("MainForm_Message_025", gamesToExport.Count);
             Log(UiText.Format("MainForm_Message_049", _currentGamelistPath, gamesToExport.Count));
