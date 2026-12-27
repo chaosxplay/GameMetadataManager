@@ -65,7 +65,7 @@ public sealed class CatalogProviderLookupServiceTests
             if (request.RequestUri!.AbsoluteUri.StartsWith("https://id.twitch.tv/oauth2/token", StringComparison.Ordinal))
                 return Task.FromResult(JsonResponse("""{"access_token":"test-token","expires_in":3600}"""));
 
-            Assert.EndsWith("/games", request.RequestUri.AbsolutePath);
+            Assert.EndsWith("/games", request.RequestUri!.AbsolutePath);
             return Task.FromResult(JsonResponse(
                 """
                 [{
@@ -104,7 +104,7 @@ public sealed class CatalogProviderLookupServiceTests
         using var handler = new StubHttpMessageHandler((request, _) =>
         {
             var query = Uri.UnescapeDataString(request.RequestUri!.Query);
-            if (request.RequestUri.AbsolutePath.EndsWith("/platforms", StringComparison.Ordinal))
+            if (request.RequestUri!.AbsolutePath.EndsWith("/platforms", StringComparison.Ordinal))
                 return Task.FromResult(JsonResponse(
                     """{"platforms":[{"platform_id":22,"platform_name":"NES"}]}"""));
 
