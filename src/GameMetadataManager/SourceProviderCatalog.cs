@@ -53,8 +53,6 @@ internal static class SourceProviderCatalog
             C("titlescreen", "SourceCategory_Titlescreen", "Extras/TheGamesDB/titlescreens", "titlescreen"),
             C("fanart", "SourceCategory_Fanart", "Extras/TheGamesDB/fanart", "fanart"),
             C("logo", "SourceCategory_Logo", "Extras/TheGamesDB/logos", "wheel"),
-            C("wheel", "SourceCategory_Wheel", "Extras/TheGamesDB/wheels", "wheel"),
-            C("marquee", "SourceCategory_Marquee", "Extras/TheGamesDB/marquees", null),
             C("banner", "SourceCategory_Banner", "Extras/TheGamesDB/banners", null)
         ]),
         new("LaunchBox", true, "", "SourceProvider_LaunchBox", [
@@ -65,16 +63,17 @@ internal static class SourceProviderCatalog
             C("screenshot", "SourceCategory_Screenshot", "Extras/LaunchBox/screenshots", "screenshot"),
             C("titlescreen", "SourceCategory_Titlescreen", "Extras/LaunchBox/titlescreens", "titlescreen"),
             C("wheel", "SourceCategory_Logo", "Extras/LaunchBox/logos", "wheel"),
-            C("fanart", "SourceCategory_Fanart", "Extras/LaunchBox/fanart", "fanart"),
-            C("marquee", "SourceCategory_Banner", "Extras/LaunchBox/banners", null)
+            C("marquee", "SourceCategory_Marquee", "Extras/LaunchBox/marquees", null),
+            C("banner", "SourceCategory_Banner", "Extras/LaunchBox/banners", null),
+            C("fanart", "SourceCategory_Fanart", "Extras/LaunchBox/fanart", "fanart")
         ]),
         new("ArcadeDB", true, "", "SourceProvider_ArcadeDB", [
             M("SourceCategory_MetadataArcade"),
             C("image", "SourceCategory_Image", "Extras/ArcadeDB/images", "image"),
             C("screenshot", "SourceCategory_Screenshot", "Extras/ArcadeDB/screenshots", "screenshot"),
-            C("decal", "SourceCategory_Decal", "Extras/ArcadeDB/decals", null),
+            C("decal", "SourceCategory_Decal", "Extras/ArcadeDB/decals", "wheel"),
             C("marquee", "SourceCategory_Marquee", "Extras/ArcadeDB/marquees", null),
-            C("fanart", "SourceCategory_MachineFanart", "Extras/ArcadeDB/fanart", null, true),
+            C("fanart", "SourceCategory_MachineFanart", "Extras/ArcadeDB/fanart", null),
             C("video", "SourceCategory_Video", "Extras/ArcadeDB/videos", "video"),
             C("manual", "SourceCategory_Manual", "Extras/ArcadeDB/manuals", "manual")
         ]),
