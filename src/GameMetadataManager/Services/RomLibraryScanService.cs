@@ -96,8 +96,10 @@ public sealed class RomLibraryScanService
                 token: cancellationToken);
         }
 
-        var mainMetadataMissingRomPaths = await _mainMetadataCoverageService.GetMissingRomPathsAsync(
-            found, directoryPlatformId, romRootFolder, cancellationToken);
+        var mainMetadataMissingRomPaths = string.IsNullOrWhiteSpace(directoryPlatformId)
+            ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            : await _mainMetadataCoverageService.GetMissingRomPathsAsync(
+                found, directoryPlatformId, romRootFolder, cancellationToken);
 
         return new RomLibraryScanResult(
             found, directoryPlatformId,
