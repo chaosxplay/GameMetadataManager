@@ -252,6 +252,36 @@ public sealed class TheGamesDbClientTests
     }
 
     [Fact]
+    public async Task GetGameAsync_CanLoadSelectedIdWithoutOptionalNameEnrichment()
+    {
+        var requestedPaths = new List<string>();
+        using var client = CreateClient("test-key", (request, _) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            requestedPaths.Add(path);
+            if (path != "/v1/Games/ByGameID")
+                throw new InvalidOperationException("Unexpected lookup enrichment request: " + path);
+
+            return Task.FromResult(JsonResponse(
+                """
+                {"status":"Success","data":{"games":{"987":{
+                  "id":"987","game_title":"Selected Game","overview":"Authoritative details",
+                  "platform":{"id":"7"},"developers":["dev-1"],"publishers":["pub-1"],
+                  "genres":["genre-1"]
+                }}}}
+                """));
+        });
+
+        var game = await client.GetGameAsync("987", resolveNames: false);
+
+        Assert.NotNull(game);
+        Assert.Equal("987", game.Id);
+        Assert.Equal("Selected Game", game.Title);
+        Assert.Equal("Authoritative details", game.Overview);
+        Assert.Equal(new[] { "/v1/Games/ByGameID" }, requestedPaths);
+    }
+
+    [Fact]
     public async Task SearchGamesAsync_RejectsBlankSearchNameWithoutRequest()
     {
         var requestCount = 0;
