@@ -97,6 +97,8 @@ public sealed class MainMetadataCoverageServiceTests
     private static GameMetadata CreateGame(string romRoot, params string[] parts)
     {
         var path = Path.Combine([romRoot, .. parts]);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, []);
         return new GameMetadata
         {
             FileName = Path.GetFileName(path),
