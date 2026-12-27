@@ -45,10 +45,10 @@ public sealed class MainMediaUpdateService
         if (!File.Exists(fullSourcePath))
             throw new FileNotFoundException("The selected source media file does not exist.", fullSourcePath);
 
-        var sourceRoot = AppPaths.GetSourceDirectory(platformId, provider);
+        var sourceRoot = AppPaths.GetProviderMediaRoot(platformId, provider);
         if (!PathBoundaryPolicy.IsSameOrDescendant(fullSourcePath, sourceRoot))
             throw new UnauthorizedAccessException(
-                "The selected media file is outside its provider workspace.");
+                "The selected media file is outside its provider media workspace.");
 
         var fileName = Path.GetFileName(fullSourcePath);
         if (string.IsNullOrWhiteSpace(fileName) || fileName is "." or "..")
