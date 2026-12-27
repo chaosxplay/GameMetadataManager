@@ -90,18 +90,34 @@ public static class PlatformResolutionService
         string unrecognizedPlatformLabel)
     {
         var selected = ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
+        var directory = PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
+            ? directoryPlatformId : null;
+        var gamePlatform = ResolvePlatformId(game.PlatformId, unrecognizedPlatformLabel);
+
+        // A top-level selection that changes the directory's platform wins.
+        if (!string.IsNullOrWhiteSpace(selected) &&
+            (directory is null || !selected.Equals(directory, StringComparison.OrdinalIgnoreCase)))
+            return selected;
+
+        // In an unknown directory, or after a per-game fuzzy-search choice, the
+        // individual game's resolved platform must not be replaced by another
+        // game's or the directory's platform.
+        if (!string.IsNullOrWhiteSpace(gamePlatform) &&
+            (directory is null || !gamePlatform.Equals(directory, StringComparison.OrdinalIgnoreCase)))
+            return gamePlatform;
+
         if (!string.IsNullOrWhiteSpace(selected))
             return selected;
+        if (!string.IsNullOrWhiteSpace(gamePlatform))
+            return gamePlatform;
 
         // Arcade ROM collections can be stored in separate folders (cps1, mame,
         // fbneo, etc.), but all metadata providers must query them as arcade.
         if (TryGetArcadeRomFolderName(currentFolder, out _))
             return "arcade";
 
-        var id = string.IsNullOrWhiteSpace(directoryPlatformId)
-            ? game.PlatformId : directoryPlatformId;
-        return PlatformDefinition.All.Any(platform =>
-            platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) ? id : "";
+        return directory ?? "";
     }
 
     public static string GetGameDataFolderName(
