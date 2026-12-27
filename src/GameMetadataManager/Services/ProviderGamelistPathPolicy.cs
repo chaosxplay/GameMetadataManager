@@ -8,7 +8,8 @@ public static class ProviderGamelistPathPolicy
     public static bool IsProviderGamelistPath(
         string? path,
         IEnumerable<string> platformIds,
-        string? currentDataFolder = null)
+        string? currentDataFolder = null,
+        IEnumerable<string>? additionalDataFolders = null)
     {
         if (string.IsNullOrWhiteSpace(path)) return false;
 
@@ -16,6 +17,7 @@ public static class ProviderGamelistPathPolicy
         var dataFolders = platformIds
             .Where(platformId => !string.IsNullOrWhiteSpace(platformId))
             .Append(currentDataFolder ?? "")
+            .Concat(additionalDataFolders ?? [])
             .Where(folder => !string.IsNullOrWhiteSpace(folder))
             .Distinct(StringComparer.OrdinalIgnoreCase);
 
