@@ -214,8 +214,8 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("videos/Game.mp4", "video")]
     [InlineData("manuals/Game.pdf", "manual")]
     [InlineData("Extras/steamgrid/Game.png", "steamgrid")]
-    [InlineData("Extras/wheel-carbon/Game-wheel-carbon.png", "wheel-carbon")]
-    [InlineData("Extras/wheel-steel/Game-wheel-steel.png", "wheel-steel")]
+    [InlineData("Extras/wheel-carbon/Game.png", "wheel-carbon")]
+    [InlineData("Extras/wheel-steel/Game.png", "wheel-steel")]
     [InlineData("Extras/bezel/Game.png", "bezel-16-9")]
     [InlineData("Extras/support-texture/Game.png", "support-texture")]
     public void MediaDiscovery_InfersScreenScraperCategoriesFromCanonicalDirectories(
@@ -244,6 +244,46 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
 
         Assert.Equal(expectedKey,
             MediaDiscoveryService.InferMediaKey(path, provider, sourceRoot));
+    }
+
+    [Fact]
+    public async Task MediaDiscovery_RecognizesExtrasAsScreenScraperOwnedMedia()
+    {
+        var platform = UniquePlatform();
+        var platformRoot = AppPaths.GetPlatformDirectory(platform);
+        try
+        {
+            var extrasFolder = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "wheel-carbon", "cps1");
+            Directory.CreateDirectory(extrasFolder);
+            var mediaPath = Path.Combine(extrasFolder, "Game.png");
+            await File.WriteAllBytesAsync(mediaPath, [1, 2, 3]);
+
+            var game = new GameMetadata
+            {
+                PlatformId = platform,
+                FileName = "Game.zip",
+                RomPath = Path.Combine(Path.GetTempPath(), "roms", "cps1", "Game.zip")
+            };
+            var service = new MediaDiscoveryService(
+                item => item.PlatformId,
+                item => item.PlatformId,
+                _ => "cps1",
+                () => "Unknown",
+                _ => { });
+
+            var found = service.DiscoverGameMediaFiles(game);
+
+            var item = Assert.Single(found);
+            Assert.Equal("wheel-carbon", item.Key);
+            Assert.Equal("ScreenScraper", item.Provider);
+            Assert.Equal(mediaPath, item.Path);
+            Assert.Equal(mediaPath, game.Media["wheel-carbon"]);
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
     }
 
     [Fact]
