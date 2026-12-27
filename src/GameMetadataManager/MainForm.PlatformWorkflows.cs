@@ -10,9 +10,16 @@ public sealed partial class MainForm
             game, _currentFolder, _platformBox.Text, _directoryScrapePlatformId,
             UiText.Normalize(UiText.Get("Legacy_0533")));
 
-    private string GetGameDataFolderName(string? fallbackPlatformId = null) =>
-        PlatformResolutionService.GetGameDataFolderName(
+    private string GetGameDataFolderName(string? fallbackPlatformId = null)
+    {
+        var folderName = PlatformResolutionService.GetGameDataFolderName(
             fallbackPlatformId, _romRootFolder, _directoryScrapePlatformId);
+        return !string.IsNullOrWhiteSpace(folderName)
+            ? folderName
+            : !string.IsNullOrWhiteSpace(_romRootFolder)
+                ? PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder)
+                : "";
+    }
 
     private async Task ApplySelectedPlatformToGamesAsync()
     {
