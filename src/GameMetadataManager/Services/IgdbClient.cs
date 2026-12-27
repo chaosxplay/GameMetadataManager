@@ -84,6 +84,24 @@ public sealed class IgdbClient : IDisposable
             .ToArray();
     }
 
+    /// <summary>Retrieves a previously selected IGDB game using its stable numeric ID.</summary>
+    public async Task<IgdbGame?> GetGameByIdAsync(
+        string gameId, CancellationToken cancellationToken = default)
+    {
+        if (!long.TryParse(gameId, NumberStyles.None, CultureInfo.InvariantCulture, out var numericId) ||
+            numericId <= 0)
+            throw new ArgumentException("A valid IGDB game ID is required.", nameof(gameId));
+
+        var body = "fields id,name,summary,storyline,first_release_date,rating," +
+                   "genres.name,platforms.id,platforms.name,release_dates.date,release_dates.platform," +
+                   "cover.image_id,screenshots.image_id,artworks.image_id,alternative_names.name," +
+                   "involved_companies.company.name,involved_companies.developer,involved_companies.publisher;" +
+                   $"where id = {numericId}; limit 1;";
+        using var response = await SendIgdbQueryAsync("games", body, cancellationToken);
+        return ParseGames(response.RootElement)
+            .FirstOrDefault(game => game.Id == numericId.ToString(CultureInfo.InvariantCulture));
+    }
+
     private async Task<string> ResolvePlatformIdAsync(
         PlatformDefinition platform, CancellationToken cancellationToken)
     {
