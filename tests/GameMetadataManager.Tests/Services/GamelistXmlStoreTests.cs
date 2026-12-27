@@ -155,6 +155,96 @@ public sealed class GamelistXmlStoreTests
         Assert.Equal(Path.GetFullPath(expectedPath), Path.GetFullPath(loaded.Media["miximage"]));
     }
 
+    [Fact]
+    public async Task UpdateGameInfoFromProviderAsync_CopiesNonEmptyBasicFieldsToMainListOnly()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        Directory.CreateDirectory(Path.Combine(romRoot, "cps1"));
+        var romPath = Path.Combine(romRoot, "cps1", "Game.zip");
+        await File.WriteAllBytesAsync(romPath, [1]);
+
+        var mainPath = Path.Combine(temp.Path, "GameData", "arcade", "gamelist.xml");
+        var providerPath = Path.Combine(temp.Path, "GameData", "arcade", "Extras", "LaunchBox", "gamelist.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(mainPath)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(providerPath)!);
+        await File.WriteAllTextAsync(mainPath, """
+            <gameList>
+              <game>
+                <path>./cps1/Game.zip</path>
+                <name>Old Name</name>
+                <desc>Old description</desc>
+                <developer>Old developer</developer>
+                <publisher>Keep publisher</publisher>
+                <genre>Old genre</genre>
+                <image>./covers/keep.png</image>
+              </game>
+            </gameList>
+            """);
+        await File.WriteAllTextAsync(providerPath, """
+            <gameList>
+              <game>
+                <path>./cps1/Game.zip</path>
+                <name>New Name</name>
+                <desc>New description</desc>
+                <developer>New developer</developer>
+                <publisher></publisher>
+                <releasedate>1994-01-01</releasedate>
+                <genre>Action</genre>
+                <players>1-2</players>
+                <rating>0.8</rating>
+                <image>./provider-image.png</image>
+              </game>
+            </gameList>
+            """);
+
+        var changed = await new GamelistXmlStore().UpdateGameInfoFromProviderAsync(
+            mainPath, providerPath,
+            new GameMetadata { RomPath = romPath, FileName = "Game.zip" },
+            romRoot);
+
+        Assert.True(changed);
+        var updated = XDocument.Load(mainPath).Root!.Element("game")!;
+        Assert.Equal("New Name", updated.Element("name")!.Value);
+        Assert.Equal("New description", updated.Element("desc")!.Value);
+        Assert.Equal("New developer", updated.Element("developer")!.Value);
+        Assert.Equal("Keep publisher", updated.Element("publisher")!.Value);
+        Assert.Equal("1994-01-01", updated.Element("releasedate")!.Value);
+        Assert.Equal("Action", updated.Element("genre")!.Value);
+        Assert.Equal("1-2", updated.Element("players")!.Value);
+        Assert.Equal("0.8", updated.Element("rating")!.Value);
+        Assert.Equal("./covers/keep.png", updated.Element("image")!.Value);
+        Assert.NotNull(Directory.GetFiles(Path.GetDirectoryName(mainPath)!, "*backup.xml").SingleOrDefault());
+    }
+
+    [Fact]
+    public async Task UpdateGameInfoFromProviderAsync_RejectsDuplicateRomMatches()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        Directory.CreateDirectory(romRoot);
+        var romPath = Path.Combine(romRoot, "Game.zip");
+        await File.WriteAllBytesAsync(romPath, [1]);
+
+        var mainPath = Path.Combine(temp.Path, "main.xml");
+        var providerPath = Path.Combine(temp.Path, "provider.xml");
+        await File.WriteAllTextAsync(mainPath, """
+            <gameList>
+              <game><path>./Game.zip</path><name>Main 1</name></game>
+              <game><path>./Game.zip</path><name>Main 2</name></game>
+            </gameList>
+            """);
+        await File.WriteAllTextAsync(providerPath, """
+            <gameList><game><path>./Game.zip</path><name>Provider</name></game></gameList>
+            """);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            new GamelistXmlStore().UpdateGameInfoFromProviderAsync(
+                mainPath, providerPath,
+                new GameMetadata { RomPath = romPath, FileName = "Game.zip" },
+                romRoot));
+    }
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(
