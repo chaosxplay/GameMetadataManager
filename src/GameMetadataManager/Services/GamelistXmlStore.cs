@@ -192,6 +192,77 @@ public sealed class GamelistXmlStore
         }
     }
 
+    public async Task<bool> UpdateDescriptionAsync(
+        string xmlPath, GameMetadata game, string? romRootPath = null, CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(xmlPath);
+        ArgumentNullException.ThrowIfNull(game);
+        token.ThrowIfCancellationRequested();
+
+        if (!File.Exists(xmlPath))
+            throw new FileNotFoundException(GameMetadataManager.UiText.Get("Legacy_0847"), xmlPath);
+
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, Async = true };
+        XDocument document;
+        await using (var stream = File.OpenRead(xmlPath))
+        using (var reader = XmlReader.Create(stream, settings))
+            document = await XDocument.LoadAsync(reader, LoadOptions.None, token);
+
+        var root = document.Root;
+        if (root is null || root.Name != "gameList")
+            throw new InvalidDataException(GameMetadataManager.UiText.Get("Legacy_0846"));
+
+        var expectedRomPath = NormalizeFullPath(game.RomPath);
+        if (expectedRomPath.Length == 0)
+            throw new InvalidDataException("The selected game does not have a valid ROM path.");
+
+        var xmlDirectory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var pathBaseDirectory = string.IsNullOrWhiteSpace(romRootPath)
+            ? xmlDirectory
+            : Path.GetFullPath(romRootPath);
+        var matches = new List<XElement>();
+        foreach (var element in root.Elements("game"))
+        {
+            token.ThrowIfCancellationRequested();
+            var rom = Value(element, "path");
+            if (string.IsNullOrWhiteSpace(rom)) continue;
+
+            var normalizedRom = rom.Replace('/', Path.DirectorySeparatorChar);
+            var resolvedPath = NormalizeFullPath(Path.IsPathRooted(normalizedRom)
+                ? normalizedRom
+                : Path.Combine(pathBaseDirectory, normalizedRom));
+            if (resolvedPath.Equals(expectedRomPath, StringComparison.OrdinalIgnoreCase))
+                matches.Add(element);
+        }
+
+        if (matches.Count == 0)
+            throw new InvalidDataException("The selected game was not found in the main gamelist.");
+        if (matches.Count > 1)
+            throw new InvalidDataException("The selected ROM path appears more than once in the main gamelist.");
+
+        var descriptionElement = matches[0].Element("desc");
+        if (string.Equals(descriptionElement?.Value ?? "", game.Description ?? "", StringComparison.Ordinal))
+            return false;
+
+        SetElementValue(matches[0], "desc", game.Description ?? "");
+        var directory = Path.GetDirectoryName(Path.GetFullPath(xmlPath))!;
+        var temp = Path.Combine(directory, $".{Path.GetFileName(xmlPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var writerSettings = new XmlWriterSettings { Async = true, Indent = true, Encoding = new System.Text.UTF8Encoding(false) };
+            await using (var writer = XmlWriter.Create(temp, writerSettings))
+                await document.SaveAsync(writer, SaveOptions.None, token);
+            await BackupExistingGamelistAsync(xmlPath, token);
+            File.Move(temp, xmlPath, true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+
+        return true;
+    }
+
     public async Task<int> UpdateLocalizationAsync(string xmlPath, IEnumerable<GameMetadata> games,
         CancellationToken token = default, string? romRootPath = null,
         ICollection<string>? unmatchedRomPaths = null)
