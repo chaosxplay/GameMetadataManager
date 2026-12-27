@@ -39,12 +39,15 @@ public sealed class RomLibraryScanService
         // Scan all supported extensions first. Per-ROM platform detection remains intact.
         // PNG is a valid PICO-8 cartridge format, but must not be treated as a global
         // ROM extension because ordinary platforms also store artwork in PNG files.
-        var includePico8Png = requestedPlatformId?.Equals("pico8", StringComparison.OrdinalIgnoreCase) == true ||
-            (requestedPlatformId is null &&
-             (folderPlatformId?.Equals("pico8", StringComparison.OrdinalIgnoreCase) == true ||
-              string.Equals(previousDirectoryPlatformId, "pico8", StringComparison.OrdinalIgnoreCase)));
+        var pngCartridgePlatformId = RomScanner.IsPngCartridgePlatform(requestedPlatformId)
+            ? requestedPlatformId
+            : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(folderPlatformId)
+                ? folderPlatformId
+                : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(previousDirectoryPlatformId)
+                    ? previousDirectoryPlatformId
+                    : null;
         var found = (await _scanner.ScanAsync(
-            folder, null, progress, cancellationToken, includePico8Png)).ToList();
+            folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
 
         // A manually selected directory platform must also be assigned to ambiguous
         // extensions (for example .bin/.iso/.zip) so platform-specific name tables work.
