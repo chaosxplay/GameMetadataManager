@@ -314,8 +314,8 @@ public sealed partial class MainForm
             "wheel" => provider.Equals("TheGamesDB", StringComparison.OrdinalIgnoreCase) ||
                 provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)
                     ? UiText.Get("SourceCategory_Wheel") : UiText.Get("SourceCategory_Logo"),
-            "wheel-hd" => UiText.Get("SourceCategory_WheelHd"),
-            "wheel-tarcisios" => UiText.Get("SourceCategory_WheelTarcisios"),
+            "wheel-carbon" => UiText.Get("SourceCategory_WheelCarbon"),
+            "wheel-steel" => UiText.Get("SourceCategory_WheelSteel"),
             "logo" => UiText.Get("SourceCategory_Logo"),
             "fanart" or "background" => provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase)
                 ? UiText.Get("SourceCategory_MachineFanart") : UiText.Get("SourceCategory_Fanart"),
