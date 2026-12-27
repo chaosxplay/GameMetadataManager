@@ -1060,9 +1060,15 @@ public sealed partial class MainForm
             return false;
         }
 
+        var existingPlatformId = GetScrapePlatformId(pending.Game);
+        var platformWasUnresolved = string.IsNullOrWhiteSpace(existingPlatformId) ||
+            !PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(existingPlatformId, StringComparison.OrdinalIgnoreCase));
         var resolvedPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
             ? pending.PlatformId
-            : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
+            : !platformWasUnresolved
+                ? existingPlatformId
+                : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
         if (isolatedWorkspace && string.IsNullOrWhiteSpace(resolvedPlatformId))
         {
             ShowMessage(this, UiText.Get("PendingReview_Search_PlatformCannotResolve"),
@@ -1091,8 +1097,9 @@ public sealed partial class MainForm
             try
             {
                 using var client = new ScreenScraperClient(reviewSettings);
-                var systemId = !string.IsNullOrWhiteSpace(selectedGameForScrape.SourcePlatformId) &&
-                    string.IsNullOrWhiteSpace(pending.PlatformId)
+                var systemId = platformWasUnresolved &&
+                    string.IsNullOrWhiteSpace(pending.PlatformId) &&
+                    !string.IsNullOrWhiteSpace(selectedGameForScrape.SourcePlatformId)
                     ? selectedGameForScrape.SourcePlatformId
                     : await client.ResolveSystemIdAsync(
                         GetScrapePlatformId(pending.Game),
