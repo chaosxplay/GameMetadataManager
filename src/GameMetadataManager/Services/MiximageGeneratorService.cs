@@ -89,7 +89,6 @@ public sealed class MiximageGeneratorService
 
     public async Task<MiximageGenerationResult> GenerateForGameAsync(
         string platformId,
-        string provider,
         string romFileName,
         string? romRelativeDirectory,
         MiximageOptions? options = null,
