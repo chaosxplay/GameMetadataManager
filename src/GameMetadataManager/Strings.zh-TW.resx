@@ -1508,6 +1508,7 @@ Content-Type：{1}
   <data name="UnknownPlatformBatch_SavedCount" xml:space="preserve"><value>已儲存 {0} 個遊戲項目。</value></data>
   <data name="UnknownPlatformBatch_Status" xml:space="preserve"><value>模糊搜尋完成：成功 {0}，略過 {1}，失敗 {2}</value></data>
   <data name="UnknownPlatformBatch_Title" xml:space="preserve"><value>混合平台刮削結果</value></data>
+  <data name="UnknownPlatformBatch_NoPlatformData" xml:space="preserve"><value>目前沒有已確定遊戲平台的有效資料，無法儲存至平台資料列表。</value></data>
   <data name="UnknownPlatformBatch_SavePrompt" xml:space="preserve"><value>已處理 {0} 個遊戲，涉及 {1} 個資料來源／平台組合。是否分別儲存至以下資料列表？
 {2}</value></data>
   <data name="UnknownPlatformBatch_SaveTitle" xml:space="preserve"><value>儲存混合平台資料列表</value></data>
