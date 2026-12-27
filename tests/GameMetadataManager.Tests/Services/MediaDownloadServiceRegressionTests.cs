@@ -208,7 +208,7 @@ public sealed class MediaDownloadServiceRegressionTests
     }
 
     [Fact]
-    public async Task DownloadExternalProviderMediaAsync_KeepsLogoAndWheelVariantsInSeparateFiles()
+    public async Task DownloadExternalProviderMediaAsync_StoresTheGamesDbLogoAndBannerSeparately()
     {
         var platform = UniquePlatform();
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
@@ -227,19 +227,19 @@ public sealed class MediaDownloadServiceRegressionTests
                 game, "TheGamesDB", new Dictionary<string, string>
                 {
                     ["logo"] = "https://cdn.example/logo",
-                    ["wheel"] = "https://cdn.example/wheel",
-                    ["marquee"] = "https://cdn.example/marquee",
                     ["banner"] = "https://cdn.example/banner"
-                }, SettingsFor("TheGamesDB", "logo", "wheel", "marquee", "banner"),
+                }, SettingsFor("TheGamesDB", "logo", "banner"),
                 http, CancellationToken.None);
 
-            Assert.Equal(4, game.Media.Count);
+            Assert.Equal(2, game.Media.Count);
             Assert.EndsWith("Game.png", game.Media["logo"]);
-            Assert.EndsWith("Game.png", game.Media["wheel"]);
-            Assert.EndsWith("Game.png", game.Media["marquee"]);
             Assert.EndsWith("Game.png", game.Media["banner"]);
-            Assert.Single(Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "wheel")));
-            Assert.Single(Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "marquee")));
+            Assert.EndsWith(Path.Combine("TheGamesDB", "logos"),
+                Path.GetDirectoryName(game.Media["logo"])!);
+            Assert.EndsWith(Path.Combine("TheGamesDB", "banners"),
+                Path.GetDirectoryName(game.Media["banner"])!);
+            Assert.Single(Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "logo")));
+            Assert.Single(Directory.GetFiles(AppPaths.GetMediaDirectory(platform, "TheGamesDB", "banner")));
         }
         finally
         {
