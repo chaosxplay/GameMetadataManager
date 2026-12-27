@@ -95,6 +95,35 @@ public sealed class MainMetadataCoverageServiceTests
     }
 
     [Fact]
+    public async Task GetMissingRomPathsAsync_UsesExplicitArcadeStorageFolderOverride()
+    {
+        using var temp = new TemporaryDirectory();
+        var storageFolder = "cps1-coverage-" + Guid.NewGuid().ToString("N");
+        var platformRoot = AppPaths.GetPlatformDirectory(storageFolder);
+        try
+        {
+            var romRoot = Path.Combine(temp.Path, "roms");
+            var gameA = CreateGame(romRoot, "cps1", "GameA.zip");
+            var gameB = CreateGame(romRoot, "mame", "GameB.zip");
+            var mainPath = AppPaths.GetGamelistPath(storageFolder, "ScreenScraper");
+            Directory.CreateDirectory(Path.GetDirectoryName(mainPath)!);
+            await File.WriteAllTextAsync(mainPath,
+                "<gameList><game><path>./cps1/GameA.zip</path><desc>Matched</desc></game></gameList>");
+
+            var missing = await new MainMetadataCoverageService(new GamelistXmlStore())
+                .GetMissingRomPathsAsync(
+                    [gameA, gameB], "arcade", romRoot,
+                    gameDataFolderNameOverride: storageFolder);
+
+            Assert.Equal(new[] { Path.GetFullPath(gameB.RomPath) }, missing);
+        }
+        finally
+        {
+            DeletePlatform(platformRoot);
+        }
+    }
+
+    [Fact]
     public async Task GetMissingRomPathsAsync_DoesNotMarkGamesMissingWhenMainGamelistCannotBeRead()
     {
         using var temp = new TemporaryDirectory();
