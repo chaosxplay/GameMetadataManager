@@ -595,7 +595,7 @@ public sealed partial class MainForm
         }
 
         if (!SourceProviderCatalog.IsAvailable(provider) ||
-            !IsProviderSupportedOnPlatform(provider, GetScrapePlatformId(game)))
+            !SourceProviderPlatformSupport.IsSupported(provider, GetScrapePlatformId(game)))
         {
             ShowMessage(this, UiText.Format("PendingReview_ProviderUnavailable", provider),
                 UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
