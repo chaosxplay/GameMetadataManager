@@ -26,12 +26,17 @@ public static class AppPaths
         Path.Combine(GetSourceDirectory(platformId, sourceName), "gamelist.xml");
 
     public static string GetMediaDirectory(string platformId, string sourceName, string mediaKey,
-        string? relativeRomDirectory = null) =>
-        AppendRomRelativeDirectory(
-            Path.Combine(
-                GetSourceDirectory(platformId, sourceName),
-                GetMediaSubdirectory(mediaKey, sourceName)),
-            relativeRomDirectory);
+        string? relativeRomDirectory = null)
+    {
+        var subdirectory = GetMediaSubdirectory(mediaKey, sourceName);
+        var mediaRoot = string.Equals(mediaKey, "miximage", StringComparison.OrdinalIgnoreCase)
+            ? GetSourceDirectory(platformId, sourceName)
+            : GetPlatformDirectory(platformId);
+        return AppendRomRelativeDirectory(Path.Combine(mediaRoot, subdirectory), relativeRomDirectory);
+    }
+
+    public static string GetProviderMediaRoot(string platformId, string providerName) =>
+        Path.Combine(GetPlatformDirectory(platformId), "Extras", SanitizeDirectoryName(providerName));
 
     public static string AppendRomRelativeDirectory(string mediaDirectory, string? relativeRomDirectory)
     {
