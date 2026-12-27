@@ -26,17 +26,21 @@ public sealed class RomLibraryScanServiceTests
     public async Task ScanAsync_UnknownDirectoryPreservesIndependentRomPlatformDetection()
     {
         using var temp = new TemporaryDirectory();
-        WriteFile(temp.Path, "01-NintendoGame.nes");
+        WriteFile(temp.Path, "01-ArduboyGame.arduboy");
         WriteFile(temp.Path, "02-GameBoyGame.gba");
+        WriteFile(temp.Path, "03-NintendoGame.nes");
         WriteFile(temp.Path, "99-Nintendo64Game.z64");
 
         var result = await CreateService().ScanAsync(
             temp.Path, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
 
         Assert.Equal("", result.DirectoryPlatformId);
-        Assert.Equal(3, result.Games.Count);
-        Assert.Equal("fc", result.Games.Single(game => game.FileName == "01-NintendoGame.nes").PlatformId);
+        Assert.Equal(4, result.Games.Count);
+        Assert.Equal("arduboy", result.Games.Single(game => game.FileName == "01-ArduboyGame.arduboy").PlatformId);
         Assert.Equal("gba", result.Games.Single(game => game.FileName == "02-GameBoyGame.gba").PlatformId);
+        // .nes is shared by NES, Famicom and Famicom Disk System in the ES-DE catalogue.
+        // It must stay unknown so the game can be handled through per-game fuzzy search.
+        Assert.Equal("unknown", result.Games.Single(game => game.FileName == "03-NintendoGame.nes").PlatformId);
         Assert.Equal("n64", result.Games.Single(game => game.FileName == "99-Nintendo64Game.z64").PlatformId);
         Assert.Empty(result.GamelistPath);
     }
@@ -45,7 +49,7 @@ public sealed class RomLibraryScanServiceTests
     public async Task ScanAsync_UnknownDirectoryDoesNotPromoteLastN64RomToDirectoryPlatform()
     {
         using var temp = new TemporaryDirectory();
-        WriteFile(temp.Path, "01-Game.nes");
+        WriteFile(temp.Path, "01-Game.arduboy");
         WriteFile(temp.Path, "02-Game.gba");
         WriteFile(temp.Path, "99-Game.z64");
 
@@ -54,7 +58,7 @@ public sealed class RomLibraryScanServiceTests
 
         Assert.Equal("", result.DirectoryPlatformId);
         Assert.Equal("n64", result.Games.Single(game => game.FileName == "99-Game.z64").PlatformId);
-        Assert.Equal(new[] { "fc", "gba", "n64" }, result.Games
+        Assert.Equal(new[] { "arduboy", "gba", "n64" }, result.Games
             .OrderBy(game => game.FileName, StringComparer.OrdinalIgnoreCase)
             .Select(game => game.PlatformId));
     }
