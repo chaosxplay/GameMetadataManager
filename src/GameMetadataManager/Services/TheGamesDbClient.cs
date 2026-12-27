@@ -147,7 +147,7 @@ public sealed class TheGamesDbClient : IDisposable
     }
 
     public async Task<TheGamesDbGame?> GetGameAsync(
-        string gameId, CancellationToken cancellationToken = default)
+        string gameId, CancellationToken cancellationToken = default, bool resolveNames = true)
     {
         if (string.IsNullOrWhiteSpace(gameId))
             throw new ArgumentException(GameMetadataManager.UiText.Get("Legacy_0792"), nameof(gameId));
@@ -165,7 +165,9 @@ public sealed class TheGamesDbClient : IDisposable
             .FirstOrDefault(item => item.Id == gameId);
         if (game is null) return null;
 
-        return await ResolveGameNamesAsync(game, cancellationToken);
+        return resolveNames
+            ? await ResolveGameNamesAsync(game, cancellationToken)
+            : game;
     }
 
     public async Task<TheGamesDbGame> ResolveGameNamesAsync(
