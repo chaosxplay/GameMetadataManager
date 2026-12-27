@@ -130,6 +130,32 @@ public sealed class MobyGamesClientTests
     }
 
     [Fact]
+    public async Task SearchGamesAsync_WithoutPlatformOmitsPlatformQueryAndReturnsAllMatches()
+    {
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var query = Uri.UnescapeDataString(request.RequestUri!.Query);
+            Assert.Contains("title=Any Platform Game", query);
+            Assert.DoesNotContain("platform=", query);
+            return Task.FromResult(JsonResponse(
+                """
+                {
+                  "games": [
+                    {"game_id": 401,"title":"Game One","platforms":[{"platform_id":22,"name":"NES"}]},
+                    {"game_id": 402,"title":"Game Two","platforms":[{"platform_id":7,"name":"PlayStation 2"}]}
+                  ]
+                }
+                """));
+        });
+        using var client = new MobyGamesClient(CreateSettings(), new HttpClient(handler));
+
+        var games = await client.SearchGamesAsync("Any Platform Game", "");
+
+        Assert.Equal(new[] { "401", "402" }, games.Select(game => game.Id));
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
     public async Task GetGameByIdAsync_UsesSelectedIdWithoutRepeatingTitleSearch()
     {
         using var handler = new StubHttpMessageHandler((request, _) =>
