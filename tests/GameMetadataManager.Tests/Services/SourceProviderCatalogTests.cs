@@ -30,7 +30,7 @@ public sealed class SourceProviderCatalogTests
     }
 
     [Fact]
-    public void ScreenScraper_ExposesSixteenRetainedMediaTypes()
+    public void ScreenScraper_ExposesFourteenRetainedMediaTypes()
     {
         var categories = SourceProviderCatalog.Find("ScreenScraper")!.Categories
             .Select(category => category.Key).Where(key => key != "metadata")
