@@ -16,7 +16,7 @@ public sealed partial class MainForm
     {
         if (!GetActiveMetadataProvider().Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
             return;
-    {
+
         if (_games.Count == 0)
         {
             ShowMessage(this, UiText.Get("Miximage_NoGames"), UiText.Get("Miximage_Title"),
