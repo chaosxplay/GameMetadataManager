@@ -56,7 +56,8 @@ public sealed class TheGamesDbLookupServiceTests
 
         Assert.NotNull(result);
         Assert.Equal("Selected TheGamesDB Game", result.Name);
-        Assert.Equal("Authoritative detail", result.Description);
+        Assert.Equal("Authoritative detail" + Environment.NewLine + Environment.NewLine +
+            "Data from TheGamesDB.net.", result.Description);
         Assert.Equal(new[] { "/v1/Games/ByGameID" }, requestedPaths);
     }
 
