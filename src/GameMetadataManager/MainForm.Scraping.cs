@@ -600,7 +600,8 @@ public sealed partial class MainForm
         ProviderGamelistPathPolicy.IsProviderGamelistPath(
             path,
             PlatformDefinition.All.Select(platform => platform.Id),
-            GetGameDataFolderName());
+            GetGameDataFolderName(),
+            _games.Select(GetGameDataFolderNameForGame));
 
     private async Task<bool> PrepareProviderWorkspaceForGameAsync(
         GameMetadata game, string provider)
