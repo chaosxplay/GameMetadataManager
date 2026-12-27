@@ -5,7 +5,17 @@ namespace GameMetadataManager;
 
 public sealed partial class MainForm
 {
+    private void UpdateMiximageButtonAvailability()
+    {
+        if (_generateMiximageButton is null || _generateMiximageButton.IsDisposed) return;
+        _generateMiximageButton.Enabled = GetActiveMetadataProvider().Equals(
+            "ScreenScraper", StringComparison.OrdinalIgnoreCase);
+    }
+
     private async Task OpenMiximageGeneratorAsync()
+    {
+        if (!GetActiveMetadataProvider().Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
+            return;
     {
         if (_games.Count == 0)
         {
