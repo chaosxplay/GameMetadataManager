@@ -61,6 +61,36 @@ public sealed class LaunchBoxClientTests
     }
 
     [Fact]
+    public async Task LookupByIdAsync_ReturnsTheSelectedRecordWithoutRepeatingTitleMatching()
+    {
+        using var database = await TestDatabase.CreateAsync(
+            games:
+            [
+                new GameRow("610", "Metal Slug", "Arcade", "SNK", "SNK", "Action",
+                    "Selected record.", "1996", "1996", "4.5", "2"),
+                new GameRow("611", "Metal Slug 2", "Arcade", "SNK", "SNK", "Action",
+                    "Different record.", "1998", "1998", "4.0", "2")
+            ],
+            images:
+            [
+                new ImageRow("610", "metal-slug-cover.png", "Box - Front", "North America"),
+                new ImageRow("611", "metal-slug-2-cover.png", "Box - Front", "North America")
+            ]);
+
+        using var client = new LaunchBoxClient(SettingsFor(database.Path));
+        using var http = new HttpClient();
+
+        var game = await client.LookupByIdAsync(NewGame("Unrelated Search Term.zip"), "610", http);
+
+        Assert.NotNull(game);
+        Assert.Equal("610", game.Id);
+        Assert.Equal("Metal Slug", game.Name);
+        Assert.Equal("Selected record.", game.Description);
+        Assert.Equal("https://images.launchbox-app.com/metal-slug-cover.png", game.MediaUrls["image"]);
+        Assert.Equal(1d, game.MatchScore);
+    }
+
+    [Fact]
     public async Task LookupAsync_UsesAlternateTitleAndReturnsMatchedAlias()
     {
         using var database = await TestDatabase.CreateAsync(
