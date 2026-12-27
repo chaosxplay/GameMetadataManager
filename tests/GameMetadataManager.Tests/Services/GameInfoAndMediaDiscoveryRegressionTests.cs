@@ -213,11 +213,11 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     [InlineData("fanart/Game.png", "fanart")]
     [InlineData("videos/Game.mp4", "video")]
     [InlineData("manuals/Game.pdf", "manual")]
-    [InlineData("Extras/steamgrid/Game.png", "steamgrid")]
-    [InlineData("Extras/wheel-carbon/Game.png", "wheel-carbon")]
-    [InlineData("Extras/wheel-steel/Game.png", "wheel-steel")]
-    [InlineData("Extras/bezel/Game.png", "bezel-16-9")]
-    [InlineData("Extras/support-texture/Game.png", "support-texture")]
+    [InlineData("Extras/ScreenScraper/steamgrid/Game.png", "steamgrid")]
+    [InlineData("Extras/ScreenScraper/wheel-carbon/Game.png", "wheel-carbon")]
+    [InlineData("Extras/ScreenScraper/wheel-steel/Game.png", "wheel-steel")]
+    [InlineData("Extras/ScreenScraper/bezel/Game.png", "bezel-16-9")]
+    [InlineData("Extras/ScreenScraper/support-texture/Game.png", "support-texture")]
     public void MediaDiscovery_InfersScreenScraperCategoriesFromCanonicalDirectories(
         string relativePath, string expectedKey)
     {
@@ -228,13 +228,13 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     }
 
     [Theory]
-    [InlineData("TheGamesDB", "logos/Game.png", "logo")]
-    [InlineData("TheGamesDB", "marquees/Game.png", "marquee")]
-    [InlineData("LaunchBox", "logos/Game.png", "wheel")]
-    [InlineData("ArcadeDB", "decals/Game.png", "decal")]
-    [InlineData("SteamGridDB", "grids/Game.png", "steamgrid")]
-    [InlineData("SteamGridDB", "heroes/Game.png", "fanart")]
-    [InlineData("SteamGridDB", "icons/Game.png", "icon")]
+    [InlineData("TheGamesDB", "Extras/TheGamesDB/logos/Game.png", "logo")]
+    [InlineData("TheGamesDB", "Extras/TheGamesDB/marquees/Game.png", "marquee")]
+    [InlineData("LaunchBox", "Extras/LaunchBox/logos/Game.png", "wheel")]
+    [InlineData("ArcadeDB", "Extras/ArcadeDB/decals/Game.png", "decal")]
+    [InlineData("SteamGridDB", "Extras/SteamGridDB/grids/Game.png", "steamgrid")]
+    [InlineData("SteamGridDB", "Extras/SteamGridDB/heroes/Game.png", "fanart")]
+    [InlineData("SteamGridDB", "Extras/SteamGridDB/icons/Game.png", "icon")]
     public void MediaDiscovery_InfersProviderCategoriesFromConfiguredDirectories(
         string provider, string relativePath, string expectedKey)
     {
