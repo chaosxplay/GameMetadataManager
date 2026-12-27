@@ -63,8 +63,14 @@ public sealed class RomLibraryScanService
         var found = (await _scanner.ScanAsync(
             folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
 
-        foreach (var game in found)
-            game.PlatformId = directoryPlatformId;
+        // A recognized or explicitly selected directory platform is authoritative.
+        // For an unknown/mixed directory, keep each ROM's independent extension/ZIP
+        // detection so later per-game fuzzy search can use the correct platform.
+        if (!string.IsNullOrWhiteSpace(directoryPlatformId))
+        {
+            foreach (var game in found)
+                game.PlatformId = directoryPlatformId;
+        }
 
         var candidateGamelistPath = PlatformDefinition.All.Any(platform =>
                 platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
