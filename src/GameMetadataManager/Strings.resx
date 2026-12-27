@@ -1575,6 +1575,11 @@ Content-Type：{1}
   <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>更新主媒体</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>已将媒体更新到主媒体：{0}</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>更新到主媒体失败</value></data>
+    <data name="MediaPreview_DeleteMainMedia" xml:space="preserve"><value>删除此资料媒体</value></data>
+  <data name="MediaPreview_DeleteMainMedia_Title" xml:space="preserve"><value>删除主媒体</value></data>
+  <data name="MediaPreview_DeleteMainMedia_Confirm" xml:space="preserve"><value>确定要删除此媒体文件吗？{0}</value></data>
+  <data name="MediaPreview_DeleteMainMedia_Success" xml:space="preserve"><value>已删除媒体文件：{0}</value></data>
+  <data name="MediaPreview_DeleteMainMedia_Failed" xml:space="preserve"><value>删除主媒体失败</value></data>
   <data name="MediaPreview_UpdateToMainGameInfo" xml:space="preserve"><value>更新到主资料</value></data>
   <data name="MediaPreview_UpdateToMainGameInfo_Title" xml:space="preserve"><value>更新主资料</value></data>
   <data name="MediaPreview_UpdateToMainGameInfo_Success" xml:space="preserve"><value>已将游戏基本资料更新到主列表</value></data>
