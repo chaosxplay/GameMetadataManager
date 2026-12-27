@@ -1499,6 +1499,18 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PendingReview_Search_AnyPlatform" xml:space="preserve"><value>Any platform</value></data>
   <data name="PendingReview_Search_PlatformRequired" xml:space="preserve"><value>Select a platform before searching with this metadata source.</value></data>
   <data name="PendingReview_Search_PlatformUnsupported" xml:space="preserve"><value>The selected platform is not supported by this metadata source.</value></data>
+  <data name="PendingReview_Search_PlatformCannotResolve" xml:space="preserve"><value>The candidate does not identify a GMM platform. Select a platform in the fuzzy-search dialog and try again.</value></data>
+  <data name="UnknownPlatformBatch_Progress" xml:space="preserve"><value>Fuzzy search for each game ({0}/{1}): {2}</value></data>
+  <data name="UnknownPlatformBatch_Report" xml:space="preserve"><value>Per-game fuzzy search completed. Succeeded: {0}; skipped: {1}; failed: {2}; total: {3}. {4}</value></data>
+  <data name="UnknownPlatformBatch_CancelledSuffix" xml:space="preserve"><value>Remaining games were not processed.</value></data>
+  <data name="UnknownPlatformBatch_SavedCount" xml:space="preserve"><value>Saved {0} game entries.</value></data>
+  <data name="UnknownPlatformBatch_Status" xml:space="preserve"><value>Fuzzy search complete: {0} succeeded, {1} skipped, {2} failed</value></data>
+  <data name="UnknownPlatformBatch_Title" xml:space="preserve"><value>Mixed-platform scraping results</value></data>
+  <data name="UnknownPlatformBatch_SavePrompt" xml:space="preserve"><value>{0} games were processed across {1} provider/platform groups. Save each group to its own gamelist?
+{2}</value></data>
+  <data name="UnknownPlatformBatch_SaveTitle" xml:space="preserve"><value>Save mixed-platform gamelists</value></data>
+  <data name="UnknownPlatformBatch_Log_Saved" xml:space="preserve"><value>Saved {0} games to: {1}</value></data>
+  <data name="UnknownPlatformBatch_SaveFailed" xml:space="preserve"><value>Failed to save the {0} / {1} gamelist: {2}</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>Search</value></data>
   <data name="PendingReview_Search_Empty" xml:space="preserve"><value>Enter a search term.</value></data>
   <data name="PendingReview_Status_Searching" xml:space="preserve"><value>Searching {0}…</value></data>
