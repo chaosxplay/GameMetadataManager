@@ -72,9 +72,10 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - `AppPaths`、媒体下载、媒体发现、预览和 Miximage 已统一使用来源目录映射。旧目录和旧类别别名不再兼容。
 - 不考虑 GMM v1.4.0 及以前版本的目录兼容或数据迁移。
 - 其他来源媒体卡片已加入“更新到主媒体”右键操作；`MainMediaUpdateService` 根据主类别映射异步复制文件，校验复制结果，同名替换、不同名补充，并保留来源原文件。无对应类别或需进一步分类的媒体不提供融合操作。
-- Windows Build #1974（run `52056302692`，代码 head `3179719`）通过 773 项自动化测试，0 失败；Line coverage 48.46%，Branch coverage 45.75%；主程序、Windows x64 发布、Launcher、ZIP、SHA-256 和安装包校验全部通过。PR #265 仍为 Draft / Open，未合并。
+- 资料编辑页已增加“更新到主列表”按钮：只更新主 `gamelist.xml` 中完整 ROM 路径精确匹配项的 `<desc>`，保留其他字段，更新前备份 XML；不使用同名文件模糊回退。
+- Windows Build #1984（run `52057042593`）通过 777 项自动化测试，0 失败；Line coverage 48.48%，Branch coverage 45.80%；主程序、Windows x64 发布、Launcher、ZIP、SHA-256 和安装包校验全部通过。PR #265 仍为 Draft / Open，未合并。
 
-**v1.5.0 后续工作：** ScreenScraper 媒体类型与代表性游戏资源的在线核验；媒体展示区主媒体标题；“更新到主列表”简介写入；ROM 列表主资料缺失提示。
+**v1.5.0 后续工作：** ROM 列表主资料缺失提示；ScreenScraper 媒体类型与代表性游戏资源的在线核验。
 
 ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统条目中，`.png` 仅由 PICO-8 和 TIC-80 作为卡带格式使用；JPG/JPEG、GIF、BMP、WebP 等常见图片扩展名不属于 ROM。跨平台扫描已从全局扩展名集合排除 `.png`，仅在明确选择或识别到 PICO-8/TIC-80 平台目录时接纳，并保留 `images/` 等媒体目录排除规则；新增 ARRM 常见默认媒体目录 `downloaded_images`（不区分大小写）排除。ARRM 允许自定义媒体目录名称，因此不把任意子目录一律当作媒体目录。
 
