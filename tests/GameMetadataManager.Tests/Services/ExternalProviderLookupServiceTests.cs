@@ -52,7 +52,7 @@ public sealed class ExternalProviderLookupServiceTests
         await Assert.ThrowsAsync<NotSupportedException>(() => service.LookupAsync(
             "Unknown Provider", "fc", "Example Game", new GameMetadata { Name = "Example Game" },
             new AppSettings(), null, null, null, null, null, null,
-            mediaHttp, false, null, false,
+            mediaHttp, false, null, false, null,
             (_, _, _, _, _) => null, _ => { }, CancellationToken.None));
     }
 
