@@ -176,11 +176,7 @@ public sealed class GamelistXmlStoreTests
             new GameMetadata { RomPath = firstRom, FileName = "GameA.zip", Name = "Old A" },
             new GameMetadata
             {
-                RomPath = secondRom, FileName = "GameB.zip", Name = "Keep B",
-                Media = new Dictionary<string, string>
-                {
-                    ["image"] = Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "covers", "KeepB.png")
-                }
+                RomPath = secondRom, FileName = "GameB.zip", Name = "Keep B"
             }
         ], romRootPath: romRoot);
 
@@ -189,11 +185,7 @@ public sealed class GamelistXmlStoreTests
             new GameMetadata
             {
                 RomPath = firstRom, FileName = "GameA.zip", Name = "Updated A",
-                Description = "New description", Developer = "New developer",
-                Media = new Dictionary<string, string>
-                {
-                    ["image"] = Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "covers", "UpdatedA.png")
-                }
+                Description = "New description", Developer = "New developer"
             },
             new GameMetadata
             {
@@ -209,11 +201,11 @@ public sealed class GamelistXmlStoreTests
         var keptB = loaded.Single(game => game.FileName == "GameB.zip");
         Assert.Equal("Updated A", updatedA.Name);
         Assert.Equal("New description", updatedA.Description);
-        Assert.Equal(Path.GetFullPath(Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "covers", "UpdatedA.png")),
-            Path.GetFullPath(updatedA.Media["image"]));
+        // Provider gamelists are intentionally metadata-only; media is stored in
+        // provider-specific folders and legacy media XML tags are not re-exported.
+        Assert.Empty(updatedA.Media);
+        Assert.Empty(keptB.Media);
         Assert.Equal("Keep B", keptB.Name);
-        Assert.Equal(Path.GetFullPath(Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "covers", "KeepB.png")),
-            Path.GetFullPath(keptB.Media["image"]));
         Assert.Equal("Added C", loaded.Single(game => game.FileName == "GameC.zip").Name);
         Assert.Equal("Added description", loaded.Single(game => game.FileName == "GameC.zip").Description);
     }
