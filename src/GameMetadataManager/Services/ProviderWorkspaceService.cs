@@ -4,9 +4,10 @@ using GameMetadataManager.Domain;
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Prepares a provider-specific gamelist workspace by resetting the in-memory
-/// game metadata and importing that provider's existing list when present.
-/// UI refresh and active-path presentation remain the responsibility of MainForm.
+/// Prepares a provider-specific gamelist workspace for the supplied game set by
+/// resetting its metadata and importing that provider's existing list when present.
+/// Normal scraping supplies the full platform set; mixed-platform fuzzy scraping
+/// supplies one game and may override its storage-folder namespace.
 /// </summary>
 public sealed class ProviderWorkspaceService
 {
