@@ -291,7 +291,7 @@ public sealed class GamelistXmlStore
                 Encoding = new System.Text.UTF8Encoding(false)
             };
             await using (var writer = XmlWriter.Create(temporaryPath, writerSettings))
-                mainDocument.Save(writer, SaveOptions.None);
+                mainDocument.Save(writer);
 
             await BackupExistingGamelistAsync(mainXmlPath, token);
             File.Move(temporaryPath, mainXmlPath, overwrite: true);
