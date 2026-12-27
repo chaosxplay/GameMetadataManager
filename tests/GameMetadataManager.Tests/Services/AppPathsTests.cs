@@ -25,11 +25,11 @@ public sealed class AppPathsTests
     [InlineData("image", "covers")]
     [InlineData("box3d", "3dboxes")]
     [InlineData("physicalmedia", "physicalmedia")]
-    [InlineData("steamgrid", "Extras/steamgrid")]
-    [InlineData("wheel-carbon", "Extras/wheel-carbon")]
-    [InlineData("wheel-steel", "Extras/wheel-steel")]
-    [InlineData("support-texture", "Extras/support-texture")]
-    [InlineData("bezel-16-9", "Extras/bezel")]
+    [InlineData("steamgrid", "Extras/ScreenScraper/steamgrid")]
+    [InlineData("wheel-carbon", "Extras/ScreenScraper/wheel-carbon")]
+    [InlineData("wheel-steel", "Extras/ScreenScraper/wheel-steel")]
+    [InlineData("support-texture", "Extras/ScreenScraper/support-texture")]
+    [InlineData("bezel-16-9", "Extras/ScreenScraper/bezel")]
     [InlineData("miximage", "miximages")]
     [InlineData("screenshot", "screenshots")]
     [InlineData("titlescreen", "titlescreens")]
@@ -50,7 +50,7 @@ public sealed class AppPathsTests
     [InlineData("TheGamesDB", "marquee", "marquees")]
     [InlineData("TheGamesDB", "banner", "banners")]
     [InlineData("LaunchBox", "box3d", "3dboxes")]
-    [InlineData("LaunchBox", "physicalmedia", "physicalmedia")]
+    [InlineData("LaunchBox", "Extras/LaunchBox/physicalmedia", "physicalmedia")]
     [InlineData("LaunchBox", "screenshot", "screenshots")]
     [InlineData("LaunchBox", "titlescreen", "titlescreens")]
     [InlineData("LaunchBox", "wheel", "logos")]
@@ -69,7 +69,7 @@ public sealed class AppPathsTests
         var actual = AppPaths.GetMediaDirectory("arcade", provider, key, "cps1");
 
         Assert.EndsWith(
-            Path.Combine("GameData", "arcade", provider, expectedFolder, "cps1"),
+            Path.Combine("GameData", "arcade", expectedFolder, "cps1"),
             actual);
     }
 
