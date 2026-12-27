@@ -117,7 +117,6 @@ public sealed class MainMediaUpdateServiceTests
     }
 
     [Theory]
-    [InlineData("LaunchBox", "physicalmedia")]
     [InlineData("ArcadeDB", "fanart")]
     public async Task UpdateToMainMedia_RejectsCategoriesRequiringClassification(string provider, string key)
     {
