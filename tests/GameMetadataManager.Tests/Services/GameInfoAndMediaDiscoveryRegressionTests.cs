@@ -109,9 +109,9 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
-            var screenScraperNested = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "image, "cps1");
-            var launchBoxNested = AppPaths.GetMediaDirectory(platform, "LaunchBox", "image, "cps1");
-            var screenScraperRoot = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "image);
+            var screenScraperNested = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "image", "cps1");
+            var launchBoxNested = AppPaths.GetMediaDirectory(platform, "LaunchBox", "image", "cps1");
+            var screenScraperRoot = AppPaths.GetMediaDirectory(platform, "ScreenScraper", "image");
             Directory.CreateDirectory(screenScraperNested);
             Directory.CreateDirectory(launchBoxNested);
             Directory.CreateDirectory(screenScraperRoot);
