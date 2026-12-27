@@ -87,6 +87,13 @@ public sealed partial class MainForm
 
     private string GetGameDataFolderNameForGame(GameMetadata game)
     {
+        var directoryPlatformId = PlatformResolutionService.ResolvePlatformId(
+            _platformBox.Text, UiText.Normalize(UiText.Get("Legacy_0533"))) ??
+            _directoryScrapePlatformId;
+        if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
+            return GetGameDataFolderName(directoryPlatformId);
+
         var gameFolder = Path.GetDirectoryName(game.RomPath);
         if (string.IsNullOrWhiteSpace(gameFolder))
             gameFolder = _romRootFolder;
