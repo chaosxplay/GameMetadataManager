@@ -85,6 +85,13 @@ public sealed partial class MainForm
             : "ScreenScraper";
     }
 
+    private bool IsDirectoryPlatformUnknown()
+    {
+        var selectedPlatform = PlatformResolutionService.ResolvePlatformId(
+            _platformBox.Text, UiText.Normalize(UiText.Get("Legacy_0533")));
+        return string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && selectedPlatform is null;
+    }
+
     private bool EnsureScrapePlatformSelected(IEnumerable<GameMetadata> games)
     {
         if (games.All(game => !string.IsNullOrWhiteSpace(GetScrapePlatformId(game)))) return true;
