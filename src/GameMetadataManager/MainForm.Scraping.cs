@@ -437,6 +437,8 @@ public sealed partial class MainForm
             cancelled ? UiText.Get("UnknownPlatformBatch_CancelledSuffix") : "");
         if (savedCount > 0)
             report += Environment.NewLine + UiText.Format("UnknownPlatformBatch_SavedCount", savedCount);
+        else if (successfulGames.Count > 0)
+            report += Environment.NewLine + UiText.Get("UnknownPlatformBatch_NotSavedSuffix");
         if (failures.Count > 0)
             report += Environment.NewLine + Environment.NewLine +
                 UiText.Get("BatchScrape_Report_Details") + Environment.NewLine +
