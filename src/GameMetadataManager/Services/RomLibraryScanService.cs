@@ -22,9 +22,9 @@ public sealed class RomLibraryScanService
 
     public Task<IReadOnlySet<string>> GetMainMetadataMissingRomPathsAsync(
         IEnumerable<GameMetadata> games, string platformId, string romRootFolder,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default, string? gameDataFolderNameOverride = null) =>
         _mainMetadataCoverageService.GetMissingRomPathsAsync(
-            games, platformId, romRootFolder, cancellationToken);
+            games, platformId, romRootFolder, cancellationToken, gameDataFolderNameOverride);
 
     public async Task<RomLibraryScanResult> ScanAsync(
         string folder,
@@ -40,54 +40,31 @@ public sealed class RomLibraryScanService
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
 
         var isArcadeRomFolder = PlatformResolutionService.TryGetArcadeRomFolderName(folder, out _);
-        var requestedPlatformId = isArcadeRomFolder
-            ? "arcade"
-            : PlatformResolutionService.ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
-        var folderPlatformId = PlatformResolutionService.InferPlatformIdFromFolderName(folder);
-
-        // Scan all supported extensions first. Per-ROM platform detection remains intact.
-        // PNG is a valid PICO-8/TIC-80 cartridge format, but must not be treated as a global
-        // ROM extension because ordinary platforms also store artwork in PNG files.
-        var pngCartridgePlatformId = RomScanner.IsPngCartridgePlatform(requestedPlatformId)
-            ? requestedPlatformId
-            : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(folderPlatformId)
-                ? folderPlatformId
-                : requestedPlatformId is null && RomScanner.IsPngCartridgePlatform(previousDirectoryPlatformId)
-                    ? previousDirectoryPlatformId
-                    : null;
-        var found = (await _scanner.ScanAsync(
-            folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
-
-        // A manually selected directory platform must also be assigned to ambiguous
-        // extensions (for example .bin/.iso/.zip) so platform-specific name tables work.
-        if (!string.IsNullOrWhiteSpace(requestedPlatformId))
-        {
-            foreach (var game in found)
-                if (string.IsNullOrWhiteSpace(game.PlatformId) ||
-                    game.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase))
-                    game.PlatformId = requestedPlatformId;
-        }
-
-        if (isArcadeRomFolder)
-        {
-            // The folder determines the collection type. Do not let .zip-based
-            // per-ROM detection split Neo Geo or CPS titles into separate systems.
-            foreach (var game in found)
-                game.PlatformId = "arcade";
-        }
-
-        var detectedPlatform = found
-            .Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) && game.PlatformId != "unknown")
-            .GroupBy(game => game.PlatformId, StringComparer.OrdinalIgnoreCase)
-            .OrderByDescending(group => group.Count())
-            .FirstOrDefault()?.Key;
+        var selectedPlatformId = PlatformResolutionService.ResolvePlatformId(
+            selectedPlatformValue, unrecognizedPlatformLabel);
         var previouslySelectedPlatform = PlatformDefinition.All.Any(platform =>
             platform.Id.Equals(previousDirectoryPlatformId, StringComparison.OrdinalIgnoreCase))
             ? previousDirectoryPlatformId
             : null;
-        var directoryPlatformId = isArcadeRomFolder
-            ? "arcade"
-            : requestedPlatformId ?? folderPlatformId ?? detectedPlatform ?? previouslySelectedPlatform ?? "";
+        var folderPlatformId = PlatformResolutionService.InferPlatformIdFromFolderName(folder);
+        var directoryPlatformId = selectedPlatformId ?? previouslySelectedPlatform ??
+            (isArcadeRomFolder ? "arcade" : folderPlatformId) ?? "";
+
+        // Per-ROM extension/ZIP guesses never determine the directory platform.
+        // PNG is a valid PICO-8/TIC-80 cartridge format, but must not be treated as a
+        // global ROM extension because ordinary platforms also store artwork in PNG files.
+        var pngCartridgePlatformId = RomScanner.IsPngCartridgePlatform(selectedPlatformId)
+            ? selectedPlatformId
+            : selectedPlatformId is null && RomScanner.IsPngCartridgePlatform(previouslySelectedPlatform)
+                ? previouslySelectedPlatform
+                : selectedPlatformId is null && RomScanner.IsPngCartridgePlatform(folderPlatformId)
+                    ? folderPlatformId
+                    : null;
+        var found = (await _scanner.ScanAsync(
+            folder, null, progress, cancellationToken, pngCartridgePlatformId)).ToList();
+
+        foreach (var game in found)
+            game.PlatformId = directoryPlatformId;
 
         var candidateGamelistPath = PlatformDefinition.All.Any(platform =>
                 platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
@@ -110,8 +87,10 @@ public sealed class RomLibraryScanService
                 token: cancellationToken);
         }
 
-        var mainMetadataMissingRomPaths = await _mainMetadataCoverageService.GetMissingRomPathsAsync(
-            found, directoryPlatformId, romRootFolder, cancellationToken);
+        var mainMetadataMissingRomPaths = string.IsNullOrWhiteSpace(directoryPlatformId)
+            ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            : await _mainMetadataCoverageService.GetMissingRomPathsAsync(
+                found, directoryPlatformId, romRootFolder, cancellationToken);
 
         return new RomLibraryScanResult(
             found, directoryPlatformId,

@@ -156,6 +156,107 @@ public sealed class GamelistXmlStoreTests
     }
 
     [Fact]
+    public async Task UpsertGamesAsync_UpdatesSelectedRomAndPreservesOtherEntries()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var firstRom = Path.Combine(romRoot, "fc", "GameA.zip");
+        var secondRom = Path.Combine(romRoot, "gba", "GameB.zip");
+        var thirdRom = Path.Combine(romRoot, "fc", "GameC.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(firstRom)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(secondRom)!);
+        await File.WriteAllBytesAsync(firstRom, [1]);
+        await File.WriteAllBytesAsync(secondRom, [2]);
+        await File.WriteAllBytesAsync(thirdRom, [3]);
+
+        var xmlPath = Path.Combine(temp.Path, "GameData", "fc", "ScreenScraper", "gamelist.xml");
+        var store = new GamelistXmlStore();
+        await store.ExportAsync(xmlPath,
+        [
+            new GameMetadata { RomPath = firstRom, FileName = "GameA.zip", Name = "Old A" },
+            new GameMetadata
+            {
+                RomPath = secondRom, FileName = "GameB.zip", Name = "Keep B"
+            }
+        ], romRootPath: romRoot);
+
+        var count = await store.UpsertGamesAsync(xmlPath,
+        [
+            new GameMetadata
+            {
+                RomPath = firstRom, FileName = "GameA.zip", Name = "Updated A",
+                Description = "New description", Developer = "New developer"
+            },
+            new GameMetadata
+            {
+                RomPath = thirdRom, FileName = "GameC.zip", Name = "Added C",
+                Description = "Added description"
+            }
+        ], romRootPath: romRoot);
+
+        Assert.Equal(2, count);
+        var loaded = await store.LoadAsync(xmlPath, romRootPath: romRoot);
+        Assert.Equal(3, loaded.Count);
+        var updatedA = loaded.Single(game => game.FileName == "GameA.zip");
+        var keptB = loaded.Single(game => game.FileName == "GameB.zip");
+        Assert.Equal("Updated A", updatedA.Name);
+        Assert.Equal("New description", updatedA.Description);
+        // Provider gamelists are intentionally metadata-only; media is stored in
+        // provider-specific folders and legacy media XML tags are not re-exported.
+        Assert.Empty(updatedA.Media);
+        Assert.Empty(keptB.Media);
+        Assert.Equal("Keep B", keptB.Name);
+        Assert.Equal("Added C", loaded.Single(game => game.FileName == "GameC.zip").Name);
+        Assert.Equal("Added description", loaded.Single(game => game.FileName == "GameC.zip").Description);
+    }
+
+    [Fact]
+    public async Task UpsertGamesAsync_RejectsDuplicateExistingRomPathsWithoutChangingFile()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        Directory.CreateDirectory(romRoot);
+        var romPath = Path.Combine(romRoot, "Game.zip");
+        await File.WriteAllBytesAsync(romPath, [1]);
+        var xmlPath = Path.Combine(temp.Path, "GameData", "fc", "gamelist.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(xmlPath)!);
+        const string original = """
+            <gameList>
+              <game><path>./Game.zip</path><name>First</name></game>
+              <game><path>./Game.zip</path><name>Duplicate</name></game>
+            </gameList>
+            """;
+        await File.WriteAllTextAsync(xmlPath, original);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            new GamelistXmlStore().UpsertGamesAsync(xmlPath,
+                [new GameMetadata { RomPath = romPath, FileName = "Game.zip", Name = "Updated" }],
+                romRootPath: romRoot));
+
+        Assert.Equal(original, await File.ReadAllTextAsync(xmlPath));
+    }
+
+    [Fact]
+    public async Task UpsertGamesAsync_RejectsDuplicateUpdates()
+    {
+        using var temp = new TemporaryDirectory();
+        var romPath = Path.Combine(temp.Path, "Game.zip");
+        await File.WriteAllBytesAsync(romPath, [1]);
+        var store = new GamelistXmlStore();
+        var xmlPath = Path.Combine(temp.Path, "GameData", "fc", "gamelist.xml");
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.UpsertGamesAsync(
+            xmlPath,
+            [
+                new GameMetadata { RomPath = romPath, FileName = "Game.zip", Name = "First" },
+                new GameMetadata { RomPath = romPath, FileName = "Game.zip", Name = "Second" }
+            ],
+            romRootPath: temp.Path));
+
+        Assert.False(File.Exists(xmlPath));
+    }
+
+    [Fact]
     public async Task UpdateGameInfoFromProviderAsync_CopiesNonEmptyBasicFieldsToMainListOnly()
     {
         using var temp = new TemporaryDirectory();

@@ -172,6 +172,7 @@ Content-Type：{1}
   <data name="ScreenScraper_ResponsePreview_Empty" xml:space="preserve"><value>（沒有可顯示的內容）</value></data>
   <data name="Runtime_FolderNotSelected" xml:space="preserve"><value>尚未選擇 ROM 目錄</value></data>
   <data name="Runtime_PlatformUndetermined" xml:space="preserve"><value>未能確定</value></data>
+  <data name="Runtime_UnknownPlatformFuzzyOnly" xml:space="preserve"><value>未識別遊戲平台：一般自動刮削已停用。點選「刮削所選遊戲」後，將逐一使用模糊搜尋處理。</value></data>
   <data name="Runtime_CurrentWorkingList" xml:space="preserve"><value>目前工作清單為：</value></data>
   <data name="Runtime_ConfirmSaveBeforeSwitch" xml:space="preserve"><value>是否先儲存目前清單？</value></data>
   <data name="Runtime_SwitchMetadataSourcePrompt" xml:space="preserve"><value>目前工作清單為：&#xD;&#xA;{0}&#xD;&#xA;&#xD;&#xA;即將切換至 {1} 獨立資料清單：&#xD;&#xA;{2}&#xD;&#xA;&#xD;&#xA;是否先儲存目前清單？</value></data>
@@ -1501,6 +1502,21 @@ Content-Type：{1}
   <data name="PendingReview_Search_AnyPlatform" xml:space="preserve"><value>不限制平台</value></data>
   <data name="PendingReview_Search_PlatformRequired" xml:space="preserve"><value>目前資料來源需要選擇遊戲平台後才能搜尋。</value></data>
   <data name="PendingReview_Search_PlatformUnsupported" xml:space="preserve"><value>目前資料來源不支援所選遊戲平台。</value></data>
+  <data name="PendingReview_Search_PlatformClassificationOnly" xml:space="preserve"><value>此資料來源不支援依遊戲平台篩選；所選平台僅用於確認並儲存遊戲所屬平台。</value></data>
+  <data name="PendingReview_Search_PlatformCannotResolve" xml:space="preserve"><value>無法從候選資料判斷遊戲平台。請在模糊搜尋視窗選擇遊戲平台後重試。</value></data>
+  <data name="UnknownPlatformBatch_Progress" xml:space="preserve"><value>逐一遊戲模糊搜尋（{0}/{1}）：{2}</value></data>
+  <data name="UnknownPlatformBatch_Report" xml:space="preserve"><value>逐一遊戲模糊搜尋完成。成功 {0}，略過 {1}，失敗 {2}，總計 {3}。{4}</value></data>
+  <data name="UnknownPlatformBatch_CancelledSuffix" xml:space="preserve"><value>已停止處理後續遊戲。</value></data>
+  <data name="UnknownPlatformBatch_SavedCount" xml:space="preserve"><value>已儲存 {0} 個遊戲項目。</value></data>
+  <data name="UnknownPlatformBatch_NotSavedSuffix" xml:space="preserve"><value>上述資料尚未寫入 gamelist.xml。</value></data>
+  <data name="UnknownPlatformBatch_Status" xml:space="preserve"><value>模糊搜尋完成：成功 {0}，略過 {1}，失敗 {2}</value></data>
+  <data name="UnknownPlatformBatch_Title" xml:space="preserve"><value>混合平台刮削結果</value></data>
+  <data name="UnknownPlatformBatch_NoPlatformData" xml:space="preserve"><value>目前沒有已確定遊戲平台的有效資料，無法儲存至平台資料列表。</value></data>
+  <data name="UnknownPlatformBatch_SavePrompt" xml:space="preserve"><value>已處理 {0} 個遊戲，涉及 {1} 個資料來源／平台組合。是否分別儲存至以下資料列表？
+{2}</value></data>
+  <data name="UnknownPlatformBatch_SaveTitle" xml:space="preserve"><value>儲存模糊搜尋資料列表</value></data>
+  <data name="UnknownPlatformBatch_Log_Saved" xml:space="preserve"><value>已儲存 {0} 個遊戲至：{1}</value></data>
+  <data name="UnknownPlatformBatch_SaveFailed" xml:space="preserve"><value>儲存 {0} / {1} 的資料列表失敗：{2}</value></data>
   <data name="PendingReview_Search_Button" xml:space="preserve"><value>搜尋</value></data>
   <data name="PendingReview_Search_Empty" xml:space="preserve"><value>請輸入搜尋關鍵字。</value></data>
   <data name="PendingReview_Status_Searching" xml:space="preserve"><value>正在搜尋 {0}…</value></data>

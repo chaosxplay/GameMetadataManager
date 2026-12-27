@@ -77,13 +77,23 @@ public sealed class PlatformResolutionServiceTests
     }
 
     [Fact]
-    public void GetScrapePlatformId_UsesUnifiedArcadeIdForArcadeSubfolders()
+    public void GetScrapePlatformId_UsesUnifiedArcadeIdForArcadeSubfoldersWhenNoManualSelection()
+    {
+        var game = new GameMetadata { PlatformId = "" };
+        var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "cps1");
+
+        Assert.Equal("arcade", PlatformResolutionService.GetScrapePlatformId(
+            game, folder, "Unknown", "arcade", "Unknown"));
+    }
+
+    [Fact]
+    public void GetScrapePlatformId_ManualSelectionOverridesArcadeFolder()
     {
         var game = new GameMetadata { PlatformId = "fc" };
         var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "cps1");
 
-        Assert.Equal("arcade", PlatformResolutionService.GetScrapePlatformId(
-            game, folder, "fc", "fc", "Unknown"));
+        Assert.Equal("fc", PlatformResolutionService.GetScrapePlatformId(
+            game, folder, "FC", "fc", "Unknown"));
     }
 
     [Fact]
@@ -97,13 +107,35 @@ public sealed class PlatformResolutionServiceTests
     }
 
     [Fact]
+    public void GetScrapePlatformId_PreservesPerGamePlatformAfterFuzzySelection()
+    {
+        var game = new GameMetadata { PlatformId = "sfc" };
+        var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "roms");
+
+        Assert.Equal("sfc", PlatformResolutionService.GetScrapePlatformId(
+            game, folder, "FC", "fc", "Unknown"));
+    }
+
+    [Fact]
+    public void GetScrapePlatformId_UsesPerGamePlatformInUnknownDirectory()
+    {
+        var game = new GameMetadata { PlatformId = "gba" };
+        var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "roms");
+
+        Assert.Equal("gba", PlatformResolutionService.GetScrapePlatformId(
+            game, folder, "Unknown", "", "Unknown"));
+    }
+
+    [Fact]
     public void GetScrapePlatformId_FallsBackToDirectoryThenGamePlatform()
     {
-        var game = new GameMetadata { PlatformId = "ps" };
+        var game = new GameMetadata { PlatformId = "" };
         var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "roms");
 
         Assert.Equal("sfc", PlatformResolutionService.GetScrapePlatformId(
             game, folder, "Unknown", "sfc", "Unknown"));
+
+        game.PlatformId = "ps";
         Assert.Equal("ps", PlatformResolutionService.GetScrapePlatformId(
             game, folder, "Unknown", "", "Unknown"));
     }
@@ -136,6 +168,67 @@ public sealed class PlatformResolutionServiceTests
             PlatformResolutionService.GetGameDataFolderName("fc", "roms", ""));
     }
 
+    [Fact]
+    public void GetGameDataFolderName_ManualNonArcadePlatformOverridesArcadeFolder()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "cps1");
+
+        Assert.Equal("fc",
+            PlatformResolutionService.GetGameDataFolderName("arcade", folder, "fc"));
+    }
+
+    [Fact]
+    public void GetGameMediaRelativeDirectory_StripsStorageFolderFromMixedRootPaths()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "cps1", "Game.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", PlatformId = "arcade" };
+
+        Assert.Equal("", PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, romRoot, "cps1"));
+    }
+
+    [Fact]
+    public void GetGameMediaRelativeDirectory_PreservesSubfoldersBelowStorageNamespace()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "fc", "genre", "Game.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", PlatformId = "fc" };
+
+        Assert.Equal("genre", PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, romRoot, "fc"));
+    }
+
+    [Fact]
+    public void GetGameMediaRelativeDirectory_KeepsArcadeSubfolderWhenDataNamespaceIsArcade()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms", "arcade");
+        var romPath = Path.Combine(romRoot, "cps1", "Game.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", PlatformId = "arcade" };
+
+        Assert.Equal("cps1", PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, romRoot, "arcade"));
+    }
+
+    [Fact]
+    public void GetGameMediaRelativeDirectory_StripsNestedArcadeNamespaceFromParentRoot()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Path.Combine(temp.Path, "roms");
+        var romPath = Path.Combine(romRoot, "arcade", "cps1", "Game.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(romPath)!);
+        var game = new GameMetadata { RomPath = romPath, FileName = "Game.zip", PlatformId = "arcade" };
+
+        Assert.Equal("", PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, romRoot, "cps1"));
+    }
+
     [Theory]
     [InlineData("arcade", "PlatformCategory_Arcade")]
     [InlineData("fc", "PlatformCategory_Nintendo")]
@@ -148,4 +241,19 @@ public sealed class PlatformResolutionServiceTests
     {
         Assert.Equal(expected, PlatformResolutionService.GetPlatformCategoryKey(platformId));
     }
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "gmm-platform-resolution-tests",
+            Guid.NewGuid().ToString("N"));
+
+        public TemporaryDirectory() => Directory.CreateDirectory(Path);
+
+        public void Dispose()
+        {
+            if (Directory.Exists(Path))
+                Directory.Delete(Path, recursive: true);
+        }
+    }
+
 }

@@ -1242,3 +1242,32 @@ The `Windows Build` GitHub Actions workflow runs on pushes to `main`, pull reque
 ## ScreenScraper live media validation
 
 The live catalogue and representative-asset check is intentionally separate from the offline Windows Build workflow. See [ScreenScraper Live Media Validation](SCREENSCRAPER-LIVE-VALIDATION.md) for the manual workflow, required developer secrets, sample game, approved 14-type mapping, and downloadable validation artifact.
+
+
+## 未知平台目录与逐游戏模糊搜索 / Unknown-platform directories and per-game fuzzy search
+
+### 简体中文
+
+- 目录平台只能来自显式平台选择、已识别的目录名称或当前目录对应的已保存手动选择；不得使用单个 ROM 的扩展名、ZIP 内容或文件名猜测结果，将未知/混合目录整体提升为某个平台。
+- 未识别平台且用户未手动选择时，扫描不弹出阻塞式平台确认窗口；状态栏和日志说明该目录进入“仅模糊搜索”模式。此目录中的每个游戏都必须通过独立模糊搜索处理，禁止正常自动刮削。
+- 用户多选游戏执行“刮削所选游戏”时，按游戏逐个打开模糊搜索；当前游戏完成、跳过、无结果或失败后继续下一个。取消当前游戏不影响其他游戏；全局取消才终止剩余队列。
+- 每个游戏独立选择资料源、游戏平台、关键词和候选。默认资料源为当前资料源；若当前资料源不支持模糊搜索，则使用第一个可用的模糊搜索来源。切换资料源时平台选择重置为空，并重新应用该来源的平台要求。
+- ArcadeDB 与 LaunchBox 的候选查询必须选择平台；ScreenScraper、TheGamesDB 允许不带平台搜索，IGDB 和 MobyGames 在后续启用并验证后也遵循可选平台规则。Steam、GOG 和 SteamGridDB 不提供平台搜索筛选，若选择平台，仅用于确认和保存游戏的平台归属，界面会明确提示。
+- UI 只使用 GMM 统一平台 ID；ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 等来源的平台 ID 必须在各自客户端内部映射。来源切换时不得复用另一个来源的 ID。来源支持平台筛选时，所选 GMM 平台转换为该来源的 ID；空平台搜索必须省略平台参数。
+- 候选确认后优先按来源游戏 ID 获取详情，不再重新执行关键词搜索。未知目录必须在获得有效 GMM 平台归属后才能保存。
+- 模糊搜索采用单游戏来源工作区，不清空其他游戏的资料。结果按“资料源 + GMM 平台 + 本地 GameData 存储目录”分组，写入各来源独立的 \`gamelist.xml\`。保存使用 ROM 完整路径键进行 Upsert：更新目标游戏、保留其他条目、拒绝重复 ROM 路径；不复制其他来源资料或媒体。
+- Arcade ROM 仍以统一 \`arcade\` 平台参与来源查询；若未知目录中的 ROM 位于 \`cps1\`、\`mame\`、\`fbneo\` 等识别子目录，则按该 ROM 的实际存储目录写入对应 \`GameData/<folder>/\`。媒体、预览、删除、融合和 Miximage 使用同一套每游戏目录解析，并相对该存储目录保留剩余 ROM 子目录。
+- 已识别平台目录或用户手动选择平台的目录继续使用现有不中断正常刮削流程。该机制不是旧的两阶段刮削，不建立后台待处理队列。
+
+### English
+
+- A directory platform may come only from an explicit platform selection, a recognized directory name, or a persisted manual selection for the restored directory. Per-ROM extension, ZIP-content, or filename guesses must never promote an unknown/mixed directory to one platform.
+- Scanning an unresolved directory is non-blocking: no platform-confirmation modal is shown. The status and log explain that the directory is in fuzzy-search-only mode. Every game in that directory must use an independent fuzzy search; normal automatic scraping is disabled until a platform is explicitly selected.
+- When multiple games are selected, fuzzy search is opened sequentially for each game. Completion, skip, no result, or failure advances to the next game. Cancelling one game's dialog does not cancel the remaining queue; the global cancel action does.
+- Each game independently selects its provider, GMM platform, search term, and candidate. The current provider is the default; if it does not support fuzzy search, the first available fuzzy-search provider is selected. Switching providers resets the platform selection to empty and reapplies that provider's platform requirements.
+- ArcadeDB and LaunchBox require a platform for candidate search. ScreenScraper and TheGamesDB allow searches without one; IGDB and MobyGames follow the optional-platform policy when they are enabled and verified. Steam, GOG, and SteamGridDB do not expose platform filtering; a selected platform is used only to classify and save the game, and the UI explains this limitation.
+- The UI stores only canonical GMM platform IDs. Provider-specific IDs are resolved inside each provider client; IDs must never be reused across providers. When a provider supports platform filtering, the selected GMM platform is mapped to that provider's ID. An empty platform search omits the platform parameter.
+- After a candidate is confirmed, details are fetched by the provider's stable game ID rather than repeating keyword search. Unknown-directory results require a valid GMM platform assignment before they can be saved.
+- Fuzzy search uses a single-game provider workspace and never clears other games' metadata. Results are grouped by provider, canonical GMM platform, and local GameData storage folder, then written to provider-isolated \`gamelist.xml\` files. Saving uses full ROM paths as Upsert keys: update the target game, preserve unrelated entries, and reject duplicate ROM paths. No metadata or media is copied between providers.
+- Arcade ROMs continue to query providers as the unified \`arcade\` platform. If ROMs in an unknown directory reside in recognized subfolders such as \`cps1\`, \`mame\`, or \`fbneo\`, each game is stored under the matching \`GameData/<folder>/\` namespace. Media discovery, download, preview, deletion, fusion, and Miximage generation share the same per-game folder resolver and preserve only the remaining ROM subdirectory below that namespace.
+- Recognized-platform directories and directories with an explicit manual platform selection retain the existing uninterrupted normal-scraping flow. This is not the deprecated two-stage scraping proposal and does not create a background pending-review queue.

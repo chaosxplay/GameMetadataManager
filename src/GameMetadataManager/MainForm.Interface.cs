@@ -835,6 +835,11 @@ public sealed partial class MainForm
         {
             UpdateMiximageButtonAvailability();
             if (_isSwitchingScrapeProvider) return;
+            if (IsDirectoryPlatformUnknown())
+            {
+                SetCurrentGamelistPath("");
+                return;
+            }
             if (string.IsNullOrWhiteSpace(_currentFolder) || _games.Count == 0 ||
                 !PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
             {

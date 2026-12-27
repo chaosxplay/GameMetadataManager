@@ -298,6 +298,13 @@ public sealed partial class MainForm
     private async Task SaveLocalizationGamelistAsync()
     {
         if (_games.Count == 0) return;
+        if (IsDirectoryPlatformUnknown() && string.IsNullOrWhiteSpace(_currentGamelistPath))
+        {
+            ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
+                UiText.Get("UnknownPlatformBatch_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
 
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
@@ -320,7 +327,26 @@ public sealed partial class MainForm
             SetCurrentGamelistPath(dialog.FileName);
         }
 
-        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
+        IReadOnlyList<GameMetadata> gamesToSave = _games;
+        if (IsProviderGamelistPath(_currentGamelistPath))
+        {
+            var provider = GetActiveMetadataProvider();
+            gamesToSave = _games.Where(game =>
+                (string.IsNullOrWhiteSpace(game.Source) ||
+                 game.Source.Equals(provider, StringComparison.OrdinalIgnoreCase)) &&
+                PathEquals(
+                    AppPaths.GetGamelistPath(GetGameDataFolderNameForGame(game), provider),
+                    _currentGamelistPath)).ToArray();
+        }
+        else if (IsDirectoryPlatformUnknown())
+        {
+            ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
+                UiText.Get("UnknownPlatformBatch_Title"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        if (IsProviderGamelistPath(_currentGamelistPath) && !gamesToSave.Any(game => game.HasProviderMetadata))
         {
             ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
                 UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -332,20 +358,20 @@ public sealed partial class MainForm
             if (File.Exists(_currentGamelistPath))
             {
                 var unmatchedRomPaths = new List<string>();
-                var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, _games,
+                var updated = await _xmlStore.UpdateLocalizationAsync(_currentGamelistPath, gamesToSave,
                     romRootPath: _romRootFolder, unmatchedRomPaths: unmatchedRomPaths);
                 Log(UiText.Format("MainForm_Message_024", updated));
                 LogUnmatchedGamelistRomPaths("localization save", unmatchedRomPaths);
             }
             else
             {
-                await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
+                await _xmlStore.ExportAsync(_currentGamelistPath, gamesToSave, romRootPath: _romRootFolder);
                 Log(UiText.Get("Legacy_0391"));
             }
             SetCurrentGamelistPath(_currentGamelistPath);
             RefreshGameRows();
-            _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
-            Log(UiText.Format("MainForm_Message_026", _currentGamelistPath, _games.Count));
+            _statusLabel.Text = UiText.Format("MainForm_Message_025", gamesToSave.Count);
+            Log(UiText.Format("MainForm_Message_026", _currentGamelistPath, gamesToSave.Count));
             ShowMessage(this, UiText.Format("MainForm_Message_027", _currentGamelistPath),
                 UiText.Get("Legacy_0582"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }

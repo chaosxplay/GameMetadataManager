@@ -4,9 +4,10 @@ using GameMetadataManager.Domain;
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Prepares a provider-specific gamelist workspace by resetting the in-memory
-/// game metadata and importing that provider's existing list when present.
-/// UI refresh and active-path presentation remain the responsibility of MainForm.
+/// Prepares a provider-specific gamelist workspace for the supplied game set by
+/// resetting its metadata and importing that provider's existing list when present.
+/// Normal scraping supplies the full platform set; mixed-platform fuzzy scraping
+/// supplies one game and may override its storage-folder namespace.
 /// </summary>
 public sealed class ProviderWorkspaceService
 {
@@ -29,20 +30,24 @@ public sealed class ProviderWorkspaceService
 
     public async Task<ProviderWorkspacePreparationResult?> PrepareAsync(
         IList<GameMetadata> games, string provider, string currentGamelistPath,
-        string romRootFolder, CancellationToken cancellationToken = default)
+        string romRootFolder, CancellationToken cancellationToken = default,
+        string? gameDataFolderNameOverride = null)
     {
         ArgumentNullException.ThrowIfNull(games);
 
-        // A provider workspace represents the complete platform list, not just
-        // the subset selected for the current scrape. Clear and reload every ROM
-        // so unselected games cannot retain metadata from the previously active source.
+        // The supplied game set is the workspace boundary. Normal scraping passes
+        // the complete platform list; mixed-platform fuzzy scraping passes one game
+        // so processing another platform cannot clear metadata already loaded for it.
         var platformId = games.Select(_getPlatformId)
             .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id) &&
                 !id.Equals("unknown", StringComparison.OrdinalIgnoreCase));
         if (string.IsNullOrWhiteSpace(platformId))
             return null;
 
-        var targetPath = AppPaths.GetGamelistPath(_getGameDataFolderName(platformId), provider);
+        var gameDataFolderName = string.IsNullOrWhiteSpace(gameDataFolderNameOverride)
+            ? _getGameDataFolderName(platformId)
+            : gameDataFolderNameOverride;
+        var targetPath = AppPaths.GetGamelistPath(gameDataFolderName, provider);
         if (!string.IsNullOrWhiteSpace(currentGamelistPath) &&
             Path.GetFullPath(currentGamelistPath).Equals(
                 Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))

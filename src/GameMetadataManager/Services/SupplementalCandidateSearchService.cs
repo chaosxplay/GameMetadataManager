@@ -21,8 +21,8 @@ public sealed class SupplementalCandidateSearchService
         if (SupplementalSearchPlatformPolicy.RequiresPlatform(pending.Provider) &&
             string.IsNullOrWhiteSpace(pending.PlatformId))
             throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
-        if (!string.IsNullOrWhiteSpace(pending.PlatformId) &&
-            !SourceProviderPlatformSupport.IsSupported(pending.Provider, pending.PlatformId))
+        if (!SupplementalSearchPlatformPolicy.AllowsPlatformSelection(
+                pending.Provider, pending.PlatformId))
             throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformUnsupported"));
 
         var candidates = await SearchForTermAsync(

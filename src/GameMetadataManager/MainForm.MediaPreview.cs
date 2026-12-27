@@ -232,12 +232,12 @@ public sealed partial class MainForm
     {
         try
         {
-            var platformFolder = GetGameDataFolderName(GetScrapePlatformId(game));
+            var platformFolder = GetGameDataFolderNameForGame(game);
             var mainGamelistPath = AppPaths.GetGamelistPath(platformFolder, "ScreenScraper");
             var providerGamelistPath = AppPaths.GetGamelistPath(platformFolder, provider);
             var updated = await _xmlStore.UpdateGameInfoFromProviderAsync(
                 mainGamelistPath, providerGamelistPath, game, _romRootFolder);
-            await RefreshMainMetadataWarningsAsync(GetScrapePlatformId(game));
+            await RefreshMainMetadataWarningsForGameFoldersAsync();
 
             var message = UiText.Get(updated
                 ? "MediaPreview_UpdateToMainGameInfo_Success"
@@ -385,8 +385,8 @@ public sealed partial class MainForm
 
         try
         {
-            var platformFolder = GetGameDataFolderName(GetScrapePlatformId(game));
-            var relativeRomDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder);
+            var platformFolder = GetGameDataFolderNameForGame(game);
+            var relativeRomDirectory = GetMediaRelativeDirectoryForGame(game);
             _mainMediaDeleteService.DeleteMediaFile(platformFolder, key, path, relativeRomDirectory);
 
             var deletedPath = Path.GetFullPath(path);
@@ -436,11 +436,11 @@ public sealed partial class MainForm
         try
         {
             var result = await _mainMediaUpdateService.UpdateToMainMediaAsync(
-                GetGameDataFolderName(GetScrapePlatformId(game)),
+                GetGameDataFolderNameForGame(game),
                 provider,
                 key,
                 path,
-                GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder));
+                GetMediaRelativeDirectoryForGame(game));
 
             game.Media[result.MainMediaKey] = result.DestinationPath;
             var message = UiText.Format("MediaPreview_UpdateToMainMedia_Success", result.DestinationPath);

@@ -23,6 +23,78 @@ public sealed class RomLibraryScanServiceTests
     }
 
     [Fact]
+    public async Task ScanAsync_UnknownDirectoryDoesNotGuessPlatformFromIndividualRoms()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "NintendoGame.nes");
+        WriteFile(temp.Path, "GameBoyGame.gba");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("", result.DirectoryPlatformId);
+        Assert.Equal(2, result.Games.Count);
+        Assert.All(result.Games, game => Assert.Equal("", game.PlatformId));
+        Assert.Empty(result.GamelistPath);
+    }
+
+    [Fact]
+    public async Task ScanAsync_PersistedManualPlatformOverridesRecognizedFolderName()
+    {
+        using var temp = new TemporaryDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "cps1")).FullName;
+        WriteFile(folder, "Game.nes");
+
+        var result = await CreateService().ScanAsync(
+            folder, "Unrecognized", "sfc", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("sfc", result.DirectoryPlatformId);
+        Assert.Equal("sfc", Assert.Single(result.Games).PlatformId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ManualPlatformSelectionOverridesArcadeFolderName()
+    {
+        using var temp = new TemporaryDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "cps1")).FullName;
+        WriteFile(folder, "Game.nes");
+
+        var result = await CreateService().ScanAsync(
+            folder, "FC", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("fc", result.DirectoryPlatformId);
+        Assert.Equal("fc", Assert.Single(result.Games).PlatformId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_ManualPlatformSelectionOverridesPerRomDetection()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "NintendoGame.nes");
+        WriteFile(temp.Path, "GameBoyGame.gba");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "FC", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("fc", result.DirectoryPlatformId);
+        Assert.All(result.Games, game => Assert.Equal("fc", game.PlatformId));
+    }
+
+    [Fact]
+    public async Task ScanAsync_RecognizedFolderPlatformOverridesPerRomDetection()
+    {
+        using var temp = new TemporaryDirectory();
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "fc")).FullName;
+        WriteFile(folder, "GameBoyGame.gba");
+
+        var result = await CreateService().ScanAsync(
+            folder, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("fc", result.DirectoryPlatformId);
+        Assert.Equal("fc", Assert.Single(result.Games).PlatformId);
+    }
+
+    [Fact]
     public async Task ScanAsync_DoesNotTreatPngArtworkAsRomForOtherPlatforms()
     {
         using var temp = new TemporaryDirectory();
@@ -100,7 +172,7 @@ public sealed class RomLibraryScanServiceTests
         WriteFile(folder, "Game.zip");
 
         var result = await CreateService().ScanAsync(
-            folder, "fc", "", temp.Path, "TestProvider", "Unrecognized");
+            folder, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
 
         var game = Assert.Single(result.Games);
         Assert.Equal("arcade", game.PlatformId);

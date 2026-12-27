@@ -12,12 +12,12 @@ namespace GameMetadataManager.Services;
 public sealed class GameInfoDiscoveryService
 {
     private readonly Func<GameMetadata, string> _getPlatformId;
-    private readonly Func<string, string> _getGameDataFolderName;
+    private readonly Func<GameMetadata, string> _getGameDataFolderName;
     private readonly Action<string> _log;
 
     public GameInfoDiscoveryService(
         Func<GameMetadata, string> getPlatformId,
-        Func<string, string> getGameDataFolderName,
+        Func<GameMetadata, string> getGameDataFolderName,
         Action<string> log)
     {
         _getPlatformId = getPlatformId ?? throw new ArgumentNullException(nameof(getPlatformId));
@@ -31,20 +31,21 @@ public sealed class GameInfoDiscoveryService
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var platformId = _getPlatformId(game);
         if (string.IsNullOrWhiteSpace(platformId)) return result;
+        var gameDataFolderName = _getGameDataFolderName(game);
 
         string platformRoot;
-        try { platformRoot = AppPaths.GetPlatformDirectory(_getGameDataFolderName(platformId)); }
+        try { platformRoot = AppPaths.GetPlatformDirectory(gameDataFolderName); }
         catch { return result; }
         if (!Directory.Exists(platformRoot)) return result;
 
         var candidates = new List<(string Provider, string GamelistPath)>
         {
-            ("ScreenScraper", AppPaths.GetGamelistPath(_getGameDataFolderName(platformId), "ScreenScraper"))
+            ("ScreenScraper", AppPaths.GetGamelistPath(gameDataFolderName, "ScreenScraper"))
         };
         foreach (var provider in SourceProviderCatalog.All.Where(item =>
                      !item.Name.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase)))
         {
-            var gamelistPath = AppPaths.GetGamelistPath(_getGameDataFolderName(platformId), provider.Name);
+            var gamelistPath = AppPaths.GetGamelistPath(gameDataFolderName, provider.Name);
             if (File.Exists(gamelistPath))
                 candidates.Add((provider.Name, gamelistPath));
         }

@@ -63,14 +63,14 @@ public sealed partial class MainForm : Form
         _gamelistImportService = new GamelistImportService(_xmlStore);
         _platformWorkspaceService = new PlatformWorkspaceService(_xmlStore);
         _mediaDownloadService = new MediaDownloadService(
-            game => GetGameDataFolderName(GetScrapePlatformId(game)),
-            game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
+            GetGameDataFolderNameForGame,
+            GetMediaRelativeDirectoryForGame,
             Log);
         _screenScraperBatchService = new ScreenScraperBatchService(_mediaDownloadService);
         _mediaDiscoveryService = new MediaDiscoveryService(
-            game => GetScrapePlatformId(game),
-            game => GetGameDataFolderName(GetScrapePlatformId(game)),
-            game => GamelistWorkspaceService.GetGameRomRelativeDirectory(game, _romRootFolder),
+            GetScrapePlatformId,
+            GetGameDataFolderNameForGame,
+            GetMediaRelativeDirectoryForGame,
             () => UiText.Get("Legacy_0437"),
             Log);
         _providerCandidateMatchingService = new ProviderCandidateMatchingService(
@@ -87,7 +87,7 @@ public sealed partial class MainForm : Form
         _supplementalCandidateSearchService = new SupplementalCandidateSearchService();
         _supplementalCandidatePreviewService = new SupplementalCandidatePreviewService(Log);
         _gameInfoDiscoveryService = new GameInfoDiscoveryService(
-            GetScrapePlatformId, GetGameDataFolderName, Log);
+            GetScrapePlatformId, GetGameDataFolderNameForGame, Log);
         _providerWorkspaceService = new ProviderWorkspaceService(
             _xmlStore,
             GetScrapePlatformId,

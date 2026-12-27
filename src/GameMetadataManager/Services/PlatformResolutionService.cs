@@ -89,23 +89,49 @@ public static class PlatformResolutionService
         GameMetadata game, string currentFolder, string selectedPlatformValue, string directoryPlatformId,
         string unrecognizedPlatformLabel)
     {
+        var selected = ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
+        var directory = PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
+            ? directoryPlatformId : null;
+        var gamePlatform = ResolvePlatformId(game.PlatformId, unrecognizedPlatformLabel);
+
+        // A top-level selection that changes the directory's platform wins.
+        if (!string.IsNullOrWhiteSpace(selected) &&
+            (directory is null || !selected.Equals(directory, StringComparison.OrdinalIgnoreCase)))
+            return selected;
+
+        // In an unknown directory, or after a per-game fuzzy-search choice, the
+        // individual game's resolved platform must not be replaced by another
+        // game's or the directory's platform.
+        if (!string.IsNullOrWhiteSpace(gamePlatform) &&
+            (directory is null || !gamePlatform.Equals(directory, StringComparison.OrdinalIgnoreCase)))
+            return gamePlatform;
+
+        if (!string.IsNullOrWhiteSpace(selected))
+            return selected;
+        if (!string.IsNullOrWhiteSpace(gamePlatform))
+            return gamePlatform;
+
         // Arcade ROM collections can be stored in separate folders (cps1, mame,
         // fbneo, etc.), but all metadata providers must query them as arcade.
         if (TryGetArcadeRomFolderName(currentFolder, out _))
             return "arcade";
 
-        var selected = ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
-        var id = selected ?? (string.IsNullOrWhiteSpace(directoryPlatformId)
-            ? game.PlatformId : directoryPlatformId);
-        return PlatformDefinition.All.Any(platform =>
-            platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) ? id : "";
+        return directory ?? "";
     }
 
     public static string GetGameDataFolderName(
         string? fallbackPlatformId, string romRootFolder, string directoryPlatformId)
     {
-        // Keep the user's arcade collection folder name as the local data namespace,
-        // while provider lookups continue to use the unified "arcade" platform ID.
+        // A manually selected non-arcade platform overrides a conflicting
+        // arcade-looking folder name. The canonical arcade platform still keeps
+        // the physical collection folder (cps1, mame, fbneo, etc.) as its namespace.
+        if (!string.IsNullOrWhiteSpace(directoryPlatformId) &&
+            !directoryPlatformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
+            PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
+            return directoryPlatformId;
+
         if (TryGetArcadeRomFolderName(romRootFolder, out var arcadeFolderName))
             return arcadeFolderName;
 
@@ -119,6 +145,25 @@ public static class PlatformResolutionService
             return fallbackPlatformId;
 
         return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "" : fallbackPlatformId;
+    }
+
+    public static string GetGameMediaRelativeDirectory(
+        GameMetadata game, string romRootFolder, string gameDataFolderName)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        var relativeDirectory = GamelistWorkspaceService.GetGameRomRelativeDirectory(
+            game, romRootFolder);
+        if (string.IsNullOrWhiteSpace(relativeDirectory)) return "";
+
+        var segments = relativeDirectory.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar, '/', '\\'],
+            StringSplitOptions.RemoveEmptyEntries);
+        var storageIndex = Array.FindIndex(segments, segment =>
+            segment.Equals(gameDataFolderName, StringComparison.OrdinalIgnoreCase));
+        if (storageIndex >= 0)
+            segments = segments.Skip(storageIndex + 1).ToArray();
+
+        return segments.Length == 0 ? "" : Path.Combine(segments);
     }
 
     public static bool TryGetArcadeRomFolderName(string folder, out string folderName)

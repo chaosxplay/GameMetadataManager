@@ -77,6 +77,32 @@ public sealed partial class MainForm
         int scrapedCount, string? details = null, string sourceName = "ScreenScraper")
     {
         if (scrapedCount <= 0) return;
+        var hasPerGamePlatformOverrides = PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)) &&
+            _games.Any(game => PlatformDefinition.All.Any(candidate =>
+                candidate.Id.Equals(game.PlatformId, StringComparison.OrdinalIgnoreCase)) &&
+                !game.PlatformId.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+        if (IsDirectoryPlatformUnknown() || hasPerGamePlatformOverrides)
+        {
+            var mixedGames = _games.Where(game => game.HasProviderMetadata &&
+                !string.IsNullOrWhiteSpace(game.PlatformId) &&
+                !string.IsNullOrWhiteSpace(game.Source)).ToArray();
+            if (mixedGames.Length == 0)
+            {
+                ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
+                    UiText.Get("UnknownPlatformBatch_Title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var saveFailures = new List<string>();
+            await PromptSaveUnknownPlatformGamelistsAsync(mixedGames, saveFailures);
+            if (saveFailures.Count > 0)
+                ShowMessage(this, string.Join(Environment.NewLine, saveFailures),
+                    UiText.Get("UnknownPlatformBatch_Title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
         if (!_games.Any(game => game.HasProviderMetadata))
         {
             // A provider may return a match/result without usable basic metadata.
@@ -152,37 +178,53 @@ public sealed partial class MainForm
     private async Task ExportGamelistAsync()
     {
         if (_games.Count == 0) { ShowMessage(this, UiText.Get("Prompt_ScanRomFolderFirst")); return; }
-        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
-        {
-            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
-                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
-            using var dialog = new SaveFileDialog { Filter = UiText.Get("Legacy_0410"), FileName = "gamelist.xml", InitialDirectory = _currentFolder };
+            using var dialog = new SaveFileDialog
+            {
+                Filter = UiText.Get("Legacy_0410"),
+                FileName = "gamelist.xml",
+                InitialDirectory = _currentFolder
+            };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             SetCurrentGamelistPath(dialog.FileName);
         }
-        if (IsProviderGamelistPath(_currentGamelistPath) && !_games.Any(game => game.HasProviderMetadata))
+
+        IReadOnlyList<GameMetadata> gamesToExport = _games;
+        if (IsProviderGamelistPath(_currentGamelistPath))
         {
-            ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", GetActiveMetadataProvider()),
-                UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
+            var provider = GetActiveMetadataProvider();
+            gamesToExport = _games.Where(game =>
+                (string.IsNullOrWhiteSpace(game.Source) ||
+                 game.Source.Equals(provider, StringComparison.OrdinalIgnoreCase)) &&
+                PathEquals(
+                    AppPaths.GetGamelistPath(GetGameDataFolderNameForGame(game), provider),
+                    _currentGamelistPath)).ToArray();
+            if (!gamesToExport.Any(game => game.HasProviderMetadata))
+            {
+                ShowMessage(this, UiText.Format("ProviderGamelist_NoMetadata", provider),
+                    UiText.Get("Dialog_SaveGamelistFailed"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
         }
+
         try
         {
-            await _xmlStore.ExportAsync(_currentGamelistPath, _games, romRootPath: _romRootFolder);
+            await _xmlStore.ExportAsync(_currentGamelistPath, gamesToExport, romRootPath: _romRootFolder);
             SetCurrentGamelistPath(_currentGamelistPath);
             if (GetActiveMetadataProvider().Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
-                await RefreshMainMetadataWarningsAsync();
-            // Reflect edits made in the metadata editor immediately in the game list.
+                await RefreshMainMetadataWarningsForGameFoldersAsync();
             RefreshGameRows();
-            _statusLabel.Text = UiText.Format("MainForm_Message_025", _games.Count);
-            Log(UiText.Format("MainForm_Message_049", _currentGamelistPath, _games.Count));
-            ShowMessage(this, UiText.Format("MainForm_Message_050", _games.Count, _currentGamelistPath), UiText.Get("Legacy_0582"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _statusLabel.Text = UiText.Format("MainForm_Message_025", gamesToExport.Count);
+            Log(UiText.Format("MainForm_Message_049", _currentGamelistPath, gamesToExport.Count));
+            ShowMessage(this, UiText.Format("MainForm_Message_050", gamesToExport.Count, _currentGamelistPath),
+                UiText.Get("Legacy_0582"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-        catch (Exception ex) { ShowMessage(this, ex.Message, UiText.Get("Legacy_0596"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex)
+        {
+            ShowMessage(this, ex.Message, UiText.Get("Legacy_0596"),
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void RefreshGameRows()

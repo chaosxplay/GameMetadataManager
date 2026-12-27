@@ -222,12 +222,12 @@ public sealed partial class MainForm
 
         try
         {
-            var platformFolder = GetGameDataFolderName(GetScrapePlatformId(game));
+            var platformFolder = GetGameDataFolderNameForGame(game);
             var mainGamelistPath = Path.Combine(
                 AppPaths.GetPlatformDirectory(platformFolder), "gamelist.xml");
             var updated = await _xmlStore.UpdateDescriptionAsync(
                 mainGamelistPath, game, _romRootFolder);
-            await RefreshMainMetadataWarningsAsync(GetScrapePlatformId(game));
+            await RefreshMainMetadataWarningsForGameFoldersAsync();
             var message = UiText.Get(updated
                 ? "MetadataEditor_UpdateToMainList_Success"
                 : "MetadataEditor_UpdateToMainList_AlreadyCurrent");

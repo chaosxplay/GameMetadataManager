@@ -117,13 +117,13 @@ public sealed partial class MainForm
                     : _currentGamelistPath));
             if (string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && _games.Count > 0)
             {
-                _statusLabel.Text = UiText.Get("Legacy_0103");
-                ShowMessage(this, UiText.Get("Legacy_0104"), UiText.Get("Legacy_0574"),
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-                _platformBox.Focus();
+                _statusLabel.Text = UiText.Get("Runtime_UnknownPlatformFuzzyOnly");
+                Log(_statusLabel.Text);
             }
 
-            _statusLabel.Text = UiText.Format("MainForm_Message_009", _games.Count);
+            _statusLabel.Text = string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && _games.Count > 0
+                ? UiText.Get("Runtime_UnknownPlatformFuzzyOnly")
+                : UiText.Format("MainForm_Message_009", _games.Count);
             try
             {
                 await _settingsStore.SaveLastRomFolderAsync(_currentFolder, _directoryScrapePlatformId);
@@ -174,6 +174,42 @@ public sealed partial class MainForm
             var missing = await _romLibraryScanService.GetMainMetadataMissingRomPathsAsync(
                 _games, targetPlatformId, _romRootFolder);
             _mainMetadataMissingRomPaths = missing.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        foreach (ListViewItem item in _romFilesList.Items)
+            if (item.Tag is GameMetadata game)
+                ApplyMainMetadataWarning(item, game);
+    }
+
+    private async Task RefreshMainMetadataWarningsForGameFoldersAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_romRootFolder))
+        {
+            _mainMetadataMissingRomPaths.Clear();
+        }
+        else
+        {
+            var missingPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var groups = _games
+                .Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) &&
+                    PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                        game.PlatformId, StringComparison.OrdinalIgnoreCase)))
+                .GroupBy(game => (
+                    PlatformId: game.PlatformId.ToLowerInvariant(),
+                    StorageFolder: GetGameDataFolderNameForGame(game).ToLowerInvariant()));
+
+            foreach (var group in groups)
+            {
+                var first = group.First();
+                var storageFolder = GetGameDataFolderNameForGame(first);
+                var missing = await _romLibraryScanService.GetMainMetadataMissingRomPathsAsync(
+                    group.ToArray(), first.PlatformId, _romRootFolder,
+                    gameDataFolderNameOverride: storageFolder);
+                foreach (var path in missing)
+                    missingPaths.Add(NormalizeRomListPath(path));
+            }
+
+            _mainMetadataMissingRomPaths = missingPaths;
         }
 
         foreach (ListViewItem item in _romFilesList.Items)

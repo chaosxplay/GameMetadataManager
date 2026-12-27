@@ -85,6 +85,37 @@ public sealed partial class MainForm
             : "ScreenScraper";
     }
 
+    private string GetGameDataFolderNameForGame(GameMetadata game)
+    {
+        var unrecognizedPlatformLabel = UiText.Get("Legacy_0533");
+        var directoryPlatformId = PlatformResolutionService.ResolvePlatformId(
+            _platformBox.Text, unrecognizedPlatformLabel) ?? _directoryScrapePlatformId;
+        var gamePlatformId = PlatformResolutionService.ResolvePlatformId(
+            game.PlatformId, unrecognizedPlatformLabel);
+        if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                directoryPlatformId, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(gamePlatformId) ||
+             gamePlatformId.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
+            return GetGameDataFolderName(directoryPlatformId);
+
+        var gameFolder = Path.GetDirectoryName(game.RomPath);
+        if (string.IsNullOrWhiteSpace(gameFolder))
+            gameFolder = _romRootFolder;
+        return PlatformResolutionService.GetGameDataFolderName(
+            game.PlatformId, gameFolder, game.PlatformId);
+    }
+
+    private string GetMediaRelativeDirectoryForGame(GameMetadata game) =>
+        PlatformResolutionService.GetGameMediaRelativeDirectory(
+            game, _romRootFolder, GetGameDataFolderNameForGame(game));
+
+    private bool IsDirectoryPlatformUnknown()
+    {
+        var selectedPlatform = PlatformResolutionService.ResolvePlatformId(
+            _platformBox.Text, UiText.Normalize(UiText.Get("Legacy_0533")));
+        return string.IsNullOrWhiteSpace(_directoryScrapePlatformId) && selectedPlatform is null;
+    }
+
     private bool EnsureScrapePlatformSelected(IEnumerable<GameMetadata> games)
     {
         if (games.All(game => !string.IsNullOrWhiteSpace(GetScrapePlatformId(game)))) return true;

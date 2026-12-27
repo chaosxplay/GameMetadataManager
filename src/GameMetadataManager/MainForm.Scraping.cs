@@ -185,6 +185,18 @@ public sealed partial class MainForm
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        if (IsDirectoryPlatformUnknown())
+        {
+            await SaveSourceSettingsAsync();
+            var initialProvider = GetActiveMetadataProvider();
+            // The current source is only the dialog's initial preference. If it
+            // does not support fuzzy search (for example GameTDB or GitHub Raw),
+            // ManualGameSearchForm selects the first available fuzzy-search source
+            // and still lets the user choose any other supported source.
+            await LookupUnknownPlatformGamesAsync(selectedGames, initialProvider);
+            return;
+        }
+
         if (!EnsureScrapePlatformSelected(selectedGames)) return;
 
         await SaveSourceSettingsAsync();
@@ -312,6 +324,219 @@ public sealed partial class MainForm
             await TryGenerateMiximagesAfterScrapeAsync(successfullyMatchedGames.ToArray(), "ScreenScraper");
     }
 
+    private async Task LookupUnknownPlatformGamesAsync(
+        IReadOnlyList<GameMetadata> selectedGames, string initialProvider)
+    {
+        using var cancellation = new CancellationTokenSource();
+        _selectedScrapeCancellation = cancellation;
+        var successfulGames = new List<GameMetadata>();
+        var failures = new List<string>();
+        var skipped = 0;
+        var cancelled = false;
+
+        _progressBar.Style = ProgressBarStyle.Blocks;
+        _progressBar.Minimum = 0;
+        _progressBar.Maximum = Math.Max(1, selectedGames.Count);
+        _progressBar.Value = 0;
+        _progressBar.Visible = true;
+
+        try
+        {
+            for (var index = 0; index < selectedGames.Count; index++)
+            {
+                if (cancellation.IsCancellationRequested)
+                {
+                    cancelled = true;
+                    break;
+                }
+
+                var game = selectedGames[index];
+                var provider = index == 0 ? initialProvider : GetActiveMetadataProvider();
+                var searchTerm = GetExternalSearchTerm(game);
+                if (string.IsNullOrWhiteSpace(searchTerm))
+                    searchTerm = Path.GetFileNameWithoutExtension(
+                        string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
+
+                _statusLabel.Text = UiText.Format(
+                    "UnknownPlatformBatch_Progress", index + 1, selectedGames.Count, game.Name);
+                Log(_statusLabel.Text);
+
+                try
+                {
+                    var request = new SupplementalScrapeRequest(game, provider, searchTerm, "", []);
+                    var applied = await SupplementalScrapeGameAsync(
+                        request, cancellation.Token, isolatedWorkspace: true, deferSave: true);
+                    if (applied && game.HasProviderMetadata &&
+                        !string.IsNullOrWhiteSpace(game.PlatformId))
+                    {
+                        successfulGames.Add(game);
+                    }
+                    else
+                    {
+                        skipped++;
+                    }
+                }
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+                {
+                    cancelled = true;
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    failures.Add(UiText.Format(
+                        "BatchScrape_Detail_GameFailed", game.Name, UiText.Normalize(ex.Message)));
+                    Log(UiText.Format("BatchScrape_Log_Failed", ex));
+                }
+
+                if (cancellation.IsCancellationRequested)
+                {
+                    cancelled = true;
+                    break;
+                }
+
+                _progressBar.Style = ProgressBarStyle.Blocks;
+                _progressBar.Visible = true;
+                _progressBar.Value = Math.Min(_progressBar.Maximum, index + 1);
+            }
+        }
+        finally
+        {
+            _selectedScrapeCancellation = null;
+            _progressBar.Visible = false;
+            SetBusy(false);
+            RefreshGameRows();
+        }
+
+        var savedCount = successfulGames.Count > 0
+            ? await PromptSaveUnknownPlatformGamelistsAsync(successfulGames, failures)
+            : 0;
+        if (successfulGames.Count == 0)
+            await RefreshMainMetadataWarningsForGameFoldersAsync();
+
+        foreach (var providerGroup in successfulGames
+                     .GroupBy(game => game.Source, StringComparer.OrdinalIgnoreCase)
+                     .Where(group => !string.IsNullOrWhiteSpace(group.Key)))
+        {
+            try
+            {
+                await TryGenerateMiximagesAfterScrapeAsync(providerGroup.ToArray(), providerGroup.Key);
+            }
+            catch (Exception ex)
+            {
+                failures.Add(UiText.Format(
+                    "BatchScrape_Detail_GameFailed", providerGroup.Key, UiText.Normalize(ex.Message)));
+                Log(UiText.Format("BatchScrape_Log_Failed", ex));
+            }
+        }
+
+        var report = UiText.Format(
+            "UnknownPlatformBatch_Report",
+            successfulGames.Count, skipped, failures.Count, selectedGames.Count,
+            cancelled ? UiText.Get("UnknownPlatformBatch_CancelledSuffix") : "");
+        if (savedCount > 0)
+            report += Environment.NewLine + UiText.Format("UnknownPlatformBatch_SavedCount", savedCount);
+        else if (successfulGames.Count > 0)
+            report += Environment.NewLine + UiText.Get("UnknownPlatformBatch_NotSavedSuffix");
+        if (failures.Count > 0)
+            report += Environment.NewLine + Environment.NewLine +
+                UiText.Get("BatchScrape_Report_Details") + Environment.NewLine +
+                string.Join(Environment.NewLine, failures.Take(20));
+        _statusLabel.Text = UiText.Format(
+            "UnknownPlatformBatch_Status", successfulGames.Count, skipped, failures.Count);
+        ShowMessage(this, report, UiText.Get("UnknownPlatformBatch_Title"),
+            MessageBoxButtons.OK, cancelled || failures.Count > 0
+                ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+    }
+
+    private async Task<int> PromptSaveUnknownPlatformGamelistsAsync(
+        IReadOnlyList<GameMetadata> games, ICollection<string> failures)
+    {
+        var groups = games
+            .Where(game => game.HasProviderMetadata &&
+                !string.IsNullOrWhiteSpace(game.PlatformId) &&
+                !string.IsNullOrWhiteSpace(game.Source))
+            .GroupBy(game => (
+                    Provider: game.Source,
+                    PlatformId: game.PlatformId,
+                    GameDataFolderName: GetGameDataFolderNameForGame(game)),
+                new ProviderPlatformGroupComparer())
+            .ToArray();
+        if (groups.Length == 0) return 0;
+
+        var targets = groups.Select(group =>
+        {
+            return new
+            {
+                Group = group,
+                Path = AppPaths.GetGamelistPath(
+                    group.Key.GameDataFolderName, group.Key.Provider)
+            };
+        }).ToArray();
+        var targetList = string.Join(Environment.NewLine,
+            targets.Select(target =>
+                $"{target.Group.Key.Provider} / {target.Group.Key.PlatformId} " +
+                $"[{target.Group.Key.GameDataFolderName}]: {target.Path}"));
+        var prompt = UiText.Format(
+            "UnknownPlatformBatch_SavePrompt", games.Count, targets.Length, targetList);
+        if (ShowMessage(this, prompt, UiText.Get("UnknownPlatformBatch_SaveTitle"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button1) != DialogResult.Yes)
+            return 0;
+
+        var saved = 0;
+        foreach (var target in targets)
+        {
+            try
+            {
+                var groupGames = target.Group.ToArray();
+                await _xmlStore.UpsertGamesAsync(
+                    target.Path, groupGames, romRootPath: _romRootFolder);
+                saved += groupGames.Length;
+                _isSwitchingScrapeProvider = true;
+                try
+                {
+                    _scrapeProviderBox.SelectedItem = target.Group.Key.Provider;
+                    SetCurrentGamelistPath(target.Path);
+                }
+                finally { _isSwitchingScrapeProvider = false; }
+                Log(UiText.Format(
+                    "UnknownPlatformBatch_Log_Saved", groupGames.Length, target.Path));
+            }
+            catch (Exception ex)
+            {
+                failures.Add(UiText.Format(
+                    "UnknownPlatformBatch_SaveFailed", target.Group.Key.Provider,
+                    target.Group.Key.PlatformId, UiText.Normalize(ex.Message)));
+                Log(UiText.Get("Scrape_SaveGamelistFailedPrefix") + ex);
+            }
+        }
+
+        await RefreshMainMetadataWarningsForGameFoldersAsync();
+
+        RefreshGameRows();
+        if (saved > 0)
+            _statusLabel.Text = UiText.Format("UnknownPlatformBatch_SavedCount", saved);
+        return saved;
+    }
+
+    private sealed class ProviderPlatformGroupComparer :
+        IEqualityComparer<(string Provider, string PlatformId, string GameDataFolderName)>
+    {
+        public bool Equals(
+            (string Provider, string PlatformId, string GameDataFolderName) x,
+            (string Provider, string PlatformId, string GameDataFolderName) y) =>
+            x.Provider.Equals(y.Provider, StringComparison.OrdinalIgnoreCase) &&
+            x.PlatformId.Equals(y.PlatformId, StringComparison.OrdinalIgnoreCase) &&
+            x.GameDataFolderName.Equals(y.GameDataFolderName, StringComparison.OrdinalIgnoreCase);
+
+        public int GetHashCode(
+            (string Provider, string PlatformId, string GameDataFolderName) value) =>
+            HashCode.Combine(
+                StringComparer.OrdinalIgnoreCase.GetHashCode(value.Provider),
+                StringComparer.OrdinalIgnoreCase.GetHashCode(value.PlatformId),
+                StringComparer.OrdinalIgnoreCase.GetHashCode(value.GameDataFolderName));
+    }
+
     private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game, CancellationToken cancellationToken)
     {
         SetBusy(true, UiText.Get("Legacy_0141"));
@@ -375,7 +600,23 @@ public sealed partial class MainForm
         ProviderGamelistPathPolicy.IsProviderGamelistPath(
             path,
             PlatformDefinition.All.Select(platform => platform.Id),
-            GetGameDataFolderName());
+            GetGameDataFolderName(),
+            _games.Select(GetGameDataFolderNameForGame));
+
+    private async Task<bool> PrepareProviderWorkspaceForGameAsync(
+        GameMetadata game, string provider)
+    {
+        var gameDataFolderName = GetGameDataFolderNameForGame(game);
+        var result = await _providerWorkspaceService.PrepareAsync(
+            [game], provider, "", _romRootFolder,
+            gameDataFolderNameOverride: gameDataFolderName);
+        if (result is null) return false;
+
+        var targetPath = AppPaths.GetGamelistPath(gameDataFolderName, provider);
+        SetCurrentGamelistPath(targetPath);
+        RefreshGameRows();
+        return true;
+    }
 
     private async Task<bool> PrepareProviderWorkspaceAsync(string provider)
     {
@@ -391,7 +632,8 @@ public sealed partial class MainForm
     }
 
     private async Task LookupSelectedWithExternalProviderAsync(
-        IReadOnlyList<GameMetadata> selectedGames, string provider, CancellationToken cancellationToken)
+        IReadOnlyList<GameMetadata> selectedGames, string provider, CancellationToken cancellationToken,
+        bool deferSave = false, ICollection<string>? deferredFailures = null)
     {
         var succeeded = 0;
         var notFound = 0;
@@ -527,20 +769,28 @@ public sealed partial class MainForm
         }
         finally
         {
-            _selectedScrapeCancellation = null;
+            if (!deferSave)
+                _selectedScrapeCancellation = null;
             RefreshGameRows();
             SetBusy(false);
         }
 
+        if (deferredFailures is not null)
+            foreach (var failure in failures)
+                deferredFailures.Add(failure);
         var summary = UiText.Format("ExternalScrape_Report", provider, succeeded, notFound, failures.Count);
         if (failures.Count > 0)
             summary += UiText.Format("ExternalScrape_Report_Details", string.Join(Environment.NewLine, failures.Take(20)));
-        if (succeeded > 0)
+        if (deferSave)
+        {
+            Log(summary);
+        }
+        else if (succeeded > 0)
             await PromptSavePlatformGamelistAsync(succeeded, summary, provider);
         else
             ShowMessage(this, summary, UiText.Format("ExternalScrape_Title", provider),
                 MessageBoxButtons.OK, failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
-        if (successfulGames.Count > 0)
+        if (!deferSave && successfulGames.Count > 0)
             await TryGenerateMiximagesAfterScrapeAsync(successfulGames, provider);
     }
 
@@ -612,7 +862,27 @@ public sealed partial class MainForm
         _selectedScrapeCancellation = supplementalCancellation;
         try
         {
-            await SupplementalScrapeGameAsync(request, supplementalCancellation.Token);
+            var applied = await SupplementalScrapeGameAsync(
+                request, supplementalCancellation.Token,
+                isolatedWorkspace: true, deferSave: true);
+            if (applied && !string.IsNullOrWhiteSpace(game.PlatformId))
+            {
+                if (game.HasProviderMetadata)
+                {
+                    var saveFailures = new List<string>();
+                    await PromptSaveUnknownPlatformGamelistsAsync([game], saveFailures);
+                    if (!string.IsNullOrWhiteSpace(game.Source))
+                        await TryGenerateMiximagesAfterScrapeAsync([game], game.Source);
+                    if (saveFailures.Count > 0)
+                        ShowMessage(this, string.Join(Environment.NewLine, saveFailures),
+                            UiText.Get("UnknownPlatformBatch_Title"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    await RefreshMainMetadataWarningsForGameFoldersAsync();
+                }
+            }
         }
         catch (OperationCanceledException) when (supplementalCancellation.IsCancellationRequested)
         {
@@ -632,8 +902,9 @@ public sealed partial class MainForm
         }
     }
 
-    private async Task SupplementalScrapeGameAsync(
-        SupplementalScrapeRequest pending, CancellationToken cancellationToken)
+    private async Task<bool> SupplementalScrapeGameAsync(
+        SupplementalScrapeRequest pending, CancellationToken cancellationToken,
+        bool isolatedWorkspace = false, bool deferSave = false)
     {
         var reviewSettings = await _settingsStore.LoadAsync();
         var manualSearchTerm = pending.SearchTerm;
@@ -653,7 +924,7 @@ public sealed partial class MainForm
                         .ToArray();
                     using var searchForm = new ManualGameSearchForm(
                         enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId);
-                    if (searchForm.ShowDialog(this) != DialogResult.OK) return;
+                    if (searchForm.ShowDialog(this) != DialogResult.OK) return false;
                     manualSearchTerm = searchForm.SearchTerm;
                     pending = pending with
                     {
@@ -675,10 +946,11 @@ public sealed partial class MainForm
                     }
                     catch (Exception ex)
                     {
+                        if (deferSave) throw;
                         ShowMessage(this, UiText.Normalize(ex.Message),
                             UiText.Format("PendingReview_Search_Title", pending.Provider),
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
+                        return false;
                     }
                     finally
                     {
@@ -764,7 +1036,7 @@ public sealed partial class MainForm
                 continue;
             }
 
-            if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return;
+            if (pickerResult != DialogResult.OK || picker.SelectedGame is null) return false;
             selectedCandidate = picker.SelectedGame;
             sourceCandidate = pending.Candidates.FirstOrDefault(candidate =>
                 candidate.Id.Equals(selectedCandidate.Id, StringComparison.OrdinalIgnoreCase)) ??
@@ -783,18 +1055,31 @@ public sealed partial class MainForm
                     pair.Value, "", "", "")).ToArray()
                 : selectedCandidate.MediaAssets.Where(asset => !File.Exists(asset.Url)).ToArray()
         };
-        if (!_games.Contains(pending.Game)) return;
+        if (!_games.Contains(pending.Game)) return false;
         if (!_scrapeProviderBox.Items.Cast<object>().Any(value =>
                 value.ToString()?.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) == true))
         {
             ShowMessage(this, UiText.Format("PendingReview_ProviderUnavailable", pending.Provider),
                 UiText.Get("Legacy_0422"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
+            return false;
         }
 
+        var existingPlatformId = GetScrapePlatformId(pending.Game);
+        var platformWasUnresolved = string.IsNullOrWhiteSpace(existingPlatformId) ||
+            !PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(existingPlatformId, StringComparison.OrdinalIgnoreCase));
         var resolvedPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
             ? pending.PlatformId
-            : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
+            : !platformWasUnresolved
+                ? existingPlatformId
+                : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
+        if (isolatedWorkspace && string.IsNullOrWhiteSpace(resolvedPlatformId))
+        {
+            ShowMessage(this, UiText.Get("PendingReview_Search_PlatformCannotResolve"),
+                UiText.Format("PendingReview_Search_Title", pending.Provider),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return false;
+        }
         if (!string.IsNullOrWhiteSpace(resolvedPlatformId))
             pending.Game.PlatformId = resolvedPlatformId;
 
@@ -804,7 +1089,10 @@ public sealed partial class MainForm
             try
             {
                 _scrapeProviderBox.SelectedItem = "ScreenScraper";
-                if (!await PrepareProviderWorkspaceAsync("ScreenScraper")) return;
+                var prepared = isolatedWorkspace
+                    ? await PrepareProviderWorkspaceForGameAsync(pending.Game, "ScreenScraper")
+                    : await PrepareProviderWorkspaceAsync("ScreenScraper");
+                if (!prepared) return false;
             }
             finally { _isSwitchingScrapeProvider = false; }
 
@@ -813,10 +1101,13 @@ public sealed partial class MainForm
             try
             {
                 using var client = new ScreenScraperClient(reviewSettings);
-                var systemId = !string.IsNullOrWhiteSpace(pending.PlatformId)
-                    ? await client.ResolveSystemIdAsync(
-                        pending.PlatformId, reviewSettings.ApiCredentials, cancellationToken)
-                    : selectedGameForScrape.SourcePlatformId;
+                var systemId = platformWasUnresolved &&
+                    string.IsNullOrWhiteSpace(pending.PlatformId) &&
+                    !string.IsNullOrWhiteSpace(selectedGameForScrape.SourcePlatformId)
+                    ? selectedGameForScrape.SourcePlatformId
+                    : await client.ResolveSystemIdAsync(
+                        GetScrapePlatformId(pending.Game),
+                        reviewSettings.ApiCredentials, cancellationToken);
                 if (string.IsNullOrWhiteSpace(systemId))
                     throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
                 var detailedCandidate = await client.GetGameByIdAsync(
@@ -830,20 +1121,29 @@ public sealed partial class MainForm
                 await _mediaDownloadService.DownloadConfiguredMediaAsync(
                     pending.Game, reviewSettings, client, cancellationToken, overwriteExisting: true);
                 RefreshGameRows();
-                await PromptSavePlatformGamelistAsync(1);
+                if (!deferSave)
+                    await PromptSavePlatformGamelistAsync(1);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 RefreshGameRows();
-                if (metadataApplied)
+                if (metadataApplied && !deferSave)
                     await PromptSavePlatformGamelistAsync(1);
+                if (metadataApplied && deferSave)
+                    return true;
                 throw;
+            }
+            catch (Exception ex) when (metadataApplied && deferSave)
+            {
+                Log(UiText.Format("MainForm_Message_092", pending.Provider, ex));
+                RefreshGameRows();
+                return true;
             }
             finally
             {
                 SetBusy(false);
             }
-            return;
+            return metadataApplied;
         }
 
         var reviewKey = BuildManualReviewKey(pending.Game.Id, pending.Provider);
@@ -854,7 +1154,10 @@ public sealed partial class MainForm
             {
                 _scrapeProviderBox.SelectedItem = _scrapeProviderBox.Items.Cast<object>()
                     .First(value => value.ToString()?.Equals(pending.Provider, StringComparison.OrdinalIgnoreCase) == true);
-                if (!await PrepareProviderWorkspaceAsync(pending.Provider)) return;
+                var prepared = isolatedWorkspace
+                    ? await PrepareProviderWorkspaceForGameAsync(pending.Game, pending.Provider)
+                    : await PrepareProviderWorkspaceAsync(pending.Provider);
+                if (!prepared) return false;
             }
             finally { _isSwitchingScrapeProvider = false; }
 
@@ -864,14 +1167,20 @@ public sealed partial class MainForm
                 "SteamGridDB", StringComparison.OrdinalIgnoreCase)
                 ? selectedCandidate.Name
                 : pending.SearchTerm;
+            var deferredFailures = deferSave ? new List<string>() : null;
             await LookupSelectedWithExternalProviderAsync(
-                [pending.Game], pending.Provider, cancellationToken);
+                [pending.Game], pending.Provider, cancellationToken, deferSave, deferredFailures);
+            var applied = _manualReviewApplied.Contains(reviewKey);
             _manualReviewApplied.Remove(reviewKey);
+            if (!applied && deferredFailures is { Count: > 0 })
+                throw new InvalidOperationException(string.Join(Environment.NewLine, deferredFailures));
+            return applied;
         }
         finally
         {
             _manualReviewSelections.Remove(reviewKey);
             _manualReviewSearchTerms.Remove(reviewKey);
+            _manualReviewApplied.Remove(reviewKey);
         }
     }
 
