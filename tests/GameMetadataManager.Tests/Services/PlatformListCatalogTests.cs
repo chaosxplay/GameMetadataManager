@@ -59,6 +59,37 @@ public sealed class PlatformListCatalogTests
     }
 
     [Fact]
+    public void Create_WithUnrecognizedOption_ShowsItAfterAutoDetectAndBeforeCategories()
+    {
+        var choices = PlatformListCatalog.Create(
+            key => key, "Auto-detect", includeUnrecognizedPlatform: true);
+
+        Assert.Equal("Auto-detect", choices[0].Name);
+        Assert.True(choices[1].IsUnrecognized);
+        Assert.Equal("unknown", choices[1].Id);
+        Assert.Equal("Platform_Unrecognized", choices[1].Name);
+        Assert.True(choices[2].IsHeader);
+    }
+
+    [Fact]
+    public void CreatePlatformChoices_ContainsTheSameCategorizedPlatformsWithoutPlaceholders()
+    {
+        var scrapeChoices = PlatformListCatalog.Create(
+            key => key, "Auto-detect", includeUnrecognizedPlatform: true);
+        var fuzzyChoices = PlatformListCatalog.CreatePlatformChoices(key => key);
+
+        Assert.Equal(
+            scrapeChoices.Where(choice => !choice.IsHeader && !choice.IsUnrecognized && choice.Id.Length > 0)
+                .Select(choice => (choice.Id, choice.Name)),
+            fuzzyChoices.Where(choice => !choice.IsHeader).Select(choice => (choice.Id, choice.Name)));
+        Assert.DoesNotContain(fuzzyChoices, choice => choice.IsUnrecognized);
+        Assert.DoesNotContain(fuzzyChoices, choice => choice.Id.Length == 0 && !choice.IsHeader);
+        Assert.Equal(
+            scrapeChoices.Where(choice => choice.IsHeader).Select(choice => choice.Name),
+            fuzzyChoices.Where(choice => choice.IsHeader).Select(choice => choice.Name));
+    }
+
+    [Fact]
     public void Create_UsesOnlyThePlaceholderTextAsSelectorSpecificContent()
     {
         var scraping = PlatformListCatalog.Create(key => key, "Scraping placeholder");
