@@ -77,13 +77,23 @@ public sealed class PlatformResolutionServiceTests
     }
 
     [Fact]
-    public void GetScrapePlatformId_UsesUnifiedArcadeIdForArcadeSubfolders()
+    public void GetScrapePlatformId_UsesUnifiedArcadeIdForArcadeSubfoldersWhenNoManualSelection()
+    {
+        var game = new GameMetadata { PlatformId = "" };
+        var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "cps1");
+
+        Assert.Equal("arcade", PlatformResolutionService.GetScrapePlatformId(
+            game, folder, "Unknown", "arcade", "Unknown"));
+    }
+
+    [Fact]
+    public void GetScrapePlatformId_ManualSelectionOverridesArcadeFolder()
     {
         var game = new GameMetadata { PlatformId = "fc" };
         var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "cps1");
 
-        Assert.Equal("arcade", PlatformResolutionService.GetScrapePlatformId(
-            game, folder, "fc", "fc", "Unknown"));
+        Assert.Equal("fc", PlatformResolutionService.GetScrapePlatformId(
+            game, folder, "FC", "fc", "Unknown"));
     }
 
     [Fact]
@@ -134,6 +144,15 @@ public sealed class PlatformResolutionServiceTests
             PlatformResolutionService.GetGameDataFolderName("fc", "roms", "sfc"));
         Assert.Equal("fc",
             PlatformResolutionService.GetGameDataFolderName("fc", "roms", ""));
+    }
+
+    [Fact]
+    public void GetGameDataFolderName_ManualNonArcadePlatformOverridesArcadeFolder()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "cps1");
+
+        Assert.Equal("fc",
+            PlatformResolutionService.GetGameDataFolderName("arcade", folder, "fc"));
     }
 
     [Fact]
