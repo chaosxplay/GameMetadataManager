@@ -398,6 +398,8 @@ public sealed partial class MainForm
                     break;
                 }
 
+                _progressBar.Style = ProgressBarStyle.Blocks;
+                _progressBar.Visible = true;
                 _progressBar.Value = Math.Min(_progressBar.Maximum, index + 1);
             }
         }
