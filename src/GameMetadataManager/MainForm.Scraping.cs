@@ -446,18 +446,21 @@ public sealed partial class MainForm
             .Where(game => game.HasProviderMetadata &&
                 !string.IsNullOrWhiteSpace(game.PlatformId) &&
                 !string.IsNullOrWhiteSpace(game.Source))
-            .GroupBy(game => (Provider: game.Source, PlatformId: game.PlatformId),
+            .GroupBy(game => (
+                    Provider: game.Source,
+                    PlatformId: game.PlatformId,
+                    GameDataFolderName: GetGameDataFolderNameForGame(game)),
                 new ProviderPlatformGroupComparer())
             .ToArray();
         if (groups.Length == 0) return 0;
 
         var targets = groups.Select(group =>
         {
-            var folder = GetGameDataFolderName(group.Key.PlatformId);
             return new
             {
                 Group = group,
-                Path = AppPaths.GetGamelistPath(folder, group.Key.Provider)
+                Path = AppPaths.GetGamelistPath(
+                    group.Key.GameDataFolderName, group.Key.Provider)
             };
         }).ToArray();
         var targetList = string.Join(Environment.NewLine,
@@ -525,16 +528,22 @@ public sealed partial class MainForm
         return saved;
     }
 
-    private sealed class ProviderPlatformGroupComparer : IEqualityComparer<(string Provider, string PlatformId)>
+    private sealed class ProviderPlatformGroupComparer :
+        IEqualityComparer<(string Provider, string PlatformId, string GameDataFolderName)>
     {
-        public bool Equals((string Provider, string PlatformId) x, (string Provider, string PlatformId) y) =>
+        public bool Equals(
+            (string Provider, string PlatformId, string GameDataFolderName) x,
+            (string Provider, string PlatformId, string GameDataFolderName) y) =>
             x.Provider.Equals(y.Provider, StringComparison.OrdinalIgnoreCase) &&
-            x.PlatformId.Equals(y.PlatformId, StringComparison.OrdinalIgnoreCase);
+            x.PlatformId.Equals(y.PlatformId, StringComparison.OrdinalIgnoreCase) &&
+            x.GameDataFolderName.Equals(y.GameDataFolderName, StringComparison.OrdinalIgnoreCase);
 
-        public int GetHashCode((string Provider, string PlatformId) value) =>
+        public int GetHashCode(
+            (string Provider, string PlatformId, string GameDataFolderName) value) =>
             HashCode.Combine(
                 StringComparer.OrdinalIgnoreCase.GetHashCode(value.Provider),
-                StringComparer.OrdinalIgnoreCase.GetHashCode(value.PlatformId));
+                StringComparer.OrdinalIgnoreCase.GetHashCode(value.PlatformId),
+                StringComparer.OrdinalIgnoreCase.GetHashCode(value.GameDataFolderName));
     }
 
     private async Task LookupSelectedWithScreenScraperAsync(GameMetadata game, CancellationToken cancellationToken)
@@ -605,12 +614,13 @@ public sealed partial class MainForm
     private async Task<bool> PrepareProviderWorkspaceForGameAsync(
         GameMetadata game, string provider)
     {
+        var gameDataFolderName = GetGameDataFolderNameForGame(game);
         var result = await _providerWorkspaceService.PrepareAsync(
-            [game], provider, "", _romRootFolder);
+            [game], provider, "", _romRootFolder,
+            gameDataFolderNameOverride: gameDataFolderName);
         if (result is null) return false;
 
-        var targetPath = AppPaths.GetGamelistPath(
-            GetGameDataFolderName(game.PlatformId), provider);
+        var targetPath = AppPaths.GetGamelistPath(gameDataFolderName, provider);
         SetCurrentGamelistPath(targetPath);
         RefreshGameRows();
         return true;
