@@ -46,14 +46,16 @@ public sealed class MobyGamesClient : IDisposable
     }
 
     public async Task<IReadOnlyList<MobyGamesGame>> SearchGamesAsync(
-        string searchName, string gmmPlatformId, CancellationToken cancellationToken = default)
+        string searchName, string? gmmPlatformId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(searchName))
             throw new ArgumentException(GameMetadataManager.UiText.Get("MobyGamesClient_Message_002"), nameof(searchName));
 
-        var platform = PlatformDefinition.All.FirstOrDefault(item =>
-            item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
-        if (platform is null)
+        var platform = string.IsNullOrWhiteSpace(gmmPlatformId)
+            ? null
+            : PlatformDefinition.All.FirstOrDefault(item =>
+                item.Id.Equals(gmmPlatformId, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(gmmPlatformId) && platform is null)
             throw new InvalidOperationException(GameMetadataManager.UiText.Format("MobyGamesClient_Message_003", gmmPlatformId));
 
         var query = new Dictionary<string, string>
@@ -63,14 +65,15 @@ public sealed class MobyGamesClient : IDisposable
             ["include"] = "platforms,release_date",
             ["limit"] = "100"
         };
-        var mobyPlatformId = await ResolveMobyGamesPlatformIdAsync(
-            platform, cancellationToken);
-        query["platform"] = mobyPlatformId;
+        if (platform is not null)
+            query["platform"] = await ResolveMobyGamesPlatformIdAsync(platform, cancellationToken);
+
         using var document = await GetJsonAsync("games", query, cancellationToken);
         var games = Enumerate(FindProperty(document.RootElement, "games"))
             .Select(ParseSearchGame).Where(game => !string.IsNullOrWhiteSpace(game.Id))
             .ToArray();
 
+        if (platform is null) return games;
         var aliases = ProviderPlatformMappings.GetAliases("MobyGames", platform.Id, platform.DisplayName)
             .Select(ProviderPlatformMappings.NormalizeName).ToHashSet(StringComparer.Ordinal);
         return games.Select(game => game with
