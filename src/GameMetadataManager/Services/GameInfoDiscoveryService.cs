@@ -12,12 +12,12 @@ namespace GameMetadataManager.Services;
 public sealed class GameInfoDiscoveryService
 {
     private readonly Func<GameMetadata, string> _getPlatformId;
-    private readonly Func<string, string> _getGameDataFolderName;
+    private readonly Func<GameMetadata, string> _getGameDataFolderName;
     private readonly Action<string> _log;
 
     public GameInfoDiscoveryService(
         Func<GameMetadata, string> getPlatformId,
-        Func<string, string> getGameDataFolderName,
+        Func<GameMetadata, string> getGameDataFolderName,
         Action<string> log)
     {
         _getPlatformId = getPlatformId ?? throw new ArgumentNullException(nameof(getPlatformId));
