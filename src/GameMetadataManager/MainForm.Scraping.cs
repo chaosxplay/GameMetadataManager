@@ -456,10 +456,8 @@ public sealed partial class MainForm
                 !string.IsNullOrWhiteSpace(game.PlatformId) &&
                 !string.IsNullOrWhiteSpace(game.Source))
             .GroupBy(game => (
-                    Provider: game.Source,
-                    PlatformId: game.PlatformId,
-                    GameDataFolderName: GetGameDataFolderNameForGame(game)),
-                new ProviderPlatformGroupComparer())
+                Provider: game.Source,
+                GameDataFolderName: GetGameDataFolderNameForGame(game)))
             .ToArray();
         if (groups.Length == 0) return 0;
 
@@ -474,7 +472,7 @@ public sealed partial class MainForm
         }).ToArray();
         var targetList = string.Join(Environment.NewLine,
             targets.Select(target =>
-                $"{target.Group.Key.Provider} / {target.Group.Key.PlatformId} " +
+                $"{target.Group.Key.Provider} " +
                 $"[{target.Group.Key.GameDataFolderName}]: {target.Path}"));
         var prompt = UiText.Format(
             "UnknownPlatformBatch_SavePrompt", games.Count, targets.Length, targetList);
