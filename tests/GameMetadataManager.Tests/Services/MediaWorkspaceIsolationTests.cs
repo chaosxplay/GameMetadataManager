@@ -18,7 +18,7 @@ public sealed class MediaWorkspaceIsolationTests
             Path.Combine("GameData", "arcade", "covers", "cps1"),
             screenScraper);
         Assert.EndsWith(
-            Path.Combine("GameData", "arcade", "LaunchBox", "images", "cps1"),
+            Path.Combine("GameData", "arcade", "Extras", "LaunchBox", "images", "cps1"),
             launchBox);
     }
 
