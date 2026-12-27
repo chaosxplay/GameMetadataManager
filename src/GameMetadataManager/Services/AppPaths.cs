@@ -62,7 +62,7 @@ public static class AppPaths
         if (string.IsNullOrWhiteSpace(value) || value.Equals("unknown", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException(GameMetadataManager.UiText.Get("AppPaths_InvalidProviderOrPlatformFolder"), nameof(value));
         var safe = new string(value.Trim().Select(ch =>
-            Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\\\' ? '_' : ch).ToArray());
+            Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\' ? '_' : ch).ToArray());
         if (string.IsNullOrWhiteSpace(safe))
             throw new ArgumentException(GameMetadataManager.UiText.Get("AppPaths_InvalidFolderName"), nameof(value));
         if (safe is "." or "..")
