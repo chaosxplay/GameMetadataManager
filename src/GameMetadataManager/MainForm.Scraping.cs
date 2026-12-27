@@ -812,11 +812,11 @@ public sealed partial class MainForm
                     : selectedGameForScrape.SourcePlatformId;
                 if (string.IsNullOrWhiteSpace(systemId))
                     throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
-                var canonicalPlatform = PlatformDefinition.All.FirstOrDefault(platform =>
-                    ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var mappedId) &&
-                    mappedId.Equals(systemId, StringComparison.Ordinal));
-                if (canonicalPlatform is not null)
-                    pending.Game.PlatformId = canonicalPlatform.Id;
+                var resolvedPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
+                    ? pending.PlatformId
+                    : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
+                if (!string.IsNullOrWhiteSpace(resolvedPlatformId))
+                    pending.Game.PlatformId = resolvedPlatformId;
                 var detailedCandidate = await client.GetGameByIdAsync(
                     reviewSettings.ApiCredentials, selectedGameForScrape.Id, systemId, cancellationToken);
                 var candidateForApplication = detailedCandidate is null
@@ -844,19 +844,11 @@ public sealed partial class MainForm
             return;
         }
 
-        if (!string.IsNullOrWhiteSpace(pending.PlatformId))
-            pending.Game.PlatformId = pending.PlatformId;
-        else if (pending.Provider.Equals("MobyGames", StringComparison.OrdinalIgnoreCase) &&
-                 !string.IsNullOrWhiteSpace(selectedGameForScrape.SourcePlatformName))
-        {
-            var normalizedSourcePlatform = ProviderPlatformMappings.NormalizeName(
-                selectedGameForScrape.SourcePlatformName);
-            var mappedPlatform = PlatformDefinition.All.FirstOrDefault(platform =>
-                ProviderPlatformMappings.GetAliases("MobyGames", platform.Id, platform.DisplayName)
-                    .Any(alias => ProviderPlatformMappings.NormalizeName(alias) == normalizedSourcePlatform));
-            if (mappedPlatform is not null)
-                pending.Game.PlatformId = mappedPlatform.Id;
-        }
+        var resolvedPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
+            ? pending.PlatformId
+            : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
+        if (!string.IsNullOrWhiteSpace(resolvedPlatformId))
+            pending.Game.PlatformId = resolvedPlatformId;
 
         var reviewKey = BuildManualReviewKey(pending.Game.Id, pending.Provider);
         try
@@ -887,6 +879,33 @@ public sealed partial class MainForm
         }
     }
 
+
+    private static string ResolveCandidatePlatformId(
+        string provider, ScreenScraperGame candidate)
+    {
+        foreach (var platform in PlatformDefinition.All)
+        {
+            if (provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(candidate.SourcePlatformId) &&
+                ProviderPlatformMappings.TryGetScreenScraperId(platform.Id, out var screenScraperId) &&
+                screenScraperId.Equals(candidate.SourcePlatformId, StringComparison.Ordinal))
+                return platform.Id;
+
+            if (provider.Equals("TheGamesDB", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(candidate.SourcePlatformId) &&
+                ProviderPlatformMappings.GetTheGamesDbIds(platform.Id).Contains(
+                    candidate.SourcePlatformId, StringComparer.Ordinal))
+                return platform.Id;
+
+            if (string.IsNullOrWhiteSpace(candidate.SourcePlatformName)) continue;
+            var normalizedName = ProviderPlatformMappings.NormalizeName(candidate.SourcePlatformName);
+            if (ProviderPlatformMappings.GetAliases(provider, platform.Id, platform.DisplayName)
+                .Any(alias => ProviderPlatformMappings.NormalizeName(alias) == normalizedName))
+                return platform.Id;
+        }
+
+        return "";
+    }
 
     private Task<IReadOnlyList<T>> SearchProviderCandidatesAsync<T>(
         GameMetadata game, string fallbackSearchTerm, string platformId,
