@@ -15,4 +15,9 @@ internal static class SupplementalSearchPlatformPolicy
         !provider.Equals("Steam", StringComparison.OrdinalIgnoreCase) &&
         !provider.Equals("GOG", StringComparison.OrdinalIgnoreCase) &&
         !provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase);
+
+    public static bool AllowsPlatformSelection(string provider, string? platformId) =>
+        string.IsNullOrWhiteSpace(platformId) ||
+        !SupportsPlatformFilter(provider) ||
+        SourceProviderPlatformSupport.IsSupported(provider, platformId);
 }
