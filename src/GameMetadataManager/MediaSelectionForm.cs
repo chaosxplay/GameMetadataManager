@@ -53,9 +53,7 @@ internal sealed class MediaSelectionForm : Form
             ["video"] = "MediaSelection_Category_Video",
             ["manual"] = "MediaSelection_Category_Manual"
         };
-        var selected = selectedKeys?
-            .Select(key => key.Equals("cover", StringComparison.OrdinalIgnoreCase) ? "image" : key)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var selected = selectedKeys?.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var media in ScreenScraperMediaDefinition.All)
             _mediaList.Items.Add(media, selected is null
                 ? media.Key is "image" or "box3d" or "physicalmedia" or "screenshot" or "titlescreen"
