@@ -791,6 +791,12 @@ public sealed partial class MainForm
             return;
         }
 
+        var resolvedPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
+            ? pending.PlatformId
+            : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
+        if (!string.IsNullOrWhiteSpace(resolvedPlatformId))
+            pending.Game.PlatformId = resolvedPlatformId;
+
         if (pending.Provider.Equals("ScreenScraper", StringComparison.OrdinalIgnoreCase))
         {
             _isSwitchingScrapeProvider = true;
@@ -812,11 +818,6 @@ public sealed partial class MainForm
                     : selectedGameForScrape.SourcePlatformId;
                 if (string.IsNullOrWhiteSpace(systemId))
                     throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformRequired"));
-                var screenScraperPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
-                    ? pending.PlatformId
-                    : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
-                if (!string.IsNullOrWhiteSpace(screenScraperPlatformId))
-                    pending.Game.PlatformId = screenScraperPlatformId;
                 var detailedCandidate = await client.GetGameByIdAsync(
                     reviewSettings.ApiCredentials, selectedGameForScrape.Id, systemId, cancellationToken);
                 var candidateForApplication = detailedCandidate is null
@@ -843,12 +844,6 @@ public sealed partial class MainForm
             }
             return;
         }
-
-        var resolvedPlatformId = !string.IsNullOrWhiteSpace(pending.PlatformId)
-            ? pending.PlatformId
-            : ResolveCandidatePlatformId(pending.Provider, selectedGameForScrape);
-        if (!string.IsNullOrWhiteSpace(resolvedPlatformId))
-            pending.Game.PlatformId = resolvedPlatformId;
 
         var reviewKey = BuildManualReviewKey(pending.Game.Id, pending.Provider);
         try
