@@ -38,6 +38,7 @@ public sealed class GameMatchSelectionForm : Form
     private CancellationTokenSource? _previewCancellation;
 
     public bool RefineSearchRequested { get; private set; }
+    public bool BatchCancellationRequested { get; private set; }
 
     public ScreenScraperGame? SelectedGame =>
         _results.SelectedItems.Count > 0
@@ -46,7 +47,8 @@ public sealed class GameMatchSelectionForm : Form
 
     public GameMatchSelectionForm(
         IReadOnlyList<ScreenScraperGame> games, string searchTerm,
-        string provider = "ScreenScraper", string platformName = "", HttpClient? previewHttpClient = null)
+        string provider = "ScreenScraper", string platformName = "", HttpClient? previewHttpClient = null,
+        bool allowBatchCancellation = false)
     {
         _ownsPreviewClient = previewHttpClient is null;
         _previewClient = previewHttpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
@@ -109,6 +111,19 @@ public sealed class GameMatchSelectionForm : Form
         };
         _acceptButton.Click += (_, _) => AcceptSelection();
         var cancelButton = new Button { Text = UiText.Get("Dialog_MatchSelection_Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true };
+        var stopBatchButton = new Button
+        {
+            Text = UiText.Get("PendingReview_Search_StopBatch"),
+            DialogResult = DialogResult.None,
+            AutoSize = true,
+            Visible = allowBatchCancellation
+        };
+        stopBatchButton.Click += (_, _) =>
+        {
+            BatchCancellationRequested = true;
+            DialogResult = DialogResult.Abort;
+            Close();
+        };
         var refineButton = new Button
         {
             Text = UiText.Get("Button_RefineSearch"),
@@ -122,6 +137,7 @@ public sealed class GameMatchSelectionForm : Form
             Close();
         };
         buttons.Controls.Add(cancelButton);
+        if (allowBatchCancellation) buttons.Controls.Add(stopBatchButton);
         buttons.Controls.Add(refineButton);
         buttons.Controls.Add(_acceptButton);
         Controls.Add(split);
