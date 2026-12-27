@@ -124,19 +124,19 @@ public sealed class SourceProviderCatalogTests
     public void SourceDirectoriesAndMainMediaCategoriesAreIndependent()
     {
         var logo = SourceProviderCatalog.FindCategory("LaunchBox", "wheel")!;
-        Assert.Equal("logos", logo.DirectoryName);
+        Assert.Equal("Extras/LaunchBox/logos", logo.DirectoryName);
         Assert.Equal("wheel", logo.MainMediaKey);
 
         var grid = SourceProviderCatalog.FindCategory("SteamGridDB", "steamgrid")!;
-        Assert.Equal("grids", grid.DirectoryName);
+        Assert.Equal("Extras/SteamGridDB/grids", grid.DirectoryName);
         Assert.Equal("steamgrid", grid.MainMediaKey);
     }
 
     [Theory]
-    [InlineData("ScreenScraper", "Extras/wheel-carbon/Game.png", "wheel-carbon")]
-    [InlineData("LaunchBox", "logos/cps1/Game.png", "wheel")]
-    [InlineData("SteamGridDB", "heroes/Game.png", "fanart")]
-    [InlineData("ArcadeDB", "decals/Game.png", "decal")]
+    [InlineData("ScreenScraper", "Extras/ScreenScraper/wheel-carbon/Game.png", "wheel-carbon")]
+    [InlineData("LaunchBox", "Extras/LaunchBox/logos/cps1/Game.png", "wheel")]
+    [InlineData("SteamGridDB", "Extras/SteamGridDB/heroes/Game.png", "fanart")]
+    [InlineData("ArcadeDB", "Extras/ArcadeDB/decals/Game.png", "decal")]
     public void FindCategoryByRelativeDirectory_ResolvesCurrentProviderFolders(
         string provider, string relativeDirectory, string expectedKey)
     {
