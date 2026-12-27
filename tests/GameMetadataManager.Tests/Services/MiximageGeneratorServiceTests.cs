@@ -180,7 +180,6 @@ public sealed class MiximageGeneratorServiceTests
     public async Task GenerateForGameAsync_UsesMainMediaAssetsAndMainOutput()
     {
         var platform = $"miximage-test-{Guid.NewGuid():N}";
-        var source = "LaunchBox";
         var platformRoot = AppPaths.GetPlatformDirectory(platform);
         try
         {
@@ -190,7 +189,7 @@ public sealed class MiximageGeneratorServiceTests
             SaveImage(screenshotPath, 640, 480, Color.DarkSlateGray);
 
             var result = await _service.GenerateForGameAsync(
-                platform, source, "Game.zip", "cps1");
+                platform, "Game.zip", "cps1");
 
             var expectedOutput = Path.Combine(
                 AppPaths.GetMediaDirectory(platform, "ScreenScraper", "miximage", "cps1"), "Game.png");
@@ -224,7 +223,7 @@ public sealed class MiximageGeneratorServiceTests
             SaveImage(Path.Combine(wheelsDirectory, "Game.png"), 320, 100, Color.Gold);
             SaveImage(Path.Combine(marqueesDirectory, "Game.png"), 320, 100, Color.Red);
 
-            var result = await _service.GenerateForGameAsync(platform, source, "Game.zip", null);
+            var result = await _service.GenerateForGameAsync(platform, "Game.zip", null);
 
             Assert.Equal(MiximageGenerationStatus.Generated, result.Status);
             using var generated = new Bitmap(result.OutputPath);
@@ -249,7 +248,7 @@ public sealed class MiximageGeneratorServiceTests
             SaveImage(Path.Combine(providerScreenshot, "Game.png"), 320, 240, Color.DarkSlateBlue);
 
             var result = await _service.GenerateForGameAsync(
-                platform, "LaunchBox", "Game.zip", null);
+                platform, "Game.zip", null);
 
             Assert.Equal(MiximageGenerationStatus.MissingScreenshot, result.Status);
             Assert.False(File.Exists(Path.Combine(
