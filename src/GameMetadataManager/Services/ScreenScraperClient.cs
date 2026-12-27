@@ -493,7 +493,7 @@ public class ScreenScraperClient : IDisposable
 
             var extension = DetectMediaExtension(prefix, contentType, media);
             var safeBaseName = SanitizeFileName(fileBaseName);
-            var finalName = safeBaseName + media.FileNameSuffix + extension;
+            var finalName = safeBaseName + extension;
             var finalPath = Path.Combine(tempDirectory, finalName);
             File.Move(tempPath, finalPath, true);
             return new ScreenScraperMediaResult(media.Key, true, GameMetadataManager.UiText.Get("Legacy_0772"), finalPath);
@@ -1053,7 +1053,7 @@ public enum ScreenScraperMediaKind { Image, Video, Manual }
 
 public sealed record ScreenScraperMediaDefinition(
     string Key, string ApiName, string Format, ScreenScraperMediaKind Kind,
-    int MaxWidth = 0, int MaxHeight = 0, string FileNameSuffix = "")
+    int MaxWidth = 0, int MaxHeight = 0)
 {
     public static IReadOnlyList<ScreenScraperMediaDefinition> All { get; } =
     [
@@ -1063,8 +1063,8 @@ public sealed record ScreenScraperMediaDefinition(
         new("titlescreen", "sstitle", "jpg", ScreenScraperMediaKind.Image, 1280, 960),
         new("fanart", "fanart", "jpg", ScreenScraperMediaKind.Image, 1920, 1080),
         new("wheel", "wheel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
-        new("wheel-carbon", "wheel-carbon", "png", ScreenScraperMediaKind.Image, 1200, 1200, "-wheel-carbon"),
-        new("wheel-steel", "wheel-steel", "png", ScreenScraperMediaKind.Image, 1200, 1200, "-wheel-steel"),
+        new("wheel-carbon", "wheel-carbon", "png", ScreenScraperMediaKind.Image, 1200, 1200),
+        new("wheel-steel", "wheel-steel", "png", ScreenScraperMediaKind.Image, 1200, 1200),
         new("steamgrid", "steamgrid", "png", ScreenScraperMediaKind.Image, 1000, 1400),
         new("bezel-16-9", "bezel-16-9", "png", ScreenScraperMediaKind.Image, 1920, 1080),
         new("video", "video", "mp4", ScreenScraperMediaKind.Video),
