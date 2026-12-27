@@ -473,7 +473,11 @@ public class ScreenScraperClient : IDisposable
             ReadAllNames(element),
             ReadMediaAssets(element),
             ReadText(element, "region"),
-            ReadText(element, "langue"));
+            ReadText(element, "langue"),
+            SourcePlatformId: ReadText(FindProperty(element, "systeme"), "id"),
+            SourcePlatformName: FirstNonEmpty(
+                ReadText(FindProperty(element, "systeme"), "nom"),
+                ReadText(FindProperty(element, "systeme"), "name")));
     }
 
     public virtual async Task<ScreenScraperMediaResult> DownloadMediaAsync(
@@ -1093,7 +1097,8 @@ public sealed record ScreenScraperGame(
     IReadOnlyList<ScreenScraperMediaAsset> MediaAssets,
     string CountryVersion = "", string LanguageVersion = "",
     string MatchMethod = "", string MatchedTitle = "", double MatchScore = 0d,
-    double RunnerUpScore = 0d);
+    double RunnerUpScore = 0d,
+    string SourcePlatformId = "", string SourcePlatformName = "");
 
 public enum ScreenScraperMediaKind { Image, Video, Manual }
 
