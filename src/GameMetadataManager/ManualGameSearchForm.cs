@@ -1,15 +1,9 @@
-using GameMetadataManager.Domain;
 using GameMetadataManager.Services;
 
 namespace GameMetadataManager;
 
 public sealed class ManualGameSearchForm : Form
 {
-    private sealed record PlatformOption(string Id, string Name)
-    {
-        public override string ToString() => Name;
-    }
-
     private readonly TextBox _searchTextBox = new()
     {
         Dock = DockStyle.Fill,
@@ -28,17 +22,21 @@ public sealed class ManualGameSearchForm : Form
     private readonly Label _heading;
     private readonly Label _validationHint;
     private readonly Button _searchButton;
+    private int _lastPlatformSelectionIndex = -1;
+
+    public bool BatchCancellationRequested { get; private set; }
 
     public string SearchTerm => _searchTextBox.Text.Trim();
     public string SelectedProvider => _providerBox.SelectedItem?.ToString() ?? "";
     public string SelectedPlatformId =>
-        (_platformBox.SelectedItem as PlatformOption)?.Id ?? "";
+        (_platformBox.SelectedItem as PlatformListItem)?.Id ?? "";
 
     public ManualGameSearchForm(
         IReadOnlyList<string> providers,
         string initialProvider,
         string initialSearchTerm,
-        string? initialPlatformId = null)
+        string? initialPlatformId = null,
+        bool allowBatchCancellation = false)
     {
         ArgumentNullException.ThrowIfNull(providers);
         if (providers.Count == 0)
@@ -50,7 +48,7 @@ public sealed class ManualGameSearchForm : Form
         MinimizeBox = false;
         MaximizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(660, 300);
+        ClientSize = new Size(660, allowBatchCancellation ? 300 : 300);
         MinimumSize = new Size(660, 300);
         Font = new Font("Microsoft YaHei UI", 9F);
 
@@ -70,15 +68,15 @@ public sealed class ManualGameSearchForm : Form
                 _providerBox.Items[index]?.ToString(), initialProvider, StringComparison.OrdinalIgnoreCase), -1);
         _providerBox.SelectedIndex = providerIndex >= 0 ? providerIndex : 0;
 
-        _platformBox.Items.Add(new PlatformOption("", UiText.Get("PendingReview_Search_AnyPlatform")));
-        foreach (var platform in PlatformDefinition.All.OrderBy(
-            item => item.DisplayName, StringComparer.CurrentCultureIgnoreCase))
-            _platformBox.Items.Add(new PlatformOption(platform.Id, platform.DisplayName));
+        _platformBox.Items.AddRange(
+            PlatformListCatalog.CreatePlatformChoices(UiText.Get).Cast<object>().ToArray());
+        MainForm.ConfigurePlatformListItemRendering(_platformBox);
         var platformIndex = Enumerable.Range(0, _platformBox.Items.Count)
-            .FirstOrDefault(index => string.Equals(
-                (_platformBox.Items[index] as PlatformOption)?.Id,
-                initialPlatformId ?? "", StringComparison.OrdinalIgnoreCase), 0);
+            .FirstOrDefault(index => _platformBox.Items[index] is PlatformListItem choice &&
+                !choice.IsHeader && choice.Id.Equals(
+                    initialPlatformId ?? "", StringComparison.OrdinalIgnoreCase), -1);
         _platformBox.SelectedIndex = platformIndex;
+        _lastPlatformSelectionIndex = platformIndex;
 
         var fields = new TableLayoutPanel
         {
@@ -145,6 +143,18 @@ public sealed class ManualGameSearchForm : Form
             DialogResult = DialogResult.Cancel,
             AutoSize = true
         };
+        var stopBatchButton = new Button
+        {
+            Text = UiText.Get("PendingReview_Search_StopBatch"),
+            AutoSize = true,
+            Visible = allowBatchCancellation
+        };
+        stopBatchButton.Click += (_, _) =>
+        {
+            BatchCancellationRequested = true;
+            DialogResult = DialogResult.Abort;
+            Close();
+        };
         _searchButton = new Button
         {
             Text = UiText.Get("PendingReview_Search_Button"),
@@ -152,15 +162,26 @@ public sealed class ManualGameSearchForm : Form
         };
         _searchButton.Click += (_, _) => AcceptSearch();
         buttons.Controls.Add(cancelButton);
+        if (allowBatchCancellation) buttons.Controls.Add(stopBatchButton);
         buttons.Controls.Add(_searchButton);
 
         _providerBox.SelectedIndexChanged += (_, _) =>
         {
             // Provider identifiers are never carried across provider changes.
-            _platformBox.SelectedIndex = 0;
+            _platformBox.SelectedIndex = -1;
+            _lastPlatformSelectionIndex = -1;
             UpdateProviderPresentation();
         };
-        _platformBox.SelectedIndexChanged += (_, _) => UpdateSearchAvailability();
+        _platformBox.SelectedIndexChanged += (_, _) =>
+        {
+            if (_platformBox.SelectedItem is PlatformListItem { IsHeader: true })
+            {
+                _platformBox.SelectedIndex = _lastPlatformSelectionIndex;
+                return;
+            }
+            _lastPlatformSelectionIndex = _platformBox.SelectedIndex;
+            UpdateSearchAvailability();
+        };
 
         Controls.Add(inputPanel);
         Controls.Add(_validationHint);
@@ -185,13 +206,12 @@ public sealed class ManualGameSearchForm : Form
     {
         var provider = SelectedProvider;
         var platformId = SelectedPlatformId;
-        var requiresPlatform = SupplementalSearchPlatformPolicy.RequiresPlatform(provider);
         var supported = SupplementalSearchPlatformPolicy.AllowsPlatformSelection(provider, platformId);
         _searchButton.Enabled = !string.IsNullOrWhiteSpace(provider) &&
-            (!requiresPlatform || !string.IsNullOrWhiteSpace(platformId)) && supported;
+            !string.IsNullOrWhiteSpace(platformId) && supported;
         _validationHint.Text = !supported
             ? UiText.Get("PendingReview_Search_PlatformUnsupported")
-            : requiresPlatform && string.IsNullOrWhiteSpace(platformId)
+            : string.IsNullOrWhiteSpace(platformId)
                 ? UiText.Get("PendingReview_Search_PlatformRequired")
                 : !string.IsNullOrWhiteSpace(platformId) &&
                   !SupplementalSearchPlatformPolicy.SupportsPlatformFilter(provider)
