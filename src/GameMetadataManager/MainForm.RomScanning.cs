@@ -108,9 +108,10 @@ public sealed partial class MainForm
                 Log(UiText.Format("MainForm_Message_086", provider));
             }
 
-            if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
-                    _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
-                RefreshGameRows();
+            // Unknown/mixed directories can have a valid shared provider gamelist
+            // and media workspace too. Refresh the editor and selected-game preview
+            // regardless of whether the directory itself has one platform ID.
+            RefreshGameRows();
 
             foreach (var game in GamelistWorkspaceService.GetGamesInDisplayOrder(_games, _romRootFolder))
             {
