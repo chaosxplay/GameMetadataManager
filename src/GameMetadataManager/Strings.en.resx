@@ -1573,6 +1573,11 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MediaPreview_UpdateToMainMedia_Title" xml:space="preserve"><value>Update Main Media</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Success" xml:space="preserve"><value>Media copied to main media: {0}</value></data>
   <data name="MediaPreview_UpdateToMainMedia_Failed" xml:space="preserve"><value>Failed to update main media</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo" xml:space="preserve"><value>Update to Main Metadata</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Title" xml:space="preserve"><value>Update Main Metadata</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Success" xml:space="preserve"><value>Game information was updated to the main gamelist.</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_AlreadyCurrent" xml:space="preserve"><value>The main gamelist already contains the latest game information.</value></data>
+  <data name="MediaPreview_UpdateToMainGameInfo_Failed" xml:space="preserve"><value>Failed to update game information.</value></data>
   <data name="MetadataEditor_UpdateToMainList" xml:space="preserve"><value>Update to Main List</value></data>
   <data name="MetadataEditor_UpdateToMainList_Success" xml:space="preserve"><value>The current description was updated in the main list.</value></data>
   <data name="MetadataEditor_UpdateToMainList_AlreadyCurrent" xml:space="preserve"><value>The main list already has this description.</value></data>
