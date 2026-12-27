@@ -6,7 +6,7 @@ namespace GameMetadataManager.Tests.Services;
 public sealed class AppPathsTests
 {
     [Fact]
-    public void ScreenScraperUsesPlatformRootWhileOtherSourcesRemainIsolated()
+    public void ProviderGamelistsUsePlatformRootOrExtrasWorkspace()
     {
         var platform = AppPaths.GetPlatformDirectory("arcade");
         var screenScraper = AppPaths.GetSourceDirectory("arcade", "ScreenScraper");
@@ -14,7 +14,7 @@ public sealed class AppPathsTests
 
         Assert.Equal(platform, screenScraper);
         Assert.EndsWith(Path.Combine("GameData", "arcade"), screenScraper);
-        Assert.EndsWith(Path.Combine("GameData", "arcade", "LaunchBox"), launchBox);
+        Assert.EndsWith(Path.Combine("GameData", "arcade", "Extras", "LaunchBox"), launchBox);
         Assert.Equal(Path.Combine(platform, "gamelist.xml"),
             AppPaths.GetGamelistPath("arcade", "ScreenScraper"));
         Assert.Equal(Path.Combine(launchBox, "gamelist.xml"),
@@ -50,7 +50,7 @@ public sealed class AppPathsTests
     [InlineData("TheGamesDB", "marquee", "Extras/TheGamesDB/marquees")]
     [InlineData("TheGamesDB", "banner", "Extras/TheGamesDB/banners")]
     [InlineData("LaunchBox", "box3d", "Extras/LaunchBox/3dboxes")]
-    [InlineData("LaunchBox", "miximage", "Extras/LaunchBox/miximages")]
+    [InlineData("LaunchBox", "miximage", "miximages")]
     [InlineData("LaunchBox", "physicalmedia", "Extras/LaunchBox/physicalmedia")]
     [InlineData("LaunchBox", "screenshot", "Extras/LaunchBox/screenshots")]
     [InlineData("LaunchBox", "titlescreen", "Extras/LaunchBox/titlescreens")]
