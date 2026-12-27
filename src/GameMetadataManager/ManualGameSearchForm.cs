@@ -206,12 +206,13 @@ public sealed class ManualGameSearchForm : Form
     {
         var provider = SelectedProvider;
         var platformId = SelectedPlatformId;
+        var requiresPlatform = SupplementalSearchPlatformPolicy.RequiresPlatform(provider);
         var supported = SupplementalSearchPlatformPolicy.AllowsPlatformSelection(provider, platformId);
         _searchButton.Enabled = !string.IsNullOrWhiteSpace(provider) &&
-            !string.IsNullOrWhiteSpace(platformId) && supported;
+            (!requiresPlatform || !string.IsNullOrWhiteSpace(platformId)) && supported;
         _validationHint.Text = !supported
             ? UiText.Get("PendingReview_Search_PlatformUnsupported")
-            : string.IsNullOrWhiteSpace(platformId)
+            : requiresPlatform && string.IsNullOrWhiteSpace(platformId)
                 ? UiText.Get("PendingReview_Search_PlatformRequired")
                 : !string.IsNullOrWhiteSpace(platformId) &&
                   !SupplementalSearchPlatformPolicy.SupportsPlatformFilter(provider)
