@@ -272,8 +272,9 @@ public sealed partial class MainForm
         _cancelScrapeButton.Enabled = false;
         romFooter.Controls.Add(_cancelScrapeButton);
 
-        var miximageButton = CreateActionButton(UiText.Get("Miximage_Button"),
+        _generateMiximageButton = CreateActionButton(UiText.Get("Miximage_Button"),
             async () => await OpenMiximageGeneratorAsync());
+        UpdateMiximageButtonAvailability();
         _cancelMiximageButton = CreateActionButton(UiText.Get("Miximage_Cancel"), () =>
         {
             _miximageGenerationCts?.Cancel();
@@ -288,9 +289,9 @@ public sealed partial class MainForm
             BackColor = romFooter.BackColor,
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right
         };
-        miximageActions.Controls.Add(miximageButton);
+        miximageActions.Controls.Add(_generateMiximageButton);
         miximageActions.Controls.Add(_cancelMiximageButton);
-        miximageActions.Width = miximageButton.Width + _cancelMiximageButton.Width +
+        miximageActions.Width = _generateMiximageButton.Width + _cancelMiximageButton.Width +
             miximageButton.Margin.Horizontal + _cancelMiximageButton.Margin.Horizontal;
         void AlignMiximageActions()
         {
@@ -825,6 +826,7 @@ public sealed partial class MainForm
         };
         _scrapeProviderBox.SelectedIndexChanged += async (_, _) =>
         {
+            UpdateMiximageButtonAvailability();
             if (_isSwitchingScrapeProvider) return;
             if (string.IsNullOrWhiteSpace(_currentFolder) || _games.Count == 0 ||
                 !PlatformDefinition.All.Any(platform => platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
