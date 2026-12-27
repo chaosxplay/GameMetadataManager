@@ -199,8 +199,8 @@ public sealed class MediaDiscoveryService
                 "physicalmedia",
             "screenshots" => "screenshot",
             "titlescreens" => "titlescreen",
-            "wheels" => HasSuffix("-wheel-hd") ? "wheel-hd" :
-                HasSuffix("-wheel-tarcisios") ? "wheel-tarcisios" :
+            "wheels" => HasSuffix("-wheel-carbon") ? "wheel-carbon" :
+                HasSuffix("-wheel-steel") ? "wheel-steel" :
                 HasSuffix("-logo") ? "logo" :
                 provider?.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) == true ? "decal" : "wheel",
             "marquees" => HasSuffix("-banner") ? "banner" :
