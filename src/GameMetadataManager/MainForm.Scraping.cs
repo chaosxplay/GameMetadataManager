@@ -504,7 +504,9 @@ public sealed partial class MainForm
             {
                 failures.Add(UiText.Format(
                     "UnknownPlatformBatch_SaveFailed", target.Group.Key.Provider,
-                    target.Group.Key.PlatformId, UiText.Normalize(ex.Message)));
+                    string.Join(", ", target.Group.Select(game => game.PlatformId)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)),
+                    UiText.Normalize(ex.Message)));
                 Log(UiText.Get("Scrape_SaveGamelistFailedPrefix") + ex);
             }
         }
