@@ -54,10 +54,10 @@ CI 当前会检查覆盖率报告是否生成且包含有效源码行；本文�
 - **游戏匹配：** 标题规范化、Unicode、地区/语言标记、续作识别、候选合理性、别名、评分和自动匹配决策。
 - **ROM 扫描与平台：** 递归扫描、平台映射、ZIP ROM 识别、同名 ROM 子目录区分、路径排序和取消行为；平台扩展名清单回归验证；PNG 只作为 PICO-8 / TIC-80 卡带格式，不在跨平台扫描时全局放行，并验证普通图片 PNG 排除、平台目录识别，以及 ARRM 的 `downloaded_images` 媒体目录（含大小写变体）排除。另覆盖未知/混合目录不使用单 ROM 猜测平台、已保存手动选择优先级和 Arcade 目录别名的手动覆盖。
 - **gamelist XML：** 安全解析、DTD / 外部实体防护、导入导出、往返持久化、备份、ROM 根目录边界和来源隔离；覆盖按 ROM 完整路径 Upsert、保留无关条目、重复路径拒绝和混合平台存储目录覆盖。
-- **路径与工作区：** 平台/来源目录映射、路径穿越防护、媒体工作区隔离、同名文件冲突；覆盖单游戏来源工作区、每游戏存储目录、Arcade 子目录媒体路径裁剪，以及主资料缺失检查使用显式存储目录。
+- **路径与工作区：** 平台/来源目录映射、路径穿越防护、媒体工作区隔离、同名文件冲突；覆盖单游戏来源工作区、每游戏存储目录、未知/混合 ROM 根目录共享存储命名空间、Arcade 子目录媒体路径裁剪，以及主资料缺失检查使用显式存储目录。
 - **设置与地区优先级：** 设置读写、旧配置恢复、并发保护、来源独立的地区/版本优先级。
 - **刮削来源：** ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、SteamGridDB、Steam、GOG、GitHub Raw 等客户端及工作流回归。
-- **媒体：** 媒体下载、候选截图缓存、素材发现、缺失资源和下载异常处理。
+- **媒体：** 媒体下载、候选截图缓存、素材发现、缺失资源和下载异常处理；回归测试 `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId` 验证单个游戏 PlatformId 为空时，只要共享 storage folder 可解析，仍能按 ROM 相对目录发现已有来源媒体。
 - **Miximages：** 本地合成、素材选择、批量生成、来源隔离输出路径及路径安全；不包含 ES-DE `downloaded_media` 导出功能。
 - **翻译与本地化：** Gemini、百度翻译、RomNameCN、资源文件及本地化验证。
 - **视频与界面辅助逻辑：** WebView2 播放脚本、预览布局及相关生命周期回归。
@@ -114,7 +114,7 @@ CI verifies that a non-empty coverage report is produced. This document does not
 
 ### 4. Main coverage areas
 
-Current test files cover matching and candidate decisions; ROM scanning, ZIP support, platform mapping, unknown/mixed-directory no-guess behavior, persisted/manual platform precedence, and platform-specific PNG cartridge filtering for PICO-8/TIC-80; secure gamelist XML import/export, path-keyed Upsert, preservation of unrelated entries, and duplicate-path rejection; single-game provider workspaces, per-game storage namespaces, arcade media-subdirectory resolution, and metadata-coverage folder overrides; path boundaries and provider isolation; provider platform requirements and filter capabilities; settings and region/version priorities; provider clients and scraping workflows; media discovery and download behavior; Miximage generation, provider-isolated output paths, and path safety; translation and localization; and WebView2-related playback logic.
+Current test files cover matching and candidate decisions; ROM scanning, ZIP support, platform mapping, unknown/mixed-directory no-guess behavior, persisted/manual platform precedence, and platform-specific PNG cartridge filtering for PICO-8/TIC-80; secure gamelist XML import/export, path-keyed Upsert, preservation of unrelated entries, and duplicate-path rejection; single-game provider workspaces, shared storage namespaces for unknown/mixed ROM roots, per-game storage namespaces, arcade media-subdirectory resolution, and metadata-coverage folder overrides; path boundaries and provider isolation; provider platform requirements and filter capabilities; settings and region/version priorities; provider clients and scraping workflows; media discovery with empty per-game PlatformId but a resolvable shared storage folder, ROM-relative media filtering, and download behavior; Miximage generation, provider-isolated output paths, and path safety; translation and localization; and WebView2-related playback logic.
 
 The exact test inventory is defined by the current contents of `tests/GameMetadataManager.Tests`.
 
@@ -125,3 +125,10 @@ Automated tests do not replace real Windows checks, live third-party API and quo
 ### 6. Change requirements
 
 Add reproducible regression tests for bug fixes. Cover boundary conditions for paths, XML, provider isolation, settings migration, and media writes. Use temporary directories and local fixtures. Report test success only after the relevant tests have completed successfully.
+
+
+## Latest verified CI snapshot
+
+截至 2026-12-28，PR #275 的 Windows Build #2182（run `52121271532`，提交 `cbb24d1945a29d53c69ade82ba61cb08d2933b61`）已成功完成：907 项测试通过，0 失败、0 跳过；行覆盖率 47.93%，分支覆盖率 45.76%；本地化验证通过（1,554 个共享键、三种语言）；Windows Release / x64 发布、Launcher、ZIP 打包及文件校验通过（331 个文件、70 个 RomNameCN CSV，所有 checksum 验证成功）。该结果属于 PR 分支验证，PR 尚未合并；签名与发布 job 因非发行触发条件而跳过。
+
+As of 2026-12-28, Windows Build #2182 (run `52121271532`, commit `cbb24d1945a29d53c69ade82ba61cb08d2933b61`) for PR #275 completed successfully: 907 tests passed, 0 failed, and 0 skipped; line coverage was 47.93% and branch coverage was 45.76%. Localization validation passed (1,554 shared keys across three languages). The Windows Release/x64 publish, launcher build, ZIP packaging, and package validation passed (331 files, 70 RomNameCN CSV files, all checksums verified). This is validation of the PR branch; the PR has not been merged. Signing and publish jobs were skipped because this was not a release-triggered run.
