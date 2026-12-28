@@ -1258,6 +1258,9 @@ The live catalogue and representative-asset check is intentionally separate from
 - 模糊搜索采用单游戏来源工作区，不清空其他游戏的资料。结果按“资料源 + GMM 平台 + 本地 GameData 存储目录”分组，写入各来源独立的 \`gamelist.xml\`。保存使用 ROM 完整路径键进行 Upsert：更新目标游戏、保留其他条目、拒绝重复 ROM 路径；不复制其他来源资料或媒体。
 - Arcade ROM 仍以统一 \`arcade\` 平台参与来源查询；若未知目录中的 ROM 位于 \`cps1\`、\`mame\`、\`fbneo\` 等识别子目录，则按该 ROM 的实际存储目录写入对应 \`GameData/<folder>/\`。媒体、预览、删除、融合和 Miximage 使用同一套每游戏目录解析，并相对该存储目录保留剩余 ROM 子目录。
 - 已识别平台目录或用户手动选择平台的目录继续使用现有不中断正常刮削流程。该机制不是旧的两阶段刮削，不建立后台待处理队列。
+- 未识别混合 ROM 根目录使用基于小写根目录名的共享 `GameData/<rom-root>/<provider>/` 命名空间；单个游戏的 PlatformId 仅用于来源查询和平台归属，不能拆分共享存储目录。
+- 媒体发现不能仅因单个游戏缺少 PlatformId 就停止扫描。只要能解析共享 storage folder，就必须继续扫描来源媒体目录，并按 ROM 相对目录过滤；只有平台 ID 与 storage folder 均不可解析时，才退回只发现 XML 已记录的媒体路径。
+- 翻译页的平台状态独立保存，不得修改资料刮削页目录平台或游戏 PlatformId。
 
 ### English
 
@@ -1271,3 +1274,13 @@ The live catalogue and representative-asset check is intentionally separate from
 - Fuzzy search uses a single-game provider workspace and never clears other games' metadata. Results are grouped by provider, canonical GMM platform, and local GameData storage folder, then written to provider-isolated \`gamelist.xml\` files. Saving uses full ROM paths as Upsert keys: update the target game, preserve unrelated entries, and reject duplicate ROM paths. No metadata or media is copied between providers.
 - Arcade ROMs continue to query providers as the unified \`arcade\` platform. If ROMs in an unknown directory reside in recognized subfolders such as \`cps1\`, \`mame\`, or \`fbneo\`, each game is stored under the matching \`GameData/<folder>/\` namespace. Media discovery, download, preview, deletion, fusion, and Miximage generation share the same per-game folder resolver and preserve only the remaining ROM subdirectory below that namespace.
 - Recognized-platform directories and directories with an explicit manual platform selection retain the existing uninterrupted normal-scraping flow. This is not the deprecated two-stage scraping proposal and does not create a background pending-review queue.
+- An unknown/mixed ROM root uses one shared `GameData/<lowercase-rom-root>/<provider>/` namespace. A per-game PlatformId is used for provider lookup and game classification; it must not split the shared storage directory.
+- Media discovery must not stop merely because an individual game's PlatformId is empty. If the shared storage folder is resolvable, scan the provider media directories and filter candidates by the ROM-relative directory. Fall back to gamelist-recorded paths only when neither the platform ID nor storage folder can be resolved.
+- Translation-page platform state is independent and must not mutate the scraping-page directory platform or individual game PlatformIds.
+
+
+## 2026-12-28 — PR #275 mixed-workspace media-discovery regression
+
+The user confirmed that the previously reported issue—scraped media not appearing in the Metadata Scraping page—was resolved by the media-discovery fix in PR #275. The fix allows discovery from a resolvable shared storage folder even when an individual game has no PlatformId, while retaining ROM-relative directory filtering. Regression test: `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId`.
+
+PR #275 remains open and unmerged on `fix/mixed-rom-platform-detection` at `cbb24d1945a29d53c69ade82ba61cb08d2933b61`. Windows Build #2182 succeeded with 907 passed, 0 failed, 0 skipped; line coverage 47.93%, branch coverage 45.76%; localization, Windows Release/x64 build, launcher, ZIP packaging, and checksum validation all passed. This record describes the PR branch and does not claim that the changes are already on `main` or released.
