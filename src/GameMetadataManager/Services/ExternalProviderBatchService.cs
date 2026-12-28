@@ -46,13 +46,13 @@ public sealed class ExternalProviderBatchService
                     if (outcome.Result is null)
                     {
                         notFound++;
-                        log(UiText.Format("MainForm_Message_088", provider, game.Name, outcome.SearchTerm));
+                        log(UiText.Format("MainForm_Message_088", provider));
                     }
                     else
                     {
                         await applyResultAsync(game, outcome.Result, cancellationToken);
                         succeeded++;
-                        log(UiText.Format("MainForm_Message_089", provider, game.Name, outcome.Result.Id));
+                        log(UiText.Format("MainForm_Message_089", provider));
                     }
                 }
                 catch (OperationCanceledException)
