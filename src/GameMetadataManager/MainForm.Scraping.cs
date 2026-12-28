@@ -190,7 +190,7 @@ public sealed partial class MainForm
             await SaveSourceSettingsAsync();
             var initialProvider = GetActiveMetadataProvider();
             // The current source is only the dialog's initial preference. If it
-            // does not support fuzzy search (for example GameTDB or GitHub Raw),
+            // does not support fuzzy search (for example GitHub Raw),
             // ManualGameSearchForm selects the first available fuzzy-search source
             // and still lets the user choose any other supported source.
             await LookupUnknownPlatformGamesAsync(selectedGames, initialProvider);
