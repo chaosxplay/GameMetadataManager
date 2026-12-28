@@ -60,7 +60,6 @@
   <data name="Legacy_0026" xml:space="preserve"><value>MobyGames — Atari team and MobyGames community contributors (mobygames.com)</value></data>
   <data name="Legacy_0027" xml:space="preserve"><value>Steam — Valve Corporation (store.steampowered.com)</value></data>
   <data name="Legacy_0028" xml:space="preserve"><value>GOG — GOG team (gog.com)</value></data>
-  <data name="Legacy_0029" xml:space="preserve"><value>GameTDB — GameTDB community and database contributors (gametdb.com)</value></data>
   <data name="Legacy_0030" xml:space="preserve"><value>HFSDB — HFS-Play / HFS-DB community (not yet integrated; unavailable in this version)</value></data>
   <data name="Legacy_0031" xml:space="preserve"><value>Thank you to all database maintainers, developers, and community members who organize, maintain, and share game data and media. Use of each provider must comply with its own terms of service and content licensing requirements.</value></data>
   <data name="Legacy_0032" xml:space="preserve"><value>Edit game metadata in the current game folder or a selected gamelist.xml.</value></data>
@@ -494,7 +493,6 @@ Have you contacted arcadedatabase@gmail.com and informed them that GMM will use 
   <data name="Legacy_0463" xml:space="preserve"><value>Connected successfully to the Steam Store search interface.</value></data>
   <data name="Legacy_0464" xml:space="preserve"><value>Enter your SteamGridDB API key first.</value></data>
   <data name="Legacy_0465" xml:space="preserve"><value>The SteamGridDB API key is valid and the API connection succeeded.</value></data>
-  <data name="Legacy_0466" xml:space="preserve"><value>Connected successfully to GameTDB.</value></data>
   <data name="Legacy_0467" xml:space="preserve"><value>Connection Test</value></data>
   <data name="Legacy_0468" xml:space="preserve"><value>Connection Test Failed</value></data>
   <data name="Legacy_0469" xml:space="preserve"><value>The platforms for the following games have not been identified. Batch scraping will not guess platform IDs:&#xD;&#xA;</value></data>
@@ -593,7 +591,6 @@ Would you like to update and save this platform's gamelist.xml now?
   <data name="About_Thanks_MobyGames" xml:space="preserve"><value>MobyGames — Atari team and MobyGames community contributors (mobygames.com)</value></data>
   <data name="About_Thanks_Steam" xml:space="preserve"><value>Steam — Valve Corporation (store.steampowered.com)</value></data>
   <data name="About_Thanks_GOG" xml:space="preserve"><value>GOG — GOG team (gog.com)</value></data>
-  <data name="About_Thanks_GameTDB" xml:space="preserve"><value>GameTDB — GameTDB community and database contributors (gametdb.com)</value></data>
   <data name="About_Thanks_HFSDB" xml:space="preserve"><value>HFSDB — HFS-Play / HFS-DB community (not yet integrated; unavailable in this version)</value></data>
   <data name="About_Thanks_Footer" xml:space="preserve"><value>Thank you to all database maintainers, developers, and community members who organize, maintain, and share game data and media. Use of each provider must comply with its own terms of service and content licensing requirements.</value></data>
   <data name="Legacy_0530" xml:space="preserve"><value>Ready</value></data>
@@ -832,14 +829,11 @@ Log location: </value></data>
   <data name="Legacy_0757" xml:space="preserve"><value>ArcadeDB lookup requires a valid MAME ROM-set filename.</value></data>
   <data name="Legacy_0758" xml:space="preserve"><value>ArcadeDB request failed (HTTP </value></data>
   <data name="Legacy_0759" xml:space="preserve"><value>libretro-thumbnails platform mapping is not configured: </value></data>
-  <data name="Legacy_0760" xml:space="preserve"><value>GameTDB identifier parsing: </value></data>
   <data name="Legacy_0761" xml:space="preserve"><value>Platform=</value></data>
   <data name="Legacy_0762" xml:space="preserve"><value>, ROM=</value></data>
   <data name="Legacy_0763" xml:space="preserve"><value>, Game ID / Title ID=</value></data>
-  <data name="Legacy_0764" xml:space="preserve"><value>GameTDB cover found: </value></data>
   <data name="Legacy_0765" xml:space="preserve"><value> (HTTP </value></data>
   <data name="Legacy_0766" xml:space="preserve"><value>No HTTP status code was received (possible network or proxy connection failure).</value></data>
-  <data name="Legacy_0767" xml:space="preserve"><value>GameTDB cover not found: </value></data>
   <data name="Legacy_0768" xml:space="preserve"><value>; test result: </value></data>
   <data name="Legacy_0769" xml:space="preserve"><value>The API game record did not provide media matching this category and region priority.</value></data>
   <data name="Legacy_0770" xml:space="preserve"><value>The API returned empty media content.</value></data>
@@ -1041,11 +1035,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="ExternalScrape_TheGamesDB_ApiKeyRequired" xml:space="preserve"><value>Please enter the TheGamesDB API Key on the Metadata Sources page first.</value></data>
   <data name="ScrapePreview_EmptyState" xml:space="preserve"><value>No game metadata or media files were found locally for this ROM. They will appear here after scraping and saving gamelist.xml.</value></data>
   <data name="ScrapePreview_BasicInfo" xml:space="preserve"><value>Basic Game Metadata</value></data>
-  <data name="GameTDB_UnsupportedPlatform" xml:space="preserve"><value>GameTDB covers are supported only for NDS, 3DS, Wii, and GameCube. Wii/GameCube images must use ISO, GCM, WBFS, WIA, or RVZ.</value></data>
-  <data name="GameTDB_InvalidNdsGameCode" xml:space="preserve"><value>Unable to read a valid 4-character Game Code from the NDS ROM header.</value></data>
-  <data name="GameTDB_Invalid3dsGameCode" xml:space="preserve"><value>Unable to read a valid 4-character GameTDB Game Code from the 3DS ROM's NCCH header. Verify that the ROM is a valid .3DS/.CCI/.CIA/.CXI file.</value></data>
-  <data name="GameTDB_InvalidDiscId" xml:space="preserve"><value>Unable to read a valid 6-character Game ID from the Wii/GameCube disc image header. Verify that the image is a valid ISO/GCM/WBFS/WIA/RVZ file.</value></data>
-  <data name="GameTDB_PlatformMismatch" xml:space="preserve"><value>The ROM file extension {0} does not match the selected 3DS platform. Check the platform selection; GameTDB does not support GBA games.</value></data>
   <data name="TheGamesDB_ApiKeyValidationFailed" xml:space="preserve"><value>TheGamesDB API Key validation failed: {0}</value></data>
   <data name="MediaSelection_OverwriteExisting" xml:space="preserve"><value>Overwrite existing local media files</value></data>
   <data name="MediaSelection_Title" xml:space="preserve"><value>Select game media to download</value></data>
@@ -1109,7 +1098,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceProvider_MobyGames" xml:space="preserve"><value>Focuses on video game history and detailed release information, providing basic metadata, covers, and screenshots. API access requires an active subscription.</value></data>
   <data name="SourceProvider_Steam" xml:space="preserve"><value>Uses the Valve Steam Store interface to retrieve PC game metadata, covers, and screenshots. Limited to PC games listed on Steam.</value></data>
   <data name="SourceProvider_GOG" xml:space="preserve"><value>Focused on the GOG store and classic PC games. Searches product listings and retrieves public product metadata and images; the public store interface may change.</value></data>
-  <data name="SourceProvider_GameTDB" xml:space="preserve"><value>Focused on Nintendo game covers. Finds exact matches using game identifiers in NDS, 3DS, Wii, and GameCube ROMs. Covers only.</value></data>
   <data name="SourceProvider_HFSDB" xml:space="preserve"><value>HFSDB search and media-download functionality has not been integrated and is currently unavailable.</value></data>
   <data name="SourceProvider_Unavailable_Unverified" xml:space="preserve"><value>Not fully verified; currently unavailable for scraping.</value></data>
   <data name="SourceProvider_Unavailable_NotIntegrated" xml:space="preserve"><value>Search and media-download functionality has not been integrated.</value></data>
@@ -1127,7 +1115,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>An API Key from a MobyGames API subscription is required. The current integration uses API v2.</value></data>
   <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>No API Key is required. Supports Arcade/MAME ROM sets only. Contact the maintainer as described by the service before using it.</value></data>
   <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>No API Key is required. Searches the official libretro-thumbnails GitHub repository for PNG files by platform and ROM filename.</value></data>
-  <data name="SourceSettings_Note_GameTDB" xml:space="preserve"><value>No API Key is required. Supports NDS, 3DS, Wii, and GameCube. Reads the Game Code / Disc ID from the ROM header to find official covers. Reliable Title ID extraction for Wii U and Switch is still under evaluation.</value></data>
   <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>No account or API Key is required. On first use, GMM automatically downloads the official LaunchBox Metadata.zip and caches its database (the download may exceed 100 MB). You can also double-click the input field to select a local LaunchBox.Metadata.db.</value></data>
   <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>No API Key is required. Searches the GOG store catalog and retrieves public product data and images. GOG does not provide an official public third-party scraping API, so the interface may change.</value></data>
   <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>No API Key is required. Uses the Valve Steam Store search and appdetails interfaces to retrieve PC game metadata, covers, and screenshots. It does not scrape the SteamDB website.</value></data>
@@ -1142,7 +1129,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>Connected to the Steam Store search interface.</value></data>
   <data name="SourceSettings_Error_SteamGridDBKey" xml:space="preserve"><value>Enter the SteamGridDB API Key first.</value></data>
   <data name="SourceSettings_Result_SteamGridDB" xml:space="preserve"><value>The SteamGridDB API Key is valid and the API is reachable.</value></data>
-  <data name="SourceSettings_Result_GameTDB" xml:space="preserve"><value>Connected to the GameTDB database.</value></data>
   <data name="SourceSettings_ArcadeDB_Consent" xml:space="preserve"><value>The Arcade Database maintainer requires software authors to contact them before using the service.&#xD;&#xA;&#xD;&#xA;Have you contacted arcadedatabase@gmail.com and informed them that GMM will use this service?</value></data>
   <data name="SourceSettings_ArcadeDB_ConsentTitle" xml:space="preserve"><value>ArcadeDB Usage Confirmation</value></data>
   <data name="SourceSettings_ArcadeDB_ContactFirst" xml:space="preserve"><value>Contact the Arcade Database maintainer before testing or using this metadata source.</value></data>
@@ -1337,9 +1323,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB is temporarily unavailable (HTTP 503). Try again later.</value></data>
   <data name="ArcadeDbClient_Message_004" xml:space="preserve"><value>ArcadeDB request failed (HTTP {0}).</value></data>
   <data name="ArtworkSourceClient_Message_001" xml:space="preserve"><value>No platform mapping is configured for libretro thumbnails: {0}</value></data>
-  <data name="ArtworkSourceClient_Message_002" xml:space="preserve"><value>GameTDB identifier parsing: platform={0}; ROM={1}; Game ID / Title ID={2}</value></data>
-  <data name="ArtworkSourceClient_Message_003" xml:space="preserve"><value>GameTDB cover found: {0} (HTTP {1})</value></data>
-  <data name="ArtworkSourceClient_Message_004" xml:space="preserve"><value>GameTDB cover not found: {0}; test result: {1}</value></data>
   <data name="ArtworkSourceClient_Message_005" xml:space="preserve"><value>NDS ROM file does not exist.</value></data>
   <data name="ArtworkSourceClient_Message_006" xml:space="preserve"><value>NDS ROM file is too short to read the Game Code at offset 0x0C: {0} (extension {1}, length {2} bytes).</value></data>
   <data name="ArtworkSourceClient_Message_007" xml:space="preserve"><value>Could not read a valid Game Code from the NDS ROM header: {0} (extension {1}, file length {2} bytes, raw bytes at offset 0x0C: {3}, ASCII value '{4}'). Make sure this is an intact original .nds ROM.</value></data>
