@@ -1248,8 +1248,8 @@ Content-Type：{1}
   <data name="MainForm_Message_060" xml:space="preserve"><value>ScreenScraper 今日 API 请求额度已用完（{0}/{1}）。</value></data>
   <data name="MainForm_Message_061" xml:space="preserve"><value>ScreenScraper 今日未匹配请求额度已用完（{0}/{1}），为避免触发 HTTP 431，批量刮削已停止。</value></data>
   <data name="MainForm_Message_062" xml:space="preserve"><value>ScreenScraper 批量刮削：{0}/{1} · {2}</value></data>
-  <data name="MainForm_Message_063" xml:space="preserve"><value>ScreenScraper 未匹配：ROM={0}；平台={1}；尝试方式=ROM 哈希及名称/别名搜索。</value></data>
-  <data name="MainForm_Message_064" xml:space="preserve"><value>ScreenScraper 匹配诊断：ROM={0}；平台={1}；方式={2}；命中标题={3}；结果={4}；评分={5:P0}；次优={6:P0}。</value></data>
+  <data name="MainForm_Message_063" xml:space="preserve"><value>ScreenScraper 匹配不成功</value></data>
+  <data name="MainForm_Message_064" xml:space="preserve"><value>ScreenScraper 匹配成功</value></data>
   <data name="MainForm_Message_065" xml:space="preserve"><value>批量刮削结束。&#xD;&#xA;成功匹配：{0}&#xD;&#xA;未找到：{1}&#xD;&#xA;失败：{2}&#xD;&#xA;已处理：{3}/{4}</value></data>
   <data name="MainForm_Message_066" xml:space="preserve"><value>&#xD;&#xA;……另有 {0} 项未显示。</value></data>
   <data name="MainForm_Message_067" xml:space="preserve"><value>ScreenScraper 批量刮削完成：匹配 {0} / {1}</value></data>
@@ -1273,8 +1273,8 @@ Content-Type：{1}
   <data name="MainForm_Message_085" xml:space="preserve"><value>已切换到 {0} 独立资料列表：载入 {1} 条游戏记录。</value></data>
   <data name="MainForm_Message_086" xml:space="preserve"><value>已切换到 {0} 独立资料列表；尚无现有 gamelist.xml，将从 ROM 基础信息开始刮削。</value></data>
   <data name="MainForm_Message_087" xml:space="preserve"><value>IGDB 正在并行查询 {0} 个游戏（最多 4 个 Worker）…</value></data>
-  <data name="MainForm_Message_088" xml:space="preserve"><value>{0} 未找到匹配：{1}（{2}）</value></data>
-  <data name="MainForm_Message_089" xml:space="preserve"><value>{0} 匹配成功：{1}（ID {2}）</value></data>
+  <data name="MainForm_Message_088" xml:space="preserve"><value>{0} 匹配不成功</value></data>
+  <data name="MainForm_Message_089" xml:space="preserve"><value>{0} 匹配成功</value></data>
   <data name="MainForm_Message_090" xml:space="preserve"><value>{0} 刮削失败：{1} - {2}</value></data>
   <data name="MainForm_Message_091" xml:space="preserve"><value>用户终止 {0} 刮削；已完成的资料和媒体文件会保留。</value></data>
   <data name="MainForm_Message_092" xml:space="preserve"><value>{0} 刮削任务无法继续：{1}</value></data>
