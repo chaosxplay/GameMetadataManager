@@ -12,7 +12,7 @@ public sealed class SourceProviderCatalogTests
         Assert.Equal(
         [
             "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB",
-            "GitHub Raw", "SteamGridDB", "Steam", "GOG", "GameTDB",
+            "GitHub Raw", "SteamGridDB", "Steam", "GOG",
             "IGDB", "MobyGames", "HFSDB"
         ], names);
     }
@@ -115,7 +115,6 @@ public sealed class SourceProviderCatalogTests
     [InlineData("SteamGridDB", "wheel", "wheel")]
     [InlineData("SteamGridDB", "icon", null)]
     [InlineData("Steam", "screenshot", "screenshot")]
-    [InlineData("GameTDB", "image", "image")]
     public void GetMainMediaCategory_UsesExplicitSemanticMappings(
         string provider, string sourceKey, string? expectedMainKey)
     {
@@ -224,7 +223,8 @@ public sealed class SourceProviderCatalogTests
     public void IsAvailable_ReflectsProviderAvailability()
     {
         Assert.True(SourceProviderCatalog.IsAvailable("screenscraper"));
-        Assert.True(SourceProviderCatalog.IsAvailable("gametdb"));
+        Assert.False(SourceProviderCatalog.IsAvailable("gametdb"));
+        Assert.Null(SourceProviderCatalog.Find("GameTDB"));
         Assert.False(SourceProviderCatalog.IsAvailable("igdb"));
         Assert.False(SourceProviderCatalog.IsAvailable("mobygames"));
         Assert.False(SourceProviderCatalog.IsAvailable("hfsdb"));
