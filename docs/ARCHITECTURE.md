@@ -1041,7 +1041,22 @@ See PRIVACY.md.
 8. **Disabled provider clients are not verified features.** IGDB and MobyGames remain disabled; HFSDB is not integrated.
 9. **Build success is not a substitute for user-environment testing.** Provider APIs, codecs, quotas, proxies and ROM formats still need representative regression tests.
 
-## 17. Key source references
+## 17. Unknown and mixed ROM-root workspaces
+
+An unresolved ROM root may contain games from several platforms. The directory-level platform and each game's platform are separate pieces of state and must not be conflated.
+
+- The directory-level platform comes only from a recognized ROM-root name, an explicit user selection, or a persisted manual selection for that root. A per-ROM extension or ZIP-content guess must not promote the entire root to one platform.
+- When the root remains unknown, all providers use one shared storage namespace derived from the lowercase ROM-root folder name: `GameData/<rom-root>/<provider>/`. A per-game platform selected during fuzzy search is used for provider lookup and metadata classification; it must not replace the shared storage folder.
+- Gamelist import/save and media operations must retain the complete ROM-relative path. Same-named ROMs in different subdirectories must remain distinct. Provider isolation remains mandatory.
+- Translation-page platform selection is independent state. It must not mutate the scraping-page directory platform or overwrite individual games' platform IDs.
+
+### Media discovery in an unknown workspace
+
+`MediaDiscoveryService` resolves both the game's platform ID and its storage folder. An empty platform ID is not, by itself, a reason to stop disk discovery: if the shared storage folder is known, the service still scans that provider's media directories and filters candidates using the ROM-relative directory. This preserves media discovery for games in mixed roots while preventing a same-basename asset from another ROM subdirectory from being displayed. Only when neither a platform ID nor a storage folder can be resolved does discovery fall back to media paths already recorded in the provider gamelist.
+
+This behavior is covered by `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId`. PR #275 contains the implementation and test; until that PR is merged, this section describes the validated PR branch rather than the current `main` baseline.
+
+## 18. Key source references
 
 - [MainForm.cs](../src/GameMetadataManager/MainForm.cs)
 - [Program.cs](../src/GameMetadataManager/Program.cs)
