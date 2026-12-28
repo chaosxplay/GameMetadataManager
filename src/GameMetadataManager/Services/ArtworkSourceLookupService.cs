@@ -10,13 +10,11 @@ public sealed class ArtworkSourceLookupService
         GameMetadata original,
         AppSettings settings,
         HttpClient mediaHttp,
-        Action<string> log,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(original);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(mediaHttp);
-        ArgumentNullException.ThrowIfNull(log);
 
         if (provider.Equals("GitHub Raw", StringComparison.OrdinalIgnoreCase))
         {
