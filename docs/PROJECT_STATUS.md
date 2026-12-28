@@ -73,7 +73,7 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 不考虑 GMM v1.4.0 及以前版本的目录兼容或数据迁移。
 - 其他来源媒体卡片已加入“更新到主媒体”右键操作；`MainMediaUpdateService` 根据主类别映射异步复制文件，校验复制结果，同名替换、不同名补充，并保留来源原文件。无对应类别或需进一步分类的媒体不提供融合操作。
 - 资料编辑页已增加“更新到主列表”按钮：只更新主 `gamelist.xml` 中完整 ROM 路径精确匹配项的 `<desc>`，保留其他字段，更新前备份 XML；不使用同名文件模糊回退。
-- PR #265～#269 均已合并到 `main`。PR #269 修复街机目录自动选择 `arcade` 后未刷新来源列表的问题，并将来源/平台兼容性判断集中到 `SourceProviderPlatformSupport`；回归测试覆盖 ArcadeDB 街机可用性及 GameTDB 平台限制。
+- PR #265～#269 均已合并到 `main`。PR #269 修复街机目录自动选择 `arcade` 后未刷新来源列表的问题，并将来源/平台兼容性判断集中到 `SourceProviderPlatformSupport`；回归测试覆盖 ArcadeDB 街机可用性。
 - Windows Build #2076（run `52076121758`，提交 `c1e3e797`）的自动化测试、覆盖率汇总、主程序编译、Windows x64 发布、Launcher、ZIP 打包、文件清单和 SHA-256 校验全部成功。
 
 **v1.5.0 已确认范围的完成情况：**
