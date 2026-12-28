@@ -13,7 +13,6 @@ internal static class SourceProviderPlatformSupport
 
         return provider switch
         {
-            "GameTDB" => platformId is "nds" or "3ds" or "wii" or "gc",
             "ArcadeDB" => platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase),
             "GitHub Raw" => ArtworkSourceClient.SupportsLibretroPlatform(platformId),
             "Steam" or "GOG" => platformId is "dos" or "scummvm" or "windows",
