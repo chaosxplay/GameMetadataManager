@@ -93,12 +93,9 @@ public sealed class PcStoreLookupService
                 if (MameMachineIndex.TryResolveTitle(original.FileName, out var mameTitle))
                 {
                     steamGridSearchTitle = mameTitle;
-                    log(UiText.Format("MainForm_Message_098",
-                        searchTerm, steamGridSearchTitle, MameMachineIndex.Version));
                 }
                 else
                 {
-                    log(UiText.Format("MainForm_Message_099", searchTerm));
                 }
             }
 
@@ -124,8 +121,6 @@ public sealed class PcStoreLookupService
             var media = await client.GetSteamGridMediaByGameIdAsync(
                 selected.Id, apiKey, categories, cancellationToken);
             if (media.Count == 0) return null;
-            if (!selected.Name.Equals(steamGridSearchTitle, StringComparison.OrdinalIgnoreCase))
-                log(UiText.Format("MainForm_Message_100", steamGridSearchTitle, selected.Name));
             return ArtworkSourceResultMapper.FromSteamGridDb(original, selected.Name, media);
         }
 
