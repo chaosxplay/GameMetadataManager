@@ -121,7 +121,7 @@ public sealed class ProviderCandidateMatchingServiceTests
             new GameMetadata { Name = "Sonic the Hedgehog" });
 
         Assert.Null(result);
-        Assert.Single(logs);
+        Assert.Empty(logs);
     }
 
     [Fact]
