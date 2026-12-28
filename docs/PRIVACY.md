@@ -20,7 +20,6 @@ GMM connects to third-party services when the user invokes a feature that requir
 - **SteamGridDB:** Searches and artwork requests send the game title or selected SteamGridDB game identifier and the user's SteamGridDB API key to SteamGridDB. The API key is stored locally using Windows DPAPI.
 - **Steam:** GMM queries Steam's public store search and app-details endpoints. Requests can include the game search title or Steam application ID. No user Steam account login is required by GMM's lookup workflow.
 - **GOG:** GMM queries GOG's public product search and product-details endpoints. Requests can include the game search title or GOG product identifier. No user GOG account login is required by GMM's lookup workflow.
-- **GameTDB:** When retrieving artwork, GMM requests images from GameTDB using the relevant console/platform and game identifier. The request reveals the requested resource identifier to GameTDB.
 - **Google Gemini API:** When the user starts description translation, GMM sends the selected game-description text, requested model/translation operation, and the user's Gemini API key to Google's Gemini API. Google's terms and privacy policy apply.
 - **Configured network proxy:** If a proxy is configured, applicable requests are routed through it. The proxy operator may observe connection metadata and, depending on proxy configuration and TLS handling, other information.
 
