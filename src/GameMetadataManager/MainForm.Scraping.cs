@@ -552,11 +552,11 @@ public sealed partial class MainForm
                 settings.ApiCredentials, game, systemId, cancellationToken);
             var result = lookup.Game;
             if (result is not null)
-                Log(UiText.Format("MainForm_Message_064", game.Name, GetScrapePlatformId(game), result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
+                Log(UiText.Get("MainForm_Message_064"));
             if (result is null)
             {
                 _statusLabel.Text = UiText.Get("Legacy_0486");
-                Log(UiText.Format("MainForm_Message_107", "ScreenScraper"));
+                Log(UiText.Get("MainForm_Message_063"));
                 return;
             }
 
