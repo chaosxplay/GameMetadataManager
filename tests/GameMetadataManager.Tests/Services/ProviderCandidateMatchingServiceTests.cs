@@ -32,7 +32,7 @@ public sealed class ProviderCandidateMatchingServiceTests
 
         Assert.Equal(["Sonic the Hedgehog USA", "Sonic the Hedgehog"], calls);
         Assert.Equal(["shared", "first-only", "", "second-only", ""], result);
-        Assert.Equal(2, logs.Count);
+        Assert.Empty(logs);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class ProviderCandidateMatchingServiceTests
             new GameMetadata { Name = "Sonic the Hedgehog" });
 
         Assert.Same(selected, result);
-        Assert.Single(logs);
+        Assert.Empty(logs);
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class ProviderCandidateMatchingServiceTests
 
         Assert.Null(ambiguous);
         Assert.Null(fuzzy);
-        Assert.Equal(4, logs.Count);
+        Assert.Empty(logs);
     }
 
     [Fact]
