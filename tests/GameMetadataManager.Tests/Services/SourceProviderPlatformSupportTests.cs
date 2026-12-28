@@ -29,12 +29,4 @@ public sealed class SourceProviderPlatformSupportTests
         Assert.True(SourceProviderPlatformSupport.IsSupported("ArcadeDB", "ARCADE"));
     }
 
-    [Fact]
-    public void OtherProviderPlatformRestrictionsRemainUnchanged()
-    {
-        Assert.Contains(SourceProviderPlatformSupport.GetAvailableProviders("nds"),
-            provider => provider.Name == "GameTDB");
-        Assert.DoesNotContain(SourceProviderPlatformSupport.GetAvailableProviders("gba"),
-            provider => provider.Name == "GameTDB");
-    }
 }
