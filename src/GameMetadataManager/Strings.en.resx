@@ -1271,8 +1271,8 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="MainForm_Message_085" xml:space="preserve"><value>Switched to {0} provider-specific game list: loaded {1} game records.</value></data>
   <data name="MainForm_Message_086" xml:space="preserve"><value>Switched to {0} provider-specific game list. No gamelist.xml exists yet; scraping will start from the ROM information.</value></data>
   <data name="MainForm_Message_087" xml:space="preserve"><value>IGDB querying in parallel {0} games (up to 4 workers)…</value></data>
-  <data name="MainForm_Message_088" xml:space="preserve"><value>{0} match unsuccessful</value></data>
-  <data name="MainForm_Message_089" xml:space="preserve"><value>{0} match successful</value></data>
+  <data name="MainForm_Message_088" xml:space="preserve"><value>{0} no match found: {1} ({2})</value></data>
+  <data name="MainForm_Message_089" xml:space="preserve"><value>{0} match successful: {1} (ID {2})</value></data>
   <data name="MainForm_Message_090" xml:space="preserve"><value>{0} Scraping failed: {1} - {2}</value></data>
   <data name="MainForm_Message_091" xml:space="preserve"><value>User cancelled {0} scraping; completed metadata and media files will be retained.</value></data>
   <data name="MainForm_Message_092" xml:space="preserve"><value>{0} to scrape task cannot continue: {1}</value></data>
