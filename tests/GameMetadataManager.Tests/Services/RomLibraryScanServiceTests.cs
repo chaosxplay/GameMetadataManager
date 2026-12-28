@@ -23,19 +23,87 @@ public sealed class RomLibraryScanServiceTests
     }
 
     [Fact]
-    public async Task ScanAsync_UnknownDirectoryDoesNotGuessPlatformFromIndividualRoms()
+    public async Task ScanAsync_UnknownDirectoryPreservesIndependentRomPlatformDetection()
     {
         using var temp = new TemporaryDirectory();
-        WriteFile(temp.Path, "NintendoGame.nes");
-        WriteFile(temp.Path, "GameBoyGame.gba");
+        WriteFile(temp.Path, "01-ArduboyGame.arduboy");
+        WriteFile(temp.Path, "02-GameBoyGame.gba");
+        WriteFile(temp.Path, "03-NintendoGame.nes");
+        WriteFile(temp.Path, "99-Nintendo64Game.z64");
 
         var result = await CreateService().ScanAsync(
             temp.Path, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
 
         Assert.Equal("", result.DirectoryPlatformId);
-        Assert.Equal(2, result.Games.Count);
-        Assert.All(result.Games, game => Assert.Equal("", game.PlatformId));
+        Assert.Equal(4, result.Games.Count);
+        Assert.Equal("arduboy", result.Games.Single(game => game.FileName == "01-ArduboyGame.arduboy").PlatformId);
+        Assert.Equal("gba", result.Games.Single(game => game.FileName == "02-GameBoyGame.gba").PlatformId);
+        // .nes is shared by NES, Famicom and Famicom Disk System in the ES-DE catalogue.
+        // It must stay unknown so the game can be handled through per-game fuzzy search.
+        Assert.Equal("unknown", result.Games.Single(game => game.FileName == "03-NintendoGame.nes").PlatformId);
+        Assert.Equal("n64", result.Games.Single(game => game.FileName == "99-Nintendo64Game.z64").PlatformId);
         Assert.Empty(result.GamelistPath);
+        Assert.Equal(4, result.MainMetadataMissingRomPaths.Count);
+    }
+
+    [Fact]
+    public async Task ScanAsync_UnknownDirectoryImportsExistingSharedProviderGamelist()
+    {
+        using var temp = new TemporaryDirectory();
+        var romRoot = Directory.CreateDirectory(Path.Combine(temp.Path, "NextGen")).FullName;
+        WriteFile(romRoot, "ps/PlayStationGame.bin");
+        WriteFile(romRoot, "saturn/SaturnGame.cue");
+
+        var storageFolder = "nextgen";
+        var gamelistPath = AppPaths.GetGamelistPath(storageFolder, "TestProvider");
+        Directory.CreateDirectory(Path.GetDirectoryName(gamelistPath)!);
+        try
+        {
+            await File.WriteAllTextAsync(gamelistPath,
+                "<gameList>" +
+                "<game><path>./ps/PlayStationGame.bin</path><name>PlayStation metadata</name><desc>PS description</desc></game>" +
+                "<game><path>./saturn/SaturnGame.cue</path><name>Saturn metadata</name><desc>Saturn description</desc></game>" +
+                "</gameList>");
+
+            var result = await CreateService().ScanAsync(
+                romRoot, "Unrecognized", "", romRoot, "TestProvider", "Unrecognized");
+
+            Assert.Equal("", result.DirectoryPlatformId);
+            Assert.True(result.ImportedExistingGamelist);
+            Assert.False(result.MissingProviderGamelist);
+            Assert.Equal(gamelistPath, result.GamelistPath);
+            Assert.Equal(2, result.ImportedCount);
+            Assert.Equal("PlayStation metadata",
+                result.Games.Single(game => game.FileName == "PlayStationGame.bin").Name);
+            Assert.Equal("Saturn metadata",
+                result.Games.Single(game => game.FileName == "SaturnGame.cue").Name);
+        }
+        finally
+        {
+            if (File.Exists(gamelistPath)) File.Delete(gamelistPath);
+            var providerDirectory = Path.GetDirectoryName(gamelistPath)!;
+            if (Directory.Exists(providerDirectory) &&
+                !Directory.EnumerateFileSystemEntries(providerDirectory).Any())
+                Directory.Delete(providerDirectory);
+        }
+    }
+
+    [Fact]
+    public async Task ScanAsync_UnknownDirectoryDoesNotPromoteLastN64RomToDirectoryPlatform()
+    {
+        using var temp = new TemporaryDirectory();
+        WriteFile(temp.Path, "01-Game.arduboy");
+        WriteFile(temp.Path, "02-Game.gba");
+        WriteFile(temp.Path, "99-Game.z64");
+
+        var result = await CreateService().ScanAsync(
+            temp.Path, "Unrecognized", "", temp.Path, "TestProvider", "Unrecognized");
+
+        Assert.Equal("", result.DirectoryPlatformId);
+        Assert.Equal("n64", result.Games.Single(game => game.FileName == "99-Game.z64").PlatformId);
+        Assert.Equal(new[] { "arduboy", "gba", "n64" }, result.Games
+            .OrderBy(game => game.FileName, StringComparer.OrdinalIgnoreCase)
+            .Select(game => game.PlatformId));
     }
 
     [Fact]

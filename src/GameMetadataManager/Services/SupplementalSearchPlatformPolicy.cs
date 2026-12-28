@@ -1,15 +1,14 @@
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Describes whether a provider's fuzzy-search endpoint needs a GMM platform
-/// filter. Provider-specific numeric IDs are resolved only inside that provider's
-/// client; this policy never stores or exchanges provider IDs.
+/// Describes platform-selection and filtering rules for fuzzy search. A platform
+/// is required for game classification even when a provider cannot filter by it.
+/// Provider-specific numeric IDs are resolved only inside that provider's client.
 /// </summary>
 internal static class SupplementalSearchPlatformPolicy
 {
     public static bool RequiresPlatform(string provider) =>
-        provider.Equals("ArcadeDB", StringComparison.OrdinalIgnoreCase) ||
-        provider.Equals("LaunchBox", StringComparison.OrdinalIgnoreCase);
+        !string.IsNullOrWhiteSpace(provider);
 
     public static bool SupportsPlatformFilter(string provider) =>
         !provider.Equals("Steam", StringComparison.OrdinalIgnoreCase) &&

@@ -16,19 +16,15 @@ public sealed partial class MainForm
             return;
         }
 
-        // Imported gamelists can have an unrecognised XML folder name. Resolve that
-        // case from the explicit UI choice, the directory choice, or a single
-        // unambiguous platform already detected in the scanned ROM set.
+        // Unknown ROMs may use a different platform from the other games in a mixed
+        // directory. Only an explicit UI choice or a recognized directory may supply
+        // a fallback; never infer a directory-wide platform from one detected ROM.
         var selectedPlatformId = ResolvePlatformId(_localizationPlatformBox.Text);
         var directoryPlatformId = PlatformDefinition.All.Any(p =>
             p.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
             ? _directoryScrapePlatformId : null;
-        var knownPlatforms = _games.Select(g => g.PlatformId)
-            .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
-            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var inferredFolderPlatformId = InferPlatformIdFromFolderName(_currentFolder);
-        var fallbackPlatformId = selectedPlatformId ?? directoryPlatformId ??
-            (knownPlatforms.Length == 1 ? knownPlatforms[0] : null) ?? inferredFolderPlatformId;
+        var fallbackPlatformId = selectedPlatformId ?? directoryPlatformId ?? inferredFolderPlatformId;
 
         var unknownGames = _games.Where(g => string.IsNullOrWhiteSpace(g.PlatformId) ||
             g.PlatformId.Equals("unknown", StringComparison.OrdinalIgnoreCase)).ToArray();

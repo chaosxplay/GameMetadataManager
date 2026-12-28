@@ -1321,11 +1321,11 @@ Content-Type：{1}
   <data name="AppTitleVersion" xml:space="preserve"><value>游戏资料管理器 - Game Metadata Manager {0}</value></data>
   <data name="MainForm_ProxyAddressPlaceholder" xml:space="preserve"><value>代理服务器 IP 或域名</value></data>
   <data name="Platform_AutoDetectOrChoose" xml:space="preserve"><value>自动识别 / 请选择平台</value></data>
+  <data name="Platform_Unrecognized" xml:space="preserve"><value>未识别游戏平台</value></data>
   <data name="Label_RomFolder" xml:space="preserve"><value>ROM 目录：</value></data>
   <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini 游戏简介翻译</value></data>
   <data name="Button_SaveApiSettings" xml:space="preserve"><value>保存翻译服务设置</value></data>
   <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>选择 ROM 目录：</value></data>
-  <data name="Platform_Unrecognized" xml:space="preserve"><value>未识别平台</value></data>
   <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>保存 gamelist.xml 失败</value></data>
   <data name="ESDE_DescriptionCompatibilityFailedPrefix" xml:space="preserve"><value>ES-DE 简介适配失败：</value></data>
   <data name="ESDE_DescriptionRestoreFailedPrefix" xml:space="preserve"><value>ES-DE 简介适配还原失败：</value></data>
@@ -1499,6 +1499,7 @@ Content-Type：{1}
   <data name="PendingReview_Search_Label" xml:space="preserve"><value>游戏名称或搜索关键词</value></data>
   <data name="PendingReview_Search_Provider" xml:space="preserve"><value>资料来源</value></data>
   <data name="PendingReview_Search_Platform" xml:space="preserve"><value>游戏平台</value></data>
+  <data name="PendingReview_Search_StopBatch" xml:space="preserve"><value>终止刮削</value></data>
   <data name="PendingReview_Search_AnyPlatform" xml:space="preserve"><value>不限制平台</value></data>
   <data name="PendingReview_Search_PlatformRequired" xml:space="preserve"><value>当前资料源需要选择游戏平台后才能搜索。</value></data>
   <data name="PendingReview_Search_PlatformUnsupported" xml:space="preserve"><value>当前资料源不支持所选游戏平台。</value></data>

@@ -107,7 +107,10 @@ public sealed partial class MainForm
         // Use the selected item's canonical ID, not its display text. Arcade
         // folders can trigger an automatic platform selection before the text-based
         // resolver sees the updated value.
-        var selectedPlatformId = (_platformBox.SelectedItem as PlatformListItem)?.Id;
+        var selectedPlatform = _platformBox.SelectedItem as PlatformListItem;
+        var selectedPlatformId = selectedPlatform is { IsUnrecognized: false }
+            ? selectedPlatform.Id
+            : "";
         var platformId = string.IsNullOrWhiteSpace(selectedPlatformId)
             ? _directoryScrapePlatformId
             : selectedPlatformId;

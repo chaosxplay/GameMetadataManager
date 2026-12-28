@@ -16,6 +16,7 @@ public sealed partial class MainForm
     private readonly ComboBox _localizationPlatformBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280 };
     private CancellationTokenSource? _translationCancellation;
     private int _lastLocalizationPlatformSelectionIndex;
+    private string _localizationPlatformId = "";
     private bool _isRestoringLocalizationPlatformSelection;
 
     private void SetLocalizationPlatform(string? platformId)
@@ -38,23 +39,30 @@ public sealed partial class MainForm
 
     private void ApplyLocalizationPlatformSelection()
     {
-        if (_localizationPlatformBox.SelectedItem is not PlatformListItem selected ||
-            string.IsNullOrWhiteSpace(selected.Id) || _games.Count == 0)
-            return;
+        var selected = _localizationPlatformBox.SelectedItem as PlatformListItem;
+        var platformId = selected is not null &&
+            PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                selected.Id, StringComparison.OrdinalIgnoreCase))
+            ? selected.Id
+            : "";
 
-        if (TryGetArcadeRomFolderName(_currentFolder, out _) &&
-            !selected.Id.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+        if (!string.IsNullOrWhiteSpace(platformId) &&
+            TryGetArcadeRomFolderName(_romRootFolder, out _) &&
+            !platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
         {
             SetLocalizationPlatform("arcade");
             return;
         }
 
-        _directoryScrapePlatformId = selected.Id;
-        foreach (var game in _games)
-            game.PlatformId = selected.Id;
+        // Translation-page selection is local to translation/save workflows.
+        // It must never mutate the scraping-page directory platform or game IDs.
+        _localizationPlatformId = platformId;
+        if (string.IsNullOrWhiteSpace(platformId)) return;
 
-        Log(UiText.Format("MainForm_Message_010", selected.Name, selected.Id));
-        _statusLabel.Text = UiText.Format("MainForm_Message_011", selected.Name);
+        var platformName = PlatformDefinition.All.First(platform =>
+            platform.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase)).DisplayName;
+        Log(UiText.Format("MainForm_Message_010", platformName, platformId));
+        _statusLabel.Text = UiText.Format("MainForm_Message_011", platformName);
     }
 
     private async Task SelectLocalizationGamelistAsync()
@@ -75,16 +83,16 @@ public sealed partial class MainForm
             _games.AddRange(loaded);
             _originalMetadataValues.Clear();
             SetCurrentGamelistPath(dialog.FileName);
-            _currentFolder = Path.GetDirectoryName(dialog.FileName) ?? "";
-            _folderLabel.Text = UiText.Get("Legacy_0097") + Path.GetFileName(dialog.FileName);
-
-            var inferredPlatformId = InferPlatformIdFromFolderName(_currentFolder);
+            var sourceDirectory = Path.GetDirectoryName(dialog.FileName) ?? "";
+            var platformDirectory = Directory.GetParent(sourceDirectory)?.Name;
+            var inferredPlatformId = PlatformResolutionService.ResolvePlatformId(
+                platformDirectory, UiText.Normalize(UiText.Get("Legacy_0533")));
             var knownGamePlatforms = _games.Select(game => game.PlatformId)
                 .Where(id => !string.IsNullOrWhiteSpace(id) && !id.Equals("unknown", StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             var selectedLocalizationPlatform = inferredPlatformId ??
                 (knownGamePlatforms.Length == 1 ? knownGamePlatforms[0] : null);
-            _directoryScrapePlatformId = selectedLocalizationPlatform ?? "";
+            _localizationPlatformId = selectedLocalizationPlatform ?? "";
             SetLocalizationPlatform(selectedLocalizationPlatform);
             ApplyLocalizationPlatformSelection();
 
@@ -298,7 +306,7 @@ public sealed partial class MainForm
     private async Task SaveLocalizationGamelistAsync()
     {
         if (_games.Count == 0) return;
-        if (IsDirectoryPlatformUnknown() && string.IsNullOrWhiteSpace(_currentGamelistPath))
+        if (string.IsNullOrWhiteSpace(_localizationPlatformId) && string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
             ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
                 UiText.Get("UnknownPlatformBatch_Title"),
@@ -308,11 +316,19 @@ public sealed partial class MainForm
 
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
         {
-            var platformId = _games.Select(game => game.PlatformId)
-                .FirstOrDefault(id => PlatformDefinition.All.Any(platform =>
-                    platform.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
-            if (!string.IsNullOrWhiteSpace(platformId))
-                SetCurrentGamelistPath(AppPaths.GetGamelistPath(GetGameDataFolderName(platformId), GetActiveMetadataProvider()));
+            var platformId = _localizationPlatformId;
+            if (PlatformDefinition.All.Any(platform =>
+                    platform.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase)))
+            {
+                var storageFolder = string.IsNullOrWhiteSpace(_romRootFolder)
+                    ? platformId
+                    : IsDirectoryPlatformUnknown()
+                        ? PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder)
+                        : PlatformResolutionService.GetGameDataFolderName(
+                            platformId, _romRootFolder, platformId);
+                SetCurrentGamelistPath(AppPaths.GetGamelistPath(
+                    storageFolder, GetActiveMetadataProvider()));
+            }
         }
 
         if (string.IsNullOrWhiteSpace(_currentGamelistPath))
@@ -331,14 +347,13 @@ public sealed partial class MainForm
         if (IsProviderGamelistPath(_currentGamelistPath))
         {
             var provider = GetActiveMetadataProvider();
+            // The selected translation gamelist already defines the workspace.
+            // Do not re-derive its storage namespace from the scraping-page selector.
             gamesToSave = _games.Where(game =>
-                (string.IsNullOrWhiteSpace(game.Source) ||
-                 game.Source.Equals(provider, StringComparison.OrdinalIgnoreCase)) &&
-                PathEquals(
-                    AppPaths.GetGamelistPath(GetGameDataFolderNameForGame(game), provider),
-                    _currentGamelistPath)).ToArray();
+                string.IsNullOrWhiteSpace(game.Source) ||
+                game.Source.Equals(provider, StringComparison.OrdinalIgnoreCase)).ToArray();
         }
-        else if (IsDirectoryPlatformUnknown())
+        else if (string.IsNullOrWhiteSpace(_localizationPlatformId))
         {
             ShowMessage(this, UiText.Get("UnknownPlatformBatch_NoPlatformData"),
                 UiText.Get("UnknownPlatformBatch_Title"),

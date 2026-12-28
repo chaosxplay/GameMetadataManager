@@ -66,13 +66,19 @@ public sealed partial class MainForm
 
             _directoryScrapePlatformId = result.DirectoryPlatformId;
             _mainMetadataMissingRomPaths = result.MainMetadataMissingRomPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (result.IsArcadeRomFolder ||
-                _platformBox.SelectedItem is not PlatformListItem currentPlatform ||
-                string.IsNullOrWhiteSpace(currentPlatform.Id))
+            var hasDetectedPlatform = PlatformDefinition.All.Any(platform =>
+                platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+            var selectionMatchesScan = _platformBox.SelectedItem is PlatformListItem currentPlatform &&
+                (hasDetectedPlatform
+                    ? currentPlatform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)
+                    : currentPlatform.IsUnrecognized);
+            if (result.IsArcadeRomFolder || !selectionMatchesScan)
             {
-                var detectedChoice = _platformBox.Items.Cast<PlatformListItem>()
-                    .FirstOrDefault(choice => choice.Id.Equals(
-                        _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+                var detectedChoice = hasDetectedPlatform
+                    ? _platformBox.Items.Cast<PlatformListItem>().FirstOrDefault(choice =>
+                        choice.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase))
+                    : _platformBox.Items.Cast<PlatformListItem>().FirstOrDefault(choice =>
+                        choice.IsUnrecognized);
                 _platformBox.SelectedItem = detectedChoice ?? _platformBox.Items[0];
             }
 
@@ -102,9 +108,10 @@ public sealed partial class MainForm
                 Log(UiText.Format("MainForm_Message_086", provider));
             }
 
-            if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
-                    _directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase)))
-                RefreshGameRows();
+            // Unknown/mixed directories can have a valid shared provider gamelist
+            // and media workspace too. Refresh the editor and selected-game preview
+            // regardless of whether the directory itself has one platform ID.
+            RefreshGameRows();
 
             foreach (var game in GamelistWorkspaceService.GetGamesInDisplayOrder(_games, _romRootFolder))
             {
@@ -190,21 +197,15 @@ public sealed partial class MainForm
         else
         {
             var missingPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var groups = _games
-                .Where(game => !string.IsNullOrWhiteSpace(game.PlatformId) &&
-                    PlatformDefinition.All.Any(platform => platform.Id.Equals(
-                        game.PlatformId, StringComparison.OrdinalIgnoreCase)))
-                .GroupBy(game => (
-                    PlatformId: game.PlatformId.ToLowerInvariant(),
-                    StorageFolder: GetGameDataFolderNameForGame(game).ToLowerInvariant()));
+            var groups = _games.GroupBy(
+                game => GetGameDataFolderNameForGame(game),
+                StringComparer.OrdinalIgnoreCase);
 
             foreach (var group in groups)
             {
-                var first = group.First();
-                var storageFolder = GetGameDataFolderNameForGame(first);
-                var missing = await _romLibraryScanService.GetMainMetadataMissingRomPathsAsync(
-                    group.ToArray(), first.PlatformId, _romRootFolder,
-                    gameDataFolderNameOverride: storageFolder);
+                var missing = await _romLibraryScanService
+                    .GetMainMetadataMissingRomPathsForStorageFolderAsync(
+                        group.ToArray(), _romRootFolder, group.Key);
                 foreach (var path in missing)
                     missingPaths.Add(NormalizeRomListPath(path));
             }

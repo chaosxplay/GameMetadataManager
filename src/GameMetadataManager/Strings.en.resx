@@ -1319,11 +1319,11 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="AppTitleVersion" xml:space="preserve"><value>Game Metadata Manager {0}</value></data>
   <data name="MainForm_ProxyAddressPlaceholder" xml:space="preserve"><value>Proxy server IP address or hostname</value></data>
   <data name="Platform_AutoDetectOrChoose" xml:space="preserve"><value>Auto-detect / select a platform</value></data>
+  <data name="Platform_Unrecognized" xml:space="preserve"><value>Unrecognized platform</value></data>
   <data name="Label_RomFolder" xml:space="preserve"><value>ROM folder:</value></data>
   <data name="MainForm_GeminiTranslationTitle" xml:space="preserve"><value>Gemini Game Description Translation</value></data>
   <data name="Button_SaveApiSettings" xml:space="preserve"><value>Save Translation Service Settings</value></data>
   <data name="Dialog_SelectRomFolderTitle" xml:space="preserve"><value>Select ROM folder:</value></data>
-  <data name="Platform_Unrecognized" xml:space="preserve"><value>Unrecognized platform</value></data>
   <data name="Dialog_SaveGamelistFailed" xml:space="preserve"><value>Failed to save gamelist.xml</value></data>
   <data name="ESDE_DescriptionCompatibilityFailedPrefix" xml:space="preserve"><value>ES-DE description compatibility failed:</value></data>
   <data name="ESDE_DescriptionRestoreFailedPrefix" xml:space="preserve"><value>ES-DE description compatibility restoration failed:</value></data>
@@ -1497,6 +1497,7 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="PendingReview_Search_Label" xml:space="preserve"><value>Game title or search term</value></data>
   <data name="PendingReview_Search_Provider" xml:space="preserve"><value>Metadata source</value></data>
   <data name="PendingReview_Search_Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="PendingReview_Search_StopBatch" xml:space="preserve"><value>Stop scraping</value></data>
   <data name="PendingReview_Search_AnyPlatform" xml:space="preserve"><value>Any platform</value></data>
   <data name="PendingReview_Search_PlatformRequired" xml:space="preserve"><value>Select a platform before searching with this metadata source.</value></data>
   <data name="PendingReview_Search_PlatformUnsupported" xml:space="preserve"><value>The selected platform is not supported by this metadata source.</value></data>

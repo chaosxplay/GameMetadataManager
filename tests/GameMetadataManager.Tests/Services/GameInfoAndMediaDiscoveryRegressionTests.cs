@@ -155,6 +155,46 @@ public sealed class GameInfoAndMediaDiscoveryRegressionTests
     }
 
     [Fact]
+    public async Task MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId()
+    {
+        var storageFolder = "gmm-unknown-" + Guid.NewGuid().ToString("N");
+        var platformRoot = AppPaths.GetPlatformDirectory(storageFolder);
+        try
+        {
+            var mediaFolder = AppPaths.GetMediaDirectory(storageFolder, "ScreenScraper", "image", "ps");
+            Directory.CreateDirectory(mediaFolder);
+            var mediaPath = Path.Combine(mediaFolder, "Game.png");
+            await File.WriteAllBytesAsync(mediaPath, [1, 2, 3]);
+
+            var game = new GameMetadata
+            {
+                PlatformId = "",
+                FileName = "Game.zip",
+                RomPath = Path.Combine(Path.GetTempPath(), "roms", "ps", "Game.zip")
+            };
+            var service = new MediaDiscoveryService(
+                _ => "",
+                _ => storageFolder,
+                _ => "ps",
+                () => "Unknown",
+                _ => { });
+
+            var found = service.DiscoverGameMediaFiles(game);
+
+            var item = Assert.Single(found);
+            Assert.Equal("image", item.Key);
+            Assert.Equal("ScreenScraper", item.Provider);
+            Assert.Equal(mediaPath, item.Path);
+            Assert.Equal(mediaPath, game.Media["image"]);
+        }
+        finally
+        {
+            if (Directory.Exists(platformRoot))
+                Directory.Delete(platformRoot, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task MediaDiscovery_RecognizesMiximageAssetsForNestedRomDirectories()
     {
         var platform = UniquePlatform();

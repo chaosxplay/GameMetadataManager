@@ -124,6 +124,45 @@ public sealed class MainMetadataCoverageServiceTests
     }
 
     [Fact]
+    public async Task GetMissingRomPathsForStorageFolderAsync_KeepsWarningsForUnmatchedGamesAcrossMixedPlatforms()
+    {
+        using var temp = new TemporaryDirectory();
+        var storageFolder = "mixed-coverage-" + Guid.NewGuid().ToString("N");
+        var platformRoot = AppPaths.GetPlatformDirectory(storageFolder);
+        try
+        {
+            var romRoot = Path.Combine(temp.Path, "roms");
+            var matchedPs = CreateGame(romRoot, "ps", "Matched.bin");
+            var unmatchedPs = CreateGame(romRoot, "ps", "Unmatched.bin");
+            var unmatchedSaturn = CreateGame(romRoot, "saturn", "Unmatched.cue");
+            matchedPs.PlatformId = "ps";
+            unmatchedPs.PlatformId = "ps";
+            unmatchedSaturn.PlatformId = "saturn";
+
+            var mainPath = AppPaths.GetGamelistPath(storageFolder, "ScreenScraper");
+            Directory.CreateDirectory(Path.GetDirectoryName(mainPath)!);
+            await File.WriteAllTextAsync(mainPath,
+                "<gameList><game><path>./ps/Matched.bin</path><desc>Matched metadata</desc></game></gameList>");
+
+            var missing = await new MainMetadataCoverageService(new GamelistXmlStore())
+                .GetMissingRomPathsForStorageFolderAsync(
+                    [matchedPs, unmatchedPs, unmatchedSaturn], romRoot, storageFolder);
+
+            Assert.Equal(
+                new[]
+                {
+                    Path.GetFullPath(unmatchedPs.RomPath),
+                    Path.GetFullPath(unmatchedSaturn.RomPath)
+                }.ToHashSet(StringComparer.OrdinalIgnoreCase),
+                missing);
+        }
+        finally
+        {
+            DeletePlatform(platformRoot);
+        }
+    }
+
+    [Fact]
     public async Task GetMissingRomPathsAsync_DoesNotMarkGamesMissingWhenMainGamelistCannotBeRead()
     {
         using var temp = new TemporaryDirectory();

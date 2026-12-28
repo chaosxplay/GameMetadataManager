@@ -7,6 +7,14 @@
 
 资料刮削页的平台下拉框将已识别平台归入以下八个可本地化家族：Arcade、Nintendo、Sega、Sony、Microsoft、Other Game Consoles、Computers and Computing Platforms、Other and Emerging Platforms。分组仅用于界面浏览，不会改变 ES-DE 原始目录名、platform tag、GMM canonical ID 或各资料源自己的平台 ID。未分类的新系统默认归入 Other Game Consoles。
 
+### 平台家族归类依据
+
+平台选择器的家族分类优先依据**运行所依赖的硬件平台及其所属生态**，而不是只看设备/外设的制造商名称。制造商、ES-DE 显示名称、ROM 目录名、GMM canonical ID 和界面家族是不同维度，不应互相替代。
+
+- **Bandai SuFami Turbo（ES-DE 目录 `sufami`）归入 Nintendo 家族。** SuFami Turbo 是连接 Super Famicom 卡带接口并依托 SFC 硬件运行的专用外设/游戏系统，属于 Super Famicom 生态；Bandai 是制造商，不因此将其归入 Bandai 或 Other 家族。
+- 此分类只决定平台选择器中的家族位置。`sufami` 仍保留自己的 ES-DE 目录名、platform tag 和 GMM canonical ID，不与 `sfc` 合并，也不改变资料源平台映射。
+- 对其他扩展设备或兼容系统采用同一原则：先确认实际运行硬件和依赖关系，再确定 UI 家族；不得仅凭品牌或制造商名称推断平台归属。
+
 ## 1. 字段定义
 
 - **ES-DE 目录名**：ROM 文件夹使用的系统目录名。

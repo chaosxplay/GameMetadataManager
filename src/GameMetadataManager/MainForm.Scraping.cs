@@ -365,7 +365,8 @@ public sealed partial class MainForm
                 {
                     var request = new SupplementalScrapeRequest(game, provider, searchTerm, "", []);
                     var applied = await SupplementalScrapeGameAsync(
-                        request, cancellation.Token, isolatedWorkspace: true, deferSave: true);
+                        request, cancellation.Token, isolatedWorkspace: true, deferSave: true,
+                        cancelBatch: cancellation.Cancel);
                     if (applied && game.HasProviderMetadata &&
                         !string.IsNullOrWhiteSpace(game.PlatformId))
                     {
@@ -456,10 +457,8 @@ public sealed partial class MainForm
                 !string.IsNullOrWhiteSpace(game.PlatformId) &&
                 !string.IsNullOrWhiteSpace(game.Source))
             .GroupBy(game => (
-                    Provider: game.Source,
-                    PlatformId: game.PlatformId,
-                    GameDataFolderName: GetGameDataFolderNameForGame(game)),
-                new ProviderPlatformGroupComparer())
+                Provider: game.Source,
+                GameDataFolderName: GetGameDataFolderNameForGame(game)))
             .ToArray();
         if (groups.Length == 0) return 0;
 
@@ -474,7 +473,7 @@ public sealed partial class MainForm
         }).ToArray();
         var targetList = string.Join(Environment.NewLine,
             targets.Select(target =>
-                $"{target.Group.Key.Provider} / {target.Group.Key.PlatformId} " +
+                $"{target.Group.Key.Provider} " +
                 $"[{target.Group.Key.GameDataFolderName}]: {target.Path}"));
         var prompt = UiText.Format(
             "UnknownPlatformBatch_SavePrompt", games.Count, targets.Length, targetList);
@@ -506,7 +505,9 @@ public sealed partial class MainForm
             {
                 failures.Add(UiText.Format(
                     "UnknownPlatformBatch_SaveFailed", target.Group.Key.Provider,
-                    target.Group.Key.PlatformId, UiText.Normalize(ex.Message)));
+                    string.Join(", ", target.Group.Select(game => game.PlatformId)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)),
+                    UiText.Normalize(ex.Message)));
                 Log(UiText.Get("Scrape_SaveGamelistFailedPrefix") + ex);
             }
         }
@@ -621,7 +622,8 @@ public sealed partial class MainForm
     private async Task<bool> PrepareProviderWorkspaceAsync(string provider)
     {
         var result = await _providerWorkspaceService.PrepareAsync(
-            _games, provider, _currentGamelistPath, _romRootFolder);
+            _games, provider, _currentGamelistPath, _romRootFolder,
+            gameDataFolderNameOverride: GetGameDataFolderName());
         if (result is null) return false;
         if (!result.WasAlreadyActive)
         {
@@ -904,7 +906,7 @@ public sealed partial class MainForm
 
     private async Task<bool> SupplementalScrapeGameAsync(
         SupplementalScrapeRequest pending, CancellationToken cancellationToken,
-        bool isolatedWorkspace = false, bool deferSave = false)
+        bool isolatedWorkspace = false, bool deferSave = false, Action? cancelBatch = null)
     {
         var reviewSettings = await _settingsStore.LoadAsync();
         var manualSearchTerm = pending.SearchTerm;
@@ -923,8 +925,15 @@ public sealed partial class MainForm
                         .Where(name => SupportsSupplementalSearch(name))
                         .ToArray();
                     using var searchForm = new ManualGameSearchForm(
-                        enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId);
-                    if (searchForm.ShowDialog(this) != DialogResult.OK) return false;
+                        enabledProviders, pending.Provider, manualSearchTerm, pending.PlatformId,
+                        allowBatchCancellation: cancelBatch is not null);
+                    var searchDialogResult = searchForm.ShowDialog(this);
+                    if (searchForm.BatchCancellationRequested)
+                    {
+                        cancelBatch?.Invoke();
+                        return false;
+                    }
+                    if (searchDialogResult != DialogResult.OK) return false;
                     manualSearchTerm = searchForm.SearchTerm;
                     pending = pending with
                     {
@@ -1025,8 +1034,14 @@ public sealed partial class MainForm
                 platform.Id.Equals(pending.PlatformId, StringComparison.OrdinalIgnoreCase))?.DisplayName
                 ?? pending.PlatformId;
             using var picker = new GameMatchSelectionForm(
-                candidates, pending.SearchTerm, pending.Provider, platformName);
+                candidates, pending.SearchTerm, pending.Provider, platformName,
+                allowBatchCancellation: cancelBatch is not null);
             var pickerResult = picker.ShowDialog(this);
+            if (picker.BatchCancellationRequested)
+            {
+                cancelBatch?.Invoke();
+                return false;
+            }
             if (picker.RefineSearchRequested)
             {
                 // Keep the current query as the starting point and let the user

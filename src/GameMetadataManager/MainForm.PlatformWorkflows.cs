@@ -10,9 +10,20 @@ public sealed partial class MainForm
             game, _currentFolder, _platformBox.Text, _directoryScrapePlatformId,
             UiText.Normalize(UiText.Get("Legacy_0533")));
 
-    private string GetGameDataFolderName(string? fallbackPlatformId = null) =>
-        PlatformResolutionService.GetGameDataFolderName(
+    private string GetGameDataFolderName(string? fallbackPlatformId = null)
+    {
+        // An individually detected game platform must never replace the shared
+        // storage namespace of an unrecognized mixed ROM root.
+        var hasDirectoryPlatform = PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(_directoryScrapePlatformId, StringComparison.OrdinalIgnoreCase));
+        if (!hasDirectoryPlatform &&
+            !string.IsNullOrWhiteSpace(_romRootFolder) &&
+            !PlatformResolutionService.TryGetArcadeRomFolderName(_romRootFolder, out _))
+            return PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder);
+
+        return PlatformResolutionService.GetGameDataFolderName(
             fallbackPlatformId, _romRootFolder, _directoryScrapePlatformId);
+    }
 
     private async Task ApplySelectedPlatformToGamesAsync()
     {
@@ -92,6 +103,14 @@ public sealed partial class MainForm
             _platformBox.Text, unrecognizedPlatformLabel) ?? _directoryScrapePlatformId;
         var gamePlatformId = PlatformResolutionService.ResolvePlatformId(
             game.PlatformId, unrecognizedPlatformLabel);
+
+        // Unknown/mixed ROM roots own one shared GameData namespace. Per-game
+        // platform detection is only for metadata lookup and must not split media
+        // or provider gamelists into ps/, saturn/, n64/, etc.
+        if (!PlatformDefinition.All.Any(platform => platform.Id.Equals(
+                directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
+            return PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder);
+
         if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
                 directoryPlatformId, StringComparison.OrdinalIgnoreCase)) &&
             (string.IsNullOrWhiteSpace(gamePlatformId) ||

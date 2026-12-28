@@ -2,7 +2,7 @@
 
 **Project:** Game Metadata Manager (GMM)  
 **Repository:** https://github.com/chaosxplay/GameMetadataManager  
-**Snapshot date:** 2026-12-27  
+**Snapshot date:** 2026-12-28  
 **Stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)
 
 ## 简体中文
@@ -109,6 +109,16 @@ ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统�
 - 已识别平台目录及用户手动选择平台的目录继续使用现有不中断正常刮削流程。该功能不采用已废弃的两阶段刮削方案。
 - PR #274 最终验证：897 项自动化测试通过，0 失败、0 跳过；Windows 主程序、Launcher、ZIP 安装包、校验和及本地化验证成功。
 
+### 6.2 混合目录工作区与媒体发现修复（PR #275）
+
+**状态：用户已确认资料刮削页面媒体显示问题解决；PR #275 仍为 open，尚未合并。**
+
+- 未识别/混合 ROM 根目录继续使用一个共享 `GameData/<lowercase-rom-root>/<provider>/` 存储命名空间；单个游戏独立识别的平台只用于资料源查询和游戏归属，不得将共享工作区拆分到各个平台目录。
+- 资料来源切换、未识别平台选择和扫描刷新必须保留共享工作区；翻译页的平台选择独立于资料刮削页，不得修改刮削页的平台状态或游戏 PlatformId。
+- `MediaDiscoveryService` 在游戏没有可解析 `PlatformId` 时，只要仍能解析共享 storage folder，就继续扫描来源媒体目录；通过 ROM 相对目录限定候选路径，避免不同子目录中的同名 ROM 串用媒体。只有平台 ID 和 storage folder 均不可用时，才退回仅发现 gamelist.xml 已记录的媒体路径。
+- 新增回归测试 `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId`，覆盖无 PlatformId 的游戏从共享工作区发现已有 ScreenScraper 媒体。
+- PR #275：[`fix: mixed-platform scraping and fuzzy-search workflows`](https://github.com/chaosxplay/GameMetadataManager/pull/275)，分支 `fix/mixed-rom-platform-detection`，最新提交 `cbb24d1945a29d53c69ade82ba61cb08d2933b61`。CI Windows Build #2182（run `52121271532`）成功：907 项测试通过，0 失败、0 跳过；行覆盖率 47.93%，分支覆盖率 45.76%；本地化验证、Release/Windows x64、Launcher、ZIP 打包及 331 个文件/70 个 RomNameCN CSV 的校验全部通过。PR 构建中的签名和发布 job 按条件跳过，不代表创建了正式发行资产。
+
 ### 7. GMM 2.0 — 多前端支持
 
 GMM 2.0 已确认为长期目标，但当前 v1.x 仍以 ES-DE 为目标，暂不提前启动多前端适配开发。
@@ -158,6 +168,8 @@ The compositor, settings UI, selected-game generation, opt-in post-scrape genera
 - Per-game provider and GMM platform selections remain isolated. Provider-specific platform IDs are resolved inside each provider client, and results are upserted into provider/platform/storage-folder-specific gamelists.
 - Recognized directories and directories with an explicit manual platform selection retain the uninterrupted normal-scraping workflow.
 - PR #274 was squash-merged as `5e498980455b25de4d2476477a69c8ee0afdaf16`. Its final CI completed with 897 passing tests and successful Windows build/package and localization validation.
+- PR #275 remains open and unmerged. The user confirmed that the scraping-page media-display issue is resolved. Its latest commit `cbb24d1945a29d53c69ade82ba61cb08d2933b61` passed Windows Build #2182: 907 tests passed, 0 failed, 0 skipped; line coverage 47.93%, branch coverage 45.76%; localization, Release/Windows x64, Launcher, ZIP packaging, and checksum validation succeeded. Signing and publish jobs were skipped by their release-only conditions.
+- Unknown/mixed ROM roots retain one shared provider workspace based on the lowercase ROM-root folder. Per-game platform identity is used for provider lookup/classification, not to split the shared storage namespace. Media discovery continues when a game's PlatformId is empty if its shared storage folder can be resolved, and filters by the ROM-relative directory to avoid same-name collisions.
 - Miximage failures must not interrupt or roll back successful scraping.
 
 See [ROADMAP.md](ROADMAP.md), [DEVELOPMENT.md](DEVELOPMENT.md), [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md), and [TESTING.md](TESTING.md) for detailed requirements and implementation notes.

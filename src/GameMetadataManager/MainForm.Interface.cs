@@ -11,7 +11,7 @@ public sealed partial class MainForm
 {
     private static readonly Image AuthorLogo = LoadEmbeddedIcon("GameMetadataManager.Resources.ChaosXplay-logo.png");
 
-    private static void ConfigurePlatformListItemRendering(ComboBox comboBox)
+    internal static void ConfigurePlatformListItemRendering(ComboBox comboBox)
     {
         comboBox.DrawMode = DrawMode.OwnerDrawFixed;
         comboBox.ItemHeight = Math.Max(comboBox.Font.Height + 4, 20);
@@ -46,7 +46,8 @@ public sealed partial class MainForm
     private void BuildInterface()
     {
         _platformBox.Items.AddRange(PlatformListCatalog.Create(
-            UiText.Get, UiText.Get("Legacy_0533")).Cast<object>().ToArray());
+            UiText.Get, UiText.Get("Legacy_0533"),
+            includeUnrecognizedPlatform: true).Cast<object>().ToArray());
         ConfigurePlatformListItemRendering(_platformBox);
         _platformBox.SelectedIndex = 0;
         _platformBox.SelectedIndexChanged += async (_, _) =>
@@ -78,6 +79,35 @@ public sealed partial class MainForm
             }
 
             _lastPlatformSelectionIndex = _platformBox.SelectedIndex;
+            if (_platformBox.SelectedItem is PlatformListItem { IsUnrecognized: true })
+            {
+                _directoryScrapePlatformId = "";
+                if (_games.Count > 0 && !string.IsNullOrWhiteSpace(_romRootFolder))
+                {
+                    var targetPath = AppPaths.GetGamelistPath(
+                        GetGameDataFolderName(), GetActiveMetadataProvider());
+                    if (File.Exists(targetPath))
+                    {
+                        await _xmlStore.ImportAsync(
+                            targetPath, _games, romRootPath: _romRootFolder);
+                        SetCurrentGamelistPath(targetPath);
+                        RefreshGameRows();
+                    }
+                    else
+                    {
+                        SetCurrentGamelistPath("");
+                        RefreshGameRows();
+                    }
+                }
+                else
+                {
+                    SetCurrentGamelistPath("");
+                }
+                RefreshScrapeProviderChoices();
+                UpdateMiximageButtonAvailability();
+                return;
+            }
+
             await ApplySelectedPlatformToGamesAsync();
             RefreshScrapeProviderChoices();
             UpdateMiximageButtonAvailability();
@@ -837,7 +867,31 @@ public sealed partial class MainForm
             if (_isSwitchingScrapeProvider) return;
             if (IsDirectoryPlatformUnknown())
             {
-                SetCurrentGamelistPath("");
+                if (!string.IsNullOrWhiteSpace(_currentFolder) && _games.Count > 0)
+                {
+                    _isSwitchingScrapeProvider = true;
+                    try
+                    {
+                        var provider = GetActiveMetadataProvider();
+                        if (!await PrepareProviderWorkspaceAsync(provider))
+                            SetCurrentGamelistPath(AppPaths.GetGamelistPath(
+                                GetGameDataFolderName(), provider));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log(UiText.Get("Legacy_0389") + ex.Message);
+                        ShowMessage(this, ex.Message, UiText.Get("Legacy_0702"),
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    finally
+                    {
+                        _isSwitchingScrapeProvider = false;
+                    }
+                }
+                else
+                {
+                    SetCurrentGamelistPath("");
+                }
                 return;
             }
             if (string.IsNullOrWhiteSpace(_currentFolder) || _games.Count == 0 ||
