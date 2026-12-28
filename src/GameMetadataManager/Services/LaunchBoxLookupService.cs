@@ -33,12 +33,9 @@ public sealed class LaunchBoxLookupService
             if (MameMachineIndex.TryResolveTitle(mameRomName, out var mameTitle))
             {
                 launchBoxSearchTitle = mameTitle;
-                log(UiText.Format("MainForm_Message_093", searchTerm, launchBoxSearchTitle,
-                    MameMachineIndex.Version, MameMachineIndex.Count));
             }
             else
             {
-                log(UiText.Format("MainForm_Message_094", searchTerm));
             }
         }
 
