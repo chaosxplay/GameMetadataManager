@@ -239,7 +239,6 @@ internal sealed class SourceSettingsForm : UserControl
             "MobyGames" => new[] { ("ApiKey", "Credential_ApiKey", true) },
             "TheGamesDB" => new[] { ("ApiKey", "API Key", true) },
             "ArcadeDB" => Array.Empty<(string, string, bool)>(),
-            "GitHub Raw" => Array.Empty<(string, string, bool)>(),
             "LaunchBox" => new[] { ("DatabasePath", "Credential_MetadataDbPath", false) },
             "GOG" => Array.Empty<(string, string, bool)>(),
             "Steam" => Array.Empty<(string, string, bool)>(),
@@ -290,7 +289,6 @@ internal sealed class SourceSettingsForm : UserControl
             "IGDB" => "",
             "MobyGames" => "SourceSettings_Note_MobyGames",
             "ArcadeDB" => "SourceSettings_Note_ArcadeDB",
-            "GitHub Raw" => "SourceSettings_Note_GitHubRaw",
             "LaunchBox" => "SourceSettings_Note_LaunchBox",
             "GOG" => "SourceSettings_Note_GOG",
             "Steam" => "SourceSettings_Note_Steam",
@@ -366,14 +364,6 @@ internal sealed class SourceSettingsForm : UserControl
                 case "MobyGames":
                     using (var client = new MobyGamesClient(_settings))
                         message = await client.TestConnectionAsync();
-                    break;
-                case "GitHub Raw":
-                    using (var http = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
-                    using (var response = await http.GetAsync("https://raw.githubusercontent.com/libretro-thumbnails/libretro-thumbnails/master/README.md", HttpCompletionOption.ResponseHeadersRead))
-                    {
-                        response.EnsureSuccessStatusCode();
-                        message = UiText.Get("SourceSettings_Result_GitHubRaw");
-                    }
                     break;
                 case "LaunchBox":
                     using (var launchBox = new LaunchBoxClient(_settings))
@@ -494,7 +484,6 @@ internal sealed class SourceSettingsForm : UserControl
                 "ScreenScraper" => new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen" },
                 "TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames" =>
                     new[] { "image", "screenshot" },
-                "GitHub Raw" => new[] { "image", "screenshot", "titlescreen" },
                 "LaunchBox" => new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart" },
                 "GOG" or "Steam" => new[] { "image", "screenshot", "fanart" },
                 "SteamGridDB" => new[] { "steamgrid", "fanart", "wheel", "icon" },
