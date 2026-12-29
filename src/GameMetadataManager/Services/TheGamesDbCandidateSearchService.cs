@@ -26,8 +26,8 @@ public sealed class TheGamesDbCandidateSearchService
                 searchTerms.Add(term);
         }
 
-        // Keep the raw ROM title first, then search a canonical title with
-        // release/language suffixes removed. Natural full-text search can
+        // Submit the normalized ROM title. Bracketed content has already been
+        // removed by the shared title cleaner. Natural full-text search can
         // return games matching only one generic word, so add a distinctive
         // trailing-token phrase as a separate recall query (e.g. "Ghost Sparta").
         AddTerm(fallbackSearchTerm);
