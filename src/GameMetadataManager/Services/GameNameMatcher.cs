@@ -99,7 +99,7 @@ public static class GameNameMatcher
         } while (!string.Equals(previous, cleaned, StringComparison.Ordinal));
 
         cleaned = WhitespaceRegex.Replace(cleaned, " ").Trim();
-        return Regex.Replace(cleaned, @"\\s+(?=\\.)", "");
+        return Regex.Replace(cleaned, @"\s+(?=\.)", "");
     }
 
     /// <summary>
