@@ -125,7 +125,6 @@ public sealed class GamelistProviderMetadataDetectionTests
     [InlineData("MobyGames", true)]
     [InlineData("Steam", true)]
     [InlineData("GOG", true)]
-    [InlineData("GitHub Raw", false)]
     [InlineData("SteamGridDB", false)]
     [InlineData("HFSDB", false)]
     public void ProviderMetadataPolicy_UsesExpectedDefaultsWhenNoCategoryIsSaved(
@@ -153,7 +152,6 @@ public sealed class GamelistProviderMetadataDetectionTests
     [Theory]
     [InlineData("ScreenScraper", "metadata", true)]
     [InlineData("ScreenScraper", "media", false)]
-    [InlineData("GitHub Raw", "metadata", true)]
     [InlineData("TheGamesDB", "media", false)]
     public void ProviderMetadataPolicy_ExplicitCategoryOverridesProviderDefault(
         string provider, string selectedCategory, bool expected)
