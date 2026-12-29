@@ -20,7 +20,6 @@ public sealed class ManualGameSearchForm : Form
         Dock = DockStyle.Fill
     };
     private readonly Label _heading;
-    private readonly Label _validationHint;
     private readonly Button _searchButton;
     private int _lastPlatformSelectionIndex = -1;
 
@@ -48,8 +47,8 @@ public sealed class ManualGameSearchForm : Form
         MinimizeBox = false;
         MaximizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(660, 300);
-        MinimumSize = new Size(660, 300);
+        ClientSize = new Size(660, 276);
+        MinimumSize = new Size(660, 276);
         Font = new Font("Microsoft YaHei UI", 9F);
 
         _heading = new Label
@@ -121,14 +120,6 @@ public sealed class ManualGameSearchForm : Form
         _searchTextBox.SelectAll();
         inputPanel.Controls.Add(_searchTextBox);
 
-        _validationHint = new Label
-        {
-            Dock = DockStyle.Bottom,
-            Height = 24,
-            Padding = new Padding(12, 2, 8, 0),
-            ForeColor = Color.Firebrick
-        };
-
         var buttons = new FlowLayoutPanel
         {
             Dock = DockStyle.Bottom,
@@ -167,9 +158,8 @@ public sealed class ManualGameSearchForm : Form
 
         _providerBox.SelectedIndexChanged += (_, _) =>
         {
-            // Provider identifiers are never carried across provider changes.
-            _platformBox.SelectedIndex = -1;
-            _lastPlatformSelectionIndex = -1;
+            // The selected platform is a canonical GMM ID, not a provider-specific ID.
+            // Keep it when the user changes metadata sources.
             UpdateProviderPresentation();
         };
         _platformBox.SelectedIndexChanged += (_, _) =>
@@ -184,7 +174,6 @@ public sealed class ManualGameSearchForm : Form
         };
 
         Controls.Add(inputPanel);
-        Controls.Add(_validationHint);
         Controls.Add(searchLabel);
         Controls.Add(fields);
         Controls.Add(_heading);
@@ -206,18 +195,9 @@ public sealed class ManualGameSearchForm : Form
     {
         var provider = SelectedProvider;
         var platformId = SelectedPlatformId;
-        var requiresPlatform = SupplementalSearchPlatformPolicy.RequiresPlatform(provider);
         var supported = SupplementalSearchPlatformPolicy.AllowsPlatformSelection(provider, platformId);
         _searchButton.Enabled = !string.IsNullOrWhiteSpace(provider) &&
-            (!requiresPlatform || !string.IsNullOrWhiteSpace(platformId)) && supported;
-        _validationHint.Text = !supported
-            ? UiText.Get("PendingReview_Search_PlatformUnsupported")
-            : requiresPlatform && string.IsNullOrWhiteSpace(platformId)
-                ? UiText.Get("PendingReview_Search_PlatformRequired")
-                : !string.IsNullOrWhiteSpace(platformId) &&
-                  !SupplementalSearchPlatformPolicy.SupportsPlatformFilter(provider)
-                    ? UiText.Get("PendingReview_Search_PlatformClassificationOnly")
-                    : "";
+            !string.IsNullOrWhiteSpace(platformId) && supported;
     }
 
     private void AcceptSearch()

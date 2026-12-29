@@ -150,6 +150,55 @@ public sealed class PlatformResolutionServiceTests
             game, folder, "Unknown", "", "Unknown"));
     }
 
+    [Theory]
+    [InlineData("FC", "sfc", "fc")]
+    [InlineData("Unknown", "sfc", "sfc")]
+    [InlineData("Unknown", "", "")]
+    public void GetRecognizedDirectoryPlatformId_UsesOnlyCurrentDirectoryRecognition(
+        string selected, string directoryPlatform, string expected)
+    {
+        Assert.Equal(expected,
+            PlatformResolutionService.GetRecognizedDirectoryPlatformId(
+                selected, directoryPlatform, "Unknown"));
+    }
+
+    [Fact]
+    public void GetGameDataFolderName_IsIndependentOfPerGameFuzzyPlatformSelection()
+    {
+        var selectedGamePlatforms = new[] { "fc", "ps2", "gba", "windows" };
+
+        var storageFolders = selectedGamePlatforms
+            .Select(gamePlatform =>
+                PlatformResolutionService.GetGameDataFolderName(gamePlatform, "roms", "sfc"))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        Assert.Equal(new[] { "sfc" }, storageFolders);
+    }
+
+    [Theory]
+    [InlineData("roms", "sfc", "sfc")]
+    [InlineData("NextGen", "", "nextgen")]
+    [InlineData("roms", "fc", "fc")]
+    public void GetGameDataFolderNameForDirectory_IsAnchoredToDirectory(
+        string romRootName, string directoryPlatformId, string expected)
+    {
+        var romRoot = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", romRootName);
+
+        Assert.Equal(expected,
+            PlatformResolutionService.GetGameDataFolderNameForDirectory(
+                romRoot, directoryPlatformId));
+    }
+
+    [Fact]
+    public void GetGameDataFolderNameForDirectory_PreservesPhysicalArcadeFolder()
+    {
+        var romRoot = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "cps1");
+
+        Assert.Equal("cps1",
+            PlatformResolutionService.GetGameDataFolderNameForDirectory(romRoot, "arcade"));
+    }
+
     [Fact]
     public void GetGameDataFolderName_PreservesArcadeStorageNamespace()
     {

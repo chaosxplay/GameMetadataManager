@@ -105,7 +105,7 @@ ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统�
 
 - 目录平台仅由显式手动选择、已识别目录名称或同一目录已保存的手动选择决定；不会使用单个 ROM 的扩展名或 ZIP 内容猜测整个目录的平台。
 - 未识别且未手动选择平台时，扫描不弹出阻塞式确认窗口；该目录禁用正常自动刮削，多选游戏后逐个进入模糊搜索。
-- 每个游戏独立选择资料源和 GMM 平台；切换来源会清空平台选择并重新应用来源规则。ArcadeDB、LaunchBox 搜索必须指定平台；ScreenScraper、TheGamesDB 可不指定；Steam、GOG、SteamGridDB 不支持平台筛选，所选平台只用于归类和保存。
+- 每个游戏独立选择资料源和 GMM 平台；模糊搜索默认使用当前已识别的 ROM 目录平台，未知目录不预选平台；切换来源时保留 canonical GMM 平台选择。所有来源选择平台后才能搜索；不支持平台筛选的来源仍可搜索，平台只用于游戏归属，不显示能力提示。SteamGridDB 候选预览使用 SteamGrid（Grid）图片。
 - 各来源的平台 ID 在来源客户端内部映射，不跨来源复用。候选确认后按来源游戏 ID 获取详情。
 - 单游戏模糊搜索使用独立来源工作区；结果按来源、GMM 平台和实际 GameData 存储目录分组，使用完整 ROM 路径 Upsert，保留其他游戏条目。
 - Arcade ROM 仍以 `arcade` 查询；位于 `cps1`、`mame`、`fbneo` 等子目录时，按实际存储目录组织资料和媒体。媒体下载、发现、预览、删除、融合、游戏信息发现和 Miximage 共用每游戏路径解析。
@@ -114,9 +114,9 @@ ROM 扫描平台扩展名已核查：内置平台定义及 195 个 ES-DE 系统�
 
 ### 6.2 混合目录工作区与媒体发现修复（PR #275）
 
-**状态：用户已确认资料刮削页面媒体显示问题解决；PR #275 仍为 open，尚未合并。**
+**状态：用户已确认资料刮削页面媒体显示问题解决；PR #275 已合并到 main。**
 
-- 未识别/混合 ROM 根目录继续使用一个共享 `GameData/<lowercase-rom-root>/<provider>/` 存储命名空间；单个游戏独立识别的平台只用于资料源查询和游戏归属，不得将共享工作区拆分到各个平台目录。
+- 未识别/混合 ROM 根目录继续使用一个共享 `GameData/<lowercase-rom-root>/<provider>/` 存储命名空间；单个游戏独立识别的平台只用于资料源查询和游戏归属，不得将共享工作区拆分到各个平台目录。模糊搜索中用户选择的平台同样不得改变 GameData 存储位置；所有来源的模糊搜索平台选择只用于支持的候选筛选及游戏归属。
 - 资料来源切换、未识别平台选择和扫描刷新必须保留共享工作区；翻译页的平台选择独立于资料刮削页，不得修改刮削页的平台状态或游戏 PlatformId。
 - `MediaDiscoveryService` 在游戏没有可解析 `PlatformId` 时，只要仍能解析共享 storage folder，就继续扫描来源媒体目录；通过 ROM 相对目录限定候选路径，避免不同子目录中的同名 ROM 串用媒体。只有平台 ID 和 storage folder 均不可用时，才退回仅发现 gamelist.xml 已记录的媒体路径。
 - 新增回归测试 `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId`，覆盖无 PlatformId 的游戏从共享工作区发现已有 ScreenScraper 媒体。
@@ -168,10 +168,10 @@ The compositor, settings UI, selected-game generation, opt-in post-scrape genera
 - The former two-stage scraping proposal is deprecated.
 - Metadata, media, translations, and game lists remain isolated by provider.
 - Unknown/mixed-platform directories without a manual platform selection use sequential per-game fuzzy search; normal automatic scraping is disabled for those directories.
-- Per-game provider and GMM platform selections remain isolated. Provider-specific platform IDs are resolved inside each provider client, and results are upserted into provider/platform/storage-folder-specific gamelists.
+- Per-game provider and GMM platform selections remain isolated. Fuzzy search defaults to the recognized ROM-directory platform and leaves the platform blank for an unrecognized directory; changing providers preserves the canonical GMM platform. Every provider requires a platform selection before Search is enabled, while providers without platform filtering use it only for game classification. The selected fuzzy-search platform never changes the ROM directory's GameData storage namespace. SteamGridDB candidate previews use Grid artwork. Provider-specific platform IDs are resolved inside each provider client, and results are upserted into provider/platform/storage-folder-specific gamelists.
 - Recognized directories and directories with an explicit manual platform selection retain the uninterrupted normal-scraping workflow.
 - PR #274 was squash-merged as `5e498980455b25de4d2476477a69c8ee0afdaf16`. Its final CI completed with 897 passing tests and successful Windows build/package and localization validation.
-- PR #275 remains open and unmerged. The user confirmed that the scraping-page media-display issue is resolved. Its latest commit `cbb24d1945a29d53c69ade82ba61cb08d2933b61` passed Windows Build #2182: 907 tests passed, 0 failed, 0 skipped; line coverage 47.93%, branch coverage 45.76%; localization, Release/Windows x64, Launcher, ZIP packaging, and checksum validation succeeded. Signing and publish jobs were skipped by their release-only conditions.
+- PR #275 was squash-merged into `main` as `a6d1a3892f240fb6b2d44f7a6d86f6c02d2db281`. Windows Build #2184 passed: 907 tests passed, 0 failed, 0 skipped; line coverage 47.93%, branch coverage 45.76%; localization, Release/Windows x64, Launcher, ZIP packaging, and checksum validation succeeded. Signing and publish jobs were skipped by their release-only conditions.
 - Unknown/mixed ROM roots retain one shared provider workspace based on the lowercase ROM-root folder. Per-game platform identity is used for provider lookup/classification, not to split the shared storage namespace. Media discovery continues when a game's PlatformId is empty if its shared storage folder can be resolved, and filters by the ROM-relative directory to avoid same-name collisions.
 - Miximage failures must not interrupt or roll back successful scraping.
 - Current provider display order: ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, GOG, IGDB (unverified), MobyGames (unverified), HFSDB (unavailable). GitHub Raw has been removed from the current provider catalogue, lookup implementation, settings, About acknowledgements, and automated tests; existing `Extras/GitHub Raw/` files are not deleted automatically and are no longer loaded or managed by GMM.

@@ -120,6 +120,19 @@ public static class PlatformResolutionService
         return directory ?? "";
     }
 
+    public static string GetRecognizedDirectoryPlatformId(
+        string? selectedPlatformValue, string directoryPlatformId, string unrecognizedPlatformLabel)
+    {
+        var selected = ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
+        if (!string.IsNullOrWhiteSpace(selected))
+            return selected;
+
+        return PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
+            ? directoryPlatformId
+            : "";
+    }
+
     public static string GetGameDataFolderName(
         string? fallbackPlatformId, string romRootFolder, string directoryPlatformId)
     {
@@ -145,6 +158,17 @@ public static class PlatformResolutionService
             return fallbackPlatformId;
 
         return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "" : fallbackPlatformId;
+    }
+
+    public static string GetGameDataFolderNameForDirectory(
+        string romRootFolder, string directoryPlatformId)
+    {
+        var hasDirectoryPlatform = PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase));
+        if (!hasDirectoryPlatform && !TryGetArcadeRomFolderName(romRootFolder, out _))
+            return GetUnknownDirectoryDataFolderName(romRootFolder);
+
+        return GetGameDataFolderName(directoryPlatformId, romRootFolder, directoryPlatformId);
     }
 
     public static string GetUnknownDirectoryDataFolderName(string romRootFolder)
