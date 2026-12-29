@@ -21,6 +21,7 @@ public sealed class GameNameMatcherRegressionTests
     [InlineData("Game [Rev 1]", "Game")]
     [InlineData("Game (Japan) [En,Ja]", "Game")]
     [InlineData("Game (Subtitle [Nested])", "Game")]
+    [InlineData("Patapon 2 EU Chinese", "Patapon 2 EU Chinese")]
     public void BuildTitleCandidates_RemovesAllBracketedContent(
         string input, string expected)
     {
