@@ -125,7 +125,7 @@ public sealed class SupplementalCandidatePreviewService
                     throw new InvalidOperationException(UiText.Get("PcStore_SteamGridDB_ApiKeyRequired"));
 
                 using var client = new PcStoreClient(settings);
-                var categories = new[] { "image", "fanart", "wheel" };
+                var categories = new[] { "steamgrid" };
                 for (var index = 0; index < candidates.Length; index++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
@@ -212,7 +212,7 @@ public sealed class SupplementalCandidatePreviewService
     private static string NormalizeReviewMediaKey(string type) => type.Trim().ToLowerInvariant() switch
     {
         "sstitle" or "titlescreen" or "title screen" or "title-screen" or "title" => "titlescreen",
-        "box-2d" or "box2d" or "boxart" or "image" or "cover" => "image",
+        "box-2d" or "box2d" or "boxart" or "image" or "cover" or "steamgrid" => "image",
         "ss" or "screenshot" or "snap" or "fanart" => "screenshot",
         "clearlogo" or "logo" or "wheel" => "logo",
         _ => ""
