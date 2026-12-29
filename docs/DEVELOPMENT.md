@@ -804,7 +804,7 @@ Matching is layered:
 
 1. **Provider-native exact path**: ROM hash, provider game ID, exact filename, or platform-specific identifier.
 2. **Shared title normalization**: stable comparison keys for Unicode, case, punctuation, whitespace, and common spelling differences.
-3. **Candidate generation**: original ROM title, platform aliases, alternate titles, region/language/version tags, and safely removable release tags.
+3. **Candidate generation**: remove every parenthesized `(...)` and square-bracketed `[...]` segment, including its delimiters and all enclosed content, from ROM filenames and search titles. Do not distinguish region, language, version, disc, dump tags, or meaningful subtitles, and do not retain bracketed content as fallback search terms.
 4. **Candidate retrieval**: bounded prefix or meaningful-token searches rather than relying only on a few characters at the beginning of the full title.
 5. **Shared ranking and scoring**: compare candidate titles and aliases with a common similarity score.
 6. **Confidence and ambiguity checks**: use a minimum score and the lead over the runner-up to decide automatic matching versus user selection.
@@ -812,9 +812,10 @@ Matching is layered:
 
 ### 5.2 Title normalization rules
 
-- Preserve meaningful subtitles and parenthetical content.
-- Remove only recognized region, language, version, disc-number, and ROM-dump tags.
-- Prefer original/region-qualified candidates over broad fallback titles.
+- Apply one rule to parentheses `(...)` and square brackets `[...]`: remove the delimiters and all enclosed content.
+- Normal scraping and manual fuzzy search must use the same cleaning rule; bracketed content is never retained as a fallback query.
+- Do not interpret the meaning of bracketed content; even meaningful game subtitles are removed.
+- Text outside brackets is retained before normal punctuation and whitespace normalization.
 - Handle common Unicode, punctuation, and romanized macron-vowel differences.
 - Skip common stop words when generating search tokens, but retain meaningful short non-Latin tokens.
 - Compare alternate titles using the same normalization as canonical titles.
