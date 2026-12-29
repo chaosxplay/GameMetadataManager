@@ -57,6 +57,18 @@ public sealed class SupplementalScrapeWorkflowTests
     }
 
     [Fact]
+    public void ToCandidate_MapsSteamGridDbGridArtworkToPreviewImage()
+    {
+        var game = new ScreenScraperGame(
+            "steamgrid-1", "SteamGrid Game", "", "", "", "", "", "", "", [],
+            [new ScreenScraperMediaAsset("steamgrid", "https://example.test/grid.png", "", "", "")]);
+
+        var result = SupplementalCandidatePreviewService.ToCandidate(game);
+
+        Assert.Equal("https://example.test/grid.png", result.MediaUrls["image"]);
+    }
+
+    [Fact]
     public void ToReviewMediaAssets_MapsScreenshotAliasAndRejectsNonHttpUrls()
     {
         var media = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
