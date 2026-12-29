@@ -5,14 +5,14 @@ using GameMetadataManager.Domain;
 namespace GameMetadataManager.Services;
 
 /// <summary>
-/// Shared title normalization, candidate expansion and fuzzy scoring used by
-/// metadata providers. Original titles are retained; only recognized ROM
-/// release tags are removed when generating additional search candidates.
+/// Shared title normalization, search-term generation and fuzzy scoring used by
+/// metadata providers. Parenthesized and square-bracketed content is removed
+/// consistently before provider searches and title comparisons.
 /// </summary>
 public static class GameNameMatcher
 {
-    private static readonly Regex TitleDecorationRegex =
-        new(@"[\[\(]([^\]\)]*)[\]\)]", RegexOptions.Compiled);
+    private static readonly Regex BracketedContentRegex =
+        new(@"\([^()]*\)|\[[^\[\]]*\]", RegexOptions.Compiled);
 
     private static readonly Regex SeparatorsRegex =
         new(@"[_\.]+", RegexOptions.Compiled);
@@ -22,20 +22,6 @@ public static class GameNameMatcher
 
     private static readonly Regex WhitespaceRegex =
         new(@"\s+", RegexOptions.Compiled);
-
-    private static readonly HashSet<string> RegionTags = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "USA", "US", "Europe", "EUR", "Japan", "JP", "World", "Asia", "Korea", "KR",
-        "Australia", "AUS", "Brazil", "Canada", "China", "Taiwan", "France", "Germany",
-        "Italy", "Spain", "Netherlands", "Sweden", "United Kingdom", "UK"
-    };
-
-    private static readonly HashSet<string> DumpTags = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "!", "b", "h", "o", "p", "t", "f", "a", "tr", " overdump", "bad dump",
-        "good dump", "unlicensed", "unl", "pirate", "hack", "proto", "prototype",
-        "beta", "sample", "demo", "preview", "aftermarket"
-    };
 
     /// <summary>
     /// Creates ordered search terms. The original title is kept first so
@@ -84,63 +70,28 @@ public static class GameNameMatcher
     public static IReadOnlyList<string> BuildTitleCandidates(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return [];
-        var candidates = new List<string>();
-        void Add(string candidate)
-        {
-            var cleaned = CleanTitle(candidate);
-            if (cleaned.Length >= 2 &&
-                !candidates.Contains(cleaned, StringComparer.OrdinalIgnoreCase))
-                candidates.Add(cleaned);
-        }
-
-        Add(value);
-        var withoutReleaseTags = TitleDecorationRegex.Replace(value, match =>
-            IsReleaseTag(match.Groups[1].Value) ? " " : match.Value);
-        Add(withoutReleaseTags);
-
-        // Language packs are often written as (En,Fr,De,Es,It,Nl).
-        // Remove only groups made entirely of recognized language codes.
-        var withoutLanguageTags = TitleDecorationRegex.Replace(withoutReleaseTags, match =>
-            IsLanguageTag(match.Groups[1].Value) ? " " : match.Value);
-        Add(withoutLanguageTags);
-
-        // ROM filenames frequently append release/language markers without
-        // parentheses (for example "Crisis Core Final Fantasy VII Chinese",
-        // "Ridge Racer 2 EU" or "Patapon CN"). Keep the original query first,
-        // then progressively remove only recognized trailing tags so the
-        // provider can still find the canonical database title.
-        var withoutTrailingTags = StripTrailingReleaseTags(withoutLanguageTags);
-        Add(withoutTrailingTags);
-
-        return candidates;
-    }
-
-    private static string StripTrailingReleaseTags(string value)
-    {
-        var result = value.Trim();
-        var suffixTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "USA", "US", "EU", "EUR", "Europe", "JP", "Japan", "World",
-            "Asia", "CN", "CHN", "China", "Chinese", "CHS", "CHT",
-            "SimplifiedChinese", "TraditionalChinese", "En", "English",
-            "Fr", "French", "De", "German", "Es", "Spanish", "It",
-            "Italian", "Ja", "Japanese", "Ko", "Korean", "RevA", "RevB"
-        };
-
-        while (true)
-        {
-            var match = Regex.Match(result, @"(?:[\s._-]+|(?<=[0-9]))(?<tag>[\p{L}0-9]+)$");
-            if (!match.Success || !suffixTags.Contains(match.Groups["tag"].Value))
-                break;
-            result = result[..match.Index].TrimEnd();
-        }
-        return result;
+        var cleaned = CleanTitle(value);
+        return cleaned.Length >= 2 ? [cleaned] : [];
     }
 
     /// <summary>Normalizes punctuation and spacing without deleting subtitles.</summary>
+    /// <summary>
+    /// Removes every parenthesized or square-bracketed segment, then normalizes
+    /// separators and whitespace for provider search.
+    /// </summary>
     public static string CleanTitle(string value)
     {
-        var cleaned = SeparatorsRegex.Replace(value, " ");
+        if (string.IsNullOrWhiteSpace(value)) return "";
+
+        var cleaned = value;
+        string previous;
+        do
+        {
+            previous = cleaned;
+            cleaned = BracketedContentRegex.Replace(cleaned, " ");
+        } while (!string.Equals(previous, cleaned, StringComparison.Ordinal));
+
+        cleaned = SeparatorsRegex.Replace(cleaned, " ");
         cleaned = NonTitleCharactersRegex.Replace(cleaned, " ");
         return WhitespaceRegex.Replace(cleaned, " ").Trim();
     }
@@ -237,11 +188,8 @@ public static class GameNameMatcher
             .Replace("ē", "ei", StringComparison.OrdinalIgnoreCase)
             .Replace("ī", "ii", StringComparison.OrdinalIgnoreCase);
 
-        // A parenthetical "(Chinese)" marker identifies a localized ROM
-        // release, not a different game title. Ignore it in every shared
-        // title comparison while preserving the original filename elsewhere.
-        normalized = TitleDecorationRegex.Replace(normalized, match =>
-            IsChineseLanguageTag(match.Groups[1].Value) ? " " : match.Value);
+        normalized = BracketedContentRegex.Replace(normalized, " ");
+        normalized = WhitespaceRegex.Replace(normalized, " ").Trim();
         return new string(normalized.Where(char.IsLetterOrDigit)
             .Select(char.ToLowerInvariant).ToArray());
     }
@@ -430,52 +378,6 @@ public static class GameNameMatcher
             ? (null, 0, 0)
             : (ranked[0].Candidate, ranked[0].Score,
                 ranked.Length > 1 ? ranked[1].Score : 0);
-    }
-
-    private static bool IsReleaseTag(string value)
-    {
-        var tag = WhitespaceRegex.Replace(value.Trim(), " ");
-        if (RegionTags.Contains(tag) || DumpTags.Contains(tag)) return true;
-
-        // ROM sets may list multiple regions in one parenthetical tag,
-        // for example "(USA, Australia)". Remove the group only when every
-        // comma-separated item is a known region; meaningful subtitles such
-        // as "(Black Hole Rising)" remain untouched.
-        var regionParts = tag.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        if (regionParts.Length > 1 && regionParts.All(RegionTags.Contains)) return true;
-
-        if (IsChineseLanguageTag(tag) || IsLanguageTag(tag)) return true;
-        if (Regex.IsMatch(tag, @"^(?:Rev(?:ision)?\s*[A-Z0-9]+|v(?:ersion)?\s*\d+(?:[._-]\d+)*|Disc?\s*\d+|Disk\s*\d+|CD\s*\d+|Side\s*[AB])$", RegexOptions.IgnoreCase))
-            return true;
-        return false;
-    }
-
-    private static bool IsChineseLanguageTag(string value)
-    {
-        var tag = Regex.Replace(value.Trim(), @"[\s_-]+", " ");
-        return tag.Equals("Chinese", StringComparison.OrdinalIgnoreCase) ||
-               tag.Equals("Simplified Chinese", StringComparison.OrdinalIgnoreCase) ||
-               tag.Equals("Traditional Chinese", StringComparison.OrdinalIgnoreCase) ||
-               tag.Equals("CHS", StringComparison.OrdinalIgnoreCase) ||
-               tag.Equals("CHT", StringComparison.OrdinalIgnoreCase) ||
-               tag.Equals("ZH", StringComparison.OrdinalIgnoreCase) ||
-               tag.Equals("ZH CN", StringComparison.OrdinalIgnoreCase) ||
-               tag.Equals("ZH TW", StringComparison.OrdinalIgnoreCase) ||
-               tag is "\u4E2D\u6587" or "\u7B80\u4F53\u4E2D\u6587" or "\u7E41\u4F53\u4E2D\u6587" or "\u7E41\u9AD4\u4E2D\u6587" or "\u6C49\u5316" or "\u6C49\u5316\u7248";
-    }
-
-    private static bool IsLanguageTag(string value)
-    {
-        var tokens = Regex.Split(value.Trim(), @"[,/ +]+")
-            .Where(token => token.Length > 0).ToArray();
-        if (tokens.Length == 0) return false;
-        var languages = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "En", "Fr", "De", "Es", "It", "Nl", "Pt", "Ru", "Ja", "Jp",
-            "Zh", "Ko", "Sv", "No", "Da", "Fi", "Pl", "Cs", "Hu", "El",
-            "Ar", "He", "Th", "Tr", "Ca", "Hr", "Sk", "Ro", "Bg", "Uk"
-        };
-        return tokens.All(languages.Contains);
     }
 
     private static HashSet<string> Tokenize(string value) =>
