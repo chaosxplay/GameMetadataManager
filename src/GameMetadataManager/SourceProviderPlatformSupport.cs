@@ -14,7 +14,6 @@ internal static class SourceProviderPlatformSupport
         return provider switch
         {
             "ArcadeDB" => platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase),
-            "GitHub Raw" => ArtworkSourceClient.SupportsLibretroPlatform(platformId),
             "Steam" or "GOG" => platformId is "dos" or "scummvm" or "windows",
             _ => true
         };
