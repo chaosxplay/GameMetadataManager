@@ -24,9 +24,8 @@ public static class GameNameMatcher
         new(@"\s+", RegexOptions.Compiled);
 
     /// <summary>
-    /// Creates ordered search terms. The original title is kept first so
-    /// providers can prefer exact regional/revision matches; cleaned variants
-    /// follow as fallbacks.
+    /// Creates ordered search terms from normalized titles. Bracketed content
+    /// is removed before any title is submitted to a provider.
     /// </summary>
     public static IReadOnlyList<string> BuildSearchTerms(
         GameMetadata game, string fallbackSearchTerm, string platformId)
@@ -83,6 +82,14 @@ public static class GameNameMatcher
     {
         if (string.IsNullOrWhiteSpace(value)) return "";
 
+        var cleaned = RemoveBracketedContent(value);
+        cleaned = SeparatorsRegex.Replace(cleaned, " ");
+        cleaned = NonTitleCharactersRegex.Replace(cleaned, " ");
+        return WhitespaceRegex.Replace(cleaned, " ").Trim();
+    }
+
+    private static string RemoveBracketedContent(string value)
+    {
         var cleaned = value;
         string previous;
         do
@@ -91,9 +98,7 @@ public static class GameNameMatcher
             cleaned = BracketedContentRegex.Replace(cleaned, " ");
         } while (!string.Equals(previous, cleaned, StringComparison.Ordinal));
 
-        cleaned = SeparatorsRegex.Replace(cleaned, " ");
-        cleaned = NonTitleCharactersRegex.Replace(cleaned, " ");
-        return WhitespaceRegex.Replace(cleaned, " ").Trim();
+        return cleaned;
     }
 
     /// <summary>
@@ -188,7 +193,7 @@ public static class GameNameMatcher
             .Replace("ē", "ei", StringComparison.OrdinalIgnoreCase)
             .Replace("ī", "ii", StringComparison.OrdinalIgnoreCase);
 
-        normalized = BracketedContentRegex.Replace(normalized, " ");
+        normalized = RemoveBracketedContent(normalized);
         normalized = WhitespaceRegex.Replace(normalized, " ").Trim();
         return new string(normalized.Where(char.IsLetterOrDigit)
             .Select(char.ToLowerInvariant).ToArray());
