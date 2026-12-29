@@ -114,6 +114,24 @@ public sealed class SteamGridDbClientTests
     }
 
     [Fact]
+    public async Task GetSteamGridMediaByGameIdAsync_RequestsOnlyGridArtworkForGridPreview()
+    {
+        using var handler = new RecordingHandler((request, _) =>
+        {
+            Assert.Contains("/grids/game/101?", request.RequestUri!.AbsoluteUri);
+            return Task.FromResult(Json(HttpStatusCode.OK,
+                """{"data":[{"url":"https://cdn.example/grid.png"}]}"""));
+        });
+        using var client = new PcStoreClient(new HttpClient(handler));
+
+        var media = await client.GetSteamGridMediaByGameIdAsync(
+            "101", ApiKey, ["steamgrid"]);
+
+        Assert.Equal("https://cdn.example/grid.png", media["steamgrid"]);
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
     public async Task GetSteamGridMediaByGameIdAsync_SkipsMissingCategoriesAndEmptyGameId()
     {
         using var handler = new RecordingHandler((_, _) =>
