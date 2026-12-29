@@ -18,7 +18,7 @@
 | 当前默认前端 | ES-DE |
 | 自动化测试 | 已集成到解决方案和 Windows CI |
 
-本状态快照以 2026-12-27 的 GitHub 主分支、发行记录、已合并 PR、自动化测试结果及用户实机验证反馈为依据。后续状态变化应同步更新本文件和相关专题文档。
+本状态快照以 2026-12-29 的 GitHub 主分支、发行记录、已合并 PR、自动化测试结果及用户实机验证反馈为依据。后续状态变化应同步更新本文件和相关专题文档。
 
 ### 2. v1.4.0 稳定版本
 
@@ -174,5 +174,6 @@ The compositor, settings UI, selected-game generation, opt-in post-scrape genera
 - PR #275 remains open and unmerged. The user confirmed that the scraping-page media-display issue is resolved. Its latest commit `cbb24d1945a29d53c69ade82ba61cb08d2933b61` passed Windows Build #2182: 907 tests passed, 0 failed, 0 skipped; line coverage 47.93%, branch coverage 45.76%; localization, Release/Windows x64, Launcher, ZIP packaging, and checksum validation succeeded. Signing and publish jobs were skipped by their release-only conditions.
 - Unknown/mixed ROM roots retain one shared provider workspace based on the lowercase ROM-root folder. Per-game platform identity is used for provider lookup/classification, not to split the shared storage namespace. Media discovery continues when a game's PlatformId is empty if its shared storage folder can be resolved, and filters by the ROM-relative directory to avoid same-name collisions.
 - Miximage failures must not interrupt or roll back successful scraping.
+- Current provider display order: ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, GOG, IGDB (unverified), MobyGames (unverified), HFSDB (unavailable). GitHub Raw has been removed from the current provider catalogue, lookup implementation, settings, About acknowledgements, and automated tests; existing `Extras/GitHub Raw/` files are not deleted automatically and are no longer loaded or managed by GMM.
 
 See [ROADMAP.md](ROADMAP.md), [DEVELOPMENT.md](DEVELOPMENT.md), [MIXIMAGE_GENERATOR.md](MIXIMAGE_GENERATOR.md), and [TESTING.md](TESTING.md) for detailed requirements and implementation notes.
