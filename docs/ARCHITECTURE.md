@@ -288,7 +288,7 @@ ScreenScraper 有独立的查询及批次处理流程：
 GameNameMatcher 提供可复用的标题匹配工具：
 
 1. 根据 ROM/游戏标题与平台上下文生成搜索词。
-2. 生成标题候选，包括规范化/原始变体及安全处理发行标签。
+2. 统一清理搜索标题：删除圆括号 `(...)`、方括号 `[...]` 及其中全部内容；不保留括号内容作为备用候选。
 3. 规范化 Unicode、大小写、标点和空格。
 4. 在适用时生成有界的 token 前缀搜索变体。
 5. 排除不合理候选。
@@ -811,7 +811,7 @@ The external workflow is primarily sequential. The retained IGDB candidate-searc
 GameNameMatcher provides reusable title-matching primitives:
 
 1. Build search terms from the ROM/game title and platform context.
-2. Generate title candidates, including normalized/original variants and safe release-tag handling.
+2. Normalize each search title by removing parentheses `(...)`, square brackets `[...]`, and all enclosed content; bracketed text is not retained as a fallback candidate.
 3. Normalize Unicode, case, punctuation and spacing for comparison.
 4. Generate bounded token-prefix search variants where useful.
 5. Reject implausible candidates.
