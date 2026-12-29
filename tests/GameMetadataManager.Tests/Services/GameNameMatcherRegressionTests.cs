@@ -15,13 +15,23 @@ public sealed class GameNameMatcherRegressionTests
         Assert.Contains(expected, GameNameMatcher.BuildTitleCandidates(input));
     }
 
-    [Fact]
-    public void BuildTitleCandidates_PreservesMeaningfulParentheticalSubtitle()
+    [Theory]
+    [InlineData("Game (USA)", "Game")]
+    [InlineData("Game (USA) (Chinese)", "Game")]
+    [InlineData("Game [Rev 1]", "Game")]
+    [InlineData("Game (Japan) [En,Ja]", "Game")]
+    [InlineData("Game (Subtitle [Nested])", "Game")]
+    public void BuildTitleCandidates_RemovesAllBracketedContent(
+        string input, string expected)
     {
-        var candidates = GameNameMatcher.BuildTitleCandidates(
-            "The Legend of Zelda (A Link to the Past)");
+        Assert.Equal([expected], GameNameMatcher.BuildTitleCandidates(input));
+    }
 
-        Assert.Contains("The Legend of Zelda A Link to the Past", candidates);
+    [Fact]
+    public void CleanTitle_RemovesBracketedContentBeforeNormalizingSeparators()
+    {
+        Assert.Equal("Final Fantasy VII",
+            GameNameMatcher.CleanTitle("Final_Fantasy.VII (USA) [CHS]"));
     }
 
     [Fact]
