@@ -97,7 +97,6 @@ MainForm 已按职责拆分为以下 16 个文件（包含主文件）。这些�
 
 ### 2.2 资料来源客户端
 
-当前客户端包括 ScreenScraperClient、TheGamesDbClient、LaunchBoxClient、ArcadeDbClient、ArtworkSourceClient 和 PcStoreClient。ArtworkSourceClient 负责 Libretro/GitHub Raw 与 GameTDB 媒体；PcStoreClient 负责 Steam、GOG 与 SteamGridDB 操作。
 
 IgdbClient 和 MobyGamesClient 虽然存在，但在资料来源目录中处于停用、未验证状态。HFSDB 只有目录项目，没有集成客户端。
 
@@ -204,7 +203,6 @@ GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers
 - HashService.ComputeAllAsync 在一次顺序文件读取中计算 CRC32、MD5 和 SHA-1，并返回准确文件大小。
 - 当资料来源支持哈希识别时使用哈希；文件名/标题搜索仍作为备用路径。
 
-容器格式读取依资料来源与平台而定。例如 GameTDB 媒体查询可从支持的镜像格式中提取 Wii/GameCube 光盘标识及 NDS/3DS 游戏标识。这不代表所有资料来源都能读取所有 ROM 容器格式。
 
 ## 5. 资料来源目录与刮削流程
 
@@ -222,14 +220,12 @@ GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers
 | SteamGridDB | 启用 | 用户 API Key |
 | Steam | 启用 | Steam 商店公开查询 |
 | GOG | 启用 | GOG 商店公开查询 |
-| GameTDB | 启用 | 公开媒体查询 |
 | IGDB | 停用/未验证 | 客户端代码存在，界面不可用 |
 | MobyGames | 停用/未验证 | 客户端代码存在，界面不可用 |
 | HFSDB | 未集成 | 只有目录项目，没有活动客户端 |
 
 资料来源下拉框还会依平台支持情况筛选：
 
-- GameTDB：nds、3ds、wii、gc。
 - ArcadeDB：arcade。
 - Steam 与 GOG：dos、scummvm、windows。
 - ES-DE 平台选择器将系统归入八个可本地化家族；分组不改变 canonical ID 或资料源 ID。
@@ -292,7 +288,7 @@ ScreenScraper 有独立的查询及批次处理流程：
 GameNameMatcher 提供可复用的标题匹配工具：
 
 1. 根据 ROM/游戏标题与平台上下文生成搜索词。
-2. 生成标题候选，包括规范化/原始变体及安全处理发行标签。
+2. 统一清理搜索标题：删除圆括号 `(...)`、方括号 `[...]` 及其中全部内容；不保留括号内容作为备用候选。
 3. 规范化 Unicode、大小写、标点和空格。
 4. 在适用时生成有界的 token 前缀搜索变体。
 5. 排除不合理候选。
@@ -307,7 +303,6 @@ GameNameMatcher 提供可复用的标题匹配工具：
 - SteamGridDB 优先使用规范化精确标题；备用候选使用共用 GameNameMatcher 评分。存在歧义的结果不会自动视为正确匹配。
 - GitHub Raw 优先精确探测文件名，然后枚举仓库中可用文件名，并用共用匹配器对备用候选排序。
 - LaunchBox 使用本地索引数据库及规范/别名标题匹配，并防止短前缀造成误匹配。
-- TheGamesDB、ArcadeDB、Steam、GOG 与 GameTDB 保留各自来源的查询路径；只有源码明确调用时才会使用共用辅助工具。
 
 **目前不存在所有资料来源统一执行的单一匹配流水线。** 共用匹配表示已接入的备用路径使用相同的标题比较工具，同时保留各来源原生识别机制。
 
@@ -624,7 +619,6 @@ Automated tests are located in `tests/GameMetadataManager.Tests` and run through
 
 ### 2.2 Provider clients
 
-Current provider-related classes include ScreenScraperClient, TheGamesDbClient, LaunchBoxClient, ArcadeDbClient, ArtworkSourceClient and PcStoreClient. ArtworkSourceClient handles Libretro/GitHub Raw and GameTDB artwork. PcStoreClient handles Steam, GOG and SteamGridDB operations.
 
 IgdbClient and MobyGamesClient also exist, but those providers are disabled and unverified in the provider catalogue. HFSDB has a catalogue entry but no integrated client.
 
@@ -734,7 +728,6 @@ Platform aliases used for directory recognition and provider lookup are separate
 - HashService.ComputeAllAsync computes CRC32, MD5 and SHA-1 in one sequential file read and returns the exact byte size.
 - Hashes are used where a provider supports hash-based identification; filename/title search remains a fallback.
 
-Container readers are provider/platform-specific. For example, GameTDB artwork lookup can extract Wii/GameCube disc identifiers and NDS/3DS game identifiers from supported image formats. 3DS artwork lookup uses the four-character product-code suffix required by GameTDB rather than the 64-bit Title ID. This does not mean every provider reads every ROM container.
 
 ## 5. Provider catalogue and scraping workflows
 
@@ -752,14 +745,12 @@ SourceProviderCatalog.All is the authoritative provider list; SourceProviderCata
 | SteamGridDB | Enabled | User API key |
 | Steam | Enabled | Public Steam store lookup |
 | GOG | Enabled | Public GOG store lookup |
-| GameTDB | Enabled | Public artwork lookup |
 | IGDB | Disabled / unverified | Client code exists; unavailable in UI |
 | MobyGames | Disabled / unverified | Client code exists; unavailable in UI |
 | HFSDB | Not integrated | Catalogue entry only; no active client |
 
 The provider dropdown is filtered by platform support:
 
-- GameTDB: nds, 3ds, wii and gc.
 - ArcadeDB: arcade.
 - Steam and GOG: dos, scummvm and windows.
 - Other enabled providers are not restricted by this particular platform filter.
@@ -820,7 +811,7 @@ The external workflow is primarily sequential. The retained IGDB candidate-searc
 GameNameMatcher provides reusable title-matching primitives:
 
 1. Build search terms from the ROM/game title and platform context.
-2. Generate title candidates, including normalized/original variants and safe release-tag handling.
+2. Normalize each search title by removing parentheses `(...)`, square brackets `[...]`, and all enclosed content; bracketed text is not retained as a fallback candidate.
 3. Normalize Unicode, case, punctuation and spacing for comparison.
 4. Generate bounded token-prefix search variants where useful.
 5. Reject implausible candidates.
@@ -835,7 +826,6 @@ Provider-native exact paths remain first-class and should not be replaced by fuz
 - SteamGridDB uses normalized exact-title priority and shared GameNameMatcher scoring for fallback candidates. Ambiguous results are not automatically treated as correct.
 - GitHub Raw uses exact filename probes first, then enumerates available repository filenames and ranks fallback candidates with the shared matcher.
 - LaunchBox has its own local indexed database and canonical/alternate-title matching, with safeguards against short-prefix false positives.
-- TheGamesDB, ArcadeDB, Steam, GOG and GameTDB retain provider-specific lookup paths; shared helpers are used only where the code explicitly calls them.
 
 There is no single universal matching pipeline that every provider follows. Shared matching means common title-comparison primitives are used by integrated fallback paths while provider-native identification remains intact.
 

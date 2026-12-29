@@ -46,8 +46,6 @@ public sealed class SupplementalSearchPlatformPolicyTests
     [InlineData("GOG", "arcade", true)]
     [InlineData("SteamGridDB", "psvita", true)]
     [InlineData("ScreenScraper", "gba", true)]
-    [InlineData("GameTDB", "nds", true)]
-    [InlineData("GameTDB", "gba", false)]
     public void PlatformSelectionRespectsFilterCapabilityAndProviderSupport(
         string provider, string platformId, bool expected)
     {

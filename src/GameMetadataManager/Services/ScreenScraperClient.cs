@@ -238,7 +238,7 @@ public class ScreenScraperClient : IDisposable
         query["md5"] = hashes.Md5;
         query["sha1"] = hashes.Sha1;
         query["systemeid"] = systemId.Trim();
-        query["romnom"] = Path.GetFileName(game.RomPath);
+        query["romnom"] = GameNameMatcher.RemoveBracketedContent(Path.GetFileName(game.RomPath));
         query["romtaille"] = game.FileSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         string body;

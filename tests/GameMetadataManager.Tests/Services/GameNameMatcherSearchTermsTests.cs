@@ -21,7 +21,7 @@ public sealed class GameNameMatcherSearchTermsTests
         var terms = GameNameMatcher.BuildSearchTerms(
             game, "Game B (USA)", "nes");
 
-        Assert.Equal(["Game B USA", "Game B"], terms);
+        Assert.Equal(["Game B"], terms);
     }
 
     [Fact]

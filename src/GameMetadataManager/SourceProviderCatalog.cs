@@ -101,9 +101,6 @@ internal static class SourceProviderCatalog
             C("screenshot", "SourceCategory_Screenshot", "Extras/GOG/screenshots", "screenshot"),
             C("fanart", "SourceCategory_Fanart", "Extras/GOG/fanart", "fanart")
         ]),
-        new("GameTDB", true, "", "SourceProvider_GameTDB", [
-            C("image", "SourceCategory_Image", "Extras/GameTDB/images", "image")
-        ]),
         new("IGDB", false, "SourceProvider_Unavailable_Unverified", "SourceProvider_IGDB", [
             M("SourceCategory_Metadata"),
             C("image", "SourceCategory_Image", "Extras/IGDB/images", "image"),

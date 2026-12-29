@@ -190,7 +190,7 @@ public sealed partial class MainForm
             await SaveSourceSettingsAsync();
             var initialProvider = GetActiveMetadataProvider();
             // The current source is only the dialog's initial preference. If it
-            // does not support fuzzy search (for example GameTDB or GitHub Raw),
+            // does not support fuzzy search (for example GitHub Raw),
             // ManualGameSearchForm selects the first available fuzzy-search source
             // and still lets the user choose any other supported source.
             await LookupUnknownPlatformGamesAsync(selectedGames, initialProvider);
@@ -552,11 +552,11 @@ public sealed partial class MainForm
                 settings.ApiCredentials, game, systemId, cancellationToken);
             var result = lookup.Game;
             if (result is not null)
-                Log(UiText.Format("MainForm_Message_064", game.Name, GetScrapePlatformId(game), result.MatchMethod, result.MatchedTitle, result.Name, result.MatchScore, result.RunnerUpScore));
+                Log(UiText.Get("MainForm_Message_064"));
             if (result is null)
             {
                 _statusLabel.Text = UiText.Get("Legacy_0486");
-                Log(UiText.Format("MainForm_Message_107", "ScreenScraper"));
+                Log(UiText.Get("MainForm_Message_063"));
                 return;
             }
 

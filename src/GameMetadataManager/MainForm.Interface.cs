@@ -1102,7 +1102,6 @@ public sealed partial class MainForm
         AddThanksLink(UiText.Get("About_Thanks_MobyGames"), "https://www.mobygames.com/");
         AddThanksLink(UiText.Get("About_Thanks_Steam"), "https://store.steampowered.com/");
         AddThanksLink(UiText.Get("About_Thanks_GOG"), "https://www.gog.com/");
-        AddThanksLink(UiText.Get("About_Thanks_GameTDB"), "https://www.gametdb.com/");
         AddThanksLink(UiText.Get("About_Thanks_HFSDB"), "https://db.hfsplay.fr/");
         thanksSection.Controls.Add(thanksLayout);
         aboutColumns.Controls.Add(thanksSection, 1, 0);

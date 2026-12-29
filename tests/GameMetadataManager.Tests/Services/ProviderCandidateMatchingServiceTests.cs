@@ -7,7 +7,7 @@ namespace GameMetadataManager.Tests.Services;
 public sealed class ProviderCandidateMatchingServiceTests
 {
     [Fact]
-    public async Task SearchCandidatesAsync_SearchesEveryTitleVariantAndDeduplicatesIdsCaseInsensitively()
+    public async Task SearchCandidatesAsync_UsesBracketFreeTitleAndDeduplicatesIdsCaseInsensitively()
     {
         var calls = new List<string>();
         var logs = new List<string>();
@@ -21,18 +21,16 @@ public sealed class ProviderCandidateMatchingServiceTests
             (term, _) =>
             {
                 calls.Add(term);
-                IReadOnlyList<string> matches = calls.Count == 1
-                    ? ["shared", "first-only", ""]
-                    : ["SHARED", "second-only", ""];
+                IReadOnlyList<string> matches = ["shared", "first-only", ""];
                 return Task.FromResult(matches);
             },
             item => item,
             item => item,
             CancellationToken.None);
 
-        Assert.Equal(["Sonic the Hedgehog USA", "Sonic the Hedgehog"], calls);
-        Assert.Equal(["shared", "first-only", "", "second-only", ""], result);
-        Assert.Equal(2, logs.Count);
+        Assert.Equal(["Sonic the Hedgehog"], calls);
+        Assert.Equal(["shared", "first-only", ""], result);
+        Assert.Empty(logs);
     }
 
     [Fact]
@@ -101,7 +99,7 @@ public sealed class ProviderCandidateMatchingServiceTests
             new GameMetadata { Name = "Sonic the Hedgehog" });
 
         Assert.Same(selected, result);
-        Assert.Single(logs);
+        Assert.Empty(logs);
     }
 
     [Fact]
@@ -121,7 +119,7 @@ public sealed class ProviderCandidateMatchingServiceTests
             new GameMetadata { Name = "Sonic the Hedgehog" });
 
         Assert.Null(result);
-        Assert.Single(logs);
+        Assert.Empty(logs);
     }
 
     [Fact]
@@ -159,7 +157,7 @@ public sealed class ProviderCandidateMatchingServiceTests
 
         Assert.Null(ambiguous);
         Assert.Null(fuzzy);
-        Assert.Equal(4, logs.Count);
+        Assert.Empty(logs);
     }
 
     [Fact]

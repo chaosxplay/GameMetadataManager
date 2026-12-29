@@ -162,7 +162,6 @@ GameMetadataManager-win-x64/
 | SteamGridDB | API Key | Grid、Hero、Logo、Icon 等图片 |
 | Steam | 无需用户 API Key | Steam 商店游戏资料及支持的图片 |
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
-| GameTDB | 无需用户 API Key | GameTDB 覆盖平台的游戏图片 |
 
 以下项目当前仍未验证或尚未接入：
 
@@ -234,11 +233,10 @@ GameMetadataManager-win-x64/
 - 不应把“接口返回了候选”直接等同于“已经找到正确游戏”。
 - 具体 Grid、Hero、Logo、Icon 等媒体类别以 API 和用户配置为准。
 
-### 4.7 Steam、GOG 与 GameTDB
+### 4.7 Steam 与 GOG
 
 - Steam 和 GOG 使用各自公开商店搜索及详情接口；无需用户登录账号。
 - 服务端搜索、商店 ID 和平台覆盖仍由各自服务定义。
-- GameTDB 使用平台及游戏标识获取图片。
 - GameCube/Wii 标识解析支持相应 ISO/GCM、WBFS 以及 Dolphin WIA/RVZ 镜像容器；读取并验证容器/光盘头部标识，不应把不支持的镜像格式视为已验证。
 
 ## 5. 统一游戏名称匹配机制
@@ -251,7 +249,7 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 
 1. **来源原生精确路径**：例如 ROM 哈希、服务端游戏 ID、精确文件名、平台专属标识。
 2. **统一名称规范化**：生成稳定的比较键，处理 Unicode、大小写、标点、空白和常见拼写差异。
-3. **候选标题生成**：考虑原始 ROM 名称、平台别名、替代标题、地区/语言/版本标记，以及可安全移除的发行标签。
+3. **候选标题生成**：ROM 文件名及搜索标题中的圆括号 `(...)`、方括号 `[...]` 连同括号内全部内容统一删除；不区分地区、语言、版本、碟号、dump 标记或有意义的副标题，也不保留括号内容作为备用搜索词。
 4. **候选检索**：使用有界的前缀或有意义的标题词检索，不只依赖完整标题开头的少量字符。
 5. **统一评分与排序**：对候选标题和别名进行相似度评分。
 6. **正常刮削自动决策**：只有恰好一个候选的规范化标题/别名与搜索标题精确相等时才自动采用。没有候选、只有模糊候选、存在多个精确候选（包括不同地区记录）或其他无法唯一确定的情况，均直接跳过，不弹出人工选择窗口，也不保留待处理任务。
@@ -260,9 +258,10 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 
 ### 5.2 标题规范化注意事项
 
-- 保留有意义的副标题和括号内容。
-- 只移除已识别的地区、语言、版本、碟片序号及 ROM dump 标记。
-- 原始/地区限定标题应优先于较宽泛的回退标题。
+- 对圆括号 `(...)` 和方括号 `[...]` 使用统一规则：删除括号本身及括号内全部内容。
+- 正常自动刮削和手动模糊搜索必须使用相同的清理规则；不保留括号内容作为备用查询词。
+- 不区分括号内容的语义；即使内容是有意义的游戏副标题，也按规则删除。
+- 未使用括号包围的标题文本保持原样，再执行常规标点和空白规范化。
 - 支持常见 Unicode、标点差异和罗马化长音符号等情况。
 - 候选词检索应跳过常见 stop words，但保留有意义的短非拉丁文字词。
 - 对 alternate titles 应与 canonical title 使用相同的比较规则。
@@ -718,7 +717,6 @@ The following providers are currently verified and enabled:
 | SteamGridDB | API key | Grid, Hero, Logo, Icon, and related artwork |
 | Steam | No user API key | Steam store metadata and supported artwork |
 | GOG | No user API key | GOG store metadata and supported artwork |
-| GameTDB | No user API key | Artwork for platforms covered by GameTDB |
 
 The following remain unverified or are not integrated:
 
@@ -790,11 +788,10 @@ Do not describe a provider as usable merely because platform mappings or earlier
 - A returned candidate is not automatically a correct game match.
 - Actual Grid, Hero, Logo, Icon, and other categories depend on the API and user configuration.
 
-### 4.7 Steam, GOG, and GameTDB
+### 4.7 Steam and GOG
 
 - Steam and GOG use their respective public store search and detail endpoints; GMM does not require users to log in.
 - Search behavior, store IDs, and platform coverage remain provider-specific.
-- GameTDB retrieves artwork using platform and game identifiers.
 - GameCube/Wii identifier parsing supports the relevant ISO/GCM, WBFS, and Dolphin WIA/RVZ image containers. Container/disc header identifiers are read and validated; unsupported image formats must not be represented as verified.
 
 ## 5. Shared game-title matching
@@ -807,7 +804,7 @@ Matching is layered:
 
 1. **Provider-native exact path**: ROM hash, provider game ID, exact filename, or platform-specific identifier.
 2. **Shared title normalization**: stable comparison keys for Unicode, case, punctuation, whitespace, and common spelling differences.
-3. **Candidate generation**: original ROM title, platform aliases, alternate titles, region/language/version tags, and safely removable release tags.
+3. **Candidate generation**: remove every parenthesized `(...)` and square-bracketed `[...]` segment, including its delimiters and all enclosed content, from ROM filenames and search titles. Do not distinguish region, language, version, disc, dump tags, or meaningful subtitles, and do not retain bracketed content as fallback search terms.
 4. **Candidate retrieval**: bounded prefix or meaningful-token searches rather than relying only on a few characters at the beginning of the full title.
 5. **Shared ranking and scoring**: compare candidate titles and aliases with a common similarity score.
 6. **Confidence and ambiguity checks**: use a minimum score and the lead over the runner-up to decide automatic matching versus user selection.
@@ -815,9 +812,10 @@ Matching is layered:
 
 ### 5.2 Title normalization rules
 
-- Preserve meaningful subtitles and parenthetical content.
-- Remove only recognized region, language, version, disc-number, and ROM-dump tags.
-- Prefer original/region-qualified candidates over broad fallback titles.
+- Apply one rule to parentheses `(...)` and square brackets `[...]`: remove the delimiters and all enclosed content.
+- Normal scraping and manual fuzzy search must use the same cleaning rule; bracketed content is never retained as a fallback query.
+- Do not interpret the meaning of bracketed content; even meaningful game subtitles are removed.
+- Text outside brackets is retained before normal punctuation and whitespace normalization.
 - Handle common Unicode, punctuation, and romanized macron-vowel differences.
 - Skip common stop words when generating search tokens, but retain meaningful short non-Latin tokens.
 - Compare alternate titles using the same normalization as canonical titles.
@@ -1181,7 +1179,6 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `GeminiTranslationClient`：使用模拟 HTTP 响应验证 API Key 缺失、成功翻译及文本规范化、非重试型 HTTP 错误、空候选、截断响应、无效 JSON、请求发出前取消、临时 HTTP 错误重试等待期间取消，以及注入 HttpClient 的资源所有权。
 - `CredentialProtection`：在 Windows DPAPI 当前用户范围内验证 API 凭据保护/解保护往返，以及损坏密文的异常处理。
 - `MameMachineIndex`：验证内嵌 MAME 0.289 索引完整性、ROM basename/大小写解析、clone/parent 搜索候选及未知名称处理。
-- `ArtworkSourceClient`（GameTDB）：使用临时 ROM/ZIP 验证 NDS 游戏代码读取、3DS NCCH product code 与高质量封面优先级、CTAP 保留代码及 GBA/3DS 平台不匹配拒绝、NCSD/CCI 分区偏移及零偏移默认值、CIA TMD boot index 对可执行 NCCH 内容的选择及无效索引拒绝、Wii WBFS/GameCube 光盘 ID、WIA/RVZ 压缩光盘头偏移与主机类型校验、无封面结果、不支持平台处理，以及首次区域请求后取消时停止后续查询。
 
 GitHub Actions 的 `Windows Build` 工作流在 `main` 推送、针对 `main` 的 PR、版本标签和手动触发时运行。Windows 构建 job 会先执行本地化验证，再运行自动化测试与覆盖率采集，随后才进行 Release 构建和打包。覆盖率使用 `dotnet-coverage` 生成 Cobertura 报告，仅包含 `GameMetadataManager.dll`；工作流会汇总行覆盖率和分支覆盖率，并上传原始报告及日志（artifact 保留 1 天）。当前工作流要求报告存在且包含已检测的应用程序代码，但没有设置最低覆盖率百分比门槛。新增测试应使用临时目录和本地数据，不依赖用户真实 ROM 库、真实网络服务或 API Key。
 
@@ -1234,7 +1231,6 @@ Current automated coverage includes:
 - `BaiduTranslationClient` and `BaiduLlmTranslationClient`: mocked HTTP coverage for authentication, request construction, long-text segmentation, response parsing, error handling, and cancellation for both general text translation and LLM translation.
 - `GeminiTranslationClient`: mocked HTTP coverage for missing API keys, successful translation and text normalization, non-retryable HTTP errors, empty candidates, truncated responses, malformed JSON, cancellation before a request, cancellation during a transient HTTP retry delay, and ownership of injected HttpClient instances.
 - `CredentialProtection`: Windows current-user DPAPI protection/unprotection round trips for API credentials and handling of corrupted encrypted payloads.
-- `ArtworkSourceClient` (GameTDB): temporary ROM/ZIP coverage for NDS game-code extraction, 3DS NCCH product codes and high-quality-cover preference, rejection of the reserved CTAP code and GBA/3DS platform mismatch, NCSD/CCI partition offsets and the zero-offset default, CIA TMD boot-index selection of the executable NCCH content and invalid-index rejection, Wii WBFS/GameCube disc IDs, WIA/RVZ compressed-disc header offsets and console-type validation, missing artwork, unsupported platforms, and stopping subsequent region lookups when cancellation occurs after the first request.
 
 The `Windows Build` GitHub Actions workflow runs on pushes to `main`, pull requests targeting `main`, version tags, and manual dispatch. Its Windows build job validates localization, runs automated tests with coverage, and only then proceeds to the Release build and packaging. `dotnet-coverage` generates a Cobertura report scoped to `GameMetadataManager.dll`; the workflow summarizes line and branch coverage and uploads the report and diagnostic log as a one-day artifact. The workflow requires a non-empty report containing instrumented application code, but does not enforce a minimum coverage percentage. Tests should use temporary directories and local data, without depending on users' ROM libraries, live network services, or API keys.
 

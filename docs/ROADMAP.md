@@ -33,7 +33,6 @@ GMM v1.4.0 的核心目标是实现**混合图像（Miximages）功能**，现�
 
 ### 已确定范围
 
-1. 核查 ScreenScraper 支持的游戏媒体类型，以及 TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw、SteamGridDB、Steam、GOG、GameTDB 等来源的特色媒体；制定媒体类型映射和主媒体目录。
 2. ScreenScraper 的 `gamelist.xml` 和主媒体目录位于 `GameData/<platform>/`；其他来源保留在 `GameData/<platform>/Extras/<Provider>/` 独立工作区。
 3. 资料刮削媒体展示区将 ScreenScraper 标识为“主媒体（ScreenScraper）”。
 4. 其他来源媒体卡片提供“更新到主媒体”，按媒体类型复制到主媒体目录；同名文件安全替换，不同名文件补充，原来源文件保留。
@@ -199,7 +198,6 @@ Use ScreenScraper as the primary metadata source for each platform. Other enable
 
 ### Confirmed scope
 
-1. Audit ScreenScraper game media types and distinctive media from TheGamesDB, LaunchBox, ArcadeDB, GitHub Raw, SteamGridDB, Steam, GOG, and GameTDB; define media mappings and the main media directory layout.
 2. Restore the ScreenScraper `gamelist.xml` and media folders directly under `GameData/<platform>/`; keep all other providers under their existing isolated `GameData/<platform>/<provider>/` workspaces.
 3. Label ScreenScraper in the scraping media preview as “主媒体（ScreenScraper）”.
 4. Add “Update to Main Media” to non-ScreenScraper media cards. Copy by mapped media type, safely replace same-name files, add new files, and retain the source-provider file.

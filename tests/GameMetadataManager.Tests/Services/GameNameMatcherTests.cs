@@ -12,16 +12,15 @@ public sealed class GameNameMatcherTests
         Assert.Equal("steamworlddig2", normalized);
     }
 
-    [Fact]
-    public void BuildTitleCandidates_RemovesKnownReleaseTagsButPreservesMeaningfulSubtitle()
+    [Theory]
+    [InlineData("Crisis Core - Final Fantasy VII (USA) (Chinese)", "Crisis Core Final Fantasy VII")]
+    [InlineData("The Legend of Zelda (A Link to the Past)", "The Legend of Zelda")]
+    [InlineData("Game [Rev 1] (Japan)", "Game")]
+    [InlineData("Game (World [En,Ja])", "Game")]
+    public void BuildTitleCandidates_RemovesAllParenthesizedAndBracketedContent(
+        string input, string expected)
     {
-        var releaseCandidates = GameNameMatcher.BuildTitleCandidates(
-            "Crisis Core - Final Fantasy VII (USA) (Chinese)");
-        var subtitleCandidates = GameNameMatcher.BuildTitleCandidates(
-            "The Legend of Zelda (A Link to the Past)");
-
-        Assert.Contains("Crisis Core Final Fantasy VII", releaseCandidates);
-        Assert.Contains("The Legend of Zelda A Link to the Past", subtitleCandidates);
+        Assert.Equal([expected], GameNameMatcher.BuildTitleCandidates(input));
     }
 
     [Theory]

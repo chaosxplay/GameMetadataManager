@@ -9,14 +9,13 @@ namespace GameMetadataManager.Services;
 /// </summary>
 public sealed class ProviderCandidateMatchingService
 {
-    private readonly Action<string> _log;
     private readonly Func<GameMetadata, string, string?> _manualSelectionResolver;
 
     public ProviderCandidateMatchingService(
         Action<string> log,
         Func<GameMetadata, string, string?> manualSelectionResolver)
     {
-        _log = log ?? throw new ArgumentNullException(nameof(log));
+        ArgumentNullException.ThrowIfNull(log);
         _manualSelectionResolver = manualSelectionResolver ??
             throw new ArgumentNullException(nameof(manualSelectionResolver));
     }
@@ -35,15 +34,13 @@ public sealed class ProviderCandidateMatchingService
         {
             cancellationToken.ThrowIfCancellationRequested();
             var matches = await search(term, cancellationToken);
-            var beforeCount = results.Count;
+            cancellationToken.ThrowIfCancellationRequested();
             foreach (var match in matches)
             {
                 var id = getId(match);
                 if (string.IsNullOrWhiteSpace(id) || seen.Add(id))
                     results.Add(match);
             }
-            _log(UiText.Format("MainForm_Message_110", platformId, term,
-                matches.Count, results.Count - beforeCount, results.Count));
 
             // Search every safe title variant before deciding uniqueness. Stopping
             // after an early apparent winner can hide a duplicate regional edition
@@ -66,10 +63,8 @@ public sealed class ProviderCandidateMatchingService
                 candidate.Id.Equals(manualSelectionId, StringComparison.OrdinalIgnoreCase));
             if (manuallySelected is not null)
             {
-                _log(UiText.Format("PendingReview_Log_Confirmed", provider, original.Name, manuallySelected.Name));
                 return manuallySelected;
             }
-            _log(UiText.Format("PendingReview_Log_CandidateMissing", provider, original.Name, manualSelectionId));
             return null;
         }
 
@@ -81,25 +76,15 @@ public sealed class ProviderCandidateMatchingService
 
         if (decision.Kind == GameMatchDecisionKind.NoCandidates)
         {
-            _log(UiText.Format("MainForm_Message_104", provider, searchTerm, 0, ""));
             return null;
         }
-
-        var rankingSummary = string.Join("；", decision.RankedCandidates.Take(3)
-            .Select((item, index) => UiText.Format(
-                "MainForm_Message_103", index + 1, item.Candidate.Name, item.Score, item.MatchedTitle)));
-        _log(UiText.Format("MainForm_Message_104", provider,
-            searchTerm, decision.RankedCandidates.Count, rankingSummary));
 
         if (decision.Kind != GameMatchDecisionKind.UniqueExactMatch || decision.Selected is null)
         {
             // Normal scraping skips ambiguous and fuzzy-only results without opening manual selection.
-            _log(UiText.Format("MainForm_Message_107", provider));
             return null;
         }
 
-        _log(UiText.Format("MainForm_Message_105", provider, searchTerm,
-            decision.Selected.Candidate.Name, decision.Selected.Score));
         return decision.Selected.Candidate;
     }
 }

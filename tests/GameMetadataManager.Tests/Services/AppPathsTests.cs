@@ -65,7 +65,6 @@ public sealed class AppPathsTests
     [InlineData("SteamGridDB", "fanart", "Extras/SteamGridDB/heroes")]
     [InlineData("Steam", "image", "Extras/Steam/images")]
     [InlineData("GOG", "screenshot", "Extras/GOG/screenshots")]
-    [InlineData("GameTDB", "image", "Extras/GameTDB/images")]
     public void GetMediaDirectory_UsesProviderSpecificCategoryDirectory(
         string provider, string key, string expectedFolder)
     {

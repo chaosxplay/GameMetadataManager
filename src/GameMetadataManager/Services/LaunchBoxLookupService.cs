@@ -33,12 +33,9 @@ public sealed class LaunchBoxLookupService
             if (MameMachineIndex.TryResolveTitle(mameRomName, out var mameTitle))
             {
                 launchBoxSearchTitle = mameTitle;
-                log(UiText.Format("MainForm_Message_093", searchTerm, launchBoxSearchTitle,
-                    MameMachineIndex.Version, MameMachineIndex.Count));
             }
             else
             {
-                log(UiText.Format("MainForm_Message_094", searchTerm));
             }
         }
 
@@ -64,8 +61,6 @@ public sealed class LaunchBoxLookupService
                     original, mediaHttp, cancellationToken, candidate);
                 if (detail is not null)
                 {
-                    if (!candidate.Equals(launchBoxSearchTitle, StringComparison.OrdinalIgnoreCase))
-                        log(UiText.Format("MainForm_Message_095", searchTerm, candidate, detail.Name));
                     break;
                 }
             }
@@ -77,16 +72,8 @@ public sealed class LaunchBoxLookupService
             detail = await client.LookupAsync(original, mediaHttp, cancellationToken);
         }
 
-        if (detail is null)
-        {
-            log(UiText.Format("MainForm_Message_096", searchTerm, platformId,
-                string.Join(" / ", GameNameMatcher.BuildSearchTerms(original, searchTerm, platformId))));
-            return null;
-        }
+        if (detail is null) return null;
 
-        log(UiText.Format("MainForm_Message_097", searchTerm, platformId,
-            detail.MatchMethod, detail.MatchedTitle, detail.Name,
-            detail.MatchScore, detail.RunnerUpScore));
         return LaunchBoxResultMapper.ToScrapeResult(detail);
     }
 }

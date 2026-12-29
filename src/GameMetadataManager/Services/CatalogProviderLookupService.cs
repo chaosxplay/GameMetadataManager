@@ -49,7 +49,6 @@ public sealed class CatalogProviderLookupService
                 out var mameMachine) &&
             !string.IsNullOrWhiteSpace(mameMachine?.CloneOf))
         {
-            log(UiText.Format("MainForm_Message_101", mameMachine.CloneOf));
             result = await client.LookupRomSetAsync(
                 platformId, mameMachine.CloneOf, needsExtendedMedia, cancellationToken);
         }

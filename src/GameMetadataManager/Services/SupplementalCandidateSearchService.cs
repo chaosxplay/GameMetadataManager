@@ -15,8 +15,8 @@ public sealed class SupplementalCandidateSearchService
         AppSettings settings,
         CancellationToken cancellationToken)
     {
-        // Match ES-DE's REFINE SEARCH behavior: submit the user's current
-        // search string as-is. Do not fan it out into unrelated single-word searches.
+        // Match ES-DE's REFINE SEARCH behavior: submit one complete user query
+        // after shared bracket cleanup. Do not fan it out into single-word searches.
         cancellationToken.ThrowIfCancellationRequested();
         if (SupplementalSearchPlatformPolicy.RequiresPlatform(pending.Provider) &&
             string.IsNullOrWhiteSpace(pending.PlatformId))
@@ -25,17 +25,23 @@ public sealed class SupplementalCandidateSearchService
                 pending.Provider, pending.PlatformId))
             throw new InvalidOperationException(UiText.Get("PendingReview_Search_PlatformUnsupported"));
 
-        var candidates = await SearchForTermAsync(
-            pending, searchTerm.Trim(), settings, cancellationToken);
+        // Manual fuzzy search follows the same bracket-removal rule as
+        // automatic scraping. Never submit the original bracketed query.
+        var normalizedSearchTerm = GameNameMatcher.CleanTitle(searchTerm);
+        if (string.IsNullOrWhiteSpace(normalizedSearchTerm)) return [];
 
-        // Rank only candidates actually returned by the provider.
+        var candidates = await SearchForTermAsync(
+            pending, normalizedSearchTerm, settings, cancellationToken);
+
+        // Rank only candidates actually returned by the provider, using the
+        // exact same normalized query that was sent to the provider.
         return candidates
             .Select((candidate, index) => new
             {
                 Candidate = candidate,
                 Index = index,
                 Score = GameNameMatcher.ScoreFuzzySearch(
-                    searchTerm, candidate.AlternateNames.Append(candidate.Name))
+                    normalizedSearchTerm, candidate.AlternateNames.Append(candidate.Name))
             })
             .OrderByDescending(item => item.Score)
             .ThenBy(item => item.Index)

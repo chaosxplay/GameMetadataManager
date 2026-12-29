@@ -43,7 +43,6 @@ GMM 集成多个游戏资料和媒体来源。用户可以选择资料来源、�
 | SteamGridDB | API Key | Grid、Hero、Logo、Icon 等图片类别 |
 | Steam | 无需用户 API Key | Steam 商店游戏资料及支持的图片 |
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
-| GameTDB | 无需用户 API Key | GameTDB 数据库覆盖平台的游戏图片 |
 
 各资料来源的 API、平台覆盖、资料字段、媒体类别和请求限制不同；具体可用内容以服务商接口及账号权限为准。IGDB、MobyGames 当前未验证并保持禁用，HFSDB 尚未接入，不列为可用资料来源。
 
@@ -205,7 +204,6 @@ GMM integrates multiple metadata and artwork providers. Choose a provider, selec
 | SteamGridDB | API key | Grid, Hero, Logo, Icon, and related artwork |
 | Steam | No user API key | Steam store metadata and supported artwork |
 | GOG | No user API key | GOG store metadata and supported artwork |
-| GameTDB | No user API key | Artwork for platforms covered by GameTDB |
 
 Provider APIs differ in platform coverage, metadata fields, media categories, and request limits. Actual availability depends on each service and the user's account permissions. IGDB and MobyGames remain unverified and disabled; HFSDB is not integrated and is not listed as an available provider.
 

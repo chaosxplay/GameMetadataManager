@@ -8,11 +8,9 @@ namespace GameMetadataManager.Services;
 /// </summary>
 public sealed class TheGamesDbCandidateSearchService
 {
-    private readonly Action<string> _log;
-
     public TheGamesDbCandidateSearchService(Action<string> log)
     {
-        _log = log ?? throw new ArgumentNullException(nameof(log));
+        ArgumentNullException.ThrowIfNull(log);
     }
 
     public async Task<IReadOnlyList<TheGamesDbGame>> SearchAsync(
@@ -28,8 +26,8 @@ public sealed class TheGamesDbCandidateSearchService
                 searchTerms.Add(term);
         }
 
-        // Keep the raw ROM title first, then search a canonical title with
-        // release/language suffixes removed. Natural full-text search can
+        // Submit the normalized ROM title. Bracketed content has already been
+        // removed by the shared title cleaner. Natural full-text search can
         // return games matching only one generic word, so add a distinctive
         // trailing-token phrase as a separate recall query (e.g. "Ghost Sparta").
         AddTerm(fallbackSearchTerm);
@@ -54,14 +52,11 @@ public sealed class TheGamesDbCandidateSearchService
         {
             cancellationToken.ThrowIfCancellationRequested();
             var matches = await client.SearchGamesAsync(term, platformId, cancellationToken);
-            var beforeCount = results.Count;
             foreach (var match in matches)
             {
                 if (!string.IsNullOrWhiteSpace(match.Id) && seen.Add(match.Id))
                     results.Add(match);
             }
-            _log(UiText.Format("MainForm_Message_110", platformId, term,
-                matches.Count, results.Count - beforeCount, results.Count));
         }
 
         // Keep sequel identity and title plausibility in the shared matcher.

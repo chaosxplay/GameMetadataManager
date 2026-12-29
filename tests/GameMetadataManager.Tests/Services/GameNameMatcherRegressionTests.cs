@@ -7,21 +7,53 @@ public sealed class GameNameMatcherRegressionTests
 {
     [Theory]
     [InlineData("Crisis Core Final Fantasy VII (USA, Australia)", "Crisis Core Final Fantasy VII")]
-    [InlineData("Patapon 2 EU Chinese", "Patapon 2")]
+    [InlineData("Patapon 2 (EU) (Chinese)", "Patapon 2")]
     [InlineData("Ridge Racer 2 (En,Fr,De,Es,It,Nl)", "Ridge Racer 2")]
-    public void BuildTitleCandidates_RemovesCombinedRegionLanguageAndTrailingTags(
+    public void BuildTitleCandidates_RemovesCombinedBracketedTags(
         string input, string expected)
     {
         Assert.Contains(expected, GameNameMatcher.BuildTitleCandidates(input));
     }
 
-    [Fact]
-    public void BuildTitleCandidates_PreservesMeaningfulParentheticalSubtitle()
+    [Theory]
+    [InlineData("Game (USA)", "Game")]
+    [InlineData("Game (USA) (Chinese)", "Game")]
+    [InlineData("Game [Rev 1]", "Game")]
+    [InlineData("Game (Japan) [En,Ja]", "Game")]
+    [InlineData("Game (Subtitle [Nested])", "Game")]
+    [InlineData("Patapon 2 EU Chinese", "Patapon 2 EU Chinese")]
+    public void BuildTitleCandidates_RemovesAllBracketedContent(
+        string input, string expected)
     {
-        var candidates = GameNameMatcher.BuildTitleCandidates(
-            "The Legend of Zelda (A Link to the Past)");
+        Assert.Equal([expected], GameNameMatcher.BuildTitleCandidates(input));
+    }
 
-        Assert.Contains("The Legend of Zelda A Link to the Past", candidates);
+    [Fact]
+    public void RemoveBracketedContent_PreservesRomFileExtension()
+    {
+        Assert.Equal("Game.zip",
+            GameNameMatcher.RemoveBracketedContent("Game (USA) [Rev 1].zip"));
+    }
+
+    [Fact]
+    public void CleanTitle_RemovesBracketedContentBeforeNormalizingSeparators()
+    {
+        Assert.Equal("Final Fantasy VII",
+            GameNameMatcher.CleanTitle("Final_Fantasy.VII (USA) [CHS]"));
+    }
+
+    [Fact]
+    public void NormalizeTitle_RemovesNestedParenthesesAndSquareBrackets()
+    {
+        Assert.Equal("game",
+            GameNameMatcher.NormalizeTitle("Game (Subtitle [USA])"));
+    }
+
+    [Fact]
+    public void ScoreFuzzySearch_IgnoresAllBracketedQueryAndCandidateContent()
+    {
+        Assert.Equal(1, GameNameMatcher.ScoreFuzzySearch(
+            "Game (2) [USA]", ["Game (Special Edition) [Rev 1]"]));
     }
 
     [Fact]

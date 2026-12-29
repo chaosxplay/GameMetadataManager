@@ -240,7 +240,6 @@ internal sealed class SourceSettingsForm : UserControl
             "TheGamesDB" => new[] { ("ApiKey", "API Key", true) },
             "ArcadeDB" => Array.Empty<(string, string, bool)>(),
             "GitHub Raw" => Array.Empty<(string, string, bool)>(),
-            "GameTDB" => Array.Empty<(string, string, bool)>(),
             "LaunchBox" => new[] { ("DatabasePath", "Credential_MetadataDbPath", false) },
             "GOG" => Array.Empty<(string, string, bool)>(),
             "Steam" => Array.Empty<(string, string, bool)>(),
@@ -292,7 +291,6 @@ internal sealed class SourceSettingsForm : UserControl
             "MobyGames" => "SourceSettings_Note_MobyGames",
             "ArcadeDB" => "SourceSettings_Note_ArcadeDB",
             "GitHub Raw" => "SourceSettings_Note_GitHubRaw",
-            "GameTDB" => "SourceSettings_Note_GameTDB",
             "LaunchBox" => "SourceSettings_Note_LaunchBox",
             "GOG" => "SourceSettings_Note_GOG",
             "Steam" => "SourceSettings_Note_Steam",
@@ -413,14 +411,6 @@ internal sealed class SourceSettingsForm : UserControl
                         message = UiText.Get("SourceSettings_Result_SteamGridDB");
                     }
                     break;
-                case "GameTDB":
-                    using (var http = NetworkHttpClientFactory.Create(_settings, TimeSpan.FromMinutes(1)))
-                    using (var response = await http.GetAsync("https://www.gametdb.com/DS", HttpCompletionOption.ResponseHeadersRead))
-                    {
-                        response.EnsureSuccessStatusCode();
-                        message = UiText.Get("SourceSettings_Result_GameTDB");
-                    }
-                    break;
                 case "ArcadeDB":
                     if (LocalizedMessageBox.Show(this,
                         UiText.Get("SourceSettings_ArcadeDB_Consent"),
@@ -505,7 +495,6 @@ internal sealed class SourceSettingsForm : UserControl
                 "TheGamesDB" or "ArcadeDB" or "IGDB" or "MobyGames" =>
                     new[] { "image", "screenshot" },
                 "GitHub Raw" => new[] { "image", "screenshot", "titlescreen" },
-                "GameTDB" => new[] { "image" },
                 "LaunchBox" => new[] { "image", "box3d", "physicalmedia", "screenshot", "titlescreen", "wheel", "fanart" },
                 "GOG" or "Steam" => new[] { "image", "screenshot", "fanart" },
                 "SteamGridDB" => new[] { "steamgrid", "fanart", "wheel", "icon" },

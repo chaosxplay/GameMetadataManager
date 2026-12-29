@@ -70,9 +70,9 @@ public sealed class ExternalProviderLookupService
                 original, searchTerm, platformId, settings, theGamesDbClient,
                 hasManualSelection, manualSelectionId, selectCandidate, cancellationToken);
 
-        if (provider is "GitHub Raw" or "GameTDB")
+        if (provider == "GitHub Raw")
             return _artwork.LookupAsync(
-                provider, original, settings, mediaHttp, log, cancellationToken);
+                provider, original, settings, mediaHttp, cancellationToken);
 
         if (provider is "GOG" or "Steam" or "SteamGridDB")
             return _pcStore.LookupAsync(

@@ -52,7 +52,7 @@ public sealed class ExternalProviderBatchService
                     {
                         await applyResultAsync(game, outcome.Result, cancellationToken);
                         succeeded++;
-                        log(UiText.Format("MainForm_Message_089", provider, game.Name, outcome.Result.Id));
+                        log(UiText.Format("MainForm_Message_089", provider, outcome.Result.Name, outcome.Result.Id));
                     }
                 }
                 catch (OperationCanceledException)

@@ -94,13 +94,11 @@ public sealed class ScreenScraperLibraryLookupService
                     if (result is null)
                     {
                         notFound++;
-                        log(UiText.Format("MainForm_Message_063", game.Name, platformId));
+                        log(UiText.Get("MainForm_Message_063"));
                     }
                     else
                     {
-                        log(UiText.Format("MainForm_Message_064", game.Name, platformId,
-                            result.MatchMethod, result.MatchedTitle, result.Name,
-                            result.MatchScore, result.RunnerUpScore));
+                        log(UiText.Get("MainForm_Message_064"));
                         applyResult(game, result, systemId, settings);
                         succeeded++;
                     }

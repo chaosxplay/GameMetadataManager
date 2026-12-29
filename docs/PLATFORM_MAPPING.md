@@ -424,7 +424,6 @@
 ### ArcadeDB
 - 仅对通用 `arcade` 平台开放；NAOMI、NAOMI 2、NAOMI GD-ROM、Atomiswave 的目录归类到该 canonical ID。
 
-### GameTDB
 - 仅对代码明确支持的 Nintendo 平台开放：`nds`、`3ds`、`wii`、`gc`。
 
 ### GitHub Raw
