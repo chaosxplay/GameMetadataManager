@@ -160,6 +160,17 @@ public static class PlatformResolutionService
         return string.IsNullOrWhiteSpace(fallbackPlatformId) ? "" : fallbackPlatformId;
     }
 
+    public static string GetGameDataFolderNameForDirectory(
+        string romRootFolder, string directoryPlatformId)
+    {
+        var hasDirectoryPlatform = PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase));
+        if (!hasDirectoryPlatform && !TryGetArcadeRomFolderName(romRootFolder, out _))
+            return GetUnknownDirectoryDataFolderName(romRootFolder);
+
+        return GetGameDataFolderName(directoryPlatformId, romRootFolder, directoryPlatformId);
+    }
+
     public static string GetUnknownDirectoryDataFolderName(string romRootFolder)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(romRootFolder);
