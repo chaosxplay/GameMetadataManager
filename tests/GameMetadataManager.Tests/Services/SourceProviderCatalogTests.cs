@@ -203,7 +203,6 @@ public sealed class SourceProviderCatalogTests
     [InlineData("screenscraper", "ScreenScraper")]
     [InlineData("THEGAMESDB", "TheGamesDB")]
     [InlineData("launchbox", "LaunchBox")]
-    [InlineData("github raw", "GitHub Raw")]
     [InlineData("hfsdb", "HFSDB")]
     public void Find_IsCaseInsensitive(string input, string expectedName)
     {
@@ -225,6 +224,8 @@ public sealed class SourceProviderCatalogTests
         Assert.True(SourceProviderCatalog.IsAvailable("screenscraper"));
         Assert.False(SourceProviderCatalog.IsAvailable("gametdb"));
         Assert.Null(SourceProviderCatalog.Find("GameTDB"));
+        Assert.False(SourceProviderCatalog.IsAvailable("github raw"));
+        Assert.Null(SourceProviderCatalog.Find("GitHub Raw"));
         Assert.False(SourceProviderCatalog.IsAvailable("igdb"));
         Assert.False(SourceProviderCatalog.IsAvailable("mobygames"));
         Assert.False(SourceProviderCatalog.IsAvailable("hfsdb"));
