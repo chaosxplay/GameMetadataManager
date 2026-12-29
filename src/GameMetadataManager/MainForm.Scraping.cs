@@ -856,7 +856,7 @@ public sealed partial class MainForm
                 string.IsNullOrWhiteSpace(game.FileName) ? game.RomPath : game.FileName);
 
         var request = new SupplementalScrapeRequest(
-            game, provider, searchTerm, "", []);
+            game, provider, searchTerm, GetRecognizedDirectoryPlatformId(), []);
         using var supplementalCancellation = new CancellationTokenSource();
         _selectedScrapeCancellation = supplementalCancellation;
         try
