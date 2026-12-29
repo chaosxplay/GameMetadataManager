@@ -98,31 +98,18 @@ public sealed partial class MainForm
 
     private string GetGameDataFolderNameForGame(GameMetadata game)
     {
-        var unrecognizedPlatformLabel = UiText.Get("Legacy_0533");
-        var directoryPlatformId = PlatformResolutionService.ResolvePlatformId(
-            _platformBox.Text, unrecognizedPlatformLabel) ?? _directoryScrapePlatformId;
-        var gamePlatformId = PlatformResolutionService.ResolvePlatformId(
-            game.PlatformId, unrecognizedPlatformLabel);
+        ArgumentNullException.ThrowIfNull(game);
 
-        // Unknown/mixed ROM roots own one shared GameData namespace. Per-game
-        // platform detection is only for metadata lookup and must not split media
-        // or provider gamelists into ps/, saturn/, n64/, etc.
-        if (!PlatformDefinition.All.Any(platform => platform.Id.Equals(
-                directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
-            return PlatformResolutionService.GetUnknownDirectoryDataFolderName(_romRootFolder);
-
-        if (PlatformDefinition.All.Any(platform => platform.Id.Equals(
-                directoryPlatformId, StringComparison.OrdinalIgnoreCase)) &&
-            (string.IsNullOrWhiteSpace(gamePlatformId) ||
-             gamePlatformId.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase)))
-            return GetGameDataFolderName(directoryPlatformId);
-
-        var gameFolder = Path.GetDirectoryName(game.RomPath);
-        if (string.IsNullOrWhiteSpace(gameFolder))
-            gameFolder = _romRootFolder;
-        return PlatformResolutionService.GetGameDataFolderName(
-            game.PlatformId, gameFolder, game.PlatformId);
+        // Fuzzy-search platform selection classifies the game, but must never
+        // move its provider data to a different GameData namespace. Storage
+        // remains anchored to the selected/recognized ROM directory.
+        return GetGameDataFolderName();
     }
+
+    private string GetRecognizedDirectoryPlatformId() =>
+        PlatformResolutionService.GetRecognizedDirectoryPlatformId(
+            _platformBox.Text, _directoryScrapePlatformId,
+            UiText.Normalize(UiText.Get("Legacy_0533")));
 
     private string GetMediaRelativeDirectoryForGame(GameMetadata game) =>
         PlatformResolutionService.GetGameMediaRelativeDirectory(
