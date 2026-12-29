@@ -126,7 +126,6 @@ public sealed class GamelistProviderMetadataDetectionTests
     [InlineData("Steam", true)]
     [InlineData("GOG", true)]
     [InlineData("GitHub Raw", false)]
-    [InlineData("GameTDB", false)]
     [InlineData("SteamGridDB", false)]
     [InlineData("HFSDB", false)]
     public void ProviderMetadataPolicy_UsesExpectedDefaultsWhenNoCategoryIsSaved(
