@@ -99,11 +99,8 @@ public sealed partial class MainForm
     private string GetGameDataFolderNameForGame(GameMetadata game)
     {
         ArgumentNullException.ThrowIfNull(game);
-
-        // Fuzzy-search platform selection classifies the game, but must never
-        // move its provider data to a different GameData namespace. Storage
-        // remains anchored to the selected/recognized ROM directory.
-        return GetGameDataFolderName();
+        return PlatformResolutionService.GetGameDataFolderNameForDirectory(
+            _romRootFolder, _directoryScrapePlatformId);
     }
 
     private string GetRecognizedDirectoryPlatformId() =>
