@@ -35,6 +35,20 @@ public sealed class GameNameMatcherRegressionTests
     }
 
     [Fact]
+    public void NormalizeTitle_RemovesNestedParenthesesAndSquareBrackets()
+    {
+        Assert.Equal("game",
+            GameNameMatcher.NormalizeTitle("Game (Subtitle [USA])"));
+    }
+
+    [Fact]
+    public void ScoreFuzzySearch_IgnoresAllBracketedQueryAndCandidateContent()
+    {
+        Assert.Equal(1, GameNameMatcher.ScoreFuzzySearch(
+            "Game (2) [USA]", ["Game (Special Edition) [Rev 1]"]));
+    }
+
+    [Fact]
     public void NormalizeTitle_AppliesUnicodeCompatibilityNormalization()
     {
         Assert.Equal("finalfantasy7",
