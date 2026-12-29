@@ -86,17 +86,12 @@ public sealed class PcStoreLookupService
             }
 
             var steamGridSearchTitle = searchTerm;
-            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase))
+            if (platformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
+                MameMachineIndex.TryGetSteamGridSearchTitle(original.FileName, out var mameTitle))
             {
-                // Arcade ROM filenames are MAME short names. Resolve them from
-                // the embedded offline index before querying SteamGridDB.
-                if (MameMachineIndex.TryResolveTitle(original.FileName, out var mameTitle))
-                {
-                    steamGridSearchTitle = mameTitle;
-                }
-                else
-                {
-                }
+                // Prefer the canonical English title for MAME clone sets and
+                // alternate-title descriptions before querying SteamGridDB.
+                steamGridSearchTitle = mameTitle;
             }
 
             var titleCandidates = GameNameMatcher.BuildSearchTerms(

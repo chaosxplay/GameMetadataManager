@@ -43,6 +43,30 @@ public static class MameMachineIndex
         return Data.Value.Machines.TryGetValue(shortName, out machine);
     }
 
+    public static bool TryGetSteamGridSearchTitle(string? romFileName, out string title)
+    {
+        title = "";
+        if (!TryGetMachine(romFileName, out var machine) || machine is null)
+            return false;
+
+        // Clone sets often use a regional/local title that SteamGridDB does not
+        // index (for example, Juuouki). Prefer the parent machine's canonical
+        // title when available; otherwise use the first title in MAME's
+        // "English title / alternate title" description.
+        var description = machine.Description;
+        if (!string.IsNullOrWhiteSpace(machine.CloneOf) &&
+            Data.Value.Machines.TryGetValue(machine.CloneOf, out var parent) &&
+            !string.IsNullOrWhiteSpace(parent.Description))
+        {
+            description = parent.Description;
+        }
+
+        var primaryTitle = Regex.Split(description, @"\s*(?:/|~)\s*")
+            .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? description;
+        title = GameNameMatcher.CleanTitle(primaryTitle);
+        return !string.IsNullOrWhiteSpace(title);
+    }
+
     /// <summary>
     /// Returns LaunchBox search candidates in descending confidence:
     /// exact MAME description, parent-set description, then a cleaned title
@@ -70,6 +94,16 @@ public static class MameMachineIndex
             var cleaned = Regex.Replace(candidate, @"\s*[\(\[].*?[\)\]]", " ");
             cleaned = Regex.Replace(cleaned, @"\s+", " ").Trim(' ', '-', ':');
             Add(cleaned);
+
+            // MAME descriptions can contain English and alternate-language
+            // titles together. Search each complete title independently so
+            // title-only artwork catalogues can return an exact candidate.
+            foreach (var alternate in Regex.Split(candidate, @"\s*(?:/|~)\s*"))
+            {
+                var alternateTitle = Regex.Replace(alternate, @"\s*[\(\[].*?[\)\]]", " ");
+                alternateTitle = Regex.Replace(alternateTitle, @"\s+", " ").Trim(' ', '-', ':');
+                Add(alternateTitle);
+            }
         }
         return candidates;
     }

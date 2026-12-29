@@ -229,6 +229,8 @@ GameMetadataManager-win-x64/
 - 规范化完全匹配应优先。
 - autocomplete 没有精确标题时，候选通过 GMM 统一 GameNameMatcher 评分。
 - 只有分数足够高且明显领先的候选才自动选中；分数或领先幅度不足时保留歧义提示/人工选择。
+- 街机平台的 SteamGridDB 搜索必须先将 MAME ROM-set 短名称解析为适合资料源检索的规范标题：clone 优先使用 parent 标题；描述包含 `/` 或 `~` 的多个别名时，分别加入完整标题候选，避免把整段别名拼接后查询。
+- 正常刮削与模糊搜索都执行该映射；模糊搜索仍只提交一个完整标题查询，不拆成多个词或混合多轮结果。
 - 不应把“接口返回了候选”直接等同于“已经找到正确游戏”。
 - 具体 Grid、Hero、Logo、Icon 等媒体类别以 API 和用户配置为准。
 
@@ -275,7 +277,7 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 - 来源专属部分：API 请求方式、平台 ID、哈希查找、服务端 autocomplete、文件名探测、媒体类别和资源索引。
 - 正常刮削没有候选、只有模糊候选、存在多个精确候选或无法唯一确定时，均直接跳过，不弹出人工选择窗口，也不保留待处理任务。
 - 模糊搜索是独立的人工操作：用户在「资料刮削」页主动启动「模糊搜索」，仅处理当前选中的单个游戏和当前资料来源；无论此前是否执行过正常刮削，都可以直接使用。默认搜索词取 ROM 文件名，允许编辑后重搜；无候选时可修改关键词再次搜索。候选显示名称、游戏平台、发行日期、开发商、发行商及优先级图片预览，确认后通过同一来源的详情获取流程应用。
-- 模糊搜索参考 ES-DE 3.5.0 的 REFINE SEARCH：默认填入当前游戏名称，用户编辑关键词后，资料来源只按当前完整输入重新查询；不将标题拆成多个单词并把不同查询的结果混在一起。候选排序只对资料源实际返回的候选计算通用关键词覆盖率，保留所有返回项并稳定排序，不用本地评分伪造检索结果。正常刮削仍使用严格的候选合理性过滤和唯一精确匹配决策。ScreenScraper 查询必须先把 GMM 统一平台 ID 解析为 ScreenScraper 数字系统 ID，再传入 `systemeid`，确保结果限定在当前游戏平台。
+- 模糊搜索参考 ES-DE 3.5.0 的 REFINE SEARCH：默认填入当前游戏名称，用户编辑关键词后，资料来源只按当前完整输入重新查询；不将标题拆成多个单词并把不同查询的结果混在一起。SteamGridDB 街机搜索会先将 MAME ROM 短名称（如 `aof2`、`altbeastj`）转换为规范游戏标题后，再提交单次 autocomplete 查询。候选排序只对资料源实际返回的候选计算通用关键词覆盖率，保留所有返回项并稳定排序，不用本地评分伪造检索结果。正常刮削仍使用严格的候选合理性过滤和唯一精确匹配决策。ScreenScraper 查询必须先把 GMM 统一平台 ID 解析为 ScreenScraper 数字系统 ID，再传入 `systemeid`，确保结果限定在当前游戏平台。
 - 候选窗口显示游戏名称、游戏平台、发行日期、开发商和发行商，不显示国家/地区版本、语言版本或图片有无状态。候选图片缓存属于单次模糊搜索，窗口关闭并完成操作后自动清理。常规来源按标题画面、游戏封面、游戏截图、Logo 的顺序尝试；SteamGridDB 候选专用 SteamGrid（Grid）图片，并按封面图片显示。ScreenScraper 使用搜索结果资源；TheGamesDB、MobyGames、Steam 和 GOG 会补取候选详情/美术资源后再执行统一优先级选择。
 - 模糊搜索确认候选后的资料应用采用强制覆盖：来源实际返回的非空名称、简介、开发商、发行商、发行日期、类型、玩家数和评分覆盖游戏现有值，包括原有本地化名称/简介；来源未提供或返回空值的字段保留原值。该规则仅用于模糊搜索，不改变正常刮削的字段保护逻辑。
 - 模糊搜索媒体下载不检查来源目录中是否已有同名媒体，直接下载并覆盖目标文件；成功后更新游戏媒体路径。仍遵守资料来源独立目录、ROM 相对目录和媒体类别设置。正常刮削及独立媒体下载的既有跳过/覆盖策略不变。
@@ -782,6 +784,8 @@ Do not describe a provider as usable merely because platform mappings or earlier
 - A normalized exact-title match takes priority.
 - If autocomplete has no exact title, rank candidates with GMM's shared GameNameMatcher.
 - Automatically select only a high-confidence candidate with a clear lead; otherwise preserve ambiguity and manual selection.
+- Arcade SteamGridDB searches first resolve MAME ROM-set short names to a catalogue-friendly title: clone sets prefer their parent title, and descriptions containing `/` or `~` contribute each complete alternate title separately rather than searching a concatenated string.
+- Both normal scraping and fuzzy search apply this mapping; fuzzy search still submits one complete title query and does not fan out into word fragments or merge multiple query results.
 - A returned candidate is not automatically a correct game match.
 - Actual Grid, Hero, Logo, Icon, and other categories depend on the API and user configuration.
 
@@ -1192,7 +1196,7 @@ Current automated coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
 - `GameMatchDecisionPolicy`: shared automatic matching policy for normal scraping; automatically selects only one normalized exact-title candidate. No candidates, fuzzy-only candidates, multiple exact candidates, and otherwise ambiguous results are skipped without opening manual selection or retaining pending work.
-- Fuzzy search is an independent manual matching action started from the **Metadata Scraping** page by selecting a game and choosing **Fuzzy Search**. It can be used whether or not normal scraping has run. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name, platform, release date, developer, publisher, and one cached artwork preview, then confirm before metadata is applied. The preview tries title screen, cover, screenshot, and logo in that order and falls back to the next type when an asset is unavailable.
+- Fuzzy search is an independent manual matching action started from the **Metadata Scraping** page by selecting a game and choosing **Fuzzy Search**. It can be used whether or not normal scraping has run. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name, platform, release date, developer, publisher, and one cached artwork preview, then confirm before metadata is applied. The preview tries title screen, cover, screenshot, and logo in that order and falls back to the next type when an asset is unavailable. Deferred fuzzy-search execution does not write a redundant success/not-found/failure count summary to the run log; meaningful search, matching, download, cancellation, and error messages remain.
 - Candidate artwork is downloaded into an operation-scoped temporary directory, validated, and deleted when fuzzy search finishes. ScreenScraper and IGDB reuse search-result screenshots; TheGamesDB, MobyGames, Steam, and GOG fetch candidate artwork on demand through the configured proxy. SteamGridDB candidates use their Grid artwork as the preview image rather than requesting Hero or Logo assets.
 - After a candidate is confirmed in fuzzy search, non-empty metadata fields returned by that provider overwrite existing game values, including localized names and descriptions. Fields absent or empty in the new result are preserved. This forced replacement is limited to fuzzy search; normal scraping keeps its existing field-protection behavior.
 - Fuzzy-search media downloads do not skip files because a provider-specific destination already contains the same media. Newly downloaded media replaces the destination file and updates the game media path, while retaining provider-isolated folders, ROM-relative paths, and the configured media-category selection. Normal scraping and standalone media-download policies are unchanged.

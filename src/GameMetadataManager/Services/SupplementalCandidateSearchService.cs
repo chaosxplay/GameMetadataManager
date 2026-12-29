@@ -30,6 +30,16 @@ public sealed class SupplementalCandidateSearchService
         var normalizedSearchTerm = GameNameMatcher.CleanTitle(searchTerm);
         if (string.IsNullOrWhiteSpace(normalizedSearchTerm)) return [];
 
+        // SteamGridDB indexes game titles, not MAME short names. When the user
+        // searches an arcade ROM set name such as "aof2" or "altbeastj", resolve
+        // it to the canonical title before sending the single autocomplete query.
+        if (pending.Provider.Equals("SteamGridDB", StringComparison.OrdinalIgnoreCase) &&
+            pending.PlatformId.Equals("arcade", StringComparison.OrdinalIgnoreCase) &&
+            MameMachineIndex.TryGetSteamGridSearchTitle(normalizedSearchTerm, out var mameTitle))
+        {
+            normalizedSearchTerm = mameTitle;
+        }
+
         var candidates = await SearchForTermAsync(
             pending, normalizedSearchTerm, settings, cancellationToken);
 
