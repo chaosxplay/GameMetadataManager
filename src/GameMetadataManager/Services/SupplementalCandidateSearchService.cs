@@ -15,8 +15,8 @@ public sealed class SupplementalCandidateSearchService
         AppSettings settings,
         CancellationToken cancellationToken)
     {
-        // Match ES-DE's REFINE SEARCH behavior: submit the user's current
-        // search string as-is. Do not fan it out into unrelated single-word searches.
+        // Match ES-DE's REFINE SEARCH behavior: submit one complete user query
+        // after shared bracket cleanup. Do not fan it out into single-word searches.
         cancellationToken.ThrowIfCancellationRequested();
         if (SupplementalSearchPlatformPolicy.RequiresPlatform(pending.Provider) &&
             string.IsNullOrWhiteSpace(pending.PlatformId))
