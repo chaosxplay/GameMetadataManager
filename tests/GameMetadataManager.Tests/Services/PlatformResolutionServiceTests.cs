@@ -176,6 +176,29 @@ public sealed class PlatformResolutionServiceTests
         Assert.Equal(new[] { "sfc" }, storageFolders);
     }
 
+    [Theory]
+    [InlineData("roms", "sfc", "sfc")]
+    [InlineData("NextGen", "", "nextgen")]
+    [InlineData("roms", "fc", "fc")]
+    public void GetGameDataFolderNameForDirectory_IsAnchoredToDirectory(
+        string romRootName, string directoryPlatformId, string expected)
+    {
+        var romRoot = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", romRootName);
+
+        Assert.Equal(expected,
+            PlatformResolutionService.GetGameDataFolderNameForDirectory(
+                romRoot, directoryPlatformId));
+    }
+
+    [Fact]
+    public void GetGameDataFolderNameForDirectory_PreservesPhysicalArcadeFolder()
+    {
+        var romRoot = Path.Combine(Path.GetTempPath(), "gmm-platform-tests", "cps1");
+
+        Assert.Equal("cps1",
+            PlatformResolutionService.GetGameDataFolderNameForDirectory(romRoot, "arcade"));
+    }
+
     [Fact]
     public void GetGameDataFolderName_PreservesArcadeStorageNamespace()
     {
