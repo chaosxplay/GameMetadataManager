@@ -120,6 +120,19 @@ public static class PlatformResolutionService
         return directory ?? "";
     }
 
+    public static string GetRecognizedDirectoryPlatformId(
+        string? selectedPlatformValue, string directoryPlatformId, string unrecognizedPlatformLabel)
+    {
+        var selected = ResolvePlatformId(selectedPlatformValue, unrecognizedPlatformLabel);
+        if (!string.IsNullOrWhiteSpace(selected))
+            return selected;
+
+        return PlatformDefinition.All.Any(platform =>
+            platform.Id.Equals(directoryPlatformId, StringComparison.OrdinalIgnoreCase))
+            ? directoryPlatformId
+            : "";
+    }
+
     public static string GetGameDataFolderName(
         string? fallbackPlatformId, string romRootFolder, string directoryPlatformId)
     {
