@@ -34,6 +34,7 @@ public sealed class ProviderCandidateMatchingService
         {
             cancellationToken.ThrowIfCancellationRequested();
             var matches = await search(term, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             foreach (var match in matches)
             {
                 var id = getId(match);
