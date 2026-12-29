@@ -562,7 +562,6 @@ v1.2.0 GitHub Release 已正式发布，包含 Windows x64 self-contained ZIP、
 以下是需要持续验证的项目，不代表已承诺的新功能：
 
 1. **SteamGridDB 回归测试**：此前用户报告一批游戏刮削失败（其中包括 *Boku no Natsuyasumi 4 - Setouchi Shounen Tantei-dan*）。PR #58 已补齐共享评分路径；仍应使用原失败 ROM 列表复测，确认候选检索、分数、分差和人工选择行为符合预期。
-2. **GitHub Raw 回归测试**：覆盖精确文件名、地区后缀、标点差异、PSP 长标题和 MAME 街机短名称，确认精确路径与模糊回退都能工作。
 3. **ScreenScraper 网络诊断**：继续区分额度限制、服务端返回 HTML/Cloudflare challenge、XML 错误、无效 JSON、代理故障和普通网络错误；验证无会员账号及有会员账号两种请求节奏。
 4. **GBA 与街机匹配**：保留真实 ROM 样本回归测试，特别检查短标题、别名、MAME parent/clone 和错误自动匹配。
 5. **多语言回归**：新增 UI、弹窗、日志、来源错误和媒体类别必须同时通过三种语言资源验证。
@@ -1106,7 +1105,6 @@ The following groups merged pull requests by topic. Closed but unmerged PRs are 
 These are continuing validation tasks, not commitments to new features:
 
 1. **SteamGridDB regression testing**: the user previously reported a batch of scraping failures, including *Boku no Natsuyasumi 4 - Setouchi Shounen Tantei-dan*. PR #58 added the shared scoring path; retest the original failed ROM set to confirm candidate retrieval, scores, margins, and manual-selection behavior.
-2. **GitHub Raw regression testing**: cover exact filenames, region suffixes, punctuation differences, long PSP titles, and MAME arcade short names. Verify both exact lookup and fuzzy fallback.
 3. **ScreenScraper network diagnostics**: continue distinguishing quota limits, HTML/Cloudflare challenges, XML errors, malformed JSON, proxy failures, and ordinary network errors. Test both optional-member-account modes and their request pacing.
 4. **GBA and arcade matching**: retain real-ROM regression samples, especially short titles, aliases, MAME parent/clone candidates, and incorrect automatic matches.
 5. **Localization regression**: every new UI string, dialog, log, provider error, and media category must pass all three language-resource checks.
