@@ -1096,7 +1096,6 @@ public sealed partial class MainForm
         AddThanksLink(UiText.Get("About_Thanks_TheGamesDB"), "https://thegamesdb.net/");
         AddThanksLink(UiText.Get("About_Thanks_LaunchBox"), "https://gamesdb.launchbox-app.com/");
         AddThanksLink(UiText.Get("About_Thanks_ArcadeDB"), "https://adb.arcadeitalia.net/");
-        AddThanksLink(UiText.Get("About_Thanks_Libretro"), "https://github.com/libretro-thumbnails");
         AddThanksLink(UiText.Get("About_Thanks_SteamGridDB"), "https://www.steamgriddb.com/");
         AddThanksLink(UiText.Get("About_Thanks_IGDB"), "https://www.igdb.com/");
         AddThanksLink(UiText.Get("About_Thanks_MobyGames"), "https://www.mobygames.com/");
