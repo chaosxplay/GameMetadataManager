@@ -2,7 +2,7 @@
 
 **Project:** Game Metadata Manager (GMM)  
 **Repository:** https://github.com/chaosxplay/GameMetadataManager  
-**Snapshot date:** 2026-12-28  
+**Snapshot date:** 2026-12-29  
 **Stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)
 
 ## 简体中文
@@ -75,6 +75,8 @@ v1.4.0 已正式发布。该版本引入 Miximage 生成功能，支持使用当
 - 资料编辑页已增加“更新到主列表”按钮：只更新主 `gamelist.xml` 中完整 ROM 路径精确匹配项的 `<desc>`，保留其他字段，更新前备份 XML；不使用同名文件模糊回退。
 - PR #265～#269 均已合并到 `main`。PR #269 修复街机目录自动选择 `arcade` 后未刷新来源列表的问题，并将来源/平台兼容性判断集中到 `SourceProviderPlatformSupport`；回归测试覆盖 ArcadeDB 街机可用性。
 - GameTDB 已从当前资料源列表、查询实现、设置页和 About 致谢中移除；不会自动删除用户已有的 `Extras/GameTDB/` 文件，但 GMM 不再加载或管理该来源数据。
+- GitHub Raw 已从当前资料源目录、查询实现、平台支持规则、设置界面、About 致谢及自动化测试中移除；用户已有的 `Extras/GitHub Raw/` 文件不会自动删除，但 GMM 不再加载或管理该来源数据。
+- 当前资料来源显示顺序：ScreenScraper、LaunchBox、ArcadeDB、SteamGridDB、TheGamesDB、Steam、GOG、IGDB（未验证）、MobyGames（未验证）、HFSDB（不可用）。
 - Windows Build #2076（run `52076121758`，提交 `c1e3e797`）的自动化测试、覆盖率汇总、主程序编译、Windows x64 发布、Launcher、ZIP 打包、文件清单和 SHA-256 校验全部成功。
 
 **v1.5.0 已确认范围的完成情况：**
