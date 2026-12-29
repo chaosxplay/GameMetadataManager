@@ -155,11 +155,10 @@ GameMetadataManager-win-x64/
 | 资料来源 | 用户凭据 | 主要用途 / 限制 |
 |---|---|---|
 | ScreenScraper | 个人账号可选；GMM 应用开发者凭据由正式构建注入 | ROM 哈希和名称匹配、资料及多种媒体 |
-| TheGamesDB | API Key | 游戏资料及其支持的媒体 |
 | LaunchBox | 无需用户 API Key | LaunchBox 数据库资料及媒体 |
 | ArcadeDB | 无需 API Key | 兼容的 MAME 街机 ROM-set 短名称 |
-| GitHub Raw | 无需 API Key | Libretro Thumbnails 图片资源 |
 | SteamGridDB | API Key | Grid、Hero、Logo、Icon 等图片 |
+| TheGamesDB | API Key | 游戏资料及其支持的媒体 |
 | Steam | 无需用户 API Key | Steam 商店游戏资料及支持的图片 |
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 
@@ -213,9 +212,9 @@ GameMetadataManager-win-x64/
 - ArcadeDB 不提供可用的 Bezel 资源映射，因此已移除该来源的 Bezel 刮削选项。
 - 不要将 ArcadeDB 的图片字段误认为所有平台均可用。
 
-### 4.5 GitHub Raw / Libretro Thumbnails
+### 4.5 历史资料源：GitHub Raw / Libretro Thumbnails（已从当前版本移除）
 
-- 主要用于下载 Libretro 官方缩略图仓库中的图片。
+- 历史实现：曾用于下载 Libretro 官方缩略图仓库中的图片；现已从资料来源目录、刮削调度、设置界面及 About 致谢中移除。
 - 优先尝试精确文件名探测，避免不必要的 API 枚举。
 - 精确文件名失败时，枚举实际仓库图片文件名，再使用 GMM 统一标题评分逻辑排序候选。
 - 目录/仓库索引应缓存，减少 GitHub API 请求；API 请求应带有效 User-Agent。
@@ -710,11 +709,10 @@ The following providers are currently verified and enabled:
 | Provider | User credentials | Main purpose / limitations |
 |---|---|---|
 | ScreenScraper | Personal account optional; GMM application developer credentials injected into official builds | ROM hash/title matching, metadata, and multiple media categories |
-| TheGamesDB | API key | Game metadata and supported media |
 | LaunchBox | No user API key | LaunchBox database metadata and media |
 | ArcadeDB | No API key | Compatible MAME arcade ROM-set short names |
-| GitHub Raw | No API key | Libretro Thumbnails artwork |
 | SteamGridDB | API key | Grid, Hero, Logo, Icon, and related artwork |
+| TheGamesDB | API key | Game metadata and supported media |
 | Steam | No user API key | Steam store metadata and supported artwork |
 | GOG | No user API key | GOG store metadata and supported artwork |
 
@@ -768,9 +766,9 @@ Do not describe a provider as usable merely because platform mappings or earlier
 - The ArcadeDB Bezel option was removed because the provider has no usable Bezel mapping.
 - Do not imply that ArcadeDB image fields are available for every platform.
 
-### 4.5 GitHub Raw / Libretro Thumbnails
+### 4.5 Historical provider: GitHub Raw / Libretro Thumbnails (removed from the current version)
 
-- Retrieves artwork from Libretro's public thumbnail repositories.
+- Historical implementation: retrieved artwork from Libretro's public thumbnail repositories; it has since been removed from the provider catalogue, scraping dispatch, settings UI, and About acknowledgements.
 - Exact filename probes are the fast path.
 - If exact filenames are absent, enumerate the actual repository artwork filenames and rank candidates with GMM's shared title-matching score.
 - Cache repository/directory indexes to reduce GitHub API requests; API requests must include a valid User-Agent.
@@ -1162,14 +1160,13 @@ dotnet test GameMetadataManager.sln --configuration Release --no-restore
 - `ProviderPlatformMappings`：ScreenScraper、TheGamesDB、MobyGames 独立平台 ID，以及来源别名和 LaunchBox 名称映射。
 - `SourceProviderCatalog`：资料来源显示顺序、唯一名称、来源可用状态、分类键唯一性、大小写无关查找，以及本地化资源键完整性。
 - `SourceProviderLocalization`: verifies every provider description, unavailable-state message, and supported media-category label exists with a non-empty value and no duplicate key in all three language resource files.
-- `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名、街机 Atomiswave 别名跨来源隔离，以及 GitHub Raw/Libretro 支持的平台映射和不支持平台处理。
+- `ProviderAliasCoverage`：ScreenScraper、TheGamesDB、IGDB、MobyGames、LaunchBox 的来源专属别名及街机 Atomiswave 别名跨来源隔离。
 - `ArcadeDbClient`：使用模拟 HTTP 响应验证 MAME ROM-set 查询字段映射、扩展媒体合并、空结果缓存、HTTP 429 错误、无效 JSON 和输入校验；媒体下载覆盖 URL 校验、Content-Type 扩展名回退、文件名清理、HTTP 错误/空响应及请求取消。
 - `TheGamesDbClient`：使用模拟 HTTP 响应验证 API Key 额度解析、密钥查询参数编码、API 状态错误、HTTP 429、无效 JSON、来源专属平台 ID 解析与搜索过滤/排序、游戏详情字段及开发商/发行商/类型/地区名称解析、空搜索输入和取消请求，以及游戏图片集合解析、原始图片 URL 拼接和缺失图片集合处理。
 - `IgdbClient`：使用模拟 HTTP 响应验证 Twitch 客户端凭据令牌、IGDB 平台解析与别名过滤、游戏字段/发行日期/公司/媒体/备用名称映射、未知平台与空标题校验、令牌端点错误、API 429/500 状态码传播、异常令牌响应处理、请求取消，以及注入 HttpClient 的资源所有权。
 - `MobyGamesClient`：使用模拟 HTTP 响应验证 API Key 查询参数、Pac-Man 连接探测请求及可用响应识别、MobyGames 平台 ID 与别名过滤、搜索结果平台字段、详细资料/开发商/发行商/类型/平台发行日期映射、封面与截图平台筛选及 HTTPS 规范化、HTTP 429/500 状态码传播、请求前取消、输入校验，以及注入 HttpClient 的资源所有权。
 - `ScreenScraperClient`：使用模拟 HTTP 响应验证无会员账号时的开发者凭据连接、会员账号连接、部分会员凭据提前拒绝、ROM 整包 CRC/MD5/SHA1 哈希查询及文件名回退匹配、游戏字段/多语言名称/媒体映射、系统目录解析、会员配额字段解析与凭据编码、缺少会员凭据时提前拒绝、404 空结果、HTTP 状态码映射、服务端额度错误分类、HTML/无效 JSON 响应诊断与凭据脱敏、媒体文件识别与 NOMEDIA 响应，以及取消请求。
 - `LaunchBoxClient`：使用临时 SQLite 数据库验证本地资料字段和评分映射、发行日期回退、媒体类别映射、备用名称匹配、续作编号保护、无匹配结果，以及指定数据库路径时不发起网络请求；缓存初始化测试验证模拟 Metadata.zip 下载、SQLite 索引构建与校验、临时文件清理，以及新客户端复用有效缓存而不重复下载。
-- `ArtworkSourceClient`（GitHub Raw）：使用模拟 HTTP 响应验证精确文件名、HEAD 不支持时的 GET 回退、cover 到 image 的类别映射、长 PSP 标题逗号/短横线变体、MAME 短 ROM 名到机器描述的映射、仓库目录索引及高置信度模糊匹配、跨游戏复用目录索引缓存以避免重复 GitHub API 请求、目录不可用时的空结果，以及请求取消。
 - `PcStoreClient`（SteamGridDB）：使用模拟 HTTP 响应验证候选搜索及 ID 去重、Bearer API Key、401/429 错误、缺少 API Key、Grid/Hero/Logo/Icon 媒体映射、媒体缺失与 404、媒体接口 401/429/500 状态传播、媒体请求取消及非 HTTP 图片地址过滤。
 - `PcStoreClient`（GOG）：使用模拟 HTTP 响应验证商品搜索参数、候选字段映射及无效项目过滤、商品详情字段/开发商/发行商/类型映射、描述与发行日期解析、封面/背景/截图映射、无标题商品、HTTP 错误及请求取消。
 - `PcStoreClient`（Steam）：使用模拟 HTTP 响应验证商店搜索 URL、候选字段映射及无效项目过滤、App Details 成功/失败响应、游戏资料/开发商/发行商/类型/发行日期映射、描述 HTML 清理、封面/背景/截图映射、HTTP 错误及请求取消。
@@ -1215,14 +1212,13 @@ Current automated coverage includes:
 - `ProviderPlatformMappings`: provider-specific ScreenScraper, TheGamesDB, and MobyGames IDs, aliases, and LaunchBox platform names.
 - `SourceProviderCatalog`: provider display order, unique names, availability state, unique category keys, case-insensitive lookup, and localization resource-key integrity.
 - `SourceProviderLocalization`: verifies every provider description, unavailable-state message, and supported media-category label exists with a non-empty value and no duplicate key in all three language resource files.
-- `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox; arcade Atomiswave alias isolation across providers; and GitHub Raw/Libretro platform support and unsupported-platform handling.
+- `ProviderAliasCoverage`: provider-specific aliases for ScreenScraper, TheGamesDB, IGDB, MobyGames, and LaunchBox, including arcade Atomiswave alias isolation across providers.
 - `ArcadeDbClient`: mocked HTTP coverage for MAME ROM-set field mapping, extended-media merging, cached empty results, HTTP 429 handling, malformed JSON, and input validation; media downloads cover URL validation, Content-Type extension fallback, filename sanitization, HTTP errors/empty bodies, and request cancellation.
 - `TheGamesDbClient`: mocked HTTP coverage for API-key allowance parsing and query encoding, API-level errors, HTTP 429 and malformed JSON, provider-specific platform ID resolution, platform-filtered natural search and candidate ordering, game-detail fields and developer/publisher/genre/region/country lookup resolution, blank search input and cancellation, plus image collection parsing, original URL construction, and missing image collections.
 - `IgdbClient`: mocked HTTP coverage for Twitch client-credential tokens, IGDB platform resolution and alias filtering, game/release-date/company/artwork/alternate-name mapping, unknown-platform and blank-title validation, token-endpoint errors, API 429/500 status propagation, malformed token responses, request cancellation, and ownership of injected HttpClient instances.
 - `MobyGamesClient`: mocked HTTP coverage for API-key query parameters, the Pac-Man connection probe and successful-response detection, MobyGames platform IDs and alias filtering, search-result platform fields, detail/developer/publisher/genre/platform-release-date mapping, platform-filtered cover and screenshot selection with HTTPS normalization, HTTP 429/500 status propagation, pre-network cancellation, input validation, and ownership of injected HttpClient instances.
 - `ScreenScraperClient`: mocked HTTP coverage for developer-credential connection without a member account, member-account connection, early rejection of partial member credentials, full-ROM CRC/MD5/SHA1 lookup and filename-search fallback, game-field/multilingual-title/media mapping, system-catalog parsing, member quota-counter parsing and credential encoding, early rejection when member credentials are missing, 404 no-result handling, HTTP status mapping, provider quota-error classification, HTML/malformed-JSON diagnostics with credential redaction, media-file detection and NOMEDIA responses, and request cancellation.
 - `LaunchBoxClient`: temporary SQLite database coverage for local metadata/rating mapping, release-date fallback, media-category mapping, alternate-title matching, sequel-marker protection, no-result handling, and zero network requests when a database path is configured. Cache-initialization coverage verifies a mocked Metadata.zip download, SQLite index creation and validation, staging-file cleanup, and reuse of a valid cache by a new client without downloading again.
-- `ArtworkSourceClient` (GitHub Raw): mocked HTTP coverage for exact filename lookup, GET fallback when HEAD is unsupported, cover-to-image category mapping, comma/dash variants in long PSP titles, MAME short-ROM-name to machine-description lookup, repository directory indexing and high-confidence fuzzy matching, directory-index cache reuse across games to avoid repeated GitHub API requests, unavailable-directory no-result handling, and request cancellation.
 - `PcStoreClient` (SteamGridDB): mocked HTTP coverage for candidate search and ID deduplication, Bearer API-key authentication, search 401/429 errors, missing API keys, Grid/Hero/Logo/Icon media mapping, missing media and 404 responses, media-endpoint 401/429/500 propagation, media-request cancellation, and rejection of non-HTTP artwork URLs.
 - `PcStoreClient` (GOG): mocked HTTP coverage for search parameters, candidate mapping and invalid-entry filtering, product-detail fields/developer/publisher/genre mapping, description and release-date parsing, cover/background/screenshot mapping, unnamed products, HTTP errors, and request cancellation.
 - `PcStoreClient` (Steam): mocked HTTP coverage for store-search URL construction, candidate mapping and invalid-entry filtering, App Details success/failure responses, game metadata/developer/publisher/genre/release-date mapping, HTML description cleanup, header/background/screenshot mapping, HTTP errors, and request cancellation.
