@@ -36,22 +36,4 @@ public sealed class ProviderAliasCoverageTests
             aliases.Contains("Sammy Atomiswave", StringComparer.OrdinalIgnoreCase));
     }
 
-    [Theory]
-    [InlineData("fc")]
-    [InlineData("arcade")]
-    [InlineData("ps2")]
-    [InlineData("PSP")]
-    public void SupportsLibretroPlatform_RecognizesMappedPlatforms(string platformId)
-    {
-        Assert.True(ArtworkSourceClient.SupportsLibretroPlatform(platformId));
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("unknown-platform")]
-    public void SupportsLibretroPlatform_RejectsUnsupportedPlatforms(string? platformId)
-    {
-        Assert.False(ArtworkSourceClient.SupportsLibretroPlatform(platformId));
-    }
 }

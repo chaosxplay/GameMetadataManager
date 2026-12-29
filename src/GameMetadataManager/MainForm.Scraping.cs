@@ -12,7 +12,6 @@ public sealed partial class MainForm
     private readonly ExternalProviderLookupService _externalProviderLookupService;
     private readonly PcStoreLookupService _pcStoreLookupService;
     private readonly LaunchBoxLookupService _launchBoxLookupService = new();
-    private readonly ArtworkSourceLookupService _artworkSourceLookupService = new();
     private readonly TheGamesDbCandidateSearchService _theGamesDbCandidateSearchService;
     private readonly TheGamesDbLookupService _theGamesDbLookupService;
     private readonly SupplementalCandidateSearchService _supplementalCandidateSearchService;
@@ -189,10 +188,8 @@ public sealed partial class MainForm
         {
             await SaveSourceSettingsAsync();
             var initialProvider = GetActiveMetadataProvider();
-            // The current source is only the dialog's initial preference. If it
-            // does not support fuzzy search (for example GitHub Raw),
-            // ManualGameSearchForm selects the first available fuzzy-search source
-            // and still lets the user choose any other supported source.
+            // The current source is only the dialog's initial preference.
+            // ManualGameSearchForm selects the first available fuzzy-search source.
             await LookupUnknownPlatformGamesAsync(selectedGames, initialProvider);
             return;
         }

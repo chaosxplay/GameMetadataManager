@@ -62,7 +62,6 @@
   <data name="About_Thanks_TheGamesDB" xml:space="preserve"><value>TheGamesDB — TheGamesDB 維護團隊及社群貢獻者（thegamesdb.net）</value></data>
   <data name="About_Thanks_LaunchBox" xml:space="preserve"><value>LaunchBox Games Database — LaunchBox 團隊及資料庫貢獻者（gamesdb.launchbox-app.com）</value></data>
   <data name="About_Thanks_ArcadeDB" xml:space="preserve"><value>ArcadeDB — Arcade Italia / Michele 及社群貢獻者（adb.arcadeitalia.net）</value></data>
-  <data name="About_Thanks_Libretro" xml:space="preserve"><value>GitHub Raw / libretro-thumbnails — Libretro 專案及儲存庫貢獻者（github.com/libretro）</value></data>
   <data name="About_Thanks_SteamGridDB" xml:space="preserve"><value>SteamGridDB — SteamGridDB 團隊及玩家社群貢獻者（steamgriddb.com）</value></data>
   <data name="About_Thanks_IGDB" xml:space="preserve"><value>IGDB — Twitch（Amazon）及遊戲資料貢獻者（igdb.com）</value></data>
   <data name="About_Thanks_MobyGames" xml:space="preserve"><value>MobyGames — Atari 團隊及 MobyGames 社群貢獻者（mobygames.com）</value></data>
@@ -242,7 +241,6 @@ Content-Type：{1}
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>社区维护的多平台游戏数据库，按游戏名称和平台查询，提供基本资料及常见封面、截图等媒体。</value></data>
   <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>大型社区游戏资料库，覆盖家用机、掌机和 PC 游戏；下载官方 XML 资料包并在本机建立索引后进行匹配。</value></data>
   <data name="SourceProvider_ArcadeDB" xml:space="preserve"><value>专注街机和 MAME 游戏，使用 ROM-set 短文件名匹配，可提供街机资料、机台图片及相关媒体。</value></data>
-  <data name="SourceProvider_GitHub_Raw" xml:space="preserve"><value>直接检索 libretro-thumbnails 官方缩略图仓库，按平台和 ROM 文件名获取封面、截图、标题画面及 Logo；不提供文字资料。</value></data>
   <data name="SourceProvider_SteamGridDB" xml:space="preserve"><value>由玩家社区维护的高质量游戏美术资源库，提供 Grid 封面、Hero 背景、Logo 和 Icon；仅提供图片资源。</value></data>
   <data name="SourceProvider_IGDB" xml:space="preserve"><value>覆盖现代及经典游戏的综合数据库，提供较丰富的文字资料、评分和游戏美术；需要 Twitch Developer OAuth 凭据。</value></data>
   <data name="SourceProvider_MobyGames" xml:space="preserve"><value>侧重游戏历史档案和详细发行信息，提供基本资料、封面与截图；API 访问需要有效订阅。</value></data>
@@ -264,7 +262,6 @@ Content-Type：{1}
   <data name="SourceSettings_Note_TheGamesDB" xml:space="preserve"><value>需要在 TheGamesDB 官网申请 API Key；GMM 会使用其平台目录匹配平台 ID。</value></data>
   <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>需要 MobyGames API 订阅提供的 API Key；当前接入将使用 API v2。</value></data>
   <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>无需 API Key。仅支持 Arcade/MAME ROM-set；使用前请按服务说明联系维护者。</value></data>
-  <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>无需 API Key。直接从 libretro-thumbnails 官方 GitHub 仓库按平台和 ROM 文件名查找 PNG。</value></data>
   <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>无需账号或 API Key。首次使用时自动下载 LaunchBox 官方 Metadata.zip 并缓存数据库（下载量可能超过 100 MB）；也可双击输入框选择本机 LaunchBox.Metadata.db。</value></data>
   <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>无需 API Key。通过 GOG 商店目录搜索游戏并读取公开商品资料和图片；GOG 未提供面向第三方的正式公开刮削 API，接口可能调整。</value></data>
   <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>无需 API Key。使用 Valve Steam 商店搜索与 appdetails 接口读取 PC 游戏资料、封面和截图；不是 SteamDB 网页爬取。</value></data>
@@ -273,7 +270,6 @@ Content-Type：{1}
   <data name="SourceSettings_Note_Default" xml:space="preserve"><value>请填写该来源提供的 API 凭据。</value></data>
   <data name="SourceSettings_Button_TestConnection" xml:space="preserve"><value>测试连接</value></data>
   <data name="SourceSettings_Button_Testing" xml:space="preserve"><value>正在测试…</value></data>
-  <data name="SourceSettings_Result_GitHubRaw" xml:space="preserve"><value>libretro-thumbnails 官方 GitHub Raw 服务连接成功。</value></data>
   <data name="SourceSettings_Result_LaunchBoxDb" xml:space="preserve"><value>LaunchBox Metadata 数据库可读取。&#xD;&#xA;{0}</value></data>
   <data name="SourceSettings_Result_GOG" xml:space="preserve"><value>GOG 商店目录连接成功。</value></data>
   <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>Steam 商店搜索接口连接成功。</value></data>
@@ -472,7 +468,6 @@ Content-Type：{1}
   <data name="ArcadeDbClient_Message_002" xml:space="preserve"><value>ArcadeDB 请求过于频繁（HTTP 429）。本次不会自动重试，请稍后再试。</value></data>
   <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB 服务暂时不可用（HTTP 503），请稍后重试。</value></data>
   <data name="ArcadeDbClient_Message_004" xml:space="preserve"><value>ArcadeDB 请求失败（HTTP {0}）。</value></data>
-  <data name="ArtworkSourceClient_Message_001" xml:space="preserve"><value>libretro thumbnails 尚未配置平台映射：{0}</value></data>
   <data name="ArtworkSourceClient_Message_005" xml:space="preserve"><value>NDS ROM 文件不存在。</value></data>
   <data name="ArtworkSourceClient_Message_006" xml:space="preserve"><value>NDS ROM 文件过短，无法读取 0x0C 位置的 Game Code：{0}（扩展名 {1}，长度 {2} bytes）。</value></data>
   <data name="ArtworkSourceClient_Message_007" xml:space="preserve"><value>无法从 NDS ROM 头部读取有效 Game Code：{0}（扩展名 {1}，文件长度 {2} bytes，偏移 0x0C 原始字节 {3}，ASCII 值 '{4}'）。请确认该文件是未损坏的原始 .nds ROM。</value></data>

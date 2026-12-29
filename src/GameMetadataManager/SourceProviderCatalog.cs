@@ -46,15 +46,6 @@ internal static class SourceProviderCatalog
             C("physicalmedia", "SourceCategory_Support2D", "physicalmedia", "physicalmedia"),
             C("support-texture", "SourceCategory_PhysicalMediaTexture", "Extras/ScreenScraper/support-texture", "support-texture")
         ]),
-        new("TheGamesDB", true, "", "SourceProvider_TheGamesDB", [
-            M("SourceCategory_Metadata"),
-            C("image", "SourceCategory_Image", "Extras/TheGamesDB/images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "Extras/TheGamesDB/screenshots", "screenshot"),
-            C("titlescreen", "SourceCategory_Titlescreen", "Extras/TheGamesDB/titlescreens", "titlescreen"),
-            C("fanart", "SourceCategory_Fanart", "Extras/TheGamesDB/fanart", "fanart"),
-            C("logo", "SourceCategory_Logo", "Extras/TheGamesDB/logos", "wheel"),
-            C("banner", "SourceCategory_Banner", "Extras/TheGamesDB/banners", null)
-        ]),
         new("LaunchBox", true, "", "SourceProvider_LaunchBox", [
             M("SourceCategory_MetadataPlayers"),
             C("image", "SourceCategory_Image", "Extras/LaunchBox/images", "image"),
@@ -77,17 +68,20 @@ internal static class SourceProviderCatalog
             C("video", "SourceCategory_Video", "Extras/ArcadeDB/videos", "video"),
             C("manual", "SourceCategory_Manual", "Extras/ArcadeDB/manuals", "manual")
         ]),
-        new("GitHub Raw", true, "", "SourceProvider_GitHub_Raw", [
-            C("image", "SourceCategory_Image", "Extras/GitHub Raw/images", "image"),
-            C("screenshot", "SourceCategory_Screenshot", "Extras/GitHub Raw/screenshots", "screenshot"),
-            C("titlescreen", "SourceCategory_Titlescreen", "Extras/GitHub Raw/titlescreens", "titlescreen"),
-            C("wheel", "SourceCategory_Logo", "Extras/GitHub Raw/logos", "wheel")
-        ]),
         new("SteamGridDB", true, "", "SourceProvider_SteamGridDB", [
             C("steamgrid", "SourceCategory_Grid", "Extras/SteamGridDB/grids", "steamgrid"),
             C("fanart", "SourceCategory_Hero", "Extras/SteamGridDB/heroes", "fanart"),
             C("wheel", "SourceCategory_Logo", "Extras/SteamGridDB/logos", "wheel"),
             C("icon", "SourceCategory_Icon", "Extras/SteamGridDB/icons", null)
+        ]),
+        new("TheGamesDB", true, "", "SourceProvider_TheGamesDB", [
+            M("SourceCategory_Metadata"),
+            C("image", "SourceCategory_Image", "Extras/TheGamesDB/images", "image"),
+            C("screenshot", "SourceCategory_Screenshot", "Extras/TheGamesDB/screenshots", "screenshot"),
+            C("titlescreen", "SourceCategory_Titlescreen", "Extras/TheGamesDB/titlescreens", "titlescreen"),
+            C("fanart", "SourceCategory_Fanart", "Extras/TheGamesDB/fanart", "fanart"),
+            C("logo", "SourceCategory_Logo", "Extras/TheGamesDB/logos", "wheel"),
+            C("banner", "SourceCategory_Banner", "Extras/TheGamesDB/banners", null)
         ]),
         new("Steam", true, "", "SourceProvider_Steam", [
             M("SourceCategory_Metadata"),

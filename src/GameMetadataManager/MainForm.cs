@@ -82,7 +82,7 @@ public sealed partial class MainForm : Form
         _theGamesDbCandidateSearchService = new TheGamesDbCandidateSearchService(Log);
         _theGamesDbLookupService = new TheGamesDbLookupService(_theGamesDbCandidateSearchService);
         _externalProviderLookupService = new ExternalProviderLookupService(
-            _launchBoxLookupService, _theGamesDbLookupService, _artworkSourceLookupService,
+            _launchBoxLookupService, _theGamesDbLookupService,
             _pcStoreLookupService, _catalogProviderLookupService);
         _supplementalCandidateSearchService = new SupplementalCandidateSearchService();
         _supplementalCandidatePreviewService = new SupplementalCandidatePreviewService(Log);

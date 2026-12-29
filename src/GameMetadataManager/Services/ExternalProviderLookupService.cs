@@ -10,20 +10,17 @@ public sealed class ExternalProviderLookupService
 {
     private readonly LaunchBoxLookupService _launchBox;
     private readonly TheGamesDbLookupService _theGamesDb;
-    private readonly ArtworkSourceLookupService _artwork;
     private readonly PcStoreLookupService _pcStore;
     private readonly CatalogProviderLookupService _catalog;
 
     public ExternalProviderLookupService(
         LaunchBoxLookupService launchBox,
         TheGamesDbLookupService theGamesDb,
-        ArtworkSourceLookupService artwork,
         PcStoreLookupService pcStore,
         CatalogProviderLookupService catalog)
     {
         _launchBox = launchBox ?? throw new ArgumentNullException(nameof(launchBox));
         _theGamesDb = theGamesDb ?? throw new ArgumentNullException(nameof(theGamesDb));
-        _artwork = artwork ?? throw new ArgumentNullException(nameof(artwork));
         _pcStore = pcStore ?? throw new ArgumentNullException(nameof(pcStore));
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
     }
@@ -69,10 +66,6 @@ public sealed class ExternalProviderLookupService
             return _theGamesDb.LookupAsync(
                 original, searchTerm, platformId, settings, theGamesDbClient,
                 hasManualSelection, manualSelectionId, selectCandidate, cancellationToken);
-
-        if (provider == "GitHub Raw")
-            return _artwork.LookupAsync(
-                provider, original, settings, mediaHttp, cancellationToken);
 
         if (provider is "GOG" or "Steam" or "SteamGridDB")
             return _pcStore.LookupAsync(

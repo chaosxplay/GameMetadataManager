@@ -19,16 +19,6 @@ public sealed class ProviderGamelistPathPolicyTests
     }
 
     [Fact]
-    public void IsProviderGamelistPath_UsesExactGitHubRawProviderFolderName()
-    {
-        var actualProviderPath = AppPaths.GetGamelistPath("arcade", "GitHub Raw");
-        var legacyMisspelledPath = AppPaths.GetGamelistPath("arcade", "GitHubRaw");
-
-        Assert.True(ProviderGamelistPathPolicy.IsProviderGamelistPath(actualProviderPath, ["arcade"]));
-        Assert.False(ProviderGamelistPathPolicy.IsProviderGamelistPath(legacyMisspelledPath, ["arcade"]));
-    }
-
-    [Fact]
     public void IsProviderGamelistPath_RecognizesCurrentCustomPlatformFolder()
     {
         var path = AppPaths.GetGamelistPath("custom-arcade-folder", "ScreenScraper");

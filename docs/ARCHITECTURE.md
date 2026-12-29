@@ -56,7 +56,6 @@ GMM.exe
 | 名称匹配 | Services/GameNameMatcher.cs | 标题规范化、候选生成、续作/标题合理性过滤、模糊评分及次优候选比较 |
 | 平台映射 | Services/ProviderPlatformMappings.cs、Services/UnifiedPlatformDatabase.cs | 各资料来源的平台 ID、别名及 ScreenScraper/ES-DE 运行时平台目录 |
 | ROM 扫描与哈希 | Services/RomScanner.cs、Services/RomArchiveSupport.cs、Services/HashService.cs | ROM 枚举、ZIP 容器检查、平台识别及 CRC32/MD5/SHA-1 |
-| 资料来源客户端 | Services 下的客户端类及 ArtworkSourceClient.cs | API、响应解析、搜索、媒体发现与下载 |
 | 路径 | Services/AppPaths.cs | 软件包根目录及资料来源独立存储路径 |
 | XML 持久化 | Services/GamelistXmlStore.cs | Gamelist 导入/导出、本地化更新、备份及 ES-DE 简介适配 |
 | 设置 | Services/SettingsStore.cs | JSON 设置、序列化/原子写入及凭据迁移 |
@@ -144,7 +143,6 @@ GameData/
     ├── LaunchBox/
     │   ├── gamelist.xml
     │   └── 媒体目录
-    └── GitHub Raw/
         ├── gamelist.xml
         └── 媒体目录
 ```
@@ -211,13 +209,11 @@ GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers
 `SourceProviderCatalog.All` 是完整资料来源目录；`SourceProviderCatalog.Available` 筛选可供用户选择的来源。
 
 | 资料来源 | v1.3.0 状态 | 凭据/范围 |
-|---|---|---|
 | ScreenScraper | 启用 | 官方构建包含 GMM 应用开发者凭据；个人会员账号可选 |
-| TheGamesDB | 启用 | 用户 API Key |
 | LaunchBox | 启用 | 无需用户 API Key；使用本地数据库索引 |
 | ArcadeDB | 启用 | 无需用户 API Key；适用于兼容的 MAME 街机 ROM 集名称 |
-| GitHub Raw | 启用 | Libretro Thumbnails 公共媒体 |
 | SteamGridDB | 启用 | 用户 API Key |
+| TheGamesDB | 启用 | 用户 API Key |
 | Steam | 启用 | Steam 商店公开查询 |
 | GOG | 启用 | GOG 商店公开查询 |
 | IGDB | 停用/未验证 | 客户端代码存在，界面不可用 |
@@ -301,7 +297,6 @@ GameNameMatcher 提供可复用的标题匹配工具：
 
 - ScreenScraper 使用自己的哈希/标题匹配逻辑，并输出匹配方式诊断。
 - SteamGridDB 优先使用规范化精确标题；备用候选使用共用 GameNameMatcher 评分。存在歧义的结果不会自动视为正确匹配。
-- GitHub Raw 优先精确探测文件名，然后枚举仓库中可用文件名，并用共用匹配器对备用候选排序。
 - LaunchBox 使用本地索引数据库及规范/别名标题匹配，并防止短前缀造成误匹配。
 
 **目前不存在所有资料来源统一执行的单一匹配流水线。** 共用匹配表示已接入的备用路径使用相同的标题比较工具，同时保留各来源原生识别机制。
@@ -578,7 +573,6 @@ Main application source root: src/GameMetadataManager/
 | Matching | Services/GameNameMatcher.cs | Title normalization, candidate generation, sequel/title-plausibility filtering, fuzzy scoring and runner-up comparison |
 | Platform mapping | Services/ProviderPlatformMappings.cs, Services/UnifiedPlatformDatabase.cs | Provider-specific platform IDs, aliases, and runtime ScreenScraper/ES-DE platform catalogue |
 | ROM scan/hash | Services/RomScanner.cs, Services/RomArchiveSupport.cs, Services/HashService.cs | ROM enumeration, ZIP inspection, platform detection, CRC32/MD5/SHA-1 |
-| Provider clients | Services provider client classes and ArtworkSourceClient.cs | Provider APIs, response parsing, search and media discovery/download |
 | Paths | Services/AppPaths.cs | Package-root resolution and provider-specific storage paths |
 | XML persistence | Services/GamelistXmlStore.cs | Gamelist import/export, localization updates, backups and ES-DE description adaptation |
 | Settings | Services/SettingsStore.cs | JSON settings, serialized/atomic writes and credential migration |
@@ -672,7 +666,6 @@ Example:
         ├── LaunchBox/
         │   ├── gamelist.xml
         │   └── media folders
-        └── GitHub Raw/
             ├── gamelist.xml
             └── media folders
 
@@ -736,13 +729,11 @@ Platform aliases used for directory recognition and provider lookup are separate
 SourceProviderCatalog.All is the authoritative provider list; SourceProviderCatalog.Available filters to selectable providers.
 
 | Provider | v1.3.0 status | Credentials / scope |
-|---|---|---|
 | ScreenScraper | Enabled | GMM application developer credentials in official builds; personal member account optional |
-| TheGamesDB | Enabled | User API key |
 | LaunchBox | Enabled | No user API key; local database index |
 | ArcadeDB | Enabled | No user API key; compatible MAME arcade ROM-set names |
-| GitHub Raw | Enabled | Public Libretro Thumbnails artwork |
 | SteamGridDB | Enabled | User API key |
+| TheGamesDB | Enabled | User API key |
 | Steam | Enabled | Public Steam store lookup |
 | GOG | Enabled | Public GOG store lookup |
 | IGDB | Disabled / unverified | Client code exists; unavailable in UI |
@@ -824,7 +815,6 @@ Provider-native exact paths remain first-class and should not be replaced by fuz
 
 - ScreenScraper has provider-specific hash/title matching and emits match-method diagnostics.
 - SteamGridDB uses normalized exact-title priority and shared GameNameMatcher scoring for fallback candidates. Ambiguous results are not automatically treated as correct.
-- GitHub Raw uses exact filename probes first, then enumerates available repository filenames and ranks fallback candidates with the shared matcher.
 - LaunchBox has its own local indexed database and canonical/alternate-title matching, with safeguards against short-prefix false positives.
 
 There is no single universal matching pipeline that every provider follows. Shared matching means common title-comparison primitives are used by integrated fallback paths while provider-native identification remains intact.
