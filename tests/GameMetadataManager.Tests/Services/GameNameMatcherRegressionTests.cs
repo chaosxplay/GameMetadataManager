@@ -29,6 +29,13 @@ public sealed class GameNameMatcherRegressionTests
     }
 
     [Fact]
+    public void RemoveBracketedContent_PreservesRomFileExtension()
+    {
+        Assert.Equal("Game.zip",
+            GameNameMatcher.RemoveBracketedContent("Game (USA) [Rev 1].zip"));
+    }
+
+    [Fact]
     public void CleanTitle_RemovesBracketedContentBeforeNormalizingSeparators()
     {
         Assert.Equal("Final Fantasy VII",
