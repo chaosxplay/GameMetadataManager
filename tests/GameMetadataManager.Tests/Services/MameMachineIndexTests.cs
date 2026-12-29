@@ -3,7 +3,7 @@ using Xunit;
 
 namespace GameMetadataManager.Tests.Services;
 
-public sealed class MameMachineIndexTests
+public sealed class ArcadeMameTitleResolutionTests
 {
     [Theory]
     [InlineData("aof2.zip", "Art of Fighting 2")]
