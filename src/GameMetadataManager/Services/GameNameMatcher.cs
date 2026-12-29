@@ -86,17 +86,20 @@ public static class GameNameMatcher
         return WhitespaceRegex.Replace(cleaned, " ").Trim();
     }
 
-    private static string RemoveBracketedContent(string value)
+    public static string RemoveBracketedContent(string value)
     {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+
         var cleaned = value;
         string previous;
         do
         {
             previous = cleaned;
-            cleaned = BracketedContentRegex.Replace(cleaned, " ");
+            cleaned = BracketedContentRegex.Replace(cleaned, "");
         } while (!string.Equals(previous, cleaned, StringComparison.Ordinal));
 
-        return cleaned;
+        cleaned = WhitespaceRegex.Replace(cleaned, " ").Trim();
+        return Regex.Replace(cleaned, @"\\s+(?=\\.)", "");
     }
 
     /// <summary>
