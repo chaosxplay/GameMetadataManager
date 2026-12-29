@@ -13,7 +13,6 @@ public sealed class ExternalProviderLookupServiceTests
         return new ExternalProviderLookupService(
             new LaunchBoxLookupService(),
             new TheGamesDbLookupService(new TheGamesDbCandidateSearchService(_ => { })),
-            new ArtworkSourceLookupService(),
             new PcStoreLookupService(matching),
             new CatalogProviderLookupService(matching));
     }
