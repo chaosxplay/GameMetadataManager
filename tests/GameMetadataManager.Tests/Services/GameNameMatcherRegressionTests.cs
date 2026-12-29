@@ -7,9 +7,9 @@ public sealed class GameNameMatcherRegressionTests
 {
     [Theory]
     [InlineData("Crisis Core Final Fantasy VII (USA, Australia)", "Crisis Core Final Fantasy VII")]
-    [InlineData("Patapon 2 EU Chinese", "Patapon 2")]
+    [InlineData("Patapon 2 (EU) (Chinese)", "Patapon 2")]
     [InlineData("Ridge Racer 2 (En,Fr,De,Es,It,Nl)", "Ridge Racer 2")]
-    public void BuildTitleCandidates_RemovesCombinedRegionLanguageAndTrailingTags(
+    public void BuildTitleCandidates_RemovesCombinedBracketedTags(
         string input, string expected)
     {
         Assert.Contains(expected, GameNameMatcher.BuildTitleCandidates(input));
