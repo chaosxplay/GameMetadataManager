@@ -18,14 +18,4 @@ public static class ArtworkSourceResultMapper
             selectedName, "", "", "", "", "", "", "", media);
     }
 
-    public static ExternalScrapeResult FromGitHubRaw(
-        GameMetadata original, IReadOnlyDictionary<string, string> media)
-    {
-        ArgumentNullException.ThrowIfNull(original);
-        ArgumentNullException.ThrowIfNull(media);
-        return new ExternalScrapeResult(
-            Path.GetFileNameWithoutExtension(original.FileName), original.Name,
-            "", "", "", "", "", "", "", media);
-    }
-
 }
