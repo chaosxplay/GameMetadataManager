@@ -585,7 +585,6 @@ Would you like to update and save this platform's gamelist.xml now?
   <data name="About_Thanks_TheGamesDB" xml:space="preserve"><value>TheGamesDB — TheGamesDB team and community contributors (thegamesdb.net)</value></data>
   <data name="About_Thanks_LaunchBox" xml:space="preserve"><value>LaunchBox Games Database — LaunchBox team and database contributors (gamesdb.launchbox-app.com)</value></data>
   <data name="About_Thanks_ArcadeDB" xml:space="preserve"><value>ArcadeDB — Arcade Italia / Michele and community contributors (adb.arcadeitalia.net)</value></data>
-  <data name="About_Thanks_Libretro" xml:space="preserve"><value>GitHub Raw / libretro-thumbnails — Libretro project and repository contributors (github.com/libretro)</value></data>
   <data name="About_Thanks_SteamGridDB" xml:space="preserve"><value>SteamGridDB — SteamGridDB team and player community contributors (steamgriddb.com)</value></data>
   <data name="About_Thanks_IGDB" xml:space="preserve"><value>IGDB — Twitch (Amazon) and game data contributors (igdb.com)</value></data>
   <data name="About_Thanks_MobyGames" xml:space="preserve"><value>MobyGames — Atari team and MobyGames community contributors (mobygames.com)</value></data>
@@ -1092,7 +1091,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceProvider_TheGamesDB" xml:space="preserve"><value>A community-maintained multi-platform game database. Searches by game title and platform and provides basic metadata, covers, screenshots, and other common media.</value></data>
   <data name="SourceProvider_LaunchBox" xml:space="preserve"><value>A large community game database covering consoles, handhelds, and PC games. Downloads the official XML data package and builds a local index for matching.</value></data>
   <data name="SourceProvider_ArcadeDB" xml:space="preserve"><value>Focused on arcade and MAME games. Matches by ROM-set short name and provides arcade metadata, cabinet artwork, and related media.</value></data>
-  <data name="SourceProvider_GitHub_Raw" xml:space="preserve"><value>Searches the official libretro-thumbnails repository directly by platform and ROM filename for covers, screenshots, title screens, and logos. Does not provide metadata.</value></data>
   <data name="SourceProvider_SteamGridDB" xml:space="preserve"><value>A high-quality community-maintained game artwork library providing Grid covers, Hero backgrounds, logos, and icons. Images only.</value></data>
   <data name="SourceProvider_IGDB" xml:space="preserve"><value>A comprehensive database of modern and classic games, with extensive metadata, ratings, and artwork. Requires Twitch Developer OAuth credentials.</value></data>
   <data name="SourceProvider_MobyGames" xml:space="preserve"><value>Focuses on video game history and detailed release information, providing basic metadata, covers, and screenshots. API access requires an active subscription.</value></data>
@@ -1114,7 +1112,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Note_TheGamesDB" xml:space="preserve"><value>Request an API Key from the official TheGamesDB website. GMM uses its platform catalog to match platform IDs.</value></data>
   <data name="SourceSettings_Note_MobyGames" xml:space="preserve"><value>An API Key from a MobyGames API subscription is required. The current integration uses API v2.</value></data>
   <data name="SourceSettings_Note_ArcadeDB" xml:space="preserve"><value>No API Key is required. Supports Arcade/MAME ROM sets only. Contact the maintainer as described by the service before using it.</value></data>
-  <data name="SourceSettings_Note_GitHubRaw" xml:space="preserve"><value>No API Key is required. Searches the official libretro-thumbnails GitHub repository for PNG files by platform and ROM filename.</value></data>
   <data name="SourceSettings_Note_LaunchBox" xml:space="preserve"><value>No account or API Key is required. On first use, GMM automatically downloads the official LaunchBox Metadata.zip and caches its database (the download may exceed 100 MB). You can also double-click the input field to select a local LaunchBox.Metadata.db.</value></data>
   <data name="SourceSettings_Note_GOG" xml:space="preserve"><value>No API Key is required. Searches the GOG store catalog and retrieves public product data and images. GOG does not provide an official public third-party scraping API, so the interface may change.</value></data>
   <data name="SourceSettings_Note_Steam" xml:space="preserve"><value>No API Key is required. Uses the Valve Steam Store search and appdetails interfaces to retrieve PC game metadata, covers, and screenshots. It does not scrape the SteamDB website.</value></data>
@@ -1123,7 +1120,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="SourceSettings_Note_Default" xml:space="preserve"><value>Enter the API credentials provided by this source.</value></data>
   <data name="SourceSettings_Button_TestConnection" xml:space="preserve"><value>Test Connection</value></data>
   <data name="SourceSettings_Button_Testing" xml:space="preserve"><value>Testing…</value></data>
-  <data name="SourceSettings_Result_GitHubRaw" xml:space="preserve"><value>Connected to the official libretro-thumbnails GitHub Raw service.</value></data>
   <data name="SourceSettings_Result_LaunchBoxDb" xml:space="preserve"><value>The LaunchBox Metadata database is readable.&#xD;&#xA;{0}</value></data>
   <data name="SourceSettings_Result_GOG" xml:space="preserve"><value>Connected to the GOG store catalog.</value></data>
   <data name="SourceSettings_Result_Steam" xml:space="preserve"><value>Connected to the Steam Store search interface.</value></data>
@@ -1322,7 +1318,6 @@ Check ScreenScraper availability, the network proxy, and whether an HTML verific
   <data name="ArcadeDbClient_Message_002" xml:space="preserve"><value>ArcadeDB request rate limit exceeded (HTTP 429). This request will not be retried automatically; try again later.</value></data>
   <data name="ArcadeDbClient_Message_003" xml:space="preserve"><value>ArcadeDB is temporarily unavailable (HTTP 503). Try again later.</value></data>
   <data name="ArcadeDbClient_Message_004" xml:space="preserve"><value>ArcadeDB request failed (HTTP {0}).</value></data>
-  <data name="ArtworkSourceClient_Message_001" xml:space="preserve"><value>No platform mapping is configured for libretro thumbnails: {0}</value></data>
   <data name="ArtworkSourceClient_Message_005" xml:space="preserve"><value>NDS ROM file does not exist.</value></data>
   <data name="ArtworkSourceClient_Message_006" xml:space="preserve"><value>NDS ROM file is too short to read the Game Code at offset 0x0C: {0} (extension {1}, length {2} bytes).</value></data>
   <data name="ArtworkSourceClient_Message_007" xml:space="preserve"><value>Could not read a valid Game Code from the NDS ROM header: {0} (extension {1}, file length {2} bytes, raw bytes at offset 0x0C: {3}, ASCII value '{4}'). Make sure this is an intact original .nds ROM.</value></data>
