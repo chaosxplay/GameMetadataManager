@@ -123,7 +123,7 @@ public sealed class PcStoreLookupServiceTests
                 var term = Uri.UnescapeDataString(path[(path.LastIndexOf('/') + 1)..]);
                 searchTerms.Add(term);
                 var data = term.Equals(expectedTitle, StringComparison.OrdinalIgnoreCase)
-                    ? $"""{"success":true,"data":[{"id":101,"name":"{{expectedTitle}}"}]}"""
+                    ? "{\"success\":true,\"data\":[{\"id\":101,\"name\":\"" + expectedTitle + "\"}]}"
                     : """{"success":true,"data":[]}""";
                 return Task.FromResult(JsonResponse(data));
             }
