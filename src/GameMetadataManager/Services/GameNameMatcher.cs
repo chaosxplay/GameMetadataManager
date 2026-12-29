@@ -62,9 +62,8 @@ public static class GameNameMatcher
     }
 
     /// <summary>
-    /// Returns the original title in a search-friendly form followed by
-    /// variants with recognized release metadata removed. Meaningful
-    /// parenthetical subtitles are deliberately preserved.
+    /// Returns the single normalized search title after removing all
+    /// parenthesized and square-bracketed content.
     /// </summary>
     public static IReadOnlyList<string> BuildTitleCandidates(string value)
     {
@@ -73,7 +72,6 @@ public static class GameNameMatcher
         return cleaned.Length >= 2 ? [cleaned] : [];
     }
 
-    /// <summary>Normalizes punctuation and spacing without deleting subtitles.</summary>
     /// <summary>
     /// Removes every parenthesized or square-bracketed segment, then normalizes
     /// separators and whitespace for provider search.
@@ -146,7 +144,7 @@ public static class GameNameMatcher
         if (queryTokens.Count == 0) return 0;
 
         var queryHasInstallment = Regex.IsMatch(
-            searchTerm,
+            CleanTitle(searchTerm),
             @"(?<![\p{L}\p{N}])(?:2k\d{2,4}|\d+(?:st|nd|rd|th)?|ii|iii|iv|v|vi|vii|viii|ix|x)(?![\p{L}\p{N}])",
             RegexOptions.IgnoreCase);
 
@@ -386,7 +384,7 @@ public static class GameNameMatcher
     }
 
     private static HashSet<string> Tokenize(string value) =>
-        Regex.Split(value.ToLowerInvariant(), @"[^\p{L}\p{N}]+")
+        Regex.Split(CleanTitle(value).ToLowerInvariant(), @"[^\p{L}\p{N}]+")
             .Where(token => token.Length >= 2).ToHashSet(StringComparer.Ordinal);
 
     private static int LevenshteinDistance(string a, string b)
