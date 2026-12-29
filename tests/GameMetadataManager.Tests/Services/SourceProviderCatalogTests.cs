@@ -11,8 +11,8 @@ public sealed class SourceProviderCatalogTests
 
         Assert.Equal(
         [
-            "ScreenScraper", "TheGamesDB", "LaunchBox", "ArcadeDB",
-            "GitHub Raw", "SteamGridDB", "Steam", "GOG",
+            "ScreenScraper", "LaunchBox", "ArcadeDB", "SteamGridDB",
+            "TheGamesDB", "Steam", "GOG",
             "IGDB", "MobyGames", "HFSDB"
         ], names);
     }
