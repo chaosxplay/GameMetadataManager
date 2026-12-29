@@ -150,6 +150,32 @@ public sealed class PlatformResolutionServiceTests
             game, folder, "Unknown", "", "Unknown"));
     }
 
+    [Theory]
+    [InlineData("FC", "sfc", "fc")]
+    [InlineData("Unknown", "sfc", "sfc")]
+    [InlineData("Unknown", "", "")]
+    public void GetRecognizedDirectoryPlatformId_UsesOnlyCurrentDirectoryRecognition(
+        string selected, string directoryPlatform, string expected)
+    {
+        Assert.Equal(expected,
+            PlatformResolutionService.GetRecognizedDirectoryPlatformId(
+                selected, directoryPlatform, "Unknown"));
+    }
+
+    [Fact]
+    public void GetGameDataFolderName_IsIndependentOfPerGameFuzzyPlatformSelection()
+    {
+        var selectedGamePlatforms = new[] { "fc", "ps2", "gba", "windows" };
+
+        var storageFolders = selectedGamePlatforms
+            .Select(gamePlatform =>
+                PlatformResolutionService.GetGameDataFolderName(gamePlatform, "roms", "sfc"))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        Assert.Equal(new[] { "sfc" }, storageFolders);
+    }
+
     [Fact]
     public void GetGameDataFolderName_PreservesArcadeStorageNamespace()
     {
