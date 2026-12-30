@@ -660,7 +660,7 @@ Refer to the actual release package and code for the definitive paths and filena
 
 ## 3. Main UI and functional boundaries
 
-The main window has six sections in this order:
+The main window has six pages in this order:
 
 1. **Scrape**: select a ROM directory, confirm the platform, select a provider, and run scraping.
 2. **Edit**: view and edit the current provider's `gamelist.xml`.
