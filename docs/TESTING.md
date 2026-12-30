@@ -120,7 +120,7 @@ The exact test inventory is defined by the current contents of `tests/GameMetada
 
 ### 5. Manual verification boundaries
 
-Automated tests do not replace real Windows checks, live third-party API and quota behavior, or actual WebView2 codec/runtime behavior. The user has completed real ES-DE Miximage verification and reported no issues.
+Automated tests do not replace real Windows checks, live third-party API and quota behavior, or actual WebView2 codec/runtime behavior. The v1.4.0 Miximage layout was verified on a real ES-DE installation; the v1.5.0 platform-root `miximages/` path is a separate layout and should be checked on ES-DE independently.
 
 ### 6. Change requirements
 
@@ -129,10 +129,10 @@ Add reproducible regression tests for bug fixes. Cover boundary conditions for p
 
 ## Latest verified CI snapshot
 
-截至 2026-12-30，PR #279 的 Windows Build #2237（run `52544900695`，提交 `6d798d7b8526cd15bc5c3b932e62d39a2bb4205d`）成功完成：889 项测试通过，0 失败、0 跳过；行覆盖率 47%，分支覆盖率 45.22%；本地化验证通过（1,532 个共享键、三种语言）；Windows Release / x64 发布、Launcher、ZIP 打包及文件校验通过（331 个文件、70 个 RomNameCN CSV，所有 checksum 验证成功）。合并到 main 后的 Windows Build #2238（run `52545506477`）也成功。PR Build 中的签名和发布 job 按非发行触发条件跳过；main push 的 #2238 同样按条件跳过，这不代表正式发行资产已创建。
+截至 2026-12-30，GMM v1.5.0 正式发行工作流 [Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118) 成功完成：889 项测试通过，0 失败、0 跳过；行覆盖率 47%，分支覆盖率 45.22%；本地化验证通过（1,532 个共享键、三种语言）；Windows Release / x64 发布、Launcher、ZIP 打包及文件校验通过（331 个文件、70 个 RomNameCN CSV，所有 checksum 验证成功）。Sigstore 签名与验证成功，GitHub Release 发布成功。
 
-最新街机 SteamGridDB 回归测试使用模拟 API 响应；真实账号下的 `aof2.zip`、`altbeastj.zip` 搜索验证仍需在发行前完成。自动化测试不能替代真实 API、配额、网络、代理和 Windows 用户环境检查。
+街机 SteamGridDB 自动化回归测试使用模拟 API 响应，不代表实时服务端目录和用户账号行为。自动化测试不能替代真实 API、配额、网络、代理和 Windows 用户环境检查。
 
-As of 2026-12-30, Windows Build #2237 (run `52544900695`, commit `6d798d7b8526cd15bc5c3b932e62d39a2bb4205d`) for PR #279 succeeded: 889 tests passed, 0 failed, 0 skipped; line coverage was 47%, branch coverage was 45.22%; localization validation passed (1,532 shared keys across three languages); Windows Release/x64 publish, launcher build, ZIP packaging, and checksum validation passed (331 files, including 70 RomNameCN CSV files). Windows Build #2238 (run `52545506477`) on merged main also succeeded. Signing and publishing jobs were skipped under the non-release conditions; no formal release assets were created.
+As of 2026-12-30, the official GMM v1.5.0 release workflow [Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118) succeeded: 889 tests passed, 0 failed, 0 skipped; line coverage was 47%, branch coverage was 45.22%; localization validation passed (1,532 shared keys across three languages); Windows Release/x64 publish, launcher build, ZIP packaging, and checksum validation passed (331 files, including 70 RomNameCN CSV files). Sigstore signing and verification succeeded, and the GitHub Release was published.
 
-The latest arcade SteamGridDB regression tests use mocked API responses. Live-account searches for `aof2.zip` and `altbeastj.zip` remain a pre-release check. Automated tests do not replace checks against live APIs, quotas, networking, proxies, or the actual Windows user environment.
+Arcade SteamGridDB automated regression tests use mocked API responses and do not represent the live provider catalogue or an individual user's account behavior. Automated tests do not replace checks against live APIs, quotas, networking, proxies, or the actual Windows user environment.
