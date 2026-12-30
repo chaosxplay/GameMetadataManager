@@ -15,8 +15,8 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 
 | 版本 | 核心目标 | 状态 |
 |---|---|---|
-| v1.4.0 | 当前稳定版本 | 已正式发布 |
-| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 代码已合并；发行准备中，等待实机回归后发布 |
+| v1.4.0 | 上一稳定版本 | 已正式发布 |
+| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | **已于 2026-12-30 正式发布** |
 | **2.0** | **多游戏前端 / 系统支持** | 长期规划 |
 
 ## v1.4.0 — 混合图像（Miximages）
@@ -60,7 +60,7 @@ GitHub Raw 和 GameTDB 已从当前版本移除。**TheGamesDB 是与 GameTDB �
 
 ### 完成与验证
 
-PR #265–#279 已合并到 `main`。PR #279 对应 Windows Build #2237：889 项测试通过，0 失败、0 跳过；行覆盖率 47%，分支覆盖率 45.22%；本地化验证、Windows Release/x64、Launcher、ZIP 和 checksum 校验成功（331 个文件、70 个 RomNameCN CSV）。合并后 main 的 Windows Build #2238 也成功。最新街机 SteamGridDB 修复已通过模拟 API 回归测试，真实账号实机验证仍属于发布前检查。
+PR #265–#280 已合并到 `main`，v1.5.0 已正式发布。正式发行 Windows Build #2248：889 项测试通过，0 失败、0 跳过；行覆盖率 47%，分支覆盖率 45.22%；本地化验证通过（1,532 个共享键）；Windows Release/x64、Launcher、ZIP 和 checksum 校验成功（331 个文件、70 个 RomNameCN CSV），Sigstore 签名和 GitHub Release 发布成功。街机 SteamGridDB 自动化回归使用模拟 API；真实账号查询行为仍需结合服务端目录和账号环境单独验证。
 
 详细规则见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md) 和 [项目状态](PROJECT_STATUS.md)。
 
@@ -196,8 +196,8 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 
 | Version | Primary goal | Status |
 |---|---|---|
-| v1.4.0 | Current stable release | Released |
-| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | Implementation merged; release preparation underway, pending final real-environment smoke tests |
+| v1.4.0 | Previous stable release | Released |
+| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | **Officially released on 2026-12-30** |
 | **2.0** | **Multi-frontend and system support** | Long-term plan |
 
 ## v1.4.0 — Miximages
@@ -241,7 +241,7 @@ GitHub Raw and GameTDB have been removed. **TheGamesDB is a different provider f
 
 ### Completion and validation
 
-PRs #265–#279 are merged into `main`. PR #279's Windows Build #2237 passed: 889 tests passed, 0 failed, 0 skipped; line coverage 47%, branch coverage 45.22%; localization, Windows Release/x64, launcher, ZIP packaging, and checksum validation succeeded (331 files, including 70 RomNameCN CSV files). Windows Build #2238 on merged main also succeeded. The latest arcade SteamGridDB fix is covered by mocked API regression tests; live-account smoke testing remains a pre-release check.
+PRs #265–#280 are merged into `main`, and v1.5.0 has been officially released. Official Windows Build #2248 passed: 889 tests passed, 0 failed, 0 skipped; line coverage 47%, branch coverage 45.22%; localization validation passed with 1,532 shared keys; Windows Release/x64, launcher, ZIP packaging, and checksum validation succeeded (331 files, including 70 RomNameCN CSV files). Sigstore signing and GitHub Release publishing also succeeded. Arcade SteamGridDB automated regression tests use mocked API responses; live-account behavior still depends on the provider catalogue and account environment.
 
 See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md) and [Project Status](PROJECT_STATUS.md).
 
