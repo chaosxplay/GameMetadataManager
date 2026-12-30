@@ -92,6 +92,17 @@ CI 记录：
 - [Windows Build #2237](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52544900695)
 - [Windows Build #2238](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52545506477)
 
+### 4.1 v1.5.0 发布前检查清单
+
+- [ ] 审核并合并 v1.5.0 发行准备 PR。
+- [ ] 在真实 Windows 环境检查启动、三种界面语言、ROM 扫描、资料来源切换、主资料显示、媒体预览及列表编辑。
+- [ ] 使用真实 SteamGridDB API 测试街机 `aof2.zip`、`altbeastj.zip` 的正常刮削与模糊搜索。
+- [ ] 确认旧版 GameData 已独立备份，并确认用户理解 v1.5.0 不提供旧目录自动迁移。
+- [ ] 在发行准备 PR 合并后创建 `v1.5.0` tag，监控 Windows Build、签名验证和 GitHub Release 发布工作流。
+- [ ] 发布后检查 ZIP、SHA-256 和 Sigstore bundle 三项发行资产可下载且验证通过。
+- [ ] 正式发布后将 README、项目状态和开发文档中的最新稳定版本及下载链接更新为 v1.5.0。
+
+
 ### 5. 当前刮削工作流原则
 
 - 正常批量或单个刮削全程不中断，不暂停等待用户人工选择。
