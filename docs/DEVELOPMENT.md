@@ -40,7 +40,7 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 
 - 稳定版本：v1.4.0（已正式发布）。
 - 当前发行准备版本：v1.5.0，已确认代码范围全部合并到 main；尚未创建 v1.5.0 Tag / Release。
-- v1.4.0 的 Miximage 功能已完成并发布；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。
+- v1.4.0 的 Miximage 功能已完成并发布；用户已完成 ES-DE 实机验证并反馈正常。v1.5.0 的 Miximage 只使用 ScreenScraper 主目录素材，输出到 `GameData/<platform>/miximages/`，不自动导出或复制到 ES-DE `downloaded_media`。
 - Miximages 素材目录采用 ES-DE 一致的名称：`3dboxes` 与 `physicalmedia`。
 - 来源地区优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。
 - GMM 2.0 多前端支持是长期规划；v1.x 继续以 ES-DE 为目标，暂不提前启动多前端适配开发。
@@ -1256,7 +1256,7 @@ The live catalogue and representative-asset check is intentionally separate from
 - 模糊搜索采用单游戏来源工作区，不清空其他游戏的资料。结果按“资料源 + GMM 平台 + 本地 GameData 存储目录”分组，写入各来源独立的 \`gamelist.xml\`。保存使用 ROM 完整路径键进行 Upsert：更新目标游戏、保留其他条目、拒绝重复 ROM 路径；不复制其他来源资料或媒体。
 - Arcade ROM 仍以统一 \`arcade\` 平台参与来源查询；若未知目录中的 ROM 位于 \`cps1\`、\`mame\`、\`fbneo\` 等识别子目录，则按该 ROM 的实际存储目录写入对应 \`GameData/<folder>/\`。媒体、预览、删除、融合和 Miximage 使用同一套每游戏目录解析，并相对该存储目录保留剩余 ROM 子目录。
 - 已识别平台目录或用户手动选择平台的目录继续使用现有不中断正常刮削流程。该机制不是旧的两阶段刮削，不建立后台待处理队列。
-- 未识别混合 ROM 根目录使用基于小写根目录名的共享 `GameData/<rom-root>/<provider>/` 命名空间；单个游戏的 PlatformId 仅用于来源查询和平台归属，不能拆分共享存储目录。
+- 未识别混合 ROM 根目录使用原始 ROM 根目录名小写后的 `GameData/<lowercase-rom-root>/` 工作区；ScreenScraper 使用该目录作为主工作区，其他来源位于 `Extras/<Provider>/`。单个游戏的 PlatformId 仅用于来源查询和游戏归属，不能改变该存储目录。
 - 媒体发现不能仅因单个游戏缺少 PlatformId 就停止扫描。只要能解析共享 storage folder，就必须继续扫描来源媒体目录，并按 ROM 相对目录过滤；只有平台 ID 与 storage folder 均不可解析时，才退回只发现 XML 已记录的媒体路径。
 - 翻译页的平台状态独立保存，不得修改资料刮削页目录平台或游戏 PlatformId。
 
