@@ -3,15 +3,15 @@
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
 **当前稳定版本 / Current stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)  
-**文档状态 / Document status:** Consolidated development record, updated 2026-12-27
+**文档状态 / Document status:** Consolidated development record, updated 2026-12-30
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
 **项目资料 / Project docs:** [当前状态](PROJECT_STATUS.md) · [开发路线图](ROADMAP.md) · [自动化测试](TESTING.md) · [架构](ARCHITECTURE.md) · [Miximages](MIXIMAGE_GENERATOR.md)
 
-> 本文整理了 GMM 早期“GMM开发”、GMM1～GMM23 及相关专题聊天中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR、v1.4.0 正式发行包和自动化测试为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码和测试结果不一致，以当前代码和可复现测试结果为准。
+> 本文整理了 GMM 早期“GMM开发”、GMM1～GMM23 及相关专题聊天中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR、v1.4.0 正式发行包、v1.5.0 当前主分支和自动化测试为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码和测试结果不一致，以当前代码和可复现测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the early “GMM Development” conversation, GMM1–GMM23, and related topic-specific conversations. Implementation status is checked against the current main branch, merged pull requests, the v1.4.0 release, and automated tests. Historical discussion is not proof that a feature shipped; current code and reproducible test results take precedence.
+> This document consolidates important requirements and design decisions from the early “GMM Development” conversation, GMM1–GMM23, and related topic-specific conversations. Implementation status is checked against the current main branch, merged pull requests, the v1.4.0 release, the current v1.5.0 main branch, and automated tests. Historical discussion is not proof that a feature shipped; current code and reproducible test results take precedence.
 
 ---
 
@@ -30,16 +30,16 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 5. 维护 ES-DE 可使用的 `gamelist.xml`。
 6. 使用本地 RomNameCN 数据，或通过 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 
-**v1.4.0 已正式发布。** 该版本完成 Miximage 核心合成、设置、勾选游戏批量生成及可选的刮削后自动生成；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。发行包为 Windows x64 self-contained ZIP，并附带 SHA-256 校验文件和 Sigstore keyless 签名证明。v1.5.0 开发目标已确定：以 ScreenScraper 为主资料源，选择性融合其他来源的媒体和简介；已完成主媒体目录、来源融合、缺失主资料提示和 ScreenScraper 真实媒体验证；当前进入 v1.5.0 最终回归与发行准备。详细范围见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md) 和 [开发路线图](ROADMAP.md)。
+**v1.4.0 已正式发布；v1.5.0 已完成代码实现并合并到 main，正在准备发行。** v1.4.0 提供 Miximage 合成，用户已完成 ES-DE 实机验证；Miximage 输出到主资料目录 `GameData/<platform>/miximages/`，不自动导出到 ES-DE `downloaded_media`。v1.5.0 以 ScreenScraper 为主资料源，建立 `GameData/<platform>/` 主工作区和 `Extras/<Provider>/` 来源工作区，提供显式媒体/资料/简介融合、未知平台逐游戏模糊搜索、统一括号内容清理、街机 SteamGridDB MAME 标题解析和精简日志。PR #265–#279 已合并。Windows Build #2237（889 tests）和合并后的 main Build #2238 均通过。尚未创建 v1.5.0 Tag / Release；真实 SteamGridDB 街机搜索仍需发行前实机确认。v1.5.0 不迁移 v1.4.0 及更早版本媒体目录。详细范围见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)、[项目状态](PROJECT_STATUS.md) 和 [开发路线图](ROADMAP.md)。
 
 ### 早期专题聊天索引
 
 除 GMM1～GMM23 连续开发记录外，项目历史还包括以下专题讨论：启动画面与应用图标、两阶段刮削提案及其后续废弃、MAME 辅助资料文件、HFSDB 资料来源调研、SteamGridDB API 申请。它们用于追溯需求和技术背景；当前有效规则以本文件“当前项目状态”、路线图和代码实现为准。
 
-### 当前项目状态（2026-12-27）
+### 当前项目状态（2026-12-30）
 
 - 稳定版本：v1.4.0（已正式发布）。
-- 当前开发版本：v1.5.0，已确认范围均已实现并通过 Windows CI；尚未正式发布，进入最终回归与发行准备。
+- 当前发行准备版本：v1.5.0，已确认代码范围全部合并到 main；尚未创建 v1.5.0 Tag / Release。
 - v1.4.0 的 Miximage 功能已完成并发布；用户已完成 ES-DE 实机验证并反馈正常。Miximage 仅输出到来源隔离的 `GameData/<platform>/<provider>/miximages/`，不支持自动导出或复制到 ES-DE `downloaded_media`。
 - Miximages 素材目录采用 ES-DE 一致的名称：`3dboxes` 与 `physicalmedia`。
 - 来源地区优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。
@@ -145,10 +145,12 @@ GameMetadataManager-win-x64/
 - Logo 位于顶部并水平居中。
 - “关于 Game Metadata Manager”和“鸣谢资料来源”作为分开的内容区域并排显示。
 - 内容不需要滚动时，不应因为多余空白而出现垂直滚动条。
-- 显示当前程序集版本（v1.4.0）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
+- 显示当前程序集版本（发行准备分支为 v1.5.0）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
 - 项目标题和版本随 UI 语言正确显示。
 
 ## 4. 资料来源与接入状态
+
+当前可用来源的显示顺序为 ScreenScraper、LaunchBox、ArcadeDB、SteamGridDB、TheGamesDB、Steam、GOG；IGDB/MobyGames 未验证并禁用，HFSDB 不可用。GitHub Raw 和 GameTDB 已移除。TheGamesDB 与 GameTDB 是两个不同服务；TheGamesDB 仍保留并要求用户 API Key。
 
 当前已验证并开放的资料来源：
 
@@ -212,7 +214,7 @@ GameMetadataManager-win-x64/
 - ArcadeDB 不提供可用的 Bezel 资源映射，因此已移除该来源的 Bezel 刮削选项。
 - 不要将 ArcadeDB 的图片字段误认为所有平台均可用。
 
-### 4.5 历史资料源：GitHub Raw / Libretro Thumbnails（已从当前版本移除）
+#### 4.5 历史资料源：GitHub Raw / Libretro Thumbnails（已从当前版本移除）
 
 - 历史实现：曾用于下载 Libretro 官方缩略图仓库中的图片；现已从资料来源目录、刮削调度、设置界面及 About 致谢中移除。
 - 优先尝试精确文件名探测，避免不必要的 API 枚举。
@@ -600,7 +602,7 @@ Core workflow:
 5. Maintain an ES-DE-compatible `gamelist.xml`.
 6. Apply local RomNameCN data or translate game descriptions using Gemini or Baidu translation services.
 
-**v1.4.0 has been officially released.** It completes the Miximage compositor, settings, selected-game batch generation, and opt-in post-scrape generation. The user completed real ES-DE verification and reported no issues. Miximages are stored only under provider-isolated `GameData/<platform>/<provider>/miximages/`; automatic export or copying to ES-DE `downloaded_media` is not supported. The Windows x64 self-contained ZIP, SHA-256 checksum, and Sigstore keyless signing bundle are published. The v1.5.0 scope is defined: ScreenScraper becomes the main metadata source, with explicit selective integration of media and descriptions from other providers. The first phase is auditing media types and defining the main workspace layout. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md) and [roadmap](ROADMAP.md). Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
+**v1.4.0 has been released; v1.5.0 implementation is complete and merged into main, and release preparation is underway.** v1.4.0 introduced Miximage generation, which the user verified in ES-DE; Miximages are stored under the main workspace at `GameData/<platform>/miximages/` and are not automatically exported to ES-DE `downloaded_media`. v1.5.0 establishes ScreenScraper as the main metadata source, uses `GameData/<platform>/` and `Extras/<Provider>/` workspaces, and adds explicit media/metadata/description integration, per-game fuzzy search for unknown-platform roots, unified bracket-content removal, MAME title resolution for arcade SteamGridDB searches, and concise logs. PRs #265–#279 are merged. Windows Build #2237 (889 tests) and main Build #2238 passed. No v1.5.0 tag or GitHub Release has been created. Live SteamGridDB arcade searches still need a pre-release smoke test. v1.5.0 does not migrate the v1.4.0-and-earlier media layout. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md), [project status](PROJECT_STATUS.md), and [roadmap](ROADMAP.md). Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
 
 - [Repository](https://github.com/chaosxplay/GameMetadataManager)
 - [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
@@ -700,10 +702,12 @@ These are independent features:
 - The logo is centered at the top.
 - “About Game Metadata Manager” and “Acknowledgements” are separate side-by-side sections.
 - Avoid vertical scrolling caused only by excess blank space when the content fits.
-- Show the current assembly version (v1.4.0), author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
+- Show the current assembly version (v1.5.0), author chaosxplay, provider acknowledgements, and Skyscraper by Gemba.
 - The application title and version must follow the selected UI language.
 
 ## 4. Providers and integration status
+
+The current provider order is ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, and GOG, followed by disabled/unverified IGDB and MobyGames and unavailable HFSDB. GitHub Raw and GameTDB have been removed. TheGamesDB and GameTDB are different services; TheGamesDB remains supported and requires the user's API key.
 
 The following providers are currently verified and enabled:
 
@@ -830,7 +834,7 @@ GMM retains both:
 - Shared: title normalization, candidate generation, candidate comparison, fuzzy scoring, and confidence/margin checks.
 - Provider-specific: API requests, platform IDs, hash lookup, autocomplete, filename probes, media categories, and resource indexes.
 
-PR #58 explicitly completed the shared scoring path for SteamGridDB and GitHub Raw:
+PR #58 historically completed the shared scoring path for SteamGridDB and GitHub Raw; GitHub Raw has since been removed from the current provider catalogue:
 
 - SteamGridDB: exact normalized titles first; otherwise rank candidates with GameNameMatcher.
 - GitHub Raw: exact filename probes first; otherwise enumerate actual repository filenames and score them, selecting only when confidence and lead thresholds are met.
