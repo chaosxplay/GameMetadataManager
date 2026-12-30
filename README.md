@@ -66,9 +66,9 @@ GMM is a free, open-source, portable Windows x64 application for scanning ROM co
 
 **Current release: v1.5.0**
 
-### Main sections
+### Main pages
 
-The application has six sections:
+The application has six pages:
 
 1. **Scrape** — Select a ROM directory, platform, and metadata provider; run single-game or batch scraping, or use Fuzzy Search when manual matching is needed.
 2. **Edit** — Review and edit game metadata for the selected provider and save its game list.
