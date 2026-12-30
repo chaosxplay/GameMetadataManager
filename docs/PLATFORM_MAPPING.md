@@ -426,9 +426,6 @@
 
 - 仅对代码明确支持的 Nintendo 平台开放：`nds`、`3ds`、`wii`、`gc`。
 
-### GitHub Raw
-- 可用性依据 GMM 当前映射的 Libretro thumbnail repositories 检查；不能仅因某个平台存在于 ES-DE 清单，就推断一定有对应仓库。
-
 ### SteamGridDB、Steam、GOG
 - 采用标题检索策略，不向这些标题型资料源传入臆造的平台数字 ID。
 - Steam/GOG 的平台适用范围仍按代码中的 PC 平台限制处理。
