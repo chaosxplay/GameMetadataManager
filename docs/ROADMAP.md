@@ -49,7 +49,7 @@ GMM v1.4.0 的核心目标是实现**混合图像（Miximages）功能**，现�
 
 ScreenScraper、LaunchBox、ArcadeDB、SteamGridDB、TheGamesDB、Steam、GOG、IGDB（未验证/禁用）、MobyGames（未验证/禁用）、HFSDB（不可用）。
 
-GitHub Raw 和 GameTDB 已从当前版本移除。**TheGamesDB 是与 GameTDB 不同的资料来源，仍然保留**，继续使用用户自己的 API Key。
+GitHub Raw 和 GameTDB 已从当前版本移除。**TheGamesDB 是与 GameTDB 不同的资料来源，仍然保留**，继续使用用户自己的 API Key。TheGamesDB 月度额度较紧；维护者检查的账号页面显示每月 1,000 次请求，实际额度以用户自己的账号为准。
 
 ### 兼容性与升级边界
 
@@ -230,7 +230,7 @@ Use ScreenScraper as the main metadata source for each platform. Other enabled p
 
 ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, GOG, IGDB (unverified/disabled), MobyGames (unverified/disabled), and HFSDB (unavailable).
 
-GitHub Raw and GameTDB have been removed. **TheGamesDB is a different provider from GameTDB and remains supported**, requiring the user's own API key.
+GitHub Raw and GameTDB have been removed. **TheGamesDB is a different provider from GameTDB and remains supported**, requiring the user's own API key. Its monthly quota is restrictive; the account checked by the maintainer showed 1,000 requests per month, while actual limits depend on the user's account.
 
 ### Compatibility and upgrade boundaries
 
