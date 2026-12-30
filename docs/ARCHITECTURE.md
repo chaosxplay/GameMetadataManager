@@ -1,8 +1,8 @@
 # GMM 软件架构 / GMM Architecture
 
 **项目 / Project：** Game Metadata Manager (GMM)  
-**当前基线 / Current baseline：** v1.3.0 发布后的当前实现状态（main）  
-**源码核对日期 / Source reconciliation date：** 2026-12-24
+**当前基线 / Current baseline：** v1.5.0 发行准备中的 main 实现状态  
+**源码核对日期 / Source reconciliation date：** 2026-12-30
 
 本文档描述当前 main 分支中已经实现的软件结构与行为，不是未来路线图。下文先提供完整的简体中文说明，再附英文版本；两种语言描述同一实现基线。若代码发生变化，应以当前源码为准并同步更新本文档。
 
@@ -124,48 +124,72 @@ IgdbClient 和 MobyGamesClient 虽然存在，但在资料来源目录中处于�
 | GameData/ | 按平台及资料来源隔离的 gamelist 和媒体 |
 | RomNameCN/ | 本地平台 ROM 中文名称 CSV 数据 |
 
-### 3.2 各资料来源独立工作区
+### 3.2 主资料与其他来源工作区
 
-**每个资料来源都在平台目录下使用自己的独立目录，ScreenScraper 也不例外。** 当前实现不会把 ScreenScraper 数据放在平台目录根部。
+ScreenScraper 是主资料来源，其 `gamelist.xml` 和标准媒体目录直接位于平台目录根部。ScreenScraper 专属扩展媒体及其他来源数据位于 `Extras/<Provider>/`。
 
 例如：
 
 ```text
 GameData/
 └── gba/
-    ├── ScreenScraper/
-    │   ├── gamelist.xml
-    │   ├── covers/、screenshots/、titlescreens/、wheels/
-    │   ├── marquees/、fanart/、bezels/、videos/、manuals/
-    ├── TheGamesDB/
-    │   ├── gamelist.xml
-    │   └── 媒体目录
-    ├── LaunchBox/
-    │   ├── gamelist.xml
-    │   └── 媒体目录
-        ├── gamelist.xml
-        └── 媒体目录
+    ├── gamelist.xml                    # ScreenScraper 主列表
+    ├── covers/
+    ├── 3dboxes/
+    ├── screenshots/
+    ├── titlescreens/
+    ├── fanart/
+    ├── marquees/
+    ├── videos/
+    ├── manuals/
+    ├── physicalmedia/
+    ├── miximages/                      # 只使用主媒体生成
+    └── Extras/
+        ├── ScreenScraper/
+        │   ├── steamgrid/
+        │   ├── wheel-carbon/
+        │   ├── wheel-steel/
+        │   ├── bezel/
+        │   └── support-texture/
+        ├── LaunchBox/
+        │   ├── gamelist.xml
+        │   └── images/、3dboxes/、screenshots/、logos/、fanart/ 等
+        ├── ArcadeDB/
+        │   ├── gamelist.xml
+        │   └── images/、screenshots/、decals/、marquees/、videos/ 等
+        ├── SteamGridDB/
+        │   ├── gamelist.xml
+        │   └── grids/、heroes/、logos/、icons/
+        ├── TheGamesDB/
+        │   ├── gamelist.xml
+        │   └── images/、screenshots/、titlescreens/、fanart/、logos/ 等
+        ├── Steam/
+        │   ├── gamelist.xml
+        │   └── images/、screenshots/、fanart/
+        └── GOG/
+            ├── gamelist.xml
+            └── images/、screenshots/、fanart/
 ```
 
-AppPaths 提供以下路径方法：
+`AppPaths` 提供以下路径方法：
 
-- `GetPlatformDirectory(platformId)`：GameData 下的平台目录。
-- `GetSourceDirectory(platformId, sourceName)`：平台目录下的资料来源目录。
-- `GetGamelistPath(platformId, sourceName)`：该资料来源目录中的 gamelist.xml。
-- `GetMediaDirectory(platformId, sourceName, mediaKey)`：该资料来源目录中的媒体类别目录。
+- `GetPlatformDirectory(platformId)`：GameData 下的平台或 ROM 根目录工作区。
+- `GetSourceDirectory(platformId, sourceName)`：ScreenScraper 返回平台根目录；其他来源返回 `Extras/<Provider>/`。
+- `GetGamelistPath(platformId, sourceName)`：主 `gamelist.xml` 或对应来源的独立 gamelist。
+- `GetMediaDirectory(platformId, sourceName, mediaKey)`：根据 `SourceProviderCatalog` 中的来源类别目录映射计算媒体目录。
 
-GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers、screenshot 对应 screenshots、video 对应 videos、manual 对应 manuals，各种 bezel 类别对应 bezels。
+ScreenScraper 的标准媒体直接写入平台根目录；ScreenScraper 扩展媒体写入 `Extras/ScreenScraper/`；其他来源媒体写入 `Extras/<Provider>/`。媒体目录名称和主媒体语义映射是两个独立概念，融合时必须使用明确的 `MainMediaKey`，不得通过目录名称猜测目标类别。
 
-运行时隔离流程如下：
+运行时来源隔离流程如下：
 
-1. 切换资料来源时，准备目标资料来源的工作区。
-2. 将内存中的游戏对象重置为 ROM 原始名称，并清空该资料来源的元数据与媒体字段。
-3. 若目标资料来源已有自己的 gamelist，则导入该文件。
-4. 若不存在，则保持该工作区没有资料来源元数据，并清除当前文件指示。
-5. 媒体文件只在当前资料来源目录中检查；其他资料来源的文件不会被视为当前来源已有媒体。
-6. 工作区仍代表该平台扫描到的完整 ROM 列表，即使本次只选择部分游戏进行刮削。
+1. 切换资料来源时，准备目标来源的独立工作区。
+2. 将内存中的游戏对象重置为 ROM 原始名称，并清空该来源拥有的元数据与媒体字段。
+3. 若目标来源已有自己的 gamelist，则导入该文件；ScreenScraper 使用平台根目录的主列表。
+4. 若目标来源列表不存在，则保持该来源没有资料元数据，并清除当前文件指示。
+5. 媒体发现只检查当前来源对应的目录映射，不把其他来源的文件视为当前来源媒体。
+6. 工作区仍代表 ROM 扫描范围内的完整游戏列表，即使本次只选择部分游戏进行刮削。
 
-**不要在不同资料来源之间自动复制或同步元数据、媒体、翻译内容或 gamelist。**
+**不同来源之间不会自动复制或同步 metadata、media、translation 或 gamelist。** 只有用户显式执行“更新到主媒体”“更新到主资料”或“更新到主列表”时才融合数据。Miximage 只读取平台根目录的主媒体并输出到 `miximages/`。
 
 ## 4. 领域模型与 ROM 扫描
 
@@ -208,17 +232,20 @@ GetMediaSubdirectory 会规范化类别名称，例如 image/cover 对应 covers
 
 `SourceProviderCatalog.All` 是完整资料来源目录；`SourceProviderCatalog.Available` 筛选可供用户选择的来源。
 
-| 资料来源 | v1.3.0 状态 | 凭据/范围 |
-| ScreenScraper | 启用 | 官方构建包含 GMM 应用开发者凭据；个人会员账号可选 |
+| 资料来源 | 当前状态 | 凭据/范围 |
+|---|---|---|
+| ScreenScraper | 启用 | 官方构建包含 GMM 应用开发者凭据；个人会员账号可选；主资料来源 |
 | LaunchBox | 启用 | 无需用户 API Key；使用本地数据库索引 |
 | ArcadeDB | 启用 | 无需用户 API Key；适用于兼容的 MAME 街机 ROM 集名称 |
 | SteamGridDB | 启用 | 用户 API Key |
-| TheGamesDB | 启用 | 用户 API Key |
+| TheGamesDB | 启用 | 用户 API Key；与已移除的 GameTDB 是不同服务 |
 | Steam | 启用 | Steam 商店公开查询 |
 | GOG | 启用 | GOG 商店公开查询 |
 | IGDB | 停用/未验证 | 客户端代码存在，界面不可用 |
 | MobyGames | 停用/未验证 | 客户端代码存在，界面不可用 |
-| HFSDB | 未集成 | 只有目录项目，没有活动客户端 |
+| HFSDB | 不可用 | 目录项目存在，没有活动客户端 |
+
+GitHub Raw 和 GameTDB 已从当前版本移除。
 
 资料来源下拉框还会依平台支持情况筛选：
 
@@ -461,7 +488,7 @@ GMM 提供 Google Gemini、百度通用文本翻译和百度大模型文本翻�
 8. 从 GitHub Actions Secrets 注入 ScreenScraper 应用开发者凭据至程序集元数据。
 9. 移除 PDB 文件及未使用的卫星语言目录。
 10. 使用 Windows .NET Framework C# 编译器单独编译启动器，并嵌入启动图片及本地化资源。
-11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；当前未配置此类证书；v1.3.0 使用 Sigstore 无密钥签名。
+11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；当前未配置此类证书；最新稳定版 v1.4.0 使用 Sigstore 无密钥签名。
 12. 建立软件包目录结构并复制 RomNameCN CSV 数据集。
 13. 生成逐文件 SHA-256 清单、建立 ZIP，并验证清单条目、ZIP 内容、必需文件及 CSV 存在性。
 14. 对标签发行版或带发行标签的手动工作流程，安装 Cosign，使用 Sigstore 无密钥签名并验证 ZIP。
@@ -469,7 +496,7 @@ GMM 提供 Google Gemini、百度通用文本翻译和百度大模型文本翻�
 
 ### 14.2 发行资产与信任模型
 
-v1.3.0 官方发行资产：
+v1.4.0 官方发行资产：
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256
@@ -526,7 +553,7 @@ Sigstore 无密钥签名使用 GitHub Actions OIDC、Fulcio 与 Rekor，可验�
 ## English Version
 
 **Project:** Game Metadata Manager (GMM)  
-**Current baseline:** v1.3.0  
+**Current baseline:** v1.5.0 release-preparation main implementation  
 **Source reconciliation date:** 2026-12-19
 
 This document describes the implementation on the current main branch. It is an implementation reference, not a roadmap.
@@ -641,53 +668,72 @@ The package root is the directory containing GMM.exe. Although the main executab
 | GameData/ | Platform- and provider-specific gamelists and media |
 | RomNameCN/ | Local platform ROM-name CSV datasets |
 
-### 3.2 Provider-isolated workspace
+### 3.2 Main metadata and provider workspaces
 
-**Every provider uses its own directory under the platform directory. This includes ScreenScraper.** The current implementation does not store ScreenScraper at the platform root.
+ScreenScraper is the main metadata provider. Its `gamelist.xml` and standard media folders live directly under the platform directory. ScreenScraper-specific extra media and all other provider data live under `Extras/<Provider>/`.
 
 Example:
 
-    GameData/
-    └── gba/
+```text
+GameData/
+└── gba/
+    ├── gamelist.xml                    # ScreenScraper main list
+    ├── covers/
+    ├── 3dboxes/
+    ├── screenshots/
+    ├── titlescreens/
+    ├── fanart/
+    ├── marquees/
+    ├── videos/
+    ├── manuals/
+    ├── physicalmedia/
+    ├── miximages/                      # generated from main media only
+    └── Extras/
         ├── ScreenScraper/
-        │   ├── gamelist.xml
-        │   ├── covers/
-        │   ├── screenshots/
-        │   ├── titlescreens/
-        │   ├── wheels/
-        │   ├── marquees/
-        │   ├── fanart/
-        │   ├── bezels/
-        │   ├── videos/
-        │   └── manuals/
-        ├── TheGamesDB/
-        │   ├── gamelist.xml
-        │   └── media folders
+        │   ├── steamgrid/
+        │   ├── wheel-carbon/
+        │   ├── wheel-steel/
+        │   ├── bezel/
+        │   └── support-texture/
         ├── LaunchBox/
         │   ├── gamelist.xml
-        │   └── media folders
+        │   └── provider media folders
+        ├── ArcadeDB/
+        │   ├── gamelist.xml
+        │   └── provider media folders
+        ├── SteamGridDB/
+        │   ├── gamelist.xml
+        │   └── grids/、heroes/、logos/、icons/
+        ├── TheGamesDB/
+        │   ├── gamelist.xml
+        │   └── provider media folders
+        ├── Steam/
+        │   ├── gamelist.xml
+        │   └── images/、screenshots/、fanart/
+        └── GOG/
             ├── gamelist.xml
-            └── media folders
+            └── images/、screenshots/、fanart/
+```
 
 AppPaths provides these path helpers:
 
-- GetPlatformDirectory(platformId): GameData plus platform ID.
-- GetSourceDirectory(platformId, sourceName): platform directory plus provider name.
-- GetGamelistPath(platformId, sourceName): provider directory plus gamelist.xml.
-- GetMediaDirectory(platformId, sourceName, mediaKey): provider-local media category directory.
+- `GetPlatformDirectory(platformId)`: platform or ROM-root workspace under GameData.
+- `GetSourceDirectory(platformId, sourceName)`: returns the platform root for ScreenScraper and `Extras/<Provider>/` for other providers.
+- `GetGamelistPath(platformId, sourceName)`: main gamelist or the selected provider's independent gamelist.
+- `GetMediaDirectory(platformId, sourceName, mediaKey)`: resolves media folders using the provider category mapping in `SourceProviderCatalog`.
 
-GetMediaSubdirectory normalizes category names. Examples: image/cover to covers, screenshot to screenshots, video to videos, manual to manuals, and bezel variants to bezels.
+Standard ScreenScraper media is stored at the platform root; ScreenScraper-specific extra media is stored under `Extras/ScreenScraper/`; other providers' media is stored under `Extras/<Provider>/`. Folder names and semantic main-media mappings are separate concepts. Integration must use the explicit `MainMediaKey`; it must not infer the target category from folder names.
 
 Provider isolation is enforced at runtime:
 
-1. Switching provider prepares the target provider workspace.
-2. In-memory game objects are reset to ROM-derived names and empty provider metadata/media fields.
-3. The target provider's own gamelist is imported when present.
-4. If no target gamelist exists, the workspace has no provider metadata and the current-file indicator is cleared.
-5. Media reuse checks only the active provider's media directory. A path from another provider is not considered an existing file for this provider.
-6. The workspace represents the full scanned platform ROM list, even when the current scrape selects only a subset.
+1. Switching providers prepares the target provider's workspace.
+2. In-memory game objects are reset to ROM-derived names and empty provider-owned metadata/media fields.
+3. The target provider's gamelist is imported when present; ScreenScraper uses the platform-root main list.
+4. If a provider-specific gamelist does not exist, the provider workspace has no metadata and the current-file indicator is cleared.
+5. Media discovery checks only the active provider's mapped directories.
+6. A workspace represents the full ROM scan scope, even when the current scrape selects only a subset.
 
-Do not automatically copy or synchronize metadata, media, translations, or gamelists between providers.
+**Metadata, media, translations, and gamelists are never copied or synchronized between providers automatically.** Only explicit Update to Main Media, Update to Main Metadata, and Update to Main List actions integrate selected data. Miximages read only platform-root main media and are written to `miximages/`.
 
 ## 4. Domain model and ROM scanning
 
@@ -728,17 +774,20 @@ Platform aliases used for directory recognition and provider lookup are separate
 
 SourceProviderCatalog.All is the authoritative provider list; SourceProviderCatalog.Available filters to selectable providers.
 
-| Provider | v1.3.0 status | Credentials / scope |
-| ScreenScraper | Enabled | GMM application developer credentials in official builds; personal member account optional |
+| Provider | Current status | Credentials / scope |
+|---|---|---|
+| ScreenScraper | Enabled | GMM application developer credentials in official builds; personal member account optional; main metadata source |
 | LaunchBox | Enabled | No user API key; local database index |
 | ArcadeDB | Enabled | No user API key; compatible MAME arcade ROM-set names |
 | SteamGridDB | Enabled | User API key |
-| TheGamesDB | Enabled | User API key |
+| TheGamesDB | Enabled | User API key; distinct from the removed GameTDB service |
 | Steam | Enabled | Public Steam store lookup |
 | GOG | Enabled | Public GOG store lookup |
 | IGDB | Disabled / unverified | Client code exists; unavailable in UI |
 | MobyGames | Disabled / unverified | Client code exists; unavailable in UI |
-| HFSDB | Not integrated | Catalogue entry only; no active client |
+| HFSDB | Unavailable | Catalogue entry only; no active client |
+
+GitHub Raw and GameTDB have been removed from the current version.
 
 The provider dropdown is filtered by platform support:
 
@@ -977,7 +1026,7 @@ The official workflow is .github/workflows/windows-build.yml.
 8. Inject ScreenScraper application developer credentials into assembly metadata from GitHub Actions Secrets.
 9. Remove PDB files and unused satellite language folders.
 10. Compile the separate launcher with the Windows .NET Framework C# compiler, embedding splash and localization resources.
-11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No trusted Authenticode certificate is currently configured. The v1.3.0 release archive uses Sigstore keyless signing.
+11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No trusted Authenticode certificate is currently configured. The latest stable v1.4.0 release archive uses Sigstore keyless signing.
 12. Create the package layout and copy RomNameCN CSV datasets.
 13. Generate the per-file SHA-256 manifest, create the ZIP, and validate manifest entries, ZIP entries, required files and CSV presence.
 14. For tag releases or a manual dispatch with a release tag, install Cosign, sign and verify the ZIP using Sigstore keyless signing.
@@ -985,7 +1034,7 @@ The official workflow is .github/workflows/windows-build.yml.
 
 ### 14.2 Release assets and trust model
 
-Official v1.3.0 release assets:
+Latest stable v1.4.0 release assets:
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256
@@ -1025,16 +1074,17 @@ See PRIVACY.md.
 
 An unresolved ROM root may contain games from several platforms. The directory-level platform and each game's platform are separate pieces of state and must not be conflated.
 
-- The directory-level platform comes only from a recognized ROM-root name, an explicit user selection, or a persisted manual selection for that root. A per-ROM extension or ZIP-content guess must not promote the entire root to one platform.
-- When the root remains unknown, all providers use one shared storage namespace derived from the lowercase ROM-root folder name: `GameData/<rom-root>/<provider>/`. A per-game platform selected during fuzzy search is used for provider lookup and metadata classification; it must not replace the shared storage folder.
-- Gamelist import/save and media operations must retain the complete ROM-relative path. Same-named ROMs in different subdirectories must remain distinct. Provider isolation remains mandatory.
+- The directory-level platform comes only from a recognized ROM-root name or an explicit/persisted manual selection. A per-ROM extension or ZIP-content guess must not promote the entire root to one platform.
+- When the root remains unknown, the storage folder is the lowercase original ROM-root folder name, for example `NextGen` becomes `GameData/nextgen/`. ScreenScraper uses that folder as the main workspace; other providers use its `Extras/<Provider>/` subdirectories. A per-game platform selected during fuzzy search is used for provider lookup and metadata classification; it never changes this storage folder.
+- Gamelist import/save and media operations retain the complete ROM-relative path. Same-named ROMs in different subdirectories remain distinct. Provider isolation remains mandatory.
+- Unknown-platform roots without a manual platform selection do not run normal automatic scraping. Selected games are routed to per-game fuzzy search. Selecting a platform is required before Search is enabled.
 - Translation-page platform selection is independent state. It must not mutate the scraping-page directory platform or overwrite individual games' platform IDs.
 
 ### Media discovery in an unknown workspace
 
-`MediaDiscoveryService` resolves both the game's platform ID and its storage folder. An empty platform ID is not, by itself, a reason to stop disk discovery: if the shared storage folder is known, the service still scans that provider's media directories and filters candidates using the ROM-relative directory. This preserves media discovery for games in mixed roots while preventing a same-basename asset from another ROM subdirectory from being displayed. Only when neither a platform ID nor a storage folder can be resolved does discovery fall back to media paths already recorded in the provider gamelist.
+`MediaDiscoveryService` resolves both the game's platform ID and its storage folder. An empty platform ID is not, by itself, a reason to stop disk discovery: if the shared storage folder is known, the service still scans the active provider's mapped media directories and filters candidates using the ROM-relative directory. This preserves media discovery for games in mixed roots while preventing a same-basename asset from another ROM subdirectory from being displayed. Only when neither a platform ID nor a storage folder can be resolved does discovery fall back to media paths already recorded in the provider gamelist.
 
-This behavior is covered by `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId`. PR #275 contains the implementation and test; until that PR is merged, this section describes the validated PR branch rather than the current `main` baseline.
+This behavior is covered by `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId` and is merged into `main` in PR #275.
 
 ## 18. Key source references
 

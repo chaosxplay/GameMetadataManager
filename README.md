@@ -11,8 +11,9 @@
 GMM 将 ROM 扫描、资料刮削、媒体管理、列表编辑和简介翻译整合在一个桌面应用中，同时为不同资料来源维护相互独立的数据，方便用户按自己的前端和收藏目录组织游戏资料。
 
 - **当前稳定版本：** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)
+- **v1.5.0 发行准备：** [双语发行说明草稿](docs/releases/v1.5.0.md)（尚未正式发布）
 - **下载：** [Windows x64 便携版](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.4.0/GameMetadataManager-win-x64.zip) · [全部版本与发行说明](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **文档：** [项目状态](docs/PROJECT_STATUS.md) · [开发指南](docs/DEVELOPMENT.md) · [开发路线图（v1.4.0 Miximages / 2.0 多前端支持）](docs/ROADMAP.md) · [Miximages 生成器](docs/MIXIMAGE_GENERATOR.md) · [自动化测试指南](docs/TESTING.md) · [软件架构](docs/ARCHITECTURE.md) · [前端 Gamelist 与媒体兼容方案](docs/FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) · [平台映射](docs/PLATFORM_MAPPING.md) · [隐私政策](docs/PRIVACY.md) · [代码签名政策](docs/CODE_SIGNING_POLICY.md)
+- **文档：** [项目状态](docs/PROJECT_STATUS.md) · [v1.5.0 主资料与媒体目录设计](docs/V1.5.0_MAIN_METADATA_DESIGN.md) · [开发指南](docs/DEVELOPMENT.md) · [开发路线图（v1.5.0 / 2.0 多前端支持）](docs/ROADMAP.md) · [Miximages 生成器](docs/MIXIMAGE_GENERATOR.md) · [自动化测试指南](docs/TESTING.md) · [软件架构](docs/ARCHITECTURE.md) · [前端 Gamelist 与媒体兼容方案](docs/FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) · [平台映射](docs/PLATFORM_MAPPING.md) · [隐私政策](docs/PRIVACY.md) · [代码签名政策](docs/CODE_SIGNING_POLICY.md)
 - **运行平台：** Windows x64
 - **技术栈：** C#、.NET 8、Windows Forms、WebView2
 - **许可证：** [GNU GPL-3.0](LICENSE)
@@ -25,7 +26,7 @@ GMM 将 ROM 扫描、资料刮削、媒体管理、列表编辑和简介翻译�
 - 递归扫描指定 ROM 目录，识别平台并支持手动选择。
 - 支持单个游戏、所选游戏和整个目录的批量处理。
 - 平台目录整合 ES-DE 与 ScreenScraper 系统信息，并按街机、任天堂、世嘉、索尼、微软、其他游戏主机、电脑及计算平台、其他及新兴平台分类。
-- 支持 ZIP ROM 容器；可根据压缩包内 ROM 文件扩展名辅助识别平台，不会为了识别而将 ROM 解压到原目录。
+- 支持 ZIP ROM 容器，不会为了扫描或识别而将 ROM 解压到原目录。单个 ROM 的容器信息不能用于推断整个未识别 ROM 目录的平台。
 - 保留 ROM 的相对目录结构，能够区分根目录及不同子目录中同名的 ROM 文件。
 - 街机 ROM 可结合内置 MAME machine name index 进行短名称和机器名称回退匹配。
 
@@ -35,30 +36,30 @@ GMM 集成多个游戏资料和媒体来源。用户可以选择资料来源、�
 
 | 资料来源 | 用户凭据 | 主要用途 |
 |---|---|---|
-| ScreenScraper | 可使用 GMM 应用凭据；个人账号可选 | ROM 哈希及名称匹配、游戏资料和多种媒体 |
-| TheGamesDB | API Key | 游戏资料及其支持的图片类别 |
+| ScreenScraper | 可使用 GMM 应用凭据；个人账号可选 | ROM 哈希及名称匹配、游戏资料和多种媒体；主资料来源 |
 | LaunchBox | 无需用户 API Key | LaunchBox 游戏数据库资料及媒体 |
 | ArcadeDB | 无需 API Key | 兼容的 MAME 街机 ROM-set 短名称 |
-| GitHub Raw | 无需 API Key | Libretro Thumbnails 图片资源 |
 | SteamGridDB | API Key | Grid、Hero、Logo、Icon 等图片类别 |
+| TheGamesDB | API Key（每月额度有限） | 游戏资料及其支持的图片类别 |
 | Steam | 无需用户 API Key | Steam 商店游戏资料及支持的图片 |
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 
-各资料来源的 API、平台覆盖、资料字段、媒体类别和请求限制不同；具体可用内容以服务商接口及账号权限为准。IGDB、MobyGames 当前未验证并保持禁用，HFSDB 尚未接入，不列为可用资料来源。
+各资料来源的 API、平台覆盖、资料字段、媒体类别和请求限制不同；具体可用内容以服务商接口及账号权限为准。GameTDB 已从当前版本移除；TheGamesDB 是不同的服务，仍保留。IGDB、MobyGames 当前未验证并保持禁用，HFSDB 不可用。GitHub Raw 已从当前版本移除。
 
 ### 统一游戏名称匹配
 
 - 统一处理游戏名称规范化、平台别名、地区/语言标记、候选标题和模糊评分，减少不同资料来源之间的匹配差异。
 - 保留各资料来源原生的哈希、平台 ID、游戏 ID、精确文件名等查询方式。
-- 保护续作编号和有意义的副标题，降低相似标题之间的误匹配。
+- 正常刮削和模糊搜索统一删除 ROM 文件名/搜索标题中的圆括号 `(...)`、方括号 `[...]` 及其内部全部内容，不保留括号内容作为备用查询词。
 - 正常刮削只自动采用唯一的规范化精确匹配；没有候选、只有模糊候选或存在多个可能结果时跳过，不暂停批量流程等待人工选择。
-- 提供独立的**模糊搜索**功能。用户可选中单个游戏，编辑搜索词并重新查询，检查候选资料和图片预览，确认后再应用匹配结果。
-- 街机名称匹配可使用随程序内置的 MAME machine name index 作为回退依据。
+- 提供独立的**模糊搜索**功能。用户可选中单个游戏，编辑搜索词并重新查询，检查候选资料和图片预览，确认后再应用匹配结果。未知平台目录中的游戏逐个进入模糊搜索；选择的平台只用于查询和游戏归属，不改变 GameData 存储位置。
+- 街机名称匹配可使用随程序内置的 MAME machine name index；SteamGridDB 街机搜索会将 MAME ROM-set 短名称转换为规范游戏标题，clone 优先使用 parent 标题。
 
 ### 来源独立的数据与媒体管理
 
-- 每个资料来源分别保存游戏资料、媒体文件、简介翻译和 `gamelist.xml`。
-- 切换资料来源不会自动复制其他来源的资料或翻译，也不会让不同来源的媒体相互覆盖。
+- ScreenScraper 是主资料来源：主 `gamelist.xml` 和标准媒体目录位于 `GameData/<platform>/` 根目录。
+- ScreenScraper 专属扩展媒体和其他来源的数据位于 `GameData/<platform>/Extras/<Provider>/`。
+- 不同来源分别保存资料、媒体、简介翻译和 gamelist；不会自动互相复制，只有用户明确执行融合操作才更新主资料。
 - 媒体按 ROM 文件名及相对目录组织；来源实际提供的类别可能包括封面、截图、标题画面、Logo、Marquee、Fanart、视频和游戏手册。
 - 图片支持打开原图；媒体路径与 ROM 子目录保持对应。
 - 视频使用 WebView2 播放兼容的 H.264/AVC1 视频。
@@ -110,7 +111,7 @@ GMM 通过 GitHub Releases 提供 Windows x64 self-contained 便携式 ZIP，无
 2. 解压到合适的目录。
 3. 运行解压目录根目录中的 `GMM.exe`。
 
-升级前建议备份旧版本的 `conf`、`GameData` 和个人自定义文件；请勿在程序运行时覆盖应用目录。GMM 不使用传统安装程序，卸载时退出程序并删除解压目录即可；如需保留游戏资料，请先备份或另行保存 `GameData`。
+升级前建议备份旧版本的 `conf`、`GameData` 和个人自定义文件；请勿在程序运行时覆盖应用目录。**v1.5.0 不提供 v1.4.0 及更早版本媒体目录结构的自动兼容或迁移**，旧版 `GameData` 请另行备份保存。GMM 不使用传统安装程序，卸载时退出程序并删除解压目录即可；如需保留游戏资料，请先备份或另行保存 `GameData`。
 
 典型目录结构：
 
@@ -172,8 +173,9 @@ GMM 使用 **GNU General Public License v3.0（GPL-3.0）** 发布，详见 [LIC
 GMM brings ROM scanning, metadata scraping, media management, list editing, and description translation into one desktop application. Data from each metadata provider is kept in a separate workspace, allowing users to organize game information independently for their collections and frontend setup.
 
 - **Latest stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)
+- **v1.5.0 release preparation:** [Bilingual release notes draft](docs/releases/v1.5.0.md) (not yet released)
 - **Download:** [Portable Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.4.0/GameMetadataManager-win-x64.zip) · [All releases and release notes](https://github.com/chaosxplay/GameMetadataManager/releases)
-- **Documentation:** [Project Status](docs/PROJECT_STATUS.md) · [Development Guide](docs/DEVELOPMENT.md) · [Development Roadmap (v1.4.0 Miximages / 2.0 Multi-Frontend Support)](docs/ROADMAP.md) · [Miximage Generator](docs/MIXIMAGE_GENERATOR.md) · [Automated Testing Guide](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Frontend Gamelist and Media Compatibility](docs/FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md) · [Privacy Policy](docs/PRIVACY.md) · [Code Signing Policy](docs/CODE_SIGNING_POLICY.md)
+- **Documentation:** [Project Status](docs/PROJECT_STATUS.md) · [v1.5.0 Main Metadata and Media Layout](docs/V1.5.0_MAIN_METADATA_DESIGN.md) · [Development Guide](docs/DEVELOPMENT.md) · [Development Roadmap (v1.5.0 / 2.0 Multi-Frontend Support)](docs/ROADMAP.md) · [Miximage Generator](docs/MIXIMAGE_GENERATOR.md) · [Automated Testing Guide](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Frontend Gamelist and Media Compatibility](docs/FRONTEND_GAMELIST_AND_MEDIA_COMPATIBILITY.md) · [Platform Mapping](docs/PLATFORM_MAPPING.md) · [Privacy Policy](docs/PRIVACY.md) · [Code Signing Policy](docs/CODE_SIGNING_POLICY.md)
 - **Platform:** Windows x64
 - **Technology:** C#, .NET 8, Windows Forms, WebView2
 - **License:** [GNU GPL-3.0](LICENSE)
@@ -186,7 +188,7 @@ GMM brings ROM scanning, metadata scraping, media management, list editing, and 
 - Recursively scan a selected ROM directory and detect or manually select its platform.
 - Process an individual game, selected games, or an entire directory.
 - Use a unified platform catalogue based on ES-DE and ScreenScraper systems, organized into eight platform families.
-- Support ZIP ROM containers. GMM can infer a platform from contained ROM extensions when unambiguous and does not extract ROMs into the source directory for detection.
+- Support ZIP ROM containers without extracting ROMs into the source directory. Individual archive contents are not used to infer the platform of an otherwise unrecognized ROM root.
 - Preserve ROM-relative directory paths and distinguish same-named ROMs stored in different folders.
 - Use the bundled MAME machine-name index as a fallback for arcade short-name matching.
 
@@ -196,25 +198,24 @@ GMM integrates multiple metadata and artwork providers. Choose a provider, selec
 
 | Provider | User credentials | Main purpose |
 |---|---|---|
-| ScreenScraper | GMM application credentials; personal account optional | ROM hash/title matching, metadata, and multiple media categories |
-| TheGamesDB | API key | Game metadata and supported artwork |
+| ScreenScraper | GMM application credentials; personal account optional | ROM hash/title matching, metadata, and multiple media categories; main metadata source |
 | LaunchBox | No user API key | LaunchBox database metadata and media |
 | ArcadeDB | No API key | Compatible MAME arcade ROM-set short names |
-| GitHub Raw | No API key | Libretro Thumbnails artwork |
 | SteamGridDB | API key | Grid, Hero, Logo, Icon, and related artwork |
+| TheGamesDB | API key (limited monthly quota) | Game metadata and supported artwork |
 | Steam | No user API key | Steam store metadata and supported artwork |
 | GOG | No user API key | GOG store metadata and supported artwork |
 
-Provider APIs differ in platform coverage, metadata fields, media categories, and request limits. Actual availability depends on each service and the user's account permissions. IGDB and MobyGames remain unverified and disabled; HFSDB is not integrated and is not listed as an available provider.
+Provider APIs differ in platform coverage, metadata fields, media categories, and request limits. Actual availability depends on each service and the user's account permissions. GameTDB has been removed; TheGamesDB is a separate service and remains supported. GitHub Raw has also been removed. IGDB and MobyGames remain unverified and disabled; HFSDB is unavailable.
 
 ### Unified Game Title Matching
 
 - Share title normalization, platform aliases, region/language tag handling, candidate-title generation, and fuzzy scoring across providers.
 - Retain provider-native lookup methods such as ROM hashes, platform IDs, game IDs, and exact filename matching.
-- Preserve meaningful subtitles and sequel numbers to reduce false matches between similar titles.
+- Normal scraping and Fuzzy Search both remove all parenthesized `(...)` and square-bracketed `[...]` content from ROM filenames and search titles; the removed text is never reused as a fallback query.
 - Normal scraping automatically accepts only a unique normalized exact-title match. No result, fuzzy-only results, and ambiguous matches are skipped without pausing a batch for user input.
-- An independent **Fuzzy Search** action lets users select one game, edit the search term, retry searches, inspect candidates and artwork previews, and confirm a match before applying it.
-- Arcade matching can fall back to the bundled MAME machine-name index.
+- An independent **Fuzzy Search** action lets users select one game, edit the search term, retry searches, inspect candidates and artwork previews, and confirm a match before applying it. Unknown-platform roots use per-game fuzzy search; the selected platform affects lookup and game classification, never the GameData storage namespace.
+- Arcade SteamGridDB lookups resolve MAME ROM-set short names to catalogue-friendly titles using the bundled index, preferring parent titles for clone sets. SteamGridDB candidate previews use Grid artwork.
 
 ### Provider-Isolated Metadata and Media
 
@@ -261,7 +262,7 @@ Provider APIs differ in platform coverage, metadata fields, media categories, an
 5. Apply local RomNameCN titles or configure an online translation provider in **Metadata Translation**.
 6. Configure API credentials, proxy settings, and other options in **Source Settings** and **Other Settings**.
 
-Each provider has its own data workspace. When switching to a provider that does not yet have a list file, the list is empty; scrape data for that provider or import its own XML file.
+ScreenScraper is the main workspace. Its gamelist and standard media live at `GameData/<platform>/`; ScreenScraper-specific extra media and other providers' gamelists/media live under `GameData/<platform>/Extras/<Provider>/`. Each provider remains isolated. When switching to a provider that does not yet have a list file, the list is empty; scrape data for that provider or import its own XML file.
 
 ## Download, Installation, and Upgrade
 
@@ -271,7 +272,7 @@ GMM is distributed through GitHub Releases as a self-contained portable Windows 
 2. Extract it to a suitable folder.
 3. Run `GMM.exe` from the root of the extracted folder.
 
-Before upgrading, back up your existing `conf`, `GameData`, and personal custom files. Do not overwrite the application directory while GMM is running. GMM has no traditional installer; to uninstall, exit the application and delete the extracted directory. Back up or move `GameData` first if you want to keep your game metadata and media.
+Before upgrading, back up your existing `conf`, `GameData`, and personal custom files. Do not overwrite the application directory while GMM is running. **v1.5.0 does not automatically read or migrate the v1.4.0-and-earlier media directory layout**; keep a separate backup of the old `GameData`. GMM has no traditional installer; to uninstall, exit the application and delete the extracted directory. Back up or move `GameData` first if you want to keep your game metadata and media.
 
 Typical package layout:
 

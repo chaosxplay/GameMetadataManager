@@ -16,7 +16,7 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 | 版本 | 核心目标 | 状态 |
 |---|---|---|
 | v1.4.0 | 当前稳定版本 | 已正式发布 |
-| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 已确认范围已实现并通过 CI；待最终回归与发行准备 |
+| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 代码已合并；发行准备中，等待实机回归后发布 |
 | **2.0** | **多游戏前端 / 系统支持** | 长期规划 |
 
 ## v1.4.0 — 混合图像（Miximages）
@@ -29,24 +29,40 @@ GMM v1.4.0 的核心目标是实现**混合图像（Miximages）功能**，现�
 
 ### 目标
 
-以 ScreenScraper 作为各游戏平台的主资料源，其他已启用资料来源作为补充来源。用户可将其他来源中有价值的媒体和简介明确融合到 ScreenScraper 主资料集，最终形成每个平台一套完整、可由 ES-DE 使用的主资料。
+以 ScreenScraper 作为各游戏平台的主资料来源。其他已启用资料来源保持独立，用户可以明确选择将有价值的媒体、基本资料或简介融合到主资料集。
 
-### 已确定范围
+### 已完成范围
 
-2. ScreenScraper 的 `gamelist.xml` 和主媒体目录位于 `GameData/<platform>/`；其他来源保留在 `GameData/<platform>/Extras/<Provider>/` 独立工作区。
-3. 资料刮削媒体展示区将 ScreenScraper 标识为“主媒体（ScreenScraper）”。
-4. 其他来源媒体卡片提供“更新到主媒体”，按媒体类型复制到主媒体目录；同名文件安全替换，不同名文件补充，原来源文件保留。
-5. 资料编辑页提供“更新到主列表”，将当前简介写入主 `gamelist.xml` 对应游戏的 `<desc>`。
-6. ROM 列表在该 ROM 未被 ScreenScraper 匹配且主列表没有对应游戏资料时，以黄色背景提示缺少主资料。
+- ScreenScraper 的 `gamelist.xml` 和标准媒体目录位于 `GameData/<platform>/` 根目录；ScreenScraper 专属扩展媒体位于 `Extras/ScreenScraper/<category>/`。
+- 其他来源的媒体和 `gamelist.xml` 位于 `GameData/<platform>/Extras/<Provider>/`，目录名称与主媒体语义映射分离。
+- 来源媒体类别到 ScreenScraper 主媒体类别的映射集中定义；下载、媒体发现、预览、融合和 Miximage 使用一致的路径规则。
+- 其他来源媒体支持“更新到主媒体”；基本资料支持“更新到主资料”；简介支持“更新到主列表”。操作按 ROM 完整路径匹配，保留来源文件并保护主列表。
+- ROM 列表在主列表没有对应游戏资料时提示主资料缺失。
+- Miximage 只使用 ScreenScraper 主目录素材并输出到 `GameData/<platform>/miximages/`。
+- 未知平台目录在未手动选择平台时不执行正常自动刮削；多选游戏后逐个进入模糊搜索。选择的平台只用于查询和游戏归属，不改变未知 ROM 根目录的小写 GameData 存储目录。
+- 模糊搜索默认使用当前识别的平台；未知目录不预选平台。选择平台后才允许搜索，切换资料来源不改变已选 GMM 平台。SteamGridDB 候选预览使用 Grid 图片。
+- 正常刮削和模糊搜索统一移除 ROM 文件名/搜索标题中的圆括号、方括号及括号内全部内容。
+- 街机 SteamGridDB 查询使用内置 MAME 索引将 ROM-set 短名称转换为规范标题；clone 优先使用 parent 标题。
+- 模糊搜索日志不再显示“成功/未找到/失败”冗余汇总；正常批量刮削统计保持不变。
 
-### 实施约束
+### 当前资料来源顺序
 
+ScreenScraper、LaunchBox、ArcadeDB、SteamGridDB、TheGamesDB、Steam、GOG、IGDB（未验证/禁用）、MobyGames（未验证/禁用）、HFSDB（不可用）。
+
+GitHub Raw 和 GameTDB 已从当前版本移除。**TheGamesDB 是与 GameTDB 不同的资料来源，仍然保留**，继续使用用户自己的 API Key。TheGamesDB 月度额度较紧；维护者检查的账号页面显示每月 1,000 次请求，实际额度以用户自己的账号为准。
+
+### 兼容性与升级边界
+
+- **不考虑 GMM v1.4.0 及更早版本的媒体目录兼容或自动迁移。**
+- 升级前应备份旧版本的 `conf`、`GameData` 和个人自定义文件；旧版 GameData 应独立保留。
 - 来源数据仍然独立保存；只有用户主动执行融合操作才改变主资料。
-- 媒体类型映射必须以 ScreenScraper API 的媒体目录和游戏实际返回资产为依据，不能把 API 全部类型误认为每个平台/游戏均有资源。
-- v1.5.0 不考虑 GMM v1.4.0 及之前版本的目录兼容和数据迁移；只验证新的 ScreenScraper 主目录与其他来源独立工作区。
-- 媒体融合、简介更新和目录恢复都必须有可重复的路径/XML/文件安全回归测试。
+- 媒体映射以 ScreenScraper API 媒体目录和实际返回资产为依据，API 列出的类型不代表每个游戏均有对应素材。
 
-来源类别目录和主类别映射已集中定义在 `SourceProviderCatalog`；`AppPaths`、媒体下载、媒体发现、预览和 Miximage 共用该映射。“更新到主媒体”“更新到主列表”和“更新到主资料”均已实现并有自动化测试。ROM 列表主资料缺失提示已实现；ScreenScraper 14 类媒体映射和代表性游戏真实 API 资源验证已完成。模糊搜索候选确认后按候选 ID 获取详情/媒体的修复已覆盖 9 个来源；ArcadeDB 街机平台来源选择问题已修复。相关 PR #265–#269 均已合并。详细规则见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。
+### 完成与验证
+
+PR #265–#279 已合并到 `main`。PR #279 对应 Windows Build #2237：889 项测试通过，0 失败、0 跳过；行覆盖率 47%，分支覆盖率 45.22%；本地化验证、Windows Release/x64、Launcher、ZIP 和 checksum 校验成功（331 个文件、70 个 RomNameCN CSV）。合并后 main 的 Windows Build #2238 也成功。最新街机 SteamGridDB 修复已通过模拟 API 回归测试，真实账号实机验证仍属于发布前检查。
+
+详细规则见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md) 和 [项目状态](PROJECT_STATUS.md)。
 
 ## GMM 2.0 — 多游戏前端与系统支持
 
@@ -181,7 +197,7 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 | Version | Primary goal | Status |
 |---|---|---|
 | v1.4.0 | Current stable release | Released |
-| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | Confirmed scope implemented and CI-validated; final regression and release preparation remain |
+| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | Implementation merged; release preparation underway, pending final real-environment smoke tests |
 | **2.0** | **Multi-frontend and system support** | Long-term plan |
 
 ## v1.4.0 — Miximages
@@ -194,24 +210,40 @@ The local compositor, settings UI, generation for checked games, and opt-in post
 
 ### Goal
 
-Use ScreenScraper as the primary metadata source for each platform. Other enabled providers remain independent supplemental sources. Users can explicitly integrate selected media and descriptions from those providers into the ScreenScraper main dataset.
+Use ScreenScraper as the main metadata source for each platform. Other enabled providers remain independent; users can explicitly integrate selected media, basic metadata, or descriptions into the main dataset.
 
-### Confirmed scope
+### Completed scope
 
-2. Restore the ScreenScraper `gamelist.xml` and media folders directly under `GameData/<platform>/`; keep all other providers under their existing isolated `GameData/<platform>/<provider>/` workspaces.
-3. Label ScreenScraper in the scraping media preview as “主媒体（ScreenScraper）”.
-4. Add “Update to Main Media” to non-ScreenScraper media cards. Copy by mapped media type, safely replace same-name files, add new files, and retain the source-provider file.
-5. Add “Update to Main List” to the description editor, writing the current description to the matching game's `<desc>` in the main `gamelist.xml`.
-6. Highlight a ROM row in yellow only when it has no ScreenScraper match and no corresponding game entry in the main list.
+- The ScreenScraper `gamelist.xml` and standard media folders live directly under `GameData/<platform>/`; ScreenScraper-specific extra media lives under `Extras/ScreenScraper/<category>/`.
+- Other providers' media and `gamelist.xml` files live under `GameData/<platform>/Extras/<Provider>/`. Provider folder names are separate from semantic main-media mappings.
+- Provider media-to-main-media mappings are centralized. Downloads, discovery, previews, integration, and Miximage generation use consistent path rules.
+- Other-provider media supports Update to Main Media; basic metadata supports Update to Main Metadata; descriptions support Update to Main List. Operations match the complete ROM path, preserve provider files, and protect the main gamelist.
+- The ROM list indicates missing main metadata when no corresponding entry exists in the main gamelist.
+- Miximages use only ScreenScraper main-workspace media and are saved under `GameData/<platform>/miximages/`.
+- Unknown-platform roots without a manually selected platform do not run normal automatic scraping; selected games are routed to per-game fuzzy search. The selected platform affects lookup and game classification, never the lowercase ROM-root GameData storage folder.
+- Fuzzy Search defaults to the recognized ROM-directory platform and leaves it blank for unknown roots. Search is enabled only after a platform is selected; switching providers does not change the selected GMM platform. SteamGridDB candidate previews use Grid artwork.
+- Normal scraping and Fuzzy Search both remove all parenthesized and square-bracketed content from ROM filenames and search titles.
+- Arcade SteamGridDB lookups use the bundled MAME index to resolve ROM-set short names to canonical titles, preferring parent titles for clone sets.
+- The redundant success/not-found/failure summary is removed from fuzzy-search logs; normal batch-scrape statistics remain unchanged.
 
-### Constraints
+### Current provider order
 
+ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, GOG, IGDB (unverified/disabled), MobyGames (unverified/disabled), and HFSDB (unavailable).
+
+GitHub Raw and GameTDB have been removed. **TheGamesDB is a different provider from GameTDB and remains supported**, requiring the user's own API key. Its monthly quota is restrictive; the account checked by the maintainer showed 1,000 requests per month, while actual limits depend on the user's account.
+
+### Compatibility and upgrade boundaries
+
+- **No automatic compatibility or migration is provided for the v1.4.0-and-earlier media directory layout.**
+- Back up the old `conf`, `GameData`, and personal custom files before upgrading; keep the old GameData separately.
 - Provider data remains isolated. Only explicit user-triggered integration changes the main dataset.
-- Media mapping must be based on the ScreenScraper API media catalogue and assets actually returned for games; a listed type does not imply availability for every platform or game.
-- Restore the main workspace without silently overwriting or deleting existing v1.4.0 `<platform>/ScreenScraper/` data.
-- Add repeatable path, XML, and file-safety regression tests for workspace restoration and integration actions.
+- Media mappings are based on the ScreenScraper API catalogue and assets actually returned; a listed API type does not mean every game has that asset.
 
-The provider directory and main-category mapping is implemented in `SourceProviderCatalog`. Update to Main Media, Update to Main List, and Update to Main Metadata are implemented with automated coverage. The ROM-list missing-main-metadata warning and live ScreenScraper API validation are complete. Manual candidate confirmation fetches details and media by the selected candidate ID across nine providers. ArcadeDB is available for the canonical `arcade` platform and remains filtered from non-arcade platforms. PRs #265–#269 are merged. See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md).
+### Completion and validation
+
+PRs #265–#279 are merged into `main`. PR #279's Windows Build #2237 passed: 889 tests passed, 0 failed, 0 skipped; line coverage 47%, branch coverage 45.22%; localization, Windows Release/x64, launcher, ZIP packaging, and checksum validation succeeded (331 files, including 70 RomNameCN CSV files). Windows Build #2238 on merged main also succeeded. The latest arcade SteamGridDB fix is covered by mocked API regression tests; live-account smoke testing remains a pre-release check.
+
+See [v1.5.0 Main Metadata and Media Layout Design](V1.5.0_MAIN_METADATA_DESIGN.md) and [Project Status](PROJECT_STATUS.md).
 
 ## GMM 2.0 — Multi-Frontend and System Support
 
