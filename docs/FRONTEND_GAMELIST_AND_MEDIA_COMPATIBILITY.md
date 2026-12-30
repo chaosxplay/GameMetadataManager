@@ -211,7 +211,7 @@ GMM 应区分自己负责维护的通用字段、媒体字段和前端专有扩�
 
 媒体存储模式不应与刮削资料来源绑定。
 
-- ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、GitHub Raw、SteamGridDB、Steam、GOG 等来源继续按 GMM 现有来源隔离规则工作。
+- ScreenScraper、TheGamesDB、LaunchBox、ArcadeDB、SteamGridDB、Steam、GOG 等当前来源继续按 GMM 现有来源隔离规则工作。
 - 选择某个资料来源，不应强制用户使用该来源专属的媒体目录布局。
 - 媒体下载成功后，由统一媒体存储策略决定文件位置和命名。
 - 每个来源仍应保持自己的 gamelist 与媒体工作区隔离；本方案不引入跨来源媒体复制或共享翻译结果。
@@ -507,7 +507,7 @@ Unknown-tag preservation is a proposed capability, not a claim that current GMM 
 
 Media storage mode must not be tied to the scraping provider.
 
-- Existing provider isolation remains in place for ScreenScraper, TheGamesDB, LaunchBox, ArcadeDB, GitHub Raw, SteamGridDB, Steam, GOG, and other enabled sources.
+- Existing provider isolation remains in place for ScreenScraper, TheGamesDB, LaunchBox, ArcadeDB, SteamGridDB, Steam, GOG, and other currently enabled sources.
 - Selecting a provider must not force a provider-specific media layout.
 - The shared storage policy determines the final path and filename after a media download.
 - Each provider retains its own gamelist and media workspace. This proposal does not introduce cross-provider media copying or shared translation results.
