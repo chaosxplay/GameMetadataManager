@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-12-24
+Last updated: 2026-12-30
 
 Game Metadata Manager (GMM) is a portable Windows desktop application for scanning ROM directories, retrieving game metadata and media, editing provider-specific game lists, and optionally translating game descriptions. This policy describes the application's local data handling and network activity.
 
@@ -16,7 +16,7 @@ GMM connects to third-party services when the user invokes a feature that requir
 - **TheGamesDB:** Game searches and media requests can send the search title, selected TheGamesDB platform identifier, and the user's TheGamesDB API key. The API key is stored locally using Windows DPAPI.
 - **LaunchBox:** GMM retrieves LaunchBox's public metadata database archive and associated media. Requests are made to LaunchBox's metadata and image hosting services. The local ROM/game title is used to identify a matching entry; the ROM file itself is not uploaded.
 - **ArcadeDB (Arcade Italia Arcade Database):** When scraping a supported arcade ROM, GMM sends its MAME ROM-set short name (the ROM filename without its extension) to the ArcadeDB scraper service. No user API key is required. This provider is intended for compatible MAME arcade ROM sets, not general home-console ROMs.
-- **GitHub Raw / Libretro Thumbnails:** GMM may query the GitHub API to inspect public Libretro Thumbnails repository contents and candidate filenames, then retrieve artwork from GitHub's raw content hosting. Requests can disclose the requested platform/repository and ROM/game filename. No user API key is required for the public resources used by GMM.
+- **GitHub Raw / Libretro Thumbnails:** This provider was removed in v1.5.0 and is no longer queried by the current application.
 - **SteamGridDB:** Searches and artwork requests send the game title or selected SteamGridDB game identifier and the user's SteamGridDB API key to SteamGridDB. The API key is stored locally using Windows DPAPI.
 - **Steam:** GMM queries Steam's public store search and app-details endpoints. Requests can include the game search title or Steam application ID. No user Steam account login is required by GMM's lookup workflow.
 - **GOG:** GMM queries GOG's public product search and product-details endpoints. Requests can include the game search title or GOG product identifier. No user GOG account login is required by GMM's lookup workflow.
