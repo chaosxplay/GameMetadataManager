@@ -103,16 +103,16 @@ GameMetadataManager-win-x64/
 
 主界面采用六个主要页面，顺序固定为：
 
-1. **资料刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
-2. **资料编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
-3. **资料翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
-4. **来源设置**：配置资料来源凭据、来源相关选项及区域/版本优先级。
-5. **其他设置**：通用设置，例如代理等。
+1. **刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
+2. **编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
+3. **翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
+4. **来源**：配置资料来源凭据、来源相关选项及区域/版本优先级。
+5. **设置**：通用设置，例如代理等。
 6. **关于**：项目 Logo、项目介绍、版本、作者及鸣谢。
 
 界面底部提供运行日志显示区域。
 
-### 3.1 资料刮削
+### 3.1 刮削
 
 - ROM 目录决定扫描范围；平台通过目录识别并可在平台下拉框中选择。
 - 平台控件是选择列表，不是任意文本输入框；平台列表按街机、任天堂、世嘉、索尼、微软、其他游戏主机、计算机与计算平台、其他及新兴平台八个家族分组。
@@ -122,7 +122,7 @@ GameMetadataManager-win-x64/
 - ROM 列表与右侧资料/媒体显示区域分栏呈现。
 - 用户选择的 ROM 目录和平台应可靠保存，避免旧设置快照覆盖新选择。
 
-### 3.2 资料编辑
+### 3.2 编辑
 
 - 编辑 ES-DE 兼容的 `gamelist.xml`。
 - 保存前生成时间戳备份，格式为 `gamelist-YYYYMMDDHHMMSSbackup.xml`。
@@ -130,7 +130,7 @@ GameMetadataManager-win-x64/
 - 某来源没有自己的 `gamelist.xml` 时，显示空列表和“当前文件：无”，不应弹出误导性错误。
 - 手动导入该来源的 XML 后，列表应重新加载。
 
-### 3.3 简介翻译与 RomNameCN
+### 3.3 翻译与 RomNameCN
 
 两种功能相互独立：
 
@@ -257,7 +257,7 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 4. **候选检索**：使用有界的前缀或有意义的标题词检索，不只依赖完整标题开头的少量字符。
 5. **统一评分与排序**：对候选标题和别名进行相似度评分。
 6. **正常刮削自动决策**：只有恰好一个候选的规范化标题/别名与搜索标题精确相等时才自动采用。没有候选、只有模糊候选、存在多个精确候选（包括不同地区记录）或其他无法唯一确定的情况，均直接跳过，不弹出人工选择窗口，也不保留待处理任务。
-7. **独立的模糊搜索入口**：用户可在「资料刮削」页主动选中目标游戏并使用「模糊搜索」，自行修改默认 ROM 文件名或搜索关键词、重新搜索并查看候选。候选显示名称、地区、语言、发行日期及截图；截图只写入本次操作的临时缓存，操作结束后清理。用户确认候选后才执行该来源的资料获取流程。此功能是独立的人工匹配入口，不依赖正常刮削是否执行过。
+7. **独立的模糊搜索入口**：用户可在「刮削」页主动选中目标游戏并使用「模糊搜索」，自行修改默认 ROM 文件名或搜索关键词、重新搜索并查看候选。候选显示名称、地区、语言、发行日期及截图；截图只写入本次操作的临时缓存，操作结束后清理。用户确认候选后才执行该来源的资料获取流程。此功能是独立的人工匹配入口，不依赖正常刮削是否执行过。
 8. **诊断记录**：记录匹配路径、命中标题、分数、跳过结果及必要的搜索摘要；不建立未匹配游戏的后台待处理队列。
 
 ### 5.2 标题规范化注意事项
@@ -279,7 +279,7 @@ GMM 的统一匹配机制用于减少不同来源各自实现名称清洗、候�
 - 共享部分：标题规范化、候选生成、候选比较、模糊评分，以及正常刮削的自动匹配决策。
 - 来源专属部分：API 请求方式、平台 ID、哈希查找、服务端 autocomplete、文件名探测、媒体类别和资源索引。
 - 正常刮削没有候选、只有模糊候选、存在多个精确候选或无法唯一确定时，均直接跳过，不弹出人工选择窗口，也不保留待处理任务。
-- 模糊搜索是独立的人工操作：用户在「资料刮削」页主动启动「模糊搜索」，仅处理当前选中的单个游戏和当前资料来源；无论此前是否执行过正常刮削，都可以直接使用。默认搜索词取 ROM 文件名，允许编辑后重搜；无候选时可修改关键词再次搜索。候选显示名称、游戏平台、发行日期、开发商、发行商及优先级图片预览，确认后通过同一来源的详情获取流程应用。
+- 模糊搜索是独立的人工操作：用户在「刮削」页主动启动「模糊搜索」，仅处理当前选中的单个游戏和当前资料来源；无论此前是否执行过正常刮削，都可以直接使用。默认搜索词取 ROM 文件名，允许编辑后重搜；无候选时可修改关键词再次搜索。候选显示名称、游戏平台、发行日期、开发商、发行商及优先级图片预览，确认后通过同一来源的详情获取流程应用。
 - 模糊搜索参考 ES-DE 3.5.0 的 REFINE SEARCH：默认填入当前游戏名称，用户编辑关键词后，资料来源只按当前完整输入重新查询；不将标题拆成多个单词并把不同查询的结果混在一起。SteamGridDB 街机搜索会先将 MAME ROM 短名称（如 `aof2`、`altbeastj`）转换为规范游戏标题后，再提交单次 autocomplete 查询。候选排序只对资料源实际返回的候选计算通用关键词覆盖率，保留所有返回项并稳定排序，不用本地评分伪造检索结果。正常刮削仍使用严格的候选合理性过滤和唯一精确匹配决策。ScreenScraper 查询必须先把 GMM 统一平台 ID 解析为 ScreenScraper 数字系统 ID，再传入 `systemeid`，确保结果限定在当前游戏平台。
 - 候选窗口显示游戏名称、游戏平台、发行日期、开发商和发行商，不显示国家/地区版本、语言版本或图片有无状态。候选图片缓存属于单次模糊搜索，窗口关闭并完成操作后自动清理。常规来源按标题画面、游戏封面、游戏截图、Logo 的顺序尝试；SteamGridDB 候选专用 SteamGrid（Grid）图片，并按封面图片显示。ScreenScraper 使用搜索结果资源；TheGamesDB、MobyGames、Steam 和 GOG 会补取候选详情/美术资源后再执行统一优先级选择。
 - 模糊搜索确认候选后的资料应用采用强制覆盖：来源实际返回的非空名称、简介、开发商、发行商、发行日期、类型、玩家数和评分覆盖游戏现有值，包括原有本地化名称/简介；来源未提供或返回空值的字段保留原值。该规则仅用于模糊搜索，不改变正常刮削的字段保护逻辑。
@@ -339,7 +339,7 @@ PR #59 完成了来源数据和简介翻译隔离的关键修正。
 
 ### 7.2 媒体展示
 
-- 资料刮削页面展示游戏基本资料及可用媒体卡片。
+- 刮削页面展示游戏基本资料及可用媒体卡片。
 - 基本资料和游戏手册使用项目提供的 100×100 透明 PNG 图标，按比例显示并保留透明背景。
 - 媒体卡片背景略深于页面背景，以便区分。
 - 图片单击打开本地原始图片。
@@ -660,18 +660,18 @@ Refer to the actual release package and code for the definitive paths and filena
 
 ## 3. Main UI and functional boundaries
 
-The main window has six sections in this order:
+The main window has six pages in this order:
 
-1. **Metadata Scraping**: select a ROM directory, confirm the platform, select a provider, and run scraping.
-2. **Metadata Editor**: view and edit the current provider's `gamelist.xml`.
-3. **Metadata Translation**: apply local RomNameCN titles or translate descriptions using Gemini or Baidu translation services.
-4. **Source Settings**: configure provider credentials, provider options, and region/version priority.
+1. **Scrape**: select a ROM directory, confirm the platform, select a provider, and run scraping.
+2. **Edit**: view and edit the current provider's `gamelist.xml`.
+3. **Translate**: apply local RomNameCN titles or translate descriptions using Gemini or Baidu translation services.
+4. **Sources**: configure provider credentials, provider options, and region/version priority.
 5. **Settings**: general settings such as network proxy configuration.
 6. **About**: project logo, description, version, author, and acknowledgements.
 
 A runtime log area is shown at the bottom of the main window.
 
-### 3.1 Metadata Scraping
+### 3.1 Scrape
 
 - The ROM directory defines the scan scope. The platform is detected from the directory and can be selected from a platform dropdown.
 - The platform control is a selection list, not arbitrary free-text input.
@@ -680,7 +680,7 @@ A runtime log area is shown at the bottom of the main window.
 - The ROM list and metadata/media preview are displayed in separate panes.
 - The selected ROM directory and platform must be persisted reliably; stale settings snapshots must not overwrite newer selections.
 
-### 3.2 Metadata Editor
+### 3.2 Edit
 
 - Edits ES-DE-compatible `gamelist.xml` files.
 - Creates a timestamped backup before saving, using `gamelist-YYYYMMDDHHMMSSbackup.xml`.
@@ -688,7 +688,7 @@ A runtime log area is shown at the bottom of the main window.
 - If a provider has no gamelist of its own, show an empty list and “Current file: None” rather than a misleading error.
 - A manual XML import should repopulate the editor.
 
-### 3.3 Description Translation and RomNameCN
+### 3.3 Translate and RomNameCN
 
 These are independent features:
 
@@ -890,7 +890,7 @@ PR #59 completed the key provider data and description-translation isolation wor
 
 ### 7.2 Media presentation
 
-- The Metadata Scraping page displays basic game information and available media cards.
+- The Scrape page displays basic game information and available media cards.
 - Basic game information and manuals use supplied 100×100 transparent PNG icons, preserving transparency and proportional rendering.
 - Media-card backgrounds are slightly darker than the page background.
 - A single click on an image opens the local original image.
@@ -1202,7 +1202,7 @@ Current automated coverage includes:
 
 - `GameNameMatcher`: title normalization, region/language release-tag cleanup, Unicode compatibility handling, sequel markers, candidate plausibility and alternate-title protection, invalid-candidate filtering, search-term generation (fallback title, ROM filename, single-ROM ZIP entry filename, and metadata name), alias deduplication, and score ranking.
 - `GameMatchDecisionPolicy`: shared automatic matching policy for normal scraping; automatically selects only one normalized exact-title candidate. No candidates, fuzzy-only candidates, multiple exact candidates, and otherwise ambiguous results are skipped without opening manual selection or retaining pending work.
-- Fuzzy search is an independent manual matching action started from the **Metadata Scraping** page by selecting a game and choosing **Fuzzy Search**. It can be used whether or not normal scraping has run. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name, platform, release date, developer, publisher, and one cached artwork preview, then confirm before metadata is applied. The preview tries title screen, cover, screenshot, and logo in that order and falls back to the next type when an asset is unavailable. Deferred fuzzy-search execution does not write a redundant success/not-found/failure count summary to the run log; meaningful search, matching, download, cancellation, and error messages remain.
+- Fuzzy search is an independent manual matching action started from the **Scrape** page by selecting a game and choosing **Fuzzy Search**. It can be used whether or not normal scraping has run. The user can edit the default ROM filename search term, retry after an empty result, inspect candidate name, platform, release date, developer, publisher, and one cached artwork preview, then confirm before metadata is applied. The preview tries title screen, cover, screenshot, and logo in that order and falls back to the next type when an asset is unavailable. Deferred fuzzy-search execution does not write a redundant success/not-found/failure count summary to the run log; meaningful search, matching, download, cancellation, and error messages remain.
 - Candidate artwork is downloaded into an operation-scoped temporary directory, validated, and deleted when fuzzy search finishes. ScreenScraper and IGDB reuse search-result screenshots; TheGamesDB, MobyGames, Steam, and GOG fetch candidate artwork on demand through the configured proxy. SteamGridDB candidates use their Grid artwork as the preview image rather than requesting Hero or Logo assets.
 - After a candidate is confirmed in fuzzy search, non-empty metadata fields returned by that provider overwrite existing game values, including localized names and descriptions. Fields absent or empty in the new result are preserved. This forced replacement is limited to fuzzy search; normal scraping keeps its existing field-protection behavior.
 - Fuzzy-search media downloads do not skip files because a provider-specific destination already contains the same media. Newly downloaded media replaces the destination file and updates the game media path, while retaining provider-isolated folders, ROM-relative paths, and the configured media-category selection. Normal scraping and standalone media-download policies are unchanged.
@@ -1260,7 +1260,7 @@ The live catalogue and representative-asset check is intentionally separate from
 - 已识别平台目录或用户手动选择平台的目录继续使用现有不中断正常刮削流程。该机制不是旧的两阶段刮削，不建立后台待处理队列。
 - 未识别混合 ROM 根目录使用原始 ROM 根目录名小写后的 `GameData/<lowercase-rom-root>/` 工作区；ScreenScraper 使用该目录作为主工作区，其他来源位于 `Extras/<Provider>/`。单个游戏的 PlatformId 仅用于来源查询和游戏归属，不能改变该存储目录。
 - 媒体发现不能仅因单个游戏缺少 PlatformId 就停止扫描。只要能解析共享 storage folder，就必须继续扫描来源媒体目录，并按 ROM 相对目录过滤；只有平台 ID 与 storage folder 均不可解析时，才退回只发现 XML 已记录的媒体路径。
-- 翻译页的平台状态独立保存，不得修改资料刮削页目录平台或游戏 PlatformId。
+- 翻译页的平台状态独立保存，不得修改刮削页目录平台或游戏 PlatformId。
 
 ### English
 
@@ -1281,6 +1281,6 @@ The live catalogue and representative-asset check is intentionally separate from
 
 ## 2026-12-28 — PR #275 mixed-workspace media-discovery regression
 
-The user confirmed that the previously reported issue—scraped media not appearing in the Metadata Scraping page—was resolved by the media-discovery fix in PR #275. The fix allows discovery from a resolvable shared storage folder even when an individual game has no PlatformId, while retaining ROM-relative directory filtering. Regression test: `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId`.
+The user confirmed that the previously reported issue—scraped media not appearing in the Scrape page—was resolved by the media-discovery fix in PR #275. The fix allows discovery from a resolvable shared storage folder even when an individual game has no PlatformId, while retaining ROM-relative directory filtering. Regression test: `MediaDiscovery_FindsExistingMediaInUnknownMixedWorkspaceWithoutGamePlatformId`.
 
 PR #275 was squash-merged into `main` as `a6d1a3892f240fb6b2d44f7a6d86f6c02d2db281`. Windows Build #2184 succeeded with 907 passed, 0 failed, 0 skipped; line coverage 47.93%, branch coverage 45.76%; localization, Windows Release/x64 build, launcher, ZIP packaging, and checksum validation all passed.

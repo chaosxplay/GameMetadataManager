@@ -36,7 +36,7 @@ GMM.exe
        -> 资料来源选择及工作区切换
        -> ScreenScraper 或其他资料来源的刮削流程
        -> 资料来源客户端、共用匹配工具及媒体下载
-       -> 资料编辑与 Gemini / 百度简介翻译
+       -> 编辑与 Gemini / 百度简介翻译
        -> GamelistXmlStore
 ```
 
@@ -52,7 +52,7 @@ GMM.exe
 | 界面与流程协调 | `MainForm.cs` 及 `MainForm.*.cs` | 主窗口协调层；具体职责见下方 MainForm partial 文件表 |
 | 领域模型 | Domain/GameMetadata.cs、Domain/PlatformDefinition.cs、Domain/EsDeSystemCatalog.cs | 游戏内存模型、平台定义、ES-DE 系统目录及 ROM 扩展名 |
 | 资料来源目录 | SourceProviderCatalog.cs | 资料来源可用状态、说明及支持的资料/媒体类别 |
-| 资料来源设置 | SourceSettingsForm.cs | 资料来源选择、凭据及设置控件 |
+| 来源 | SourceSettingsForm.cs | 资料来源选择、凭据及设置控件 |
 | 名称匹配 | Services/GameNameMatcher.cs | 标题规范化、候选生成、续作/标题合理性过滤、模糊评分及次优候选比较 |
 | 平台映射 | Services/ProviderPlatformMappings.cs、Services/UnifiedPlatformDatabase.cs | 各资料来源的平台 ID、别名及 ScreenScraper/ES-DE 运行时平台目录 |
 | ROM 扫描与哈希 | Services/RomScanner.cs、Services/RomArchiveSupport.cs、Services/HashService.cs | ROM 枚举、ZIP 容器检查、平台识别及 CRC32/MD5/SHA-1 |

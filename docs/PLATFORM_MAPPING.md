@@ -5,7 +5,7 @@
 
 ## 当前平台选择器分组
 
-资料刮削页的平台下拉框将已识别平台归入以下八个可本地化家族：Arcade、Nintendo、Sega、Sony、Microsoft、Other Game Consoles、Computers and Computing Platforms、Other and Emerging Platforms。分组仅用于界面浏览，不会改变 ES-DE 原始目录名、platform tag、GMM canonical ID 或各资料源自己的平台 ID。未分类的新系统默认归入 Other Game Consoles。
+刮削页的平台下拉框将已识别平台归入以下八个可本地化家族：Arcade、Nintendo、Sega、Sony、Microsoft、Other Game Consoles、Computers and Computing Platforms、Other and Emerging Platforms。分组仅用于界面浏览，不会改变 ES-DE 原始目录名、platform tag、GMM canonical ID 或各资料源自己的平台 ID。未分类的新系统默认归入 Other Game Consoles。
 
 ### 平台家族归类依据
 

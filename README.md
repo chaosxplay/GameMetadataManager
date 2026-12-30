@@ -18,11 +18,11 @@ GMM 是一款面向 Windows x64 的免费开源便携式游戏资料管理软件
 
 软件包含六个页面：
 
-1. **资料刮削**：选择 ROM 目录、游戏平台和资料来源，执行单个或批量刮削；需要人工确认时使用模糊搜索。
-2. **资料编辑**：查看、编辑当前资料来源的游戏资料并保存游戏列表。
-3. **资料翻译**：应用本地游戏名称数据，或翻译游戏简介。
-4. **来源设置**：配置各资料来源及其凭据。
-5. **其他设置**：配置界面语言和全局网络选项。
+1. **刮削**：选择 ROM 目录、游戏平台和资料来源，执行单个或批量刮削；需要人工确认时使用模糊搜索。
+2. **编辑**：查看、编辑当前资料来源的游戏资料并保存游戏列表。
+3. **翻译**：应用本地游戏名称数据，或翻译游戏简介。
+4. **来源**：配置各资料来源及其凭据。
+5. **设置**：配置界面语言和全局网络选项。
 6. **关于**：查看软件版本、许可和致谢信息。
 
 ### 资料存储
@@ -66,14 +66,14 @@ GMM is a free, open-source, portable Windows x64 application for scanning ROM co
 
 **Current release: v1.5.0**
 
-### Main sections
+### Main pages
 
-The application has six sections:
+The application has six pages:
 
-1. **Metadata Scraping** — Select a ROM directory, platform, and metadata provider; run single-game or batch scraping, or use Fuzzy Search when manual matching is needed.
-2. **Metadata Editor** — Review and edit game metadata for the selected provider and save its game list.
-3. **Metadata Translation** — Apply local game-title data or translate game descriptions.
-4. **Source Settings** — Configure metadata providers and their credentials.
+1. **Scrape** — Select a ROM directory, platform, and metadata provider; run single-game or batch scraping, or use Fuzzy Search when manual matching is needed.
+2. **Edit** — Review and edit game metadata for the selected provider and save its game list.
+3. **Translate** — Apply local game-title data or translate game descriptions.
+4. **Sources** — Configure metadata providers and their credentials.
 5. **Settings** — Configure the interface language and global network options.
 6. **About** — View version, license, and acknowledgements.
 

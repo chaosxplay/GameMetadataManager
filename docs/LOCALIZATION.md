@@ -51,7 +51,7 @@ No online translation service, API key, paid service, or network request is used
 
 ## Platform selector categories
 
-The Game Scraping platform selector groups systems into eight families. Every visible category label must have a semantic resource key in Simplified Chinese, Traditional Chinese, and English. New ES-DE systems remain visible even when no explicit family mapping exists; unclassified systems are assigned to the default family. Category grouping must not alter platform canonical IDs or provider mappings.
+The Scrape platform selector groups systems into eight families. Every visible category label must have a semantic resource key in Simplified Chinese, Traditional Chinese, and English. New ES-DE systems remain visible even when no explicit family mapping exists; unclassified systems are assigned to the default family. Category grouping must not alter platform canonical IDs or provider mappings.
 
 ## Preventing untranslated UI text
 
