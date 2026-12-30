@@ -103,16 +103,16 @@ GameMetadataManager-win-x64/
 
 主界面采用六个主要页面，顺序固定为：
 
-1. **资料刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
-2. **资料编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
-3. **资料翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
-4. **来源设置**：配置资料来源凭据、来源相关选项及区域/版本优先级。
-5. **其他设置**：通用设置，例如代理等。
+1. **刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
+2. **编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
+3. **翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
+4. **来源**：配置资料来源凭据、来源相关选项及区域/版本优先级。
+5. **设置**：通用设置，例如代理等。
 6. **关于**：项目 Logo、项目介绍、版本、作者及鸣谢。
 
 界面底部提供运行日志显示区域。
 
-### 3.1 资料刮削
+### 3.1 刮削
 
 - ROM 目录决定扫描范围；平台通过目录识别并可在平台下拉框中选择。
 - 平台控件是选择列表，不是任意文本输入框；平台列表按街机、任天堂、世嘉、索尼、微软、其他游戏主机、计算机与计算平台、其他及新兴平台八个家族分组。
@@ -122,7 +122,7 @@ GameMetadataManager-win-x64/
 - ROM 列表与右侧资料/媒体显示区域分栏呈现。
 - 用户选择的 ROM 目录和平台应可靠保存，避免旧设置快照覆盖新选择。
 
-### 3.2 资料编辑
+### 3.2 编辑
 
 - 编辑 ES-DE 兼容的 `gamelist.xml`。
 - 保存前生成时间戳备份，格式为 `gamelist-YYYYMMDDHHMMSSbackup.xml`。
@@ -130,7 +130,7 @@ GameMetadataManager-win-x64/
 - 某来源没有自己的 `gamelist.xml` 时，显示空列表和“当前文件：无”，不应弹出误导性错误。
 - 手动导入该来源的 XML 后，列表应重新加载。
 
-### 3.3 简介翻译与 RomNameCN
+### 3.3 翻译与 RomNameCN
 
 两种功能相互独立：
 
@@ -688,7 +688,7 @@ A runtime log area is shown at the bottom of the main window.
 - If a provider has no gamelist of its own, show an empty list and “Current file: None” rather than a misleading error.
 - A manual XML import should repopulate the editor.
 
-### 3.3 Description Translation and RomNameCN
+### 3.3 Translate and RomNameCN
 
 These are independent features:
 
