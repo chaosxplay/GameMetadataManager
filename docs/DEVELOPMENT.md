@@ -194,6 +194,7 @@ GameMetadataManager-win-x64/
 - 对标题后缀、语言/地区标记和多词标题进行规范化与定向搜索。
 - 过滤仅共享一个泛化词（例如 “War”）的无关结果。
 - API Key 缺失应在任务初始化阶段给出明确提示。
+- TheGamesDB 的月度请求额度较紧；维护者检查的账号页面显示每月 1,000 次请求。实际额度以用户自己的账号页面为准，使用时应控制请求量。
 
 ### 4.3 LaunchBox
 
@@ -751,6 +752,7 @@ Do not describe a provider as usable merely because platform mappings or earlier
 - Normalizes common title suffixes and region/language tags and performs targeted multi-token searches.
 - Filters unrelated results that share only a generic word such as “War”.
 - Missing API-key errors should be reported clearly during task initialization.
+- TheGamesDB has a restrictive monthly request quota; the account checked by the maintainer showed 1,000 requests per month. Actual limits depend on the user's own account and should be checked in its dashboard.
 
 ### 4.3 LaunchBox
 
