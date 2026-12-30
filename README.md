@@ -35,12 +35,11 @@ GMM 集成多个游戏资料和媒体来源。用户可以选择资料来源、�
 
 | 资料来源 | 用户凭据 | 主要用途 |
 |---|---|---|
-| ScreenScraper | 可使用 GMM 应用凭据；个人账号可选 | ROM 哈希及名称匹配、游戏资料和多种媒体 |
-| TheGamesDB | API Key | 游戏资料及其支持的图片类别 |
+| ScreenScraper | 可使用 GMM 应用凭据；个人账号可选 | ROM 哈希及名称匹配、游戏资料和多种媒体；主资料来源 |
 | LaunchBox | 无需用户 API Key | LaunchBox 游戏数据库资料及媒体 |
 | ArcadeDB | 无需 API Key | 兼容的 MAME 街机 ROM-set 短名称 |
-| GitHub Raw | 无需 API Key | Libretro Thumbnails 图片资源 |
 | SteamGridDB | API Key | Grid、Hero、Logo、Icon 等图片类别 |
+| TheGamesDB | API Key | 游戏资料及其支持的图片类别 |
 | Steam | 无需用户 API Key | Steam 商店游戏资料及支持的图片 |
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 
@@ -52,13 +51,14 @@ GMM 集成多个游戏资料和媒体来源。用户可以选择资料来源、�
 - 保留各资料来源原生的哈希、平台 ID、游戏 ID、精确文件名等查询方式。
 - 正常刮削和模糊搜索统一删除 ROM 文件名/搜索标题中的圆括号 `(...)`、方括号 `[...]` 及其内部全部内容，不保留括号内容作为备用查询词。
 - 正常刮削只自动采用唯一的规范化精确匹配；没有候选、只有模糊候选或存在多个可能结果时跳过，不暂停批量流程等待人工选择。
-- 提供独立的**模糊搜索**功能。用户可选中单个游戏，编辑搜索词并重新查询，检查候选资料和图片预览，确认后再应用匹配结果。
+- 提供独立的**模糊搜索**功能。用户可选中单个游戏，编辑搜索词并重新查询，检查候选资料和图片预览，确认后再应用匹配结果。未知平台目录中的游戏逐个进入模糊搜索；选择的平台只用于查询和游戏归属，不改变 GameData 存储位置。
 - 街机名称匹配可使用随程序内置的 MAME machine name index；SteamGridDB 街机搜索会将 MAME ROM-set 短名称转换为规范游戏标题，clone 优先使用 parent 标题。
 
 ### 来源独立的数据与媒体管理
 
-- 每个资料来源分别保存游戏资料、媒体文件、简介翻译和 `gamelist.xml`。
-- 切换资料来源不会自动复制其他来源的资料或翻译，也不会让不同来源的媒体相互覆盖。
+- ScreenScraper 是主资料来源：主 `gamelist.xml` 和标准媒体目录位于 `GameData/<platform>/` 根目录。
+- ScreenScraper 专属扩展媒体和其他来源的数据位于 `GameData/<platform>/Extras/<Provider>/`。
+- 不同来源分别保存资料、媒体、简介翻译和 gamelist；不会自动互相复制，只有用户明确执行融合操作才更新主资料。
 - 媒体按 ROM 文件名及相对目录组织；来源实际提供的类别可能包括封面、截图、标题画面、Logo、Marquee、Fanart、视频和游戏手册。
 - 图片支持打开原图；媒体路径与 ROM 子目录保持对应。
 - 视频使用 WebView2 播放兼容的 H.264/AVC1 视频。
@@ -196,12 +196,11 @@ GMM integrates multiple metadata and artwork providers. Choose a provider, selec
 
 | Provider | User credentials | Main purpose |
 |---|---|---|
-| ScreenScraper | GMM application credentials; personal account optional | ROM hash/title matching, metadata, and multiple media categories |
-| TheGamesDB | API key | Game metadata and supported artwork |
+| ScreenScraper | GMM application credentials; personal account optional | ROM hash/title matching, metadata, and multiple media categories; main metadata source |
 | LaunchBox | No user API key | LaunchBox database metadata and media |
 | ArcadeDB | No API key | Compatible MAME arcade ROM-set short names |
-| GitHub Raw | No API key | Libretro Thumbnails artwork |
 | SteamGridDB | API key | Grid, Hero, Logo, Icon, and related artwork |
+| TheGamesDB | API key | Game metadata and supported artwork |
 | Steam | No user API key | Steam store metadata and supported artwork |
 | GOG | No user API key | GOG store metadata and supported artwork |
 
@@ -213,7 +212,7 @@ Provider APIs differ in platform coverage, metadata fields, media categories, an
 - Retain provider-native lookup methods such as ROM hashes, platform IDs, game IDs, and exact filename matching.
 - Normal scraping and Fuzzy Search both remove all parenthesized `(...)` and square-bracketed `[...]` content from ROM filenames and search titles; the removed text is never reused as a fallback query.
 - Normal scraping automatically accepts only a unique normalized exact-title match. No result, fuzzy-only results, and ambiguous matches are skipped without pausing a batch for user input.
-- An independent **Fuzzy Search** action lets users select one game, edit the search term, retry searches, inspect candidates and artwork previews, and confirm a match before applying it.
+- An independent **Fuzzy Search** action lets users select one game, edit the search term, retry searches, inspect candidates and artwork previews, and confirm a match before applying it. Unknown-platform roots use per-game fuzzy search; the selected platform affects lookup and game classification, never the GameData storage namespace.
 - Arcade SteamGridDB lookups resolve MAME ROM-set short names to catalogue-friendly titles using the bundled index, preferring parent titles for clone sets. SteamGridDB candidate previews use Grid artwork.
 
 ### Provider-Isolated Metadata and Media
@@ -261,7 +260,7 @@ Provider APIs differ in platform coverage, metadata fields, media categories, an
 5. Apply local RomNameCN titles or configure an online translation provider in **Metadata Translation**.
 6. Configure API credentials, proxy settings, and other options in **Source Settings** and **Other Settings**.
 
-Each provider has its own data workspace. When switching to a provider that does not yet have a list file, the list is empty; scrape data for that provider or import its own XML file.
+ScreenScraper is the main workspace. Its gamelist and standard media live at `GameData/<platform>/`; ScreenScraper-specific extra media and other providers' gamelists/media live under `GameData/<platform>/Extras/<Provider>/`. Each provider remains isolated. When switching to a provider that does not yet have a list file, the list is empty; scrape data for that provider or import its own XML file.
 
 ## Download, Installation, and Upgrade
 
