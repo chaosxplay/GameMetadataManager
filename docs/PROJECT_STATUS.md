@@ -81,7 +81,11 @@ ScreenScraper 媒体目录此前已完成真实 API 验证：14 类均能在 API
 
 ### 4. 已合并实现
 
-PR #265–#280 已合并到 `main`，包含主媒体体系、来源映射、主资料融合、模糊搜索工作流、资料来源调整、日志精简、GameTDB/GitHub Raw 移除，以及 v1.5.0 版本号、发行文档和发布流程。
+PR #265–#284 已合并到 `main`，包含主媒体体系、来源映射、主资料融合、模糊搜索工作流、资料来源调整、日志精简、GameTDB/GitHub Raw 移除，以及 v1.5.0 版本号、发行文档和发布流程。发布后 PR #281–#283 完成版本文档、导航名称和 README 对齐；PR #284 修复 RomNameCN 平台重复日志并清理街机中文名称括号备注。
+
+### 4.1 发布后主分支验证
+
+最新主分支提交：`4c267e7cae75c620f830bc7f864ae9d2d364919b`（PR #284）。[Windows Build #2277](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52746637275) 成功：889 项测试通过，0 失败、0 跳过；行覆盖率 47%，分支覆盖率 45.19%；本地化验证、Windows x64 构建、Launcher、ZIP 打包和 checksum 校验通过。该工作流的发布与签名步骤已跳过，没有产生新版本发行包；最新稳定版本仍为 v1.5.0。
 
 ### 5. 当前刮削工作流原则
 
@@ -134,6 +138,10 @@ Normal scraping remains uninterrupted and accepts only a unique trustworthy matc
 - Non-fatal WindowsBase reference-conflict warnings and Launcher CS1717 warning remain.
 
 The ScreenScraper live media catalogue check previously confirmed 14 approved API categories and successful downloads for all 13 categories available for the representative GBA sample. SteamGridDB automated regression tests use mocked API responses; live results still depend on the provider catalogue, region, network, and account state.
+
+### Latest post-release main-branch validation
+
+Latest main commit: `4c267e7cae75c620f830bc7f864ae9d2d364919b` (PR #284). [Windows Build #2277](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52746637275) succeeded: 889 tests passed, 0 failed, 0 skipped; line coverage was 47% and branch coverage was 45.19%. Localization validation, Windows x64 build, launcher, ZIP packaging, and checksum validation passed. Publish and signing steps were skipped, so no new release package was produced; v1.5.0 remains the latest stable release.
 
 ### Development principles
 

@@ -129,10 +129,14 @@ Add reproducible regression tests for bug fixes. Cover boundary conditions for p
 
 ## Latest verified CI snapshot
 
+**Post-release main-branch CI:** [Windows Build #2277](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52746637275), for commit `4c267e7cae75c620f830bc7f864ae9d2d364919b` (PR #284), completed successfully on 2026-12-30. It passed 889 tests with 0 failures and 0 skipped tests; line coverage was 47% and branch coverage was 45.19%. Localization validation (1,532 shared keys), Windows x64 build, launcher build, ZIP packaging (331 files), and checksum validation passed. Publish and signing jobs were skipped; this was a main-branch validation build, not a new release.
+
+## Latest verified CI snapshot
+
 截至 2026-12-30，GMM v1.5.0 正式发行工作流 [Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118) 成功完成：889 项测试通过，0 失败、0 跳过；行覆盖率 47%，分支覆盖率 45.22%；本地化验证通过（1,532 个共享键、三种语言）；Windows Release / x64 发布、Launcher、ZIP 打包及文件校验通过（331 个文件、70 个 RomNameCN CSV，所有 checksum 验证成功）。Sigstore 签名与验证成功，GitHub Release 发布成功。
 
 街机 SteamGridDB 自动化回归测试使用模拟 API 响应，不代表实时服务端目录和用户账号行为。自动化测试不能替代真实 API、配额、网络、代理和 Windows 用户环境检查。
 
-As of 2026-12-30, the official GMM v1.5.0 release workflow [Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118) succeeded: 889 tests passed, 0 failed, 0 skipped; line coverage was 47%, branch coverage was 45.22%; localization validation passed (1,532 shared keys across three languages); Windows Release/x64 publish, launcher build, ZIP packaging, and checksum validation passed (331 files, including 70 RomNameCN CSV files). Sigstore signing and verification succeeded, and the GitHub Release was published.
+The official GMM v1.5.0 release workflow [Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118) succeeded: 889 tests passed, 0 failed, 0 skipped; line coverage was 47%, branch coverage was 45.22%; localization validation passed (1,532 shared keys across three languages); Windows Release/x64 publish, launcher build, ZIP packaging, and checksum validation passed (331 files, including 70 RomNameCN CSV files). Sigstore signing and verification succeeded, and the GitHub Release was published.
 
 Arcade SteamGridDB automated regression tests use mocked API responses and do not represent the live provider catalogue or an individual user's account behavior. Automated tests do not replace checks against live APIs, quotas, networking, proxies, or the actual Windows user environment.
