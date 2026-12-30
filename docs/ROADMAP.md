@@ -16,7 +16,7 @@ Project status: [PROJECT_STATUS.md](PROJECT_STATUS.md) · Automated test guide: 
 | 版本 | 核心目标 | 状态 |
 |---|---|---|
 | v1.4.0 | 当前稳定版本 | 已正式发布 |
-| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 已确认范围已实现并通过 CI；待最终回归与发行准备 |
+| **v1.5.0** | **ScreenScraper 主资料体系与跨来源选择性融合** | 代码已合并；发行准备中，等待实机回归后发布 |
 | **2.0** | **多游戏前端 / 系统支持** | 长期规划 |
 
 ## v1.4.0 — 混合图像（Miximages）
@@ -197,7 +197,7 @@ RetroBat、Batocera、RetroPie 和 Recalbox 虽然共享 EmulationStation 相关
 | Version | Primary goal | Status |
 |---|---|---|
 | v1.4.0 | Current stable release | Released |
-| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | Confirmed scope implemented and CI-validated; final regression and release preparation remain |
+| **v1.5.0** | **ScreenScraper main metadata and selective cross-provider integration** | Implementation merged; release preparation underway, pending final real-environment smoke tests |
 | **2.0** | **Multi-frontend and system support** | Long-term plan |
 
 ## v1.4.0 — Miximages
