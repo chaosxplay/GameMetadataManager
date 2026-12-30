@@ -47,9 +47,9 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 - 当前主线正常刮削保持不中断；未匹配或结果不满意的游戏由独立“模糊搜索”处理。旧的两阶段刮削方案已废弃，不应重新纳入路线图。
 
 - [项目首页](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.4.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)
-- [v1.4.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.4.0/GameMetadataManager-win-x64.zip)
-- [发行说明](releases/v1.4.0.md)
+- [v1.5.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.5.0)
+- [v1.5.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.5.0/GameMetadataManager-win-x64.zip)
+- [发行说明](releases/v1.5.0.md)
 - [隐私政策](PRIVACY.md)
 - [代码签名政策](CODE_SIGNING_POLICY.md)
 
