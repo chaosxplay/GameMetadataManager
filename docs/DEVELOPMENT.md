@@ -890,7 +890,7 @@ PR #59 completed the key provider data and description-translation isolation wor
 
 ### 7.2 Media presentation
 
-- The Game Scraping page displays basic game information and available media cards.
+- The Metadata Scraping page displays basic game information and available media cards.
 - Basic game information and manuals use supplied 100×100 transparent PNG icons, preserving transparency and proportional rendering.
 - Media-card backgrounds are slightly darker than the page background.
 - A single click on an image opens the local original image.
