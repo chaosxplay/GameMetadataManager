@@ -52,12 +52,12 @@ v1.5.0 中，Miximage 只允许使用 ScreenScraper 主资料。生成器不调�
 
 当前实现包括本地素材查找、截图必需规则、3D Box 与 Physical Media 素材支持、封面回退、截图适配、边框颜色取样、透明边缘裁剪、阴影、横向盒图旋转、原子 PNG 输出；画布采用透明背景，截图框、盒图、实体介质和 Wheels 的尺寸比例及 Wheels 动态缩放按 ES-DE Miximage 布局校准。设置界面、勾选游戏的离线批量生成、进度显示、取消和结果统计均已接入。手动生成只处理游戏列表中勾选的游戏；刮削后自动生成只处理本次刮削的游戏。相关布局与 Wheels 尺寸算法参考 ES-DE 的 MIT 授权实现，见 `licenses/ES-DE-MiximageGenerator-MIT.txt`。自动生成默认关闭，失败不会影响刮削结果。
 
-### v1.5.0 发布前检查
+### v1.5.0 发布验证记录
 
-1. 执行完整自动化测试，重点覆盖主媒体素材查找、缺失素材、同名 ROM 子目录、覆盖策略和刮削失败隔离。
-2. 执行 Windows x64 Release 构建，检查 ZIP 内容和 SHA-256。
-3. 在真实 ES-DE 环境确认 v1.5.0 平台根目录 `miximages/` 输出仍能正确显示；v1.4.0 的 ES-DE 验证不自动代表新目录布局已完成实机验收。
-4. GMM 不提供 `downloaded_media` 自动导出；不得在代码、设置或文档中重新引入该功能。
+- 正式发行工作流 [Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118) 已完成：889 项测试通过，0 失败、0 跳过；Windows x64 构建、ZIP、SHA-256、Sigstore 签名和 GitHub Release 发布均成功。
+- 自动化测试覆盖主媒体素材查找、缺失素材、ROM 子目录隔离、覆盖策略和生成失败隔离。
+- v1.4.0 的 ES-DE 实机验证针对旧版来源工作区路径，不能替代对 v1.5.0 平台根目录 `miximages/` 新路径的验证。当前项目记录尚未包含该新路径的 ES-DE 实机验收结果。
+- GMM 不提供 `downloaded_media` 自动导出；此功能不属于当前实现。
 
 ## English
 
@@ -92,9 +92,9 @@ The settings UI supports independent landscape/portrait screenshot fitting (Crop
 
 The compositor uses local media, a required screenshot, optional 3D Box and Physical Media, cover fallback, screenshot fitting, sampled frame color, transparent-edge trimming, shadows, horizontal box rotation, and atomic PNG writes. The transparent canvas and the relative sizing of the screenshot frame, box, physical media, and dynamically scaled Wheels follow the ES-DE Miximage layout. Manual generation processes only checked games; post-scrape generation processes only games from the current scrape. Layout and Wheels sizing algorithms reference the MIT-licensed ES-DE implementation; see `licenses/ES-DE-MiximageGenerator-MIT.txt`.
 
-### v1.5.0 pre-release checks
+### v1.5.0 release verification
 
-1. Run the full automated suite, focusing on main-workspace asset discovery, missing assets, same-named ROMs in subdirectories, overwrite policy, and failure isolation from scraping.
-2. Run the Windows x64 Release build and validate ZIP contents and SHA-256.
-3. Verify on a real ES-DE installation that v1.5.0's platform-root `miximages/` output is displayed correctly. The v1.4.0 ES-DE test does not by itself validate the changed v1.5.0 directory layout.
-4. GMM does not automatically export Miximages to `downloaded_media`; do not reintroduce this feature in code, settings, or documentation.
+- Official [Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118) completed successfully: 889 tests passed, 0 failed, 0 skipped; Windows x64 build, ZIP, SHA-256, Sigstore signing, and GitHub Release publishing all succeeded.
+- Automated tests cover main-workspace asset discovery, missing assets, ROM subdirectory isolation, overwrite policy, and generation-failure isolation.
+- The v1.4.0 ES-DE device test covered the old provider-workspace path and does not validate v1.5.0's new platform-root `miximages/` path. The project records do not currently include an ES-DE device acceptance result for this new path.
+- GMM does not automatically export Miximages to `downloaded_media`; this is not part of the current implementation.

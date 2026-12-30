@@ -28,14 +28,14 @@ Default sample:
 - Searches the representative game and fetches its full details by the selected ScreenScraper game ID.
 - Compares the live catalogue and the sample game's available assets with the 14 media types currently approved by GMM.
 - Downloads every approved media type available for the sample game.
-- Verifies that files are non-empty, use the ROM/game basename without category suffixes, and are stored in the expected provider directory.
+- Verifies that files are non-empty, use the ROM/game basename without category suffixes, and are stored in the expected main-media or `Extras/ScreenScraper/` directory.
 - Requires a real cover (`box-2D`) and video (`video`) download for the default sample.
 
 The report lists approved types that are absent from the global catalogue or the representative game. Other ScreenScraper API types are reported for reference only; this workflow does not add them to GMM automatically.
 
 ## Approved ScreenScraper media mapping
 
-| GMM key | ScreenScraper API type | Directory relative to `GameData/<platform>/ScreenScraper` |
+| GMM key | ScreenScraper API type | Directory relative to `GameData/<platform>/` |
 | --- | --- | --- |
 | `image` | `box-2D` | `covers/` |
 | `box3d` | `box-3D` | `3dboxes/` |

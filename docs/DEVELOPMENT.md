@@ -2,16 +2,16 @@
 
 **项目 / Project:** Game Metadata Manager (GMM)  
 **维护者 / Maintainer:** [chaosxplay](https://github.com/chaosxplay)  
-**当前稳定版本 / Current stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)  
+**当前稳定版本 / Current stable release:** [v1.5.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.5.0)  
 **文档状态 / Document status:** Consolidated development record, updated 2026-12-30
 
 **快速导航 / Quick links:** [简体中文](#简体中文) · [English](#english)
 
 **项目资料 / Project docs:** [当前状态](PROJECT_STATUS.md) · [开发路线图](ROADMAP.md) · [自动化测试](TESTING.md) · [架构](ARCHITECTURE.md) · [Miximages](MIXIMAGE_GENERATOR.md)
 
-> 本文整理了 GMM 早期“GMM开发”、GMM1～GMM23 及相关专题聊天中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR、v1.4.0 正式发行包、v1.5.0 当前主分支和自动化测试为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码和测试结果不一致，以当前代码和可复现测试结果为准。
+> 本文整理了 GMM 早期“GMM开发”、GMM1～GMM23 及相关专题聊天中的重要需求和设计决策，并以当前 GitHub 主分支、已合并 PR、正式发行包和自动化测试为实现状态的核对依据。历史讨论不自动代表功能已经实现；如与当前代码和测试结果不一致，以当前代码和可复现测试结果为准。
 >
-> This document consolidates important requirements and design decisions from the early “GMM Development” conversation, GMM1–GMM23, and related topic-specific conversations. Implementation status is checked against the current main branch, merged pull requests, the v1.4.0 release, the current v1.5.0 main branch, and automated tests. Historical discussion is not proof that a feature shipped; current code and reproducible test results take precedence.
+> This document consolidates important requirements and design decisions from the early “GMM Development” conversation, GMM1–GMM23, and related topic-specific conversations. Implementation status is checked against the current main branch, merged pull requests, the official release package, and automated tests. Historical discussion is not proof that a feature shipped; current code and reproducible test results take precedence.
 
 ---
 
@@ -30,7 +30,7 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 5. 维护 ES-DE 可使用的 `gamelist.xml`。
 6. 使用本地 RomNameCN 数据，或通过 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 
-**v1.4.0 已正式发布；v1.5.0 已完成代码实现并合并到 main，正在准备发行。** v1.4.0 提供 Miximage 合成，用户已完成 ES-DE 实机验证；v1.4.0 的 Miximage 输出位于当前资料来源独立工作区。v1.5.0 将其调整为只使用 ScreenScraper 主媒体并输出到 `GameData/<platform>/miximages/`，仍不自动导出到 ES-DE `downloaded_media`。v1.5.0 以 ScreenScraper 为主资料源，建立 `GameData/<platform>/` 主工作区和 `Extras/<Provider>/` 来源工作区，提供显式媒体/资料/简介融合、未知平台逐游戏模糊搜索、统一括号内容清理、街机 SteamGridDB MAME 标题解析和精简日志。PR #265–#279 已合并。Windows Build #2237（889 tests）和合并后的 main Build #2238 均通过。尚未创建 v1.5.0 Tag / Release；真实 SteamGridDB 街机搜索仍需发行前实机确认。v1.5.0 不迁移 v1.4.0 及更早版本媒体目录。详细范围见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)、[项目状态](PROJECT_STATUS.md) 和 [开发路线图](ROADMAP.md)。
+**v1.5.0 已于 2026-12-30 正式发布。** 当前稳定版本使用 ScreenScraper 作为主资料源：主工作区位于 `GameData/<platform>/`，其他来源工作区位于 `Extras/<Provider>/`。不同来源的资料、媒体、翻译和 gamelist 保持独立，只有用户明确执行融合操作才更新主资料。Miximage 只读取 ScreenScraper 主媒体并输出到 `GameData/<platform>/miximages/`，不自动导出到 ES-DE `downloaded_media`。未知平台目录采用逐游戏模糊搜索；正常刮削和模糊搜索统一移除圆括号、方括号及其内部内容；街机 SteamGridDB 使用内置 MAME 索引解析规范标题。PR #265–#280 已合并，正式发行工作流 Windows Build #2248 已通过 889 项测试，并完成 Windows x64 构建、打包、checksum、Sigstore 签名和 GitHub Release 发布。v1.5.0 不迁移 v1.4.0 及更早版本媒体目录。详细实现见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)、[项目状态](PROJECT_STATUS.md) 和 [开发路线图](ROADMAP.md)。
 
 ### 早期专题聊天索引
 
@@ -38,8 +38,8 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 
 ### 当前项目状态（2026-12-30）
 
-- 稳定版本：v1.4.0（已正式发布）。
-- 当前发行准备版本：v1.5.0，已确认代码范围全部合并到 main；尚未创建 v1.5.0 Tag / Release。
+- 最新稳定版本：v1.5.0（已正式发布）。
+- 正式发行 Tag 指向当前 main 发布提交；GitHub Release 及三项发行资产均已发布。
 - v1.4.0 的 Miximage 功能已完成并发布；用户已完成 ES-DE 实机验证并反馈正常。v1.5.0 的 Miximage 只使用 ScreenScraper 主目录素材，输出到 `GameData/<platform>/miximages/`，不自动导出或复制到 ES-DE `downloaded_media`。
 - Miximages 素材目录采用 ES-DE 一致的名称：`3dboxes` 与 `physicalmedia`。
 - 来源地区优先级新增“欧洲”，默认位于“美国”之后、“其他”之前，并兼容旧配置。
@@ -47,9 +47,9 @@ Game Metadata Manager（GMM）是一款面向 Windows x64 的免费开源便携�
 - 当前主线正常刮削保持不中断；未匹配或结果不满意的游戏由独立“模糊搜索”处理。旧的两阶段刮削方案已废弃，不应重新纳入路线图。
 
 - [项目首页](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.4.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)
-- [v1.4.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.4.0/GameMetadataManager-win-x64.zip)
-- [发行说明](releases/v1.4.0.md)
+- [v1.5.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.5.0)
+- [v1.5.0 下载](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.5.0/GameMetadataManager-win-x64.zip)
+- [发行说明](releases/v1.5.0.md)
 - [隐私政策](PRIVACY.md)
 - [代码签名政策](CODE_SIGNING_POLICY.md)
 
@@ -104,7 +104,7 @@ GameMetadataManager-win-x64/
 主界面采用六个主要页面，顺序固定为：
 
 1. **资料刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
-2. **列表编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
+2. **资料编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
 3. **资料翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 4. **来源设置**：配置资料来源凭据、来源相关选项及区域/版本优先级。
 5. **其他设置**：通用设置，例如代理等。
@@ -122,7 +122,7 @@ GameMetadataManager-win-x64/
 - ROM 列表与右侧资料/媒体显示区域分栏呈现。
 - 用户选择的 ROM 目录和平台应可靠保存，避免旧设置快照覆盖新选择。
 
-### 3.2 列表编辑
+### 3.2 资料编辑
 
 - 编辑 ES-DE 兼容的 `gamelist.xml`。
 - 保存前生成时间戳备份，格式为 `gamelist-YYYYMMDDHHMMSSbackup.xml`。
@@ -145,7 +145,7 @@ GameMetadataManager-win-x64/
 - Logo 位于顶部并水平居中。
 - “关于 Game Metadata Manager”和“鸣谢资料来源”作为分开的内容区域并排显示。
 - 内容不需要滚动时，不应因为多余空白而出现垂直滚动条。
-- 显示当前程序集版本（发行准备分支为 v1.5.0）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
+- 显示当前程序集版本（v1.5.0）、作者 chaosxplay，并鸣谢资料来源及 Skyscraper（Gemba）。
 - 项目标题和版本随 UI 语言正确显示。
 
 ## 4. 资料来源与接入状态
@@ -603,12 +603,12 @@ Core workflow:
 5. Maintain an ES-DE-compatible `gamelist.xml`.
 6. Apply local RomNameCN data or translate game descriptions using Gemini or Baidu translation services.
 
-**v1.4.0 has been released; v1.5.0 implementation is complete and merged into main, and release preparation is underway.** v1.4.0 introduced Miximage generation, which the user verified in ES-DE; v1.4.0 stored Miximages in the active provider's isolated workspace. v1.5.0 changes this to use ScreenScraper main media only and store output at `GameData/<platform>/miximages/`; automatic export to ES-DE `downloaded_media` remains unsupported. v1.5.0 establishes ScreenScraper as the main metadata source, uses `GameData/<platform>/` and `Extras/<Provider>/` workspaces, and adds explicit media/metadata/description integration, per-game fuzzy search for unknown-platform roots, unified bracket-content removal, MAME title resolution for arcade SteamGridDB searches, and concise logs. PRs #265–#279 are merged. Windows Build #2237 (889 tests) and main Build #2238 passed. No v1.5.0 tag or GitHub Release has been created. Live SteamGridDB arcade searches still need a pre-release smoke test. v1.5.0 does not migrate the v1.4.0-and-earlier media layout. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md), [project status](PROJECT_STATUS.md), and [roadmap](ROADMAP.md). Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
+**v1.5.0 was officially released on 2026-12-30.** ScreenScraper is the main metadata provider, with its main workspace under `GameData/<platform>/` and other provider workspaces under `Extras/<Provider>/`. Provider metadata, media, translations, and gamelists remain isolated unless the user explicitly integrates selected content. Miximages read only ScreenScraper main media and are written to `GameData/<platform>/miximages/`; automatic export to ES-DE `downloaded_media` is not supported. Unknown-platform ROM roots use per-game Fuzzy Search. Normal scraping and Fuzzy Search remove all parenthesized and square-bracketed title content. Arcade SteamGridDB searches use the bundled MAME index to resolve canonical titles. PRs #265–#280 are merged. Official Windows Build #2248 passed 889 tests and completed Windows x64 packaging, checksum validation, Sigstore signing, and GitHub Release publishing. v1.5.0 does not migrate the v1.4.0-and-earlier media layout. See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md), [project status](PROJECT_STATUS.md), and [roadmap](ROADMAP.md). Building on v1.2.0's uninterrupted batch scraping and independent fuzzy search, earlier releases also added Baidu translation providers, Gemini model fallback, and the MainForm responsibility refactoring, and expands automated regression coverage. The Windows x64 package is self-contained and does not require a separate .NET Runtime installation.
 
 - [Repository](https://github.com/chaosxplay/GameMetadataManager)
-- [v1.2.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.2.0)
-- [v1.4.0 Download](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.4.0/GameMetadataManager-win-x64.zip)
-- [Release notes](releases/v1.4.0.md)
+- [Latest v1.5.0 Release](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.5.0)
+- [Windows x64 package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.5.0/GameMetadataManager-win-x64.zip)
+- [v1.5.0 release notes](releases/v1.5.0.md)
 - [Privacy policy](PRIVACY.md)
 - [Code signing policy](CODE_SIGNING_POLICY.md)
 
@@ -662,16 +662,16 @@ Refer to the actual release package and code for the definitive paths and filena
 
 The main window has six sections in this order:
 
-1. **Game Scraping**: select a ROM directory, confirm the platform, select a provider, and run scraping.
-2. **List Editor**: view and edit the current provider's `gamelist.xml`.
+1. **Metadata Scraping**: select a ROM directory, confirm the platform, select a provider, and run scraping.
+2. **Metadata Editor**: view and edit the current provider's `gamelist.xml`.
 3. **Metadata Translation**: apply local RomNameCN titles or translate descriptions using Gemini or Baidu translation services.
 4. **Source Settings**: configure provider credentials, provider options, and region/version priority.
-5. **Other Settings**: general settings such as network proxy configuration.
+5. **Settings**: general settings such as network proxy configuration.
 6. **About**: project logo, description, version, author, and acknowledgements.
 
 A runtime log area is shown at the bottom of the main window.
 
-### 3.1 Game Scraping
+### 3.1 Metadata Scraping
 
 - The ROM directory defines the scan scope. The platform is detected from the directory and can be selected from a platform dropdown.
 - The platform control is a selection list, not arbitrary free-text input.
@@ -680,7 +680,7 @@ A runtime log area is shown at the bottom of the main window.
 - The ROM list and metadata/media preview are displayed in separate panes.
 - The selected ROM directory and platform must be persisted reliably; stale settings snapshots must not overwrite newer selections.
 
-### 3.2 List Editor
+### 3.2 Metadata Editor
 
 - Edits ES-DE-compatible `gamelist.xml` files.
 - Creates a timestamped backup before saving, using `gamelist-YYYYMMDDHHMMSSbackup.xml`.
@@ -890,7 +890,7 @@ PR #59 completed the key provider data and description-translation isolation wor
 
 ### 7.2 Media presentation
 
-- The Game Scraping page displays basic game information and available media cards.
+- The Metadata Scraping page displays basic game information and available media cards.
 - Basic game information and manuals use supplied 100×100 transparent PNG icons, preserving transparency and proportional rendering.
 - Media-card backgrounds are slightly darker than the page background.
 - A single click on an image opens the local original image.
