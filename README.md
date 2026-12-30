@@ -2,7 +2,7 @@
 
 **Game Metadata Manager (GMM)** is a free, open-source, portable Windows application for managing video game ROM metadata and media. It retrieves game information from supported metadata providers, manages provider-specific artwork, and maintains game lists for ES-DE.
 
-<escape>**Current release: v1.5.0**</escape>
+**Current release: v1.5.0**
 
 - **Download:** [Windows x64 portable package](https://github.com/chaosxplay/GameMetadataManager/releases/download/v1.5.0/GameMetadataManager-win-x64.zip)
 - **All releases:** https://github.com/chaosxplay/GameMetadataManager/releases
