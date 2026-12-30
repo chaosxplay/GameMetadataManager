@@ -37,7 +37,8 @@ public sealed partial class MainForm
         foreach (var game in _games)
             game.PlatformId = platformId;
 
-        SetLocalizationPlatform(platformId);
+        if (!SetLocalizationPlatform(platformId))
+            ApplyLocalizationPlatformSelection();
         var targetPath = AppPaths.GetGamelistPath(GetGameDataFolderName(platformId), GetActiveMetadataProvider());
         SetCurrentGamelistPath(targetPath);
 

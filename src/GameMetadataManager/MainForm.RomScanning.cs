@@ -90,8 +90,8 @@ public sealed partial class MainForm
 
             // Keep the localization page bound to the same scanned game set and
             // restore its platform choice even when the selected item did not change.
-            SetLocalizationPlatform(_directoryScrapePlatformId);
-            ApplyLocalizationPlatformSelection();
+            if (!SetLocalizationPlatform(_directoryScrapePlatformId))
+                ApplyLocalizationPlatformSelection();
             SetCurrentGamelistPath(result.GamelistPath);
 
             if (result.ImportedExistingGamelist)

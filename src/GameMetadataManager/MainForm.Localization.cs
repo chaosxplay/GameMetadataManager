@@ -19,8 +19,9 @@ public sealed partial class MainForm
     private string _localizationPlatformId = "";
     private bool _isRestoringLocalizationPlatformSelection;
 
-    private void SetLocalizationPlatform(string? platformId)
+    private bool SetLocalizationPlatform(string? platformId)
     {
+        var previousIndex = _localizationPlatformBox.SelectedIndex;
         var index = 0;
         if (!string.IsNullOrWhiteSpace(platformId))
         {
@@ -35,6 +36,9 @@ public sealed partial class MainForm
             }
         }
         _localizationPlatformBox.SelectedIndex = index;
+        // WinForms raises SelectedIndexChanged synchronously when the index changes.
+        // Callers only need to apply the selection explicitly when no event was raised.
+        return previousIndex != index;
     }
 
     private void ApplyLocalizationPlatformSelection()
@@ -93,8 +97,8 @@ public sealed partial class MainForm
             var selectedLocalizationPlatform = inferredPlatformId ??
                 (knownGamePlatforms.Length == 1 ? knownGamePlatforms[0] : null);
             _localizationPlatformId = selectedLocalizationPlatform ?? "";
-            SetLocalizationPlatform(selectedLocalizationPlatform);
-            ApplyLocalizationPlatformSelection();
+            if (!SetLocalizationPlatform(selectedLocalizationPlatform))
+                ApplyLocalizationPlatformSelection();
 
             _localizationPathLabel.Text = UiText.Get("Legacy_0570") + _currentGamelistPath;
             RefreshGameRows();
