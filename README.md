@@ -90,14 +90,14 @@ GMM 集成多个游戏资料和媒体来源。用户可以选择资料来源、�
 - 简体中文、繁体中文和英文三种界面语言。
 - 支持网络代理配置、运行日志、凭据保护和数据备份。
 - 用户 API 凭据及代理密码在本机使用 Windows DPAPI 保护。
-- 主界面包含六个页面：**资料刮削、列表编辑、资料翻译、来源设置、其他设置、关于**。
+- 主界面包含六个页面：**资料刮削、资料编辑、资料翻译、来源设置、其他设置、关于**。
 
 ## 使用流程
 
 1. 在**资料刮削**页面选择 ROM 目录，确认自动识别的平台或手动指定平台。
 2. 选择资料来源及该来源支持的资料、媒体类别。
 3. 执行单个游戏、所选游戏或整个目录的刮削；需要人工确认时，可对指定游戏单独使用**模糊搜索**。
-4. 在**列表编辑**页面检查、修改当前来源的游戏资料，并保存对应的 `gamelist.xml`。
+4. 在**资料编辑**页面检查、修改当前来源的游戏资料，并保存对应的 `gamelist.xml`。
 5. 在**资料翻译**页面应用本地 RomNameCN 名称，或配置在线翻译服务翻译游戏简介。
 6. 在**来源设置**和**其他设置**页面配置 API 凭据、代理及其他选项。
 
@@ -251,16 +251,16 @@ Provider APIs differ in platform coverage, metadata fields, media categories, an
 - Three UI languages: Simplified Chinese, Traditional Chinese, and English.
 - Network proxy configuration, runtime logs, credential protection, and data backups.
 - User API credentials and proxy passwords are protected locally with Windows DPAPI.
-- Six main sections: **Game Scraping, List Editor, Metadata Translation, Source Settings, Other Settings, and About**.
+- Six main sections: **Metadata Scraping, Metadata Editor, Metadata Translation, Source Settings, Settings, and About**.
 
 ## Workflow
 
-1. Select a ROM directory in **Game Scraping**, then confirm the detected platform or choose one manually.
+1. Select a ROM directory in **Metadata Scraping**, then confirm the detected platform or choose one manually.
 2. Select a metadata provider and the metadata/media categories supported by that provider.
 3. Scrape one game, selected games, or the entire directory. Use **Fuzzy Search** separately when a specific game needs manual matching.
-4. Review and edit the current provider's metadata in **List Editor**, then save its `gamelist.xml`.
+4. Review and edit the current provider's metadata in **Metadata Editor**, then save its `gamelist.xml`.
 5. Apply local RomNameCN titles or configure an online translation provider in **Metadata Translation**.
-6. Configure API credentials, proxy settings, and other options in **Source Settings** and **Other Settings**.
+6. Configure API credentials, proxy settings, and other options in **Source Settings** and **Settings**.
 
 ScreenScraper is the main workspace. Its gamelist and standard media live at `GameData/<platform>/`; ScreenScraper-specific extra media and other providers' gamelists/media live under `GameData/<platform>/Extras/<Provider>/`. Each provider remains isolated. When switching to a provider that does not yet have a list file, the list is empty; scrape data for that provider or import its own XML file.
 
