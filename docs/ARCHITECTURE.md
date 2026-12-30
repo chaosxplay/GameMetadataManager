@@ -553,7 +553,7 @@ Sigstore 无密钥签名使用 GitHub Actions OIDC、Fulcio 与 Rekor，可验�
 ## English Version
 
 **Project:** Game Metadata Manager (GMM)  
-**Current baseline:** v1.3.0  
+**Current baseline:** v1.5.0 release-preparation main implementation  
 **Source reconciliation date:** 2026-12-19
 
 This document describes the implementation on the current main branch. It is an implementation reference, not a roadmap.
@@ -1034,7 +1034,7 @@ The official workflow is .github/workflows/windows-build.yml.
 
 ### 14.2 Release assets and trust model
 
-Official v1.3.0 release assets:
+Latest stable v1.4.0 release assets:
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256
