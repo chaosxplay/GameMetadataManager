@@ -40,7 +40,7 @@ GMM 集成多个游戏资料和媒体来源。用户可以选择资料来源、�
 | LaunchBox | 无需用户 API Key | LaunchBox 游戏数据库资料及媒体 |
 | ArcadeDB | 无需 API Key | 兼容的 MAME 街机 ROM-set 短名称 |
 | SteamGridDB | API Key | Grid、Hero、Logo、Icon 等图片类别 |
-| TheGamesDB | API Key | 游戏资料及其支持的图片类别 |
+| TheGamesDB | API Key（每月额度有限） | 游戏资料及其支持的图片类别 |
 | Steam | 无需用户 API Key | Steam 商店游戏资料及支持的图片 |
 | GOG | 无需用户 API Key | GOG 商店游戏资料及支持的图片 |
 
@@ -202,7 +202,7 @@ GMM integrates multiple metadata and artwork providers. Choose a provider, selec
 | LaunchBox | No user API key | LaunchBox database metadata and media |
 | ArcadeDB | No API key | Compatible MAME arcade ROM-set short names |
 | SteamGridDB | API key | Grid, Hero, Logo, Icon, and related artwork |
-| TheGamesDB | API key | Game metadata and supported artwork |
+| TheGamesDB | API key (limited monthly quota) | Game metadata and supported artwork |
 | Steam | No user API key | Steam store metadata and supported artwork |
 | GOG | No user API key | GOG store metadata and supported artwork |
 
