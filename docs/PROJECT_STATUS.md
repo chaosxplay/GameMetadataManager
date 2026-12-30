@@ -57,7 +57,7 @@ v1.4.0 已正式发布。该版本提供本地 Miximage 合成、设置、勾选
 9. MobyGames（未验证，禁用）
 10. HFSDB（不可用）
 
-GitHub Raw 已从当前版本移除；用户已有的 `Extras/GitHub Raw/` 文件不会自动删除，但 GMM 不再加载或管理。GameTDB 已移除；**TheGamesDB 是另一个独立资料源，仍然保留并需要用户自己的 API Key**。
+GitHub Raw 已从当前版本移除；用户已有的 `Extras/GitHub Raw/` 文件不会自动删除，但 GMM 不再加载或管理。GameTDB 已移除；**TheGamesDB 是另一个独立资料源，仍然保留并需要用户自己的 API Key**。TheGamesDB 月度额度较紧，维护者检查的账号页面显示每月 1,000 次请求，实际额度以用户自己的账号为准。
 
 #### 刮削与模糊搜索
 
@@ -134,7 +134,7 @@ ScreenScraper is the main metadata source. Its main gamelist and standard media 
 
 The v1.5.0 release does not provide automatic compatibility or migration for the v1.4.0-and-earlier media layout. Back up old GameData separately before upgrading.
 
-Current provider order: ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, GOG, IGDB (unverified/disabled), MobyGames (unverified/disabled), HFSDB (unavailable). GitHub Raw has been removed. GameTDB has been removed, while TheGamesDB is a distinct provider that remains supported and requires the user's API key.
+Current provider order: ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, GOG, IGDB (unverified/disabled), MobyGames (unverified/disabled), HFSDB (unavailable). GitHub Raw has been removed. GameTDB has been removed, while TheGamesDB is a distinct provider that remains supported and requires the user's API key. Its monthly quota is restrictive; the account checked by the maintainer showed 1,000 requests per month, while actual limits depend on the user's account.
 
 Normal scraping remains uninterrupted and accepts only a unique trustworthy match. Unknown ROM roots without a manually selected platform use per-game fuzzy search and a lowercase ROM-root storage folder. Fuzzy-search platform selection affects provider lookup and game classification, never the storage namespace. Normal scraping and fuzzy search both remove all parenthesized and square-bracketed content from search titles. Arcade SteamGridDB searches resolve MAME short names to canonical titles, preferring parent titles for clone sets. SteamGridDB candidate previews use Grid artwork. The redundant fuzzy-search end-of-run count summary is removed; normal batch-scrape statistics remain unchanged.
 
