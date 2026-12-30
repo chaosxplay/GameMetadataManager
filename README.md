@@ -19,10 +19,10 @@ GMM 是一款面向 Windows x64 的免费开源便携式游戏 ROM 资料管理�
 #### 1. 刮削
 
 - **ROM 扫描与平台识别：**扫描指定目录，识别游戏平台和支持的 ROM 文件；支持 ZIP 等常见 ROM 容器，不需要将 ROM 解压到游戏目录。
-- **单个与批量处理：**可刮削整个目录，也可只处理选中的游戏；运行期间可查看任务进度和结果日志。
-- **多资料来源：**可选择 ScreenScraper、LaunchBox、ArcadeDB、SteamGridDB、TheGamesDB、Steam 或 GOG 获取游戏资料。各来源提供的字段和媒体类别可能不同。
+- **批量获取游戏资料：**选择游戏平台和 ROM 目录后，可一次性为目录中的大量游戏自动获取基本资料、简介及封面、截图、背景图、Logo、视频等媒体；也可只处理选中的游戏，并查看任务进度和结果日志。
+- **支持多个资料来源：**目前支持 ScreenScraper、LaunchBox、ArcadeDB、SteamGridDB、TheGamesDB、Steam 和 GOG。可根据需要启用不同来源；各来源提供的游戏资料字段和媒体类别可能不同。
 - **自动匹配：**优先使用资料来源自身支持的标识和检索方式，并结合统一的游戏名称匹配机制。正常刮削不中断等待人工确认；无法得到唯一可信匹配的游戏会跳过。
-- **模糊搜索：**对未匹配或需要更换结果的游戏，可单独打开模糊搜索，修改关键词、选择游戏平台、查看候选资料和图片，再确认使用的游戏条目。
+- **模糊搜索：**自动刮削未找到游戏或匹配结果不理想时，可针对单个游戏使用模糊搜索。支持修改搜索关键词、选择游戏平台、浏览候选游戏及其图片，并手动确认正确结果。
 - **街机 ROM 匹配：**内置 MAME 名称索引，可将兼容的 ROM-set 短名称解析为规范游戏标题，改善街机资料检索。
 - **媒体查看与管理：**查看游戏基本资料、封面、截图、标题画面、背景图、Logo、视频、手册及其他来源实际提供的媒体；可预览媒体，并管理主媒体或将其他来源的媒体更新到主媒体。
 
@@ -35,7 +35,6 @@ GMM 是一款面向 Windows x64 的免费开源便携式游戏 ROM 资料管理�
 
 #### 3. 翻译
 
-- **RomNameCN 本地名称：**使用随软件提供的本地 CSV 数据，为支持的平台匹配中文游戏名称；街机使用 MAME ROM 短名称及对应标题进行匹配。
 - **游戏简介翻译：**支持 Gemini、百度通用文本翻译和百度大模型文本翻译服务。
 - 可设置翻译目标语言；翻译功能与软件界面语言相互独立。
 - 各资料来源的翻译结果保持独立，避免在切换来源时混用不同来源的资料。
@@ -110,10 +109,10 @@ GMM is a free, open-source, portable Windows x64 application for organizing vide
 #### 1. Scrape
 
 - **ROM scanning and platform detection:** Scan a selected directory, identify supported platforms and ROM files, and work with common ROM containers such as ZIP without extracting them into the game directory.
-- **Single-game and batch scraping:** Scrape an entire directory or only selected games, with task progress and result logs.
-- **Multiple metadata providers:** Retrieve game information from ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, or GOG. Available fields and artwork types vary by provider.
+- **Batch metadata retrieval:** Automatically retrieve game information, descriptions, and available artwork such as covers, screenshots, backgrounds, logos, and videos for many games in a selected ROM directory. You can also process selected games and monitor task progress and result logs.
+- **Supported metadata providers:** GMM currently supports ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, and GOG. Enable the providers you want to use; available metadata fields and artwork types vary by provider.
 - **Automatic matching:** Prefer provider-native identifiers and lookup methods, supported by a shared game-title matching system. Normal scraping does not pause for manual decisions; games without a unique, trustworthy match are skipped.
-- **Fuzzy Search:** Search unmatched games or replace an unsatisfactory match independently. Edit the search term, select a platform, review candidate details and artwork, and confirm the desired entry.
+- **Fuzzy Search:** When automatic scraping cannot find a game or the result is unsatisfactory, search for that game separately. Change the search terms, select a platform, review candidate entries and artwork, and manually confirm the correct match.
 - **Arcade ROM matching:** An embedded MAME name index resolves supported ROM-set short names to canonical game titles to improve arcade lookups.
 - **Artwork and media management:** Browse game information, box art, screenshots, title screens, backgrounds, logos, videos, manuals, and other media actually provided by each source. Preview media, manage main media, or promote selected artwork from another provider to the main media set.
 
@@ -126,7 +125,6 @@ GMM is a free, open-source, portable Windows x64 application for organizing vide
 
 #### 3. Translate
 
-- **RomNameCN local titles:** Match Chinese game titles using the bundled local CSV datasets. Arcade matching uses MAME ROM short names and corresponding game titles.
 - **Game description translation:** Supports Gemini, Baidu General Text Translation, and Baidu LLM Text Translation.
 - Choose a target language independently of the application interface language.
 - Keep translation results isolated by provider to prevent data from being mixed when switching sources.
