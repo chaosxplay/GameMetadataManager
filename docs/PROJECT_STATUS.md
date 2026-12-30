@@ -3,8 +3,8 @@
 **Project:** Game Metadata Manager (GMM)  
 **Repository:** https://github.com/chaosxplay/GameMetadataManager  
 **Snapshot date:** 2026-12-30  
-**Latest stable release:** [v1.4.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.4.0)  
-**Release in preparation:** v1.5.0
+**Latest stable release:** [v1.5.0](https://github.com/chaosxplay/GameMetadataManager/releases/tag/v1.5.0)  
+**Release commit / tag:** `4ab55f9fef9aa6245080f3a4c04c8d61d33e3c90`
 
 ## 简体中文
 
@@ -12,23 +12,18 @@
 
 | 项目 | 状态 |
 |---|---|
-| 最新正式版本 | v1.4.0 |
-| 当前发行准备版本 | v1.5.0 |
-| v1.5.0 代码范围 | 已实现并合并到 main |
-| 自动化测试 / Windows 构建 | Windows Build #2238 成功 |
-| 正式发布 | 尚未创建 v1.5.0 Tag / Release |
+| 最新正式版本 | v1.5.0，已于 2026-12-30 发布 |
+| 主分支 | 已包含 v1.5.0 发布代码 |
+| Tag | `v1.5.0` |
+| Windows Release / x64 | 成功 |
+| 自动化测试 | 889 通过，0 失败，0 跳过 |
+| 签名与发布 | Sigstore 验证及 GitHub Release 发布成功 |
 | 当前主要前端 | ES-DE |
 | GMM 2.0 | 多前端支持，长期规划 |
 
-本快照以 2026-12-30 的 main、合并 PR、Windows CI 和当前文档为依据。自动化测试通过不代表最新第三方 API 查询已完成真实账号实测；发行前仍需完成代表性 Windows 实机检查。
+v1.5.0 Release 使用的 tag 指向当前 main 提交。正式发行工作流完成构建、测试、打包、校验、Sigstore 签名和 GitHub Release 发布。发行资产包括 Windows x64 ZIP、SHA-256 校验文件和 Sigstore 签名证明。
 
-### 2. v1.4.0 — Miximages
-
-v1.4.0 已正式发布。该版本提供本地 Miximage 合成、设置、勾选游戏批量生成和可选的刮削后自动生成。自动生成默认关闭；生成失败不影响已完成的资料刮削。用户已在 ES-DE 实机验证显示效果。v1.4.0 的 Miximage 输出位于当前资料来源独立工作区的 `miximages/`，不自动导出到 ES-DE `downloaded_media`。v1.5.0 将其调整为只使用 ScreenScraper 主媒体并输出到平台根目录 `GameData/<platform>/miximages/`。
-
-### 3. v1.5.0 — 发行范围与完成情况
-
-**v1.5.0 的已确认代码范围已完成并合并到 main；当前处于发行准备阶段。**
+### 2. 当前产品结构
 
 #### 主资料与跨来源融合
 
@@ -37,7 +32,7 @@ v1.4.0 已正式发布。该版本提供本地 Miximage 合成、设置、勾选
 - 各来源的 metadata、media、translation 和 gamelist 保持独立，不自动互相复制。
 - 用户可显式执行“更新到主媒体”“更新到主资料”“更新到主列表”；按 ROM 完整路径匹配，更新前保护主列表，来源原始数据保留。
 - ROM 列表仅在主列表中没有对应游戏资料时显示主资料缺失提示。
-- Miximage 只使用平台根目录的 ScreenScraper 主媒体，不使用 Extras 中其他来源的媒体。
+- Miximage 只使用平台根目录的 ScreenScraper 主媒体，统一输出到 `GameData/<platform>/miximages/`。
 - 不支持 GMM v1.4.0 及更早版本旧媒体目录的自动兼容或迁移。升级前应单独备份旧版 GameData。
 
 详细目录和媒体类别映射见 [v1.5.0 主资料与媒体目录设计](V1.5.0_MAIN_METADATA_DESIGN.md)。
@@ -57,7 +52,7 @@ v1.4.0 已正式发布。该版本提供本地 Miximage 合成、设置、勾选
 9. MobyGames（未验证，禁用）
 10. HFSDB（不可用）
 
-GitHub Raw 已从当前版本移除；用户已有的 `Extras/GitHub Raw/` 文件不会自动删除，但 GMM 不再加载或管理。GameTDB 已移除；**TheGamesDB 是另一个独立资料源，仍然保留并需要用户自己的 API Key**。TheGamesDB 月度额度较紧，维护者检查的账号页面显示每月 1,000 次请求，实际额度以用户自己的账号为准。
+GitHub Raw 已从当前版本移除；用户已有的 `Extras/GitHub Raw/` 文件不会自动删除，但 GMM 不再加载或管理。GameTDB 已移除；**TheGamesDB 是另一个独立资料源，仍然保留并需要用户自己的 API Key**。TheGamesDB 月度额度较紧；维护者检查的账号页面显示每月 1,000 次请求，实际额度以用户自己的账号为准。
 
 #### 刮削与模糊搜索
 
@@ -70,38 +65,23 @@ GitHub Raw 已从当前版本移除；用户已有的 `Extras/GitHub Raw/` 文�
 - 街机 SteamGridDB 查询先通过内置 MAME 索引将 ROM-set 短名称解析为规范游戏标题；clone 优先采用 parent 标题，多个语言/别名标题作为独立完整标题处理。
 - 模糊搜索日志保留搜索、候选缓存、刮削和匹配结果等有用过程信息，不再显示“成功/未找到/失败”冗余汇总；正常批量刮削的结果统计保持不变。
 
-#### 已合并实现
+### 3. 发行验证
 
-| PR | 内容 | 合并提交 |
-|---|---|---|
-| #265–#275 | 主媒体体系、来源映射、主资料融合、模糊搜索和未知平台工作流 | 已合并 |
-| #276 | 统一 ROM 搜索标题括号清理、匹配日志精简、移除 GameTDB | `0c026550` |
-| #277 | 调整资料来源顺序、移除 GitHub Raw | `ca8efbe1` |
-| #278 | 修正模糊搜索平台行为及 SteamGridDB 候选预览 | `27764853` |
-| #279 | 精简模糊搜索结束日志、修复街机 SteamGridDB 标题解析 | `f2a3c89a` |
+**正式发行工作流：** [Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118)
 
-### 4. 最新 CI 与已知验证边界
+- 自动化测试：889 通过，0 失败，0 跳过。
+- 行覆盖率：47%；分支覆盖率：45.22%。
+- 本地化验证：三种语言共 1,532 个共享键，无硬编码中文 C# 字符串。
+- Windows Release / x64 publish、Launcher 构建成功。
+- ZIP 打包及校验成功：331 个文件，其中包含 70 个 RomNameCN CSV 文件；所有 checksum 验证通过。
+- Sigstore 签名和验证成功，GitHub Release 发布成功。
+- 仍存在非致命 WindowsBase reference-conflict warnings 和 Launcher CS1717 warning；无构建错误。
 
-- PR #279 对应 Windows Build #2237：889 项测试通过，0 失败、0 跳过；行覆盖率 47%，分支覆盖率 45.22%；本地化验证通过（1,532 个共享键）；Windows Release、x64 publish、Launcher、ZIP 和 checksum 校验成功（331 个文件、70 个 RomNameCN CSV）。
-- 合并到 main 后 Windows Build #2238 成功，构建、打包和校验通过；由于该次是普通 main push，签名和发布 job 按工作流条件跳过，这是预期行为。
-- CI 中仍有非致命 WindowsBase reference-conflict warnings 和 Launcher CS1717 warning；没有构建错误。
-- ScreenScraper 媒体目录此前已完成真实 API 验证：14 类均能在 API 目录中定位，代表性 GBA 样本实际提供的 13/13 类媒体下载成功；该结果不表示所有游戏均拥有全部媒体。
-- 最新街机 SteamGridDB 修复已通过模拟 API 的自动化回归测试；`aof2.zip`、`altbeastj.zip` 尚需发行前使用真实 SteamGridDB API 做代表性实机确认。
+ScreenScraper 媒体目录此前已完成真实 API 验证：14 类均能在 API 目录中定位，代表性 GBA 样本实际提供的 13/13 类媒体下载成功；该结果不表示所有游戏均拥有全部媒体。SteamGridDB 自动化回归使用模拟 API；真实 API 的结果仍受服务端目录、地区、网络和账号状态影响。
 
-CI 记录：
-- [Windows Build #2237](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52544900695)
-- [Windows Build #2238](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52545506477)
+### 4. 已合并实现
 
-### 4.1 v1.5.0 发布前检查清单
-
-- [ ] 审核并合并 v1.5.0 发行准备 PR。
-- [ ] 在真实 Windows 环境检查启动、三种界面语言、ROM 扫描、资料来源切换、主资料显示、媒体预览及列表编辑。
-- [ ] 使用真实 SteamGridDB API 测试街机 `aof2.zip`、`altbeastj.zip` 的正常刮削与模糊搜索。
-- [ ] 确认旧版 GameData 已独立备份，并确认用户理解 v1.5.0 不提供旧目录自动迁移。
-- [ ] 在发行准备 PR 合并后创建 `v1.5.0` tag，监控 Windows Build、签名验证和 GitHub Release 发布工作流。
-- [ ] 发布后检查 ZIP、SHA-256 和 Sigstore bundle 三项发行资产可下载且验证通过。
-- [ ] 正式发布后将 README、项目状态和开发文档中的最新稳定版本及下载链接更新为 v1.5.0。
-
+PR #265–#280 已合并到 `main`，包含主媒体体系、来源映射、主资料融合、模糊搜索工作流、资料来源调整、日志精简、GameTDB/GitHub Raw 移除，以及 v1.5.0 版本与发行文档准备。
 
 ### 5. 当前刮削工作流原则
 
@@ -121,29 +101,42 @@ GMM 2.0 是长期目标，首批计划评估 ES-DE、RetroBat、Batocera、Retro
 
 ## English
 
-### Current snapshot
+### Current status
 
-- Latest stable release: v1.4.0.
-- Release being prepared: v1.5.0; its confirmed implementation scope is merged into main, but no v1.5.0 tag or GitHub Release has been created.
-- Latest main-branch Windows Build #2238 succeeded.
-- v1.x remains ES-DE-oriented. GMM 2.0 multi-frontend support is a long-term goal.
+- Latest stable release: **v1.5.0**, published on 2026-12-30.
+- Release tag: `v1.5.0`, pointing to `4ab55f9fef9aa6245080f3a4c04c8d61d33e3c90`.
+- Official Windows x64 build, automated tests, packaging, checksum validation, Sigstore signing, and GitHub Release publishing all succeeded.
+- Automated tests: 889 passed, 0 failed, 0 skipped.
+- Current frontend focus: ES-DE. GMM 2.0 multi-frontend support remains a long-term goal.
 
-### v1.5.0 scope
+### Product and data model
 
-ScreenScraper is the main metadata source. Its main gamelist and standard media folders live directly under `GameData/<platform>/`. ScreenScraper-specific extra media and all other providers' media/gamelists live under `Extras/<Provider>/`. Provider metadata, media, translations, and gamelists remain isolated unless the user explicitly invokes Update to Main Media, Update to Main Metadata, or Update to Main List.
+ScreenScraper is the main metadata provider. Its main gamelist and standard media live directly under `GameData/<platform>/`. ScreenScraper-specific extra media lives under `Extras/ScreenScraper/<category>/`; other providers' media and gamelists live under `Extras/<Provider>/`.
+
+Provider metadata, media, translations, and gamelists remain isolated unless the user explicitly invokes Update to Main Media, Update to Main Metadata, or Update to Main List. Miximages read only platform-root ScreenScraper main media and are written to `GameData/<platform>/miximages/`.
 
 The v1.5.0 release does not provide automatic compatibility or migration for the v1.4.0-and-earlier media layout. Back up old GameData separately before upgrading.
 
-Current provider order: ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, GOG, IGDB (unverified/disabled), MobyGames (unverified/disabled), HFSDB (unavailable). GitHub Raw has been removed. GameTDB has been removed, while TheGamesDB is a distinct provider that remains supported and requires the user's API key. Its monthly quota is restrictive; the account checked by the maintainer showed 1,000 requests per month, while actual limits depend on the user's account.
+Current provider order: ScreenScraper, LaunchBox, ArcadeDB, SteamGridDB, TheGamesDB, Steam, GOG, IGDB (unverified/disabled), MobyGames (unverified/disabled), and HFSDB (unavailable). GitHub Raw and GameTDB have been removed. TheGamesDB is a distinct provider that remains supported and requires the user's API key; its monthly quota is restrictive.
 
 Normal scraping remains uninterrupted and accepts only a unique trustworthy match. Unknown ROM roots without a manually selected platform use per-game fuzzy search and a lowercase ROM-root storage folder. Fuzzy-search platform selection affects provider lookup and game classification, never the storage namespace. Normal scraping and fuzzy search both remove all parenthesized and square-bracketed content from search titles. Arcade SteamGridDB searches resolve MAME short names to canonical titles, preferring parent titles for clone sets. SteamGridDB candidate previews use Grid artwork. The redundant fuzzy-search end-of-run count summary is removed; normal batch-scrape statistics remain unchanged.
 
-### Latest CI
+### Release validation
 
-- Windows Build #2237 for PR #279: 889 tests passed, 0 failed, 0 skipped; line coverage 47%, branch coverage 45.22%; localization validation passed with 1,532 shared keys; Windows Release/x64, launcher, ZIP packaging, and checksum validation succeeded (331 files, including 70 RomNameCN CSV files).
-- Windows Build #2238 on merged main succeeded. Release-only signing and publishing jobs were correctly skipped for the ordinary main push.
+[Windows Build #2248](https://github.com/chaosxplay/GameMetadataManager/actions/runs/52651844118) completed successfully:
+
+- 889 tests passed, 0 failed, 0 skipped.
+- Line coverage: 47%; branch coverage: 45.22%.
+- Localization validation passed with 1,532 shared keys across three languages.
+- Windows Release/x64 publish and launcher build succeeded.
+- ZIP packaging and checksum validation succeeded: 331 files, including 70 RomNameCN CSV files.
+- Sigstore signing and verification succeeded; the GitHub Release was published.
 - Non-fatal WindowsBase reference-conflict warnings and Launcher CS1717 warning remain.
-- ScreenScraper's live media catalogue validation previously confirmed 14 API categories and successful downloads for all 13 categories available for the representative GBA sample.
-- The arcade SteamGridDB regression tests use mocked API responses. Real-account smoke testing of `aof2.zip` and `altbeastj.zip` remains a release-preparation check.
 
-See [the v1.5.0 design](V1.5.0_MAIN_METADATA_DESIGN.md), [roadmap](ROADMAP.md), [development guide](DEVELOPMENT.md), and [testing guide](TESTING.md).
+The ScreenScraper live media catalogue check previously confirmed 14 approved API categories and successful downloads for all 13 categories available for the representative GBA sample. SteamGridDB automated regression tests use mocked API responses; live results still depend on the provider catalogue, region, network, and account state.
+
+### Development principles
+
+Normal scraping must not pause for user selection. Unmatched or unsatisfactory results are handled through the separate Fuzzy Search workflow. The abandoned two-stage scraping proposal must not be reintroduced. Provider data remains isolated, and unknown/mixed ROM roots must not be assigned a platform based on an individual ROM extension or ZIP contents.
+
+GMM 2.0 multi-frontend support is a long-term goal. ES-DE remains the current v1.x target; RetroBat, Batocera, RetroPie, and Recalbox require separate specification and real-device validation before compatibility is claimed.
