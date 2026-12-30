@@ -1,7 +1,7 @@
 # GMM 软件架构 / GMM Architecture
 
 **项目 / Project：** Game Metadata Manager (GMM)  
-**当前基线 / Current baseline：** v1.5.0 发行准备中的 main 实现状态  
+**当前基线 / Current baseline：** 已正式发布的 v1.5.0（main / tag `v1.5.0`）  
 **源码核对日期 / Source reconciliation date：** 2026-12-30
 
 本文档描述当前 main 分支中已经实现的软件结构与行为，不是未来路线图。下文先提供完整的简体中文说明，再附英文版本；两种语言描述同一实现基线。若代码发生变化，应以当前源码为准并同步更新本文档。
@@ -488,7 +488,7 @@ GMM 提供 Google Gemini、百度通用文本翻译和百度大模型文本翻�
 8. 从 GitHub Actions Secrets 注入 ScreenScraper 应用开发者凭据至程序集元数据。
 9. 移除 PDB 文件及未使用的卫星语言目录。
 10. 使用 Windows .NET Framework C# 编译器单独编译启动器，并嵌入启动图片及本地化资源。
-11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；当前未配置此类证书；最新稳定版 v1.4.0 使用 Sigstore 无密钥签名。
+11. 仅在配置可信证书时，对 GMM 自有二进制文件进行可选 Authenticode 签名；当前未配置此类证书；v1.5.0 官方发行包使用 Sigstore 无密钥签名。
 12. 建立软件包目录结构并复制 RomNameCN CSV 数据集。
 13. 生成逐文件 SHA-256 清单、建立 ZIP，并验证清单条目、ZIP 内容、必需文件及 CSV 存在性。
 14. 对标签发行版或带发行标签的手动工作流程，安装 Cosign，使用 Sigstore 无密钥签名并验证 ZIP。
@@ -496,7 +496,7 @@ GMM 提供 Google Gemini、百度通用文本翻译和百度大模型文本翻�
 
 ### 14.2 发行资产与信任模型
 
-v1.4.0 官方发行资产：
+v1.5.0 官方发行资产：
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256
@@ -553,7 +553,7 @@ Sigstore 无密钥签名使用 GitHub Actions OIDC、Fulcio 与 Rekor，可验�
 ## English Version
 
 **Project:** Game Metadata Manager (GMM)  
-**Current baseline:** v1.5.0 release-preparation main implementation  
+**Current baseline:** officially released v1.5.0 (`main` / tag `v1.5.0`)  
 **Source reconciliation date:** 2026-12-19
 
 This document describes the implementation on the current main branch. It is an implementation reference, not a roadmap.
@@ -1026,7 +1026,7 @@ The official workflow is .github/workflows/windows-build.yml.
 8. Inject ScreenScraper application developer credentials into assembly metadata from GitHub Actions Secrets.
 9. Remove PDB files and unused satellite language folders.
 10. Compile the separate launcher with the Windows .NET Framework C# compiler, embedding splash and localization resources.
-11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No trusted Authenticode certificate is currently configured. The latest stable v1.4.0 release archive uses Sigstore keyless signing.
+11. Optionally Authenticode-sign GMM-owned binaries only if a trusted certificate is configured. No trusted Authenticode certificate is currently configured. The official v1.5.0 release archive uses Sigstore keyless signing.
 12. Create the package layout and copy RomNameCN CSV datasets.
 13. Generate the per-file SHA-256 manifest, create the ZIP, and validate manifest entries, ZIP entries, required files and CSV presence.
 14. For tag releases or a manual dispatch with a release tag, install Cosign, sign and verify the ZIP using Sigstore keyless signing.
@@ -1034,7 +1034,7 @@ The official workflow is .github/workflows/windows-build.yml.
 
 ### 14.2 Release assets and trust model
 
-Latest stable v1.4.0 release assets:
+Official v1.5.0 release assets:
 
 - GameMetadataManager-win-x64.zip
 - GameMetadataManager-win-x64.zip.sha256
