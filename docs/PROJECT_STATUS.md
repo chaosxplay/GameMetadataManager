@@ -24,7 +24,7 @@
 
 ### 2. v1.4.0 — Miximages
 
-v1.4.0 已正式发布。该版本提供本地 Miximage 合成、设置、勾选游戏批量生成和可选的刮削后自动生成。自动生成默认关闭；生成失败不影响已完成的资料刮削。用户已在 ES-DE 实机验证显示效果。Miximage 使用当前主资料来源的本地素材，输出到平台目录的 `miximages/`，不自动导出到 ES-DE `downloaded_media`。
+v1.4.0 已正式发布。该版本提供本地 Miximage 合成、设置、勾选游戏批量生成和可选的刮削后自动生成。自动生成默认关闭；生成失败不影响已完成的资料刮削。用户已在 ES-DE 实机验证显示效果。v1.4.0 的 Miximage 输出位于当前资料来源独立工作区的 `miximages/`，不自动导出到 ES-DE `downloaded_media`。v1.5.0 将其调整为只使用 ScreenScraper 主媒体并输出到平台根目录 `GameData/<platform>/miximages/`。
 
 ### 3. v1.5.0 — 发行范围与完成情况
 
