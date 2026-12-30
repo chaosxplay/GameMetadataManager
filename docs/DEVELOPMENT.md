@@ -104,7 +104,7 @@ GameMetadataManager-win-x64/
 主界面采用六个主要页面，顺序固定为：
 
 1. **资料刮削**：选择 ROM 目录、确认平台、选择资料来源并执行刮削。
-2. **列表编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
+2. **资料编辑**：查看和编辑当前资料来源的 `gamelist.xml`。
 3. **资料翻译**：应用本地 RomNameCN 名称数据，或使用 Gemini、百度通用翻译和百度大模型翻译游戏简介。
 4. **来源设置**：配置资料来源凭据、来源相关选项及区域/版本优先级。
 5. **其他设置**：通用设置，例如代理等。
@@ -122,7 +122,7 @@ GameMetadataManager-win-x64/
 - ROM 列表与右侧资料/媒体显示区域分栏呈现。
 - 用户选择的 ROM 目录和平台应可靠保存，避免旧设置快照覆盖新选择。
 
-### 3.2 列表编辑
+### 3.2 资料编辑
 
 - 编辑 ES-DE 兼容的 `gamelist.xml`。
 - 保存前生成时间戳备份，格式为 `gamelist-YYYYMMDDHHMMSSbackup.xml`。
@@ -662,16 +662,16 @@ Refer to the actual release package and code for the definitive paths and filena
 
 The main window has six sections in this order:
 
-1. **Game Scraping**: select a ROM directory, confirm the platform, select a provider, and run scraping.
-2. **List Editor**: view and edit the current provider's `gamelist.xml`.
+1. **Metadata Scraping**: select a ROM directory, confirm the platform, select a provider, and run scraping.
+2. **Metadata Editor**: view and edit the current provider's `gamelist.xml`.
 3. **Metadata Translation**: apply local RomNameCN titles or translate descriptions using Gemini or Baidu translation services.
 4. **Source Settings**: configure provider credentials, provider options, and region/version priority.
-5. **Other Settings**: general settings such as network proxy configuration.
+5. **Settings**: general settings such as network proxy configuration.
 6. **About**: project logo, description, version, author, and acknowledgements.
 
 A runtime log area is shown at the bottom of the main window.
 
-### 3.1 Game Scraping
+### 3.1 Metadata Scraping
 
 - The ROM directory defines the scan scope. The platform is detected from the directory and can be selected from a platform dropdown.
 - The platform control is a selection list, not arbitrary free-text input.
@@ -680,7 +680,7 @@ A runtime log area is shown at the bottom of the main window.
 - The ROM list and metadata/media preview are displayed in separate panes.
 - The selected ROM directory and platform must be persisted reliably; stale settings snapshots must not overwrite newer selections.
 
-### 3.2 List Editor
+### 3.2 Metadata Editor
 
 - Edits ES-DE-compatible `gamelist.xml` files.
 - Creates a timestamped backup before saving, using `gamelist-YYYYMMDDHHMMSSbackup.xml`.
